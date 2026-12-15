@@ -23,3 +23,153 @@ sibling	67.0	metadata-deploy	accepted
 sibling	67.0	istest	passed
 sibling_bad	62.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
 sibling_bad	67.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	50.0	metadata-deploy	accepted
+private_override	50.0	istest	passed
+protected_override	50.0	metadata-deploy	accepted
+protected_override	50.0	istest	passed
+loop_after	50.0	metadata-deploy	accepted
+loop_after	50.0	istest	passed
+loop_before	50.0	metadata-deploy	Duplicate variable: i
+sibling	50.0	metadata-deploy	accepted
+sibling	50.0	istest	passed
+sibling_bad	50.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	51.0	metadata-deploy	accepted
+private_override	51.0	istest	passed
+protected_override	51.0	metadata-deploy	accepted
+protected_override	51.0	istest	passed
+loop_after	51.0	metadata-deploy	accepted
+loop_after	51.0	istest	passed
+loop_before	51.0	metadata-deploy	Duplicate variable: i
+sibling	51.0	metadata-deploy	accepted
+sibling	51.0	istest	passed
+sibling_bad	51.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	52.0	metadata-deploy	accepted
+private_override	52.0	istest	passed
+protected_override	52.0	metadata-deploy	accepted
+protected_override	52.0	istest	passed
+loop_after	52.0	metadata-deploy	accepted
+loop_after	52.0	istest	passed
+loop_before	52.0	metadata-deploy	Duplicate variable: i
+sibling	52.0	metadata-deploy	accepted
+sibling	52.0	istest	passed
+sibling_bad	52.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	53.0	metadata-deploy	accepted
+private_override	53.0	istest	passed
+protected_override	53.0	metadata-deploy	accepted
+protected_override	53.0	istest	passed
+loop_after	53.0	metadata-deploy	accepted
+loop_after	53.0	istest	passed
+loop_before	53.0	metadata-deploy	Duplicate variable: i
+sibling	53.0	metadata-deploy	accepted
+sibling	53.0	istest	passed
+sibling_bad	53.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	54.0	metadata-deploy	accepted
+private_override	54.0	istest	passed
+protected_override	54.0	metadata-deploy	accepted
+protected_override	54.0	istest	passed
+loop_after	54.0	metadata-deploy	accepted
+loop_after	54.0	istest	passed
+loop_before	54.0	metadata-deploy	Duplicate variable: i
+sibling	54.0	metadata-deploy	accepted
+sibling	54.0	istest	passed
+sibling_bad	54.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	55.0	metadata-deploy	accepted
+private_override	55.0	istest	passed
+protected_override	55.0	metadata-deploy	accepted
+protected_override	55.0	istest	passed
+loop_after	55.0	metadata-deploy	accepted
+loop_after	55.0	istest	passed
+loop_before	55.0	metadata-deploy	Duplicate variable: i
+sibling	55.0	metadata-deploy	accepted
+sibling	55.0	istest	passed
+sibling_bad	55.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	56.0	metadata-deploy	accepted
+private_override	56.0	istest	passed
+protected_override	56.0	metadata-deploy	accepted
+protected_override	56.0	istest	passed
+loop_after	56.0	metadata-deploy	accepted
+loop_after	56.0	istest	passed
+loop_before	56.0	metadata-deploy	Duplicate variable: i
+sibling	56.0	metadata-deploy	accepted
+sibling	56.0	istest	passed
+sibling_bad	56.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	57.0	metadata-deploy	accepted
+private_override	57.0	istest	passed
+protected_override	57.0	metadata-deploy	accepted
+protected_override	57.0	istest	passed
+loop_after	57.0	metadata-deploy	accepted
+loop_after	57.0	istest	passed
+loop_before	57.0	metadata-deploy	Duplicate variable: i
+sibling	57.0	metadata-deploy	accepted
+sibling	57.0	istest	passed
+sibling_bad	57.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	58.0	metadata-deploy	accepted
+private_override	58.0	istest	passed
+protected_override	58.0	metadata-deploy	accepted
+protected_override	58.0	istest	passed
+loop_after	58.0	metadata-deploy	accepted
+loop_after	58.0	istest	passed
+loop_before	58.0	metadata-deploy	Duplicate variable: i
+sibling	58.0	metadata-deploy	accepted
+sibling	58.0	istest	passed
+sibling_bad	58.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	59.0	metadata-deploy	accepted
+private_override	59.0	istest	passed
+protected_override	59.0	metadata-deploy	accepted
+protected_override	59.0	istest	passed
+loop_after	59.0	metadata-deploy	accepted
+loop_after	59.0	istest	passed
+loop_before	59.0	metadata-deploy	Duplicate variable: i
+sibling	59.0	metadata-deploy	accepted
+sibling	59.0	istest	passed
+sibling_bad	59.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	60.0	metadata-deploy	accepted
+private_override	60.0	istest	passed
+protected_override	60.0	metadata-deploy	accepted
+protected_override	60.0	istest	passed
+loop_after	60.0	metadata-deploy	accepted
+loop_after	60.0	istest	passed
+loop_before	60.0	metadata-deploy	Duplicate variable: i
+sibling	60.0	metadata-deploy	accepted
+sibling	60.0	istest	passed
+sibling_bad	60.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	61.0	metadata-deploy	accepted
+private_override	61.0	istest	passed
+protected_override	61.0	metadata-deploy	accepted
+protected_override	61.0	istest	passed
+loop_after	61.0	metadata-deploy	accepted
+loop_after	61.0	istest	passed
+loop_before	61.0	metadata-deploy	Duplicate variable: i
+sibling	61.0	metadata-deploy	accepted
+sibling	61.0	istest	passed
+sibling_bad	61.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	63.0	metadata-deploy	accepted
+private_override	63.0	istest	passed
+protected_override	63.0	metadata-deploy	accepted
+protected_override	63.0	istest	passed
+loop_after	63.0	metadata-deploy	accepted
+loop_after	63.0	istest	passed
+loop_before	63.0	metadata-deploy	Duplicate variable: i
+sibling	63.0	metadata-deploy	accepted
+sibling	63.0	istest	passed
+sibling_bad	63.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	66.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class OverrideProbe : override methods require at least one of the following global, public, protected; override methods require at least one of the following global, public, protected
+protected_override	66.0	metadata-deploy	accepted
+protected_override	66.0	istest	passed
+loop_after	66.0	metadata-deploy	accepted
+loop_after	66.0	istest	passed
+loop_before	66.0	metadata-deploy	Duplicate variable: i
+sibling	66.0	metadata-deploy	accepted
+sibling	66.0	istest	passed
+sibling_bad	66.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	68.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class OverrideProbe : override methods require at least one of the following global, public, protected; override methods require at least one of the following global, public, protected
+protected_override	68.0	metadata-deploy	accepted
+protected_override	68.0	istest	passed
+loop_after	68.0	metadata-deploy	accepted
+loop_after	68.0	istest	passed
+loop_before	68.0	metadata-deploy	Duplicate variable: i
+sibling	68.0	metadata-deploy	accepted
+sibling	68.0	istest	passed
+sibling_bad	68.0	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+private_override	66.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class OverrideProbe : override methods require at least one of the following global, public, protected; override methods require at least one of the following global, public, protected
+private_override	68.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class OverrideProbe : override methods require at least one of the following global, public, protected; override methods require at least one of the following global, public, protected

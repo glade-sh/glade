@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -20,38 +21,42 @@ const changeEventObjectsFixture = "testdata/conformance/change_event_objects"
 
 func readChangeEventObjectNativeRows(t *testing.T, api, route string) map[string]map[string]any {
 	t.Helper()
-	dir := filepath.Join(changeEventObjectsFixture, "native", "api"+strings.TrimSuffix(api, ".0"), route)
-	receipt, err := os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, required := range []string{"api=" + api + "\n", "context=" + route + "\n", "rows=2\n", "deployment_success=true\n", "native_complete=true\n"} {
-		if !strings.Contains(string(receipt), required) {
-			t.Fatalf("incomplete native capture: %s", required)
-		}
-	}
-	err = filepath.WalkDir(filepath.Join(changeEventObjectsFixture, "project"), func(path string, entry fs.DirEntry, err error) error {
-		if err != nil || entry.IsDir() {
-			return err
-		}
-		body, err := os.ReadFile(path)
+	var receipt []byte
+	if api == "62.0" || api == "67.0" {
+		var err error
+		dir := filepath.Join(changeEventObjectsFixture, "native", "api"+strings.TrimSuffix(api, ".0"), route)
+		receipt, err = os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
 		if err != nil {
-			return err
+			t.Fatal(err)
 		}
-		name, err := filepath.Rel(filepath.Join(changeEventObjectsFixture, "project"), path)
+		for _, required := range []string{"api=" + api + "\n", "context=" + route + "\n", "rows=2\n", "deployment_success=true\n", "native_complete=true\n"} {
+			if !strings.Contains(string(receipt), required) {
+				t.Fatalf("incomplete native capture: %s", required)
+			}
+		}
+		err = filepath.WalkDir(filepath.Join(changeEventObjectsFixture, "project"), func(path string, entry fs.DirEntry, err error) error {
+			if err != nil || entry.IsDir() {
+				return err
+			}
+			body, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			name, err := filepath.Rel(filepath.Join(changeEventObjectsFixture, "project"), path)
+			if err != nil {
+				return err
+			}
+			body = []byte(strings.ReplaceAll(string(body), "62.0", api))
+			if !strings.Contains(string(receipt), fmt.Sprintf("source_sha256:%s=%x\n", filepath.ToSlash(name), sha256.Sum256(body))) {
+				t.Errorf("native source changed: %s", name)
+			}
+			return nil
+		})
 		if err != nil {
-			return err
+			t.Fatal(err)
 		}
-		body = []byte(strings.ReplaceAll(string(body), "62.0", api))
-		if !strings.Contains(string(receipt), fmt.Sprintf("source_sha256:%s=%x\n", filepath.ToSlash(name), sha256.Sum256(body))) {
-			t.Errorf("native source changed: %s", name)
-		}
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
+	raw, err := testutil.ReadVersionedNativeTable(filepath.Join(changeEventObjectsFixture, "native"), api, route, "id\troute\tobservation", "istest")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +97,7 @@ func readChangeEventObjectNativeRows(t *testing.T, api, route string) map[string
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(string(receipt), fmt.Sprintf("input_sha256:%s.apex=%x\n", cells[0], sha256.Sum256(source))) {
+			if (api == "62.0" || api == "67.0") && !strings.Contains(string(receipt), fmt.Sprintf("input_sha256:%s.apex=%x\n", cells[0], sha256.Sum256(source))) {
 				t.Fatalf("native anonymous input changed: %s", cells[0])
 			}
 		}
@@ -101,7 +106,7 @@ func readChangeEventObjectNativeRows(t *testing.T, api, route string) map[string
 }
 
 func TestChangeEventObjectNativeRows(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) { readChangeEventObjectNativeRows(t, api, route) })
 		}
@@ -154,7 +159,7 @@ func assertChangeEventObjectObservation(t *testing.T, method, message string, wa
 }
 
 func TestChangeEventProjectTriggerCompileRegisterAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, method := range []string{"accountFields", "customFields"} {
 			t.Run(api+"/"+method, func(t *testing.T) {
 				rows := readChangeEventObjectNativeRows(t, api, "istest")
@@ -187,7 +192,7 @@ func TestChangeEventProjectTriggerCompileRegisterAPIRoutes(t *testing.T) {
 }
 
 func TestChangeEventObjectsNativeConformanceAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, method := range []string{"accountFields", "customFields"} {
 			t.Run(api+"/"+method, func(t *testing.T) {
 				index := loadTestIndex(t, copyChangeEventObjectProject(t, api, method))

@@ -63,7 +63,32 @@ func TestToolingPaymentGatewayResponseInterfaceNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if replayed != 9 {
-		t.Fatalf("expected 9 projectless anonymous rows, replayed %d", replayed)
+	if replayed != 3*19 {
+		t.Fatalf("expected three projectless anonymous rows per source API, replayed %d", replayed)
+	}
+}
+
+func TestToolingExecuteAnonymousSaleResponseReflection(t *testing.T) {
+	source, err := os.ReadFile("../apextest/testdata/conformance/g2p_payment_adapter_neighbors/HIER.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The native HIER_A rows reach the final assertion with these observations.
+	const outcome = `Assertion Failed: G67_RESULT|{"bad":"System.TypeException","newinst":"true","assign":"true","type":"commercepayments.SaleResponse","a":"true|false|true|true|false"}`
+	query := url.Values{"anonymousBody": {string(source)}}.Encode()
+	for _, api := range []string{"62.0", "67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			org := testOrg()
+			rec := httptest.NewRecorder()
+			New(&org).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/services/data/v"+api+"/tooling/executeAnonymous?"+query, nil))
+			var got toolingExecuteAnonymousSOAPResult
+			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+				t.Fatalf("HTTP %d: %v, body=%s", rec.Code, err, rec.Body)
+			}
+			if rec.Code != http.StatusOK || !got.Compiled || got.Success || got.CompileProblem != nil ||
+				!strings.HasSuffix(stringValue(got.ExceptionMessage), outcome) {
+				t.Fatalf("HTTP %d, body=%s, want assertion %q", rec.Code, rec.Body, outcome)
+			}
+		})
 	}
 }

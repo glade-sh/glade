@@ -118,14 +118,22 @@ func TestDuplicatePublicDefaultLeadNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(body)), "\n")
-	if len(rows) != 3 {
-		t.Fatalf("want two native rows, got %d", len(rows)-1)
+	wantAPIs := make(map[string]bool)
+	for version := 50; version <= 68; version++ {
+		wantAPIs[fmt.Sprintf("%d.0", version)] = true
+	}
+	if len(rows)-1 != len(wantAPIs) {
+		t.Fatalf("want %d native rows, got %d", len(wantAPIs), len(rows)-1)
 	}
 	for _, line := range rows[1:] {
 		f := strings.Split(line, "\t")
 		if len(f) != 6 || f[2] != "istest" || f[3] != "true" || f[4] != "Passed" || strings.TrimSpace(f[5]) != "publicDefault=Pass" {
 			t.Fatalf("invalid native observation: %q", line)
 		}
+		if !wantAPIs[f[1]] {
+			t.Fatalf("unexpected or repeated native API %s", f[1])
+		}
+		delete(wantAPIs, f[1])
 		t.Run(f[1], func(t *testing.T) {
 			source := `@IsTest class DuplicatePolicyTest {@IsTest static void publicDefault(){` + duplicateReaderSetup + `
    insert new Lead(LastName='Seed',Company='Synthetic',Email='publiclead@example.invalid');

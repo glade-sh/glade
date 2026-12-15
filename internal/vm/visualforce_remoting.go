@@ -128,6 +128,9 @@ func (vm *VM) RemotingJSONResult(value Value) (any, bool) {
 		}
 		return out, true
 	case ValueObject:
+		if text, ok := typedIDValueText(value); ok && !value.classInstance {
+			return displayIDText(text), true
+		}
 		if vm.isSObjectLikeType(value.Type) {
 			out := map[string]any{}
 			for _, name := range jsonSObjectFieldNames(value) {

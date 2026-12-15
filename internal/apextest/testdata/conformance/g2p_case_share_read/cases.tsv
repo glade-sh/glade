@@ -1,0 +1,5 @@
+id	route	file	api
+t_owd	istest	T_owd	-
+t_share_read	istest	T_share_read	-
+t_share_edit	istest	T_share_edit	-
+t_grant	istest	T_grant	-

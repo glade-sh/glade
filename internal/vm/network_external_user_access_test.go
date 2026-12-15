@@ -31,10 +31,15 @@ func TestExecNetworkExternalUserAccessNativeRoutes(t *testing.T) {
 		expressions[row[0]] = row[1]
 	}
 	rows := read("org.tsv")
-	if len(rows) != 17 {
-		t.Fatalf("native matrix: %d rows, want 16", len(rows)-1)
+	const wantRows = 8 * (68 - 50 + 1)
+	if len(rows) != 1+wantRows {
+		t.Fatalf("native matrix: %d rows, want %d", len(rows)-1, wantRows)
 	}
 	for _, row := range rows[1:] {
+		// The CLI conformance test replays compiler failures before execution.
+		if strings.HasPrefix(row[3], "COMPILE_ERROR|") {
+			continue
+		}
 		for _, setup := range []string{"default_vm", "explicit_org"} {
 			t.Run(strings.Join(row[:3], "/")+"/"+setup, func(t *testing.T) {
 				expression, ok := expressions[row[2]]

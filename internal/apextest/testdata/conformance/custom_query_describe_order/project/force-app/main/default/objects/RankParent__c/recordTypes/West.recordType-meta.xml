@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>West</fullName>
+    <active>true</active>
+    <label>West</label>
+    <picklistValues>
+        <picklist>Shade__c</picklist>
+        <values>
+            <fullName>Silver</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ochre</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Indigo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Coral</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

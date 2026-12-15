@@ -40,14 +40,30 @@ func TestDiskRuntimeLookupScopeOrgConformance(t *testing.T) {
 		t.Fatal("invalid disk runtime scope case table")
 	}
 	nativeRows := readDiskRuntimeScopeNativeRows(t, filepath.Join(fixture, "org.tsv"))
-	if len(nativeRows) != 3 {
-		t.Fatalf("native rows = %d, want anonymous plus API 62.0 and 67.0 tests", len(nativeRows))
+	versions := nativeAPIs50Through68()
+	if want := 2*len(versions) - 1; len(nativeRows) != want {
+		t.Fatalf("native rows = %d, want %d", len(nativeRows), want)
+	}
+	observations := make(map[string]diskRuntimeScopeNativeRow, len(nativeRows))
+	for _, row := range nativeRows {
+		key := row.apiVersion + "/" + row.route
+		if _, exists := observations[key]; exists || row.status != "pass" || row.lookup != "NULL" {
+			t.Fatalf("invalid native observation %#v", row)
+		}
+		observations[key] = row
 	}
 
 	permissions := readDiskRuntimeScopePermissionRows(t, filepath.Join(fixture, "permission_replay", "org.tsv"))
-	for _, row := range nativeRows[1:] {
-		if row.route != "apex_test" || row.status != "pass" || row.lookup != "NULL" {
-			t.Fatalf("native Apex test row = %#v", row)
+	for _, api := range versions {
+		if api != "62.0" {
+			anonymous, ok := observations[api+"/anonymous"]
+			if !ok || anonymous.className != "-" || anonymous.methodName != "-" {
+				t.Fatalf("missing anonymous native lookup observation at API %s", api)
+			}
+		}
+		row, ok := observations[api+"/apex_test"]
+		if !ok {
+			t.Fatalf("missing named native lookup observation at API %s", api)
 		}
 		for _, configuration := range []string{"unassigned", "granted"} {
 			expected := permissions[row.apiVersion+"/"+configuration]
@@ -68,7 +84,6 @@ func TestDiskRuntimeLookupScopeOrgConformance(t *testing.T) {
 			classesDir := filepath.Join(root, "force-app/main/default/classes")
 			const baseClass = "DiskScopeProbe62Test"
 			baseSource := readFixtureFile(t, filepath.Join(classesDir, baseClass+".cls"))
-			versions := nativeAPIs50Through68()
 			for _, api := range versions {
 				expected, ok := permissions[api+"/"+configuration]
 				className := "DiskScopeProbe" + strings.TrimSuffix(api, ".0") + "Test"

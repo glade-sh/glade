@@ -162,7 +162,7 @@ func (scope gitScope) classify(path string, status byte) (FileClassification, bo
 			return FileClassification{Path: path, Kind: FileKindTopology, Name: filepath.Base(path), Watchable: true}, true
 		}
 	}
-	if !c.Watchable || scopeExcludesPath(scope.Scope, path) {
+	if !c.Watchable || c.Kind == FileKindApexMetadata || scopeExcludesPath(scope.Scope, path) {
 		return FileClassification{}, false
 	}
 	for _, source := range scope.sources {

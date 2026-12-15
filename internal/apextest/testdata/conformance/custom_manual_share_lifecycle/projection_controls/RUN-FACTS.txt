@@ -5,3 +5,8 @@ Each API was set with the sf apex run --api-version flag. The org was deleted an
 source_sha256:object-meta.xml=5b4e9a4bb9e0fc5800305b5cdca5df0d3669b17b12e70743e12669b65199af02
 source_sha256:read-permission-meta.xml=838a233d382af8b9486a9afe86ce6a86917cdc76bdc609139247db08f6dfa568
 template_sha256:steps.txt=d44fadf1a2438714d47a453801974977c8c0d5b22351b30223b58a49e51aaae9
+
+Batch cap50-084 (2026-12-06 UTC): native captures at API 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0 in the batch scratch org.
+Each additional API ran the extra-field projection used at 67.0. A distinct record was committed before each read.
+
+A fresh Developer scratch org repeated manual_read_lifecycle setup, record insertion and Manual Read grant in separate API 68.0 anonymous requests. Its API 68.0 two-field observer reported the granted row in a deliberate assertion failure. Scratch org deletion was verified.

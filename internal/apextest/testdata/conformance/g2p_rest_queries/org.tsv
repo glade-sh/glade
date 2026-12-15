@@ -1,0 +1,590 @@
+case	api	route	method	status	allow	body
+query-method	50.0	query	HEAD	200		null
+query-method	50.0	query	OPTIONS	200		null
+query-method	50.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll	HEAD	200		null
+query-method	50.0	queryAll	OPTIONS	200		null
+query-method	50.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	query/{locator}	HEAD	200		null
+query-method	50.0	query/{locator}	OPTIONS	200		null
+query-method	50.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll/{locator}	HEAD	200		null
+query-method	50.0	queryAll/{locator}	OPTIONS	200		null
+query-method	50.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	50.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	50.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v50.0/sobjects/Lead/<id>"}}
+lead-missing	50.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	51.0	query	HEAD	200		null
+query-method	51.0	query	OPTIONS	200		null
+query-method	51.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll	HEAD	200		null
+query-method	51.0	queryAll	OPTIONS	200		null
+query-method	51.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	query/{locator}	HEAD	200		null
+query-method	51.0	query/{locator}	OPTIONS	200		null
+query-method	51.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll/{locator}	HEAD	200		null
+query-method	51.0	queryAll/{locator}	OPTIONS	200		null
+query-method	51.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	51.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	51.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v51.0/sobjects/Lead/<id>"}}
+lead-missing	51.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	52.0	query	HEAD	200		null
+query-method	52.0	query	OPTIONS	200		null
+query-method	52.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll	HEAD	200		null
+query-method	52.0	queryAll	OPTIONS	200		null
+query-method	52.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	query/{locator}	HEAD	200		null
+query-method	52.0	query/{locator}	OPTIONS	200		null
+query-method	52.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll/{locator}	HEAD	200		null
+query-method	52.0	queryAll/{locator}	OPTIONS	200		null
+query-method	52.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	52.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	52.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v52.0/sobjects/Lead/<id>"}}
+lead-missing	52.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	53.0	query	HEAD	200		null
+query-method	53.0	query	OPTIONS	200		null
+query-method	53.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll	HEAD	200		null
+query-method	53.0	queryAll	OPTIONS	200		null
+query-method	53.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	query/{locator}	HEAD	200		null
+query-method	53.0	query/{locator}	OPTIONS	200		null
+query-method	53.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll/{locator}	HEAD	200		null
+query-method	53.0	queryAll/{locator}	OPTIONS	200		null
+query-method	53.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	53.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	53.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v53.0/sobjects/Lead/<id>"}}
+lead-missing	53.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	54.0	query	HEAD	200		null
+query-method	54.0	query	OPTIONS	200		null
+query-method	54.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll	HEAD	200		null
+query-method	54.0	queryAll	OPTIONS	200		null
+query-method	54.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	query/{locator}	HEAD	200		null
+query-method	54.0	query/{locator}	OPTIONS	200		null
+query-method	54.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll/{locator}	HEAD	200		null
+query-method	54.0	queryAll/{locator}	OPTIONS	200		null
+query-method	54.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	54.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	54.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v54.0/sobjects/Lead/<id>"}}
+lead-missing	54.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	55.0	query	HEAD	200		null
+query-method	55.0	query	OPTIONS	200		null
+query-method	55.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll	HEAD	200		null
+query-method	55.0	queryAll	OPTIONS	200		null
+query-method	55.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	query/{locator}	HEAD	200		null
+query-method	55.0	query/{locator}	OPTIONS	200		null
+query-method	55.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll/{locator}	HEAD	200		null
+query-method	55.0	queryAll/{locator}	OPTIONS	200		null
+query-method	55.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	55.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	55.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v55.0/sobjects/Lead/<id>"}}
+lead-missing	55.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	56.0	query	HEAD	200		null
+query-method	56.0	query	OPTIONS	200		null
+query-method	56.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll	HEAD	200		null
+query-method	56.0	queryAll	OPTIONS	200		null
+query-method	56.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	query/{locator}	HEAD	200		null
+query-method	56.0	query/{locator}	OPTIONS	200		null
+query-method	56.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll/{locator}	HEAD	200		null
+query-method	56.0	queryAll/{locator}	OPTIONS	200		null
+query-method	56.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	56.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	56.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v56.0/sobjects/Lead/<id>"}}
+lead-missing	56.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	57.0	query	HEAD	200		null
+query-method	57.0	query	OPTIONS	200		null
+query-method	57.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll	HEAD	200		null
+query-method	57.0	queryAll	OPTIONS	200		null
+query-method	57.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	query/{locator}	HEAD	200		null
+query-method	57.0	query/{locator}	OPTIONS	200		null
+query-method	57.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll/{locator}	HEAD	200		null
+query-method	57.0	queryAll/{locator}	OPTIONS	200		null
+query-method	57.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	57.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	57.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v57.0/sobjects/Lead/<id>"}}
+lead-missing	57.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	58.0	query	HEAD	200		null
+query-method	58.0	query	OPTIONS	200		null
+query-method	58.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll	HEAD	200		null
+query-method	58.0	queryAll	OPTIONS	200		null
+query-method	58.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	query/{locator}	HEAD	200		null
+query-method	58.0	query/{locator}	OPTIONS	200		null
+query-method	58.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll/{locator}	HEAD	200		null
+query-method	58.0	queryAll/{locator}	OPTIONS	200		null
+query-method	58.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	58.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	58.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v58.0/sobjects/Lead/<id>"}}
+lead-missing	58.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	59.0	query	HEAD	200		null
+query-method	59.0	query	OPTIONS	200		null
+query-method	59.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll	HEAD	200		null
+query-method	59.0	queryAll	OPTIONS	200		null
+query-method	59.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	query/{locator}	HEAD	200		null
+query-method	59.0	query/{locator}	OPTIONS	200		null
+query-method	59.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll/{locator}	HEAD	200		null
+query-method	59.0	queryAll/{locator}	OPTIONS	200		null
+query-method	59.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	59.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	59.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v59.0/sobjects/Lead/<id>"}}
+lead-missing	59.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	60.0	query	HEAD	200		null
+query-method	60.0	query	OPTIONS	200		null
+query-method	60.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll	HEAD	200		null
+query-method	60.0	queryAll	OPTIONS	200		null
+query-method	60.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	query/{locator}	HEAD	200		null
+query-method	60.0	query/{locator}	OPTIONS	200		null
+query-method	60.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll/{locator}	HEAD	200		null
+query-method	60.0	queryAll/{locator}	OPTIONS	200		null
+query-method	60.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	60.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	60.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v60.0/sobjects/Lead/<id>"}}
+lead-missing	60.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	61.0	query	HEAD	200		null
+query-method	61.0	query	OPTIONS	200		null
+query-method	61.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll	HEAD	200		null
+query-method	61.0	queryAll	OPTIONS	200		null
+query-method	61.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	query/{locator}	HEAD	200		null
+query-method	61.0	query/{locator}	OPTIONS	200		null
+query-method	61.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll/{locator}	HEAD	200		null
+query-method	61.0	queryAll/{locator}	OPTIONS	200		null
+query-method	61.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	61.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	61.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v61.0/sobjects/Lead/<id>"}}
+lead-missing	61.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	62.0	query	HEAD	200		null
+query-method	62.0	query	OPTIONS	200		null
+query-method	62.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll	HEAD	200		null
+query-method	62.0	queryAll	OPTIONS	200		null
+query-method	62.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	query/{locator}	HEAD	200		null
+query-method	62.0	query/{locator}	OPTIONS	200		null
+query-method	62.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll/{locator}	HEAD	200		null
+query-method	62.0	queryAll/{locator}	OPTIONS	200		null
+query-method	62.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	62.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	62.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v62.0/sobjects/Lead/<id>"}}
+lead-missing	62.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	63.0	query	HEAD	200		null
+query-method	63.0	query	OPTIONS	200		null
+query-method	63.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll	HEAD	200		null
+query-method	63.0	queryAll	OPTIONS	200		null
+query-method	63.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	query/{locator}	HEAD	200		null
+query-method	63.0	query/{locator}	OPTIONS	200		null
+query-method	63.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll/{locator}	HEAD	200		null
+query-method	63.0	queryAll/{locator}	OPTIONS	200		null
+query-method	63.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	63.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	63.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v63.0/sobjects/Lead/<id>"}}
+lead-missing	63.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	64.0	query	HEAD	200		null
+query-method	64.0	query	OPTIONS	200		null
+query-method	64.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll	HEAD	200		null
+query-method	64.0	queryAll	OPTIONS	200		null
+query-method	64.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	query/{locator}	HEAD	200		null
+query-method	64.0	query/{locator}	OPTIONS	200		null
+query-method	64.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll/{locator}	HEAD	200		null
+query-method	64.0	queryAll/{locator}	OPTIONS	200		null
+query-method	64.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	64.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	64.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v64.0/sobjects/Lead/<id>"}}
+lead-missing	64.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	65.0	query	HEAD	200		null
+query-method	65.0	query	OPTIONS	200		null
+query-method	65.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll	HEAD	200		null
+query-method	65.0	queryAll	OPTIONS	200		null
+query-method	65.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	query/{locator}	HEAD	200		null
+query-method	65.0	query/{locator}	OPTIONS	200		null
+query-method	65.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll/{locator}	HEAD	200		null
+query-method	65.0	queryAll/{locator}	OPTIONS	200		null
+query-method	65.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	65.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	65.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v65.0/sobjects/Lead/<id>"}}
+lead-missing	65.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	66.0	query	HEAD	200		null
+query-method	66.0	query	OPTIONS	200		null
+query-method	66.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll	HEAD	200		null
+query-method	66.0	queryAll	OPTIONS	200		null
+query-method	66.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	query/{locator}	HEAD	200		null
+query-method	66.0	query/{locator}	OPTIONS	200		null
+query-method	66.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll/{locator}	HEAD	200		null
+query-method	66.0	queryAll/{locator}	OPTIONS	200		null
+query-method	66.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	66.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	66.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v66.0/sobjects/Lead/<id>"}}
+lead-missing	66.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	67.0	query	HEAD	200		null
+query-method	67.0	query	OPTIONS	200		null
+query-method	67.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll	HEAD	200		null
+query-method	67.0	queryAll	OPTIONS	200		null
+query-method	67.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	query/{locator}	HEAD	200		null
+query-method	67.0	query/{locator}	OPTIONS	200		null
+query-method	67.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll/{locator}	HEAD	200		null
+query-method	67.0	queryAll/{locator}	OPTIONS	200		null
+query-method	67.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	67.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	67.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v67.0/sobjects/Lead/<id>"}}
+lead-missing	67.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-method	68.0	query	HEAD	200		null
+query-method	68.0	query	OPTIONS	200		null
+query-method	68.0	query	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	query	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	query	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	query	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll	HEAD	200		null
+query-method	68.0	queryAll	OPTIONS	200		null
+query-method	68.0	queryAll	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	query/{locator}	HEAD	200		null
+query-method	68.0	query/{locator}	OPTIONS	200		null
+query-method	68.0	query/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	query/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	query/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	query/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll/{locator}	HEAD	200		null
+query-method	68.0	queryAll/{locator}	OPTIONS	200		null
+query-method	68.0	queryAll/{locator}	POST	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll/{locator}	PATCH	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll/{locator}	PUT	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'PUT' not allowed. Allowed are HEAD,GET"}]
+query-method	68.0	queryAll/{locator}	DELETE	405	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'DELETE' not allowed. Allowed are HEAD,GET"}]
+lead-present	68.0	sobjects/Lead/{id}	GET	200		{"Company":"G2Rest","Id":"<id>","LastName":"G2Rest Lead","attributes":{"type":"Lead","url":"/services/data/v68.0/sobjects/Lead/<id>"}}
+lead-missing	68.0	sobjects/Lead/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	50.0	query	HEAD	400		null
+locator-head-invalid	50.0	query/{locator}	HEAD	400		null
+locator-head-invalid	50.0	queryAll/{locator}	HEAD	400		null
+account-missing	50.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	50.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	51.0	query	HEAD	400		null
+locator-head-invalid	51.0	query/{locator}	HEAD	400		null
+locator-head-invalid	51.0	queryAll/{locator}	HEAD	400		null
+account-missing	51.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	51.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	52.0	query	HEAD	400		null
+locator-head-invalid	52.0	query/{locator}	HEAD	400		null
+locator-head-invalid	52.0	queryAll/{locator}	HEAD	400		null
+account-missing	52.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	52.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	53.0	query	HEAD	400		null
+locator-head-invalid	53.0	query/{locator}	HEAD	400		null
+locator-head-invalid	53.0	queryAll/{locator}	HEAD	400		null
+account-missing	53.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	53.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	54.0	query	HEAD	400		null
+locator-head-invalid	54.0	query/{locator}	HEAD	400		null
+locator-head-invalid	54.0	queryAll/{locator}	HEAD	400		null
+account-missing	54.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	54.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	55.0	query	HEAD	400		null
+locator-head-invalid	55.0	query/{locator}	HEAD	400		null
+locator-head-invalid	55.0	queryAll/{locator}	HEAD	400		null
+account-missing	55.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	55.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	56.0	query	HEAD	400		null
+locator-head-invalid	56.0	query/{locator}	HEAD	400		null
+locator-head-invalid	56.0	queryAll/{locator}	HEAD	400		null
+account-missing	56.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	56.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	57.0	query	HEAD	400		null
+locator-head-invalid	57.0	query/{locator}	HEAD	400		null
+locator-head-invalid	57.0	queryAll/{locator}	HEAD	400		null
+account-missing	57.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	57.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	58.0	query	HEAD	400		null
+locator-head-invalid	58.0	query/{locator}	HEAD	400		null
+locator-head-invalid	58.0	queryAll/{locator}	HEAD	400		null
+account-missing	58.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	58.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	59.0	query	HEAD	400		null
+locator-head-invalid	59.0	query/{locator}	HEAD	400		null
+locator-head-invalid	59.0	queryAll/{locator}	HEAD	400		null
+account-missing	59.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	59.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	60.0	query	HEAD	400		null
+locator-head-invalid	60.0	query/{locator}	HEAD	400		null
+locator-head-invalid	60.0	queryAll/{locator}	HEAD	400		null
+account-missing	60.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	60.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	61.0	query	HEAD	400		null
+locator-head-invalid	61.0	query/{locator}	HEAD	400		null
+locator-head-invalid	61.0	queryAll/{locator}	HEAD	400		null
+account-missing	61.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	61.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	62.0	query	HEAD	400		null
+locator-head-invalid	62.0	query/{locator}	HEAD	400		null
+locator-head-invalid	62.0	queryAll/{locator}	HEAD	400		null
+account-missing	62.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	62.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	63.0	query	HEAD	400		null
+locator-head-invalid	63.0	query/{locator}	HEAD	400		null
+locator-head-invalid	63.0	queryAll/{locator}	HEAD	400		null
+account-missing	63.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	63.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	64.0	query	HEAD	400		null
+locator-head-invalid	64.0	query/{locator}	HEAD	400		null
+locator-head-invalid	64.0	queryAll/{locator}	HEAD	400		null
+account-missing	64.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	64.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	65.0	query	HEAD	400		null
+locator-head-invalid	65.0	query/{locator}	HEAD	400		null
+locator-head-invalid	65.0	queryAll/{locator}	HEAD	400		null
+account-missing	65.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	65.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	66.0	query	HEAD	400		null
+locator-head-invalid	66.0	query/{locator}	HEAD	400		null
+locator-head-invalid	66.0	queryAll/{locator}	HEAD	400		null
+account-missing	66.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	66.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	67.0	query	HEAD	400		null
+locator-head-invalid	67.0	query/{locator}	HEAD	400		null
+locator-head-invalid	67.0	queryAll/{locator}	HEAD	400		null
+account-missing	67.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	67.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+query-head-invalid	68.0	query	HEAD	400		null
+locator-head-invalid	68.0	query/{locator}	HEAD	400		null
+locator-head-invalid	68.0	queryAll/{locator}	HEAD	400		null
+account-missing	68.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]
+account-deleted	68.0	sobjects/Account/{id}	GET	404		[{"errorCode":"NOT_FOUND","message":"The requested resource does not exist"}]

@@ -11,9 +11,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/dap"
-	"github.com/glade-sh/glade/internal/inputview"
 	"github.com/glade-sh/glade/internal/startupcache"
-	"github.com/glade-sh/glade/internal/typesys"
 )
 
 func TestDAPLaunchCancelEndsWhileProjectLoadIsRunning(t *testing.T) {
@@ -21,7 +19,7 @@ func TestDAPLaunchCancelEndsWhileProjectLoadIsRunning(t *testing.T) {
 	started := make(chan struct{})
 	finished := make(chan struct{})
 	previous := dapStartupLoader
-	dapStartupLoader = func(context.Context, string, bool) dapStartup {
+	dapStartupLoader = func(context.Context, string, *dap.LaunchRequest) dapStartup {
 		close(started)
 		<-release
 		close(finished)
@@ -69,13 +67,19 @@ func TestDAPTestLaunchBuildsTheProjectIndexOnce(t *testing.T) {
 	writeTestFile(t, filepath.Join(project, "force-app/main/classes/Adder.cls"), "public class Adder { public static Integer add(Integer a, Integer b) { return a + b; } }")
 	writeTestFile(t, filepath.Join(project, "force-app/main/classes/AdderTest.cls"), "@IsTest private class AdderTest { @IsTest static void adds() { System.assertEquals(3, Adder.add(1, 2)); } }")
 
-	extraLoads := 0
-	previous := dapTestIndexLoader
-	dapTestIndexLoader = func(root string, view *inputview.View) (typesys.Index, error) {
-		extraLoads++
-		return previous(root, view)
+	loads, indexLoads := 0, 0
+	previous := dapStartupLoader
+	dapStartupLoader = func(ctx context.Context, root string, launch *dap.LaunchRequest) dapStartup {
+		loads++
+		if launch == nil {
+			return dapStartup{err: errors.New("test launch skipped the verified index")}
+		}
+		org, runtime, apiVersion, index, err := loadDAPStartupStateWithIndexAndSeams(ctx, root, dapLoadSeams{
+			beforeFrontend: func(int) { indexLoads++ },
+		}, launch)
+		return dapStartup{org: org, runtime: runtime, apiVersion: apiVersion, index: index, err: err}
 	}
-	t.Cleanup(func() { dapTestIndexLoader = previous })
+	t.Cleanup(func() { dapStartupLoader = previous })
 
 	launch := func() {
 		t.Helper()
@@ -85,13 +89,16 @@ func TestDAPTestLaunchBuildsTheProjectIndexOnce(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	launch() // startup cache miss: the index built for the cache is reused
-	if extraLoads != 0 {
-		t.Fatalf("cold test launch built the index %d extra times", extraLoads)
+	launch()
+	if indexLoads != 1 {
+		t.Fatalf("cold test launch built the index %d times, want 1", indexLoads)
 	}
-	launch() // startup cache hit: no index in hand, so one is built
-	if extraLoads != 1 {
-		t.Fatalf("warm test launch built the index %d times, want 1", extraLoads)
+	launch()
+	if indexLoads != 2 {
+		t.Fatalf("warm test launch built the index %d times, want 1", indexLoads-1)
+	}
+	if loads != 2 {
+		t.Fatalf("two test launches loaded project state %d times", loads)
 	}
 }
 
@@ -116,7 +123,7 @@ func TestDAPLoadsForOneRootRunOneAtATime(t *testing.T) {
 	var running, peak, started atomic.Int32
 	release := make(chan struct{})
 	previous := dapStartupLoader
-	dapStartupLoader = func(context.Context, string, bool) dapStartup {
+	dapStartupLoader = func(context.Context, string, *dap.LaunchRequest) dapStartup {
 		n := running.Add(1)
 		for {
 			p := peak.Load()
@@ -138,7 +145,7 @@ func TestDAPLoadsForOneRootRunOneAtATime(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			defer cancel()
-			_, _ = awaitDAPStartup(ctx, root, false)
+			_, _ = awaitDAPStartup(ctx, root, nil)
 		}()
 	}
 	wg.Wait()
@@ -156,13 +163,17 @@ func TestWarmTestLaunchCancelEndsDuringIndexBuild(t *testing.T) {
 	if _, _, _, err := loadDAPStartupState(root); err != nil {
 		t.Fatal(err)
 	}
-	previousIdx := dapTestIndexLoader
-	dapTestIndexLoader = func(string, *inputview.View) (typesys.Index, error) {
-		close(started)
-		<-release
-		return typesys.Index{}, nil
+	previous := dapStartupLoader
+	dapStartupLoader = func(ctx context.Context, root string, launch *dap.LaunchRequest) dapStartup {
+		org, runtime, apiVersion, index, err := loadDAPStartupStateWithIndexAndSeams(ctx, root, dapLoadSeams{
+			beforeFrontend: func(int) {
+				close(started)
+				<-release
+			},
+		}, launch)
+		return dapStartup{org: org, runtime: runtime, apiVersion: apiVersion, index: index, err: err}
 	}
-	t.Cleanup(func() { dapTestIndexLoader = previousIdx; close(release) })
+	t.Cleanup(func() { dapStartupLoader = previous; close(release) })
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan error, 1)
 	handler := dap.NewHandler(dap.Snapshot{})
@@ -190,7 +201,7 @@ func TestDAPLoadSlotsShareOneProjectAcrossSpellings(t *testing.T) {
 	release := make(chan struct{})
 	var started atomic.Int32
 	previous := dapStartupLoader
-	dapStartupLoader = func(context.Context, string, bool) dapStartup {
+	dapStartupLoader = func(context.Context, string, *dap.LaunchRequest) dapStartup {
 		started.Add(1)
 		<-release
 		return dapStartup{err: errors.New("done")}
@@ -204,7 +215,7 @@ func TestDAPLoadSlotsShareOneProjectAcrossSpellings(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			defer cancel()
-			_, _ = awaitDAPStartup(ctx, spelling, false)
+			_, _ = awaitDAPStartup(ctx, spelling, nil)
 		}()
 	}
 	wg.Wait()

@@ -91,7 +91,9 @@ func runTier2DMLProbeWithScratchDefinition(t *testing.T, sourceDir, api, class, 
 		if err != nil {
 			t.Fatal(err)
 		}
-		writeFile(t, filepath.Join(root, "force-app/main/default/classes", filepath.Base(path)), string(body))
+		classPath := filepath.Join(root, "force-app/main/default/classes", filepath.Base(path))
+		writeFile(t, classPath, string(body))
+		writeFile(t, classPath+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
 	}
 	run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{class}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
 	if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {

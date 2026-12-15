@@ -36,7 +36,7 @@ func TestTaskAccountChildRelationshipNativeConformance(t *testing.T) {
 		cases[row[0]] = row
 	}
 	rows := read("org.tsv")
-	if len(rows) != 8 {
+	if len(rows) != 2*19 {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	for _, row := range rows {

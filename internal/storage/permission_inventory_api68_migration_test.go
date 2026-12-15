@@ -190,3 +190,126 @@ func TestSQLiteReseedPreservesAdministratorPermissionOverrides(t *testing.T) {
 		}
 	}
 }
+
+// profile_permissions_system_administrator/org.tsv at API 51.0 records both
+// grants in Developer with Person Accounts.
+func TestSQLiteReadOnlyLegacyAdministratorGrants(t *testing.T) {
+	const field = "PermissionsWorkCalibrationUser"
+	org := NewOrgState()
+	org.APIVersion = "51.0"
+	ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, "PersonAccounts"})
+	EnsureDeterministicPlatformData(&org)
+	set, ok := SeededProfilePermissions("System Administrator")
+	if !ok {
+		t.Fatal("missing administrator permission set")
+	}
+	objects := map[string]ID{"Profile": DefaultProfileID, "PermissionSet": set.Set.ID}
+	for object, id := range objects {
+		state, _ := EnsureMutableObjectRecords(&org, object)
+		record := state.Records[id].Clone()
+		if value, exists := record.GetField(field); !exists || value.Kind != ValueBoolean || !value.Boolean {
+			t.Fatalf("fresh %s.%s = %+v, want true", object, field, value)
+		}
+		for _, grant := range developerAdditionalAdministratorPermissions {
+			delete(record.Fields, grant)
+		}
+		state.PutRecord(id, record)
+	}
+	path := filepath.Join(t.TempDir(), "legacy.sqlite")
+	store, err := OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Save(org); err != nil {
+		store.Close()
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	assertGrants := func(loaded OrgState) {
+		t.Helper()
+		for object, id := range objects {
+			if value, exists := loaded.Objects[object].Records[id].GetField(field); !exists || value.Kind != ValueBoolean || !value.Boolean {
+				t.Errorf("reopened %s.%s = %+v, want true", object, field, value)
+			}
+		}
+	}
+	readonly, err := OpenSQLite("file:" + path + "?mode=ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer readonly.Close()
+	loaded, err := readonly.LoadForSave()
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertGrants(loaded)
+	if err := readonly.SaveIfChanged(loaded); err != nil {
+		t.Fatalf("unchanged read-only save: %v", err)
+	}
+	loaded.IDSequences["Account"]++
+	if err := readonly.SaveIfChanged(loaded); err == nil {
+		t.Fatal("changed read-only save succeeded")
+	}
+	store, err = OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	loaded, err = store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertGrants(loaded)
+
+	before := loaded.Clone()
+	profiles, _ := EnsureMutableObjectRecords(&loaded, "Profile")
+	profile := profiles.Records[DefaultProfileID].Clone()
+	profile.Fields[field] = BooleanValue(false)
+	profiles.PutRecord(DefaultProfileID, profile)
+	if err := store.SaveDelta(before, loaded); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err = store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if value, exists := loaded.Objects["Profile"].Records[DefaultProfileID].GetField(field); !exists || value.Kind != ValueBoolean || value.Boolean {
+		t.Fatalf("saved Profile override = %+v, want false", value)
+	}
+}
+
+func TestSQLiteLegacyAdministratorGrantsKeepDeletedSeedUnchanged(t *testing.T) {
+	const field = "PermissionsWorkCalibrationUser"
+	org := NewOrgState()
+	org.APIVersion = "51.0"
+	ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, "PersonAccounts"})
+	EnsureDeterministicPlatformData(&org)
+	profiles, _ := EnsureMutableObjectRecords(&org, "Profile")
+	record := profiles.Records[DefaultProfileID].Clone()
+	for _, grant := range developerAdditionalAdministratorPermissions {
+		delete(record.Fields, grant)
+	}
+	record.System.IsDeleted = true
+	profiles.PutRecord(DefaultProfileID, record)
+	store, err := OpenSQLite(filepath.Join(t.TempDir(), "legacy.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := store.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	record = loaded.Objects["Profile"].Records[DefaultProfileID]
+	if !record.System.IsDeleted {
+		t.Fatal("legacy administrator deletion was lost")
+	}
+	if _, exists := record.GetField(field); exists {
+		t.Fatalf("reopen granted %s to a deleted administrator seed", field)
+	}
+}

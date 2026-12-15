@@ -1,0 +1,9 @@
+id	api	method	target	source
+cold-65-child	65.0	Metadata deploy	Child	"<apex:page showHeader=\"false\" sidebar=\"false\">VfOriginalReceipt</apex:page>"
+cold-65-qualified	65.0	Metadata deploy	VfColdRootParent65	"<apex:page showHeader=\"false\" sidebar=\"false\">VfIncludingReceipt<apex:include pageName=\"/apex/pkg__Child\"/></apex:page>"
+cold-66-child	66.0	Metadata deploy	Child	"<apex:page showHeader=\"false\" sidebar=\"false\">VfOriginalReceipt</apex:page>"
+cold-66-qualified	66.0	Metadata deploy	VfColdRootParent66	"<apex:page showHeader=\"false\" sidebar=\"false\">VfIncludingReceipt<apex:include pageName=\"/apex/pkg__Child\"/></apex:page>"
+cold-67-child	67.0	Metadata deploy	Child	"<apex:page showHeader=\"false\" sidebar=\"false\">VfOriginalReceipt</apex:page>"
+cold-67-qualified	67.0	Metadata deploy	VfColdRootParent67	"<apex:page showHeader=\"false\" sidebar=\"false\">VfIncludingReceipt<apex:include pageName=\"/apex/pkg__Child\"/></apex:page>"
+cold-68-child	68.0	Metadata deploy	Child	"<apex:page showHeader=\"false\" sidebar=\"false\">VfOriginalReceipt</apex:page>"
+cold-68-qualified	68.0	Metadata deploy	VfColdRootParent68	"<apex:page showHeader=\"false\" sidebar=\"false\">VfIncludingReceipt<apex:include pageName=\"/apex/pkg__Child\"/></apex:page>"

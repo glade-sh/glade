@@ -1,0 +1,79 @@
+public class G2InventoryVERSION {
+    public static String result;
+
+    public static Map<String, Schema.SObjectField> mapPublic() {
+        return Schema.getGlobalDescribe().get('G2Inventory__mdt').getDescribe().fields.getMap();
+    }
+
+    public static List<Schema.SObjectField> networkTokens() {
+        Map<String, Schema.SObjectField> fields = Schema.getGlobalDescribe().get('Network').getDescribe().fields.getMap();
+        List<Schema.SObjectField> tokens = new List<Schema.SObjectField>();
+        for (String key : new List<String>{'PendingSecondaryEmailAddress', 'VerifiedSecondaryEmailAddress', 'OptionsPvtPagesPwdResetAccessDisabled', 'OptionsSecondaryEmailSenderEnabled', 'OptionsEmailDomainSubstitutionEnabled', 'Name', 'G2NoSuchField'}) {
+            tokens.add(fields.get(key));
+        }
+        return tokens;
+    }
+
+    public static String readPublic(Map<String, Schema.SObjectField> fields) {
+        List<String> observationKeys = new List<String>(fields.keySet());
+        observationKeys.sort();
+        String observation = String.join(observationKeys, ',');
+        for (String fieldName : new List<String>{'SystemModstamp', 'DeveloperName', 'G2NoSuchField'}) {
+            observation += ';' + fields.keySet().contains(fieldName.toLowerCase())
+                + ',' + fields.containsKey(fieldName) + ',' + (fields.get(fieldName) != null);
+        }
+        return observation;
+    }
+
+    public static String readTokens(List<Schema.SObjectField> tokens) {
+        List<String> observed = new List<String>();
+        for (Schema.SObjectField token : tokens) {
+            if (token == null) {
+                observed.add('null');
+            } else {
+                try {
+                    observed.add(token.getDescribe().getName());
+                } catch (Exception e) {
+                    observed.add(e.getTypeName() + ': ' + e.getMessage());
+                }
+            }
+        }
+        return String.join(observed, ';');
+    }
+
+    public static String publicInventory() {
+        Map<String, Schema.SObjectField> fields = Schema.getGlobalDescribe().get('G2Inventory__mdt').getDescribe().fields.getMap();
+        List<String> observationKeys = new List<String>(fields.keySet());
+        observationKeys.sort();
+        String observation = String.join(observationKeys, ',');
+        for (String fieldName : new List<String>{'SystemModstamp', 'DeveloperName', 'G2NoSuchField'}) {
+            observation += ';' + fields.keySet().contains(fieldName.toLowerCase())
+                + ',' + fields.containsKey(fieldName) + ',' + (fields.get(fieldName) != null);
+        }
+        return observation;
+    }
+
+    public static String protectedInventory() {
+        Map<String, Schema.SObjectField> fields = Schema.getGlobalDescribe().get('G2ProtectedInventory__mdt').getDescribe().fields.getMap();
+        List<String> observationKeys = new List<String>(fields.keySet());
+        observationKeys.sort();
+        String observation = String.join(observationKeys, ',');
+        for (String fieldName : new List<String>{'SystemModstamp', 'DeveloperName', 'G2NoSuchField'}) {
+            observation += ';' + fields.keySet().contains(fieldName.toLowerCase())
+                + ',' + fields.containsKey(fieldName) + ',' + (fields.get(fieldName) != null);
+        }
+        return observation;
+    }
+
+    public static String networkInventory() {
+        Map<String, Schema.SObjectField> fields = Schema.getGlobalDescribe().get('Network').getDescribe().fields.getMap();
+        List<String> observationKeys = new List<String>(fields.keySet());
+        observationKeys.sort();
+        String observation = String.join(observationKeys, ',');
+        for (String fieldName : new List<String>{'Name', 'G2NoSuchField'}) {
+            observation += ';' + fields.keySet().contains(fieldName.toLowerCase())
+                + ',' + fields.containsKey(fieldName) + ',' + (fields.get(fieldName) != null);
+        }
+        return observation;
+    }
+}

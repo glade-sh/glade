@@ -177,8 +177,15 @@ type Field struct {
 	InitializerColumn int
 }
 
+// The debugger serializes exported fields of an embedded struct to JSON.
+// Gob skips the private embed; the test cache keeps its optional heap record.
+type savedClassHeap struct {
+	SavedLineBytes int `json:"savedHeapLineBytes,omitempty"`
+}
+
 type Class struct {
 	SourceUnit string
+	savedClassHeap
 	// PlatformType records a standard-platform symbol, independent of its name.
 	PlatformType         bool
 	Name                 string
@@ -209,6 +216,11 @@ type Class struct {
 	// LazyClassSet.
 	lazy *lazyClass
 }
+
+// SavedHeapLineBytes returns the size of the saved class's source line lists.
+func (class *Class) SavedHeapLineBytes() int { return class.SavedLineBytes }
+
+func (class *Class) SetSavedHeapLineBytes(size int) { class.SavedLineBytes = size }
 
 func (vm *VM) RegisterClass(class Class) error {
 	if class.Name == "" {
@@ -478,6 +490,7 @@ func mergeDuplicateClass(existing, incoming Class) Class {
 	}
 	merged.Modifiers = mergeStrings(merged.Modifiers, incoming.Modifiers)
 	if preferIncoming {
+		merged.SavedLineBytes = incoming.SavedLineBytes
 		merged.IsAbstract = incoming.IsAbstract
 		merged.IsInterface = incoming.IsInterface
 		merged.Nested = incoming.Nested
@@ -709,17 +722,36 @@ func (vm *VM) ensureClassInitialized(className string) error {
 		return err
 	}
 	vm.staticInitState[canonical] = staticInitDone
-	loadedClass := vm.testExecutionEntry != nil && vm.currentMethod.ClassName != "" &&
+	if entry := vm.testExecutionEntry; entry != nil && entry.heapClass != "" {
+		if !strings.EqualFold(canonical, entry.heapClass) {
+			entry.heapBase += class.SavedLineBytes
+			return vm.checkSavedClassLoadHeap(&class)
+		}
+		return nil
+	}
+	if class.SavedLineBytes > 0 && vm.anonymousEntryBytes() != 0 {
+		vm.anonymousHeap.bytes += class.SavedLineBytes
+	}
+	distinctClass := vm.testExecutionEntry != nil && vm.currentMethod.ClassName != "" &&
 		!strings.EqualFold(canonical, vm.currentMethod.ClassName) &&
-		!class.PlatformType && len(class.EnumValues) == 0 && vm.hasNativeHostedExpressionSizes()
-	if loadedClass {
+		!class.PlatformType && len(class.EnumValues) == 0
+	loadedClass := distinctClass && vm.hasNativeHostedExpressionSizes()
+	sampledLoad := distinctClass && vm.limits.heapSampleCount != 0 && vm.samplesSavedTestOperandSizes()
+	if loadedClass || sampledLoad && len(class.Methods) != 0 {
 		vm.limits.heapClassBytes++
 	}
 	// A saved named test already retained its entry class at startup.
 	// Each other initialized source class retains its declaration line table.
 	if entry := vm.testExecutionEntry; entry != nil && entry.heapBase > 0 && !class.PlatformType && !class.Dependency && len(class.EnumValues) == 0 {
 		if !strings.EqualFold(canonical, entry.className) {
-			vm.limits.heapTestClassBytes += heapDeclarationLineBytes(class)
+			if sampledLoad {
+				// The explicit sample charges one byte for a class with methods.
+				if len(class.Methods) != 0 {
+					vm.limits.heapTestClassBytes++
+				}
+			} else {
+				vm.limits.heapTestClassBytes += heapDeclarationLineBytes(class)
+			}
 		}
 	} else if loadedClass {
 		vm.limits.heapTestClassBytes++

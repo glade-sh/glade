@@ -40,7 +40,7 @@ func TestCase349BusinessRecordTypeNativeRows(t *testing.T) {
 		}
 		count++
 	}
-	if count != 4 {
-		t.Fatalf("business native rows: got %d, want 4", count)
+	if count != 19*2 {
+		t.Fatalf("business native rows: got %d, want %d", count, 19*2)
 	}
 }

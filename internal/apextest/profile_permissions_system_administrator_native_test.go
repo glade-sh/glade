@@ -2,17 +2,21 @@ package apextest
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // NATIVE rows: testdata/conformance/profile_permissions_system_administrator/org.tsv.
 // The running System Administrator Profile and its profile-owned PermissionSet
-// carry the listed Permissions flags as true at API 62.0 and 67.0. The 62.0 list
-// is a subset of the 67.0 list. Glade seeds the 67.0 list, restricted to fields
-// its standard schema declares, because the seed has no API version.
+// carry the listed Permissions flags as true in the plain Developer org shape.
+// Compare every captured API, allowing the baseline flags from the version-
+// independent seed to appear wherever the schema exposes them.
 func TestProfilePermissionsSystemAdministratorNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/profile_permissions_system_administrator"
 	read := func(path string) string {
@@ -51,9 +55,15 @@ func TestProfilePermissionsSystemAdministratorNativeConformance(t *testing.T) {
 	probe := "@IsTest private class ProfilePermProbe { @IsTest static void observe() {\nList<String> OUT = new List<String>();\n" +
 		strings.ReplaceAll(apex, "System.debug(", "OUT.add(") + "\nSystem.assert(false, String.join(OUT, '~'));\n} }"
 	for _, api := range []string{"62.0", "67.0"} {
+		if _, ok := nativeProfile[api]; !ok {
+			t.Fatalf("missing native profile rows for API %s", api)
+		}
+	}
+	for _, api := range slices.Sorted(maps.Keys(nativeProfile)) {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes/ProfilePermProbe.cls"), probe)
 			index := loadTestIndex(t, root)
 			run := Run(index, Options{SelectedClasses: []string{"ProfilePermProbe"}, SelectedMethod: "observe", NoDiskCache: true, Parallelism: 1})
@@ -77,7 +87,7 @@ func TestProfilePermissionsSystemAdministratorNativeConformance(t *testing.T) {
 				}
 			}
 			for name := range glade {
-				if !nativeProfile["67.0"][name] {
+				if !nativeProfile["67.0"][name] && !nativeProfile[api][name] {
 					extra = append(extra, name)
 				}
 			}
@@ -108,4 +118,69 @@ func schemaLacksPermission(name string) bool {
 		return true
 	}
 	return false
+}
+
+// The recapture used the same Developer scratch org as the Process Builder probes.
+const profilePermissionRecaptureShape = `{"edition":"Developer","features":["PersonAccounts"],"settings":{"flowSettings":{"enableFlowDeployAsActiveEnabled":true}}}`
+
+// Replay the original anonymous body at its endpoint version, comparing both
+// full field lists, their counts, null counts and profile ownership markers.
+func TestProfilePermissionsAdministratorAnonymousAPIMatrix(t *testing.T) {
+	const dir = "testdata/conformance/profile_permissions_system_administrator"
+	body, err := os.ReadFile(filepath.Join(dir, "run.apex"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const header = "id,api,route,compiled,success,outcome,class_api,trigger_api,residue"
+	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), header)
+	personAccounts := readReleaseGateTSV(t, filepath.Join(dir, "person-accounts-api68.tsv"), header)
+	if len(personAccounts) != 1 || personAccounts[0][1] != "68.0" {
+		t.Fatal("expected one API 68 Person Accounts capture")
+	}
+	seen := map[string]bool{}
+	for _, row := range rows {
+		api := row[1]
+		if api == "68.0" {
+			row = personAccounts[0]
+		}
+		if seen[api] || row[0] != "prof" || row[2] != "anonymous" || row[3] != "True" || row[4] != "True" || row[6] != "n/a" || row[7] != "n/a" || row[8] != "0" {
+			t.Fatalf("invalid native capture for %s", api)
+		}
+		seen[api] = true
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
+			shape := profilePermissionRecaptureShape
+			if api == "62.0" || api == "67.0" {
+				shape = `{"edition":"Developer"}`
+			}
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), shape)
+			writeFile(t, filepath.Join(root, "force-app", ".gitkeep"), "")
+			index := loadTestIndex(t, root)
+			org := OrgFromIndex(index)
+			org.APIVersion = api
+			machine := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org}).newMachine()
+			machine.SetToolingExecuteAnonymous(true)
+			program, err := vm.CompileAnonymousWithOptions(string(body), vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := strings.Split(strings.ReplaceAll(row[5], "&#124;", "|"), ";")
+			if !slices.Equal(result.Debug, want) {
+				t.Fatalf("Glade %v\nnative %v", result.Debug, want)
+			}
+		})
+	}
+	if len(rows) != 19 {
+		t.Fatalf("got %d native rows, want 19", len(rows))
+	}
+	for major := 50; major <= 68; major++ {
+		if !seen[fmt.Sprintf("%d.0", major)] {
+			t.Errorf("missing native row for API %d.0", major)
+		}
+	}
 }

@@ -8,3 +8,45 @@ api	object	status	message	fields
 67.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
 62.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
 67.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+51.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+51.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+51.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+52.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+52.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+52.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+53.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+53.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+53.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+54.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+54.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+54.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+55.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+55.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+55.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+56.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+56.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+56.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+57.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+57.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+57.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+59.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+59.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+59.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+60.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+60.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+60.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+61.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+61.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+61.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+63.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+63.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+63.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+64.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+64.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+64.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+65.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+65.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+65.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId
+66.0	MessagingSession	REQUIRED_FIELD_MISSING	Required fields are missing: [MessagingChannelId, MessagingEndUserId, Status]	MessagingChannelId,MessagingEndUserId,Status
+66.0	MessagingEndUser	REQUIRED_FIELD_MISSING	Required fields are missing: [Name, MessagingChannelId, MessageType, MessagingPlatformKey]	Name,MessagingChannelId,MessageType,MessagingPlatformKey
+66.0	ConversationEntry	REQUIRED_FIELD_MISSING	Required fields are missing: [ConversationId]	ConversationId

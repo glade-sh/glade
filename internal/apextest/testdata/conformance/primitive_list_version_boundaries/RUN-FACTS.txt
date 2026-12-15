@@ -1,5 +1,5 @@
 route=istest
-rows=135
+rows=855
 deployment_success=true
 transport=System.assert
 source_sha256:force-app/main/default/classes/ScalarListTest62.cls=5b0c3ba0af1e7ce5b133aaf46b936abca72b0c32428de0d47d2aded25d33dae0
@@ -15,3 +15,7 @@ source_sha256:force-app/main/default/classes/ScalarListView54.cls-meta.xml=dcebf
 source_sha256:force-app/main/default/classes/ScalarListView55.cls=9f7569759fab09f3668b824a4099def3a7b21e61aa74a7324ccb54697c6e40c7
 source_sha256:force-app/main/default/classes/ScalarListView55.cls-meta.xml=eddd886d651f7c9857f1b5af992f8177a606e17eb368c9f0fa0e2fefea18e461
 source_sha256:sfdx-project.json=16d69414fb91910070b2f6f20de81ed848b742cc25e88a4b43396582e5a5649d
+
+Captured on 2026-12-07 in a Developer scratch org.
+Replayed the 45 test methods of the API 62.0 caller source at each missing caller API under its versioned class name.
+The saved helper versions remained 53.0, 54.0 and 55.0. The transport was the existing forced assertion.

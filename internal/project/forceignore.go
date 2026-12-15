@@ -19,6 +19,9 @@ const ForceIgnoreFileName = ".forceignore"
 // defaults apply only when a readable .forceignore exists, before its rules.
 var forceIgnoreDefaults = parseForceIgnore("*.dup\npackage2-descriptor.json\npackage2-manifest.json")
 
+// forceIgnoreHidden is the CLI default `**/.*`, for callers that read hidden entries.
+var forceIgnoreHidden = parseForceIgnore(".*")
+
 // forceIgnoreFile is one parsed .forceignore. Patterns use gitignore syntax and
 // are relative to the directory that holds the file.
 type forceIgnoreFile struct {
@@ -29,6 +32,8 @@ type forceIgnoreFile struct {
 	// dirs memoizes whether a directory under dir is ignored, keyed by its
 	// slash-separated path relative to dir.
 	dirs map[string]bool
+	// withHidden is this file with the CLI's dot-entry default ahead of its rules.
+	withHidden *forceIgnoreFile
 }
 
 type forceIgnoreRule struct {
@@ -124,15 +129,47 @@ func (s *forceIgnoreSet) Files() []string {
 // also excluded when its paired -meta.xml is ignored, because the deploy then
 // drops the whole component.
 func (s *forceIgnoreSet) Ignored(path string) bool {
+	return s.ignored(path, false)
+}
+
+// SourceIgnored is Ignored for a path the source walker has not filtered. The
+// Salesforce CLI ignores dot-prefixed files and directories only when a
+// readable .forceignore exists, and a later rule there can include one again.
+func (s *forceIgnoreSet) SourceIgnored(path string) bool {
+	return s.ignored(path, true)
+}
+
+// IncludesHidden reports whether a readable .forceignore governs path and
+// does not ignore it, so the source walker reads that dot-prefixed entry
+// because the file re-includes it.
+func (s *forceIgnoreSet) IncludesHidden(path string) bool {
 	if s == nil {
 		return false
 	}
-	return s.governing(filepath.Dir(path)).ignored(path)
+	fi := s.governing(filepath.Dir(path))
+	return fi != nil && len(fi.rules) > 0 && !fi.sourceIgnored(path, true)
+}
+
+func (s *forceIgnoreSet) ignored(path string, hidden bool) bool {
+	if s == nil {
+		return false
+	}
+	return s.governing(filepath.Dir(path)).sourceIgnored(path, hidden)
 }
 
 func (fi *forceIgnoreFile) ignored(path string) bool {
+	return fi.sourceIgnored(path, false)
+}
+
+func (fi *forceIgnoreFile) sourceIgnored(path string, hidden bool) bool {
 	if fi == nil || len(fi.rules) == 0 {
 		return false
+	}
+	if hidden {
+		if fi.withHidden == nil {
+			fi.withHidden = newForceIgnoreFile(fi.dir, slices.Concat(forceIgnoreHidden, fi.rules))
+		}
+		fi = fi.withHidden
 	}
 	if !strings.HasPrefix(path, fi.prefix) {
 		return false

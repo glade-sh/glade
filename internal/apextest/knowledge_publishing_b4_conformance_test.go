@@ -14,7 +14,7 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Replays captured rows from both native routes at both source versions.
+// Replays captured rows from both native routes at each source version.
 func TestKnowledgePublishingB4LifecycleConformance(t *testing.T) {
 	runKnowledgeB4Rows(t, "", "B4Lifecycle", map[string]string{
 		"draft": "Draft:0:en_US", "published": "Online:1", "edit_parent": "false",
@@ -71,7 +71,7 @@ func runKnowledgeB4Rows(t *testing.T, prefix, className string, want map[string]
 			seen[key][row[2]] = row[3]
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		for _, route := range []string{"anonymous", "isTest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				expected := seen[api+"/"+route]

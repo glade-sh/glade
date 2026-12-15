@@ -39,13 +39,13 @@ func TestRuntimeRESTAPICLIContext(t *testing.T) {
 				if tc.version != "" {
 					args = append(args, "--runtime-rest-api-version", tc.version)
 				}
-				run := runNoCacheRoutingInvocation(t, fixture.projectRoot, args...)
+				run := runNoCacheRoutingInvocation(t, fixture.projectRoot, 2, args...)
 				if run.RuntimeRESTAPIVersion != tc.effective || run.Summary().Total != 1 || run.Summary().Passed != 1 {
 					t.Fatalf("context lost: %#v", run)
 				}
 			}
 			// Existing whole-class shard selection keeps the explicit runtime context.
-			run := runNoCacheRoutingInvocation(t, fixture.projectRoot, mode, "--filter", "explicitContext", "--runtime-rest-api-version", "67.0", "--shard-count", "1", "--shard-index", "0", "--parallelism", "1")
+			run := runNoCacheRoutingInvocation(t, fixture.projectRoot, 2, mode, "--filter", "explicitContext", "--runtime-rest-api-version", "67.0", "--shard-count", "1", "--shard-index", "0", "--parallelism", "1")
 			if run.RuntimeRESTAPIVersion != "67.0" || run.Summary().Total != 1 || run.Summary().Passed != 1 {
 				t.Fatalf("shard context lost: %#v", run)
 			}

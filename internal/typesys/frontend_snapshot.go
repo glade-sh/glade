@@ -13,15 +13,17 @@ import (
 	"reflect"
 	"slices"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 )
 
 // FrontendSnapshotVersion is local to the frontend disk representation. It is
-// deliberately independent of the semantic and platform ABIs. Version 8
-// preserves the API version declared in companion metadata.
-const FrontendSnapshotVersion = 8
+// deliberately independent of the semantic and platform ABIs. Version 9
+// preserves the API version declared in companion metadata and retains
+// opening tag positions for source field diagnostics.
+const FrontendSnapshotVersion = 9
 
 // These wire types explicitly retain fields excluded from public symbol JSON.
 // JSON also preserves optional false/zero scalar pointers, unlike raw Gob.
@@ -49,6 +51,14 @@ func (field frontendField) MarshalJSON() ([]byte, error) {
 	}
 	data = append(data[:len(data)-1], `,"file":`...)
 	data = append(data, file...)
+	if field.FieldStart.Line != 0 {
+		position, err := json.Marshal(field.FieldStart)
+		if err != nil {
+			return nil, err
+		}
+		data = append(data, `,"fieldStart":`...)
+		data = append(data, position...)
+	}
 	data = append(data, `,"childRelationshipNameInferred":`...)
 	data = fmt.Appendf(data, "%t}", field.ChildRelationshipNameInferred)
 	return data, nil
@@ -59,12 +69,14 @@ func (field *frontendField) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var extra struct {
-		File                          string `json:"file"`
-		ChildRelationshipNameInferred bool   `json:"childRelationshipNameInferred"`
+		FieldStart                    diagnostic.Position `json:"fieldStart"`
+		File                          string              `json:"file"`
+		ChildRelationshipNameInferred bool                `json:"childRelationshipNameInferred"`
 	}
 	if err := json.Unmarshal(data, &extra); err != nil {
 		return err
 	}
+	field.FieldStart = extra.FieldStart
 	field.File = extra.File
 	field.ChildRelationshipNameInferred = extra.ChildRelationshipNameInferred
 	return nil
@@ -546,6 +558,11 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 	idx.projectIdentity = wire.ProjectIdentity
 	if (inputs == nil && !MatchesProjectIdentity(idx, p)) || (inputs != nil && idx.projectIdentity != inputs.projects[p.Root]) {
 		return Index{}, BuildArtifacts{}, errors.New("frontend project identity changed")
+	}
+	var slackErr error
+	idx.slackCatalog, slackErr = loadSlackCatalog(p)
+	if slackErr != nil {
+		return Index{}, BuildArtifacts{}, slackErr
 	}
 	// Recreate only schema composition, never source symbols. Include removals,
 	// dependency projections and metadata records in the exact comparison.

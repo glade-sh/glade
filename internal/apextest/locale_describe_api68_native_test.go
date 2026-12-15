@@ -8,9 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -29,13 +31,50 @@ func TestNativeLocaleDescribeMixedRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 27 || !reflect.DeepEqual(rows[0], []string{"route", "transport_api", "first_source_api", "second_source_api", "observation"}) {
+	if len(rows) != 39 || !reflect.DeepEqual(rows[0], []string{"route", "transport_api", "first_source_api", "second_source_api", "observation"}) {
 		t.Fatalf("unexpected cross-version fixture shape: %d rows", len(rows))
 	}
 	intermediate := map[string]bool{}
+	early := map[string]bool{}
 	for _, row := range rows[1:] {
 		if len(row) != 5 {
 			t.Fatalf("bad cross-version row: %q", row)
+		}
+		version, _ := strconv.Atoi(strings.TrimSuffix(row[2], ".0"))
+		if version >= 50 && version < 62 {
+			if row[0] != "anonymous" || row[1] != row[2] || row[3] != "" || early[row[2]] {
+				t.Fatalf("invalid early API control: %q", row)
+			}
+			early[row[2]] = true
+			t.Run("anonymous/rest="+row[1]+"/"+row[2], func(t *testing.T) {
+				const source = `List<Schema.PicklistEntry> entries = User.LocaleSidKey.getDescribe().getPicklistValues();
+Set<String> values = new Set<String>();
+for (Schema.PicklistEntry entry : entries) values.add(entry.getValue());
+System.debug(JSON.serialize(new Map<String,Object>{'count'=>entries.size(),
+    'en_BR'=>values.contains('en_BR'), 'en_MX'=>values.contains('en_MX'), 'en_SA'=>values.contains('en_SA')}));`
+				program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: row[1]})
+				if err != nil {
+					t.Fatal(err)
+				}
+				machine := vm.New(nil)
+				org := storage.NewOrgState()
+				org.APIVersion = row[1]
+				machine.SetOrg(&org)
+				result, err := machine.Execute(program)
+				if err != nil || len(result.Debug) != 1 {
+					t.Fatalf("expected one describe observation, got %v: %v", result.Debug, err)
+				}
+				var got, want map[string]any
+				if err := json.Unmarshal([]byte(result.Debug[0]), &got); err != nil {
+					t.Fatal(err)
+				}
+				if err := json.Unmarshal([]byte(row[4]), &want); err != nil {
+					t.Fatal(err)
+				}
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("native %v, Glade %v", want, got)
+				}
+			})
 		}
 		if row[2] == "63.0" || row[2] == "64.0" || row[2] == "65.0" || row[2] == "66.0" {
 			var got map[string]any
@@ -47,6 +86,9 @@ func TestNativeLocaleDescribeMixedRoutes(t *testing.T) {
 			}
 			intermediate[row[2]] = true
 		}
+	}
+	if len(early) != 12 {
+		t.Fatalf("missing early API controls: %v", early)
 	}
 	if len(intermediate) != 4 {
 		t.Fatalf("missing intermediate controls: %v", intermediate)

@@ -1,0 +1,1 @@
+@IsTest private class NvRollbackLegacyTest {@IsTest static void probe(){System.assert(false,'OBS|'+NvRollbackLegacy.callAfterRollback());}}

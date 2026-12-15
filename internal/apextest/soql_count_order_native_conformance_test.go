@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -28,7 +29,8 @@ func TestSOQLCountOrderNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 149 {
+	const firstAPI, lastAPI, rowsPerAPI = 50, 68, 74
+	if err != nil || len(rows) != 1+(lastAPI-firstAPI+1)*rowsPerAPI {
 		t.Fatalf("native rows=%d err=%v", len(rows), err)
 	}
 	compileSource, err := os.ReadFile(filepath.Join(fixture, "compile-cases.json"))
@@ -39,8 +41,23 @@ func TestSOQLCountOrderNativeConformance(t *testing.T) {
 	if err := json.Unmarshal(compileSource, &compileCases); err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
+			keys := make(map[[3]string]bool, rowsPerAPI)
+			for _, row := range rows[1:] {
+				if row[0] != api {
+					continue
+				}
+				key := [3]string{row[1], row[2], row[3]}
+				if keys[key] {
+					t.Fatalf("duplicate native observation %v", key)
+				}
+				keys[key] = true
+			}
+			if len(keys) != rowsPerAPI {
+				t.Fatalf("native rows=%d, want %d", len(keys), rowsPerAPI)
+			}
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
 			if err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {

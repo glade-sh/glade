@@ -1,0 +1,3 @@
+API 50.0–68.0 follow-up\nDeployed the retained project in a Developer scratch org with
+ApexUserModeWithPermset enabled. Verified saved class APIs with Tooling
+and captured the OBSERVED JSON from the original test methods.

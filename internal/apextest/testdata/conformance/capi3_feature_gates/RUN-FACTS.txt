@@ -1,0 +1,17 @@
+Native Salesforce capture, 2026-12-06 UTC.
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.
+
+Route: check-only Metadata API deployment with NoTestRun.
+Metadata transport API: 67.0. Each ApexClass sidecar specifies the source API.
+Each synthetic class has one method containing a declaration of one table
+service type. No tests or declarations are executed. Successful compilation
+records yes. A compiler diagnostic rejecting the service type records no.
+
+One Developer scratch org provisioned with OrderManagement.
+The scratch-shape column lists enabled metadata settings. Each captured
+shape matched all 98 existing service results in an API 62.0 control.
+Captured shapes:
+  features=OrderManagement
+  features=OrderManagement; settings=orderManagementSettings.enableOrderManagement
+  features=OrderManagement; settings=orderManagementSettings.enableOrderManagement,orderSettings.enableOrders,orderSettings.enableEnhancedCommerceOrders
+  features=OrderManagement; settings=orderSettings.enableOrders,orderSettings.enableEnhancedCommerceOrders

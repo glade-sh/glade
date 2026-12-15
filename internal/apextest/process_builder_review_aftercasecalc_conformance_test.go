@@ -48,7 +48,7 @@ func TestProcessBuilderReviewAfterCaseCalcAnonymousNativeConformance(t *testing.
 			t.Fatal(err)
 		}
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCaseCases", "")
 	loaded, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +66,7 @@ func TestProcessBuilderReviewAfterCaseCalcAnonymousNativeConformance(t *testing.
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index, class := indexForAPI(t, api)
 			org := orgFromIndex(index)
 			if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
 				t.Fatal(err)
@@ -80,7 +81,6 @@ func TestProcessBuilderReviewAfterCaseCalcAnonymousNativeConformance(t *testing.
 					t.Fatal(err)
 				}
 			}
-			class := "FernCaseCases" + strings.TrimSuffix(api, ".0")
 			program, err := vm.CompileAnonymousWithOptions("System.debug('FERNROW' + "+class+"."+name+"());", vm.CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)
@@ -141,7 +141,7 @@ func TestProcessBuilderReviewAfterCaseCalcNamedNativeConformance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCaseCases", "Test")
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
 		fields := strings.Split(line, "\t")
@@ -154,7 +154,7 @@ func TestProcessBuilderReviewAfterCaseCalcNamedNativeConformance(t *testing.T) {
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
-			class := "FernCaseCases" + strings.TrimSuffix(api, ".0") + "Test"
+			index, class := indexForAPI(t, api)
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 			n := 0
 			const marker = "Expected: SENTINEL, Actual: "
@@ -180,7 +180,7 @@ func TestProcessBuilderReviewAfterCaseCalcNamedNativeConformance(t *testing.T) {
 
 		})
 	}
-	if count != 10 {
+	if count != 95 {
 		t.Fatalf("got %d rows", count)
 	}
 }

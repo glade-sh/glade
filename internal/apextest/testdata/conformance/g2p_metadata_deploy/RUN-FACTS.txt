@@ -1,0 +1,35 @@
+Captured on 2026-12-02 in a fresh Developer scratch org. All rows are
+check-only Metadata API deployments. The package.xml version and transport
+API version both match the api column, from 50.0 through 68.0 inclusive.
+The capture used sf project deploy start --metadata-dir --dry-run and the
+Salesforce CLI's Metadata API deploy client. Results are per component.
+Where a batch response omitted a component, the capture deployed that
+component individually. Rejected rows preserve the native problem string.
+Accepted rows record a successful component or single-component deployment.
+The public fixture uses fixturepkg for the installed namespace throughout.
+This substitution preserves the type and record names, punctuation and casing.
+
+Synthetic setup deployed once before validation
+  GmLocal__mdt, a public custom metadata type.
+  GmPrefs__c, a hierarchy custom setting with checkbox GmFlag__c.
+
+Synthetic cases per API
+  missing_type deploys GmMissing.Sample with no GmMissing__mdt definition.
+  local_type deploys GmLocal.Sample to the setup type.
+  absent_namespace_same_local deploys gmghost__GmLocal.Sample. The local
+  type exists and the explicitly named namespace is absent.
+  GmSetup, GmNot, GmTrue and GmFalse are Account checkbox fields. Their
+  authored defaultValue is $Setup.GmPrefs__c.GmFlag__c, NOT(false), true
+  and false, respectively.
+  GmPresent and GmOmitted are en_US master labels with value Sample.
+  The first has shortDescription Description and the second omits it.
+
+Installed package cases
+  A Tooling API InstalledSubscriberPackage query found zero packages before
+  installation. The existing synthetic NS113B-20261012-beta-01 managed
+  package was installed into this scratch org. The capture confirmed its
+  installed version and namespace before deploying either subscriber record.
+  The fixture package supplies the public type fixturepkg__Ns113bFlag__mdt.
+  installed_missing_type deploys fixturepkg__GmMissing.Sample.
+  installed_present_type deploys fixturepkg__Ns113bFlag.GmSample.
+  Both subscriber records are unprotected with label Sample.

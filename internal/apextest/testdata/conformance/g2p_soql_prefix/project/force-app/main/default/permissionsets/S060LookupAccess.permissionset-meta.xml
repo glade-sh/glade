@@ -1,0 +1,4 @@
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fieldPermissions><editable>true</editable><field>Contact.S060Parent__c</field><readable>true</readable></fieldPermissions>
+  <label>S060 Lookup Access</label>
+</PermissionSet>

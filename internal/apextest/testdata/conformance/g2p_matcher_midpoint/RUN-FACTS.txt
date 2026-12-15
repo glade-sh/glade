@@ -1,0 +1,3 @@
+Existing Salesforce observations from a74366f386db7a00073b4750facafe53df382a09
+Source: advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G5.tsv
+Source lines 33. Each explicitly reported API range is expanded by route and case; observations are unchanged.

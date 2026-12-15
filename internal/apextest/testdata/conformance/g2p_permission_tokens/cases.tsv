@@ -1,0 +1,9 @@
+id	apis	route	source	ledger_rows
+TokenProfileIntroduced	50.0-68.0	istest	TokenProfileIntroduced.cls	1118
+TokenProfileKnown	50.0-68.0	istest	TokenProfileKnown.cls	1118
+TokenProfileRetired	50.0-68.0	istest	TokenProfileRetired.cls	1118
+TokenProfileUnknown	50.0-68.0	istest	TokenProfileUnknown.cls	1118
+TokenPermissionSetIntroduced	50.0-68.0	istest	TokenPermissionSetIntroduced.cls	1118
+TokenPermissionSetKnown	50.0-68.0	istest	TokenPermissionSetKnown.cls	1118
+TokenPermissionSetRetired	50.0-68.0	istest	TokenPermissionSetRetired.cls	1118
+TokenPermissionSetUnknown	50.0-68.0	istest	TokenPermissionSetUnknown.cls	1118

@@ -46,11 +46,6 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	}
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: opts.progressMode})
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseStart, Phase: "dev lwc", Label: "Loading project"})
-	p, err := project.Load(opts.root)
-	if err != nil {
-		renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
-		return err
-	}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev lwc", Label: "Resolving selected context", Current: 1, Total: 6})
 	selection, err := opts.selection()
 	if err != nil {
@@ -58,12 +53,13 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		return err
 	}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev lwc", Label: "Indexing symbols", Current: 2, Total: 6})
-	index, err := loadIndex(opts.root)
+	state, err := loadDevProject(opts.root, loadProjectIndex)
 	if err != nil {
 		renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
 		return err
 	}
-	org := apextest.OrgFromIndex(index)
+	p := state.source.Project
+	org := apextest.OrgFromIndex(state.index)
 	var store *storage.SQLiteStore
 	if opts.dbPath != "" {
 		renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev lwc", Label: "Loading local database", Current: 3, Total: 6})
@@ -82,18 +78,13 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 			return err
 		}
 	}
-	source, err := server.NewSourceMetadataFromProject(p)
-	if err != nil {
-		renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
-		return err
-	}
-	handler := server.NewWithSource(&org, source)
+	handler := server.NewWithSource(&org, state.source)
 	if store != nil {
-		handler = server.NewWithStoreAndSource(&org, store, source)
+		handler = server.NewWithStoreAndSource(&org, store, state.source)
 	}
 	handler.PublicDemo = opts.publicDemo
 	defer handler.Close()
-	installDevVFRuntime(handler, index)
+	handler.SetProjectRuntime(state.index, state.runtime, state.runtimeErr)
 	if root, err := gladehome.EnsureRoot(); err != nil {
 		renderer.Render(cliui.Event{Kind: cliui.EventWarn, Phase: "dev lwc", Label: "LWC toolchain unavailable", Detail: err.Error()})
 	} else {

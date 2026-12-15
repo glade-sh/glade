@@ -11,8 +11,12 @@ func TestOrganizationSharingDefaultsPreserveStoredNull(t *testing.T) {
 	org := storage.NewOrgState()
 	storage.EnsureStandardObject(&org, "Organization")
 	org.Objects["Account"] = storage.ObjectState{Definition: storage.ObjectDefinition{SharingModel: "Private"}}
+	org.Objects["Case"] = storage.ObjectState{Definition: storage.ObjectDefinition{SharingModel: "ReadWriteTransfer"}}
+	org.Objects["Lead"] = storage.ObjectState{Definition: storage.ObjectDefinition{SharingModel: "ReadWriteTransfer"}}
 	for _, tc := range []struct{ field, derived string }{
 		{"DefaultAccountAccess", "None"},
+		{"DefaultCaseAccess", "ReadEditTransfer"},
+		{"DefaultLeadAccess", "ReadEditTransfer"},
 		{"DefaultContactAccess", "ControlledByParent"},
 	} {
 		t.Run(tc.field, func(t *testing.T) {

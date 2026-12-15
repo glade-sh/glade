@@ -25,8 +25,18 @@ func finalCollectionPrefixCandidate(target ir.Expr, name string, mapGet, field b
 }
 
 // IsSignedIntegerIndex identifies an explicit unary sign on an Integer literal.
+// The sign may apply to a parenthesized or signed literal: +(-1) reaches the
+// same bounds check as -1.
+// NATIVE signed and parenthesized index reaches the bounds check
+// g2p_final_collection_increment/org.tsv:288 anonymous 62.0
 func IsSignedIntegerIndex(expr ir.Expr) bool {
-	if expr.Kind != ir.ExprUnary || (expr.Operator != "+" && expr.Operator != "-") || expr.Left == nil || expr.Left.Kind != ir.ExprLiteral {
+	if expr.Kind != ir.ExprUnary || (expr.Operator != "+" && expr.Operator != "-") || expr.Left == nil {
+		return false
+	}
+	if expr.Left.Kind == ir.ExprUnary {
+		return IsSignedIntegerIndex(*expr.Left)
+	}
+	if expr.Left.Kind != ir.ExprLiteral {
 		return false
 	}
 	_, err := strconv.ParseInt(expr.Left.Value, 10, 64)
@@ -127,4 +137,8 @@ func (vm *VM) mapFieldIncrementReceiver(inst ir.Instruction, result *Result) (Va
 		return Null, false
 	}
 	return receiver, true
+}
+
+func objectHeldAsLong(value Value) bool {
+	return value.Kind == ValueObject && strings.EqualFold(canonicalRuntimePlatformType(value.Static), "Long")
 }

@@ -152,6 +152,7 @@ type DescribeSObjectResult struct {
 
 	ExternalSharingModel  string `json:"externalSharingModel,omitempty"`
 	completeFieldSnapshot bool
+	deploymentOrdinal     int
 }
 
 type DescribeFieldResult struct {
@@ -269,6 +270,7 @@ func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
 		}
 		describe.ExternalSharingModel = object.ExternalSharingModel
 		describe.completeFieldSnapshot = object.HasCompleteFieldSnapshot()
+		describe.deploymentOrdinal = object.DeploymentOrdinal
 
 		if parent, generated := generatedShareParents[strings.ToLower(object.Name)]; generated {
 			describe.Metadata = map[string]string{"kind": "generatedShare", "parentObject": parent}
@@ -492,6 +494,13 @@ func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
 		}
 		definition := ToObjectDefinition(describe)
 		storage.EnsureStandardObjectFields(&definition)
+		if len(object.Fields) != 0 && storage.IsKnownStandardObject(object.Name) {
+			declared := make([]string, 0, len(object.Fields))
+			for _, field := range object.Fields {
+				declared = append(declared, field.Name)
+			}
+			storage.RecordConfiguredSavedLookupInputs(&definition, declared)
+		}
 		registry.Objects[object.Name] = FromObjectDefinition(definition)
 	}
 	return registry
@@ -651,6 +660,9 @@ func MergeSchemaObjects(objects []schema.Object) []schema.Object {
 }
 
 func mergeSchemaObject(base, overlay schema.Object) schema.Object {
+	if ordinal := overlay.DeploymentOrdinal; ordinal != 0 && (base.DeploymentOrdinal == 0 || ordinal < base.DeploymentOrdinal) {
+		base.DeploymentOrdinal = ordinal
+	}
 	if overlay.HasCompleteFieldSnapshot() {
 		base.Partial = false
 		base.FieldsComplete = true
@@ -823,6 +835,7 @@ func ToObjectDefinition(describe DescribeSObjectResult) storage.ObjectDefinition
 	}
 	definition.ExternalSharingModel = describe.ExternalSharingModel
 	definition.CompleteFieldSnapshot = describe.completeFieldSnapshot
+	definition.DeploymentOrdinal = describe.deploymentOrdinal
 
 	if describe.Metadata != nil {
 		definition.Metadata = make(map[string]string, len(describe.Metadata))
@@ -928,6 +941,7 @@ func FromObjectDefinition(definition storage.ObjectDefinition) DescribeSObjectRe
 	}
 	describe.ExternalSharingModel = definition.ExternalSharingModel
 	describe.completeFieldSnapshot = definition.CompleteFieldSnapshot
+	describe.deploymentOrdinal = definition.DeploymentOrdinal
 
 	if definition.Metadata != nil {
 		describe.Metadata = make(map[string]string, len(definition.Metadata))

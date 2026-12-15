@@ -86,7 +86,9 @@ func TestHybridLocaleTokensUncapturedNeighbor(t *testing.T) {
 		// The saved API 55 caller also observes these tokens in its API 61 helper.
 		{"EEE|EEEE|u", "fr_FR", "61.0", []string{"Fri", "Friday", "5"}},
 		{"EEE|EEEE|u", "fr_FR", "61.00", []string{"Fri", "Friday", "5"}},
-		{"EEE|EEEE|u", "de_DE", "61.0", []string{"", "", ""}},
+		// Native German observations for both routes at API 61.0.
+		// Native API 61.0 saved-class control in de_sweep/RUN-FACTS.txt.
+		{"EEE|EEEE|u", "de_DE", "61.0", []string{"Fri", "Friday", "5"}},
 		{"EEE|EEEE|u", "fr_FR", "49.0", []string{"", "", ""}},
 	} {
 		fields := newHybridDatetimeFields(days, tc.locale, tc.api)

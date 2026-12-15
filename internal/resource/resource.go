@@ -221,7 +221,7 @@ func loadProject(p project.Project, readMetadata func(string) ([]byte, error)) (
 		readMetadata = p.ReadFile
 	}
 	var registry storage.MetadataRegistry
-	scripts, err := loadDataWeaveResources(p, p.DataWeaveFiles, p.DataWeaveMetas, p.Namespace, p.SourceAPIVersion)
+	scripts, err := loadDataWeaveResources(p)
 	if err != nil {
 		return storage.MetadataRegistry{}, err
 	}
@@ -577,10 +577,6 @@ func remapProjectRegistry(registry *storage.MetadataRegistry, p project.Project)
 	registry.ManagedLabelNamespaces = uniqueNonProjectNamespaces(registry.ManagedLabelNamespaces, p.Namespace)
 	for i := range registry.DataCategoryGroups {
 		registry.DataCategoryGroups[i].SObjectName = remapProjectMetadataName(p, registry.DataCategoryGroups[i].SObjectName)
-	}
-	for i := range registry.DataWeaveResources {
-		registry.DataWeaveResources[i].Name = remapProjectMetadataName(p, registry.DataWeaveResources[i].Name)
-		registry.DataWeaveResources[i].Namespace = namespaceremap.ApplyNamespace(p.NamespaceRemaps, registry.DataWeaveResources[i].Namespace)
 	}
 	for i := range registry.StaticResources {
 		registry.StaticResources[i].Name = remapProjectMetadataName(p, registry.StaticResources[i].Name)

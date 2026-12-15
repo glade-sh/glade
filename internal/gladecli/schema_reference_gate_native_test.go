@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -28,7 +29,7 @@ func TestSchemaReferenceGateProjectRoutesNativeConformance(t *testing.T) {
 	reader := csv.NewReader(bytes.NewReader(raw))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 17 {
+	if err != nil || len(rows) != 1+19*8 {
 		t.Fatalf("native rows=%d err=%v", len(rows), err)
 	}
 	oracle := map[string]bool{}
@@ -36,19 +37,24 @@ func TestSchemaReferenceGateProjectRoutesNativeConformance(t *testing.T) {
 		if len(r) != 5 || (r[3] != "true" && r[3] != "false") {
 			t.Fatalf("invalid native row: %v", r)
 		}
-		oracle[strings.Join(r[:3], "/")] = r[3] == "true"
+		key := strings.Join(r[:3], "/")
+		if _, exists := oracle[key]; exists {
+			t.Fatalf("duplicate native row: %v", r)
+		}
+		oracle[key] = r[3] == "true"
+	}
+	type fixtureCase struct {
+		API             string            `json:"api"`
+		ID              string            `json:"id"`
+		Files           map[string]string `json:"files"`
+		FieldPath       string            `json:"fieldPath"`
+		IndependentTest string            `json:"independentTest"`
+		DependentTest   string            `json:"dependentTest"`
+		Anonymous       string            `json:"anonymous"`
+		Named           string            `json:"named"`
 	}
 	var data struct {
-		Cases []struct {
-			API             string            `json:"api"`
-			ID              string            `json:"id"`
-			Files           map[string]string `json:"files"`
-			FieldPath       string            `json:"fieldPath"`
-			IndependentTest string            `json:"independentTest"`
-			DependentTest   string            `json:"dependentTest"`
-			Anonymous       string            `json:"anonymous"`
-			Named           string            `json:"named"`
-		} `json:"cases"`
+		Cases []fixtureCase `json:"cases"`
 	}
 	raw, err = os.ReadFile(filepath.Join(dir, "cases.json"))
 	if err != nil {
@@ -60,7 +66,34 @@ func TestSchemaReferenceGateProjectRoutesNativeConformance(t *testing.T) {
 	if len(data.Cases) != 4 {
 		t.Fatalf("cases=%d", len(data.Cases))
 	}
-	for _, c := range data.Cases {
+	// The fixture's API 67 cases provide the source and metadata shape for
+	// the recaptured versions, with separate component names at each API.
+	cases := append([]fixtureCase(nil), data.Cases...)
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		if api == "62.0" || api == "67.0" {
+			continue
+		}
+		replace := strings.NewReplacer("67.0", api, "67", fmt.Sprint(version)).Replace
+		for _, template := range data.Cases {
+			if template.API != "67.0" {
+				continue
+			}
+			c := template
+			c.API = api
+			c.Files = make(map[string]string, len(template.Files))
+			for path, source := range template.Files {
+				c.Files[replace(path)] = replace(source)
+			}
+			c.FieldPath = replace(c.FieldPath)
+			c.IndependentTest = replace(c.IndependentTest)
+			c.DependentTest = replace(c.DependentTest)
+			c.Anonymous = replace(c.Anonymous)
+			c.Named = replace(c.Named)
+			cases = append(cases, c)
+		}
+	}
+	for _, c := range cases {
 		t.Run(c.API+"/"+c.ID, func(t *testing.T) {
 			root := t.TempDir()
 			for path, source := range c.Files {

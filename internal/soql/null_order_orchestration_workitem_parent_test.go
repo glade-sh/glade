@@ -27,7 +27,7 @@ func TestOrchestrationWorkItemParentLookupNullsNativeOrdering(t *testing.T) {
 		t.Fatal(err)
 	}
 	tails := []string{"NULLS FIRST", "NULLS LAST", "ASC", "DESC", "DESC NULLS LAST"}
-	checked := 0
+	checked, absent, rejected := 0, 0, 0
 	for _, row := range rows[1:] {
 		if row[1] != "FlowOrchestrationWorkItem" || row[2] != "ParentWorkItemId" {
 			continue
@@ -37,10 +37,20 @@ func TestOrchestrationWorkItemParentLookupNullsNativeOrdering(t *testing.T) {
 		if err := json.Unmarshal([]byte(row[3]), &obs); err != nil {
 			t.Fatal(err)
 		}
-		if obs["absentFromDescribe"] == true {
-			if row[0] != "62.0" {
-				t.Fatalf("unexpected absent field at %s", row[0])
+		if obs["compileError"] != nil {
+			rejected++
+			if row[0] >= "54.0" {
+				t.Fatalf("unexpected compile error at %s", row[0])
 			}
+			continue
+		}
+		filter, known := storage.StandardApexSystemModeLookupFilter(row[1], row[2], row[0])
+		visible := filter.Available
+		if !known || visible == (obs["absentFromDescribe"] == true) {
+			t.Fatalf("API %s field visibility=%t (known=%t), native=%v", row[0], visible, known, obs)
+		}
+		if !visible {
+			absent++
 			continue
 		}
 		if _, skip := obs["skip"]; skip {
@@ -79,7 +89,7 @@ func TestOrchestrationWorkItemParentLookupNullsNativeOrdering(t *testing.T) {
 			}
 		})
 	}
-	if checked != 1 {
-		t.Fatalf("classified observations=%d, want 1", checked)
+	if checked != 2 || absent != 13 || rejected != 4 {
+		t.Fatalf("classified=%d, absent=%d, rejected=%d, want 2, 13, 4", checked, absent, rejected)
 	}
 }

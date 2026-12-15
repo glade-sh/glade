@@ -1,0 +1,16 @@
+Recaptured all three anonymous cases using the existing probe inside a savepoint. Enabled Communities and Commerce through metadata in a Developer scratch org. The WebStore field was unavailable at APIs 56.0–59.0.
+
+Capture on 2026-12-07 UTC. Two independent passes at every Apex API from
+50.0 through 68.0 on one fresh Developer scratch org using the Commerce and
+Communities features and settings in standard_webstore_options/definition.json.
+Both passes matched each other and the sorted rows in org.tsv. Existing rows
+were retained. The Dev Hub reported the scratch org Deleted with no active entry.
+
+SOAP Execute Anonymous used the target API for the checked-in probe.apex.
+Each execution wrapped the probe in a savepoint and rolled back. A final
+assertion carried the same three tagged observations as the probe's debug
+calls. At APIs 56.0–59.0 compilation rejected the shared query before any
+of the three modes ran. Each affected mode retains the compile diagnostic.
+
+Rows per pass: 57
+Sorted TSV data SHA-256: 660e430662f4affaaf6661a7cb6ec3211abffa4f248e27c9d2797f51e060f19f

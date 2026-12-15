@@ -134,6 +134,15 @@ func (index *objectNameIndex) indexes(objects map[string]ObjectState) bool {
 	return index != nil && len(objects) == index.count && sameObjectMap(index.objects, objects)
 }
 
+// Value copies can share Objects even after replacing their name caches.
+// Select the lock by map identity without retaining the map or its contents.
+var spreadLookupLocks [64]sync.RWMutex
+
+func spreadLookupLock(objects map[string]ObjectState) *sync.RWMutex {
+	address := reflect.ValueOf(objects).Pointer()
+	return &spreadLookupLocks[(address>>3)%uintptr(len(spreadLookupLocks))]
+}
+
 func sameObjectMap(left, right map[string]ObjectState) bool {
 	return reflect.ValueOf(left).UnsafePointer() == reflect.ValueOf(right).UnsafePointer()
 }

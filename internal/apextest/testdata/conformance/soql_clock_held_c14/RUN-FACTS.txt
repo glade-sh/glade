@@ -1,0 +1,1 @@
+Follow-up capture 2026-12-06 UTC. Ran the six cases in cases.tsv as named tests in one Developer Edition scratch org at API 50.0 through 61.0, 63.0 through 66.0, and 68.0. Deployed copies of the fixture classes with their source API verified through Tooling API. Kept the original wall-clock payloads and normalized record identities per observation.

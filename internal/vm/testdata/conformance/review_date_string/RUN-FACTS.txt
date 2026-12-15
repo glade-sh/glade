@@ -1,0 +1,6 @@
+December 7, 2026. A Developer scratch org captured APIs 50.0, 51.0,
+and 55.0–68.0 via Execute Anonymous and versioned @IsTest classes.
+The running user used America/Los_Angeles. Both routes evaluated
+String.valueOf(Date.valueOf(Datetime.newInstance(2022,6,15,23,45,0))).
+Anonymous debug output and a deliberate saved test assertion reported
+the returned string. Both routes returned 2022-06-16 at each tested API.

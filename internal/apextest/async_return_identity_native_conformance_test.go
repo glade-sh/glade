@@ -23,11 +23,11 @@ func TestAsyncReturnIdentityAnonymousNamedAndTestRunnerNativeConformance(t *test
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 61 || strings.Join(rows[0], ",") != "source_api,route,operation,observation" {
+	if err != nil || len(rows) != 571 || strings.Join(rows[0], ",") != "source_api,route,operation,observation" {
 		t.Fatalf("incomplete native return identity matrix: %v", err)
 	}
 	seen := map[string]bool{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
@@ -134,7 +134,7 @@ func TestAsyncReturnIdentityAnonymousNamedAndTestRunnerNativeConformance(t *test
 			}
 		})
 	}
-	if len(seen) != 60 {
-		t.Fatalf("native matrix covered %d cells, want 60", len(seen))
+	if len(seen) != 570 {
+		t.Fatalf("native matrix covered %d cells, want 570", len(seen))
 	}
 }

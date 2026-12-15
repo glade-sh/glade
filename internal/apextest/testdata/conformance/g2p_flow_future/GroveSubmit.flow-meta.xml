@@ -1,0 +1,5 @@
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls><name>SubmitWork</name><label>Submit work</label><locationX>50</locationX><locationY>100</locationY><actionName>GroveFlowWorkVERSION</actionName><actionType>apex</actionType></actionCalls>
+    <apiVersion>VERSION.0</apiVersion><interviewLabel>Submit work VERSION</interviewLabel><label>Submit work VERSION</label><processType>AutoLaunchedFlow</processType>
+    <start><locationX>50</locationX><locationY>0</locationY><connector><targetReference>SubmitWork</targetReference></connector></start><status>Active</status>
+</Flow>

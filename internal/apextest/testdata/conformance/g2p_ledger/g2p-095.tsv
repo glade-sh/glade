@@ -3,7 +3,7 @@ ledger_row	status	evidence
 2523	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:231
 2524	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:233
 2525	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:222
-2526	NOT-CAPTURABLE	advisor-followup:NOT-CAPTURABLE authenticated cross-transaction committed share
+2526	CAPTURED-FIXED	internal/vm/testdata/conformance/committed_account_share/org.tsv:7; internal/apextest/testdata/conformance/email_field_case.json (B01–B06, SOAP Debugonly at APIs 62.0, 67.0, and 68.0)
 2527	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:223
 2528	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:220
 2529	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:232

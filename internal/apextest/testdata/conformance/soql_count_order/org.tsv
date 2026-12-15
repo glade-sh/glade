@@ -147,3 +147,1261 @@ source_api	route	case	query_route	observation
 67.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
 67.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
 67.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+50.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	anonymous	count_valid	countQuery	0
+50.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	anonymous	count_empty	countQuery	0
+50.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	anonymous	group_hidden	query	["total"]
+50.0	anonymous	group_selected	query	["Name","total"]
+50.0	anonymous	group_other_hidden	query	["total"]
+50.0	anonymous	group_alias	query	["label","total"]
+50.0	anonymous	group_only	query	["Name"]
+50.0	anonymous	order_name_id	query	["Name","Id"]
+50.0	anonymous	order_id_name	query	["Id","Name"]
+50.0	anonymous	order_three	query	["Phone","Name","Id"]
+50.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+50.0	anonymous	order_null	query	["Name","Id"]
+50.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+50.0	isTest	count_empty	countQuery	0
+50.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+50.0	isTest	count_valid	countQuery	0
+50.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+50.0	isTest	group_alias	query	["label","total"]
+50.0	isTest	group_hidden	query	["total"]
+50.0	isTest	group_only	query	["Name"]
+50.0	isTest	group_other_hidden	query	["total"]
+50.0	isTest	group_selected	query	["Name","total"]
+50.0	isTest	order_id_name	query	["Id","Name"]
+50.0	isTest	order_name_id	query	["Name","Id"]
+50.0	isTest	order_null	query	["Name","Id"]
+50.0	isTest	order_three	query	["Phone","Name","Id"]
+50.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+50.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+50.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+50.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+50.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+50.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+50.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+50.0	anonymous	custom_known	compile	{"compiled":true}
+50.0	isTest	custom_known	compile	{"compiled":true}
+50.0	anonymous	custom_id	compile	{"compiled":true}
+50.0	isTest	custom_id	compile	{"compiled":true}
+50.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+50.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+50.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+50.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+51.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	anonymous	count_valid	countQuery	0
+51.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	anonymous	count_empty	countQuery	0
+51.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	anonymous	group_hidden	query	["total"]
+51.0	anonymous	group_selected	query	["Name","total"]
+51.0	anonymous	group_other_hidden	query	["total"]
+51.0	anonymous	group_alias	query	["label","total"]
+51.0	anonymous	group_only	query	["Name"]
+51.0	anonymous	order_name_id	query	["Name","Id"]
+51.0	anonymous	order_id_name	query	["Id","Name"]
+51.0	anonymous	order_three	query	["Phone","Name","Id"]
+51.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+51.0	anonymous	order_null	query	["Name","Id"]
+51.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+51.0	isTest	count_empty	countQuery	0
+51.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+51.0	isTest	count_valid	countQuery	0
+51.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+51.0	isTest	group_alias	query	["label","total"]
+51.0	isTest	group_hidden	query	["total"]
+51.0	isTest	group_only	query	["Name"]
+51.0	isTest	group_other_hidden	query	["total"]
+51.0	isTest	group_selected	query	["Name","total"]
+51.0	isTest	order_id_name	query	["Id","Name"]
+51.0	isTest	order_name_id	query	["Name","Id"]
+51.0	isTest	order_null	query	["Name","Id"]
+51.0	isTest	order_three	query	["Phone","Name","Id"]
+51.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+51.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+51.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+51.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+51.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+51.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+51.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+51.0	anonymous	custom_known	compile	{"compiled":true}
+51.0	isTest	custom_known	compile	{"compiled":true}
+51.0	anonymous	custom_id	compile	{"compiled":true}
+51.0	isTest	custom_id	compile	{"compiled":true}
+51.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+51.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+51.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+51.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+52.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	anonymous	count_valid	countQuery	0
+52.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	anonymous	count_empty	countQuery	0
+52.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	anonymous	group_hidden	query	["total"]
+52.0	anonymous	group_selected	query	["Name","total"]
+52.0	anonymous	group_other_hidden	query	["total"]
+52.0	anonymous	group_alias	query	["label","total"]
+52.0	anonymous	group_only	query	["Name"]
+52.0	anonymous	order_name_id	query	["Name","Id"]
+52.0	anonymous	order_id_name	query	["Id","Name"]
+52.0	anonymous	order_three	query	["Phone","Name","Id"]
+52.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+52.0	anonymous	order_null	query	["Name","Id"]
+52.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+52.0	isTest	count_empty	countQuery	0
+52.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+52.0	isTest	count_valid	countQuery	0
+52.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+52.0	isTest	group_alias	query	["label","total"]
+52.0	isTest	group_hidden	query	["total"]
+52.0	isTest	group_only	query	["Name"]
+52.0	isTest	group_other_hidden	query	["total"]
+52.0	isTest	group_selected	query	["Name","total"]
+52.0	isTest	order_id_name	query	["Id","Name"]
+52.0	isTest	order_name_id	query	["Name","Id"]
+52.0	isTest	order_null	query	["Name","Id"]
+52.0	isTest	order_three	query	["Phone","Name","Id"]
+52.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+52.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+52.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+52.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+52.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+52.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+52.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+52.0	anonymous	custom_known	compile	{"compiled":true}
+52.0	isTest	custom_known	compile	{"compiled":true}
+52.0	anonymous	custom_id	compile	{"compiled":true}
+52.0	isTest	custom_id	compile	{"compiled":true}
+52.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+52.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+52.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+52.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+53.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	anonymous	count_valid	countQuery	0
+53.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	anonymous	count_empty	countQuery	0
+53.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	anonymous	group_hidden	query	["total"]
+53.0	anonymous	group_selected	query	["Name","total"]
+53.0	anonymous	group_other_hidden	query	["total"]
+53.0	anonymous	group_alias	query	["label","total"]
+53.0	anonymous	group_only	query	["Name"]
+53.0	anonymous	order_name_id	query	["Name","Id"]
+53.0	anonymous	order_id_name	query	["Id","Name"]
+53.0	anonymous	order_three	query	["Phone","Name","Id"]
+53.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+53.0	anonymous	order_null	query	["Name","Id"]
+53.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+53.0	isTest	count_empty	countQuery	0
+53.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+53.0	isTest	count_valid	countQuery	0
+53.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+53.0	isTest	group_alias	query	["label","total"]
+53.0	isTest	group_hidden	query	["total"]
+53.0	isTest	group_only	query	["Name"]
+53.0	isTest	group_other_hidden	query	["total"]
+53.0	isTest	group_selected	query	["Name","total"]
+53.0	isTest	order_id_name	query	["Id","Name"]
+53.0	isTest	order_name_id	query	["Name","Id"]
+53.0	isTest	order_null	query	["Name","Id"]
+53.0	isTest	order_three	query	["Phone","Name","Id"]
+53.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+53.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+53.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+53.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+53.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+53.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+53.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+53.0	anonymous	custom_known	compile	{"compiled":true}
+53.0	isTest	custom_known	compile	{"compiled":true}
+53.0	anonymous	custom_id	compile	{"compiled":true}
+53.0	isTest	custom_id	compile	{"compiled":true}
+53.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+53.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+53.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+53.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+54.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	anonymous	count_valid	countQuery	0
+54.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	anonymous	count_empty	countQuery	0
+54.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	anonymous	group_hidden	query	["total"]
+54.0	anonymous	group_selected	query	["Name","total"]
+54.0	anonymous	group_other_hidden	query	["total"]
+54.0	anonymous	group_alias	query	["label","total"]
+54.0	anonymous	group_only	query	["Name"]
+54.0	anonymous	order_name_id	query	["Name","Id"]
+54.0	anonymous	order_id_name	query	["Id","Name"]
+54.0	anonymous	order_three	query	["Phone","Name","Id"]
+54.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+54.0	anonymous	order_null	query	["Name","Id"]
+54.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+54.0	isTest	count_empty	countQuery	0
+54.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+54.0	isTest	count_valid	countQuery	0
+54.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+54.0	isTest	group_alias	query	["label","total"]
+54.0	isTest	group_hidden	query	["total"]
+54.0	isTest	group_only	query	["Name"]
+54.0	isTest	group_other_hidden	query	["total"]
+54.0	isTest	group_selected	query	["Name","total"]
+54.0	isTest	order_id_name	query	["Id","Name"]
+54.0	isTest	order_name_id	query	["Name","Id"]
+54.0	isTest	order_null	query	["Name","Id"]
+54.0	isTest	order_three	query	["Phone","Name","Id"]
+54.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+54.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+54.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+54.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+54.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+54.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+54.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+54.0	anonymous	custom_known	compile	{"compiled":true}
+54.0	isTest	custom_known	compile	{"compiled":true}
+54.0	anonymous	custom_id	compile	{"compiled":true}
+54.0	isTest	custom_id	compile	{"compiled":true}
+54.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+54.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+54.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+54.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+55.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	anonymous	count_valid	countQuery	0
+55.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	anonymous	count_empty	countQuery	0
+55.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	anonymous	group_hidden	query	["total"]
+55.0	anonymous	group_selected	query	["Name","total"]
+55.0	anonymous	group_other_hidden	query	["total"]
+55.0	anonymous	group_alias	query	["label","total"]
+55.0	anonymous	group_only	query	["Name"]
+55.0	anonymous	order_name_id	query	["Name","Id"]
+55.0	anonymous	order_id_name	query	["Id","Name"]
+55.0	anonymous	order_three	query	["Phone","Name","Id"]
+55.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+55.0	anonymous	order_null	query	["Name","Id"]
+55.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+55.0	isTest	count_empty	countQuery	0
+55.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+55.0	isTest	count_valid	countQuery	0
+55.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+55.0	isTest	group_alias	query	["label","total"]
+55.0	isTest	group_hidden	query	["total"]
+55.0	isTest	group_only	query	["Name"]
+55.0	isTest	group_other_hidden	query	["total"]
+55.0	isTest	group_selected	query	["Name","total"]
+55.0	isTest	order_id_name	query	["Id","Name"]
+55.0	isTest	order_name_id	query	["Name","Id"]
+55.0	isTest	order_null	query	["Name","Id"]
+55.0	isTest	order_three	query	["Phone","Name","Id"]
+55.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+55.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+55.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+55.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+55.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+55.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+55.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+55.0	anonymous	custom_known	compile	{"compiled":true}
+55.0	isTest	custom_known	compile	{"compiled":true}
+55.0	anonymous	custom_id	compile	{"compiled":true}
+55.0	isTest	custom_id	compile	{"compiled":true}
+55.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+55.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+55.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+55.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+56.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	anonymous	count_valid	countQuery	0
+56.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	anonymous	count_empty	countQuery	0
+56.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	anonymous	group_hidden	query	["total"]
+56.0	anonymous	group_selected	query	["Name","total"]
+56.0	anonymous	group_other_hidden	query	["total"]
+56.0	anonymous	group_alias	query	["label","total"]
+56.0	anonymous	group_only	query	["Name"]
+56.0	anonymous	order_name_id	query	["Name","Id"]
+56.0	anonymous	order_id_name	query	["Id","Name"]
+56.0	anonymous	order_three	query	["Phone","Name","Id"]
+56.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+56.0	anonymous	order_null	query	["Name","Id"]
+56.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+56.0	isTest	count_empty	countQuery	0
+56.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+56.0	isTest	count_valid	countQuery	0
+56.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+56.0	isTest	group_alias	query	["label","total"]
+56.0	isTest	group_hidden	query	["total"]
+56.0	isTest	group_only	query	["Name"]
+56.0	isTest	group_other_hidden	query	["total"]
+56.0	isTest	group_selected	query	["Name","total"]
+56.0	isTest	order_id_name	query	["Id","Name"]
+56.0	isTest	order_name_id	query	["Name","Id"]
+56.0	isTest	order_null	query	["Name","Id"]
+56.0	isTest	order_three	query	["Phone","Name","Id"]
+56.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+56.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+56.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+56.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+56.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+56.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+56.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+56.0	anonymous	custom_known	compile	{"compiled":true}
+56.0	isTest	custom_known	compile	{"compiled":true}
+56.0	anonymous	custom_id	compile	{"compiled":true}
+56.0	isTest	custom_id	compile	{"compiled":true}
+56.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+56.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+56.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+56.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+57.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	anonymous	count_valid	countQuery	0
+57.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	anonymous	count_empty	countQuery	0
+57.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	anonymous	group_hidden	query	["total"]
+57.0	anonymous	group_selected	query	["Name","total"]
+57.0	anonymous	group_other_hidden	query	["total"]
+57.0	anonymous	group_alias	query	["label","total"]
+57.0	anonymous	group_only	query	["Name"]
+57.0	anonymous	order_name_id	query	["Name","Id"]
+57.0	anonymous	order_id_name	query	["Id","Name"]
+57.0	anonymous	order_three	query	["Phone","Name","Id"]
+57.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+57.0	anonymous	order_null	query	["Name","Id"]
+57.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+57.0	isTest	count_empty	countQuery	0
+57.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+57.0	isTest	count_valid	countQuery	0
+57.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+57.0	isTest	group_alias	query	["label","total"]
+57.0	isTest	group_hidden	query	["total"]
+57.0	isTest	group_only	query	["Name"]
+57.0	isTest	group_other_hidden	query	["total"]
+57.0	isTest	group_selected	query	["Name","total"]
+57.0	isTest	order_id_name	query	["Id","Name"]
+57.0	isTest	order_name_id	query	["Name","Id"]
+57.0	isTest	order_null	query	["Name","Id"]
+57.0	isTest	order_three	query	["Phone","Name","Id"]
+57.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+57.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+57.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+57.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+57.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+57.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+57.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+57.0	anonymous	custom_known	compile	{"compiled":true}
+57.0	isTest	custom_known	compile	{"compiled":true}
+57.0	anonymous	custom_id	compile	{"compiled":true}
+57.0	isTest	custom_id	compile	{"compiled":true}
+57.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+57.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+57.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+57.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+58.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	anonymous	count_valid	countQuery	0
+58.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	anonymous	count_empty	countQuery	0
+58.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	anonymous	group_hidden	query	["total"]
+58.0	anonymous	group_selected	query	["Name","total"]
+58.0	anonymous	group_other_hidden	query	["total"]
+58.0	anonymous	group_alias	query	["label","total"]
+58.0	anonymous	group_only	query	["Name"]
+58.0	anonymous	order_name_id	query	["Name","Id"]
+58.0	anonymous	order_id_name	query	["Id","Name"]
+58.0	anonymous	order_three	query	["Phone","Name","Id"]
+58.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+58.0	anonymous	order_null	query	["Name","Id"]
+58.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+58.0	isTest	count_empty	countQuery	0
+58.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+58.0	isTest	count_valid	countQuery	0
+58.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+58.0	isTest	group_alias	query	["label","total"]
+58.0	isTest	group_hidden	query	["total"]
+58.0	isTest	group_only	query	["Name"]
+58.0	isTest	group_other_hidden	query	["total"]
+58.0	isTest	group_selected	query	["Name","total"]
+58.0	isTest	order_id_name	query	["Id","Name"]
+58.0	isTest	order_name_id	query	["Name","Id"]
+58.0	isTest	order_null	query	["Name","Id"]
+58.0	isTest	order_three	query	["Phone","Name","Id"]
+58.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+58.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+58.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+58.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+58.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+58.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+58.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+58.0	anonymous	custom_known	compile	{"compiled":true}
+58.0	isTest	custom_known	compile	{"compiled":true}
+58.0	anonymous	custom_id	compile	{"compiled":true}
+58.0	isTest	custom_id	compile	{"compiled":true}
+58.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+58.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+58.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+58.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+59.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	anonymous	count_valid	countQuery	0
+59.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	anonymous	count_empty	countQuery	0
+59.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	anonymous	group_hidden	query	["total"]
+59.0	anonymous	group_selected	query	["Name","total"]
+59.0	anonymous	group_other_hidden	query	["total"]
+59.0	anonymous	group_alias	query	["label","total"]
+59.0	anonymous	group_only	query	["Name"]
+59.0	anonymous	order_name_id	query	["Name","Id"]
+59.0	anonymous	order_id_name	query	["Id","Name"]
+59.0	anonymous	order_three	query	["Phone","Name","Id"]
+59.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+59.0	anonymous	order_null	query	["Name","Id"]
+59.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+59.0	isTest	count_empty	countQuery	0
+59.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+59.0	isTest	count_valid	countQuery	0
+59.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+59.0	isTest	group_alias	query	["label","total"]
+59.0	isTest	group_hidden	query	["total"]
+59.0	isTest	group_only	query	["Name"]
+59.0	isTest	group_other_hidden	query	["total"]
+59.0	isTest	group_selected	query	["Name","total"]
+59.0	isTest	order_id_name	query	["Id","Name"]
+59.0	isTest	order_name_id	query	["Name","Id"]
+59.0	isTest	order_null	query	["Name","Id"]
+59.0	isTest	order_three	query	["Phone","Name","Id"]
+59.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+59.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+59.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+59.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+59.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+59.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+59.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+59.0	anonymous	custom_known	compile	{"compiled":true}
+59.0	isTest	custom_known	compile	{"compiled":true}
+59.0	anonymous	custom_id	compile	{"compiled":true}
+59.0	isTest	custom_id	compile	{"compiled":true}
+59.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+59.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+59.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+59.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+60.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	anonymous	count_valid	countQuery	0
+60.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	anonymous	count_empty	countQuery	0
+60.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	anonymous	group_hidden	query	["total"]
+60.0	anonymous	group_selected	query	["Name","total"]
+60.0	anonymous	group_other_hidden	query	["total"]
+60.0	anonymous	group_alias	query	["label","total"]
+60.0	anonymous	group_only	query	["Name"]
+60.0	anonymous	order_name_id	query	["Name","Id"]
+60.0	anonymous	order_id_name	query	["Id","Name"]
+60.0	anonymous	order_three	query	["Phone","Name","Id"]
+60.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+60.0	anonymous	order_null	query	["Name","Id"]
+60.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+60.0	isTest	count_empty	countQuery	0
+60.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+60.0	isTest	count_valid	countQuery	0
+60.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+60.0	isTest	group_alias	query	["label","total"]
+60.0	isTest	group_hidden	query	["total"]
+60.0	isTest	group_only	query	["Name"]
+60.0	isTest	group_other_hidden	query	["total"]
+60.0	isTest	group_selected	query	["Name","total"]
+60.0	isTest	order_id_name	query	["Id","Name"]
+60.0	isTest	order_name_id	query	["Name","Id"]
+60.0	isTest	order_null	query	["Name","Id"]
+60.0	isTest	order_three	query	["Phone","Name","Id"]
+60.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+60.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+60.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+60.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+60.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+60.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+60.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+60.0	anonymous	custom_known	compile	{"compiled":true}
+60.0	isTest	custom_known	compile	{"compiled":true}
+60.0	anonymous	custom_id	compile	{"compiled":true}
+60.0	isTest	custom_id	compile	{"compiled":true}
+60.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+60.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+60.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+60.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+61.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	anonymous	count_valid	countQuery	0
+61.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	anonymous	count_empty	countQuery	0
+61.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	anonymous	group_hidden	query	["total"]
+61.0	anonymous	group_selected	query	["Name","total"]
+61.0	anonymous	group_other_hidden	query	["total"]
+61.0	anonymous	group_alias	query	["label","total"]
+61.0	anonymous	group_only	query	["Name"]
+61.0	anonymous	order_name_id	query	["Name","Id"]
+61.0	anonymous	order_id_name	query	["Id","Name"]
+61.0	anonymous	order_three	query	["Phone","Name","Id"]
+61.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+61.0	anonymous	order_null	query	["Name","Id"]
+61.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+61.0	isTest	count_empty	countQuery	0
+61.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+61.0	isTest	count_valid	countQuery	0
+61.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+61.0	isTest	group_alias	query	["label","total"]
+61.0	isTest	group_hidden	query	["total"]
+61.0	isTest	group_only	query	["Name"]
+61.0	isTest	group_other_hidden	query	["total"]
+61.0	isTest	group_selected	query	["Name","total"]
+61.0	isTest	order_id_name	query	["Id","Name"]
+61.0	isTest	order_name_id	query	["Name","Id"]
+61.0	isTest	order_null	query	["Name","Id"]
+61.0	isTest	order_three	query	["Phone","Name","Id"]
+61.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+61.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+61.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+61.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+61.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+61.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+61.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+61.0	anonymous	custom_known	compile	{"compiled":true}
+61.0	isTest	custom_known	compile	{"compiled":true}
+61.0	anonymous	custom_id	compile	{"compiled":true}
+61.0	isTest	custom_id	compile	{"compiled":true}
+61.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+61.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+61.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+61.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+63.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	anonymous	count_valid	countQuery	0
+63.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	anonymous	count_empty	countQuery	0
+63.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	anonymous	group_hidden	query	["total"]
+63.0	anonymous	group_selected	query	["Name","total"]
+63.0	anonymous	group_other_hidden	query	["total"]
+63.0	anonymous	group_alias	query	["label","total"]
+63.0	anonymous	group_only	query	["Name"]
+63.0	anonymous	order_name_id	query	["Name","Id"]
+63.0	anonymous	order_id_name	query	["Id","Name"]
+63.0	anonymous	order_three	query	["Phone","Name","Id"]
+63.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+63.0	anonymous	order_null	query	["Name","Id"]
+63.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+63.0	isTest	count_empty	countQuery	0
+63.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+63.0	isTest	count_valid	countQuery	0
+63.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+63.0	isTest	group_alias	query	["label","total"]
+63.0	isTest	group_hidden	query	["total"]
+63.0	isTest	group_only	query	["Name"]
+63.0	isTest	group_other_hidden	query	["total"]
+63.0	isTest	group_selected	query	["Name","total"]
+63.0	isTest	order_id_name	query	["Id","Name"]
+63.0	isTest	order_name_id	query	["Name","Id"]
+63.0	isTest	order_null	query	["Name","Id"]
+63.0	isTest	order_three	query	["Phone","Name","Id"]
+63.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+63.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+63.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+63.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+63.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+63.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+63.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+63.0	anonymous	custom_known	compile	{"compiled":true}
+63.0	isTest	custom_known	compile	{"compiled":true}
+63.0	anonymous	custom_id	compile	{"compiled":true}
+63.0	isTest	custom_id	compile	{"compiled":true}
+63.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+63.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+63.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+63.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+64.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	anonymous	count_valid	countQuery	0
+64.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	anonymous	count_empty	countQuery	0
+64.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	anonymous	group_hidden	query	["total"]
+64.0	anonymous	group_selected	query	["Name","total"]
+64.0	anonymous	group_other_hidden	query	["total"]
+64.0	anonymous	group_alias	query	["label","total"]
+64.0	anonymous	group_only	query	["Name"]
+64.0	anonymous	order_name_id	query	["Name","Id"]
+64.0	anonymous	order_id_name	query	["Id","Name"]
+64.0	anonymous	order_three	query	["Phone","Name","Id"]
+64.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+64.0	anonymous	order_null	query	["Name","Id"]
+64.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+64.0	isTest	count_empty	countQuery	0
+64.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+64.0	isTest	count_valid	countQuery	0
+64.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+64.0	isTest	group_alias	query	["label","total"]
+64.0	isTest	group_hidden	query	["total"]
+64.0	isTest	group_only	query	["Name"]
+64.0	isTest	group_other_hidden	query	["total"]
+64.0	isTest	group_selected	query	["Name","total"]
+64.0	isTest	order_id_name	query	["Id","Name"]
+64.0	isTest	order_name_id	query	["Name","Id"]
+64.0	isTest	order_null	query	["Name","Id"]
+64.0	isTest	order_three	query	["Phone","Name","Id"]
+64.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+64.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+64.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+64.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+64.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+64.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+64.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+64.0	anonymous	custom_known	compile	{"compiled":true}
+64.0	isTest	custom_known	compile	{"compiled":true}
+64.0	anonymous	custom_id	compile	{"compiled":true}
+64.0	isTest	custom_id	compile	{"compiled":true}
+64.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+64.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+64.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+64.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+65.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	anonymous	count_valid	countQuery	0
+65.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	anonymous	count_empty	countQuery	0
+65.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	anonymous	group_hidden	query	["total"]
+65.0	anonymous	group_selected	query	["Name","total"]
+65.0	anonymous	group_other_hidden	query	["total"]
+65.0	anonymous	group_alias	query	["label","total"]
+65.0	anonymous	group_only	query	["Name"]
+65.0	anonymous	order_name_id	query	["Name","Id"]
+65.0	anonymous	order_id_name	query	["Id","Name"]
+65.0	anonymous	order_three	query	["Phone","Name","Id"]
+65.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+65.0	anonymous	order_null	query	["Name","Id"]
+65.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+65.0	isTest	count_empty	countQuery	0
+65.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+65.0	isTest	count_valid	countQuery	0
+65.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+65.0	isTest	group_alias	query	["label","total"]
+65.0	isTest	group_hidden	query	["total"]
+65.0	isTest	group_only	query	["Name"]
+65.0	isTest	group_other_hidden	query	["total"]
+65.0	isTest	group_selected	query	["Name","total"]
+65.0	isTest	order_id_name	query	["Id","Name"]
+65.0	isTest	order_name_id	query	["Name","Id"]
+65.0	isTest	order_null	query	["Name","Id"]
+65.0	isTest	order_three	query	["Phone","Name","Id"]
+65.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+65.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+65.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+65.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+65.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+65.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+65.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+65.0	anonymous	custom_known	compile	{"compiled":true}
+65.0	isTest	custom_known	compile	{"compiled":true}
+65.0	anonymous	custom_id	compile	{"compiled":true}
+65.0	isTest	custom_id	compile	{"compiled":true}
+65.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+65.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+65.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+65.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+66.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	anonymous	count_valid	countQuery	0
+66.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	anonymous	count_empty	countQuery	0
+66.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	anonymous	group_hidden	query	["total"]
+66.0	anonymous	group_selected	query	["Name","total"]
+66.0	anonymous	group_other_hidden	query	["total"]
+66.0	anonymous	group_alias	query	["label","total"]
+66.0	anonymous	group_only	query	["Name"]
+66.0	anonymous	order_name_id	query	["Name","Id"]
+66.0	anonymous	order_id_name	query	["Id","Name"]
+66.0	anonymous	order_three	query	["Phone","Name","Id"]
+66.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+66.0	anonymous	order_null	query	["Name","Id"]
+66.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+66.0	isTest	count_empty	countQuery	0
+66.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+66.0	isTest	count_valid	countQuery	0
+66.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+66.0	isTest	group_alias	query	["label","total"]
+66.0	isTest	group_hidden	query	["total"]
+66.0	isTest	group_only	query	["Name"]
+66.0	isTest	group_other_hidden	query	["total"]
+66.0	isTest	group_selected	query	["Name","total"]
+66.0	isTest	order_id_name	query	["Id","Name"]
+66.0	isTest	order_name_id	query	["Name","Id"]
+66.0	isTest	order_null	query	["Name","Id"]
+66.0	isTest	order_three	query	["Phone","Name","Id"]
+66.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+66.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+66.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+66.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+66.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+66.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+66.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+66.0	anonymous	custom_known	compile	{"compiled":true}
+66.0	isTest	custom_known	compile	{"compiled":true}
+66.0	anonymous	custom_id	compile	{"compiled":true}
+66.0	isTest	custom_id	compile	{"compiled":true}
+66.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+66.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+66.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+66.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}
+68.0	anonymous	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	anonymous	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	anonymous	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	anonymous	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	anonymous	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	anonymous	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	anonymous	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	anonymous	count_valid	countQuery	0
+68.0	anonymous	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	anonymous	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	anonymous	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	anonymous	count_empty	countQuery	0
+68.0	anonymous	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	anonymous	group_hidden	query	["total"]
+68.0	anonymous	group_selected	query	["Name","total"]
+68.0	anonymous	group_other_hidden	query	["total"]
+68.0	anonymous	group_alias	query	["label","total"]
+68.0	anonymous	group_only	query	["Name"]
+68.0	anonymous	order_name_id	query	["Name","Id"]
+68.0	anonymous	order_id_name	query	["Id","Name"]
+68.0	anonymous	order_three	query	["Phone","Name","Id"]
+68.0	anonymous	order_three_reverse	query	["Id","Name","Phone"]
+68.0	anonymous	order_null	query	["Name","Id"]
+68.0	isTest	count_bad_type	countQuery	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	isTest	count_bad_type	locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	isTest	count_bad_type	query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	isTest	count_bad_type	queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	isTest	count_empty	countQuery	0
+68.0	isTest	count_empty	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	isTest	count_empty	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	isTest	count_empty	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	isTest	count_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_parent_missing	countQuery	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_parent_missing	locator	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_parent_missing	query	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_parent_missing	queryWithBinds	{"message":"No such column 'Bogus__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	isTest	count_valid	countQuery	0
+68.0	isTest	count_valid	locator	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	isTest	count_valid	query	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	isTest	count_valid	queryWithBinds	{"message":"use countQuery() for [select count()...] queries","type":"System.QueryException"}
+68.0	isTest	group_alias	query	["label","total"]
+68.0	isTest	group_hidden	query	["total"]
+68.0	isTest	group_only	query	["Name"]
+68.0	isTest	group_other_hidden	query	["total"]
+68.0	isTest	group_selected	query	["Name","total"]
+68.0	isTest	order_id_name	query	["Id","Name"]
+68.0	isTest	order_name_id	query	["Name","Id"]
+68.0	isTest	order_null	query	["Name","Id"]
+68.0	isTest	order_three	query	["Phone","Name","Id"]
+68.0	isTest	order_three_reverse	query	["Id","Name","Phone"]
+68.0	anonymous	custom_new_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Bogus__c"}
+68.0	isTest	custom_new_missing	compile	{"compiled":false,"message":"Variable does not exist: Bogus__c"}
+68.0	anonymous	custom_local_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 63 with the error:\n\nVariable does not exist: Other__c"}
+68.0	isTest	custom_local_missing	compile	{"compiled":false,"message":"Variable does not exist: Other__c"}
+68.0	anonymous	custom_new_missing_write	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 22 with the error:\n\nVariable does not exist: Third__c"}
+68.0	isTest	custom_new_missing_write	compile	{"compiled":false,"message":"Variable does not exist: Third__c"}
+68.0	anonymous	custom_known	compile	{"compiled":true}
+68.0	isTest	custom_known	compile	{"compiled":true}
+68.0	anonymous	custom_id	compile	{"compiled":true}
+68.0	isTest	custom_id	compile	{"compiled":true}
+68.0	anonymous	custom_safe_missing	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 38 with the error:\n\nVariable does not exist: Fourth__c"}
+68.0	isTest	custom_safe_missing	compile	{"compiled":false,"message":"Variable does not exist: Fourth__c"}
+68.0	anonymous	custom_new_other	compile	{"compiled":false,"message":"Compilation failed at Line 1 column 37 with the error:\n\nVariable does not exist: Fifth__c"}
+68.0	isTest	custom_new_other	compile	{"compiled":false,"message":"Variable does not exist: Fifth__c"}

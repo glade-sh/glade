@@ -1,0 +1,52 @@
+2026-12-02 UTC. One fresh Developer scratch org. APIs 50.0 through 68.0.
+Synthetic Account and Contact rows only. Capture uses the SF CLI Metadata
+deployment, synchronous saved-test and Tooling executeAnonymous transports.
+
+The project contains the submitted class bodies. For simultaneous deployment,
+S060Prefix and S060CrossTest were suffixed with the numeric API version and
+all their cross-references were updated. The suffix on S060Prefix precedes
+Test. S060NeighborTest and S060AccessChild each append the numeric API version. Each class's
+metadata version was set to the indicated version. S060LookupSeed always
+runs at 50.0 to populate the custom lookup before measuring the query.
+The custom lookup test assigns its field permission in the test transaction.
+
+Each saved method emits a tagged terminal assertion. The crossTxn test seeds
+two additional Accounts in @TestSetup. Direct anonymous bodies live in apex/.
+The named route submits named.apex. Both anonymous transports substitute a
+tagged assertion for the last debug statement, rolling back synthetic DML.
+Each group runs in a separate transaction. The direct anonymous captures
+at 65, 66 and 68 used the Salesforce SDK connection and the identical Tooling
+executeAnonymous endpoint and tagged terminal assertion. Anonymous query controls use
+Database.query directly in the measured body. The named route invokes the
+saved API-versioned class's Database.query. Saved locatorShape creates and
+consumes the query locator and its iterator.
+
+The result assigns synthetic r0 through r5 to inserted IDs. The two records
+labeled r2 and r3 have equal names. Readback preserves sequence, missing
+matches and native QueryException type and text. Controls request explicit
+Id and field order, including Id as the field sort's tie breaker. Empty
+controls use nonmatching names or offsets beyond the end of the result.
+Because exact patterns match equal names, the explicit field and Id controls
+can coincide on those rows.
+
+The scratch population check returned 213 committed Accounts and 211 Contacts
+outside test isolation. Local anonymous replay supplies nonmatching synthetic
+rows for those counts. Apex test data is isolated. In the selectivity test,
+120 additional Accounts and 120 additional Contacts do not match the filter.
+The rows marked allowedOffset specify LIMIT 1 on the enclosing parent query.
+
+When comparing the three-literal controls, see ../g2p_soql_order_repeat
+for the repeat of the historical native test under its original class names.
+The current native result for its default Account order differs at 62 and 67
+for the full and limited window, while both explicit controls agree.
+
+The accessModes control reads the lookup before assignment, after assignment
+in an inner System.runAs, and inside a new System.runAs of the same user.
+FieldPermissions confirmed that the deployed permission set grants read and
+edit access to the custom lookup. The ID sequence under SYSTEM_MODE and
+the native missing-relationship text under USER_MODE are both retained.
+
+On this scratch population REST EXPLAIN selected TableScan for broad Q
+prefixes and Other for JX%. See ../g2p_rest_prefix/RUN-FACTS.txt:27 for
+cardinality and relative cost. Optimizer choices can change with the org
+and its data, including when the explicit ID and field sorts stay stable.

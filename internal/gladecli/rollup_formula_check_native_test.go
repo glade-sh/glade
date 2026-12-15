@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -19,7 +20,8 @@ import (
 // NATIVE the "derived values" message on the formula appears only when an existing
 // roll-up's formula is updated (setup_formula_automation/org.tsv:14-16), which a project check cannot see.
 func TestRollupHierarchyFormulaNativeConformance(t *testing.T) {
-	for _, api := range []string{"59.0", "62.0", "68.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) { testRollupHierarchyFormulaNativeConformance(t, api) })
 	}
 }

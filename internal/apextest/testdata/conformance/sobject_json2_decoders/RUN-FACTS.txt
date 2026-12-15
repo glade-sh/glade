@@ -1,0 +1,13 @@
+source_api_versions=50.0-68.0
+new_source_api_versions=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+routes=anonymous,isTest
+probe=project/classes/SObjectJSON2DecoderProbe.cls
+metadata=project/objects/Json_Place__c,project/permissionsets/JSON2Probe.permissionset-meta.xml
+permission_set_assigned=JSON2Probe
+transport=debug log from emit()
+anonymous=Execute Anonymous calls emit() at the captured API
+isTest=@IsTest method calls emit() at the captured API
+probe_and_wrapper_api_versions_match_route_api=true
+rerun_control_apis=62.0,67.0
+rerun_controls_match_existing_rows=true
+new_rows=2176

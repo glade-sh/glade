@@ -1,0 +1,11 @@
+2026-12-06. Ran the three saved profile and marketing-user cases at each added class API. At 50.0 and 51.0 the probe stops on TransferRecordMode; the observation records the exception.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-09
+Observed outcomes: org.tsv
+
+Runs 1 and 2 used the original ValueV62 class body in one fresh plain Developer scratch org. Metadata API 68.0 deployed the classes. Tooling verified each class's source API and empty namespace. Each run invoked the three saved methods in a new synchronous test request at the matching API. Both runs recorded the exact TransferRecordMode exception at 50.0 and 51.0 and all four loaded and blank field observations for each profile and marketing flag control at 52.0 through 68.0.
+
+The Dev Hub reported the scratch org as Deleted and returned zero active scratch records for its creation request.

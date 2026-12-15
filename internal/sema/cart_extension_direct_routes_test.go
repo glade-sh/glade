@@ -2,6 +2,7 @@ package sema
 
 import (
 	"encoding/csv"
+	"fmt"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -26,7 +27,7 @@ func cartRouteRows(t *testing.T, name string) [][]string {
 	return rows
 }
 
-// Native direct-body matrix: cart_extension_routes/org.tsv:2-49 and ORG-RUN.txt.
+// Native direct-body matrix: cart_extension_routes/org.tsv, API 50.0–68.0.
 // In particular, a test or trigger contains the operation itself, not a helper call.
 func TestCartExtensionDirectAnonymousNamedIsTestTriggerNativeRoutes(t *testing.T) {
 	bodies := map[string]string{}
@@ -34,13 +35,19 @@ func TestCartExtensionDirectAnonymousNamedIsTestTriggerNativeRoutes(t *testing.T
 		bodies[row[0]] = row[2]
 	}
 	rows := cartRouteRows(t, "org.tsv")
-	if len(rows) != 49 {
-		t.Fatalf("native rows=%d, want 48 plus header", len(rows))
+	const firstAPI, lastAPI = 50, 68
+	wantRows := 1 + (lastAPI-firstAPI+1)*4*len(bodies)
+	if len(rows) != wantRows {
+		t.Fatalf("native rows=%d, want %d including header", len(rows), wantRows)
+	}
+	apis := map[string]bool{}
+	for major := firstAPI; major <= lastAPI; major++ {
+		apis[fmt.Sprintf("%d.0", major)] = true
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		key := strings.Join(row[:3], "/")
-		if seen[key] || (row[0] != "62.0" && row[0] != "67.0") || bodies[row[2]] == "" {
+		if seen[key] || !apis[row[0]] || bodies[row[2]] == "" {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[key] = true
@@ -98,7 +105,7 @@ func TestCartExtensionDirectAnonymousNamedIsTestTriggerNativeRoutes(t *testing.T
 			t.Fatalf("native rejected with %q; diagnostics=%+v", want, result.Diagnostics)
 		})
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for api := range apis {
 		for _, route := range []string{"anonymous", "named", "istest", "trigger"} {
 			for id := range bodies {
 				if !seen[api+"/"+route+"/"+id] {

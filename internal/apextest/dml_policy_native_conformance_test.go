@@ -11,6 +11,7 @@ import (
 	"github.com/glade-sh/glade/internal/resource"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -40,7 +41,11 @@ func runDMLPolicyNativeConformance(t *testing.T, variant, className string) {
 		}
 		expressions[key] = expr
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	apis := []string{"62.0", "67.0"}
+	if variant == "" {
+		apis = testutil.NativeCaptureAPIs()
+	}
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.Walk(filepath.Join(fixture, "project"), func(path string, info os.FileInfo, err error) error {
@@ -89,14 +94,26 @@ func runDMLPolicyNativeConformance(t *testing.T, variant, className string) {
 			for _, route := range []string{"anonymous", "istest"} {
 				t.Run(route, func(t *testing.T) {
 					capture := variant + "native/api" + strings.TrimSuffix(api, ".0") + "/" + route + "/"
-					facts := read(capture + "RUN-FACTS.txt")
-					for _, fact := range []string{"api=" + api, "context=" + route, "native_complete=true", "deployment_success=true", fmt.Sprintf("rows=%d", len(expressions))} {
-						if !strings.Contains("\n"+facts, "\n"+fact+"\n") {
-							t.Fatalf("missing native fact %q", fact)
+					if api == "62.0" || api == "67.0" {
+						facts := read(capture + "RUN-FACTS.txt")
+						for _, fact := range []string{"api=" + api, "context=" + route, "native_complete=true", "deployment_success=true", fmt.Sprintf("rows=%d", len(expressions))} {
+							if !strings.Contains("\n"+facts, "\n"+fact+"\n") {
+								t.Fatalf("missing native fact %q", fact)
+							}
 						}
 					}
 					want := map[string]string{}
-					for _, line := range strings.Split(strings.TrimSpace(read(capture+"org.tsv")), "\n")[1:] {
+					var table string
+					if variant == "" {
+						raw, err := testutil.ReadVersionedNativeTable(filepath.Join(fixture, "native"), api, route, "case\tvalue", "istest")
+						if err != nil {
+							t.Fatal(err)
+						}
+						table = string(raw)
+					} else {
+						table = read(capture + "org.tsv")
+					}
+					for _, line := range strings.Split(strings.TrimSpace(table), "\n")[1:] {
 						key, value, ok := strings.Cut(line, "\t")
 						if !ok || want[key] != "" || expressions[key] == "" {
 							t.Fatalf("invalid observation %q", line)
@@ -232,4 +249,45 @@ func TestDMLPolicyCalloutBoundariesIsTest(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDefaultAssignmentTriggerEventsAtSavedAPIVersions(t *testing.T) {
+	replaySavedMessagesWithProject(t, "testdata/conformance/dml_policies/routes/default-assignment.tsv",
+		"DmlPolicyRouteObservationTest", 38, defaultDMLPolicyProject)
+}
+
+// The saved default-org probes deployed the queue, triggers and classes into
+// a Developer scratch org. The fixture's custom rules belong to a separate capture.
+func defaultDMLPolicyProject(t *testing.T, api string) string {
+	t.Helper()
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"),
+		`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+	writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
+	const project = "testdata/conformance/dml_policies/project"
+	for _, kind := range []string{"classes", "queues", "triggers"} {
+		dir := filepath.Join("force-app/main/default", kind)
+		entries, err := os.ReadDir(filepath.Join(project, dir))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			rel := filepath.Join(dir, entry.Name())
+			body, err := os.ReadFile(filepath.Join(project, rel))
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := string(body)
+			if strings.HasSuffix(rel, "-meta.xml") {
+				source = strings.ReplaceAll(source, "<apiVersion>67.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+			}
+			writeFile(t, filepath.Join(root, rel), source)
+		}
+	}
+	return root
+}
+
+func TestDefaultContactDuplicateRuleAtSavedAPIVersions(t *testing.T) {
+	replaySavedMessagesWithProject(t, "testdata/conformance/dml_policies/default-contact.tsv",
+		"DmlPolicyObservationTest", 114, defaultDMLPolicyProject)
 }

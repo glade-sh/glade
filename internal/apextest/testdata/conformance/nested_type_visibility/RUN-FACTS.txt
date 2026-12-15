@@ -1,0 +1,76 @@
+Nested type visibility
+Recapture dates (UTC) 2026-12-02 and 2026-12-03
+
+The original 338 rows cover API 62.0 and 67.0 in the plain org and the
+namespace owner org. The additional plain rows were captured on one fresh
+Developer Edition scratch org.
+
+For each additional API, V035Vis and V035VisRt were deployed from classes/
+and rt/ with that ApexClass metadata version. Each anon/*.apex case ran via
+sf apex run at the same API. Success values came from the USER_DEBUG event
+for that case, and compile errors from the native line, column and message.
+The named classes from the plain reference rows were deployed check-only
+with the same ApexClass metadata version. V035VisRt ran synchronously at
+that API. Each method's intentional assertion failure carried its OBS value.
+
+The initial scratch run could not capture the 17 additional versions in
+the owner namespace. None of the eight configured Dev Hubs had a namespace
+prefix or a linked namespace. The ns cases require anonymous Apex and
+classes executing in the owner namespace, including a qualified reference
+in named/W14.cls.
+At API 62.0, v23 returned gladens004.V035Vis.Pb in the owner org and
+V035Vis.Pb in the plain org (org.tsv lines 24 and 194). W14's owner-org
+compile diagnostic names gladens004.V035Vis.Pv (org.tsv line 72).
+
+On 2026-12-02 all eight Dev Hubs answered Salesforce CLI queries. Two
+with available scratch capacity were each asked to provision a Developer
+Edition scratch org with the project and scratch-definition namespace
+set to gladens004. Both requests returned INVALID_NAMESPACE_PREFIX:
+“We don’t recognize this namespace: gladens004. Did you register it in
+your Dev Hub org?” Each hub returned zero ScratchOrgInfo records for its
+unique request name. No scratch org was created by either request.
+
+The recapture adds 1,428 plain rows, 84 per API at 50.0 through 61.0,
+63.0 through 66.0, and 68.0. Each API has 25 anonymous observations,
+47 named compilation rows, and 12 test-method observations. The case list
+for each route follows the original plain rows. W14 was an ns-only case.
+
+The scratch org was deleted after the API 68.0 run. The Dev Hub reported
+the scratch request as Deleted and returned no matching active scratch org.
+
+On 2026-12-03, all eight configured Dev Hubs answered both preflight
+queries. SELECT NamespacePrefix FROM Organization found no hub owning
+gladens004. SELECT NamespacePrefix FROM NamespaceRegistry returned zero
+rows on every hub. This preflight created no scratch org.
+
+Later on 2026-12-03 UTC, one namespaced Developer Edition org supplied all
+17 missing owner runs at APIs 50.0–61.0, 63.0–66.0 and 68.0. At each API,
+V035Vis and V035VisRt were deployed from the fixture. An ApexClass query
+verified both stored API versions before the probes ran. W14 used the org's
+own namespace in the uppercase qualified reference. The rows use gladens004
+for that namespace, as in the original fixture.
+
+At each API, sf apex run executed the 25 anonymous sources. The rows retain
+the native compile diagnostic or the case's USER_DEBUG observation after
+decoding the log's escaped separators. The 15 named classes used check-only
+deploys at the same class and request API. Classes without a diagnostic in
+a failed deploy were checked again in a successful deploy. V035VisRt ran
+synchronously at that API. Each of its 12 methods reported its OBS value
+through the intentional assertion failure.
+
+The 1,445 additional owner rows comprise 425 anonymous, 816 named and 204
+test-method observations. At every new API the values and diagnostics match
+the original owner rows at 62.0 and 67.0. The complete table has 3,211 rows,
+84 plain and 85 owner rows at each API from 50.0 through 68.0.
+
+An ApexClass query found none of the fixture class names in the owner
+namespace before the run. After deletion of V035Vis and V035VisRt, the
+same query confirmed that no fixture class remained. This owner run
+created no scratch org and installed no package.
+
+Coverage verification (UTC) 2026-12-06
+
+The existing captures cover all 19 APIs from 50.0 through 68.0, with 84
+plain and 85 namespace-owner rows per API. Every source reference resolves.
+There are no duplicate rows, and the observations and diagnostics at each
+API match the corresponding API 62.0 rows in both org contexts.

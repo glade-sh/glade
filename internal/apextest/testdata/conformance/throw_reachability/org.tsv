@@ -37,3 +37,326 @@ caught_throw	67.0	class	compiled	0
 block_throw	67.0	class	Unreachable statement	5
 finally_throw	67.0	class	compiled	0
 nested_exception	67.0	class	Unreachable statement	6
+direct_throw	50.0	class	Unreachable statement	5
+direct_return	50.0	class	Unreachable statement	5
+both_throw	50.0	class	Unreachable statement	5
+both_return	50.0	class	Unreachable statement	5
+mixed_exit	50.0	class	Unreachable statement	5
+while_throw	50.0	class	Unreachable statement	6
+for_throw	50.0	class	Unreachable statement	6
+foreach_throw	50.0	class	Unreachable statement	6
+do_throw	50.0	class	Unreachable statement	6
+catch_rethrow	50.0	class	Unreachable statement	5
+catch_return	50.0	class	Unreachable statement	5
+inside_try	50.0	class	Unreachable statement	6
+inside_catch	50.0	class	Unreachable statement	6
+conditional_throw	50.0	class	compiled	0
+after_loop	50.0	class	compiled	0
+caught_throw	50.0	class	compiled	0
+block_throw	50.0	class	Unreachable statement	5
+finally_throw	50.0	class	compiled	0
+nested_exception	50.0	class	Unreachable statement	6
+direct_throw	51.0	class	Unreachable statement	5
+direct_return	51.0	class	Unreachable statement	5
+both_throw	51.0	class	Unreachable statement	5
+both_return	51.0	class	Unreachable statement	5
+mixed_exit	51.0	class	Unreachable statement	5
+while_throw	51.0	class	Unreachable statement	6
+for_throw	51.0	class	Unreachable statement	6
+foreach_throw	51.0	class	Unreachable statement	6
+do_throw	51.0	class	Unreachable statement	6
+catch_rethrow	51.0	class	Unreachable statement	5
+catch_return	51.0	class	Unreachable statement	5
+inside_try	51.0	class	Unreachable statement	6
+inside_catch	51.0	class	Unreachable statement	6
+conditional_throw	51.0	class	compiled	0
+after_loop	51.0	class	compiled	0
+caught_throw	51.0	class	compiled	0
+block_throw	51.0	class	Unreachable statement	5
+finally_throw	51.0	class	compiled	0
+nested_exception	51.0	class	Unreachable statement	6
+direct_throw	52.0	class	Unreachable statement	5
+direct_return	52.0	class	Unreachable statement	5
+both_throw	52.0	class	Unreachable statement	5
+both_return	52.0	class	Unreachable statement	5
+mixed_exit	52.0	class	Unreachable statement	5
+while_throw	52.0	class	Unreachable statement	6
+for_throw	52.0	class	Unreachable statement	6
+foreach_throw	52.0	class	Unreachable statement	6
+do_throw	52.0	class	Unreachable statement	6
+catch_rethrow	52.0	class	Unreachable statement	5
+catch_return	52.0	class	Unreachable statement	5
+inside_try	52.0	class	Unreachable statement	6
+inside_catch	52.0	class	Unreachable statement	6
+conditional_throw	52.0	class	compiled	0
+after_loop	52.0	class	compiled	0
+caught_throw	52.0	class	compiled	0
+block_throw	52.0	class	Unreachable statement	5
+finally_throw	52.0	class	compiled	0
+nested_exception	52.0	class	Unreachable statement	6
+direct_throw	53.0	class	Unreachable statement	5
+direct_return	53.0	class	Unreachable statement	5
+both_throw	53.0	class	Unreachable statement	5
+both_return	53.0	class	Unreachable statement	5
+mixed_exit	53.0	class	Unreachable statement	5
+while_throw	53.0	class	Unreachable statement	6
+for_throw	53.0	class	Unreachable statement	6
+foreach_throw	53.0	class	Unreachable statement	6
+do_throw	53.0	class	Unreachable statement	6
+catch_rethrow	53.0	class	Unreachable statement	5
+catch_return	53.0	class	Unreachable statement	5
+inside_try	53.0	class	Unreachable statement	6
+inside_catch	53.0	class	Unreachable statement	6
+conditional_throw	53.0	class	compiled	0
+after_loop	53.0	class	compiled	0
+caught_throw	53.0	class	compiled	0
+block_throw	53.0	class	Unreachable statement	5
+finally_throw	53.0	class	compiled	0
+nested_exception	53.0	class	Unreachable statement	6
+direct_throw	54.0	class	Unreachable statement	5
+direct_return	54.0	class	Unreachable statement	5
+both_throw	54.0	class	Unreachable statement	5
+both_return	54.0	class	Unreachable statement	5
+mixed_exit	54.0	class	Unreachable statement	5
+while_throw	54.0	class	Unreachable statement	6
+for_throw	54.0	class	Unreachable statement	6
+foreach_throw	54.0	class	Unreachable statement	6
+do_throw	54.0	class	Unreachable statement	6
+catch_rethrow	54.0	class	Unreachable statement	5
+catch_return	54.0	class	Unreachable statement	5
+inside_try	54.0	class	Unreachable statement	6
+inside_catch	54.0	class	Unreachable statement	6
+conditional_throw	54.0	class	compiled	0
+after_loop	54.0	class	compiled	0
+caught_throw	54.0	class	compiled	0
+block_throw	54.0	class	Unreachable statement	5
+finally_throw	54.0	class	compiled	0
+nested_exception	54.0	class	Unreachable statement	6
+direct_throw	55.0	class	Unreachable statement	5
+direct_return	55.0	class	Unreachable statement	5
+both_throw	55.0	class	Unreachable statement	5
+both_return	55.0	class	Unreachable statement	5
+mixed_exit	55.0	class	Unreachable statement	5
+while_throw	55.0	class	Unreachable statement	6
+for_throw	55.0	class	Unreachable statement	6
+foreach_throw	55.0	class	Unreachable statement	6
+do_throw	55.0	class	Unreachable statement	6
+catch_rethrow	55.0	class	Unreachable statement	5
+catch_return	55.0	class	Unreachable statement	5
+inside_try	55.0	class	Unreachable statement	6
+inside_catch	55.0	class	Unreachable statement	6
+conditional_throw	55.0	class	compiled	0
+after_loop	55.0	class	compiled	0
+caught_throw	55.0	class	compiled	0
+block_throw	55.0	class	Unreachable statement	5
+finally_throw	55.0	class	compiled	0
+nested_exception	55.0	class	Unreachable statement	6
+direct_throw	56.0	class	Unreachable statement	5
+direct_return	56.0	class	Unreachable statement	5
+both_throw	56.0	class	Unreachable statement	5
+both_return	56.0	class	Unreachable statement	5
+mixed_exit	56.0	class	Unreachable statement	5
+while_throw	56.0	class	Unreachable statement	6
+for_throw	56.0	class	Unreachable statement	6
+foreach_throw	56.0	class	Unreachable statement	6
+do_throw	56.0	class	Unreachable statement	6
+catch_rethrow	56.0	class	Unreachable statement	5
+catch_return	56.0	class	Unreachable statement	5
+inside_try	56.0	class	Unreachable statement	6
+inside_catch	56.0	class	Unreachable statement	6
+conditional_throw	56.0	class	compiled	0
+after_loop	56.0	class	compiled	0
+caught_throw	56.0	class	compiled	0
+block_throw	56.0	class	Unreachable statement	5
+finally_throw	56.0	class	compiled	0
+nested_exception	56.0	class	Unreachable statement	6
+direct_throw	57.0	class	Unreachable statement	5
+direct_return	57.0	class	Unreachable statement	5
+both_throw	57.0	class	Unreachable statement	5
+both_return	57.0	class	Unreachable statement	5
+mixed_exit	57.0	class	Unreachable statement	5
+while_throw	57.0	class	Unreachable statement	6
+for_throw	57.0	class	Unreachable statement	6
+foreach_throw	57.0	class	Unreachable statement	6
+do_throw	57.0	class	Unreachable statement	6
+catch_rethrow	57.0	class	Unreachable statement	5
+catch_return	57.0	class	Unreachable statement	5
+inside_try	57.0	class	Unreachable statement	6
+inside_catch	57.0	class	Unreachable statement	6
+conditional_throw	57.0	class	compiled	0
+after_loop	57.0	class	compiled	0
+caught_throw	57.0	class	compiled	0
+block_throw	57.0	class	Unreachable statement	5
+finally_throw	57.0	class	compiled	0
+nested_exception	57.0	class	Unreachable statement	6
+direct_throw	58.0	class	Unreachable statement	5
+direct_return	58.0	class	Unreachable statement	5
+both_throw	58.0	class	Unreachable statement	5
+both_return	58.0	class	Unreachable statement	5
+mixed_exit	58.0	class	Unreachable statement	5
+while_throw	58.0	class	Unreachable statement	6
+for_throw	58.0	class	Unreachable statement	6
+foreach_throw	58.0	class	Unreachable statement	6
+do_throw	58.0	class	Unreachable statement	6
+catch_rethrow	58.0	class	Unreachable statement	5
+catch_return	58.0	class	Unreachable statement	5
+inside_try	58.0	class	Unreachable statement	6
+inside_catch	58.0	class	Unreachable statement	6
+conditional_throw	58.0	class	compiled	0
+after_loop	58.0	class	compiled	0
+caught_throw	58.0	class	compiled	0
+block_throw	58.0	class	Unreachable statement	5
+finally_throw	58.0	class	compiled	0
+nested_exception	58.0	class	Unreachable statement	6
+direct_throw	59.0	class	Unreachable statement	5
+direct_return	59.0	class	Unreachable statement	5
+both_throw	59.0	class	Unreachable statement	5
+both_return	59.0	class	Unreachable statement	5
+mixed_exit	59.0	class	Unreachable statement	5
+while_throw	59.0	class	Unreachable statement	6
+for_throw	59.0	class	Unreachable statement	6
+foreach_throw	59.0	class	Unreachable statement	6
+do_throw	59.0	class	Unreachable statement	6
+catch_rethrow	59.0	class	Unreachable statement	5
+catch_return	59.0	class	Unreachable statement	5
+inside_try	59.0	class	Unreachable statement	6
+inside_catch	59.0	class	Unreachable statement	6
+conditional_throw	59.0	class	compiled	0
+after_loop	59.0	class	compiled	0
+caught_throw	59.0	class	compiled	0
+block_throw	59.0	class	Unreachable statement	5
+finally_throw	59.0	class	compiled	0
+nested_exception	59.0	class	Unreachable statement	6
+direct_throw	60.0	class	Unreachable statement	5
+direct_return	60.0	class	Unreachable statement	5
+both_throw	60.0	class	Unreachable statement	5
+both_return	60.0	class	Unreachable statement	5
+mixed_exit	60.0	class	Unreachable statement	5
+while_throw	60.0	class	Unreachable statement	6
+for_throw	60.0	class	Unreachable statement	6
+foreach_throw	60.0	class	Unreachable statement	6
+do_throw	60.0	class	Unreachable statement	6
+catch_rethrow	60.0	class	Unreachable statement	5
+catch_return	60.0	class	Unreachable statement	5
+inside_try	60.0	class	Unreachable statement	6
+inside_catch	60.0	class	Unreachable statement	6
+conditional_throw	60.0	class	compiled	0
+after_loop	60.0	class	compiled	0
+caught_throw	60.0	class	compiled	0
+block_throw	60.0	class	Unreachable statement	5
+finally_throw	60.0	class	compiled	0
+nested_exception	60.0	class	Unreachable statement	6
+direct_throw	61.0	class	Unreachable statement	5
+direct_return	61.0	class	Unreachable statement	5
+both_throw	61.0	class	Unreachable statement	5
+both_return	61.0	class	Unreachable statement	5
+mixed_exit	61.0	class	Unreachable statement	5
+while_throw	61.0	class	Unreachable statement	6
+for_throw	61.0	class	Unreachable statement	6
+foreach_throw	61.0	class	Unreachable statement	6
+do_throw	61.0	class	Unreachable statement	6
+catch_rethrow	61.0	class	Unreachable statement	5
+catch_return	61.0	class	Unreachable statement	5
+inside_try	61.0	class	Unreachable statement	6
+inside_catch	61.0	class	Unreachable statement	6
+conditional_throw	61.0	class	compiled	0
+after_loop	61.0	class	compiled	0
+caught_throw	61.0	class	compiled	0
+block_throw	61.0	class	Unreachable statement	5
+finally_throw	61.0	class	compiled	0
+nested_exception	61.0	class	Unreachable statement	6
+direct_throw	63.0	class	Unreachable statement	5
+direct_return	63.0	class	Unreachable statement	5
+both_throw	63.0	class	Unreachable statement	5
+both_return	63.0	class	Unreachable statement	5
+mixed_exit	63.0	class	Unreachable statement	5
+while_throw	63.0	class	Unreachable statement	6
+for_throw	63.0	class	Unreachable statement	6
+foreach_throw	63.0	class	Unreachable statement	6
+do_throw	63.0	class	Unreachable statement	6
+catch_rethrow	63.0	class	Unreachable statement	5
+catch_return	63.0	class	Unreachable statement	5
+inside_try	63.0	class	Unreachable statement	6
+inside_catch	63.0	class	Unreachable statement	6
+conditional_throw	63.0	class	compiled	0
+after_loop	63.0	class	compiled	0
+caught_throw	63.0	class	compiled	0
+block_throw	63.0	class	Unreachable statement	5
+finally_throw	63.0	class	compiled	0
+nested_exception	63.0	class	Unreachable statement	6
+direct_throw	64.0	class	Unreachable statement	5
+direct_return	64.0	class	Unreachable statement	5
+both_throw	64.0	class	Unreachable statement	5
+both_return	64.0	class	Unreachable statement	5
+mixed_exit	64.0	class	Unreachable statement	5
+while_throw	64.0	class	Unreachable statement	6
+for_throw	64.0	class	Unreachable statement	6
+foreach_throw	64.0	class	Unreachable statement	6
+do_throw	64.0	class	Unreachable statement	6
+catch_rethrow	64.0	class	Unreachable statement	5
+catch_return	64.0	class	Unreachable statement	5
+inside_try	64.0	class	Unreachable statement	6
+inside_catch	64.0	class	Unreachable statement	6
+conditional_throw	64.0	class	compiled	0
+after_loop	64.0	class	compiled	0
+caught_throw	64.0	class	compiled	0
+block_throw	64.0	class	Unreachable statement	5
+finally_throw	64.0	class	compiled	0
+nested_exception	64.0	class	Unreachable statement	6
+direct_throw	65.0	class	Unreachable statement	5
+direct_return	65.0	class	Unreachable statement	5
+both_throw	65.0	class	Unreachable statement	5
+both_return	65.0	class	Unreachable statement	5
+mixed_exit	65.0	class	Unreachable statement	5
+while_throw	65.0	class	Unreachable statement	6
+for_throw	65.0	class	Unreachable statement	6
+foreach_throw	65.0	class	Unreachable statement	6
+do_throw	65.0	class	Unreachable statement	6
+catch_rethrow	65.0	class	Unreachable statement	5
+catch_return	65.0	class	Unreachable statement	5
+inside_try	65.0	class	Unreachable statement	6
+inside_catch	65.0	class	Unreachable statement	6
+conditional_throw	65.0	class	compiled	0
+after_loop	65.0	class	compiled	0
+caught_throw	65.0	class	compiled	0
+block_throw	65.0	class	Unreachable statement	5
+finally_throw	65.0	class	compiled	0
+nested_exception	65.0	class	Unreachable statement	6
+direct_throw	66.0	class	Unreachable statement	5
+direct_return	66.0	class	Unreachable statement	5
+both_throw	66.0	class	Unreachable statement	5
+both_return	66.0	class	Unreachable statement	5
+mixed_exit	66.0	class	Unreachable statement	5
+while_throw	66.0	class	Unreachable statement	6
+for_throw	66.0	class	Unreachable statement	6
+foreach_throw	66.0	class	Unreachable statement	6
+do_throw	66.0	class	Unreachable statement	6
+catch_rethrow	66.0	class	Unreachable statement	5
+catch_return	66.0	class	Unreachable statement	5
+inside_try	66.0	class	Unreachable statement	6
+inside_catch	66.0	class	Unreachable statement	6
+conditional_throw	66.0	class	compiled	0
+after_loop	66.0	class	compiled	0
+caught_throw	66.0	class	compiled	0
+block_throw	66.0	class	Unreachable statement	5
+finally_throw	66.0	class	compiled	0
+nested_exception	66.0	class	Unreachable statement	6
+direct_throw	68.0	class	Unreachable statement	5
+direct_return	68.0	class	Unreachable statement	5
+both_throw	68.0	class	Unreachable statement	5
+both_return	68.0	class	Unreachable statement	5
+mixed_exit	68.0	class	Unreachable statement	5
+while_throw	68.0	class	Unreachable statement	6
+for_throw	68.0	class	Unreachable statement	6
+foreach_throw	68.0	class	Unreachable statement	6
+do_throw	68.0	class	Unreachable statement	6
+catch_rethrow	68.0	class	Unreachable statement	5
+catch_return	68.0	class	Unreachable statement	5
+inside_try	68.0	class	Unreachable statement	6
+inside_catch	68.0	class	Unreachable statement	6
+conditional_throw	68.0	class	compiled	0
+after_loop	68.0	class	compiled	0
+caught_throw	68.0	class	compiled	0
+block_throw	68.0	class	Unreachable statement	5
+finally_throw	68.0	class	compiled	0
+nested_exception	68.0	class	Unreachable statement	6

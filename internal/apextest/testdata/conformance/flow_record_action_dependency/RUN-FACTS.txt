@@ -18,3 +18,6 @@ residue: before every anonymous run the state is settled; records found there ta
 residue rows: cleaned=3, n/a=3
 
 Missing-action and present-without-invocable flow deployment validations ran in a separate fresh 30-day scratch org after the control classes and flow were deployed. The target class, where present, was at API 68.0 during the validations; the flow metadata used each listed API. Both validation cases were rejected. The org was deleted and deletion verified.
+
+Additional captured APIs: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0
+All additional cases used a single scratch org. The synthetic Flow controls used API-specific Apex classes and record inputs. Anonymous controls deleted the record they inserted. The missing-action and noninvocable-action deployments ran in check-only mode.

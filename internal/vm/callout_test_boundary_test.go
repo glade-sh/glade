@@ -1,10 +1,10 @@
 package vm
 
 import (
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 // Native rows cover both callout dispatchers across the test limit boundaries.
@@ -22,8 +22,8 @@ func testCalloutUncommittedBoundaryRoutes(t *testing.T, testEntry bool) {
 	if testEntry {
 		route = "test_execution_entry"
 	}
-	for _, api := range []string{"62.0", "67.0"} {
-		raw, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/callout_uncommitted_work/boundaries/native", "api"+strings.TrimSuffix(api, ".0"), "istest", "org.tsv"))
+	for _, api := range testutil.NativeCaptureAPIs() {
+		raw, err := testutil.ReadVersionedNativeTable("../apextest/testdata/conformance/callout_uncommitted_work/boundaries/native", api, "istest", "id\tvalue", "istest")
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -23,9 +24,9 @@ func TestCapturedStaticFieldTypeCollision(t *testing.T) {
 		}
 		captured[key] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
-		for _, key := range []string{"project/" + api + "/metadata-deploy", "project/" + api + "/istest", "anonymous/" + api + "/anonymous"} {
-			if value := captured[key]; value != "passed" && value != "accepted" {
+	for _, api := range testutil.ApexCaptureAPIs() {
+		for key, want := range map[string]string{"project/" + api + "/metadata-deploy": "accepted", "project/" + api + "/istest": "passed", "anonymous/" + api + "/anonymous": "passed"} {
+			if value := captured[key]; value != want {
 				t.Fatalf("native row %s: %q", key, value)
 			}
 		}

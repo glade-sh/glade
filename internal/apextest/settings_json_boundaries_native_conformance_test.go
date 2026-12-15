@@ -20,7 +20,8 @@ func TestRuntimeSettingBoundariesNativeConformance(t *testing.T) {
 }
 
 func TestJSONAccessRuntimeBoundariesNativeConformance(t *testing.T) {
-	runSettingsJSONBoundaryNativeConformance(t, "json_access_runtime_boundaries", "RuntimeJSONCases", "RuntimeJSONBoundaryProbe")
+	apis := nativeAPIs50Through68()
+	runSettingsJSONBoundaryRoutes(t, "json_access_runtime_boundaries", "RuntimeJSONCases", "RuntimeJSONBoundaryProbe", apis, apis)
 }
 
 func TestRuntimeMissingInputBoundariesNativeConformance(t *testing.T) {
@@ -28,11 +29,13 @@ func TestRuntimeMissingInputBoundariesNativeConformance(t *testing.T) {
 }
 
 func TestSchemaTypeAliasesNativeConformance(t *testing.T) {
-	runSettingsJSONBoundaryNativeConformance(t, "schema_type_alias_boundaries", "RuntimeSchemaTypeAliases", "RuntimeSchemaAliasProbe")
+	apis := nativeAPIs50Through68()
+	runSettingsJSONBoundaryRoutes(t, "schema_type_alias_boundaries", "RuntimeSchemaTypeAliases", "RuntimeSchemaAliasProbe", apis, apis)
 }
 
 func TestSchemaTypeFactoryNativeConformance(t *testing.T) {
-	runSettingsJSONBoundaryNativeConformance(t, "schema_type_factory_boundaries", "RuntimeSchemaFactoryCases", "RuntimeSchemaFactoryProbe")
+	apis := nativeAPIs50Through68()
+	runSettingsJSONBoundaryRoutes(t, "schema_type_factory_boundaries", "RuntimeSchemaFactoryCases", "RuntimeSchemaFactoryProbe", apis, apis)
 }
 
 func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, probe string) {

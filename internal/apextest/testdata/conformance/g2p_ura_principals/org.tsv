@@ -1,0 +1,115 @@
+api	route	case	compiled	observation
+50.0	anonymous	inactive	true	0,1/true/true/true
+50.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+50.0	deployed	inactive	true	0,1/true/true/true
+50.0	visualforce	inactive	true	0,1/true/true/true
+51.0	anonymous	inactive	true	0,1/true/true/true
+51.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+51.0	deployed	inactive	true	0,1/true/true/true
+51.0	visualforce	inactive	true	0,1/true/true/true
+52.0	anonymous	inactive	true	0,1/true/true/true
+52.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+52.0	deployed	inactive	true	0,1/true/true/true
+52.0	visualforce	inactive	true	0,1/true/true/true
+53.0	anonymous	inactive	true	0,1/true/true/true
+53.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+53.0	deployed	inactive	true	0,1/true/true/true
+53.0	visualforce	inactive	true	0,1/true/true/true
+54.0	anonymous	inactive	true	0,1/true/true/true
+54.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+54.0	deployed	inactive	true	0,1/true/true/true
+54.0	visualforce	inactive	true	0,1/true/true/true
+55.0	anonymous	inactive	true	0,1/true/true/true
+55.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+55.0	deployed	inactive	true	0,1/true/true/true
+55.0	visualforce	inactive	true	0,1/true/true/true
+56.0	anonymous	inactive	true	0,1/true/true/true
+56.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+56.0	deployed	inactive	true	0,1/true/true/true
+56.0	visualforce	inactive	true	0,1/true/true/true
+57.0	anonymous	inactive	true	0,1/true/true/true
+57.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+57.0	deployed	inactive	true	0,1/true/true/true
+57.0	visualforce	inactive	true	0,1/true/true/true
+58.0	anonymous	inactive	true	0,1/true/true/true
+58.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+58.0	deployed	inactive	true	0,1/true/true/true
+58.0	visualforce	inactive	true	0,1/true/true/true
+59.0	anonymous	inactive	true	0,1/true/true/true
+59.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+59.0	deployed	inactive	true	0,1/true/true/true
+59.0	visualforce	inactive	true	0,1/true/true/true
+60.0	anonymous	inactive	true	0,1/true/true/true
+60.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+60.0	deployed	inactive	true	0,1/true/true/true
+60.0	visualforce	inactive	true	0,1/true/true/true
+61.0	anonymous	inactive	true	0,1/true/true/true
+61.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+61.0	deployed	inactive	true	0,1/true/true/true
+61.0	visualforce	inactive	true	0,1/true/true/true
+62.0	anonymous	inactive	true	0,1/true/true/true
+62.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+62.0	deployed	inactive	true	0,1/true/true/true
+62.0	visualforce	inactive	true	0,1/true/true/true
+63.0	anonymous	inactive	true	0,1/true/true/true
+63.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+63.0	deployed	inactive	true	0,1/true/true/true
+63.0	visualforce	inactive	true	0,1/true/true/true
+64.0	anonymous	inactive	true	0,1/true/true/true
+64.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+64.0	deployed	inactive	true	0,1/true/true/true
+64.0	visualforce	inactive	true	0,1/true/true/true
+65.0	anonymous	inactive	true	0,1/true/true/true
+65.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+65.0	deployed	inactive	true	0,1/true/true/true
+65.0	visualforce	inactive	true	0,1/true/true/true
+66.0	anonymous	inactive	true	0,1/true/true/true
+66.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+66.0	deployed	inactive	true	0,1/true/true/true
+66.0	visualforce	inactive	true	0,1/true/true/true
+67.0	anonymous	inactive	true	0,1/true/true/true
+67.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+67.0	deployed	inactive	true	0,1/true/true/true
+67.0	visualforce	inactive	true	0,1/true/true/true
+68.0	anonymous	inactive	true	0,1/true/true/true
+68.0	anonymous	delete-user	true	System.TypeException DML operation DELETE not allowed on User
+68.0	deployed	inactive	true	0,1/true/true/true
+68.0	visualforce	inactive	true	0,1/true/true/true
+50.0	istest	inactiveRow	true	0,1/true/true/true
+51.0	istest	inactiveRow	true	0,1/true/true/true
+52.0	istest	inactiveRow	true	0,1/true/true/true
+53.0	istest	inactiveRow	true	0,1/true/true/true
+54.0	istest	inactiveRow	true	0,1/true/true/true
+55.0	istest	inactiveRow	true	0,1/true/true/true
+56.0	istest	inactiveRow	true	0,1/true/true/true
+57.0	istest	inactiveRow	true	0,1/true/true/true
+58.0	istest	inactiveRow	true	0,1/true/true/true
+59.0	istest	inactiveRow	true	0,1/true/true/true
+60.0	istest	inactiveRow	true	0,1/true/true/true
+61.0	istest	inactiveRow	true	0,1/true/true/true
+62.0	istest	inactiveRow	true	0,1/true/true/true
+63.0	istest	inactiveRow	true	0,1/true/true/true
+64.0	istest	inactiveRow	true	0,1/true/true/true
+65.0	istest	inactiveRow	true	0,1/true/true/true
+66.0	istest	inactiveRow	true	0,1/true/true/true
+67.0	istest	inactiveRow	true	0,1/true/true/true
+68.0	istest	inactiveRow	true	0,1/true/true/true
+50.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+51.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+52.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+53.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+54.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+55.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+56.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+57.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+58.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+59.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+60.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+61.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+62.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+63.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+64.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+65.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+66.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+67.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false
+68.0	anonymous	delete-overloads	true	DELETE_FAILED DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|System.TypeException DML operation DELETE not allowed on User|mixed=true,false

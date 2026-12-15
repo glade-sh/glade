@@ -12,7 +12,7 @@ import (
 )
 
 // Replays the native dynamic-bind scope rows (anonymous and @IsTest routes at
-// API 62.0 and 67.0) against the shared runner.
+// each captured API version) against the shared runner.
 func TestDynamicBindScopePathsNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/dynamic_bind_scope_paths"
 	readTSV := func(name string) [][]string {
@@ -38,7 +38,7 @@ func TestDynamicBindScopePathsNativeConformance(t *testing.T) {
 	}
 	classDir := filepath.Join(dir, "project", "force-app", "main", "default", "classes")
 	rows := readTSV("org.tsv")
-	if len(rows) != 206 {
+	if len(rows) != 1902 {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	for _, row := range rows {

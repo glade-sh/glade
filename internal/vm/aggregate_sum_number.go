@@ -13,7 +13,7 @@ import (
 // representation of the result, rather than the source field's scale.
 func (vm *VM) aggregateSumNumberValue(value storage.Value, query soql.Query, name string) Value {
 	result := vmValueFromStorage(value)
-	if result.Kind != ValueDecimal || !apexversion.AtLeast(vm.currentMethod.APIVersion, 62) ||
+	if result.Kind != ValueDecimal || !apexversion.AtLeast(vm.currentMethod.APIVersion, 50) ||
 		len(query.Aggregates) != 1 || len(query.GroupBy) != 0 || query.GroupMode != "" {
 		return result
 	}
@@ -35,7 +35,8 @@ func (vm *VM) aggregateSumNumberValue(value storage.Value, query soql.Query, nam
 		supported := strings.EqualFold(field.DisplayType, "DOUBLE") && field.Scale >= 0 && field.Scale <= 8 ||
 			strings.EqualFold(field.DisplayType, "CURRENCY") && field.Scale == 2 ||
 			strings.EqualFold(field.DisplayType, "PERCENT") && field.Scale == 8
-		if supported {
+		// The earlier APIs have native coverage for Number(18,0).
+		if supported && (field.Scale == 0 || apexversion.AtLeast(vm.currentMethod.APIVersion, 62)) {
 			if decimal, err := decimalFromText(doubleDisplayText(result.Decimal)); err == nil {
 				return decimal
 			}

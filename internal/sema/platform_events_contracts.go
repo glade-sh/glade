@@ -6,8 +6,80 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
 )
+
+const (
+	reportEventPublishError = "DML operation Insert not allowed on ReportEvent"
+	loginEventPublishError  = "DML operation Insert not allowed on LoginEvent"
+)
+
+func semaUnavailableFileEventType(typ typesys.TypeSymbol, name string, model *semaTypeMemberView) bool {
+	objectName := name
+	if qualifiedName, ok := semaSchemaQualifiedTypeName(name); ok {
+		objectName = qualifiedName
+	}
+	if !strings.EqualFold(objectName, "FileEvent") && !strings.EqualFold(objectName, "FileEventStore") ||
+		!(apexversion.Range{Since: 50, Until: 57}).Allows(typ.EffectiveAPIVersion) {
+		return false
+	}
+	resolved := resolveNestedTypeReference(model, typ.Name, name)
+	if members, known := model.lookupName(resolved); known {
+		return members.sobject
+	}
+	members, _, known := semaLookupTypeMembers(model, resolved)
+	return known && members.sobject
+}
+
+func semaUnavailableFileEventConstructor(typ typesys.TypeSymbol, expr ir.Expr, model *semaTypeMemberView) string {
+	name, constructor := strings.CutPrefix(expr.Callee, "new:")
+	if !constructor || len(expr.Args)+len(expr.NamedArgs) != 0 || !semaUnavailableFileEventType(typ, name, model) {
+		return ""
+	}
+	return name
+}
+
+func semaUnavailableFileEventPublishDiagnostics(typ typesys.TypeSymbol, args []ir.Expr, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
+	if len(args) == 0 || len(args) > 2 {
+		return nil
+	}
+	invalidType := func(expr ir.Expr, name string) diagnostic.Diagnostic {
+		start := bodyOffset + expr.Pos
+		item := semaPlatformEventDiagnostic(typ, "Invalid type: "+name, start, start+len("new"), source)
+		item.HasNativeTokenRange = true
+		return item
+	}
+	arg := args[0]
+	if len(args) == 1 || typ.File != "" && args[1].Kind == ir.ExprLiteral && strings.EqualFold(args[1].Value, "null") {
+		if name := semaUnavailableFileEventConstructor(typ, arg, model); strings.EqualFold(name, "FileEvent") ||
+			typ.File != "" && strings.EqualFold(name, "Schema.FileEvent") {
+			return []diagnostic.Diagnostic{invalidType(arg, name)}
+		}
+	}
+
+	// A saved inline list reports its unavailable type before overload
+	// resolution, including empty lists and calls with callbacks.
+	listType, inline := strings.CutPrefix(arg.Callee, "newlit:")
+	if !inline {
+		listType, inline = strings.CutPrefix(arg.Callee, "new:")
+	}
+	if typ.File == "" || !inline {
+		return nil
+	}
+	base, elements := semaGenericBaseAndArgs(listType)
+	if !strings.EqualFold(base, "List") || len(elements) != 1 || !strings.EqualFold(elements[0], "FileEvent") ||
+		!semaUnavailableFileEventType(typ, elements[0], model) {
+		return nil
+	}
+	items := []diagnostic.Diagnostic{invalidType(arg, elements[0])}
+	for _, element := range arg.Args {
+		if name := semaUnavailableFileEventConstructor(typ, element, model); strings.EqualFold(name, "FileEvent") || strings.EqualFold(name, "Schema.FileEvent") {
+			items = append(items, invalidType(element, name))
+		}
+	}
+	return items
+}
 
 // Captured contracts apply only to the resolved platform event surface.
 func semaPlatformEventType(name string, model *semaTypeMemberView) bool {
@@ -85,9 +157,9 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 			}
 			// P001-P003: the standard event is not directly publishable.
 			if strings.EqualFold(recordType, "BatchApexErrorEvent") && semaDMLRecordType(recordType, model) {
-				// Named methods accept the scalar overload; publication then
-				// follows their source version and execution context.
-				if namedSource && len(args) == 1 && !strings.EqualFold(base, "List") {
+				// Named methods accept scalars. Saved tests can also publish a
+				// concrete list and observe the individual SaveResults.
+				if namedSource && len(args) == 1 && (!strings.EqualFold(base, "List") || typ.IsTest && apexversion.AtLeast(typ.EffectiveAPIVersion, 50)) {
 					return ""
 				}
 				return "DML operation Insert not allowed on BatchApexErrorEvent"
@@ -96,7 +168,17 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 			if schemaName, ok := semaSchemaQualifiedTypeName(recordType); ok {
 				name = schemaName
 			}
-			if strings.EqualFold(base, "List") && len(elements) == 1 && strings.EqualFold(name, "FileEvent") && !semaProjectTypeShadowsPlatform(model, recordType) {
+			if len(args) == 1 && !strings.EqualFold(base, "List") && !semaProjectTypeShadowsPlatform(model, recordType) {
+				if strings.EqualFold(name, "ReportEvent") {
+					return reportEventPublishError
+				}
+				if namedSource && strings.EqualFold(recordType, "LoginEvent") {
+					if members, known := model.lookupName(recordType); known && members.sobject {
+						return loginEventPublishError
+					}
+				}
+			}
+			if (!namedSource || strings.EqualFold(base, "List")) && strings.EqualFold(name, "FileEvent") && !semaProjectTypeShadowsPlatform(model, recordType) {
 				beforeFileEvent := apexversion.Before(typ.EffectiveAPIVersion, 57)
 				if !namedSource {
 					if beforeFileEvent {
@@ -137,6 +219,9 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 				// or a null callback. Anonymous and other event types differ.
 				if namedSource && strings.EqualFold(standardName, "FileEvent") &&
 					(len(args) == 1 || len(args) == 2 && strings.EqualFold(args[1], "null")) {
+					if apexversion.Before(typ.EffectiveAPIVersion, 57) {
+						return "Invalid type: " + recordType
+					}
 					return ""
 				}
 				// This standard event is publishable without the custom platform-event marker.
@@ -166,6 +251,26 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 		return ""
 	}
 	return fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type %s", method, strings.Join(args, ","), display)
+}
+
+func semaPlatformEventCallDiagnostics(typ typesys.TypeSymbol, message string, expr ir.Expr, start, bodyOffset int, source string) []diagnostic.Diagnostic {
+	end := start + max(1, len(expr.Callee))
+	item := semaPlatformEventDiagnostic(typ, message, start, end, source)
+	scalarFileEvent := message == "DML operation Insert not allowed on FileEvent" && strings.EqualFold(expr.Callee, "EventBus.publish") &&
+		len(expr.Args) == 1 && strings.EqualFold(expr.Args[0].Callee, "new:FileEvent") &&
+		len(expr.Args[0].Args)+len(expr.Args[0].NamedArgs) == 0
+	if message != reportEventPublishError && message != loginEventPublishError && !scalarFileEvent {
+		return []diagnostic.Diagnostic{item}
+	}
+	if tokenEnd := semaCallTokenEnd(source, bodyOffset+expr.Pos, "publish"); tokenEnd != 0 {
+		item.Range = semaRange(source, tokenEnd-len("publish"), tokenEnd)
+		item.HasNativeTokenRange = true
+	}
+	items := []diagnostic.Diagnostic{item}
+	if typ.File != "" {
+		items = append(items, semaPlatformEventDiagnostic(typ, "Argument must be a Platform Event sObject type.", start, end, source))
+	}
+	return items
 }
 
 func semaPlatformEventDiagnostic(typ typesys.TypeSymbol, message string, start, end int, source string) diagnostic.Diagnostic {

@@ -1,0 +1,27 @@
+{
+  "anonymous_source_sha256": {
+    "accountFields": "99628d4b2c86397f10547f1c3b07fb5c90134adb7fb422ff8fa5ba2e30209586",
+    "customFields": "120bf522f42cca81f495dbc8fe7549e7243e70b32e613a5115f185148c33b107"
+  },
+  "anonymous_transport": "Tooling API executeAnonymous",
+  "answer_source": "Salesforce scratch org",
+  "api": "67.0",
+  "captured_utc": "2026-12-02T21:04:18.003424+00:00",
+  "family": "change_event_objects",
+  "named_source_sha256": "89d1294dc010fb49ef6287670efe0374d8919982e7f9bb95d985d1b33405f2ba",
+  "named_transport": "Metadata API checkOnly RunSpecifiedTests",
+  "output_sha256": {
+    "anonymous": "f8b6548ca32348fd707cf41c76b9f6355edbb77f43bcda46667bb95e4a018539",
+    "istest": "7826817e89a024d0fa7568ab11589822777ac714c76590a5563a555838c3622e"
+  },
+  "setup_sha256": {
+    "classes/ChangeShapeProbe.cls": "1278226188b4ea8c2862d56b5c1ae9b46fcc080794471dcf36dd05277df40987",
+    "classes/ChangeShapeProbe.cls-meta.xml": "17e31f2473b0c9f7048b434edab7d12261a9b8a0b9ede833cb9c3141eeeccb7b",
+    "objects/Parcel__c/Parcel__c.object-meta.xml": "58f31bc07e3132641ff766de124e43ae5f202e9c5099ab3663536197d6cd4fb9",
+    "objects/Parcel__c/fields/Marker__c.field-meta.xml": "abc5ab7c6c4af3cd81d16755477da484f8038a1817e2bec63bb3065b1db8c257",
+    "triggers/AccountChangeShape.trigger": "a78d6055c2c8de658cd8175f994914521bb0b01ab9240967e1d2a75776a5fa06",
+    "triggers/AccountChangeShape.trigger-meta.xml": "f55d61906b7b90e89627ab50051141b363879720520f8985e229f3f425286ed8",
+    "triggers/ParcelChangeShape.trigger": "62e8b1c4d463daa8b4045f1c510afec0a80dbf050ca4c9d240febc907c9eb5a9",
+    "triggers/ParcelChangeShape.trigger-meta.xml": "f55d61906b7b90e89627ab50051141b363879720520f8985e229f3f425286ed8"
+  }
+}

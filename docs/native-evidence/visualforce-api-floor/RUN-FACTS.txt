@@ -1,0 +1,7 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Repeated the eight processing-instruction cases from API 50.0 at
+each missing child API. Deployed copies with versioned page sidecars.
+Recorded each component rejection after removing the generated page
+path prefix. For each accepted page, ran URL-based
+PageReference.getContent through anonymous Apex at the matching API
+and verified each recorded HTML fragment. Retained 104 observations.

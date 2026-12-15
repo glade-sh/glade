@@ -23,7 +23,7 @@ func TestUnexpectedExceptionNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 11 {
+	if err != nil || len(rows) != 1+19*5 {
 		t.Fatalf("native rows=%d, err=%v", len(rows), err)
 	}
 	root := t.TempDir()

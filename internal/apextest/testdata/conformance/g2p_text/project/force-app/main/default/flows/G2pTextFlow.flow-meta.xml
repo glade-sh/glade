@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <assignments>
+        <name>Capture_Input</name><label>Capture Input</label><locationX>0</locationX><locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.G2pTextFlowSaw__c</assignToReference><operator>Assign</operator>
+            <value><elementReference>MarkedInput</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.G2pTextAssigned__c</assignToReference><operator>Assign</operator>
+            <value><elementReference>PaddedOutput</elementReference></value>
+        </assignmentItems>
+    </assignments>
+    <formulas><name>MarkedInput</name><dataType>String</dataType><expression>"[" &amp; {!$Record.Site} &amp; "]"</expression></formulas>
+    <formulas><name>PaddedOutput</name><dataType>String</dataType><expression>"  river  "</expression></formulas>
+    <interviewLabel>G2p Text Flow</interviewLabel>
+    <label>G2p Text Flow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX><locationY>0</locationY>
+        <connector><targetReference>Capture_Input</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters><field>Name</field><operator>EqualTo</operator><value><stringValue>G2pTextFlow</stringValue></value></filters>
+        <object>Account</object><recordTriggerType>CreateAndUpdate</recordTriggerType><triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

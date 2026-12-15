@@ -53,7 +53,7 @@ func TestReportTypeDTOGettersNative(t *testing.T) {
 			}
 		})
 	}
-	if rows != 24 {
+	if rows != 19*12 {
 		t.Fatalf("got %d native rows", rows)
 	}
 }

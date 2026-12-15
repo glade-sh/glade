@@ -3,7 +3,6 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -32,22 +31,8 @@ func TestJSONOwnerDiscriminatorNativeConformance(t *testing.T) {
 		cases[row[0]] = row
 	}
 	rows := readTSV("org.tsv")
-	if len(rows) != 49 || len(cases) != 12 {
+	if len(rows) != len(nativeAPIs50Through68())*12+1 || len(cases) != 12 {
 		t.Fatal("incomplete native matrix")
-	}
-	// The original 48 rows are native captures. Additional versions below
-	// exercise the general rule inferred from those unchanged samples.
-	for api := 50; api <= 68; api++ {
-		if api == 50 || api == 58 || api == 62 || api == 68 {
-			continue
-		}
-		for _, captured := range rows[1:] {
-			if captured[1] == "50.0" {
-				extrapolated := append([]string(nil), captured...)
-				extrapolated[1] = fmt.Sprintf("%d.0", api)
-				rows = append(rows, extrapolated)
-			}
-		}
 	}
 	for _, row := range rows[1:] {
 		row := row

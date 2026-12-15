@@ -6,8 +6,25 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/sema"
 )
+
+func TestChildSubqueryNonAdminNativeConformanceAPIThrough54(t *testing.T) {
+	testChildSubqueryNonAdminNativeConformance(t, apexversion.Range{Until: 55})
+}
+
+func TestChildSubqueryNonAdminNativeConformanceAPI55To59(t *testing.T) {
+	testChildSubqueryNonAdminNativeConformance(t, apexversion.Range{Since: 55, Until: 60})
+}
+
+func TestChildSubqueryNonAdminNativeConformanceAPI60To64(t *testing.T) {
+	testChildSubqueryNonAdminNativeConformance(t, apexversion.Range{Since: 60, Until: 65})
+}
+
+func TestChildSubqueryNonAdminNativeConformanceAPI65AndLater(t *testing.T) {
+	testChildSubqueryNonAdminNativeConformance(t, apexversion.Range{Since: 65})
+}
 
 // Native rows for a child subquery on Account (Opportunities, and a custom
 // lookup child) whose child rows are written back after the parent changed
@@ -27,7 +44,8 @@ import (
 // NATIVE child lookup denied in USER_MODE query internal/apextest/testdata/conformance/childsubq_nonadmin/org.tsv:344 istest 50.0
 // NATIVE child lookup denied in USER_MODE query internal/apextest/testdata/conformance/childsubq_nonadmin/org.tsv:356 istest 62.0
 // NATIVE runAs setup DML enforces permissions internal/apextest/testdata/conformance/childsubq_nonadmin/org.tsv:361 istest 67.0
-func TestChildSubqueryNonAdminNativeConformance(t *testing.T) {
+func testChildSubqueryNonAdminNativeConformance(t *testing.T, versions apexversion.Range) {
+	t.Helper()
 	dir := filepath.Join("testdata", "conformance", "childsubq_nonadmin")
 	raw, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
 	if err != nil {
@@ -56,6 +74,12 @@ func TestChildSubqueryNonAdminNativeConformance(t *testing.T) {
 		class, ok := classes[id]
 		if !ok {
 			t.Fatalf("org.tsv:%d case %s is not in cases.tsv", n+2, id)
+		}
+		if _, ok := apexversion.Major(api); !ok {
+			t.Fatalf("org.tsv:%d invalid API %q", n+2, api)
+		}
+		if !versions.Allows(api) {
+			continue
 		}
 		project := projects[api]
 		if project == nil {

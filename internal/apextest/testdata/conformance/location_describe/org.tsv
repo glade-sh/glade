@@ -1,15 +1,666 @@
-api	route	case	contains	name	compound
-62.0	anonymous	Probe_Point__c	true	Probe_Point__c	null
-62.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c
-62.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c
-62.0	anonymous	Probe_Text__c	true	Probe_Text__c	null
-62.0	anonymous	Probe_Text__Latitude__s	false	null	null
-62.0	anonymous	Absent__Latitude__s	false	null	null
-67.0	anonymous	Probe_Point__c	true	Probe_Point__c	null
-67.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c
-67.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c
-67.0	anonymous	Probe_Text__c	true	Probe_Text__c	null
-67.0	anonymous	Probe_Text__Latitude__s	false	null	null
-67.0	anonymous	Absent__Latitude__s	false	null	null
-62.0	istest	all assertions	pass	-	-
-67.0	istest	all assertions	pass	-	-
+api	route	case	contains	name	compound	assignment	run
+62.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	original
+62.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	original
+62.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	original
+62.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	original
+62.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	original
+62.0	anonymous	Absent__Latitude__s	false	null	null	assigned	original
+67.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	original
+67.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	original
+67.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	original
+67.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	original
+67.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	original
+67.0	anonymous	Absent__Latitude__s	false	null	null	assigned	original
+62.0	istest	all assertions	pass	-	-	assigned	original
+67.0	istest	all assertions	pass	-	-	assigned	original
+50.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+50.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+50.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+50.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+50.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+50.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+51.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+51.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+51.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+51.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+51.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+51.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+52.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+52.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+52.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+52.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+52.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+52.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+53.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+53.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+53.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+53.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+53.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+53.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+54.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+54.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+54.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+54.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+54.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+54.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+55.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+55.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+55.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+55.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+55.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+55.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+56.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+56.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+56.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+56.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+56.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+56.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+57.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+57.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+57.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+57.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+57.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+57.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+58.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+58.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+58.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+58.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+58.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+58.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+59.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+59.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+59.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+59.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+59.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+59.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+60.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+60.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+60.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+60.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+60.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+60.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+61.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+61.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+61.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+61.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+61.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+61.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+63.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+63.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+63.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+63.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+63.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+63.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+64.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+64.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+64.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+64.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+64.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+64.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+65.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+65.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+65.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+65.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+65.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+65.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+66.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+66.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+66.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+66.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+66.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+66.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+68.0	anonymous	Probe_Point__c	false	null	null	unrecorded	original
+68.0	anonymous	Probe_Point__Latitude__s	false	null	null	unrecorded	original
+68.0	anonymous	probe_point__longitude__s	false	null	null	unrecorded	original
+68.0	anonymous	Probe_Text__c	false	null	null	unrecorded	original
+68.0	anonymous	Probe_Text__Latitude__s	false	null	null	unrecorded	original
+68.0	anonymous	Absent__Latitude__s	false	null	null	unrecorded	original
+50.0	istest	all assertions	pass	-	-	unrecorded	original
+51.0	istest	all assertions	pass	-	-	unrecorded	original
+52.0	istest	all assertions	pass	-	-	unrecorded	original
+53.0	istest	all assertions	pass	-	-	unrecorded	original
+54.0	istest	all assertions	pass	-	-	unrecorded	original
+55.0	istest	all assertions	pass	-	-	unrecorded	original
+56.0	istest	all assertions	pass	-	-	unrecorded	original
+57.0	istest	all assertions	pass	-	-	unrecorded	original
+58.0	istest	all assertions	pass	-	-	unrecorded	original
+59.0	istest	all assertions	pass	-	-	unrecorded	original
+60.0	istest	all assertions	pass	-	-	unrecorded	original
+61.0	istest	all assertions	pass	-	-	unrecorded	original
+63.0	istest	all assertions	pass	-	-	unrecorded	original
+64.0	istest	all assertions	pass	-	-	unrecorded	original
+65.0	istest	all assertions	pass	-	-	unrecorded	original
+66.0	istest	all assertions	pass	-	-	unrecorded	original
+68.0	istest	all assertions	pass	-	-	unrecorded	original
+50.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+50.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+50.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+50.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+50.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+50.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+50.0	istest	all assertions	pass	-	-	unassigned	1
+50.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+50.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+50.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+50.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+50.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+50.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+50.0	istest	all assertions	pass	-	-	assigned	1
+50.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+50.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+50.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+50.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+50.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+50.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+50.0	istest	all assertions	pass	-	-	unassigned	2
+50.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+50.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+50.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+50.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+50.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+50.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+50.0	istest	all assertions	pass	-	-	assigned	2
+51.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+51.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+51.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+51.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+51.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+51.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+51.0	istest	all assertions	pass	-	-	unassigned	1
+51.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+51.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+51.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+51.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+51.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+51.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+51.0	istest	all assertions	pass	-	-	assigned	1
+51.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+51.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+51.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+51.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+51.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+51.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+51.0	istest	all assertions	pass	-	-	unassigned	2
+51.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+51.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+51.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+51.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+51.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+51.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+51.0	istest	all assertions	pass	-	-	assigned	2
+52.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+52.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+52.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+52.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+52.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+52.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+52.0	istest	all assertions	pass	-	-	unassigned	1
+52.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+52.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+52.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+52.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+52.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+52.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+52.0	istest	all assertions	pass	-	-	assigned	1
+52.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+52.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+52.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+52.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+52.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+52.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+52.0	istest	all assertions	pass	-	-	unassigned	2
+52.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+52.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+52.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+52.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+52.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+52.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+52.0	istest	all assertions	pass	-	-	assigned	2
+53.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+53.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+53.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+53.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+53.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+53.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+53.0	istest	all assertions	pass	-	-	unassigned	1
+53.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+53.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+53.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+53.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+53.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+53.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+53.0	istest	all assertions	pass	-	-	assigned	1
+53.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+53.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+53.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+53.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+53.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+53.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+53.0	istest	all assertions	pass	-	-	unassigned	2
+53.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+53.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+53.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+53.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+53.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+53.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+53.0	istest	all assertions	pass	-	-	assigned	2
+54.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+54.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+54.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+54.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+54.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+54.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+54.0	istest	all assertions	pass	-	-	unassigned	1
+54.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+54.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+54.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+54.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+54.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+54.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+54.0	istest	all assertions	pass	-	-	assigned	1
+54.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+54.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+54.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+54.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+54.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+54.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+54.0	istest	all assertions	pass	-	-	unassigned	2
+54.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+54.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+54.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+54.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+54.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+54.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+54.0	istest	all assertions	pass	-	-	assigned	2
+55.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+55.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+55.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+55.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+55.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+55.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+55.0	istest	all assertions	pass	-	-	unassigned	1
+55.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+55.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+55.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+55.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+55.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+55.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+55.0	istest	all assertions	pass	-	-	assigned	1
+55.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+55.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+55.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+55.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+55.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+55.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+55.0	istest	all assertions	pass	-	-	unassigned	2
+55.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+55.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+55.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+55.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+55.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+55.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+55.0	istest	all assertions	pass	-	-	assigned	2
+56.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+56.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+56.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+56.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+56.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+56.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+56.0	istest	all assertions	pass	-	-	unassigned	1
+56.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+56.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+56.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+56.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+56.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+56.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+56.0	istest	all assertions	pass	-	-	assigned	1
+56.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+56.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+56.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+56.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+56.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+56.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+56.0	istest	all assertions	pass	-	-	unassigned	2
+56.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+56.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+56.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+56.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+56.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+56.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+56.0	istest	all assertions	pass	-	-	assigned	2
+57.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+57.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+57.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+57.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+57.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+57.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+57.0	istest	all assertions	pass	-	-	unassigned	1
+57.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+57.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+57.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+57.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+57.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+57.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+57.0	istest	all assertions	pass	-	-	assigned	1
+57.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+57.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+57.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+57.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+57.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+57.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+57.0	istest	all assertions	pass	-	-	unassigned	2
+57.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+57.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+57.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+57.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+57.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+57.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+57.0	istest	all assertions	pass	-	-	assigned	2
+58.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+58.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+58.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+58.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+58.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+58.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+58.0	istest	all assertions	pass	-	-	unassigned	1
+58.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+58.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+58.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+58.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+58.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+58.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+58.0	istest	all assertions	pass	-	-	assigned	1
+58.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+58.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+58.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+58.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+58.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+58.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+58.0	istest	all assertions	pass	-	-	unassigned	2
+58.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+58.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+58.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+58.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+58.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+58.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+58.0	istest	all assertions	pass	-	-	assigned	2
+59.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+59.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+59.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+59.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+59.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+59.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+59.0	istest	all assertions	pass	-	-	unassigned	1
+59.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+59.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+59.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+59.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+59.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+59.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+59.0	istest	all assertions	pass	-	-	assigned	1
+59.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+59.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+59.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+59.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+59.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+59.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+59.0	istest	all assertions	pass	-	-	unassigned	2
+59.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+59.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+59.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+59.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+59.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+59.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+59.0	istest	all assertions	pass	-	-	assigned	2
+60.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+60.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+60.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+60.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+60.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+60.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+60.0	istest	all assertions	pass	-	-	unassigned	1
+60.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+60.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+60.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+60.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+60.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+60.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+60.0	istest	all assertions	pass	-	-	assigned	1
+60.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+60.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+60.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+60.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+60.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+60.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+60.0	istest	all assertions	pass	-	-	unassigned	2
+60.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+60.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+60.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+60.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+60.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+60.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+60.0	istest	all assertions	pass	-	-	assigned	2
+61.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+61.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+61.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+61.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+61.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+61.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+61.0	istest	all assertions	pass	-	-	unassigned	1
+61.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+61.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+61.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+61.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+61.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+61.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+61.0	istest	all assertions	pass	-	-	assigned	1
+61.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+61.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+61.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+61.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+61.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+61.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+61.0	istest	all assertions	pass	-	-	unassigned	2
+61.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+61.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+61.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+61.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+61.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+61.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+61.0	istest	all assertions	pass	-	-	assigned	2
+62.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+62.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+62.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+62.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+62.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+62.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+62.0	istest	all assertions	pass	-	-	unassigned	1
+62.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+62.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+62.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+62.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+62.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+62.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+62.0	istest	all assertions	pass	-	-	assigned	1
+62.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+62.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+62.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+62.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+62.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+62.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+62.0	istest	all assertions	pass	-	-	unassigned	2
+62.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+62.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+62.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+62.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+62.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+62.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+62.0	istest	all assertions	pass	-	-	assigned	2
+63.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+63.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+63.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+63.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+63.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+63.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+63.0	istest	all assertions	pass	-	-	unassigned	1
+63.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+63.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+63.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+63.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+63.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+63.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+63.0	istest	all assertions	pass	-	-	assigned	1
+63.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+63.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+63.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+63.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+63.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+63.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+63.0	istest	all assertions	pass	-	-	unassigned	2
+63.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+63.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+63.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+63.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+63.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+63.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+63.0	istest	all assertions	pass	-	-	assigned	2
+64.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+64.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+64.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+64.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+64.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+64.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+64.0	istest	all assertions	pass	-	-	unassigned	1
+64.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+64.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+64.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+64.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+64.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+64.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+64.0	istest	all assertions	pass	-	-	assigned	1
+64.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+64.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+64.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+64.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+64.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+64.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+64.0	istest	all assertions	pass	-	-	unassigned	2
+64.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+64.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+64.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+64.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+64.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+64.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+64.0	istest	all assertions	pass	-	-	assigned	2
+65.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+65.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+65.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+65.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+65.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+65.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+65.0	istest	all assertions	pass	-	-	unassigned	1
+65.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+65.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+65.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+65.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+65.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+65.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+65.0	istest	all assertions	pass	-	-	assigned	1
+65.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+65.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+65.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+65.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+65.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+65.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+65.0	istest	all assertions	pass	-	-	unassigned	2
+65.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+65.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+65.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+65.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+65.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+65.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+65.0	istest	all assertions	pass	-	-	assigned	2
+66.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+66.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+66.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+66.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+66.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+66.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+66.0	istest	all assertions	pass	-	-	unassigned	1
+66.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+66.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+66.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+66.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+66.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+66.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+66.0	istest	all assertions	pass	-	-	assigned	1
+66.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+66.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+66.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+66.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+66.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+66.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+66.0	istest	all assertions	pass	-	-	unassigned	2
+66.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+66.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+66.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+66.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+66.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+66.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+66.0	istest	all assertions	pass	-	-	assigned	2
+67.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+67.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+67.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+67.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+67.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+67.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+67.0	istest	all assertions	pass	-	-	unassigned	1
+67.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+67.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+67.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+67.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+67.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+67.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+67.0	istest	all assertions	pass	-	-	assigned	1
+67.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+67.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+67.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+67.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+67.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+67.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+67.0	istest	all assertions	pass	-	-	unassigned	2
+67.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+67.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+67.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+67.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+67.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+67.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+67.0	istest	all assertions	pass	-	-	assigned	2
+68.0	anonymous	Probe_Point__c	false	null	null	unassigned	1
+68.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	1
+68.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	1
+68.0	anonymous	Probe_Text__c	false	null	null	unassigned	1
+68.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	1
+68.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	1
+68.0	istest	all assertions	pass	-	-	unassigned	1
+68.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	1
+68.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	1
+68.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	1
+68.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	1
+68.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	1
+68.0	anonymous	Absent__Latitude__s	false	null	null	assigned	1
+68.0	istest	all assertions	pass	-	-	assigned	1
+68.0	anonymous	Probe_Point__c	false	null	null	unassigned	2
+68.0	anonymous	Probe_Point__Latitude__s	false	null	null	unassigned	2
+68.0	anonymous	probe_point__longitude__s	false	null	null	unassigned	2
+68.0	anonymous	Probe_Text__c	false	null	null	unassigned	2
+68.0	anonymous	Probe_Text__Latitude__s	false	null	null	unassigned	2
+68.0	anonymous	Absent__Latitude__s	false	null	null	unassigned	2
+68.0	istest	all assertions	pass	-	-	unassigned	2
+68.0	anonymous	Probe_Point__c	true	Probe_Point__c	null	assigned	2
+68.0	anonymous	Probe_Point__Latitude__s	true	Probe_Point__Latitude__s	Probe_Point__c	assigned	2
+68.0	anonymous	probe_point__longitude__s	true	Probe_Point__Longitude__s	Probe_Point__c	assigned	2
+68.0	anonymous	Probe_Text__c	true	Probe_Text__c	null	assigned	2
+68.0	anonymous	Probe_Text__Latitude__s	false	null	null	assigned	2
+68.0	anonymous	Absent__Latitude__s	false	null	null	assigned	2
+68.0	istest	all assertions	pass	-	-	assigned	2

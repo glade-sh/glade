@@ -18,6 +18,7 @@ import (
 
 // NATIVE fuzzy DML and Find member sets testdata/conformance/duplicate_save_behavior/org.tsv:2 anonymous 62.0
 // NATIVE changed upsert and unrelated edit testdata/conformance/duplicate_save_behavior/org.tsv:69 istest 67.0
+// NATIVE duplicate saves at the expanded API floor testdata/conformance/duplicate_save_behavior/org.tsv:262 anonymous 50.0
 // Replay the same Apex expressions as the native anonymous and named test runs.
 // Match members are labelled by their seed IDs inside Apex, independently of
 // platform-assigned IDs. A failed assertion transports the complete observation.
@@ -27,6 +28,17 @@ func TestDuplicateSaveBehaviorNativeRoutes(t *testing.T) {
 
 func TestDuplicateSaveBehaviorNativeRoutes67(t *testing.T) {
 	testDuplicateSaveBehaviorAtAPI(t, "67.0")
+}
+
+var duplicateSaveBehaviorAdditionalAPIs = [...]string{
+	"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0",
+	"60.0", "61.0", "63.0", "64.0", "65.0", "66.0", "68.0",
+}
+
+func TestDuplicateSaveBehaviorNativeRoutesAdditionalAPIs(t *testing.T) {
+	for _, api := range duplicateSaveBehaviorAdditionalAPIs {
+		testDuplicateSaveBehaviorAtAPI(t, api)
+	}
 }
 
 func testDuplicateSaveBehaviorAtAPI(t *testing.T, api string) {
@@ -64,8 +76,9 @@ func testDuplicateSaveBehaviorAtAPI(t *testing.T, api string) {
 	for _, cases := range groups {
 		caseCount += len(cases)
 	}
-	if caseCount == 0 || len(rows) != 4*caseCount {
-		t.Fatalf("native matrix has %d observations for %d cases", len(rows), caseCount)
+	wantCount := 2 * (2 + len(duplicateSaveBehaviorAdditionalAPIs)) * caseCount
+	if caseCount == 0 || len(rows) != wantCount {
+		t.Fatalf("native matrix has %d observations for %d cases, want %d", len(rows), caseCount, wantCount)
 	}
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
 		cases := groups[group]

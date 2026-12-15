@@ -58,3 +58,12 @@ source_sha256:67.0:force-app/main/default/triggers/OrchardCase.trigger-meta.xml=
 source_sha256:67.0:force-app/main/default/triggers/OrchardNested.trigger=90c085c0303984d4c9e814beeb19d788a3f9583f6b365147d0078ca4175b4b3d
 source_sha256:67.0:force-app/main/default/triggers/OrchardNested.trigger-meta.xml=14ea83a9ae4d9213280344a2f60a06fbc2c2888c4f63029ebc6d1487970cba40
 source_sha256:67.0:sfdx-project.json=2bc58206d0b9c401181c61264ca1a7084dff5c8afdec3c0d7edeea86a65d9484
+
+API 62.0 control rerun
+captured_utc=2026-12-06T23:52:48.216448+00:00
+route=isTest
+method=userFields
+source=unchanged API 62.0 project metadata in a Person Accounts Developer scratch org
+prior_observation={"Alias":"true","Email":"true","IsActive":"true","LastName":"true","ManagerId":"true","Name":"true","ObservationFlag__c":"true","Phone":"true","ProfileId":"false","UserRoleId":"false"}
+control_observation={"Alias":"true","Email":"true","IsActive":"true","LastName":"true","ManagerId":"true","Name":"true","ObservationFlag__c":"true","Phone":"true","ProfileId":"true","UserRoleId":"true"}
+ProfileId and UserRoleId accessibility differed between the two API 62.0 captures.

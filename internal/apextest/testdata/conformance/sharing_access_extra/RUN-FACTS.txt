@@ -4,3 +4,11 @@ capture date: 2026-11-16 (UTC). sf 2.157.8. Class source API 62.0, 66.0, 67.0 an
 metadata: as sharing_access_modes.
 route: named @IsTest methods, one transaction each, one run of each class.
 observation: as sharing_access_modes. Cursor rows at 67.0 and 68.0 fail in setup (administrator Secret__c insert); sharing_access_follow repeats them with system-mode setup.
+
+2026-12-02 recapture (UTC), Salesforce CLI 2.159.7.
+One fresh Developer Edition scratch org shared by the four sharing captures. Deletion verified by querying ActiveScratchOrg on the Dev Hub.
+Additional source APIs: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 59.0, 60.0, 63.0, 64.0, 65.0. Metadata deployed at API 68.0. ApexClass.ApiVersion verified for each versioned class.
+Per-API copies of SamExtra62 with only the class name and its metadata API changed. SamFmt and SamLog retained their original versions.
+All 8 named methods ran per API, each in its own test transaction. Messages use the original assertion and record-ID scrubbing.
+
+Follow-up capture 2026-12-06 UTC. Ran the existing named test methods at API 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 59.0, 60.0, 63.0, 64.0, 65.0 in a Developer Edition scratch org. Deployed copies of the saved probes and verified their source API through Tooling API.

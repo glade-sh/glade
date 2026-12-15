@@ -5,3 +5,8 @@ Original org.tsv and probes are preserved without recapture. No native change wa
 Additional controls captured 2026-11-24 in a disposable Developer scratch org, with saved Apex class metadata or anonymous Tooling API route at 50.0, 58.0, 62.0 and 68.0.
 Saved test replaces the final debug transport with an assertion containing the same Base64 JSON; anonymous uses the captured debug transport and rolls back its inserts. Field tokens were converted to API names before JSON serialization.
 Disposable scratch org deletion was verified after capture.
+
+Capture date: 2026-12-06 UTC
+Saved @IsTest observation with the retained Base64 JSON captured through a terminal assertion.
+Source APIs: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 67.0
+Disposable Developer scratch org.

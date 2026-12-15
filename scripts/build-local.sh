@@ -20,15 +20,17 @@ binary="glade"
 [[ "${goos}" == "windows" ]] && binary="glade.exe"
 
 mkdir -p "${DIST_DIR}"
+stage="$(mktemp -d)"
+trap 'rm -rf "${stage}"' EXIT
 
 echo "building ${name} (CGO enabled) ..."
 (
   cd "${ROOT}"
-  CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${DIST_DIR}/${binary}" ./cmd/glade
+  CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${stage}/${binary}" ./cmd/glade
 )
 
 # Verify the parser is actually wired up (catches accidental no-CGO builds).
-doctor_out="$("${DIST_DIR}/${binary}" doctor --json 2>&1)"
+doctor_out="$("${stage}/${binary}" doctor --json 2>&1)"
 if [[ "${doctor_out}" != *'"parserOK": true'* ]]; then
   echo "ERROR: built binary reports parser unavailable; aborting" >&2
   printf '%s\n' "${doctor_out}" >&2
@@ -39,16 +41,18 @@ archive="${name}.tar.gz"
 [[ "${goos}" == "windows" ]] && archive="${name}.zip"
 
 (
-  cd "${DIST_DIR}"
-  cp "${ROOT}/LICENSE" LICENSE
+  cd "${stage}"
+  python3 "${ROOT}/scripts/release-go-notices.py" "${binary}" "${ROOT}" THIRD_PARTY_NOTICES --local
+  cp "${ROOT}/THIRD_PARTY_NOTICES.md" THIRD_PARTY_NOTICES/README.md
+  cp "${ROOT}/LICENSE" "${ROOT}/NOTICE" .
   if [[ "${goos}" == "windows" ]]; then
-    zip -q "${archive}" "${binary}" LICENSE
+    zip -qr "${archive}" "${binary}" LICENSE NOTICE THIRD_PARTY_NOTICES
   else
-    tar -czf "${archive}" "${binary}" LICENSE
+    tar -czf "${archive}" "${binary}" LICENSE NOTICE THIRD_PARTY_NOTICES
   fi
   shasum -a 256 "${archive}" > "${archive}.sha256"
-  rm -f LICENSE
 )
+mv "${stage}/${binary}" "${stage}/${archive}" "${stage}/${archive}.sha256" "${DIST_DIR}/"
 
 echo "wrote ${DIST_DIR}/${archive} (+ .sha256)"
 echo "verify on the target with: glade version && glade doctor"

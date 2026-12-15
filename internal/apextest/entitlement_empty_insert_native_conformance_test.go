@@ -38,7 +38,7 @@ func TestEntitlementEmptyInsertNativeConformance(t *testing.T) {
 		cases[r[0]] = r
 	}
 	rows := read("org.tsv")
-	if len(rows) != 12 {
+	if len(rows) != 57 {
 		t.Fatalf("native row count %d", len(rows))
 	}
 	projection := func(s string) any {

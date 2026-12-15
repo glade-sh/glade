@@ -4173,7 +4173,7 @@ func TestCILocalReleasePackageSummaryRejectsCoverageGaps(t *testing.T) {
 	}
 }
 
-const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember"
+const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember TestApexOscar TestApexPapa TestApexQuebec TestApexRomeo"
 
 func runLocalReleaseFixture(t *testing.T, jobs, failPackage string) (string, error, string, string) {
 	t.Helper()
@@ -4317,8 +4317,8 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 	if !reflect.DeepEqual(seen, want) {
 		t.Fatalf("local-release package executions = %#v, want %#v", seen, want)
 	}
-	if apexListed != 6 {
-		t.Fatalf("apex shard discoveries = %d, want 6", apexListed)
+	if apexListed != 16 {
+		t.Fatalf("apex shard discoveries = %d, want 16", apexListed)
 	}
 	wantApex := make(map[string]int)
 	for _, name := range strings.Fields(fixtureApexTests) {
@@ -4335,7 +4335,7 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 		timeout    string
 	}{
 		{"./internal/repoguard", "-timeout=30m"},
-		{"./internal/gladecli", "-timeout=30m"},
+		{"./internal/gladecli", "-timeout=90m"},
 		{"./internal/sema", "-timeout=30m"},
 		{"./internal/playground", "-timeout=30m"},
 		{"./cmd/glade", "-timeout=70m"},
@@ -4958,16 +4958,13 @@ func assertProcessesExit(t *testing.T, pids []int) {
 
 func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 	identities := [][2]string{
-		{"internal/gladecli", "TestDataWeaveToolchainCLIInstalledJSON"},
-		{"internal/gladehome", "TestDataWeaveInstallExecuteAndTamper"},
-		{"internal/dataweave", "TestOfficialEngineSourceAndDenials"},
-		{"internal/dataweave", "TestOfficialEngineExplicitProjectModules"},
-		{"internal/dataweave", "TestOfficialEngineTypedApexInputsAndOutput"},
-		{"internal/dataweave", "TestOfficialEngineUnprovedJavaOutputIsHostError"},
-		{"internal/dataweave", "TestOfficialEngineQueryRelationshipWriterBoundary"},
-		{"internal/dataweave", "TestOfficialEngineExtendedTypedValues"},
-		{"internal/dataweave", "TestVerifyEngineRequiresExactSourceOffers"},
-		{"internal/dataweave", "TestPinnedEngineInstallation"},
+		{"internal/dataweave", "TestNativeEngineVersion"},
+		{"internal/dataweave", "TestNativeEngineSourceAndDenials"},
+		{"internal/dataweave", "TestNativeEngineExplicitProjectModules"},
+		{"internal/dataweave", "TestNativeEngineTypedApexInputsAndOutput"},
+		{"internal/dataweave", "TestNativeEngineUnprovedJavaOutputIsHostError"},
+		{"internal/dataweave", "TestNativeEngineQueryRelationshipWriterBoundary"},
+		{"internal/dataweave", "TestNativeEngineExtendedTypedValues"},
 		{"internal/apextest", "TestRunDataWeaveSourceSourceNames"},
 		{"internal/apextest", "TestRunDataWeaveSourceChangedSource"},
 		{"internal/apextest", "TestRunDataWeaveSourceBuiltinImports"},
@@ -4979,6 +4976,8 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 		{"internal/apextest", "TestRunDataWeaveSourceEnvironmentAlias"},
 		{"internal/apextest", "TestRunDataWeaveSourceProjectModule"},
 		{"internal/apextest", "TestRunDataWeaveTypedAdmitted"},
+		{"internal/apextest", "TestRunDataWeaveTypedCsvVersionMatrix"},
+		{"internal/apextest", "TestRunDataWeaveResourceNamespaceVisibility"},
 		{"internal/apextest", "TestRunC5BulkTypedProof"},
 		{"internal/apextest", "TestRunC5LegacyAdmitted"},
 		{"internal/apextest", "TestRunC5QueryProvenanceAdmitted"},
@@ -4990,26 +4989,18 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 		{"internal/vm", "TestExecDataWeaveMultipleInputsReturnsXMLString"},
 		{"internal/vm", "TestExecDataWeaveJsonDateFormatPreservesRecipeFieldOrder"},
 		{"internal/vm", "TestExecDataWeaveRecipeConversionsReturnStructuredValues"},
+		{"internal/vm", "TestDataWeaveRejectedOverloadIsUncatchable"},
 		{"internal/apextest", "TestRunDataWeaveScriptResourceExecutesRuntimeStub"},
+		{"internal/dataweave", "TestNativeEngineResourceLanguageLevel"},
 	}
-	inputs := []string{"GLADE_DATAWEAVE_TEST_JAVA_HOME", "GLADE_DATAWEAVE_TEST_ENGINE", "GLADE_DATAWEAVE_TEST_CLASSPATH", "GLADE_DATAWEAVE_TEST_INSTALLED_ENGINE", "GLADE_DATAWEAVE_TEST_INSTALL_DIRECTORY", "GLADE_DATAWEAVE_APEX_TEST_HOME"}
+	inputs := []string{"GLADE_DATAWEAVE_TEST_EXECUTABLE", "GLADE_DATAWEAVE_APEX_TEST_HOME"}
 	check := func(t *testing.T, identity [2]string, configured bool, action, terminal string, valid bool, deferred int, override ...string) {
 		t.Helper()
 		dir := t.TempDir()
 		pkg := "github.com/glade-sh/glade/" + identity[0]
 		events, metadata, summaryPath := filepath.Join(dir, "events.json"), filepath.Join(dir, "metadata"), filepath.Join(dir, "summary.json")
-		cause := "explicit DataWeave engine and Java17 test toolchain required"
-		switch identity[1] {
-		case "TestDataWeaveToolchainCLIInstalledJSON", "TestDataWeaveInstallExecuteAndTamper":
-			cause = "explicit Java17 JDK and verified DataWeave engine required"
-		case "TestOfficialEngineQueryRelationshipWriterBoundary":
-			cause = "query relationship contract requires explicit real DataWeave toolchain; configured acceptance must execute this test"
-		case "TestVerifyEngineRequiresExactSourceOffers":
-			cause = "explicit provisioned engine required"
-		case "TestPinnedEngineInstallation":
-			cause = "explicit engine installation destination required"
-		}
-		if identity[0] == "internal/apextest" || identity[0] == "internal/vm" {
+		cause := "set GLADE_DATAWEAVE_TEST_EXECUTABLE to the built glade-dataweave helper"
+		if identity[0] == "internal/apextest" {
 			cause = "requires explicitly installed DataWeave toolchain"
 		}
 		if len(override) != 0 {
@@ -5076,7 +5067,7 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 	t.Run("unrelated skip cause rejected", func(t *testing.T) { check(t, base, false, "skip", "pass", false, 0, "unrelated runtime problem") })
 	t.Run("missing skip cause rejected", func(t *testing.T) { check(t, base, false, "skip", "pass", false, 0, "") })
 	t.Run("test failure despite package pass rejected", func(t *testing.T) { check(t, base, false, "fail", "pass", false, 0) })
-	for _, identity := range identities[22:] {
+	for _, identity := range identities {
 		t.Run(identity[1]+" configured skip rejected", func(t *testing.T) { check(t, identity, true, "skip", "pass", false, 0) })
 		t.Run(identity[1]+" missing input failure rejected", func(t *testing.T) { check(t, identity, false, "fail", "fail", false, 0) })
 	}
@@ -5368,6 +5359,18 @@ func TestCILocalReleaseApexSizing(t *testing.T) {
 		if !strings.Contains(script, want) {
 			t.Fatalf("shard timeout wiring missing %q", want)
 		}
+	}
+	// The local default is the Required CI Apex matrix count: fewer shards
+	// would put more of the package behind each 90m shard timeout than CI does.
+	workflow, err := os.ReadFile("../.github/workflows/ci.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defaultCmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)
+	defaultCmd.Env = append(os.Environ(), "CI_LOCAL_RELEASE_APEX_SHARDS=")
+	if out, err := defaultCmd.CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "16" ||
+		!strings.Contains(string(workflow), `CI_APEXTEST_SHARDS: "16"`) {
+		t.Fatalf("default local Apex shards = %q / %v, want the CI count 16", out, err)
 	}
 	for _, shards := range []string{"1", "3", "8", "x"} {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)

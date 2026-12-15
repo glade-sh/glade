@@ -16,7 +16,7 @@ const currencyLiteralDir = "../apextest/testdata/conformance/soql_currency_liter
 const currencyLiteralVersionsDir = "../apextest/testdata/conformance/soql_currency_literal_versions/"
 
 // Native rows: soql_currency_literal/org.tsv, istest route, saved class API
-// 62.0 (org-reported). First run: one active currency (USD); dynamic SOQL
+// 50.0–68.0 (org-reported). First run: one active currency (USD); dynamic SOQL
 // compares an ISO-code currency literal as its amount. Second run (ccy62x
 // rows): a MultiCurrency org seeded with USD corporate and EUR at a
 // non-1:1 rate; those rows agree for raw and converted comparison once
@@ -63,7 +63,7 @@ func TestDynamicCurrencyLiteralRowsMatchNative(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	reader.FieldsPerRecord = -1
-	native := map[string][2]string{}
+	nativeByAPI := map[string]map[string][2]string{}
 	for {
 		record, err := reader.Read()
 		if err == io.EOF {
@@ -72,7 +72,7 @@ func TestDynamicCurrencyLiteralRowsMatchNative(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		id, outcome := record[0], record[4]
+		id, api, outcome := record[0], record[1], record[4]
 		known := false
 		for _, tc := range cases {
 			if tc.id == id {
@@ -82,14 +82,17 @@ func TestDynamicCurrencyLiteralRowsMatchNative(t *testing.T) {
 		if !known {
 			continue
 		}
-		if iso, bare, split := strings.Cut(outcome, "|BARE_ROWS="); split {
-			native[id] = [2]string{iso, bare}
-		} else {
-			native[id] = [2]string{outcome, ""}
+		if nativeByAPI[api] == nil {
+			nativeByAPI[api] = map[string][2]string{}
 		}
-	}
-	if len(native) != len(cases) {
-		t.Fatalf("expected the captured rows, found %d of %d", len(native), len(cases))
+		if _, exists := nativeByAPI[api][id]; exists {
+			t.Fatalf("duplicate native row for %s at API %s", id, api)
+		}
+		if iso, bare, split := strings.Cut(outcome, "|BARE_ROWS="); split {
+			nativeByAPI[api][id] = [2]string{iso, bare}
+		} else {
+			nativeByAPI[api][id] = [2]string{outcome, ""}
+		}
 	}
 
 	org := storage.NewOrgState()
@@ -135,7 +138,20 @@ func TestDynamicCurrencyLiteralRowsMatchNative(t *testing.T) {
 		},
 	}
 
-	runCurrencyLiteralRows(t, org, cases, native)
+	if len(nativeByAPI) != 19 {
+		t.Fatalf("expected 19 native API versions, found %d", len(nativeByAPI))
+	}
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
+		t.Run(api, func(t *testing.T) {
+			native := nativeByAPI[api]
+			if len(native) != len(cases) {
+				t.Fatalf("expected the captured rows for API %s, found %d of %d", api, len(native), len(cases))
+			}
+			org.APIVersion = api
+			runCurrencyLiteralRows(t, org, cases, native)
+		})
+	}
 }
 
 // Native rows: soql_currency_literal_versions/org.tsv, istest route,
@@ -192,14 +208,23 @@ func TestDynamicCurrencyLiteralBothSidesMatchNative(t *testing.T) {
 		}
 		observed[id][api] = parts[1]
 	}
-	if len(shape) != 2 || shape["61.0"] == "" || shape["61.0"] != shape["62.0"] {
-		t.Fatalf("the org shape rows must pin the same currencies at both APIs: %q", shape)
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, strconv.Itoa(version)+".0")
+	}
+	if len(shape) != len(apis) || len(staticInline) != len(apis) {
+		t.Fatalf("incomplete native matrix: org shape=%q, inline compile=%q", shape, staticInline)
+	}
+	for _, api := range apis {
+		if shape[api] == "" || shape[api] != shape["61.0"] {
+			t.Fatalf("the org shape rows must pin the same currencies at every API: %q", shape)
+		}
+		if staticInline[api] == "" || staticInline[api] != staticInline["61.0"] {
+			t.Fatalf("the static inline rows must pin the same compile answer at every API: %q", staticInline)
+		}
 	}
 	if !strings.HasPrefix(shape["61.0"], "RATES=USD:1.000000:true:true") {
 		t.Fatalf("org shape rows changed: %q", shape["61.0"])
-	}
-	if len(staticInline) != 2 || staticInline["61.0"] == "" || staticInline["61.0"] != staticInline["62.0"] {
-		t.Fatalf("the static inline rows must pin the same compile answer at both APIs: %q", staticInline)
 	}
 	if len(observed) != len(cases) {
 		t.Fatalf("expected a row pair per case, found %d cases", len(observed))
@@ -224,25 +249,28 @@ func TestDynamicCurrencyLiteralBothSidesMatchNative(t *testing.T) {
 	}
 	for _, tc := range cases {
 		pair := observed[tc.id]
-		if len(pair) != 2 || pair["61.0"] == "" || pair["62.0"] == "" {
-			t.Fatalf("case %s: expected one 61.0 and one 62.0 row, found %q", tc.id, pair)
+		if len(pair) != len(apis) {
+			t.Fatalf("case %s: expected one row per API, found %q", tc.id, pair)
 		}
-		if pair["61.0"] != pair["62.0"] {
-			t.Fatalf("case %s: native rows differ across the boundary (61.0 %q vs 62.0 %q); version-key the parser at 62 and update this test", tc.id, pair["61.0"], pair["62.0"])
-		}
-		want := strings.TrimPrefix(pair["61.0"], "ROWS=")
-		if _, err := strconv.Atoi(want); err != nil {
-			t.Fatalf("case %s: native outcome %q: %v", tc.id, pair["61.0"], err)
-		}
-		t.Run(tc.id, func(t *testing.T) {
-			result, err := ParseAndExecute(org, tc.query)
-			if err != nil {
-				t.Fatalf("dynamic currency literal query failed: %v", err)
+		for _, api := range apis {
+			if pair[api] == "" || pair[api] != pair["61.0"] {
+				t.Fatalf("case %s: native rows differ at API %s and API 61.0 (%q vs %q)", tc.id, api, pair[api], pair["61.0"])
 			}
-			if strconv.Itoa(result.Rows) != want {
-				t.Fatalf("query %q returned %d rows, native returned %s at both 61.0 and 62.0", tc.query, result.Rows, want)
-			}
-		})
+			t.Run(tc.id+"/"+api, func(t *testing.T) {
+				want := strings.TrimPrefix(pair[api], "ROWS=")
+				if _, err := strconv.Atoi(want); err != nil {
+					t.Fatalf("case %s: native outcome %q: %v", tc.id, pair[api], err)
+				}
+				org.APIVersion = api
+				result, err := ParseAndExecute(org, tc.query)
+				if err != nil {
+					t.Fatalf("dynamic currency literal query failed: %v", err)
+				}
+				if strconv.Itoa(result.Rows) != want {
+					t.Fatalf("query %q returned %d rows, native returned %s at API %s", tc.query, result.Rows, want, api)
+				}
+			})
+		}
 	}
 }
 

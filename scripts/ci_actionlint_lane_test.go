@@ -53,7 +53,7 @@ func TestCIWorkflowLintLaneSyntheticProjectRoute(t *testing.T) {
 			root := t.TempDir()
 			// Recreate a project with the real workflow inventory and offline tests.
 			// Invoke the CI lane rather than calling actionlint directly.
-			files := []string{"ci-go-test.sh", "ci-actionlint.sh", "install-actionlint.sh", "ci_actionlint_test.go",
+			files := []string{"ci-go-test.sh", "go-test-cache.sh", "ci-actionlint.sh", "install-actionlint.sh", "ci_actionlint_test.go",
 				"testdata/actionlint/invalid-job-env.yml", "testdata/actionlint/valid-step-env.yml"}
 			for _, file := range files {
 				actionlintFile(t, filepath.Join(root, "scripts", file), actionlintRead(t, file))

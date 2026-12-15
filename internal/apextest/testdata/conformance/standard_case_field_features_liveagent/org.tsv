@@ -71,3 +71,615 @@ ConnectionSentId_put	62.0	anonymous	true	false	EX|System.SObjectException: Inval
 ConnectionSentId_put	67.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
 ConnectionSentId_assign	62.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
 ConnectionSentId_assign	67.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	50.0	anonymous	true	true	R|true
+Subject_soql	50.0	anonymous	true	true	R|ok
+Subject_describe	50.0	anonymous	true	true	R|true
+Subject_dynquery	50.0	anonymous	true	true	R|ok
+Subject_put	50.0	anonymous	true	true	R|ok
+Subject_assign	50.0	anonymous	true	true	R|ok
+SourceId_read	50.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	50.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	50.0	anonymous	true	true	R|false
+SourceId_dynquery	50.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	50.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	50.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	50.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	50.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	50.0	anonymous	true	true	R|false
+Language_dynquery	50.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	50.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	50.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	50.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	50.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	50.0	anonymous	true	true	R|false
+Division_dynquery	50.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	50.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	50.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	50.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	50.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	50.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	50.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	50.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	50.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	50.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	50.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	50.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	50.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	50.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	50.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	51.0	anonymous	true	true	R|true
+Subject_soql	51.0	anonymous	true	true	R|ok
+Subject_describe	51.0	anonymous	true	true	R|true
+Subject_dynquery	51.0	anonymous	true	true	R|ok
+Subject_put	51.0	anonymous	true	true	R|ok
+Subject_assign	51.0	anonymous	true	true	R|ok
+SourceId_read	51.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	51.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	51.0	anonymous	true	true	R|false
+SourceId_dynquery	51.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	51.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	51.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	51.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	51.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	51.0	anonymous	true	true	R|false
+Language_dynquery	51.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	51.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	51.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	51.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	51.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	51.0	anonymous	true	true	R|false
+Division_dynquery	51.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	51.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	51.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	51.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	51.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	51.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	51.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	51.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	51.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	51.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	51.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	51.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	51.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	51.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	51.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	52.0	anonymous	true	true	R|true
+Subject_soql	52.0	anonymous	true	true	R|ok
+Subject_describe	52.0	anonymous	true	true	R|true
+Subject_dynquery	52.0	anonymous	true	true	R|ok
+Subject_put	52.0	anonymous	true	true	R|ok
+Subject_assign	52.0	anonymous	true	true	R|ok
+SourceId_read	52.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	52.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	52.0	anonymous	true	true	R|false
+SourceId_dynquery	52.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	52.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	52.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	52.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	52.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	52.0	anonymous	true	true	R|false
+Language_dynquery	52.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	52.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	52.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	52.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	52.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	52.0	anonymous	true	true	R|false
+Division_dynquery	52.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	52.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	52.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	52.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	52.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	52.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	52.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	52.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	52.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	52.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	52.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	52.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	52.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	52.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	52.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	53.0	anonymous	true	true	R|true
+Subject_soql	53.0	anonymous	true	true	R|ok
+Subject_describe	53.0	anonymous	true	true	R|true
+Subject_dynquery	53.0	anonymous	true	true	R|ok
+Subject_put	53.0	anonymous	true	true	R|ok
+Subject_assign	53.0	anonymous	true	true	R|ok
+SourceId_read	53.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	53.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	53.0	anonymous	true	true	R|false
+SourceId_dynquery	53.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	53.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	53.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	53.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	53.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	53.0	anonymous	true	true	R|false
+Language_dynquery	53.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	53.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	53.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	53.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	53.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	53.0	anonymous	true	true	R|false
+Division_dynquery	53.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	53.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	53.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	53.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	53.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	53.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	53.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	53.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	53.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	53.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	53.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	53.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	53.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	53.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	53.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	54.0	anonymous	true	true	R|true
+Subject_soql	54.0	anonymous	true	true	R|ok
+Subject_describe	54.0	anonymous	true	true	R|true
+Subject_dynquery	54.0	anonymous	true	true	R|ok
+Subject_put	54.0	anonymous	true	true	R|ok
+Subject_assign	54.0	anonymous	true	true	R|ok
+SourceId_read	54.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	54.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	54.0	anonymous	true	true	R|false
+SourceId_dynquery	54.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	54.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	54.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	54.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	54.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	54.0	anonymous	true	true	R|false
+Language_dynquery	54.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	54.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	54.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	54.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	54.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	54.0	anonymous	true	true	R|false
+Division_dynquery	54.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	54.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	54.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	54.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	54.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	54.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	54.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	54.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	54.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	54.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	54.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	54.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	54.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	54.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	54.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	55.0	anonymous	true	true	R|true
+Subject_soql	55.0	anonymous	true	true	R|ok
+Subject_describe	55.0	anonymous	true	true	R|true
+Subject_dynquery	55.0	anonymous	true	true	R|ok
+Subject_put	55.0	anonymous	true	true	R|ok
+Subject_assign	55.0	anonymous	true	true	R|ok
+SourceId_read	55.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	55.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	55.0	anonymous	true	true	R|false
+SourceId_dynquery	55.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	55.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	55.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	55.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	55.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	55.0	anonymous	true	true	R|false
+Language_dynquery	55.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	55.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	55.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	55.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	55.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	55.0	anonymous	true	true	R|false
+Division_dynquery	55.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	55.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	55.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	55.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	55.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	55.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	55.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	55.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	55.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	55.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	55.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	55.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	55.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	55.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	55.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	56.0	anonymous	true	true	R|true
+Subject_soql	56.0	anonymous	true	true	R|ok
+Subject_describe	56.0	anonymous	true	true	R|true
+Subject_dynquery	56.0	anonymous	true	true	R|ok
+Subject_put	56.0	anonymous	true	true	R|ok
+Subject_assign	56.0	anonymous	true	true	R|ok
+SourceId_read	56.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	56.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	56.0	anonymous	true	true	R|false
+SourceId_dynquery	56.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	56.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	56.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	56.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	56.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	56.0	anonymous	true	true	R|false
+Language_dynquery	56.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	56.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	56.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	56.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	56.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	56.0	anonymous	true	true	R|false
+Division_dynquery	56.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	56.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	56.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	56.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	56.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	56.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	56.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	56.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	56.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	56.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	56.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	56.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	56.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	56.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	56.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	57.0	anonymous	true	true	R|true
+Subject_soql	57.0	anonymous	true	true	R|ok
+Subject_describe	57.0	anonymous	true	true	R|true
+Subject_dynquery	57.0	anonymous	true	true	R|ok
+Subject_put	57.0	anonymous	true	true	R|ok
+Subject_assign	57.0	anonymous	true	true	R|ok
+SourceId_read	57.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	57.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	57.0	anonymous	true	true	R|false
+SourceId_dynquery	57.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	57.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	57.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	57.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	57.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	57.0	anonymous	true	true	R|false
+Language_dynquery	57.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	57.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	57.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	57.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	57.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	57.0	anonymous	true	true	R|false
+Division_dynquery	57.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	57.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	57.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	57.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	57.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	57.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	57.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	57.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	57.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	57.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	57.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	57.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	57.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	57.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	57.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	58.0	anonymous	true	true	R|true
+Subject_soql	58.0	anonymous	true	true	R|ok
+Subject_describe	58.0	anonymous	true	true	R|true
+Subject_dynquery	58.0	anonymous	true	true	R|ok
+Subject_put	58.0	anonymous	true	true	R|ok
+Subject_assign	58.0	anonymous	true	true	R|ok
+SourceId_read	58.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	58.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	58.0	anonymous	true	true	R|false
+SourceId_dynquery	58.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	58.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	58.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	58.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	58.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	58.0	anonymous	true	true	R|false
+Language_dynquery	58.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	58.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	58.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	58.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	58.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	58.0	anonymous	true	true	R|false
+Division_dynquery	58.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	58.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	58.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	58.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	58.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	58.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	58.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	58.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	58.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	58.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	58.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	58.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	58.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	58.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	58.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	59.0	anonymous	true	true	R|true
+Subject_soql	59.0	anonymous	true	true	R|ok
+Subject_describe	59.0	anonymous	true	true	R|true
+Subject_dynquery	59.0	anonymous	true	true	R|ok
+Subject_put	59.0	anonymous	true	true	R|ok
+Subject_assign	59.0	anonymous	true	true	R|ok
+SourceId_read	59.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	59.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	59.0	anonymous	true	true	R|false
+SourceId_dynquery	59.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	59.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	59.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	59.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	59.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	59.0	anonymous	true	true	R|false
+Language_dynquery	59.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	59.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	59.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	59.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	59.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	59.0	anonymous	true	true	R|false
+Division_dynquery	59.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	59.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	59.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	59.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	59.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	59.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	59.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	59.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	59.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	59.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	59.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	59.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	59.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	59.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	59.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	60.0	anonymous	true	true	R|true
+Subject_soql	60.0	anonymous	true	true	R|ok
+Subject_describe	60.0	anonymous	true	true	R|true
+Subject_dynquery	60.0	anonymous	true	true	R|ok
+Subject_put	60.0	anonymous	true	true	R|ok
+Subject_assign	60.0	anonymous	true	true	R|ok
+SourceId_read	60.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	60.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	60.0	anonymous	true	true	R|false
+SourceId_dynquery	60.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	60.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	60.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	60.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	60.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	60.0	anonymous	true	true	R|false
+Language_dynquery	60.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	60.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	60.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	60.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	60.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	60.0	anonymous	true	true	R|false
+Division_dynquery	60.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	60.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	60.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	60.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	60.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	60.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	60.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	60.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	60.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	60.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	60.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	60.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	60.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	60.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	60.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	61.0	anonymous	true	true	R|true
+Subject_soql	61.0	anonymous	true	true	R|ok
+Subject_describe	61.0	anonymous	true	true	R|true
+Subject_dynquery	61.0	anonymous	true	true	R|ok
+Subject_put	61.0	anonymous	true	true	R|ok
+Subject_assign	61.0	anonymous	true	true	R|ok
+SourceId_read	61.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	61.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	61.0	anonymous	true	true	R|false
+SourceId_dynquery	61.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	61.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	61.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	61.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	61.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	61.0	anonymous	true	true	R|false
+Language_dynquery	61.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	61.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	61.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	61.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	61.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	61.0	anonymous	true	true	R|false
+Division_dynquery	61.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	61.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	61.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	61.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	61.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	61.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	61.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	61.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	61.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	61.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	61.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	61.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	61.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	61.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	61.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	63.0	anonymous	true	true	R|true
+Subject_soql	63.0	anonymous	true	true	R|ok
+Subject_describe	63.0	anonymous	true	true	R|true
+Subject_dynquery	63.0	anonymous	true	true	R|ok
+Subject_put	63.0	anonymous	true	true	R|ok
+Subject_assign	63.0	anonymous	true	true	R|ok
+SourceId_read	63.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	63.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	63.0	anonymous	true	true	R|false
+SourceId_dynquery	63.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	63.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	63.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	63.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	63.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	63.0	anonymous	true	true	R|false
+Language_dynquery	63.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	63.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	63.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	63.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	63.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	63.0	anonymous	true	true	R|false
+Division_dynquery	63.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	63.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	63.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	63.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	63.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	63.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	63.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	63.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	63.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	63.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	63.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	63.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	63.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	63.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	63.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	64.0	anonymous	true	true	R|true
+Subject_soql	64.0	anonymous	true	true	R|ok
+Subject_describe	64.0	anonymous	true	true	R|true
+Subject_dynquery	64.0	anonymous	true	true	R|ok
+Subject_put	64.0	anonymous	true	true	R|ok
+Subject_assign	64.0	anonymous	true	true	R|ok
+SourceId_read	64.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	64.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	64.0	anonymous	true	true	R|false
+SourceId_dynquery	64.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	64.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	64.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	64.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	64.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	64.0	anonymous	true	true	R|false
+Language_dynquery	64.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	64.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	64.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	64.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	64.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	64.0	anonymous	true	true	R|false
+Division_dynquery	64.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	64.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	64.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	64.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	64.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	64.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	64.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	64.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	64.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	64.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	64.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	64.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	64.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	64.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	64.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	65.0	anonymous	true	true	R|true
+Subject_soql	65.0	anonymous	true	true	R|ok
+Subject_describe	65.0	anonymous	true	true	R|true
+Subject_dynquery	65.0	anonymous	true	true	R|ok
+Subject_put	65.0	anonymous	true	true	R|ok
+Subject_assign	65.0	anonymous	true	true	R|ok
+SourceId_read	65.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	65.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	65.0	anonymous	true	true	R|false
+SourceId_dynquery	65.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	65.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	65.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	65.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	65.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	65.0	anonymous	true	true	R|false
+Language_dynquery	65.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	65.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	65.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	65.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	65.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	65.0	anonymous	true	true	R|false
+Division_dynquery	65.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	65.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	65.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	65.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	65.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	65.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	65.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	65.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	65.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	65.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	65.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	65.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	65.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	65.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	65.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	66.0	anonymous	true	true	R|true
+Subject_soql	66.0	anonymous	true	true	R|ok
+Subject_describe	66.0	anonymous	true	true	R|true
+Subject_dynquery	66.0	anonymous	true	true	R|ok
+Subject_put	66.0	anonymous	true	true	R|ok
+Subject_assign	66.0	anonymous	true	true	R|ok
+SourceId_read	66.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	66.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	66.0	anonymous	true	true	R|false
+SourceId_dynquery	66.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	66.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	66.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	66.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	66.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	66.0	anonymous	true	true	R|false
+Language_dynquery	66.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	66.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	66.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	66.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	66.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	66.0	anonymous	true	true	R|false
+Division_dynquery	66.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	66.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	66.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	66.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	66.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	66.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	66.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	66.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	66.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	66.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	66.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	66.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	66.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	66.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	66.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+Subject_read	68.0	anonymous	true	true	R|true
+Subject_soql	68.0	anonymous	true	true	R|ok
+Subject_describe	68.0	anonymous	true	true	R|true
+Subject_dynquery	68.0	anonymous	true	true	R|ok
+Subject_put	68.0	anonymous	true	true	R|ok
+Subject_assign	68.0	anonymous	true	true	R|ok
+SourceId_read	68.0	anonymous	false	false	CE|Variable does not exist: SourceId
+SourceId_soql	68.0	anonymous	false	false	CE|SELECT SourceId FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_describe	68.0	anonymous	true	true	R|false
+SourceId_dynquery	68.0	anonymous	true	false	EX|System.QueryException: No such column 'SourceId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+SourceId_put	68.0	anonymous	true	false	EX|System.SObjectException: Invalid field SourceId for Case
+SourceId_assign	68.0	anonymous	false	false	CE|Variable does not exist: SourceId
+Language_read	68.0	anonymous	false	false	CE|Variable does not exist: Language
+Language_soql	68.0	anonymous	false	false	CE|SELECT Language FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_describe	68.0	anonymous	true	true	R|false
+Language_dynquery	68.0	anonymous	true	false	EX|System.QueryException: No such column 'Language' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Language_put	68.0	anonymous	true	false	EX|System.SObjectException: Invalid field Language for Case
+Language_assign	68.0	anonymous	false	false	CE|Variable does not exist: Language
+Division_read	68.0	anonymous	false	false	CE|Variable does not exist: Division
+Division_soql	68.0	anonymous	false	false	CE|SELECT Division FROM Case LIMIT 1 ^ ERROR at Row:1:Column:8 No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_describe	68.0	anonymous	true	true	R|false
+Division_dynquery	68.0	anonymous	true	false	EX|System.QueryException: No such column 'Division' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+Division_put	68.0	anonymous	true	false	EX|System.SObjectException: Invalid field Division for Case
+Division_assign	68.0	anonymous	false	false	CE|Variable does not exist: Division
+ConnectionReceivedId_read	68.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionReceivedId_soql	68.0	anonymous	false	false	CE|SELECT ConnectionReceivedId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_describe	68.0	anonymous	true	true	R|false
+ConnectionReceivedId_dynquery	68.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionReceivedId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionReceivedId_put	68.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionReceivedId for Case
+ConnectionReceivedId_assign	68.0	anonymous	false	false	CE|Variable does not exist: ConnectionReceivedId
+ConnectionSentId_read	68.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId
+ConnectionSentId_soql	68.0	anonymous	false	false	CE|SELECT ConnectionSentId FROM Case LIMIT ^ ERROR at Row:1:Column:8 No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_describe	68.0	anonymous	true	true	R|false
+ConnectionSentId_dynquery	68.0	anonymous	true	false	EX|System.QueryException: No such column 'ConnectionSentId' on entity 'Case'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+ConnectionSentId_put	68.0	anonymous	true	false	EX|System.SObjectException: Invalid field ConnectionSentId for Case
+ConnectionSentId_assign	68.0	anonymous	false	false	CE|Variable does not exist: ConnectionSentId

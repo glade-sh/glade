@@ -2,6 +2,7 @@ package sema
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -17,6 +18,18 @@ func TestQualifiedReceiverWideningAnonymousNativeConformance(t *testing.T) {
 	cases := readQualifiedReceiverTSV(t, filepath.Join(dir, "case_table.tsv"), 3)
 	if len(cases) != 57 {
 		t.Fatalf("case table rows=%d, want header plus 56 cases", len(cases))
+	}
+	baseCases := cases[1:]
+	for version := 50; version <= 68; version++ {
+		if version == 62 || version == 67 {
+			continue
+		}
+		api := fmt.Sprintf("%d.0", version)
+		for _, row := range baseCases {
+			if row[0] == "62.0" {
+				cases = append(cases, []string{api, row[1], row[2]})
+			}
+		}
 	}
 	nativeRows := readQualifiedReceiverTSV(t, filepath.Join(dir, "org.tsv"), 4)
 	if len(nativeRows) != len(cases) {

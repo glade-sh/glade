@@ -176,10 +176,49 @@ func TestHostedHeapAcrossAPIVersions(t *testing.T) {
 	if len(rows) != 12 {
 		t.Fatalf("got %d hosted allocation captures, want 12", len(rows))
 	}
-	for _, row := range rows {
+	// This method samples in the caller and again in the reporting helper.
+	// Together with the 62.0 and 67.0 saved captures in org.tsv, these
+	// within-execution differences cover the API 67 frame charge.
+	frameRows := readHostedPageContentTable(t, filepath.Join(root, "frame_grid", "org.tsv"))
+	frameAPIs := []int{51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 64, 65}
+	if len(frameRows) != len(frameAPIs) {
+		t.Fatalf("got %d additional frame captures, want %d", len(frameRows), len(frameAPIs))
+	}
+	for i, major := range frameAPIs {
+		if row := frameRows[i]; row["api"] != strconv.Itoa(major)+".0" || row["method"] != "route_helper_constructor_content" {
+			t.Fatalf("missing reporting-helper capture at API %d", major)
+		}
+	}
+	for _, row := range append(rows, frameRows...) {
 		t.Run(row["method"]+"/"+row["api"], func(t *testing.T) {
 			if got := capture(t, row["api"], row["method"]); got != row["message"] {
 				t.Fatalf("expected %s, got %s", row["message"], got)
+			}
+		})
+	}
+	// Use the same linked project without a platform allocation before the
+	// entry reads, which would mask the retained probe charge.
+	const entryMethod = `
+		@IsTest static void probeEntryHeapOverwrite() {
+	` + heapEntryOverwriteBody + `
+			System.debug(samplePlainHeap());
+		}
+
+		private static Integer samplePlainHeap() {
+			return Limits.getHeapSize();
+		}
+	}
+	`
+	classes["HostedBoundaryProbe62"] = strings.TrimSuffix(strings.TrimSpace(classes["HostedBoundaryProbe62"]), "}") + entryMethod
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run("probeEntryHeapOverwrite/"+api, func(t *testing.T) {
+			index := flowRefsIndex(t, api, classes, map[string]string{page: string(markup)})
+			run := Run(index, Options{SelectedClasses: []string{"HostedBoundaryProbe62"}, SelectedMethod: "probeEntryHeapOverwrite", NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one entry probe, got %+v", run.Summary())
+			}
+			if got := run.Suites[0].Cases[0]; got.Status != testreport.StatusPass {
+				t.Fatalf("saved entry heap sample: %+v", got.Problem)
 			}
 		})
 	}

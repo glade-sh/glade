@@ -10,7 +10,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Native observations: location_describe_adjacent/org.tsv, APIs 62 and 67.
+// Native observations: location_describe_adjacent/org.tsv, APIs 50 through 68.
 func TestLocationDescribeAdjacentNative(t *testing.T) {
 	file, err := os.Open(filepath.Join("..", "apextest", "testdata", "conformance", "location_describe_adjacent", "org.tsv"))
 	if err != nil {
@@ -23,10 +23,13 @@ func TestLocationDescribeAdjacentNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 25 {
-		t.Fatalf("native row count = %d, want 25", len(rows))
+	const firstAPI, lastAPI = 50, 68
+	const wantRows = 1 + 12*(lastAPI-firstAPI+1)
+	if len(rows) != wantRows {
+		t.Fatalf("native row count = %d, want %d", len(rows), wantRows)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, object := range []struct{ name, point, text string }{
 			{"Account", "Second_Point__c", "Second_Text__c"},
 			{"PlaceProbe__c", "Place_Point__c", "Place_Text__c"},

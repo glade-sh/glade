@@ -1,0 +1,6 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Deployed copies of the original conversion class with the listed
+source API. APIs 50.0–53.0 ran all six original cases with the API
+59.0 and 67.0 LWC callers in Visualforce-hosted Lightning Out. APIs
+55.0–68.0 rejected the declaration. Recorded the distinct component
+diagnostic for each rejected API.

@@ -1,6 +1,12 @@
 package apextest
 
-import "testing"
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/glade-sh/glade/internal/testreport"
+)
 
 // capi2_subtype/org.tsv:2-4: the discriminator appears in JSON, not on the object.
 func TestCapi2OutputSubtypeProbe(t *testing.T) {
@@ -29,6 +35,12 @@ func TestCapi2OutputSubtypeProbe(t *testing.T) {
 	}
 }
 
+func TestCapi2SubtypeNativeCaptures(t *testing.T) {
+	replayCapi2NativeProbes(t, "capi2_subtype", "CapiSubtypeProbe", map[string]string{
+		"output-subtype": "probe.cls",
+	})
+}
+
 // capi2_segments/org.tsv:2-7 covers every direct MessageSegment subtype,
 // including the non-instantiable ComplexSegment and explicitly assigned type.
 func TestCapi2SegmentSubtypeFamily(t *testing.T) {
@@ -54,6 +66,46 @@ func TestCapi2SegmentSubtypeFamily(t *testing.T) {
 			r := p.run()
 			if s := r.Summary(); s.Total != 1 || s.Passed != 1 {
 				t.Fatalf("summary=%#v problem=%q", s, firstRunProblem(r))
+			}
+		})
+	}
+}
+
+func TestCapi2SegmentNativeCaptures(t *testing.T) {
+	replayCapi2NativeProbes(t, "capi2_segments", "CapiCapture", map[string]string{
+		"segment-family": "segments.cls",
+		"assigned-field": "assigned.cls",
+	})
+}
+
+func replayCapi2NativeProbes(t *testing.T, family, class string, sources map[string]string) {
+	t.Helper()
+	dir := filepath.Join("testdata", "conformance", family)
+	rows, err := readTSV(filepath.Join(dir, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) < 2 || strings.Join(rows[0], "\t") != "api\troute\tcase\tresult" {
+		t.Fatal("missing native capture rows or invalid header")
+	}
+	for _, row := range rows[1:] {
+		if len(row) != 4 || row[1] != "istest" || sources[row[2]] == "" {
+			t.Fatalf("invalid native capture row: %q", row)
+		}
+		api, name, want := row[0], row[2], row[3]
+		t.Run(api+"/"+name, func(t *testing.T) {
+			p := newSalesforceSurfaceProject(t, `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
+			p.writeClass(class, readTestFile(t, filepath.Join(dir, sources[name])))
+			r := p.run()
+			if len(r.Suites) != 1 || len(r.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one probe result, got %+v", r.Summary())
+			}
+			entry := r.Suites[0].Cases[0]
+			if entry.Status != testreport.StatusFail || entry.Problem == nil || entry.Problem.Type != "System.AssertException" {
+				t.Fatalf("expected native observation assertion, got %s, %+v", entry.Status, entry.Problem)
+			}
+			if got := entry.Problem.Message; got != "Assertion Failed: CAPTURE|"+want {
+				t.Fatalf("Salesforce %q; Glade %q", want, got)
 			}
 		})
 	}

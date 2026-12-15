@@ -51,3 +51,10 @@ form, decimals beyond these pairs, and advanced currency management.
 Sanitized: no org ids, usernames, aliases or instance hosts; the scrubbed
 sf JSON for every command is retained outside the repository with the run
 output under the round8b packet directory.
+
+## cap50-119 follow-up
+
+Captured APIs 50.0–60.0 and 63.0–68.0 with the one-active-currency
+MultiCurrency org shape. The four test methods reported through assertion
+messages, and the inline class was deployed separately to capture its
+compile rejection. Saved Apex class API versions were verified in the org.

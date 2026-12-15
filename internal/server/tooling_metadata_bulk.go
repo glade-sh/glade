@@ -234,7 +234,7 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 	case len(parts) >= 2 && parts[0] == "glade":
 		s.handleToolingGladeCodeIntel(w, r, parts[1:])
 	case len(parts) == 1 && parts[0] == "executeAnonymous":
-		s.handleExecuteAnonymous(w, r, version, anonymousTooling)
+		s.handleExecuteAnonymous(w, r, version, anonymousTooling, false)
 	case len(parts) == 1 && parts[0] == "query":
 		s.handleToolingQuery(w, r, version, false)
 	case len(parts) == 1 && parts[0] == "queryAll":
@@ -275,6 +275,10 @@ func (s *Server) handleTooling(w http.ResponseWriter, r *http.Request, version s
 	case len(parts) == 3 && parts[0] == "sobjects" && parts[2] == "describe":
 		if r.Method != http.MethodGet {
 			writeMethodNotAllowed(w, http.MethodGet)
+			return
+		}
+		if parts[1] == "PermissionSetAssignment" && capturedRESTMajor(version) >= 52 {
+			s.handleObject(w, r, version, parts[1:])
 			return
 		}
 		object, ok := s.Source.ToolingOrg.Objects[parts[1]]
@@ -385,10 +389,18 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 		writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_TYPE", Message: "sObject type 'Account' is not supported."}})
 		return
 	}
+	if strings.EqualFold(query.Object, "PermissionSetAssignment") && capturedRESTMajor(version) == 51 {
+		writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "INVALID_TYPE", Message: "sObject type 'PermissionSetAssignment' is not supported."}})
+		return
+	}
 	objectName, modeled := storage.ResolveVisibleObjectName(s.Source.ToolingOrg, query.Object)
 	if !modeled || !toolingObjectAvailable(version, objectName) {
 		if _, ok := storage.ResolveVisibleObjectName(*s.Org, query.Object); ok || restSchemaQueryObject(query) || isToolingLocalSchemaQueryObject(query.Object) {
-			s.handleQuery(w, r, version, "tooling/query", allRows)
+			s.handleQuery(w, r, version, "tooling/query", allRows, false)
+			return
+		}
+		if historicalRESTQueryVersion(version) {
+			writeSalesforceError(w, errUnknownEndpoint, "unsupported API version "+version)
 			return
 		}
 		writeSalesforceError(w, errUnsupportedFeature, "Tooling query for "+query.Object+" is not modeled in the local server")

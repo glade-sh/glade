@@ -49,9 +49,22 @@ func TestProjectMetadataParentBatchAnonymousAndIsTestNativeRoutes(t *testing.T) 
 		}
 		want[key][parts[2]] = value
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	const firstAPI, lastAPI = 50, 68
+	const routeCount = 3
+	if len(want) != routeCount*(lastAPI-firstAPI+1) {
+		t.Fatalf("native API/route count = %d, want %d", len(want), routeCount*(lastAPI-firstAPI+1))
+	}
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		// Use the captured API 67 project as the template for the backfilled APIs.
+		sourceAPI := "67.0"
+		if api == "62.0" {
+			sourceAPI = api
+		}
+		versionText := strings.TrimSuffix(api, ".0")
+		versionedSource := strings.NewReplacer("Row67", "Row"+versionText, "67.0", api)
 		t.Run(api, func(t *testing.T) {
-			project := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"))
+			project := filepath.Join(fixture, "api"+strings.TrimSuffix(sourceAPI, ".0"))
 			root := t.TempDir()
 			err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil {
@@ -74,6 +87,10 @@ func TestProjectMetadataParentBatchAnonymousAndIsTestNativeRoutes(t *testing.T) 
 				name, err := filepath.Rel(project, path)
 				if err != nil {
 					return err
+				}
+				if sourceAPI != api {
+					name = versionedSource.Replace(name)
+					body = []byte(versionedSource.Replace(string(body)))
 				}
 				writeFile(t, filepath.Join(root, name), string(body))
 				return nil

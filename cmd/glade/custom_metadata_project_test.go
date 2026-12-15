@@ -52,8 +52,11 @@ func TestCustomMetadataProjectLookup(t *testing.T) {
 			if err := json.Unmarshal(out, &report); err != nil {
 				t.Fatal(err)
 			}
-			if report.Summary.Total != 3 || report.Summary.Passed != 3 {
-				t.Fatalf("expected all three LookupTest methods to pass: %+v", report.Summary)
+			// Asynchronous runs count the passing @TestSetup seed alongside the
+			// three test methods, as the sf-SetupPass rows in
+			// TestAsyncNamedSetupResultNative record (APIs 62 and 67).
+			if report.Summary.Total != 4 || report.Summary.Passed != 4 {
+				t.Fatalf("expected seed and all three LookupTest methods to pass: %+v", report.Summary)
 			}
 		})
 	}

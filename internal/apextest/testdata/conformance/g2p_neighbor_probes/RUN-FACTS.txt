@@ -23,3 +23,22 @@ probe sources: GpIdsT at 53.0 ran the lock calls inside dml, which stopped at th
 probe sources: GpIdsT gained inserted after 62.0 (the first API with an inserted row shows where)
 probe sources: trig_ok and trig_bad at 62.0 ended successfully with rejected rows, which the residue check marks tainted; from 63.0 the driver ends in an assertion and rolls back. Tests do not compare tainted rows
 probe sources: GpPost gained parameter, staticField and prefix at 57.0
+
+Salesforce native run
+
+Source API versions: 50.0
+Run API versions: 50.0
+Captured at: 2026-12-07T10:54:22.164869Z
+Observed outcomes: org.tsv
+
+The API 50.0 GpIdsT follow-up used the checked-in GpIds and GpIdsT sources in
+a fresh Developer scratch org. Both deployed Apex class versions were verified
+as 50.0 through Tooling. Deployment used Metadata API 50.0, and the named test
+request and result collection used Tooling API 68.0. No permission sets were
+assigned and the approval lock preference was left at the default. Each named
+test returned an observation assertion or the uncaught approval preference
+exception. The scratch org was deleted and its local auth entry was gone.
+
+The appended GpIdsT row supersedes the API 50.0 probe-error row for replay
+with the checked-in sources. The original 50.0 through 53.0 rows remain as
+observations of their earlier sources.

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -156,6 +157,11 @@ func runNamesOnlyProbe(t testing.TB, org *storage.OrgState, eager bool, api stri
 	if err != nil {
 		t.Fatal(err)
 	}
+	machine := namesOnlyProbeVM(org, eager, testContext)
+	return executeNamesOnlyProbe(machine, program, api, caller, named)
+}
+
+func namesOnlyProbeVM(org *storage.OrgState, eager, testContext bool) *VM {
 	machine := New(nil)
 	machine.EnableLocalDescribeAliases()
 	machine.SetOrg(org)
@@ -164,6 +170,10 @@ func runNamesOnlyProbe(t testing.TB, org *storage.OrgState, eager bool, api stri
 	if testContext {
 		machine.EnableTestContext()
 	}
+	return machine
+}
+
+func executeNamesOnlyProbe(machine *VM, program ir.Program, api string, caller namesOnlyCaller, named bool) string {
 	method := Method{Name: "Anonymous.run", APIVersion: api, SourceContextBound: true, Namespace: caller.caller, Program: program}
 	if named {
 		machine.Classes["NamesOnlyProbe"] = Class{Name: "NamesOnlyProbe", Namespace: caller.caller}
@@ -191,26 +201,44 @@ func TestNamesOnlyGlobalDescribeMatchesCompletedSpread(t *testing.T) {
 		for _, shape := range shapeNames {
 			features := namesOnlyDescribeShapes[shape]
 			source := namesOnlyProbeSource(namesOnlyProbeNames(features))
+			programs := make([]ir.Program, len(namesOnlyDescribeAPIs))
+			for i, api := range namesOnlyDescribeAPIs {
+				program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				programs[i] = program
+			}
 			for _, caller := range namesOnlyCallers {
 				t.Run(route+"/"+shape+"/"+caller.name, func(t *testing.T) {
 					base := namesOnlyDescribeOrg(route, features, caller.namespace)
-					for _, api := range namesOnlyDescribeAPIs {
+					// The eager reference completes the same schema for every API
+					// and source kind. Keep one reference VM per test context so
+					// its first probe exercises completion and the rest reuse it.
+					eager := make(map[bool]*VM, 2)
+					for i, api := range namesOnlyDescribeAPIs {
 						for _, named := range []bool{false, true} {
 							for _, testContext := range []bool{false, true} {
 								if testContext && !named && shape != "plainDeveloper" {
 									continue
 								}
-								eagerOrg := base.Clone()
+								reference := eager[testContext]
+								if reference == nil {
+									eagerOrg := base.Clone()
+									reference = namesOnlyProbeVM(&eagerOrg, true, testContext)
+									eager[testContext] = reference
+								}
 								lazyOrg := base.Clone()
-								want := runNamesOnlyProbe(t, &eagerOrg, true, api, caller, named, testContext, source)
-								got := runNamesOnlyProbe(t, &lazyOrg, false, api, caller, named, testContext, source)
+								lazy := namesOnlyProbeVM(&lazyOrg, false, testContext)
+								want := executeNamesOnlyProbe(reference, programs[i], api, caller, named)
+								got := executeNamesOnlyProbe(lazy, programs[i], api, caller, named)
 								if strings.HasPrefix(want, "error: ") {
 									t.Fatalf("api %s named=%v test=%v: eager run failed: %s", api, named, testContext, want)
 								}
 								if diff := probeDifference(want, got); diff != "" {
 									t.Fatalf("api %s named=%v test=%v: names-only differs from the completed spread\n%s", api, named, testContext, diff)
 								}
-								if eagerOrg.LazyStandardSpreadEnabled() {
+								if reference.Org.LazyStandardSpreadEnabled() {
 									t.Fatal("the eager route left the spread incomplete")
 								}
 								if !lazyOrg.LazyStandardSpreadEnabled() {

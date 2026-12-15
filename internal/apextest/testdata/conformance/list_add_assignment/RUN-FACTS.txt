@@ -1,0 +1,6 @@
+Capture date: 2026-12-06
+Source APIs: 50.0-61.0, 63.0-66.0
+Org: Developer scratch org shared by the batch, with Knowledge enabled.
+Anonymous route: Tooling executeAnonymous with anonymous.apex at each source API.
+Saved route: compiler diagnostics from versioned copies of ListAddAssignmentTest.cls, using Metadata API 68.0.
+The saved copies differ in class name and apiVersion only. Both routes returned the assignment diagnostic with the original source coordinates.

@@ -168,7 +168,7 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 			applyCapturedProfilePermissions(fields, seed.Profile)
 			if seed.Profile == "System Administrator" {
 				fields["PermissionsInstallPackaging"] = BooleanValue(true)
-				if profile, known := StandardAPI68DescribeProfile(org.Features); known && profile == "P0" {
+				if profile, _ := StandardAPI68DescribeProfile(org.Features); StandardAPI68HasPermissionInventory(profile, "Profile") {
 					profile := org.Objects["Profile"].Records[profileID]
 					if len(profile.ExplicitNulls) == 0 {
 						defaults := make(map[string]Value)
@@ -200,6 +200,39 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 		RebuildObjectIndexes(org, "Profile")
 	}
 	return profileSets
+}
+
+// Upgrade just the two reserved records. The ordinary bootstrap seed predates
+// the shape-specific grants and supplies the original values for comparison.
+func restoreAdministratorGrants(record *Record) bool {
+	switch record.Object {
+	case "Profile":
+		if record.ID != DefaultProfileID {
+			return false
+		}
+	case "PermissionSet":
+		profile, _ := record.GetField("ProfileId")
+		if !IDsEqual(profile.ID, DefaultProfileID) {
+			return false
+		}
+	default:
+		return false
+	}
+	changed := false
+	for _, field := range developerAdditionalAdministratorPermissions {
+		if _, present := record.GetField(field); present {
+			continue
+		}
+		if !changed {
+			original := seededPlatformOrg().Objects[record.Object].Records[record.ID]
+			if !matchesAdministratorSeed(*record, original.Fields) {
+				return false
+			}
+		}
+		record.Fields[field] = BooleanValue(true)
+		changed = true
+	}
+	return changed
 }
 
 // Preserve stored administrator settings during permission inventory migration.
@@ -277,7 +310,7 @@ func uniqueStoredFieldAlias(record Record, field string) (alias string, ambiguou
 // by Apex field name and count every stored key so ambiguous or edited records
 // cannot qualify for additional grants.
 func matchesAdministratorSeed(stored Record, defaults map[string]Value) bool {
-	if defaults == nil || len(stored.ExplicitNulls) != 0 {
+	if defaults == nil || stored.System.IsDeleted || len(stored.ExplicitNulls) != 0 {
 		return false
 	}
 	matched := 0

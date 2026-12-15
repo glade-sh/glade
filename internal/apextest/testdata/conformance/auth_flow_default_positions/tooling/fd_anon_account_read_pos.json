@@ -1,0 +1,9 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/services/data/v{api}/tooling/executeAnonymous/",
+  "query": {
+   "anonymousBody": "AuthProvider source = new AuthProvider();\nId value = source.FlowDefaultAccountId;\n"
+  }
+ }
+}

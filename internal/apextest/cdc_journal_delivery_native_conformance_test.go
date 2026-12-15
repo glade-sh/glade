@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,7 +20,7 @@ import (
 
 func TestChangeDataCaptureJournalNativeRows(t *testing.T) {
 	cases := readPlatformTransactionCases(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range platformTransactionAPIs("cdc") {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				readPlatformTransactionNative(t, "cdc", api, route, cases)
@@ -39,6 +40,16 @@ func TestChangeDataCaptureMutationNativeConformanceAPIRoutes(t *testing.T) {
 			t.Fatalf("incomplete native capture: %s", required)
 		}
 	}
+
+	apis := map[string]bool{"62.0": true, "67.0": true}
+	for _, line := range strings.Split(string(receipt), "\n") {
+		if api, ok := strings.CutPrefix(line, "additional_source_api="); ok {
+			if apis[api] || !slices.Contains(releaseGateAPIs(), api) {
+				t.Fatalf("invalid additional native API %s", api)
+			}
+			apis[api] = true
+		}
+	}
 	table, err := os.ReadFile(filepath.Join(directory, "cases.tsv"))
 	if err != nil {
 		t.Fatal(err)
@@ -56,13 +67,13 @@ func TestChangeDataCaptureMutationNativeConformanceAPIRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(lines) != 1+2*len(cases) || lines[0] != "source_api\troute\tcase\tobservation" {
+	if len(lines) != 1+len(apis)*len(cases) || lines[0] != "source_api\troute\tcase\tobservation" {
 		t.Fatal("incomplete native mutation rows")
 	}
 	seen := map[string]bool{}
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 4)
-		if len(cells) != 4 || (cells[0] != "62.0" && cells[0] != "67.0") || cells[1] != "istest" || !cases[cells[2]] {
+		if len(cells) != 4 || !apis[cells[0]] || cells[1] != "istest" || !cases[cells[2]] {
 			t.Fatalf("invalid native mutation row: %s", line)
 		}
 		api, method := cells[0], cells[2]
@@ -78,6 +89,10 @@ func TestChangeDataCaptureMutationNativeConformanceAPIRoutes(t *testing.T) {
 			}
 			root := t.TempDir()
 			sourceRoot := filepath.Join(directory, "api"+strings.TrimSuffix(api, ".0"))
+			backfilled := api != "62.0" && api != "67.0"
+			if backfilled {
+				sourceRoot = filepath.Join(directory, "api62")
+			}
 			if err := filepath.WalkDir(sourceRoot, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil || entry.IsDir() {
 					return err
@@ -90,8 +105,19 @@ func TestChangeDataCaptureMutationNativeConformanceAPIRoutes(t *testing.T) {
 				if err != nil {
 					return err
 				}
+				if backfilled {
+					switch {
+					case filepath.Base(rel) == "sfdx-project.json":
+						body = []byte("{\"packageDirectories\":[{\"path\":\"force-app\",\"default\":true}],\"sourceApiVersion\":\"67.0\"}")
+					case strings.HasSuffix(rel, ".cls-meta.xml"), strings.HasSuffix(rel, ".trigger-meta.xml"):
+						body = []byte(strings.ReplaceAll(string(body), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>"))
+					}
+				}
 				if !strings.Contains(string(receipt), fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(rel), sha256.Sum256(body))) {
 					t.Fatalf("native source changed: %s", rel)
+				}
+				if backfilled && filepath.Base(rel) == "sfdx-project.json" {
+					body = []byte(strings.ReplaceAll(string(body), "\"sourceApiVersion\":\"67.0\"", "\"sourceApiVersion\":\""+api+"\""))
 				}
 				writeFile(t, filepath.Join(root, rel), string(body))
 				return nil
@@ -124,7 +150,7 @@ func TestChangeDataCaptureMutationNativeConformanceAPIRoutes(t *testing.T) {
 
 func TestChangeDataCaptureJournalNativeConformanceAPIRoutes(t *testing.T) {
 	cases := readPlatformTransactionCases(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range platformTransactionAPIs("cdc") {
 		t.Run(api, func(t *testing.T) {
 			anonymous := readPlatformTransactionNative(t, "cdc", api, "anonymous", cases)
 			named := readPlatformTransactionNative(t, "cdc", api, "istest", cases)

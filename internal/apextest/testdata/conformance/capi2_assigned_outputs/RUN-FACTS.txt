@@ -1,0 +1,21 @@
+Salesforce native run
+
+Capture date: 2026-12-06 UTC
+Class API versions: 50.0 through 61.0 and 63.0 through 66.0
+Route: Data-siloed @IsTest methods in saved Apex classes
+Org shape: Developer scratch with Knowledge enabled
+
+The cases.json bodies were identical at the three historical versions. The
+follow-up reused the 86 API 62.0 bodies with their existing case IDs. Each
+body ran in its own class with an explicit metadata API version. No other
+fixture metadata was deployed.
+
+Metadata API partial deployment retained 308 compile outcomes. Duplicate
+diagnostics from assigning and reading the same property were recorded once
+per case, with source coordinates removed. A Tooling API query confirmed the
+saved API version of each of the 1,068 successful classes. The Apex test run
+returned each result through the probe's ROW| assertion message.
+
+The capture added 86 rows per API and retained the historical rows. The Dev
+Hub confirmed deletion by the Deleted signup status and the absence of an
+ActiveScratchOrg record.

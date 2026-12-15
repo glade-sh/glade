@@ -123,8 +123,11 @@ func TestFieldServiceContractOutcomeErrorFieldsAreIndependent(t *testing.T) {
 
 // R5G3-1 and R5G3-3: with an entry from a different pricebook than its priced
 // order, a line with an explicit null entry fails alongside it.
+// The padded-key batch uses the native capture in
+// apextest/testdata/conformance/nulls_order_field_service_validation/padded_key.
 func TestFieldServiceWorkOrderLinesFailExplicitNullWithPricedMismatch(t *testing.T) {
 	org := testOrg()
+	org.APIVersion = "62.0"
 	for _, name := range []string{"WorkOrder", "WorkOrderLineItem", "PricebookEntry"} {
 		storage.EnsureStandardObject(&org, name)
 	}
@@ -133,6 +136,10 @@ func TestFieldServiceWorkOrderLinesFailExplicitNullWithPricedMismatch(t *testing
 	orders.PutRecord(orderID, storage.Record{ID: orderID, Object: "WorkOrder", Fields: map[string]storage.Value{
 		"Pricebook2Id": storage.IDValue("01s000000000001"),
 	}})
+	otherID := storage.ID(orders.Definition.KeyPrefix + "000000000002")
+	orders.PutRecord(otherID, storage.Record{ID: otherID, Object: "WorkOrder", Fields: map[string]storage.Value{
+		"Pricebook2Id": storage.IDValue("01s000000000002"),
+	}})
 	org.Objects["WorkOrder"] = orders
 	entries := org.Objects["PricebookEntry"]
 	entryID := storage.ID(entries.Definition.KeyPrefix + "000000000001")
@@ -140,19 +147,52 @@ func TestFieldServiceWorkOrderLinesFailExplicitNullWithPricedMismatch(t *testing
 		"Pricebook2Id": storage.IDValue("01s000000000002"),
 	}})
 	org.Objects["PricebookEntry"] = entries
-	engine := NewEngine(&org)
-	results := engine.Insert([]storage.Record{
-		{Object: "WorkOrderLineItem", Fields: map[string]storage.Value{
-			"WorkOrderId": storage.IDValue(orderID), "PricebookEntryId": storage.NullValue(),
-		}},
-		{Object: "WorkOrderLineItem", Fields: map[string]storage.Value{
-			"WorkOrderId": storage.IDValue(orderID), "PricebookEntryId": storage.IDValue(entryID),
-		}},
-	})
-	for i, result := range results {
-		if result.Success || len(result.Errors) != 2 {
-			t.Fatalf("row %d = %+v, want two pricebook errors", i, result)
-		}
+	lines := org.Objects["WorkOrderLineItem"]
+	lines.Definition.Fields["Token__c"] = storage.Field{APIName: "Token__c", Type: storage.FieldString, Length: 5, ExternalID: true}
+	org.Objects["WorkOrderLineItem"] = lines
+	for _, tc := range []struct {
+		name, key, siblingStatus, conflictStatus string
+		saved                                    int
+		defaulted                                bool
+	}{
+		{"explicit null entry", "", "FIELD_INTEGRITY_EXCEPTION", "FIELD_INTEGRITY_EXCEPTION", 0, false},
+		{"padded external ID fits", "one🚀 ", "FIELD_INTEGRITY_EXCEPTION", "FIELD_INTEGRITY_EXCEPTION", 0, false},
+		{"padded external ID too long", "four🚀 ", "", "STRING_TOO_LONG", 1, false},
+		{"defaulted line break fits", "abcd\n", "FIELD_INTEGRITY_EXCEPTION", "FIELD_INTEGRITY_EXCEPTION", 0, true},
+		{"defaulted line break too long", "abcde\n", "", "STRING_TOO_LONG", 1, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := org.Clone()
+			engine := NewEngine(&org)
+			engine.Options.UTF16ExternalIDInsert = true // Database.insert(lines, false) at API 62.
+			sibling := storage.Record{Object: "WorkOrderLineItem", Fields: map[string]storage.Value{
+				"WorkOrderId": storage.IDValue(orderID),
+			}}
+			conflict := storage.Record{Object: "WorkOrderLineItem", Fields: map[string]storage.Value{
+				"WorkOrderId": storage.IDValue(orderID), "PricebookEntryId": storage.IDValue(entryID),
+			}}
+			if tc.key == "" {
+				sibling.Fields["PricebookEntryId"] = storage.NullValue()
+			} else {
+				sibling.Fields["WorkOrderId"] = storage.IDValue(otherID)
+				conflict.Fields["Token__c"] = storage.StringValue(tc.key)
+			}
+			if tc.defaulted {
+				conflict.MarkDefaultedLineBreak("Token__c")
+			}
+			results := engine.Insert([]storage.Record{sibling, conflict})
+			for i, want := range []string{tc.siblingStatus, tc.conflictStatus} {
+				result := results[i]
+				if result.Success != (want == "") || result.StatusCode != want {
+					t.Errorf("row %d: got %+v, want %s", i, result, want)
+				} else if want == "FIELD_INTEGRITY_EXCEPTION" && len(result.Errors) != 2 {
+					t.Errorf("row %d: got %+v, want two pricebook errors", i, result)
+				}
+			}
+			if got := len(org.Objects["WorkOrderLineItem"].Records); got != tc.saved {
+				t.Errorf("persisted %d rows, want %d", got, tc.saved)
+			}
+		})
 	}
 }
 

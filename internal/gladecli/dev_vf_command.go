@@ -83,32 +83,23 @@ func runDevVF(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	}
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: progressModeForFlags(false, progress, progressJSON, noProgress)})
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseStart, Phase: "dev vf", Label: "Loading project"})
-	p, err := project.Load(root)
-	if err != nil {
-		renderer.Finish(cliui.Result{OK: false, Label: "dev vf failed"})
-		return err
-	}
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev vf", Label: "Indexing symbols", Current: 1, Total: 4})
-	index, err := loadIndex(root)
+	state, err := loadDevProject(root, loadProjectIndex)
 	if err != nil {
 		renderer.Finish(cliui.Result{OK: false, Label: "dev vf failed"})
 		return err
 	}
-	org := apextest.OrgFromIndex(index)
+	p := state.source.Project
+	org := apextest.OrgFromIndex(state.index)
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseTick, Phase: "dev vf", Label: "Applying data fixtures", Current: 2, Total: 4})
 	if err := applyDevVFProjectDataFixtures(p.Root, &org); err != nil {
 		renderer.Finish(cliui.Result{OK: false, Label: "dev vf failed"})
 		return err
 	}
-	source, err := server.NewSourceMetadataFromProject(p)
-	if err != nil {
-		renderer.Finish(cliui.Result{OK: false, Label: "dev vf failed"})
-		return err
-	}
-	handler := server.NewWithSource(&org, source)
+	handler := server.NewWithSource(&org, state.source)
 	handler.PublicDemo = publicDemo
 	defer handler.Close()
-	installDevVFRuntime(handler, index)
+	handler.SetProjectRuntime(state.index, state.runtime, state.runtimeErr)
 	if root, err := gladehome.EnsureRoot(); err != nil {
 		renderer.Render(cliui.Event{Kind: cliui.EventWarn, Phase: "dev vf", Label: "LWC toolchain unavailable", Detail: err.Error()})
 	} else {
@@ -196,7 +187,7 @@ func runDevReload(ctx context.Context, root string, srv *server.Server, w io.Wri
 			relevant := false
 			for _, change := range changes {
 				path := strings.ToLower(filepath.ToSlash(change.Path))
-				if strings.HasSuffix(path, ".page") || strings.HasSuffix(path, ".component") || strings.HasSuffix(path, ".cls") ||
+				if change.Kind == watch.FileKindApexMetadata || strings.HasSuffix(path, ".page") || strings.HasSuffix(path, ".component") || strings.HasSuffix(path, ".cls") ||
 					strings.Contains(path, "/aura/") || strings.Contains(path, "/lwc/") || strings.Contains(path, "/staticresources/") ||
 					strings.HasSuffix(path, ".app") || strings.HasSuffix(path, ".resource") || strings.HasSuffix(path, ".resource-meta.xml") {
 					relevant = true
@@ -229,40 +220,25 @@ func runDevReload(ctx context.Context, root string, srv *server.Server, w io.Wri
 					})
 				}
 			}
-			p, err := project.Load(root)
-			if err != nil {
-				fmt.Fprintf(w, "reload failed: %v\n", err)
-				recordReloadError(err)
-				continue
+			state, err := loadDevProject(root, loadProjectIndex)
+			if err == nil && srv != nil {
+				err = srv.ReloadProjectState(state.source, state.index, state.runtime, state.runtimeErr)
+				if err == nil {
+					err = state.runtimeErr
+				}
 			}
-			source, err := server.NewSourceMetadataFromProject(p)
 			if err != nil {
-				fmt.Fprintf(w, "reload failed: %v\n", err)
 				recordReloadError(err)
-				continue
-			}
-			index, err := loadIndex(root)
-			if err != nil {
 				fmt.Fprintf(w, "reload failed: %v\n", err)
-				recordReloadError(err)
 				continue
 			}
 			if srv != nil {
-				machine, runtimeErr := buildDevVFRuntime(index)
-				srv.ReloadProjectState(source, index, machine, runtimeErr)
-				status := "success"
-				errorMessage := ""
-				if runtimeErr != nil {
-					status = "error"
-					errorMessage = runtimeErr.Error()
-				}
 				srv.RecordDevRun(server.DevRunEvent{
 					ID:         runID,
-					Status:     status,
-					Error:      errorMessage,
+					Status:     "success",
 					DurationMS: int(time.Since(started).Milliseconds()),
 					FinishedAt: time.Now().Format(time.RFC3339Nano),
-					Reload:     status == "success",
+					Reload:     true,
 				})
 			}
 			fmt.Fprintf(w, "Reloaded %s project metadata (%d change(s)).\n", label, len(changes))
@@ -561,17 +537,36 @@ Examples:
 `)+"\n")
 }
 
-func installDevVFRuntime(srv *server.Server, index typesys.Index) {
-	if srv == nil {
-		return
-	}
-	machine, runtimeErr := buildDevVFRuntime(index)
-	srv.SetProjectRuntime(index, machine, runtimeErr)
+type devProjectState struct {
+	source     server.SourceMetadata
+	index      typesys.Index
+	runtime    *vm.VM
+	runtimeErr error
 }
 
-func buildDevVFRuntime(index typesys.Index) (*vm.VM, error) {
-	machine := vm.New(nil)
-	machine.SetCurrentNamespace(index.Project.Namespace)
-	runtimeErr := apextest.RegisterProjectRuntimeForRequest(machine, index)
-	return machine, runtimeErr
+// Retry the complete load once if a save crossed the index/runtime boundary.
+func loadDevProject(root string, load func(string) (project.Project, typesys.Index, error)) (devProjectState, error) {
+	for attempt := 0; ; attempt++ {
+		p, index, err := load(root)
+		if err != nil {
+			return devProjectState{}, err
+		}
+		source, err := server.NewSourceMetadataFromProject(p)
+		if err != nil {
+			return devProjectState{}, err
+		}
+		machine, index, err := apextest.NewProjectRuntimeWithSourceSnapshot(index)
+		var bodyDrift *apextest.SourceSnapshotMismatchError
+		var metadataDrift *typesys.SourceSnapshotMismatchError
+		if errors.As(err, &bodyDrift) || errors.As(err, &metadataDrift) {
+			if attempt == 0 {
+				continue
+			}
+			return devProjectState{}, err
+		}
+		if machine != nil {
+			machine.SetCurrentNamespace(index.Project.Namespace)
+		}
+		return devProjectState{source: source, index: index, runtime: machine, runtimeErr: err}, nil
+	}
 }

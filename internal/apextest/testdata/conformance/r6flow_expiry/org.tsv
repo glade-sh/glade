@@ -11,3 +11,105 @@ api	route	case	result
 67.0	isTest	future	true|MATCH
 67.0	isTest	past	false|PASS
 67.0	isTest	revoked	SETUP|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!
+50.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 50.0
+50.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 50.0
+50.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 50.0
+50.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 50.0
+50.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 50.0
+50.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 50.0
+51.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 51.0
+51.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 51.0
+51.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 51.0
+51.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 51.0
+51.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 51.0
+51.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 51.0
+52.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 52.0
+52.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 52.0
+52.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 52.0
+52.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 52.0
+52.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 52.0
+52.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 52.0
+53.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 53.0
+53.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 53.0
+53.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 53.0
+53.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 53.0
+53.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 53.0
+53.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 53.0
+54.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 54.0
+54.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 54.0
+54.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 54.0
+54.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 54.0
+54.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 54.0
+54.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 54.0
+55.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 55.0
+55.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 55.0
+55.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 55.0
+55.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 55.0
+55.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 55.0
+55.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 55.0
+56.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 56.0
+56.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 56.0
+56.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 56.0
+56.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 56.0
+56.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 56.0
+56.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 56.0
+57.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 57.0
+57.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 57.0
+57.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 57.0
+57.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 57.0
+57.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 57.0
+57.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 57.0
+58.0	anonymous	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 58.0
+58.0	anonymous	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 58.0
+58.0	anonymous	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 58.0
+58.0	isTest	future	DeployError: R6_Permission: Property 'customErrors' not valid in version 58.0
+58.0	isTest	past	DeployError: R6_Permission: Property 'customErrors' not valid in version 58.0
+58.0	isTest	revoked	DeployError: R6_Permission: Property 'customErrors' not valid in version 58.0
+59.0	isTest	future	true|MATCH
+59.0	isTest	past	false|PASS
+59.0	isTest	revoked	false|PASS
+59.0	anonymous	future	true|MATCH
+59.0	anonymous	past	false|PASS
+59.0	anonymous	revoked	false|PASS
+60.0	isTest	future	true|MATCH
+60.0	isTest	past	false|PASS
+60.0	isTest	revoked	false|PASS
+60.0	anonymous	future	true|MATCH
+60.0	anonymous	past	false|PASS
+60.0	anonymous	revoked	false|PASS
+61.0	isTest	future	true|MATCH
+61.0	isTest	past	false|PASS
+61.0	isTest	revoked	false|PASS
+61.0	anonymous	future	true|MATCH
+61.0	anonymous	past	false|PASS
+61.0	anonymous	revoked	false|PASS
+63.0	isTest	future	true|MATCH
+63.0	isTest	past	false|PASS
+63.0	isTest	revoked	false|PASS
+63.0	anonymous	future	true|MATCH
+63.0	anonymous	past	false|PASS
+63.0	anonymous	revoked	false|PASS
+64.0	isTest	future	true|MATCH
+64.0	isTest	past	false|PASS
+64.0	isTest	revoked	false|PASS
+64.0	anonymous	future	true|MATCH
+64.0	anonymous	past	false|PASS
+64.0	anonymous	revoked	false|PASS
+65.0	isTest	future	true|MATCH
+65.0	isTest	past	false|PASS
+65.0	isTest	revoked	false|PASS
+65.0	anonymous	future	true|MATCH
+65.0	anonymous	past	false|PASS
+65.0	anonymous	revoked	false|PASS
+66.0	isTest	future	true|MATCH
+66.0	isTest	past	false|PASS
+66.0	isTest	revoked	false|PASS
+66.0	anonymous	future	true|MATCH
+66.0	anonymous	past	false|PASS
+66.0	anonymous	revoked	false|PASS
+68.0	isTest	future	true|MATCH
+68.0	isTest	past	false|PASS
+68.0	isTest	revoked	SETUP|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!
+68.0	anonymous	future	true|MATCH
+68.0	anonymous	past	false|PASS
+68.0	anonymous	revoked	false|PASS

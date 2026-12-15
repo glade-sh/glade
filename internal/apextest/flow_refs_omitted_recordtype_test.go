@@ -2,8 +2,10 @@ package apextest
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -13,6 +15,54 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/vm"
 )
+
+func flowRefsOmittedRecordTypeRows(t *testing.T, dir string) ([]string, map[string]map[string]map[string]string) {
+	t.Helper()
+	native := map[string]map[string]map[string]string{}
+	for _, row := range readNativeTSV(t, filepath.Join(dir, "org.tsv")) {
+		api, route := row["api"], row["route"]
+		switch route {
+		case "anonymous", "istest":
+			if row["case"] != "omitted_record_type" || row["insert"] == "" || row["update"] == "" {
+				t.Fatalf("invalid native execution row: %v", row)
+			}
+		case "metadata-deploy":
+			if row["case"] != "invalid_relationship_path" || row["insert"] != row["update"] ||
+				(row["insert"] != "REJECTED" && row["insert"] != "ACCEPTED") {
+				t.Fatalf("invalid native metadata row: %v", row)
+			}
+		default:
+			t.Fatalf("unknown native route: %q", route)
+		}
+		if native[api] == nil {
+			native[api] = map[string]map[string]string{}
+		}
+		if native[api][route] != nil {
+			t.Fatalf("duplicate native row for API %s/%s", api, route)
+		}
+		native[api][route] = row
+	}
+	for _, api := range []string{"62.0", "67.0"} {
+		for _, route := range []string{"anonymous", "istest"} {
+			row := native[api][route]
+			if row["insert"] != "Default" || row["update"] != "Default" {
+				t.Fatalf("API %s/%s original Default observations changed: %v", api, route, row)
+			}
+		}
+		if native[api]["metadata-deploy"]["insert"] != "REJECTED" {
+			t.Fatalf("API %s original metadata rejection changed", api)
+		}
+	}
+	apis := make([]string, 0, len(native))
+	for api, routes := range native {
+		if len(routes) != 3 {
+			t.Fatalf("API %s has %d native routes, want 3", api, len(routes))
+		}
+		apis = append(apis, api)
+	}
+	slices.Sort(apis)
+	return apis, native
+}
 
 // The omitted RecordTypeId route is distinct from the explicit master ID
 // rejection in the original FlowRefs fixture. See flow_refs_omitted_recordtype/org.tsv.
@@ -26,8 +76,8 @@ func TestFlowRefsOmittedRecordTypeNative(t *testing.T) {
 		return string(b)
 	}
 	object, flow, anonymous, named := read("object.xml"), read("flow.xml"), read("anonymous.apex"), read("named.cls")
-	want := json.RawMessage(`{"snapshots":[{"picklist":null,"formula":null,"field":null,"result":"Default","phase":"insert"},{"picklist":"Alpha","formula":"Alpha","field":null,"result":"Default","phase":"update"}]}`)
-	for _, api := range []string{"62.0", "67.0"} {
+	apis, native := flowRefsOmittedRecordTypeRows(t, dir)
+	for _, api := range apis {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			for _, route := range []string{"anonymous", "istest"} {
 				t.Run(route, func(t *testing.T) {
@@ -81,6 +131,19 @@ func TestFlowRefsOmittedRecordTypeNative(t *testing.T) {
 						}
 						_, execErr = machine.ExecuteInClass(programs[key], cases[0].ClassName)
 					}
+					row := native[api][route]
+					resultJSON := func(value string) string {
+						if value == "null" {
+							return value
+						}
+						raw, err := json.Marshal(value)
+						if err != nil {
+							t.Fatal(err)
+						}
+						return string(raw)
+					}
+					want := json.RawMessage(fmt.Sprintf(`{"snapshots":[{"picklist":null,"formula":null,"field":null,"result":%s,"phase":"insert"},{"picklist":"Alpha","formula":"Alpha","field":null,"result":%s,"phase":"update"}]}`,
+						resultJSON(row["insert"]), resultJSON(row["update"])))
 					flowRefsPayload(t, "FR15_NULL", want, execErr)
 				})
 			}
@@ -100,7 +163,8 @@ func TestFlowRefsOmittedRecordTypeInvalidPathNative(t *testing.T) {
 		return string(b)
 	}
 	object, flow := read("object.xml"), read("rejection.xml")
-	for _, api := range []string{"62.0", "67.0"} {
+	apis, native := flowRefsOmittedRecordTypeRows(t, dir)
+	for _, api := range apis {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			files := map[string]string{"force-app/main/default/objects/FProbeFr__c.object": object, "force-app/main/default/flows/FProbeReject.flow-meta.xml": strings.Replace(flow, "<apiVersion>67.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>", 1)}
 			index := flowRefsIndex(t, api, nil, files)
@@ -112,12 +176,17 @@ func TestFlowRefsOmittedRecordTypeInvalidPathNative(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			rejected := false
 			for _, d := range automations.Diagnostics {
 				if d.Severity == diagnostic.Error && strings.HasSuffix(d.File, "FProbeReject.flow-meta.xml") {
-					return
+					rejected = true
+					break
 				}
 			}
-			t.Fatalf("native rejected invalid Flow path; Glade diagnostics: %v", automations.Diagnostics)
+			wantRejected := native[api]["metadata-deploy"]["insert"] == "REJECTED"
+			if rejected != wantRejected {
+				t.Fatalf("native rejected=%t, Glade rejected=%t: %v", wantRejected, rejected, automations.Diagnostics)
+			}
 		})
 	}
 }

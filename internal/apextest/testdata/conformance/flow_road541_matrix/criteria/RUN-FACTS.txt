@@ -8,3 +8,15 @@ metadata: owned synthetic flows, version-matched metadata deployed before each o
 normalization: Salesforce error identifiers and endpoint URLs removed
 transaction: anonymous assertions and named tests roll back their DML
 additional capture: parent-reference Get Records at API 63.0, anonymous and synchronous @IsTest, Developer scratch org, deleted after capture
+
+Recapture on a fresh disposable Salesforce Developer scratch org
+Version blocks completed from 2026-12-01T23:07:44+00:00 to 2026-12-01T23:36:46+00:00.
+Captured 240 native rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 64.0, 65.0, 66.0, 68.0.
+The api67 project provided the Flow and Apex class metadata, with their versions set to the requested API. cases.tsv selected seven executeAnonymous transactions and eight synchronous named tests per API. Anonymous assertions rolled back their DML. Each named test ran in isolation. For a failed deployment, the component diagnostics identified the rejected Flows. Unaffected components were redeployed before their cases ran. In a rejected case, compiled is false and residue is n/a because the Flow failed deployment before Apex execution.
+Named tests ran through Tooling runTestsSynchronous at APIs 50.0, 51.0, 52.0, 53.0, 54.0 and Apex SOAP runTests at APIs 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 64.0, 65.0, 66.0, 68.0. Each method result was matched to its class and method name.
+
+Additional check-only deployments of CritEA separated the package manifest version from the Flow's own apiVersion. The API 50.0 Flow deployed with a 68.0 manifest. With the Flow set to 68.0 and the deployment endpoint fixed at 68.0, manifests at 50.0 rejected flowTransactionModel, 51.0 through 57.0 rejected nameSegment, and 58.0 through 60.0 rejected offset. The 61.0 manifest succeeded.
+
+The Dev Hub confirmed deletion of the shared scratch org after capture.
+
+The local replay deploys the selected Flow at each manifest version. It checks the component failure against all 66 rejected rows before Apex execution and runs the Apex observations for the other 206 rows.

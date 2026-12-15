@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -26,11 +27,13 @@ func TestFlowFormulaFrameNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]map[string]any{}
+	apis := map[string]bool{"62.0": true, "67.0": true}
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
 		cells := strings.SplitN(line, "\t", 4)
 		if len(cells) != 4 {
 			t.Fatalf("bad native row %q", line)
 		}
+		apis[cells[0]] = true
 		key := cells[0] + "/" + cells[1]
 		if want[key] == nil {
 			want[key] = map[string]any{}
@@ -41,7 +44,12 @@ func TestFlowFormulaFrameNativeConformance(t *testing.T) {
 		}
 		want[key][cells[2]] = value
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	versions := make([]string, 0, len(apis))
+	for api := range apis {
+		versions = append(versions, api)
+	}
+	sort.Strings(versions)
+	for _, api := range versions {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
@@ -57,7 +65,7 @@ func TestFlowFormulaFrameNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				source := strings.ReplaceAll(string(data), "62.0", api)
+				source := flowCapturedProjectSource(rel, data, api, string(capture))
 				pin := fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(rel), sha256.Sum256([]byte(source)))
 				if !strings.Contains("\n"+string(capture), "\n"+pin) {
 					return fmt.Errorf("source mismatch: %s", rel)

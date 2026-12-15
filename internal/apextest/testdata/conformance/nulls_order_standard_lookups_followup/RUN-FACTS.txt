@@ -1,0 +1,131 @@
+Combined Salesforce capture
+
+org.tsv starts with the original API 62.0 and 67.0 observations and the
+December 6 capture. Its final 44 rows retain the distinct December 2
+observations, including outcomes that differ for the same API, object and
+field. The combined fixture contains 5,547 distinct rows and 26 complete
+orderings. unreported.tsv retains the December 2 method failures, including
+cases where the December 6 run subsequently supplied a row.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+The 2026-11-09 capture supplied the original API 62.0 and 67.0 rows.
+The follow-up used one fresh Developer scratch org with no namespace or
+managed packages. The only deployed metadata was the fixture's synthetic
+NullCore and NullProbe Apex classes and a compressed-output assertion helper.
+All eight probe classes and their core were deployed for each requested API.
+Salesforce Tooling API records confirmed the saved class API versions.
+
+The native run used sf apex run test for the saved @IsTest methods with
+SeeAllData=false. The fixture's original method bodies and field groupings
+attempted the 291 object/field pairs at each version. Each method attempted
+to construct lookup parents and children, then test NULLS FIRST, NULLS LAST,
+ASC, DESC and DESC NULLS LAST.
+
+ApexTestResult supplied 147 method results per version. Eighteen assertion
+messages reached the 4,000-character limit. Those methods ran again at the
+same class API with a compressed assertion payload. Each decoded result
+matched the visible prefix of the initial assertion. Row-level exceptions
+use the observation's existing skip key. A skip starting with "test method:"
+records a native method diagnostic for a field whose method emitted no
+field payload. Record IDs, addresses, hosts and incident IDs were scrubbed.
+
+Class API   Rows   Complete orderings   Method diagnostics
+50.0        291    0                    5
+51.0        291    2                    5
+52.0        291    3                    5
+53.0        291    3                    5
+54.0        291    1                    5
+55.0        291    1                    6
+56.0        291    1                    6
+57.0        291    1                    6
+58.0        291    1                    7
+59.0        291    1                    7
+60.0        291    1                    7
+61.0        291    1                    7
+63.0        291    1                    7
+64.0        291    1                    7
+65.0        291    4                    7
+66.0        291    4                    7
+68.0        291    0                    7
+
+The 4,947 appended rows include 26 complete orderings and 106 method
+diagnostics. TestMessagingLookupDMLNativeConformance compares the exact
+native skip text for MessagingEndUser.AccountId and
+MessagingSession.TargetUserId at every represented API.
+
+The scratch org was deleted. A query of its ScratchOrgInfo record in the
+creating Dev Hub verified Status Deleted.
+
+Native standard lookup ordering follow-up
+
+Recapture from 2026-12-02 00:00 UTC through 2026-12-02 00:15 UTC on one fresh 30-day Developer scratch org.
+The original API 62.0 and 67.0 captures are retained.
+
+The supplied NullCore and eight NullProbe classes were deployed at each missing
+version. Only the version suffixes and class metadata changed. The Tooling API
+confirmed the declared version of all 153 classes. Each version ran the same
+147 saved @IsTest methods with SeeAllData=false, covering all 291 object/field
+pairs in refs.json with the original field order and test-method grouping.
+
+org.tsv records the complete field payload from each native assertion. JSON keys
+are sorted and record IDs, email addresses, and URLs are scrubbed. A setup skip
+is an observed field result. unreported.tsv records fields whose method failed
+before it returned a field payload. Internal error reference numbers are omitted.
+
+When ApexTestResult truncated an assertion at 4,000 characters, the same probe
+call ran again with a paged assertion. The reconstructed JSON matched the entire
+stored prefix and the SHA-256 digest of the full payload computed in Apex.
+
+API     Field observations    Unreported    Successful sorts
+50.0                   284             7                   0
+51.0                   284             7                   2
+52.0                   284             7                   2
+53.0                   284             7                   2
+54.0                   284             7                   0
+55.0                   283             8                   0
+56.0                   283             8                   0
+57.0                   283             8                   0
+58.0                   282             9                   0
+59.0                   282             9                   0
+60.0                   282             9                   0
+61.0                   282             9                   0
+63.0                   282             9                   0
+64.0                   282             9                   0
+65.0                   282             9                   3
+66.0                   282             9                   3
+68.0                   284             7                   0
+
+The scratch org was deleted. The Dev Hub returned exactly one ScratchOrgInfo
+with the unique run name and description, and its status was Deleted.
+
+Independent repeat on 2026-12-02, 01:12–01:19 UTC
+
+One fresh 30-day Developer scratch org ran the same 291 fields at each of the
+17 missing versions. All 153 versioned classes deployed. All 2,499 methods
+ran in one asynchronous test job. For 18 capped assertion messages, a second
+test at the same source version logged the original probe payload in chunks.
+Each full payload matched both the original and replayed 4,000-character
+assertion prefixes. The Dev Hub confirmed deletion of this scratch org.
+
+Of 4,947 field attempts, 4,809 returned field JSON. The other 138 fields
+are the same entries in unreported.tsv. Their methods ended with internal
+Salesforce errors (93 fields) or the 101-query governor limit (45 fields).
+
+The two runs returned identical JSON for 4,766 fields. The December 2 capture
+retained the 43 distinct repeat observations with the same case keys.
+ApexTestResult found fewer than two existing ApexTestRunResult parents at
+16 versions and fewer than two ApexLog parents at 12 versions. Swarm created
+two CollaborationRoom parents at 15 versions. It completed all five sorts at
+52.0–61.0 and 63.0–66.0, and its insert reported inaccessible fields at 68.0.
+These are different parent-setup outcomes on the two scratch orgs.
+
+The repeat completed 26 field orderings across six lookups. All six honored
+NULLS FIRST and NULLS LAST where the probe reached the queries. The messaging
+DML probes agreed across runs. MessagingEndUser.AccountId reported a missing
+MessagingChannelId through 66.0 and inaccessible fields from 67.0 onward.
+MessagingSession.TargetUserId reported mixed DML at every source API.

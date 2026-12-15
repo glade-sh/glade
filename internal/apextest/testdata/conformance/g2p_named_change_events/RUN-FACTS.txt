@@ -1,0 +1,5 @@
+Captured on 2026-12-03 with Salesforce CLI 2.159.7 on a fresh disposable Developer scratch org.
+Owned synthetic sources ran via Tooling executeAnonymous at the row API. Named classes were deployed with versioned names and their ApexClass.ApiVersion was read back before execution.
+A terminating observation assertion or a fatal exception rolled back the transaction. A tagged USER_DEBUG entry identified each traced call. For Tooling UNKNOWN_EXCEPTION responses, the platform fault text is the FATAL_ERROR message from that call's ApexLog.
+The scratch org was deleted. A Dev Hub ActiveScratchOrg query and a failed lookup of its unique scratch alias verified deletion. A separate provisioning attempt that produced no rows was also deleted and verified.
+118 observations. Ordinary named classes at every API from 50.0 through 68.0. Cases cover list construction, empty lists, null elements and constructed change events with and without a callback. An uncaught outcome retains the Tooling exceptionMessage. Four additional observations at 67.0 and 68.0 record the full failed SaveResult error.

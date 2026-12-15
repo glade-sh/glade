@@ -43,3 +43,377 @@ I12_inline_locator_iterate	62.0	anonymous	true	true	R|ok
 I12_inline_locator_iterate	67.0	anonymous	true	true	R|ok
 I12_inline_locator_iterate_t	62.0	istest	true	passed	run=Pass
 I12_inline_locator_iterate_t	67.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	50.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	50.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	50.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	50.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	50.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	50.0	istest	true	passed	run=Pass
+I04_inline_locator_local	50.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	50.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	50.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	50.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	50.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	50.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	50.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	50.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	50.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	50.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	50.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	50.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	50.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	51.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	51.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	51.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	51.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	51.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	51.0	istest	true	passed	run=Pass
+I04_inline_locator_local	51.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	51.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	51.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	51.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	51.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	51.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	51.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	51.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	51.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	51.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	51.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	51.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	51.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	52.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	52.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	52.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	52.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	52.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	52.0	istest	true	passed	run=Pass
+I04_inline_locator_local	52.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	52.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	52.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	52.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	52.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	52.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	52.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	52.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	52.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	52.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	52.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	52.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	52.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	53.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	53.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	53.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	53.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	53.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	53.0	istest	true	passed	run=Pass
+I04_inline_locator_local	53.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	53.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	53.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	53.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	53.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	53.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	53.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	53.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	53.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	53.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	53.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	53.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	53.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	54.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	54.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	54.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	54.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	54.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	54.0	istest	true	passed	run=Pass
+I04_inline_locator_local	54.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	54.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	54.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	54.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	54.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	54.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	54.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	54.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	54.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	54.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	54.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	54.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	54.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	55.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	55.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	55.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	55.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	55.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	55.0	istest	true	passed	run=Pass
+I04_inline_locator_local	55.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	55.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	55.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	55.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	55.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	55.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	55.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	55.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	55.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	55.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	55.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	55.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	55.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	56.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	56.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	56.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	56.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	56.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	56.0	istest	true	passed	run=Pass
+I04_inline_locator_local	56.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	56.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	56.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	56.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	56.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	56.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	56.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	56.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	56.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	56.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	56.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	56.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	56.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	57.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	57.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	57.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	57.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	57.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	57.0	istest	true	passed	run=Pass
+I04_inline_locator_local	57.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	57.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	57.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	57.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	57.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	57.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	57.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	57.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	57.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	57.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	57.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	57.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	57.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	58.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	58.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	58.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	58.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	58.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	58.0	istest	true	passed	run=Pass
+I04_inline_locator_local	58.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	58.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	58.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	58.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	58.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	58.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	58.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	58.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	58.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	58.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	58.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	58.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	58.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	59.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	59.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	59.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	59.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	59.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	59.0	istest	true	passed	run=Pass
+I04_inline_locator_local	59.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	59.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	59.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	59.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	59.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	59.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	59.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	59.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	59.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	59.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	59.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	59.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	59.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	60.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	60.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	60.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	60.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	60.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	60.0	istest	true	passed	run=Pass
+I04_inline_locator_local	60.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	60.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	60.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	60.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	60.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	60.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	60.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	60.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	60.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	60.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	60.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	60.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	60.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	61.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	61.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	61.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	61.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	61.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	61.0	istest	true	passed	run=Pass
+I04_inline_locator_local	61.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	61.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	61.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	61.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	61.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	61.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	61.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	61.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	61.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	61.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	61.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	61.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	61.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	63.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	63.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	63.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	63.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	63.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	63.0	istest	true	passed	run=Pass
+I04_inline_locator_local	63.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	63.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	63.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	63.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	63.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	63.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	63.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	63.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	63.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	63.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	63.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	63.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	63.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	64.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	64.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	64.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	64.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	64.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	64.0	istest	true	passed	run=Pass
+I04_inline_locator_local	64.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	64.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	64.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	64.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	64.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	64.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	64.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	64.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	64.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	64.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	64.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	64.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	64.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	65.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	65.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	65.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	65.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	65.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	65.0	istest	true	passed	run=Pass
+I04_inline_locator_local	65.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	65.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	65.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	65.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	65.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	65.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	65.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	65.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	65.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	65.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	65.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	65.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	65.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	66.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	66.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	66.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	66.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	66.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	66.0	istest	true	passed	run=Pass
+I04_inline_locator_local	66.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	66.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	66.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	66.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	66.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	66.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	66.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	66.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	66.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	66.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	66.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	66.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	66.0	istest	true	passed	run=Pass
+I01_inline_locator_static_final	68.0	anonymous	true	true	R|ok
+I01_inline_locator_static_final_t	68.0	istest	true	passed	run=Pass
+I02_inline_locator_static_nonfinal	68.0	anonymous	true	true	R|ok
+I02_inline_locator_static_nonfinal_t	68.0	istest	true	passed	run=Pass
+I03_inline_locator_instance_field	68.0	anonymous	true	true	R|ok
+I03_inline_locator_instance_field_t	68.0	istest	true	passed	run=Pass
+I04_inline_locator_local	68.0	anonymous	true	true	R|ok
+I04_inline_locator_local_t	68.0	istest	true	passed	run=Pass
+I05_inline_query_static_final	68.0	anonymous	true	true	R|ok
+I05_inline_query_static_final_t	68.0	istest	true	passed	run=Pass
+I06_dynamic_locator_static_final	68.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I06_dynamic_locator_static_final_t	68.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final	68.0	anonymous	true	true	R|System.QueryException: Variable does not exist: QLabels.HOT
+I07_dynamic_query_static_final_t	68.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: QLabels.HOT
+I08_dynamic_locator_instance_field	68.0	anonymous	true	true	R|System.QueryException: Variable does not exist: inst.f
+I08_dynamic_locator_instance_field_t	68.0	istest	true	failed	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: inst.f
+I10_inline_locator_in_clause	68.0	anonymous	true	true	R|ok
+I10_inline_locator_in_clause_t	68.0	istest	true	passed	run=Pass
+I11_inline_locator_user_mode	68.0	anonymous	true	true	R|ok
+I11_inline_locator_user_mode_t	68.0	istest	true	passed	run=Pass
+I12_inline_locator_iterate	68.0	anonymous	true	true	R|ok
+I12_inline_locator_iterate_t	68.0	istest	true	passed	run=Pass

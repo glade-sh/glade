@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -26,14 +27,22 @@ func TestStandardDescribeAvailabilityNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
-	if len(rows) != 5 || rows[0] != "id\tapi\troute\tchannel\tentry\tobservation_json" {
-		t.Fatalf("expected four original native projections")
+	const firstAPI, lastAPI = 50, 68
+	if len(rows) != lastAPI-firstAPI+2 || rows[0] != "id\tapi\troute\tchannel\tentry\tobservation_json" {
+		t.Fatalf("expected one native projection for each API %d.0 through %d.0", firstAPI, lastAPI)
 	}
+	seen := make(map[string]bool)
 	for _, line := range rows[1:] {
 		row := strings.SplitN(line, "\t", 6)
 		if len(row) != 6 || row[2] != "istest" || row[3] != "debug" {
 			t.Fatalf("unexpected native row %q", line)
 		}
+		api, ok := strings.CutSuffix(row[1], ".0")
+		major, err := strconv.Atoi(api)
+		if !ok || err != nil || major < firstAPI || major > lastAPI || seen[row[1]] {
+			t.Fatalf("unexpected native API %q", row[1])
+		}
+		seen[row[1]] = true
 		class, method, _ := strings.Cut(row[4], ".")
 		t.Run(row[1]+"/"+method, func(t *testing.T) {
 			var want struct {

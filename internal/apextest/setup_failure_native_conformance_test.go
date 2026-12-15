@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -12,6 +13,27 @@ import (
 )
 
 const testRunnerCoverageDir = "testdata/native_conformance/test_runner_coverage"
+
+func testRunnerCoverageAPIs(t *testing.T) []string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(testRunnerCoverageDir, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{"62.0": true, "67.0": true}
+	for _, line := range strings.Split(string(data), "\n")[1:] {
+		cols := strings.Split(line, "\t")
+		if len(cols) == 8 {
+			seen[cols[1]] = true
+		}
+	}
+	apis := make([]string, 0, len(seen))
+	for api := range seen {
+		apis = append(apis, api)
+	}
+	sort.Strings(apis)
+	return apis
+}
 
 // nativeTestRows returns the org.tsv "test" rows for one capture tag as
 // method -> {outcome, message}, with the org.tsv line of the first row.
@@ -81,7 +103,7 @@ func TestSetupFailureFailsEveryMethodNative(t *testing.T) {
 		{"SetupMethodFail", "sf-SetupMethodFail-sync", false, []string{"first"}, []string{"second"}},
 		{"SetupPass", "sf-SetupPass-sync", false, nil, []string{"first", "second"}},
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testRunnerCoverageAPIs(t) {
 		for _, tc := range cases {
 			t.Run(api+"/"+tc.class, func(t *testing.T) {
 				native, line := nativeTestRows(t, api, tc.tag)
@@ -140,13 +162,14 @@ func TestSetupFailureFailsEveryMethodNative(t *testing.T) {
 // fixture), class false with method true opens it for that method only, and
 // class false with method false or no annotation sees none.
 func TestSeeAllDataPrecedenceNative(t *testing.T) {
+	apis := testRunnerCoverageAPIs(t)
 	visible := map[string]map[string]bool{
 		"SadClassTrueMethodFalse":  {"methodFalse": true, "inherits": true},
 		"SadClassFalseMethodTrue":  {"methodTrue": true, "plain": false},
 		"SadClassFalseMethodFalse": {"t": false},
 		"SadDefault":               {"t": false},
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		root := t.TempDir()
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
 		for name := range visible {
@@ -172,7 +195,7 @@ func TestSeeAllDataPrecedenceNative(t *testing.T) {
 	}
 	// The native rows must say what the table above claims.
 	for _, tag := range []string{"sad-SadClassTrueMethodFalse", "sad-SadClassFalseMethodTrue", "sad-SadClassFalseMethodFalse", "sad-SadDefault"} {
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range apis {
 			f, err := os.ReadFile(filepath.Join(testRunnerCoverageDir, "org.tsv"))
 			if err != nil {
 				t.Fatal(err)

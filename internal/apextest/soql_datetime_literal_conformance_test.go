@@ -21,6 +21,7 @@ func TestSOQLDateTimeLiteralNativeConformance(t *testing.T) {
 		apexFile string
 	}
 	const fixture = "testdata/conformance/soql_datetime_literals"
+	const firstAPI, lastAPI = 50, 68
 	casesFile, err := os.Open(filepath.Join(fixture, "cases.tsv"))
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +63,7 @@ func TestSOQLDateTimeLiteralNativeConformance(t *testing.T) {
 	if closeErr != nil {
 		t.Fatal(closeErr)
 	}
-	if len(oracleRecords) != 9 || strings.Join(oracleRecords[0], "|") != "source_api|case_id|route|observation" {
+	if len(oracleRecords) != 1+len(cases)*(lastAPI-firstAPI+1) || strings.Join(oracleRecords[0], "|") != "source_api|case_id|route|observation" {
 		t.Fatalf("oracle header/rows = %v", oracleRecords)
 	}
 	oracle := make(map[string]map[string]string)
@@ -79,7 +80,8 @@ func TestSOQLDateTimeLiteralNativeConformance(t *testing.T) {
 		oracle[record[0]][record[1]] = record[3]
 	}
 
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))

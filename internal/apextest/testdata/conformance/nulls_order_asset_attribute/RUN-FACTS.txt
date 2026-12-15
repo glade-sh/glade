@@ -1,0 +1,14 @@
+AssetAttribute lookup null ordering, APIs 50.0–68.0
+
+The Developer scratch org ran create.apex through Execute Anonymous at 62.0
+with the archived 62.0 NullCore62 helper. This produced three AssetAttribute
+records with one null and two distinct AttributePicklistValueId references.
+
+At each API, the query reread the same three records to verify the reference
+shape and measured ASC, DESC, DESC NULLS LAST, NULLS FIRST, and NULLS LAST.
+The successful 62.0 and 67.0 recaptures matched the existing rows. The lower
+lookup ID is L, the higher lookup ID is H, and the null reference is N.
+
+The shape query reported INVALID_TYPE at APIs 50.0–52.0 and INVALID_FIELD
+at APIs 53.0–56.0. Execute Anonymous independently reproduced the missing
+object or field at those APIs. The ordering rows cover APIs 57.0–68.0.

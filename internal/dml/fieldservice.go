@@ -39,11 +39,12 @@ type fieldServiceRule struct {
 type materializedDMLObject string
 
 const (
-	assignedResourceObject    materializedDMLObject = "AssignedResource"
-	productWarrantyTermObject materializedDMLObject = "ProductWarrantyTerm"
-	serviceResourceObject     materializedDMLObject = "ServiceResource"
-	serviceCrewMemberObject   materializedDMLObject = "ServiceCrewMember"
-	contractLineOutcomeObject materializedDMLObject = "ContractLineOutcome"
+	appointmentTopicTimeSlotObject materializedDMLObject = "AppointmentTopicTimeSlot"
+	assignedResourceObject         materializedDMLObject = "AssignedResource"
+	productWarrantyTermObject      materializedDMLObject = "ProductWarrantyTerm"
+	serviceResourceObject          materializedDMLObject = "ServiceResource"
+	serviceCrewMemberObject        materializedDMLObject = "ServiceCrewMember"
+	contractLineOutcomeObject      materializedDMLObject = "ContractLineOutcome"
 )
 
 // These requirements come from DML observations. They can differ from the
@@ -65,7 +66,7 @@ var fieldServiceRules = map[materializedDMLObject][]fieldServiceRule{
 	"ReturnOrderLineItem": {
 		{"FIELD_INTEGRITY_EXCEPTION", "Enter a number greater than zero.", []string{"QuantityReturned"}, returnQuantityIsNonpositive},
 	},
-	"AppointmentTopicTimeSlot": {
+	appointmentTopicTimeSlotObject: {
 		{"INVALID_FIELD_FOR_INSERT_UPDATE", "Invalid fields for insert or update, select Time Slot and Work Type Group only.", nil, appointmentTopicHasInvalidType},
 	},
 	"ProductConsumed": {
@@ -431,6 +432,14 @@ func criteriaMaintenanceRuleNeedsFilter(_ *Engine, record storage.Record) bool {
 		fieldServiceReference(record, "RecordsetFilterCriteriaId") == ""
 }
 
+func missingWarrantyCoverageErrors() error {
+	const message = "Select either Covered Product or Covered Product Family."
+	return dmlErrors(
+		fieldServiceError("UNKNOWN_EXCEPTION", "CoveredProductId", message),
+		fieldServiceError("UNKNOWN_EXCEPTION", "CoveredProductFamily", message),
+	)
+}
+
 func warrantyTermHasNoCoverage(_ *Engine, record storage.Record) bool {
 	family, _ := record.GetField("CoveredProductFamily")
 	return fieldServiceReference(record, "CoveredProductId") == "" && strings.TrimSpace(family.String) == ""
@@ -518,11 +527,7 @@ func (e *Engine) validateVersionedFieldServiceInsert(record storage.Record) erro
 	case productWarrantyTermObject:
 		family, _ := record.GetField("CoveredProductFamily")
 		if fieldServiceReference(record, "WarrantyTermId") != "" && fieldServiceReference(record, "CoveredProductId") == "" && strings.TrimSpace(family.String) == "" {
-			const message = "Select either Covered Product or Covered Product Family."
-			return dmlErrors(
-				fieldServiceError("UNKNOWN_EXCEPTION", "CoveredProductId", message),
-				fieldServiceError("UNKNOWN_EXCEPTION", "CoveredProductFamily", message),
-			)
+			return missingWarrantyCoverageErrors()
 		}
 	}
 	return nil
@@ -558,6 +563,13 @@ func (e *Engine) validateServiceResourceInsert(record storage.Record) error {
 			"The Service Resource can't be activated because its related Service Crew has no active Service Crew Members.")
 	}
 	userID := fieldServiceReference(record, "RelatedRecordId")
+	if (resourceType.String == "" || resourceType.String == "T") && userID != "" && e.Org.HasCapturedB2BCommerceShape() {
+		_, user, _ := storage.LookupRecordByID(e.Org.Objects["User"].Records, userID)
+		_, profile, _ := storage.LookupRecordByID(e.Org.Objects["Profile"].Records, fieldServiceReference(user, "ProfileId"))
+		if storage.ProfileName(profile) == "Minimum Access - Salesforce" {
+			return dmlErrorf("INVALID_FIELD", []string{"RelatedRecordId"}, "Looks like the selected user doesn't have permission to be a service resource. Your Salesforce admin can help with that.")
+		}
+	}
 	if resourceType.String == "D" && userID != "" && !e.userHasFieldServiceDispatcherPermission(userID) {
 		return dmlErrorf("INVALID_FIELD", []string{"RelatedRecordId"},
 			`Only users with the "Field Service Dispatcher" user permission can be dispatchers. Contact your Salesforce admin for help.`)
@@ -629,7 +641,7 @@ func (e *Engine) hasForeignPricebookWorkOrderLine(records []storage.Record) bool
 			continue
 		}
 		candidate := record.Clone()
-		if e.applyStringLengthRules(object.Definition, &candidate) == nil &&
+		if e.applyStringLengthRules(object.Definition, &candidate, e.Options.UTF16ExternalIDInsert, true) == nil &&
 			e.validateInsertReferences(object.Definition, candidate, true) == nil {
 			return true
 		}

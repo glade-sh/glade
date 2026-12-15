@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -143,6 +144,46 @@ func TestJSONCircularReferencesNativeConformance(t *testing.T) {
 			})
 			if len(seen) != 35 {
 				t.Fatalf("missing serializer observations: %d", len(seen))
+			}
+			// NATIVE uncatchable LimitException "Maximum stack depth reached: 3"
+			// for a self-containing Map hashCode from a class method
+			// internal/apextest/testdata/conformance/json_circular_references/org.tsv:43 anonymous 62.0
+			// internal/apextest/testdata/conformance/json_circular_references/org.tsv:89 anonymous 67.0
+			// NATIVE same failure for a self-containing List hashCode
+			// internal/apextest/testdata/conformance/json_circular_references/org.tsv:47 anonymous 62.0
+			// internal/apextest/testdata/conformance/json_circular_references/org.tsv:93 anonymous 67.0
+			hashes := 0
+			for _, line := range lines[1:] {
+				row := strings.SplitN(line, "\t", 4)
+				if row[0] != api || (row[2] != "hash" && row[2] != "listHash") {
+					continue
+				}
+				hashes++
+				var want struct {
+					Name    string `json:"name"`
+					Message string `json:"message"`
+				}
+				if err := json.Unmarshal([]byte(row[3]), &want); err != nil || want.Name != "executeRuntimeFailure" {
+					t.Fatalf("unexpected native hash row %q", row[3])
+				}
+				wantFailure := want.Message[strings.LastIndex(want.Message, "\n")+1:]
+				t.Run(row[1]+"/"+row[2], func(t *testing.T) {
+					program, err := vm.CompileAnonymousWithOptions("System.debug(JsonCycleObservation.observe('"+row[1]+"','"+row[2]+"'));", vm.CompileOptions{APIVersion: api})
+					if err != nil {
+						t.Fatal(err)
+					}
+					result, err := runner.newMachine().Execute(program)
+					var runtimeErr *vm.RuntimeError
+					if !errors.As(err, &runtimeErr) {
+						t.Fatalf("native=%s; Glade debug=%v error=%v", wantFailure, result.Debug, err)
+					}
+					if got := runtimeErr.Type + ": " + runtimeErr.Message; got != wantFailure {
+						t.Fatalf("native=%s; Glade=%s", wantFailure, got)
+					}
+				})
+			}
+			if hashes != 2 {
+				t.Fatalf("missing native hash observations: %d", hashes)
 			}
 		})
 	}

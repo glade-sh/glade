@@ -11,3 +11,105 @@ depth_limit	62.0	anonymous	True	False	System.LimitException: Maximum stack depth
 depth_limit	67.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	67.0	n/a	0
 depth_limit_test	62.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	62.0	n/a	n/a
 depth_limit_test	67.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	67.0	n/a	n/a
+assign	50.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	50.0	n/a	0
+assign_test	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	50.0	n/a	n/a
+depth_safe	50.0	anonymous	True	True	ok	50.0	n/a	0
+depth_safe_test	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+depth_limit	50.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	50.0	n/a	0
+depth_limit_test	50.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	50.0	n/a	n/a
+assign	51.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	51.0	n/a	0
+assign_test	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	51.0	n/a	n/a
+depth_safe	51.0	anonymous	True	True	ok	51.0	n/a	0
+depth_safe_test	51.0	istest	true	Passed	probe=Pass	51.0	n/a	n/a
+depth_limit	51.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	51.0	n/a	0
+depth_limit_test	51.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	51.0	n/a	n/a
+assign	52.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	52.0	n/a	0
+assign_test	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	52.0	n/a	n/a
+depth_safe	52.0	anonymous	True	True	ok	52.0	n/a	0
+depth_safe_test	52.0	istest	true	Passed	probe=Pass	52.0	n/a	n/a
+depth_limit	52.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	52.0	n/a	0
+depth_limit_test	52.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	52.0	n/a	n/a
+assign	53.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	53.0	n/a	0
+assign_test	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	53.0	n/a	n/a
+depth_safe	53.0	anonymous	True	True	ok	53.0	n/a	0
+depth_safe_test	53.0	istest	true	Passed	probe=Pass	53.0	n/a	n/a
+depth_limit	53.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	53.0	n/a	0
+depth_limit_test	53.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	53.0	n/a	n/a
+assign	54.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	54.0	n/a	0
+assign_test	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	54.0	n/a	n/a
+depth_safe	54.0	anonymous	True	True	ok	54.0	n/a	0
+depth_safe_test	54.0	istest	true	Passed	probe=Pass	54.0	n/a	n/a
+depth_limit	54.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	54.0	n/a	0
+depth_limit_test	54.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	54.0	n/a	n/a
+assign	55.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	55.0	n/a	0
+assign_test	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	55.0	n/a	n/a
+depth_safe	55.0	anonymous	True	True	ok	55.0	n/a	0
+depth_safe_test	55.0	istest	true	Passed	probe=Pass	55.0	n/a	n/a
+depth_limit	55.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	55.0	n/a	0
+depth_limit_test	55.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	55.0	n/a	n/a
+assign	56.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	56.0	n/a	0
+assign_test	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	56.0	n/a	n/a
+depth_safe	56.0	anonymous	True	True	ok	56.0	n/a	0
+depth_safe_test	56.0	istest	true	Passed	probe=Pass	56.0	n/a	n/a
+depth_limit	56.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	56.0	n/a	0
+depth_limit_test	56.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	56.0	n/a	n/a
+assign	57.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	57.0	n/a	0
+assign_test	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	57.0	n/a	n/a
+depth_safe	57.0	anonymous	True	True	ok	57.0	n/a	0
+depth_safe_test	57.0	istest	true	Passed	probe=Pass	57.0	n/a	n/a
+depth_limit	57.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	57.0	n/a	0
+depth_limit_test	57.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	57.0	n/a	n/a
+assign	58.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	58.0	n/a	0
+assign_test	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	58.0	n/a	n/a
+depth_safe	58.0	anonymous	True	True	ok	58.0	n/a	0
+depth_safe_test	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+depth_limit	58.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	58.0	n/a	0
+depth_limit_test	58.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	58.0	n/a	n/a
+assign	59.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	59.0	n/a	0
+assign_test	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	59.0	n/a	n/a
+depth_safe	59.0	anonymous	True	True	ok	59.0	n/a	0
+depth_safe_test	59.0	istest	true	Passed	probe=Pass	59.0	n/a	n/a
+depth_limit	59.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	59.0	n/a	0
+depth_limit_test	59.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	59.0	n/a	n/a
+assign	60.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	60.0	n/a	0
+assign_test	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	60.0	n/a	n/a
+depth_safe	60.0	anonymous	True	True	ok	60.0	n/a	0
+depth_safe_test	60.0	istest	true	Passed	probe=Pass	60.0	n/a	n/a
+depth_limit	60.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	60.0	n/a	0
+depth_limit_test	60.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	60.0	n/a	n/a
+assign	61.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	61.0	n/a	0
+assign_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	61.0	n/a	n/a
+depth_safe	61.0	anonymous	True	True	ok	61.0	n/a	0
+depth_safe_test	61.0	istest	true	Passed	probe=Pass	61.0	n/a	n/a
+depth_limit	61.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	61.0	n/a	0
+depth_limit_test	61.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	61.0	n/a	n/a
+assign	63.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	63.0	n/a	0
+assign_test	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	63.0	n/a	n/a
+depth_safe	63.0	anonymous	True	True	ok	63.0	n/a	0
+depth_safe_test	63.0	istest	true	Passed	probe=Pass	63.0	n/a	n/a
+depth_limit	63.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	63.0	n/a	0
+depth_limit_test	63.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	63.0	n/a	n/a
+assign	64.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	64.0	n/a	0
+assign_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	64.0	n/a	n/a
+depth_safe	64.0	anonymous	True	True	ok	64.0	n/a	0
+depth_safe_test	64.0	istest	true	Passed	probe=Pass	64.0	n/a	n/a
+depth_limit	64.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	64.0	n/a	0
+depth_limit_test	64.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	64.0	n/a	n/a
+assign	65.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	65.0	n/a	0
+assign_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	65.0	n/a	n/a
+depth_safe	65.0	anonymous	True	True	ok	65.0	n/a	0
+depth_safe_test	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+depth_limit	65.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	65.0	n/a	0
+depth_limit_test	65.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	65.0	n/a	n/a
+assign	66.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	66.0	n/a	0
+assign_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	66.0	n/a	n/a
+depth_safe	66.0	anonymous	True	True	ok	66.0	n/a	0
+depth_safe_test	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+depth_limit	66.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	66.0	n/a	0
+depth_limit_test	66.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	66.0	n/a	n/a
+assign	68.0	anonymous	True	True	self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	68.0	n/a	0
+assign_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: PROBE, Actual: self=true;other=false;null=System.NullPointerException:Attempt to de-reference a null object	68.0	n/a	n/a
+depth_safe	68.0	anonymous	True	True	ok	68.0	n/a	0
+depth_safe_test	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+depth_limit	68.0	anonymous	True	False	System.LimitException: Maximum stack depth reached: 1001	68.0	n/a	0
+depth_limit_test	68.0	istest	true	Failed	probe=Fail System.LimitException: Maximum stack depth reached: 1001	68.0	n/a	n/a

@@ -31,5 +31,13 @@ func stageG4SharingProject(t *testing.T, base, api string) string {
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
 	// The capture deployed object metadata without a local scratch definition.
 	copyTree(t, filepath.Join(base, "force-app"), filepath.Join(root, "force-app"), "67.0")
+	if api != "62.0" && api != "67.0" {
+		name := "G4RoleAccess" + strings.TrimSuffix(api, ".0")
+		classes := filepath.Join("force-app", "main", "default", "classes")
+		source := readTestFile(t, filepath.Join(base, classes, "G4RoleAccess62.cls"))
+		dst := filepath.Join(root, classes, name+".cls")
+		writeFile(t, dst, strings.ReplaceAll(source, "G4RoleAccess62", name))
+		writeFile(t, dst+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
+	}
 	return root
 }

@@ -1005,6 +1005,8 @@ func (s *Server) handleLightningLocal(w http.ResponseWriter, r *http.Request, pa
 		s.handleLightningLocalObjects(w, r)
 	case "records.json":
 		s.handleLightningLocalRecords(w, r)
+	case "emp.json":
+		s.handleLocalPlatformEvents(w, r)
 	case "runs.json":
 		s.handleLightningLocalRuns(w, r)
 	default:

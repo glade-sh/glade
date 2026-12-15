@@ -1,0 +1,17 @@
+{
+  "anonymous_source_sha256": {},
+  "anonymous_transport": "Tooling API executeAnonymous",
+  "answer_source": "Salesforce scratch org",
+  "api": "55.0",
+  "captured_utc": "2026-12-02T20:37:51.893618+00:00",
+  "family": "callout_uncommitted_work/savepoint_boundaries",
+  "named_source_sha256": "28c90fc6e11971962f3356af1477d3cdfe72ccbc5234827b8e18d1da872eacd0",
+  "named_transport": "Metadata API checkOnly RunSpecifiedTests",
+  "output_sha256": {
+    "istest": "4e71df6dec282b18bfe5e2abdd6f11876f45d7b5c71b1a550ee61130fbdd45d1"
+  },
+  "setup_sha256": {
+    "classes/SavepointWindowProbe.cls": "b1f38f5733ace917bc00d289d9721237970dffb60db3600ddd34511dd055d97c",
+    "classes/SavepointWindowProbe.cls-meta.xml": "59c07cf4276a26b788a4bb5ef9dc234a22ab233a3b71a7c14d1bf0981e76c188"
+  }
+}

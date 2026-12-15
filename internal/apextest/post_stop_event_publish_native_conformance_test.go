@@ -29,20 +29,24 @@ func TestPostStopEventPublishNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 || len(cases) != len(rows) {
-		t.Fatalf("want six native cases and observations, got %d case rows and %d observation rows including headers", len(cases), len(rows))
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	if len(rows) != 1+2*len(apis) || len(cases) != 7 {
+		t.Fatalf("unexpected case or observation count: %d case rows and %d observation rows including headers", len(cases), len(rows))
 	}
-	for i, row := range rows[1:] {
+	for i, row := range rows[1:len(cases)] {
 		declared := cases[i+1]
 		if len(row) != 3 || len(declared) != 4 || !slices.Equal(row[:2], declared[:2]) {
 			t.Fatalf("native observation %q does not match case %q", row, declared)
 		}
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			expected := make(map[string]string)
 			for _, row := range rows[1:] {
 				if row[0] == api {
+					if len(row) != 3 || expected[row[1]] != "" {
+						t.Fatalf("invalid or duplicate observation %q", row)
+					}
 					expected[row[1]] = row[2]
 				}
 			}

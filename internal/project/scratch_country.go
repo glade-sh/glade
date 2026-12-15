@@ -34,7 +34,8 @@ func scratchCountryDefaults(v *inputview.View, root string) (string, config.Test
 		return "", config.TestUserConfig{}, false
 	}
 	var def struct {
-		Country  string
+		Country  string `json:"country"`
+		Edition  string `json:"edition"`
 		Language json.RawMessage
 	}
 	if json.Unmarshal(data, &def) != nil {
@@ -58,6 +59,10 @@ func scratchCountryDefaults(v *inputview.View, root string) (string, config.Test
 		if signup.Language != "" && !strings.EqualFold(signup.Language, "en_US") {
 			return country, config.TestUserConfig{}, false
 		}
+	}
+	// A Developer scratch definition without a country gets the US defaults.
+	if def.Country == "" && len(def.Language) == 0 && strings.EqualFold(def.Edition, "Developer") {
+		return "US", config.TestUserConfig{Locale: "en_US", TimeZone: "America/Los_Angeles"}, true
 	}
 	defaults, ok := scratchCountryUsers[country]
 	return country, defaults, ok

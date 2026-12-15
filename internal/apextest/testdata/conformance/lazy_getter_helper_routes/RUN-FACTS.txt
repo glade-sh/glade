@@ -1,0 +1,1 @@
+2026-12-06. The four methods from LazyGetterTest62 were deployed at each missing class API, verified with Tooling, and run as saved @IsTest cases.

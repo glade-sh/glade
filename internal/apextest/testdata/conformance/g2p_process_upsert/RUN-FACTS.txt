@@ -1,0 +1,7 @@
+Observed 2026-12-02 UTC on a fresh Developer scratch org.
+Salesforce CLI apex run executeAnonymous request and compilation at each caller API from 50.0 through 68.0.
+The active after-save Process uses the project-owned Workflow fixture at Flow API 49.0.
+The running administrator was assigned AlderEntryAccess.
+A validation rule rejects its record update. Two directly inserted records share a nonunique external ID.
+Each scenario records results in input order, isSuccess/isCreated/saved name/error statuses, and queried names.
+Each scenario rolls back to a savepoint. A final observation assertion rolls back both seed records.

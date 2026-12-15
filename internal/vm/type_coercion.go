@@ -1365,6 +1365,18 @@ func queryLocatorKeepsObjectAs(typeName string) bool {
 }
 
 func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
+	return vm.coerceLiteralDeclaration(typeName, value, false)
+}
+
+// Direct 15-character Id literals require alphanumeric characters at APIs
+// 50–53 (invalid-id-literal/G3-16). Other inputs use the versioned conversion.
+func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal bool) (Value, error) {
+	if literal && strings.EqualFold(typeName, "Id") && value.Kind == ValueString && len(value.Text) == 15 &&
+		apexversion.AtLeast(vm.currentMethod.APIVersion, 50) && apexversion.Before(vm.currentMethod.APIVersion, 54) {
+		if err := validateApexIDShape(value.Text); err != nil {
+			return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
+		}
+	}
 	value = value.currentMapKeySet()
 	typeName = vm.resolveAssignableTargetType(typeName)
 	if value.Kind == ValueObject {
@@ -1460,16 +1472,14 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 			if !ok {
 				return String(""), nil
 			}
-			if len(idText) == 15 {
-				return String(apexIDTo18(idText)), nil
-			}
-			return String(idText), nil
+			return String(displayIDText(idText)), nil
 		}
 	}
 	if strings.EqualFold(typeName, "Id") && value.Kind == ValueObject && strings.EqualFold(value.Type, "Object") {
 		idText, ok := platformScalarObjectText(value)
 		if ok {
-			if err := vm.validateIDConversionShape(idText); err != nil {
+			idText, err := vm.convertIDText(idText)
+			if err != nil {
 				return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
 			}
 			return platformScalar("Id", idText), nil
@@ -1477,10 +1487,7 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 	}
 	if value.Kind == ValueString {
 		if strings.EqualFold(typeName, "String") && strings.EqualFold(value.Type, "Id") {
-			if len(value.Text) == 15 {
-				return String(apexIDTo18(value.Text)), nil
-			}
-			return String(value.Text), nil
+			return String(displayIDText(value.Text)), nil
 		}
 		if class, ok := vm.resolveEnumClass(typeName); ok {
 			valueText := value.Text
@@ -1502,6 +1509,13 @@ func (vm *VM) coerceAssignable(typeName string, value Value) (Value, error) {
 		}
 		switch typeName {
 		case "Id":
+			if literal && apexversion.Before(vm.currentMethod.APIVersion, 54) && !isASCIIString(value.Text) {
+				if err := validateLegacyApexIDConversionShape(value.Text, vm.currentMethod.APIVersion); err != nil {
+					return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
+				}
+				value.Type = "Id"
+				return value, nil
+			}
 			return vm.coerceStringToID(value)
 		case "Date":
 			if strings.EqualFold(strings.TrimSpace(value.Text), "Today()") {
@@ -2127,34 +2141,30 @@ func (vm *VM) resolveAssignableTargetType(typeName string) string {
 	return typeName
 }
 
-// Direct 15-character Id literals require alphanumeric characters at APIs
-// 50–53 (invalid-id-literal/G3-16). Other inputs use the versioned conversion.
-func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal bool) (Value, error) {
-	if literal && strings.EqualFold(typeName, "Id") && value.Kind == ValueString && len(value.Text) == 15 &&
-		apexversion.AtLeast(vm.currentMethod.APIVersion, 50) && apexversion.Before(vm.currentMethod.APIVersion, 54) {
-		if err := validateApexIDShape(value.Text); err != nil {
-			return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
-		}
-	}
-	return vm.coerceAssignable(typeName, value)
-}
-
 // coerceStringToID applies the built-in Id conversion without project type lookup.
 func (vm *VM) coerceStringToID(value Value) (Value, error) {
 	if strings.EqualFold(value.Type, "Id") || strings.EqualFold(value.Type, "System.Id") {
 		return value, nil
 	}
-	if err := vm.validateIDConversionShape(value.Text); err != nil {
+	text, err := vm.convertIDText(value.Text)
+	if err != nil {
 		return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
 	}
+	value.Text = text
 	value.Type = "Id"
 	return value, nil
 }
 
-func (vm *VM) validateIDConversionShape(text string) error {
+func (vm *VM) convertIDText(text string) (string, error) {
 	api := vm.currentMethod.APIVersion
-	if apexversion.Before(api, 54) {
-		return validateLegacyApexIDConversionShape(text, api)
+	if !apexversion.Before(api, 54) {
+		return text, validateApexIDConversionShape(text)
 	}
-	return validateApexIDConversionShape(text)
+	major, _ := apexversion.Major(api)
+	if major == 49 && vm.inTopLevelAnonymousSource() || major >= 50 && vm.currentClassIsTest() {
+		if converted, err := legacyUnicodeID(text); converted != "" || err != nil {
+			return converted, err
+		}
+	}
+	return text, validateLegacyApexIDConversionShape(text, api)
 }

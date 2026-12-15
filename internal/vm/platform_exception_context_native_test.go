@@ -1,7 +1,9 @@
 package vm
 
 import (
+	"encoding/csv"
 	"errors"
+	"os"
 	"strings"
 	"testing"
 )
@@ -44,4 +46,47 @@ func TestPlatformExceptionConstructionContextNative(t *testing.T) {
 			}
 		}
 	}
+	t.Run("savedRoutes", func(t *testing.T) {
+		file, err := os.Open("../apextest/testdata/conformance/system_exception_hierarchy/native/winter27_context/org.tsv")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		reader := csv.NewReader(file)
+		reader.Comma = '\t'
+		rows, err := reader.ReadAll()
+		if err != nil || len(rows) != 1+19*2*len(cases) || strings.Join(rows[0], ",") != "api,route,type,exceptionMessage" {
+			t.Fatalf("invalid native context matrix: %v", err)
+		}
+		expressions := make(map[string]string, len(cases))
+		for _, tc := range cases {
+			expressions[tc.name] = tc.expression
+		}
+		seen := make(map[string]bool, len(rows)-1)
+		for _, row := range rows[1:] {
+			api, route, name, want := row[0], row[1], row[2], row[3]
+			key := api + "/" + route + "/" + name
+			expression := expressions[name]
+			if expression == "" || (route != "named" && route != "isTest") || seen[key] {
+				t.Fatalf("invalid native context case %s", key)
+			}
+			seen[key] = true
+			t.Run(key, func(t *testing.T) {
+				machine := New(nil)
+				if route == "isTest" {
+					machine.EnableTestContext()
+				}
+				source := "System.Exception value=" + expression + "; System.assert(false,'OBS|constructed');"
+				program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, err = machine.ExecuteInClass(program, "ExceptionContextProbe")
+				var fault *RuntimeError
+				if !errors.As(err, &fault) || fault.Type+": "+fault.ExceptionMessage() != want {
+					t.Fatalf("native=%s; Glade=%v", want, err)
+				}
+			})
+		}
+	})
 }

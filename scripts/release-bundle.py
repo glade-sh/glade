@@ -328,13 +328,15 @@ def write_sbom(members, read_member, sbom_path, source_root, release_version):
     by_key = {component_key(item.get("purl")): item for item in components if isinstance(item, dict)}
     archive_licenses = {}
 
-    def add_component(item):
+    def add_component(item, *, package_path=None):
         key = component_key(item["purl"])
         licenses = item.get("licenses", [])
         attachment = next((choice for choice in licenses if "text" in choice["license"]), None)
         if licenses:
             path = next((prop["value"] for prop in item["properties"] if prop["name"] == "glade:archive-path"), None)
             if path is not None:
+                if package_path is not None:
+                    path = f"{path} ({package_path})"
                 prior_licenses, prior_path = archive_licenses.setdefault(key, (licenses, path))
                 if prior_licenses != licenses:
                     raise SystemExit(f"conflicting archive license evidence for {key}: {prior_path} and {path}")
@@ -424,7 +426,7 @@ def write_sbom(members, read_member, sbom_path, source_root, release_version):
                 name, version, license_name,
                 VSIX_PATH + "!/extension/out/bundled-dependencies.json",
                 VSIX_LOCK if source_root else None,
-            ))
+            ), package_path=package_path)
         if package_paths != inputs:
             raise SystemExit("VSIX bundled dependency evidence does not cover all metafile inputs")
 

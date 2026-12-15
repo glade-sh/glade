@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -40,16 +41,22 @@ func TestPlainDeveloperDescribeScope(t *testing.T) {
 	user.Fields["LocaleSidKey"] = String("en_US")
 	user.Fields["LanguageLocaleKey"] = String("en_US")
 	machine.executionUser = user
-	machine.currentMethod = Method{APIVersion: "62.0"}
-	if !machine.plainDeveloperDescribe("Account") {
-		t.Fatal("captured context not selected")
+	for _, version := range []string{"50.0", "62.0", "63.0", "68.0"} {
+		machine.currentMethod.APIVersion = version
+		if !machine.plainDeveloperDescribe("Account") {
+			t.Fatalf("captured context not selected at %s", version)
+		}
 	}
-	machine.currentMethod.APIVersion = "63.0"
-	if machine.plainDeveloperDescribe("Account") {
-		t.Fatal("uncaptured API selected")
+	for _, version := range []string{"49.0", "69.0"} {
+		machine.currentMethod.APIVersion = version
+		if machine.plainDeveloperDescribe("Account") {
+			t.Fatalf("uncaptured API %s selected", version)
+		}
 	}
-	machine.currentMethod.APIVersion = "62.0"
-	for _, version := range []string{"62.0", "67.0"} {
+	// NATIVE internal/apextest/testdata/standard_plain_developer_describe/org.tsv,
+	// account_pickA, API 63.0, anonymous and named test routes.
+	for major := 50; major <= 68; major++ {
+		version := strconv.Itoa(major) + ".0"
 		machine.currentMethod.APIVersion = version
 		machine.executionUser.Fields["LanguageLocaleKey"] = String("fr")
 		if machine.plainDeveloperDescribe("Account") {
@@ -141,6 +148,11 @@ if (wantTier) {
 			}
 			storage.ApplyProjectOrgShape(&org, developer)
 			t.Run("initial-developer", func(t *testing.T) { assertFields(t, &org, false) })
+			t.Run("communities", func(t *testing.T) {
+				next := org.Clone()
+				storage.ApplyProjectOrgShape(&next, []string{project.StandardFieldEditionDeveloper, "Communities", "NetworksEnabled"})
+				assertFields(t, &next, true)
+			})
 			storage.ApplyProjectOrgShape(&org, enterprise)
 			t.Run("enterprise", func(t *testing.T) { checkEdition(t, true) })
 			t.Run("developer", func(t *testing.T) {

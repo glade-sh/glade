@@ -1,0 +1,10 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02
+Observed outcomes: org.tsv
+
+The capture-conformance runner used Salesforce executeAnonymous in a fresh
+Developer scratch org. Each row runs the matching .apex file in a separate
+transaction with the indicated request API. The deliberate assertion follows
+all samples and reports the measured differences.

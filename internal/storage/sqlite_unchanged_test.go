@@ -487,13 +487,14 @@ func TestSQLiteSaveIfChangedUTF16HeapLimit(t *testing.T) {
 	}
 }
 
-// commitHookConnector lets the writer commit after SaveIfChanged has compared
-// its snapshot and before the read transaction commits.
+// commitHookConnector runs a test hook at the transaction commit boundary.
 type commitHookConnector struct {
 	driver  driver.Driver
 	name    string
 	hook    func() error
 	prepare func(string)
+
+	afterCommit bool
 }
 
 func (c *commitHookConnector) Connect(context.Context) (driver.Conn, error) {
@@ -501,7 +502,7 @@ func (c *commitHookConnector) Connect(context.Context) (driver.Conn, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &commitHookConn{Conn: conn, hook: c.hook, prepare: c.prepare}, nil
+	return &commitHookConn{Conn: conn, hook: c.hook, prepare: c.prepare, afterCommit: c.afterCommit}, nil
 }
 func (c *commitHookConnector) Driver() driver.Driver { return c.driver }
 
@@ -509,6 +510,8 @@ type commitHookConn struct {
 	driver.Conn
 	hook    func() error
 	prepare func(string)
+
+	afterCommit bool
 }
 
 func (c *commitHookConn) Prepare(query string) (driver.Stmt, error) {
@@ -523,20 +526,67 @@ func (c *commitHookConn) BeginTx(ctx context.Context, opts driver.TxOptions) (dr
 	if err != nil {
 		return nil, err
 	}
-	return &commitHookTx{Tx: tx, hook: c.hook}, nil
+	return &commitHookTx{Tx: tx, hook: c.hook, afterCommit: c.afterCommit}, nil
 }
 
 type commitHookTx struct {
 	driver.Tx
 	hook func() error
+
+	afterCommit bool
 }
 
 func (tx *commitHookTx) Commit() error {
+	if tx.afterCommit {
+		if err := tx.Tx.Commit(); err != nil {
+			return err
+		}
+		return tx.hook()
+	}
 	if err := tx.hook(); err != nil {
 		_ = tx.Tx.Rollback()
 		return err
 	}
 	return tx.Tx.Commit()
+}
+
+func TestSQLiteSaveDeltaLostCommitAcknowledgement(t *testing.T) {
+	withName := func(org OrgState, row int, name string) OrgState {
+		org = org.Clone()
+		record := sqliteBenchmarkRecord(row)
+		record.Fields["Name"] = StringValue(name)
+		account := org.Objects["Account"]
+		account.PutRecord(record.ID, record)
+		org.Objects["Account"] = account
+		return org
+	}
+	before := sqliteBenchmarkOrg(3)
+	after := withName(before, 1, "Callback")
+	peer := withName(before, 2, "Peer")
+	for _, committed := range []bool{true, false} {
+		t.Run(fmt.Sprintf("committed=%t", committed), func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "org.db")
+			writer := openSQLiteSaveTest(t, path)
+			// The delta starts from before the peer's independent edit.
+			if err := writer.Save(peer); err != nil {
+				t.Fatal(err)
+			}
+			store := &SQLiteStore{db: sql.OpenDB(&commitHookConnector{
+				driver: &sqlite.Driver{}, name: path, afterCommit: committed,
+				hook: func() error { return fmt.Errorf("commit acknowledgement lost") },
+			})}
+			defer store.Close()
+			if err := store.SaveDelta(before, after); (err == nil) != committed ||
+				!committed && err.Error() != "commit acknowledgement lost" {
+				t.Errorf("SaveDelta error = %v, committed = %t", err, committed)
+			}
+			want := peer
+			if committed {
+				want = withName(peer, 1, "Callback")
+			}
+			assertSQLiteSavedRecords(t, writer, want, 0)
+		})
+	}
 }
 
 func TestSQLiteSaveIfChangedConcurrentCommit(t *testing.T) {

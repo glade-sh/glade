@@ -98,19 +98,6 @@ func TestScheduleOwnerNativeConformance(t *testing.T) {
 							t.Fatalf("native anonymous accepted: %v %v", err, analysis.Diagnostics)
 						}
 						result, err := machine.Execute(program)
-						var runtimeErr *vm.RuntimeError
-						if errors.As(err, &runtimeErr) && runtimeErr.Type == "UnsupportedFeature" && runtimeErr.Message == `unsupported call "System.abortJob local async scheduling surface"` {
-							for _, id := range ids {
-								counts.RunKind(t, route, id, id, "carried", func(t *testing.T) {
-									value, found := want[id]
-									if !found {
-										t.Fatal("missing answered native carry cell")
-									}
-									t.Logf("native %s=%v; carried: exact anonymous cleanup reaches the existing scheduling guard before its payload: %s", id, value, runtimeErr.Message)
-								})
-							}
-							return
-						}
 						if err != nil || len(result.Debug) != 1 || !strings.HasPrefix(result.Debug[0], "PROBE|") {
 							t.Fatalf("missing successful debug transport: %v %v", err, result.Debug)
 						}

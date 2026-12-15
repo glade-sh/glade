@@ -69,6 +69,86 @@ const (
 
 type point struct{ line, col int }
 
+// SavedClassLineBytes returns the heap occupied by a saved class's line lists.
+// Native saved_tests captures vary test-body positions independently of ordinary
+// method and constructor declarations. Each list stores distinct decimal line
+// numbers separated by commas. Inner classes have their own lists.
+func SavedClassLineBytes(path, source string) map[string]int {
+	result := make(map[string]int)
+	var visit func(apexast.ASTNode, string)
+	visit = func(class apexast.ASTNode, prefix string) {
+		w := &walker{source: source, all: newLineSet(), decl: newLineSet(), at: map[point]*lineSet{}, iter: map[point]*lineSet{}}
+		key := strings.ToLower(prefix + w.declName(class))
+		for _, body := range class.Children {
+			if body.Kind != "class_body" {
+				continue
+			}
+			for _, member := range body.Children {
+				switch member.Kind {
+				case "class_declaration":
+					visit(member, key+".")
+				case "method_declaration", "constructor_declaration":
+					name, block := methodNameAndBody(member)
+					if block == nil {
+						continue
+					}
+					if w.hasTestAnnotation(member) || w.hasTestMethodModifier(member) {
+						w.statements(block.Children)
+					} else if name != nil {
+						w.decl.add(name.Range.Start.Line)
+					}
+				}
+			}
+		}
+		result[key] = SavedLineListBytes(w.all.lines) + SavedLineListBytes(w.decl.lines)
+	}
+	for _, n := range apexast.ParseSourceAST(path, source).Nodes {
+		if n.Kind == "class_declaration" {
+			visit(n, "")
+		}
+	}
+	return result
+}
+
+// AnonymousLineBytes prices the executable lines of an execute-anonymous body
+// using the same source positions as a saved test method.
+func AnonymousLineBytes(source string) int {
+	w := &walker{source: source, all: newLineSet(), decl: newLineSet(), at: map[point]*lineSet{}, iter: map[point]*lineSet{}}
+	for _, n := range apexast.ParseSourceAST("anonymous.apex", source).Nodes {
+		if n.Kind == "method_declaration" {
+			w.method(n)
+		} else {
+			w.statement(n)
+		}
+	}
+	return SavedLineListBytes(w.all.lines)
+}
+
+// SavedLineListBytes returns the size of one comma-separated set of source lines.
+func SavedLineListBytes(lines map[int]struct{}) int {
+	size := 0
+	for line := range lines {
+		size += len(strconv.Itoa(line)) + 1
+	}
+	if size > 0 {
+		size--
+	}
+	return size
+}
+
+func (w *walker) hasTestMethodModifier(n apexast.ASTNode) bool {
+	for _, child := range n.Children {
+		if child.Kind == "modifiers" {
+			for _, mod := range child.Children {
+				if strings.EqualFold(w.text(mod), "testmethod") {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 // NewPlan parses one class or trigger source. It returns nil for a test
 // class and for a file that declares neither a class nor a trigger.
 func NewPlan(path, source string) *Plan {
@@ -380,9 +460,7 @@ func (w *walker) initializer(declarator apexast.ASTNode) {
 	}
 }
 
-func (w *walker) method(n apexast.ASTNode) {
-	var body *apexast.ASTNode
-	var name *apexast.ASTNode
+func methodNameAndBody(n apexast.ASTNode) (name, body *apexast.ASTNode) {
 	for i := range n.Children {
 		switch n.Children[i].Kind {
 		case "block", "constructor_body":
@@ -393,6 +471,11 @@ func (w *walker) method(n apexast.ASTNode) {
 			}
 		}
 	}
+	return name, body
+}
+
+func (w *walker) method(n apexast.ASTNode) {
+	name, body := methodNameAndBody(n)
 	if body == nil {
 		return
 	}

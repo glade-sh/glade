@@ -35,8 +35,8 @@ func TestReceiverMemberLSPNamedIsTestTriggerRoutes(t *testing.T) {
 		bodies[row[0]] = row[1]
 	}
 	rows := receiverMemberRows(t, "org.tsv")
-	if len(rows) != 97 {
-		t.Fatalf("native matrix has %d rows, want 96 plus header", len(rows))
+	if len(rows) != 1+19*4*len(bodies) {
+		t.Fatalf("native matrix has %d rows, want %d observations plus header", len(rows), 19*4*len(bodies))
 	}
 	for _, row := range rows[1:] {
 		if row[1] == "anonymous" {

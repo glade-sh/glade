@@ -47,3 +47,411 @@ api	route	case	result
 67.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
 67.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
 67.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+50.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+50.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+50.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+50.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+50.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+50.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+50.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+50.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+50.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+50.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+50.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+50.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+50.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+50.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+50.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+50.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+50.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+50.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+50.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+50.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+50.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+50.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+50.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+50.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+51.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+51.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+51.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+51.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+51.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+51.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+51.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+51.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+51.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+51.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+51.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+51.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+51.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+51.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+51.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+51.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+51.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+51.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+51.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+51.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+51.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+51.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+51.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+51.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+52.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+52.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+52.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+52.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+52.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+52.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+52.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+52.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+52.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+52.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+52.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+52.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+52.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+52.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+52.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+52.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+52.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+52.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+52.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+52.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+52.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+52.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+52.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+52.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+53.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+53.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+53.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+53.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+53.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+53.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+53.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+53.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+53.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+53.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+53.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+53.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+53.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+53.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+53.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+53.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+53.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+53.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+53.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+53.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+53.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+53.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+53.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+53.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+54.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+54.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+54.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+54.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+54.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+54.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+54.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+54.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+54.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+54.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+54.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+54.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+54.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+54.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+54.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+54.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+54.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+54.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+54.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+54.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+54.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+54.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+54.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+54.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+55.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+55.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+55.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+55.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+55.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+55.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+55.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+55.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+55.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+55.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+55.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+55.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+55.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+55.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+55.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+55.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+55.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+55.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+55.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+55.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+55.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+55.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+55.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+55.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+56.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+56.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+56.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+56.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+56.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+56.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+56.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+56.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+56.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+56.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+56.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+56.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+56.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+56.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+56.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+56.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+56.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+56.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+56.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+56.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+56.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+56.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+56.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+56.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+57.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+57.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+57.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+57.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+57.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+57.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+57.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+57.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+57.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+57.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+57.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+57.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+57.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+57.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+57.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+57.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+57.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+57.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+57.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+57.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+57.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+57.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+57.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+57.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+58.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+58.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+58.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+58.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+58.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+58.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+58.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+58.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+58.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+58.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+58.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+58.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+58.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+58.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+58.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+58.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+58.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+58.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+58.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+58.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+58.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+58.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+58.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+58.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+59.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+59.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+59.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+59.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+59.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+59.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+59.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+59.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+59.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+59.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+59.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+59.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+59.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+59.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+59.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+59.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+59.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+59.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+59.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+59.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+59.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+59.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+59.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+59.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+60.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+60.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+60.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+60.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+60.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+60.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+60.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+60.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+60.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+60.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+60.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+60.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+60.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+60.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+60.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+60.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+60.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+60.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+60.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+60.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+60.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+60.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+60.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+60.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+61.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+61.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+61.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+61.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+61.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+61.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+61.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+61.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+61.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+61.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+61.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+61.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+61.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+61.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+61.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+61.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+61.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+61.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+61.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+61.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+61.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+61.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+61.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+61.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+63.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+63.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+63.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+63.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+63.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+63.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+63.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+63.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+63.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+63.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+63.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+63.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+63.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+63.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+63.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+63.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+63.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+63.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+63.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+63.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+63.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+63.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+63.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+63.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+64.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+64.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+64.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+64.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+64.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+64.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+64.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+64.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+64.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+64.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+64.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+64.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+64.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+64.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+64.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+64.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+64.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+64.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+64.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+64.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+64.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+64.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+64.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+64.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+65.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+65.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+65.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+65.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+65.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+65.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+65.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+65.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+65.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+65.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+65.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+65.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+65.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+65.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+65.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+65.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+65.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+65.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+65.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+65.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+65.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+65.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+65.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+65.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+66.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+66.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+66.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+66.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+66.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+66.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+66.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+66.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+66.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+66.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+66.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+66.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+66.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+66.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+66.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+66.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+66.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+66.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+66.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+66.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+66.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+66.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+66.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+66.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+68.0	anonymous	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+68.0	anonymous	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+68.0	anonymous	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+68.0	anonymous	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+68.0	anonymous	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+68.0	anonymous	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+68.0	anonymous	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+68.0	anonymous	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+68.0	anonymous	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+68.0	anonymous	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+68.0	anonymous	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+68.0	anonymous	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+68.0	seealldata	opportunity-date-B6_Absent-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+68.0	seealldata	opportunity-date-B6_Absent-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+68.0	seealldata	opportunity-date-B6_Absent-open	3~CREATED_DATE~CUSTOM~null~null
+68.0	seealldata	opportunity-date-B6_Absent-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+68.0	seealldata	opportunity-date-B6_Organization-inside	3~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+68.0	seealldata	opportunity-date-B6_Organization-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+68.0	seealldata	opportunity-date-B6_Organization-open	3~CREATED_DATE~CUSTOM~null~null
+68.0	seealldata	opportunity-date-B6_Organization-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]
+68.0	seealldata	opportunity-date-B6_User-inside	2~CREATED_DATE~CUSTOM~2000-01-01~2100-01-01
+68.0	seealldata	opportunity-date-B6_User-future	0~CREATED_DATE~CUSTOM~2099-01-01~2100-01-01
+68.0	seealldata	opportunity-date-B6_User-open	2~CREATED_DATE~CUSTOM~null~null
+68.0	seealldata	opportunity-date-B6_User-invalid	reports.InvalidFilterException~[The specified start date of not-date specified for the standard date filter is invalid.]

@@ -18,3 +18,156 @@ source_api	route	case	result
 67.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
 67.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
 67.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+50.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+50.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+50.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+50.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+50.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+50.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+50.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+50.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+51.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+51.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+51.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+51.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+51.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+51.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+51.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+51.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+52.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+52.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+52.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+52.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+52.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+52.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+52.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+52.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+53.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+53.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+53.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+53.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+53.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+53.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+53.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+53.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+54.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+54.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+54.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+54.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+54.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+54.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+54.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+54.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+55.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+55.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+55.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+55.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+55.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+55.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+55.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+55.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+56.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+56.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+56.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+56.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+56.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+56.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+56.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+56.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+57.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+57.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+57.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+57.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+57.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+57.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+57.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+57.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+58.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+58.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+58.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+58.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+58.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+58.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+58.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+58.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+59.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+59.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+59.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+59.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+59.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+59.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+59.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+59.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+60.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+60.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+60.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+60.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+60.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+60.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+60.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+60.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+61.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+61.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+61.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+61.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+61.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+61.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+61.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+61.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+63.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+63.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+63.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+63.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+63.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+63.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+63.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+63.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+64.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+64.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+64.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+64.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+64.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+64.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+64.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+64.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+65.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+65.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+65.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+65.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+65.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+65.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+65.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+65.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+66.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+66.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+66.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+66.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+66.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+66.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+66.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+66.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+68.0	istest	modify-all/privileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+68.0	istest	modify-all/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+68.0	istest	modify-all-and-manage-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+68.0	istest	modify-all-and-manage-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+68.0	istest	modify-all-and-manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+68.0	istest	modify-all-and-manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+68.0	istest	manage-internal-users/privileged	System.AssertException: Assertion Failed: CAP|ok|Changed
+68.0	istest	manage-internal-users/unprivileged	System.AssertException: Assertion Failed: CAP|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY|Probe
+50.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+51.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+52.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+53.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+54.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+55.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+56.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+57.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+58.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+59.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+60.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+61.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+63.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+64.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+65.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+66.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"
+68.0	anonymous	default-profile-and-upsert-fresh	"CAP|{""secondErrors"":0,""secondCreated"":false,""secondSuccess"":true,""firstCreated"":true,""firstSuccess"":true,""manageUsers"":true,""viewAllData"":true,""modifyAllData"":true,""userDelete"":false,""userUpdate"":true,""userRead"":true,""userCreate"":true}"

@@ -16,7 +16,14 @@ func TestFailedUpdateSaveResultReceiver(t *testing.T) {
 		"scalar": "Database.SaveResult result = Database.update(a, false);",
 		"list":   "Database.SaveResult[] results = Database.update(new List<Account>{a}, false); Database.SaveResult result = results[0];",
 	}
-	expectedGetID := map[string]string{"51.0": "null", "52.0": "null", "53.0": "recordId"}
+	expectedGetID := make(map[string]string)
+	for version := 50; version <= 68; version++ {
+		expected := "recordId"
+		if version < 53 {
+			expected = "null"
+		}
+		expectedGetID[fmt.Sprintf("%d.0", version)] = expected
+	}
 	assertionValue := map[string]string{"null": "null", "recordId": "a.Id"}
 	seen := map[string]bool{}
 	for i, row := range rows[1:] {
@@ -49,7 +56,7 @@ func TestFailedUpdateSaveResultReceiver(t *testing.T) {
 				vmCoreNativeObservation{Status: "pass", Method: "probe"})
 		})
 	}
-	if len(seen) != 6 {
-		t.Fatalf("%s/org.tsv: got %d saved observations, want 6", dir, len(seen))
+	if len(seen) != len(expectedGetID)*len(updates) {
+		t.Fatalf("%s/org.tsv: got %d saved observations, want %d", dir, len(seen), len(expectedGetID)*len(updates))
 	}
 }

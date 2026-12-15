@@ -151,6 +151,11 @@ func TestRESTOpenCursorWithURLBatchSizeFallback(t *testing.T) {
 	defer h.Close()
 	query := restQueryPath("67.0", "query", "SELECT Id FROM Account ORDER BY Id") + "&batchSize=50"
 	oldest := restLocatorPage(t, restLocatorRequest(h, http.MethodGet, query, "200"), 251, 200, false)
+	// Historical opens must leave this active URL-sized cursor usable.
+	historical := restQueryPath("50.0", "query", "SELECT Id FROM Account WHERE Name LIKE 'Account %' ORDER BY Id LIMIT 201") + "&batchSize=2001"
+	for range 34 {
+		restLocatorRequest(h, http.MethodGet, historical, "200")
+	}
 	restLocatorPage(t, restLocatorRequest(h, http.MethodGet, oldest, ""), 251, 50, false)
 	for range maxQueryLocators {
 		restLocatorPage(t, restLocatorRequest(h, http.MethodGet, query, "200"), 251, 200, false)
@@ -294,4 +299,23 @@ func TestCompositeChildSharesQueryLocatorSnapshot(t *testing.T) {
 	if _, ok := h.queryLocators[id]; !ok || h.queryOrder.expiries.Len() != 1 {
 		t.Fatal("expiring the child cursor changed the parent cursor or its expiry schedule")
 	}
+}
+
+// NATIVE g2p_cursor_url_options/org.tsv large_header at 50.0: 34 openings of
+// the LIMIT 201 header query returned distinct locators and the oldest still
+// continued with its last row. Pre-56 standard cursors do not share the URL
+// batchSize slots.
+func TestRESTHistoricalOpenCursorsKeepOldestAcrossNativeOpenings(t *testing.T) {
+	h := restLocatorTestServer(251)
+	defer h.Close()
+	historical := restQueryPath("50.0", "query", "SELECT Id FROM Account WHERE Name LIKE 'Account %' ORDER BY Id LIMIT 201") + "&batchSize=2001"
+	oldest := restLocatorPage(t, restLocatorRequest(h, http.MethodGet, historical, "200"), 201, 200, false)
+	seen := map[string]bool{oldest: true}
+	for range 33 {
+		seen[restLocatorPage(t, restLocatorRequest(h, http.MethodGet, historical, "200"), 201, 200, false)] = true
+	}
+	if len(seen) != 34 {
+		t.Fatalf("distinct locators = %d, want 34", len(seen))
+	}
+	restLocatorPage(t, restLocatorRequest(h, http.MethodGet, oldest, ""), 201, 1, true)
 }

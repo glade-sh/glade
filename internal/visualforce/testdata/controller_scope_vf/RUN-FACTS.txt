@@ -1,0 +1,3 @@
+Captured 2026-12-06 UTC in a Developer scratch org. Added matched page and Apex APIs 50.0–66.0 and 68.0. The original page 59.0/Apex 62.0 and matched 67.0 rows are retained.
+Deployed the ten controller cases, then deployed a page for each accepted controller. Temporary metadata names distinguished cases and versions.
+Executed the existing anonymous Apex render assertion at the row Apex API for every successfully deployed page.

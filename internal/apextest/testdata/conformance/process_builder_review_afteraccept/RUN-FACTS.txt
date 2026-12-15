@@ -1,0 +1,4 @@
+Capture date: 2026-12-06
+API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Setup: Developer Edition scratch org with the fixture metadata overlays.
+Routes: executeAnonymous with rollback and Tooling runTestsSynchronous using the sentinel test class.

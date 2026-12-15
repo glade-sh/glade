@@ -1,0 +1,22 @@
+2026-12-03 UTC. Fresh Developer scratch org. Ledger row 1584.
+
+The starting committed counts were one Account and zero Contacts. Deployed
+the complete ../soql_filter_order/project with the checked-in class bodies and
+all six classes' metadata set to 62.0. Ran OrderFilterPrefixWindowTest by
+class name with sf apex run test --synchronous --api-version 62.0. Deployed
+the same class bodies at 67.0 and repeated the same submission at 67.0.
+Both tests returned 30 sequences in the terminal OUT assertion.
+
+Neither initial saved run had an earlier OrderFilterOneTest or OrderFilterTwoTest
+launch. The three-literal Account default matched the explicit Id control for
+both windows at both APIs. See org.tsv:26,29,56,59. The explicit field-order
+controls distinguish that result from ../soql_filter_order/org.tsv:1112,1115,
+1172,1175, which returned field order from the same saved source and API.
+
+A follow-up driver intended to run each prior class three times at both
+versions and then resubmit the prefix query. It ended before producing any
+post-launch observations. No retained test result established why. These
+rows record only the two completed baseline submissions.
+
+After deletion, the Dev Hub returned Deleted for this scratch org's
+ScratchOrgInfo and zero matching ActiveScratchOrg records.

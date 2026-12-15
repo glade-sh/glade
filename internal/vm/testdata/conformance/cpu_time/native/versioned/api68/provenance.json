@@ -1,0 +1,17 @@
+{
+  "answer_source": "Salesforce scratch org",
+  "api": "68.0",
+  "class_metadata_api": "68.0",
+  "exhaust": "Tooling executeAnonymous",
+  "named_passed": "CpuProbe68Test.observe",
+  "observe": "Tooling executeAnonymous",
+  "output_sha256": "035a90bb0b148cc3e1e58a7e280c3f3761bd346ba3110bf55024357dffbfb7b2",
+  "rows": 6,
+  "source_sha256": {
+    "classes/CpuProbe68.cls": "ad1919cf951d09f4e7e9ef19b2902efcad9dd3df5f58d6caa19878f23a1fbcf1",
+    "classes/CpuProbe68.cls-meta.xml": "1b11b858250f1598f35dc75ecd9aeb2d81c8280b9bd54a8cd50db4d0f39d9472",
+    "classes/CpuProbe68Test.cls": "b8da6387db1d12db18a3d1be167b349ecbc77d96ec07f0c53dde4a157a021461",
+    "classes/CpuProbe68Test.cls-meta.xml": "1b11b858250f1598f35dc75ecd9aeb2d81c8280b9bd54a8cd50db4d0f39d9472",
+    "remoteSiteSettings/CpuProbe.remoteSite-meta.xml": "6aa944942678f97096a179e70edcfc6d5968d6446e78a0f545b80b9698f018e1"
+  }
+}

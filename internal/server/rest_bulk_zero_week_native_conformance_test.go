@@ -161,6 +161,9 @@ func TestRESTZeroWeekQueryPagination(t *testing.T) {
 					t.Fatalf("first page: totalSize=%d done=%t records=%d nextRecordsUrl=%q", first.TotalSize, first.Done, len(first.Records), first.NextRecordsURL)
 				}
 
+				unsupported := strings.Replace(first.NextRecordsURL, base, "/services/data/v69.0", 1)
+				assertSalesforceError(t, nativeDateRequest(handler, http.MethodGet, unsupported, ""), http.StatusNotFound, "NOT_FOUND", nativeRESTResourceNotFoundMessage)
+
 				wrongVersion := strings.Replace(first.NextRecordsURL, base, "/services/data/v61.0", 1)
 				if got := nativeDateRequest(handler, http.MethodGet, wrongVersion, ""); got.Code != http.StatusNotFound {
 					t.Fatalf("wrong-version continuation returned HTTP %d", got.Code)

@@ -1,0 +1,1 @@
+The five retained Flows were deployed unchanged to a Developer scratch org with Person Accounts enabled. Direct REST POST requests used APIs 50.0–61.0, 63.0–66.0, and 68.0. All 12 cases reproduced the API 62.0 and 67.0 control statuses, error codes, and fields. The current default business record type was resolved through Account describe for the explicit-record-type request.

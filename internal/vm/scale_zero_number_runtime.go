@@ -106,7 +106,7 @@ func (vm *VM) scaleZeroNumberTokenInput(receiver Value, field string, fieldArg V
 			// runtime identity and public integral .0 rendering across it.
 			input.Runtime = "Double"
 			input.Text = doubleDisplayText(input.Decimal)
-			input.scaleZeroNumberTokenDouble = true
+			input.numericOrigin = scaleZeroNumberOrigin
 			return input, true
 		}
 		return Null, false

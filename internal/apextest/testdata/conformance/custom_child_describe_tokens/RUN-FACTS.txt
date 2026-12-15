@@ -1,0 +1,6 @@
+Developer scratch org, APIs 62.0 and 67.0. Deployed the Orchard fixture
+objects from native_behavior_matrix and two plain custom objects, LinkProbe__c
+and RankParent__c. Anonymous Apex logged the ordered unnamed child tokens and
+both describe names. Saved @IsTest classes at each API asserted the exact
+anonymous observations and passed. Each parent returned 27 rows on both routes.
+The scratch org was deleted after capture.

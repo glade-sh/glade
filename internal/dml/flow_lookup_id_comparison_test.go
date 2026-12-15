@@ -65,3 +65,62 @@ func TestFlowLookupInputIDUsesRecordIdentity(t *testing.T) {
 		})
 	}
 }
+
+func TestFlowRecordCriteriaResolvesImportedIDKeys(t *testing.T) {
+	const short storage.ID = "001000000000071"
+	long := storage.ID(storage.ID18(string(short)))
+	other := short + "555"
+	for _, tc := range []struct {
+		name  string
+		input storage.ID
+		rows  []storage.ID
+		want  storage.ID
+	}{
+		{"exact short", short, []storage.ID{short, long, other}, short},
+		{"exact checksum", long, []storage.ID{short, long, other}, long},
+		{"exact other suffix", other, []storage.ID{short, long, other}, other},
+		{"checksum input for short key", long, []storage.ID{short, other}, short},
+		{"short input for checksum key", short, []storage.ID{long, other}, long},
+		{"other suffix has no exact match", other, []storage.ID{short, long}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := testOrg()
+			account := org.Objects["Account"]
+			account.Definition.Fields["Id"] = storage.Field{APIName: "Id", Type: storage.FieldID}
+			account.Definition.Fields["Description"] = storage.Field{APIName: "Description", Type: storage.FieldString}
+			for _, id := range tc.rows {
+				account.PutRecord(id, storage.Record{ID: id, Object: "Account", Fields: map[string]storage.Value{
+					"Name": storage.StringValue("Imported"),
+				}})
+			}
+			org.Objects["Account"] = account
+			engine := NewEngine(&org)
+			frame := newFlowFrame()
+			frame.scalars[flowFrameKey("targetId")] = storage.StringValue(string(tc.input))
+			criteria := []storage.WorkflowCriteriaItem{{Field: "Id", Operation: "equals", SourceField: "targetId"}}
+			var selected int
+			if tc.want != "" {
+				selected = 1
+			}
+			rows, _, err := engine.flowRecordLookupRecords(storage.FlowRecordLookup{
+				Name: "Find", ObjectName: "Account", Criteria: criteria,
+			}, storage.Record{}, storage.ObjectDefinition{}, frame)
+			if err != nil || len(rows) != selected || selected != 0 && rows[0].ID != tc.want {
+				t.Errorf("Get Records IDs = %v, err=%v; want only %q", rows, err, tc.want)
+			}
+			count, err := engine.executeFlowRecordUpdate(storage.FlowRecordUpdate{
+				Name: "Update", ObjectName: "Account", Criteria: criteria,
+				InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Description", LiteralValue: "updated"}},
+			}, storage.Record{}, storage.ObjectDefinition{}, frame)
+			if err != nil || count != selected {
+				t.Errorf("Update Records updated=%d, err=%v; want %d", count, err, selected)
+			}
+			for _, id := range tc.rows {
+				got := org.Objects["Account"].Records[id].Fields["Description"].String
+				if (got == "updated") != (id == tc.want) {
+					t.Errorf("stored row %q description=%q; want only %q updated", id, got, tc.want)
+				}
+			}
+		})
+	}
+}

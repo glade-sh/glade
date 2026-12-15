@@ -45,6 +45,12 @@ var organizationFeatureFlagFields = []string{
 // Legacy overlay markers and synthetic flags are internal persistence formats.
 func (o *OrgState) ensureFeatureProfile() {
 	if o.Features == nil {
+		// Only the value receiving the profile can consume the saved flags.
+		// With no saved flag on a row or in the held definition there is
+		// nothing to repair, so the caller keeps its own object states.
+		if organizationRecordsHoldFeatureFlags(o) || organizationDefinitionHoldsFeatureFlags(o) {
+			*o = o.CloneObjectsShallow(0)
+		}
 		o.restoreLegacyFeatureProfile()
 	}
 }
@@ -102,6 +108,11 @@ func (o *OrgState) legacyFeatureList() []string {
 }
 
 func (o *OrgState) restoreLegacyFeatureProfile() {
+	o.resolveLegacyFeatureProfile()
+	clearOrganizationFeatureFlagRecords(o)
+}
+
+func (o *OrgState) resolveLegacyFeatureProfile() {
 	features := o.legacyFeatureList()
 	initialized := o.Features != nil
 	if !initialized {
@@ -121,7 +132,6 @@ func (o *OrgState) restoreLegacyFeatureProfile() {
 		// existing profile, then merges the recovered features.
 		o.setFeatureProfile(features)
 	}
-	clearOrganizationFeatureFlagRecords(o)
 }
 
 // CapturedDeveloperShapeWithoutKnowledge reports a declared Developer shape
@@ -160,7 +170,37 @@ func removeOrganizationFeatureFlagFields(definition *ObjectDefinition) {
 	}
 }
 
+// organizationDefinitionHoldsFeatureFlags reports whether the held
+// Organization definition still declares a saved feature flag field, which
+// resolveLegacyFeatureProfile repairs in place. It only reads.
+func organizationDefinitionHoldsFeatureFlags(org *OrgState) bool {
+	name, exists := resolveObjectName(*org, "Organization")
+	return exists && organizationFeatureFlagsNeedRepair(org.Objects[name].Definition)
+}
+
+// organizationRecordsHoldFeatureFlags reports whether an Organization row
+// still carries a saved feature flag field. It only reads.
+func organizationRecordsHoldFeatureFlags(org *OrgState) bool {
+	name, exists := resolveObjectName(*org, "Organization")
+	if !exists {
+		return false
+	}
+	for _, record := range org.Objects[name].Records {
+		for field := range record.Fields {
+			for _, flag := range organizationFeatureFlagFields {
+				if stringsEqualFold(field, flag) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 func clearOrganizationFeatureFlagRecords(org *OrgState) {
+	if !organizationRecordsHoldFeatureFlags(org) {
+		return
+	}
 	object, _ := EnsureMutableObjectRecords(org, "Organization")
 	if object == nil {
 		return

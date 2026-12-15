@@ -24,10 +24,9 @@ import (
 // parkedReleaseGateRows lists rows whose native answer Glade does not match
 // yet. Each names the missing evidence or the reason the row stays out.
 var parkedReleaseGateRows = map[string]string{
-	"JxProbe62/JX11b": "a custom exception built by JSON.deserialize below API 63 reports a null message; Glade reports its default text",
-	"RpProbe63/RP10":  "an explicit null put on a master-detail field is dropped before the DML layer, so the update never sees it",
-	"SjProbe62/SJ9":   "EUC-JP is a valid native spelling; Glade has no EUC-JP codec",
-	"SjProbe67/SJ9":   "same as SJ9 at API 62",
+	"RpProbe63/RP10": "an explicit null put on a master-detail field is dropped before the DML layer, so the update never sees it",
+	"SjProbe62/SJ9":  "EUC-JP is a valid native spelling; Glade has no EUC-JP codec",
+	"SjProbe67/SJ9":  "same as SJ9 at API 62",
 	// Rows of the follow-up run that Glade does not match yet.
 	"PjIdProbe62/PI3":    "a pause by a string that is not an Id reports Invalid ID natively; Glade reports a missing job",
 	"PjIdProbe62/PI4":    "same as PI3 for resume",
@@ -53,6 +52,7 @@ func TestAPEXReleaseGatesNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "apex_release_gates")
 	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "case,api,route,outcome")
 	want := map[string]map[string][]string{}
+	olderProbes := map[string]string{}
 	var tests []string
 	for _, row := range rows {
 		if row[2] != "istest" {
@@ -65,6 +65,9 @@ func TestAPEXReleaseGatesNativeConformance(t *testing.T) {
 		if want[class] == nil {
 			want[class] = map[string][]string{}
 			tests = append(tests, class+"T")
+			if row[1] < "62.0" {
+				olderProbes[class] = row[1]
+			}
 		}
 		// A probe may report a case id more than once; rows keep their order.
 		want[class][caseID] = append(want[class][caseID], normalizeReleaseGateLine(row[3]))
@@ -92,6 +95,24 @@ func TestAPEXReleaseGatesNativeConformance(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	// Replay the older captures with the same class versions used in Salesforce.
+	classes := filepath.Join("force-app", "main", "default", "classes")
+	for class, api := range olderProbes {
+		stem := strings.TrimSuffix(class, strings.TrimSuffix(api, ".0"))
+		templateAPI := "62.0"
+		if stem == "OlProbe" {
+			templateAPI = "66.0"
+		}
+		template := stem + strings.TrimSuffix(templateAPI, ".0")
+		for _, suffix := range []string{".cls", ".cls-meta.xml", "T.cls", "T.cls-meta.xml"} {
+			body, err := os.ReadFile(filepath.Join(project, classes, template+suffix))
+			if err != nil {
+				t.Fatal(err)
+			}
+			content := strings.NewReplacer(template, class, "<apiVersion>"+templateAPI+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>").Replace(string(body))
+			writeFile(t, filepath.Join(root, classes, class+suffix), content)
+		}
 	}
 	index := loadTestIndex(t, root)
 	if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {

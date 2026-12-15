@@ -1,0 +1,1 @@
+@IsTest private class V060PriorTest {@IsTest static void observe(){System.assertEquals('System.CalloutException|false|false|false', V060Prior.callAfterRollback());}}

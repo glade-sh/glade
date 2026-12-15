@@ -87,6 +87,7 @@ type StackFrame struct {
 }
 
 type LimitUsage struct {
+	line      int    // Raw log line, used to associate this counter with its governor window.
 	Namespace string `json:"namespace,omitempty"`
 	Name      string `json:"name"`
 	Used      int    `json:"used"`

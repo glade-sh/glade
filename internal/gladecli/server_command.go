@@ -20,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/cliui"
 	"github.com/glade-sh/glade/internal/playground"
 	"github.com/glade-sh/glade/internal/project"
@@ -134,7 +135,8 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 		var err error
 		org, err = orgForProject(root)
 		if err != nil {
-			if projectProvided {
+			var rejected *apextest.PersonRecordTypeReferenceError
+			if projectProvided || errors.As(err, &rejected) {
 				renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
 				return err
 			}

@@ -13,3 +13,12 @@ notes:
   Per-test rows carry declaration lines (method, constructor and property) that earlier tests in method-name order covered.
   Every trigger has a per-test row in every test, empty when the test did not fire it.
   Rows were built from the raw Tooling JSON only; ids are scrubbed.
+
+capture extension: 2026-12-07 (UTC), APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+orgs: one 1-day Developer scratch org for all extension captures
+sf: @salesforce/cli 2.159.7
+class apis: redeployed the same fixtures at each API and read back ApexClass.ApiVersion and ApexTrigger.ApiVersion
+run: same synchronous CovSuiteTest invocation and two Tooling queries per repeat
+outcome: 14 ran, 13 passed, failingPath failed by design (exit 100) on each extension run
+repeats: coverage rows agree between the two runs at each added API
+coverage: each repeat has 15 aggregate and 115 per-test rows, matching the original API 62.0 capture

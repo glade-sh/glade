@@ -1,0 +1,400 @@
+case	api	route	outcome	detail
+declaration_authorization	50.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_authorization	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+declaration_capture	50.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_capture	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test
+declaration_decimal	50.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	51.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	52.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	53.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	54.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	55.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	56.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	57.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	58.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	59.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	60.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	61.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	62.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	63.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	64.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	65.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	66.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	67.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_decimal	68.0	anonymous	compile	Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)
+declaration_refund	50.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_refund	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test
+declaration_reversal	50.0	anonymous	compile	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+declaration_reversal	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_reversal	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test
+declaration_sale	50.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+declaration_sale	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test
+field_reversal	50.0	istest	compile	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+field_reversal	51.0	istest	pass	""
+field_reversal	52.0	istest	pass	""
+field_reversal	53.0	istest	pass	""
+field_reversal	54.0	istest	pass	""
+field_reversal	55.0	istest	pass	""
+field_reversal	56.0	istest	pass	""
+field_reversal	57.0	istest	pass	""
+field_reversal	58.0	istest	pass	""
+field_reversal	59.0	istest	pass	""
+field_reversal	60.0	istest	pass	""
+field_reversal	61.0	istest	pass	""
+field_reversal	62.0	istest	pass	""
+field_reversal	63.0	istest	pass	""
+field_reversal	64.0	istest	pass	""
+field_reversal	65.0	istest	pass	""
+field_reversal	66.0	istest	pass	""
+field_reversal	67.0	istest	pass	""
+field_reversal	68.0	istest	pass	""
+field_sale	50.0	istest	pass	""
+field_sale	51.0	istest	pass	""
+field_sale	52.0	istest	pass	""
+field_sale	53.0	istest	pass	""
+field_sale	54.0	istest	pass	""
+field_sale	55.0	istest	pass	""
+field_sale	56.0	istest	pass	""
+field_sale	57.0	istest	pass	""
+field_sale	58.0	istest	pass	""
+field_sale	59.0	istest	pass	""
+field_sale	60.0	istest	pass	""
+field_sale	61.0	istest	pass	""
+field_sale	62.0	istest	pass	""
+field_sale	63.0	istest	pass	""
+field_sale	64.0	istest	pass	""
+field_sale	65.0	istest	pass	""
+field_sale	66.0	istest	pass	""
+field_sale	67.0	istest	pass	""
+field_sale	68.0	istest	pass	""
+field_wrong_type	50.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	51.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	52.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	53.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	54.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	55.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	56.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	57.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	58.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	59.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	60.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	61.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	62.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	63.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	64.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	65.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	66.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	67.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+field_wrong_type	68.0	istest	compile	Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(String, commercepayments.RequestType)
+helper_reversal	50.0	istest	pass	""
+helper_reversal	51.0	istest	pass	""
+helper_reversal	52.0	istest	pass	""
+helper_reversal	53.0	istest	pass	""
+helper_reversal	54.0	istest	pass	""
+helper_reversal	55.0	istest	pass	""
+helper_reversal	56.0	istest	pass	""
+helper_reversal	57.0	istest	pass	""
+helper_reversal	58.0	istest	pass	""
+helper_reversal	59.0	istest	pass	""
+helper_reversal	60.0	istest	pass	""
+helper_reversal	61.0	istest	pass	""
+helper_reversal	62.0	istest	pass	""
+helper_reversal	63.0	istest	pass	""
+helper_reversal	64.0	istest	pass	""
+helper_reversal	65.0	istest	pass	""
+helper_reversal	66.0	istest	pass	""
+helper_reversal	67.0	istest	pass	""
+helper_reversal	68.0	istest	pass	""
+helper_sale	50.0	istest	pass	""
+helper_sale	51.0	istest	pass	""
+helper_sale	52.0	istest	pass	""
+helper_sale	53.0	istest	pass	""
+helper_sale	54.0	istest	pass	""
+helper_sale	55.0	istest	pass	""
+helper_sale	56.0	istest	pass	""
+helper_sale	57.0	istest	pass	""
+helper_sale	58.0	istest	pass	""
+helper_sale	59.0	istest	pass	""
+helper_sale	60.0	istest	pass	""
+helper_sale	61.0	istest	pass	""
+helper_sale	62.0	istest	pass	""
+helper_sale	63.0	istest	pass	""
+helper_sale	64.0	istest	pass	""
+helper_sale	65.0	istest	pass	""
+helper_sale	66.0	istest	pass	""
+helper_sale	67.0	istest	pass	""
+helper_sale	68.0	istest	pass	""
+helper_wrong_type	50.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	51.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	52.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	53.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	54.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	55.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	56.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	57.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	58.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	59.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	60.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	61.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	62.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	63.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	64.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	65.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	66.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	67.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+helper_wrong_type	68.0	istest	compile	Illegal assignment from String to commercepayments.GatewayResponse
+nested_computed	50.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_computed	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_decimal	50.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	51.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	52.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	53.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	54.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	55.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	56.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	57.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	58.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	59.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	60.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	61.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	62.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	63.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	64.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	65.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	66.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	67.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_decimal	68.0	anonymous	compile	Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)
+nested_double	50.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_double	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	50.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	51.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	52.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	53.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	54.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	55.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	56.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	57.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	58.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	59.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	60.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	61.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	62.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	63.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	64.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	65.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	66.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	67.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+nested_integer	68.0	anonymous	exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test
+property_reversal	50.0	istest	compile	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+property_reversal	51.0	istest	pass	""
+property_reversal	52.0	istest	pass	""
+property_reversal	53.0	istest	pass	""
+property_reversal	54.0	istest	pass	""
+property_reversal	55.0	istest	pass	""
+property_reversal	56.0	istest	pass	""
+property_reversal	57.0	istest	pass	""
+property_reversal	58.0	istest	pass	""
+property_reversal	59.0	istest	pass	""
+property_reversal	60.0	istest	pass	""
+property_reversal	61.0	istest	pass	""
+property_reversal	62.0	istest	pass	""
+property_reversal	63.0	istest	pass	""
+property_reversal	64.0	istest	pass	""
+property_reversal	65.0	istest	pass	""
+property_reversal	66.0	istest	pass	""
+property_reversal	67.0	istest	pass	""
+property_reversal	68.0	istest	pass	""
+property_sale	50.0	istest	pass	""
+property_sale	51.0	istest	pass	""
+property_sale	52.0	istest	pass	""
+property_sale	53.0	istest	pass	""
+property_sale	54.0	istest	pass	""
+property_sale	55.0	istest	pass	""
+property_sale	56.0	istest	pass	""
+property_sale	57.0	istest	pass	""
+property_sale	58.0	istest	pass	""
+property_sale	59.0	istest	pass	""
+property_sale	60.0	istest	pass	""
+property_sale	61.0	istest	pass	""
+property_sale	62.0	istest	pass	""
+property_sale	63.0	istest	pass	""
+property_sale	64.0	istest	pass	""
+property_sale	65.0	istest	pass	""
+property_sale	66.0	istest	pass	""
+property_sale	67.0	istest	pass	""
+property_sale	68.0	istest	pass	""
+response_control	50.0	anonymous	pass	""
+response_control	51.0	anonymous	pass	""
+response_control	52.0	anonymous	pass	""
+response_control	53.0	anonymous	pass	""
+response_control	54.0	anonymous	pass	""
+response_control	55.0	anonymous	pass	""
+response_control	56.0	anonymous	pass	""
+response_control	57.0	anonymous	pass	""
+response_control	58.0	anonymous	pass	""
+response_control	59.0	anonymous	pass	""
+response_control	60.0	anonymous	pass	""
+response_control	61.0	anonymous	pass	""
+response_control	62.0	anonymous	pass	""
+response_control	63.0	anonymous	pass	""
+response_control	64.0	anonymous	pass	""
+response_control	65.0	anonymous	pass	""
+response_control	66.0	anonymous	pass	""
+response_control	67.0	anonymous	pass	""
+response_control	68.0	anonymous	pass	""
+setup_reversal	50.0	istest	pass	""
+setup_reversal	51.0	istest	pass	""
+setup_reversal	52.0	istest	pass	""
+setup_reversal	53.0	istest	pass	""
+setup_reversal	54.0	istest	pass	""
+setup_reversal	55.0	istest	pass	""
+setup_reversal	56.0	istest	pass	""
+setup_reversal	57.0	istest	pass	""
+setup_reversal	58.0	istest	pass	""
+setup_reversal	59.0	istest	pass	""
+setup_reversal	60.0	istest	pass	""
+setup_reversal	61.0	istest	pass	""
+setup_reversal	62.0	istest	pass	""
+setup_reversal	63.0	istest	pass	""
+setup_reversal	64.0	istest	pass	""
+setup_reversal	65.0	istest	pass	""
+setup_reversal	66.0	istest	pass	""
+setup_reversal	67.0	istest	pass	""
+setup_reversal	68.0	istest	pass	""
+setup_sale	50.0	istest	pass	""
+setup_sale	51.0	istest	pass	""
+setup_sale	52.0	istest	pass	""
+setup_sale	53.0	istest	pass	""
+setup_sale	54.0	istest	pass	""
+setup_sale	55.0	istest	pass	""
+setup_sale	56.0	istest	pass	""
+setup_sale	57.0	istest	pass	""
+setup_sale	58.0	istest	pass	""
+setup_sale	59.0	istest	pass	""
+setup_sale	60.0	istest	pass	""
+setup_sale	61.0	istest	pass	""
+setup_sale	62.0	istest	pass	""
+setup_sale	63.0	istest	pass	""
+setup_sale	64.0	istest	pass	""
+setup_sale	65.0	istest	pass	""
+setup_sale	66.0	istest	pass	""
+setup_sale	67.0	istest	pass	""
+setup_sale	68.0	istest	pass	""

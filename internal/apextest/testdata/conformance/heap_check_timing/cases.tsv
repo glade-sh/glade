@@ -1,0 +1,283 @@
+id	api	route	source	expected
+methodBelow	62.0	istest	classes/HeapTimingTest.cls#methodBelow	SUCCESS
+methodOverSix	62.0	istest	classes/HeapTimingTest.cls#methodOverSix	SUCCESS
+methodOverReported	62.0	istest	classes/HeapTimingTest.cls#methodOverReported	SUCCESS
+methodOverHard	62.0	istest	classes/HeapTimingTest.cls#methodOverHard	System.LimitException: Apex heap size too large
+staticInitBelow	62.0	istest	classes/HeapTimingTest.cls#staticInitBelow	SUCCESS
+staticInitOverSix	62.0	istest	classes/HeapTimingTest.cls#staticInitOverSix	SUCCESS
+staticInitOverReported	62.0	istest	classes/HeapTimingTest.cls#staticInitOverReported	SUCCESS
+staticInitOverHard	62.0	istest	classes/HeapTimingTest.cls#staticInitOverHard	System.LimitException: Apex heap size too large
+loopBodyBelow	62.0	istest	classes/HeapTimingTest.cls#loopBodyBelow	SUCCESS
+loopBodyOverSix	62.0	istest	classes/HeapTimingTest.cls#loopBodyOverSix	SUCCESS
+loopBodyOverReported	62.0	istest	classes/HeapTimingTest.cls#loopBodyOverReported	SUCCESS
+loopBodyOverHard	62.0	istest	classes/HeapTimingTest.cls#loopBodyOverHard	System.LimitException: Apex heap size too large
+constructorBelow	62.0	istest	classes/HeapTimingTest.cls#constructorBelow	SUCCESS
+constructorOverSix	62.0	istest	classes/HeapTimingTest.cls#constructorOverSix	SUCCESS
+constructorOverReported	62.0	istest	classes/HeapTimingTest.cls#constructorOverReported	SUCCESS
+constructorOverHard	62.0	istest	classes/HeapTimingTest.cls#constructorOverHard	System.LimitException: Apex heap size too large
+sampleBelow	62.0	istest	classes/HeapTimingTest.cls#sampleBelow	SUCCESS
+sampleOverSix	62.0	istest	classes/HeapTimingTest.cls#sampleOverSix	SUCCESS
+sampleOverReported	62.0	istest	classes/HeapTimingTest.cls#sampleOverReported	SUCCESS
+sampleNearHard	62.0	istest	classes/HeapTimingTest.cls#sampleNearHard	SUCCESS
+sampleOverHard	62.0	istest	classes/HeapTimingTest.cls#sampleOverHard	System.LimitException: Apex heap size too large
+loopEdgeBelow	62.0	istest	classes/HeapTimingTest.cls#loopEdgeBelow	SUCCESS
+loopEdgeOverReported	62.0	istest	classes/HeapTimingTest.cls#loopEdgeOverReported	SUCCESS
+loopEdgeNearHard	62.0	istest	classes/HeapTimingTest.cls#loopEdgeNearHard	SUCCESS
+loopEdgeOverHard	62.0	istest	classes/HeapTimingTest.cls#loopEdgeOverHard	System.LimitException: Apex heap size too large
+queryBelow	62.0	istest	classes/HeapTimingTest.cls#queryBelow	SUCCESS
+queryOverReported	62.0	istest	classes/HeapTimingTest.cls#queryOverReported	SUCCESS
+queryNearHard	62.0	istest	classes/HeapTimingTest.cls#queryNearHard	SUCCESS
+queryOverHard	62.0	istest	classes/HeapTimingTest.cls#queryOverHard	System.LimitException: Apex heap size too large
+dmlBelow	62.0	istest	classes/HeapTimingTest.cls#dmlBelow	SUCCESS
+dmlOverReported	62.0	istest	classes/HeapTimingTest.cls#dmlOverReported	SUCCESS
+dmlNearHard	62.0	istest	classes/HeapTimingTest.cls#dmlNearHard	SUCCESS
+dmlOverHard	62.0	istest	classes/HeapTimingTest.cls#dmlOverHard	System.LimitException: Apex heap size too large
+methodExitBelow	62.0	istest	classes/HeapTimingTest.cls#methodExitBelow	SUCCESS
+methodExitOverReported	62.0	istest	classes/HeapTimingTest.cls#methodExitOverReported	SUCCESS
+methodExitNearHard	62.0	istest	classes/HeapTimingTest.cls#methodExitNearHard	SUCCESS
+methodExitOverHard	62.0	istest	classes/HeapTimingTest.cls#methodExitOverHard	System.LimitException: Apex heap size too large
+clearBeforeReturnBelow	62.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnBelow	SUCCESS
+clearBeforeReturnOverReported	62.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnOverReported	SUCCESS
+clearBeforeReturnOverHard	62.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnOverHard	System.LimitException: Apex heap size too large
+transactionExitBelow	62.0	istest	classes/HeapTimingTest.cls#transactionExitBelow	SUCCESS
+transactionExitOverReported	62.0	istest	classes/HeapTimingTest.cls#transactionExitOverReported	SUCCESS
+transactionExitNearHard	62.0	istest	classes/HeapTimingTest.cls#transactionExitNearHard	SUCCESS
+transactionExitOverHard	62.0	istest	classes/HeapTimingTest.cls#transactionExitOverHard	System.LimitException: Apex heap size too large
+describeSmall	62.0	istest	classes/HeapTimingTest.cls#describeSmall	SUCCESS
+describeFull	62.0	istest	classes/HeapTimingTest.cls#describeFull	SUCCESS
+describeHardControl	62.0	istest	classes/HeapTimingTest.cls#describeHardControl	System.LimitException: Apex heap size too large
+methodBelow	62.0	anonymous	anonymous/methodBelow.apex	SUCCESS
+methodOverSix	62.0	anonymous	anonymous/methodOverSix.apex	SUCCESS
+methodOverReported	62.0	anonymous	anonymous/methodOverReported.apex	SUCCESS
+methodOverHard	62.0	anonymous	anonymous/methodOverHard.apex	System.LimitException: Apex heap size too large
+staticInitBelow	62.0	anonymous	anonymous/staticInitBelow.apex	SUCCESS
+staticInitOverSix	62.0	anonymous	anonymous/staticInitOverSix.apex	SUCCESS
+staticInitOverReported	62.0	anonymous	anonymous/staticInitOverReported.apex	SUCCESS
+staticInitOverHard	62.0	anonymous	anonymous/staticInitOverHard.apex	System.LimitException: Apex heap size too large
+loopBodyBelow	62.0	anonymous	anonymous/loopBodyBelow.apex	SUCCESS
+loopBodyOverSix	62.0	anonymous	anonymous/loopBodyOverSix.apex	SUCCESS
+loopBodyOverReported	62.0	anonymous	anonymous/loopBodyOverReported.apex	SUCCESS
+loopBodyOverHard	62.0	anonymous	anonymous/loopBodyOverHard.apex	System.LimitException: Apex heap size too large
+constructorBelow	62.0	anonymous	anonymous/constructorBelow.apex	SUCCESS
+constructorOverSix	62.0	anonymous	anonymous/constructorOverSix.apex	SUCCESS
+constructorOverReported	62.0	anonymous	anonymous/constructorOverReported.apex	SUCCESS
+constructorOverHard	62.0	anonymous	anonymous/constructorOverHard.apex	System.LimitException: Apex heap size too large
+sampleBelow	62.0	anonymous	anonymous/sampleBelow.apex	SUCCESS
+sampleOverSix	62.0	anonymous	anonymous/sampleOverSix.apex	SUCCESS
+sampleOverReported	62.0	anonymous	anonymous/sampleOverReported.apex	SUCCESS
+sampleNearHard	62.0	anonymous	anonymous/sampleNearHard.apex	SUCCESS
+sampleOverHard	62.0	anonymous	anonymous/sampleOverHard.apex	System.LimitException: Apex heap size too large
+loopEdgeBelow	62.0	anonymous	anonymous/loopEdgeBelow.apex	SUCCESS
+loopEdgeOverReported	62.0	anonymous	anonymous/loopEdgeOverReported.apex	SUCCESS
+loopEdgeNearHard	62.0	anonymous	anonymous/loopEdgeNearHard.apex	SUCCESS
+loopEdgeOverHard	62.0	anonymous	anonymous/loopEdgeOverHard.apex	System.LimitException: Apex heap size too large
+queryBelow	62.0	anonymous	anonymous/queryBelow.apex	SUCCESS
+queryOverReported	62.0	anonymous	anonymous/queryOverReported.apex	SUCCESS
+queryNearHard	62.0	anonymous	anonymous/queryNearHard.apex	SUCCESS
+queryOverHard	62.0	anonymous	anonymous/queryOverHard.apex	System.LimitException: Apex heap size too large
+dmlBelow	62.0	anonymous	anonymous/dmlBelow.apex	SUCCESS
+dmlOverReported	62.0	anonymous	anonymous/dmlOverReported.apex	SUCCESS
+dmlNearHard	62.0	anonymous	anonymous/dmlNearHard.apex	SUCCESS
+dmlOverHard	62.0	anonymous	anonymous/dmlOverHard.apex	System.LimitException: Apex heap size too large
+methodExitBelow	62.0	anonymous	anonymous/methodExitBelow.apex	SUCCESS
+methodExitOverReported	62.0	anonymous	anonymous/methodExitOverReported.apex	SUCCESS
+methodExitNearHard	62.0	anonymous	anonymous/methodExitNearHard.apex	SUCCESS
+methodExitOverHard	62.0	anonymous	anonymous/methodExitOverHard.apex	System.LimitException: Apex heap size too large
+clearBeforeReturnBelow	62.0	anonymous	anonymous/clearBeforeReturnBelow.apex	SUCCESS
+clearBeforeReturnOverReported	62.0	anonymous	anonymous/clearBeforeReturnOverReported.apex	SUCCESS
+clearBeforeReturnOverHard	62.0	anonymous	anonymous/clearBeforeReturnOverHard.apex	System.LimitException: Apex heap size too large
+transactionExitBelow	62.0	anonymous	anonymous/transactionExitBelow.apex	SUCCESS
+transactionExitOverReported	62.0	anonymous	anonymous/transactionExitOverReported.apex	SUCCESS
+transactionExitNearHard	62.0	anonymous	anonymous/transactionExitNearHard.apex	SUCCESS
+transactionExitOverHard	62.0	anonymous	anonymous/transactionExitOverHard.apex	System.LimitException: Apex heap size too large
+describeSmall	62.0	anonymous	anonymous/describeSmall.apex	SUCCESS
+describeFull	62.0	anonymous	anonymous/describeFull.apex	SUCCESS
+describeHardControl	62.0	anonymous	anonymous/describeHardControl.apex	System.LimitException: Apex heap size too large
+methodBelow	67.0	istest	classes/HeapTimingTest.cls#methodBelow	SUCCESS
+methodOverSix	67.0	istest	classes/HeapTimingTest.cls#methodOverSix	SUCCESS
+methodOverReported	67.0	istest	classes/HeapTimingTest.cls#methodOverReported	SUCCESS
+methodOverHard	67.0	istest	classes/HeapTimingTest.cls#methodOverHard	System.LimitException: Apex heap size too large
+staticInitBelow	67.0	istest	classes/HeapTimingTest.cls#staticInitBelow	SUCCESS
+staticInitOverSix	67.0	istest	classes/HeapTimingTest.cls#staticInitOverSix	SUCCESS
+staticInitOverReported	67.0	istest	classes/HeapTimingTest.cls#staticInitOverReported	SUCCESS
+staticInitOverHard	67.0	istest	classes/HeapTimingTest.cls#staticInitOverHard	System.LimitException: Apex heap size too large
+loopBodyBelow	67.0	istest	classes/HeapTimingTest.cls#loopBodyBelow	SUCCESS
+loopBodyOverSix	67.0	istest	classes/HeapTimingTest.cls#loopBodyOverSix	SUCCESS
+loopBodyOverReported	67.0	istest	classes/HeapTimingTest.cls#loopBodyOverReported	SUCCESS
+loopBodyOverHard	67.0	istest	classes/HeapTimingTest.cls#loopBodyOverHard	System.LimitException: Apex heap size too large
+constructorBelow	67.0	istest	classes/HeapTimingTest.cls#constructorBelow	SUCCESS
+constructorOverSix	67.0	istest	classes/HeapTimingTest.cls#constructorOverSix	SUCCESS
+constructorOverReported	67.0	istest	classes/HeapTimingTest.cls#constructorOverReported	SUCCESS
+constructorOverHard	67.0	istest	classes/HeapTimingTest.cls#constructorOverHard	System.LimitException: Apex heap size too large
+sampleBelow	67.0	istest	classes/HeapTimingTest.cls#sampleBelow	SUCCESS
+sampleOverSix	67.0	istest	classes/HeapTimingTest.cls#sampleOverSix	SUCCESS
+sampleOverReported	67.0	istest	classes/HeapTimingTest.cls#sampleOverReported	SUCCESS
+sampleNearHard	67.0	istest	classes/HeapTimingTest.cls#sampleNearHard	SUCCESS
+sampleOverHard	67.0	istest	classes/HeapTimingTest.cls#sampleOverHard	System.LimitException: Apex heap size too large
+loopEdgeBelow	67.0	istest	classes/HeapTimingTest.cls#loopEdgeBelow	SUCCESS
+loopEdgeOverReported	67.0	istest	classes/HeapTimingTest.cls#loopEdgeOverReported	SUCCESS
+loopEdgeNearHard	67.0	istest	classes/HeapTimingTest.cls#loopEdgeNearHard	SUCCESS
+loopEdgeOverHard	67.0	istest	classes/HeapTimingTest.cls#loopEdgeOverHard	System.LimitException: Apex heap size too large
+queryBelow	67.0	istest	classes/HeapTimingTest.cls#queryBelow	SUCCESS
+queryOverReported	67.0	istest	classes/HeapTimingTest.cls#queryOverReported	SUCCESS
+queryNearHard	67.0	istest	classes/HeapTimingTest.cls#queryNearHard	SUCCESS
+queryOverHard	67.0	istest	classes/HeapTimingTest.cls#queryOverHard	System.LimitException: Apex heap size too large
+dmlBelow	67.0	istest	classes/HeapTimingTest.cls#dmlBelow	SUCCESS
+dmlOverReported	67.0	istest	classes/HeapTimingTest.cls#dmlOverReported	SUCCESS
+dmlNearHard	67.0	istest	classes/HeapTimingTest.cls#dmlNearHard	SUCCESS
+dmlOverHard	67.0	istest	classes/HeapTimingTest.cls#dmlOverHard	System.LimitException: Apex heap size too large
+methodExitBelow	67.0	istest	classes/HeapTimingTest.cls#methodExitBelow	SUCCESS
+methodExitOverReported	67.0	istest	classes/HeapTimingTest.cls#methodExitOverReported	SUCCESS
+methodExitNearHard	67.0	istest	classes/HeapTimingTest.cls#methodExitNearHard	SUCCESS
+methodExitOverHard	67.0	istest	classes/HeapTimingTest.cls#methodExitOverHard	System.LimitException: Apex heap size too large
+clearBeforeReturnBelow	67.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnBelow	SUCCESS
+clearBeforeReturnOverReported	67.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnOverReported	SUCCESS
+clearBeforeReturnOverHard	67.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnOverHard	System.LimitException: Apex heap size too large
+transactionExitBelow	67.0	istest	classes/HeapTimingTest.cls#transactionExitBelow	SUCCESS
+transactionExitOverReported	67.0	istest	classes/HeapTimingTest.cls#transactionExitOverReported	SUCCESS
+transactionExitNearHard	67.0	istest	classes/HeapTimingTest.cls#transactionExitNearHard	SUCCESS
+transactionExitOverHard	67.0	istest	classes/HeapTimingTest.cls#transactionExitOverHard	System.LimitException: Apex heap size too large
+describeSmall	67.0	istest	classes/HeapTimingTest.cls#describeSmall	SUCCESS
+describeFull	67.0	istest	classes/HeapTimingTest.cls#describeFull	SUCCESS
+describeHardControl	67.0	istest	classes/HeapTimingTest.cls#describeHardControl	System.LimitException: Apex heap size too large
+methodBelow	67.0	anonymous	anonymous/methodBelow.apex	SUCCESS
+methodOverSix	67.0	anonymous	anonymous/methodOverSix.apex	SUCCESS
+methodOverReported	67.0	anonymous	anonymous/methodOverReported.apex	SUCCESS
+methodOverHard	67.0	anonymous	anonymous/methodOverHard.apex	System.LimitException: Apex heap size too large
+staticInitBelow	67.0	anonymous	anonymous/staticInitBelow.apex	SUCCESS
+staticInitOverSix	67.0	anonymous	anonymous/staticInitOverSix.apex	SUCCESS
+staticInitOverReported	67.0	anonymous	anonymous/staticInitOverReported.apex	SUCCESS
+staticInitOverHard	67.0	anonymous	anonymous/staticInitOverHard.apex	System.LimitException: Apex heap size too large
+loopBodyBelow	67.0	anonymous	anonymous/loopBodyBelow.apex	SUCCESS
+loopBodyOverSix	67.0	anonymous	anonymous/loopBodyOverSix.apex	SUCCESS
+loopBodyOverReported	67.0	anonymous	anonymous/loopBodyOverReported.apex	SUCCESS
+loopBodyOverHard	67.0	anonymous	anonymous/loopBodyOverHard.apex	System.LimitException: Apex heap size too large
+constructorBelow	67.0	anonymous	anonymous/constructorBelow.apex	SUCCESS
+constructorOverSix	67.0	anonymous	anonymous/constructorOverSix.apex	SUCCESS
+constructorOverReported	67.0	anonymous	anonymous/constructorOverReported.apex	SUCCESS
+constructorOverHard	67.0	anonymous	anonymous/constructorOverHard.apex	System.LimitException: Apex heap size too large
+sampleBelow	67.0	anonymous	anonymous/sampleBelow.apex	SUCCESS
+sampleOverSix	67.0	anonymous	anonymous/sampleOverSix.apex	SUCCESS
+sampleOverReported	67.0	anonymous	anonymous/sampleOverReported.apex	SUCCESS
+sampleNearHard	67.0	anonymous	anonymous/sampleNearHard.apex	SUCCESS
+sampleOverHard	67.0	anonymous	anonymous/sampleOverHard.apex	System.LimitException: Apex heap size too large
+loopEdgeBelow	67.0	anonymous	anonymous/loopEdgeBelow.apex	SUCCESS
+loopEdgeOverReported	67.0	anonymous	anonymous/loopEdgeOverReported.apex	SUCCESS
+loopEdgeNearHard	67.0	anonymous	anonymous/loopEdgeNearHard.apex	SUCCESS
+loopEdgeOverHard	67.0	anonymous	anonymous/loopEdgeOverHard.apex	System.LimitException: Apex heap size too large
+queryBelow	67.0	anonymous	anonymous/queryBelow.apex	SUCCESS
+queryOverReported	67.0	anonymous	anonymous/queryOverReported.apex	SUCCESS
+queryNearHard	67.0	anonymous	anonymous/queryNearHard.apex	SUCCESS
+queryOverHard	67.0	anonymous	anonymous/queryOverHard.apex	System.LimitException: Apex heap size too large
+dmlBelow	67.0	anonymous	anonymous/dmlBelow.apex	SUCCESS
+dmlOverReported	67.0	anonymous	anonymous/dmlOverReported.apex	SUCCESS
+dmlNearHard	67.0	anonymous	anonymous/dmlNearHard.apex	SUCCESS
+dmlOverHard	67.0	anonymous	anonymous/dmlOverHard.apex	System.LimitException: Apex heap size too large
+methodExitBelow	67.0	anonymous	anonymous/methodExitBelow.apex	SUCCESS
+methodExitOverReported	67.0	anonymous	anonymous/methodExitOverReported.apex	SUCCESS
+methodExitNearHard	67.0	anonymous	anonymous/methodExitNearHard.apex	SUCCESS
+methodExitOverHard	67.0	anonymous	anonymous/methodExitOverHard.apex	System.LimitException: Apex heap size too large
+clearBeforeReturnBelow	67.0	anonymous	anonymous/clearBeforeReturnBelow.apex	SUCCESS
+clearBeforeReturnOverReported	67.0	anonymous	anonymous/clearBeforeReturnOverReported.apex	SUCCESS
+clearBeforeReturnOverHard	67.0	anonymous	anonymous/clearBeforeReturnOverHard.apex	System.LimitException: Apex heap size too large
+transactionExitBelow	67.0	anonymous	anonymous/transactionExitBelow.apex	SUCCESS
+transactionExitOverReported	67.0	anonymous	anonymous/transactionExitOverReported.apex	SUCCESS
+transactionExitNearHard	67.0	anonymous	anonymous/transactionExitNearHard.apex	SUCCESS
+transactionExitOverHard	67.0	anonymous	anonymous/transactionExitOverHard.apex	System.LimitException: Apex heap size too large
+describeSmall	67.0	anonymous	anonymous/describeSmall.apex	SUCCESS
+describeFull	67.0	anonymous	anonymous/describeFull.apex	SUCCESS
+describeHardControl	67.0	anonymous	anonymous/describeHardControl.apex	System.LimitException: Apex heap size too large
+methodBelow	50.0	istest	classes/HeapTimingTest.cls#methodBelow	SUCCESS
+methodOverSix	50.0	istest	classes/HeapTimingTest.cls#methodOverSix	SUCCESS
+methodOverReported	50.0	istest	classes/HeapTimingTest.cls#methodOverReported	SUCCESS
+methodOverHard	50.0	istest	classes/HeapTimingTest.cls#methodOverHard	System.LimitException: Apex heap size too large
+staticInitBelow	50.0	istest	classes/HeapTimingTest.cls#staticInitBelow	SUCCESS
+staticInitOverSix	50.0	istest	classes/HeapTimingTest.cls#staticInitOverSix	SUCCESS
+staticInitOverReported	50.0	istest	classes/HeapTimingTest.cls#staticInitOverReported	SUCCESS
+staticInitOverHard	50.0	istest	classes/HeapTimingTest.cls#staticInitOverHard	System.LimitException: Apex heap size too large
+loopBodyBelow	50.0	istest	classes/HeapTimingTest.cls#loopBodyBelow	SUCCESS
+loopBodyOverSix	50.0	istest	classes/HeapTimingTest.cls#loopBodyOverSix	SUCCESS
+loopBodyOverReported	50.0	istest	classes/HeapTimingTest.cls#loopBodyOverReported	SUCCESS
+loopBodyOverHard	50.0	istest	classes/HeapTimingTest.cls#loopBodyOverHard	System.LimitException: Apex heap size too large
+constructorBelow	50.0	istest	classes/HeapTimingTest.cls#constructorBelow	SUCCESS
+constructorOverSix	50.0	istest	classes/HeapTimingTest.cls#constructorOverSix	SUCCESS
+constructorOverReported	50.0	istest	classes/HeapTimingTest.cls#constructorOverReported	SUCCESS
+constructorOverHard	50.0	istest	classes/HeapTimingTest.cls#constructorOverHard	System.LimitException: Apex heap size too large
+sampleBelow	50.0	istest	classes/HeapTimingTest.cls#sampleBelow	SUCCESS
+sampleOverSix	50.0	istest	classes/HeapTimingTest.cls#sampleOverSix	SUCCESS
+sampleOverReported	50.0	istest	classes/HeapTimingTest.cls#sampleOverReported	SUCCESS
+sampleNearHard	50.0	istest	classes/HeapTimingTest.cls#sampleNearHard	SUCCESS
+sampleOverHard	50.0	istest	classes/HeapTimingTest.cls#sampleOverHard	System.LimitException: Apex heap size too large
+loopEdgeBelow	50.0	istest	classes/HeapTimingTest.cls#loopEdgeBelow	SUCCESS
+loopEdgeOverReported	50.0	istest	classes/HeapTimingTest.cls#loopEdgeOverReported	SUCCESS
+loopEdgeNearHard	50.0	istest	classes/HeapTimingTest.cls#loopEdgeNearHard	SUCCESS
+loopEdgeOverHard	50.0	istest	classes/HeapTimingTest.cls#loopEdgeOverHard	System.LimitException: Apex heap size too large
+queryBelow	50.0	istest	classes/HeapTimingTest.cls#queryBelow	SUCCESS
+queryOverReported	50.0	istest	classes/HeapTimingTest.cls#queryOverReported	SUCCESS
+queryNearHard	50.0	istest	classes/HeapTimingTest.cls#queryNearHard	SUCCESS
+queryOverHard	50.0	istest	classes/HeapTimingTest.cls#queryOverHard	System.LimitException: Apex heap size too large
+dmlBelow	50.0	istest	classes/HeapTimingTest.cls#dmlBelow	SUCCESS
+dmlOverReported	50.0	istest	classes/HeapTimingTest.cls#dmlOverReported	SUCCESS
+dmlNearHard	50.0	istest	classes/HeapTimingTest.cls#dmlNearHard	SUCCESS
+dmlOverHard	50.0	istest	classes/HeapTimingTest.cls#dmlOverHard	System.LimitException: Apex heap size too large
+methodExitBelow	50.0	istest	classes/HeapTimingTest.cls#methodExitBelow	SUCCESS
+methodExitOverReported	50.0	istest	classes/HeapTimingTest.cls#methodExitOverReported	SUCCESS
+methodExitNearHard	50.0	istest	classes/HeapTimingTest.cls#methodExitNearHard	SUCCESS
+methodExitOverHard	50.0	istest	classes/HeapTimingTest.cls#methodExitOverHard	System.LimitException: Apex heap size too large
+clearBeforeReturnBelow	50.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnBelow	SUCCESS
+clearBeforeReturnOverReported	50.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnOverReported	SUCCESS
+clearBeforeReturnOverHard	50.0	istest	classes/HeapTimingTest.cls#clearBeforeReturnOverHard	System.LimitException: Apex heap size too large
+transactionExitBelow	50.0	istest	classes/HeapTimingTest.cls#transactionExitBelow	SUCCESS
+transactionExitOverReported	50.0	istest	classes/HeapTimingTest.cls#transactionExitOverReported	SUCCESS
+transactionExitNearHard	50.0	istest	classes/HeapTimingTest.cls#transactionExitNearHard	SUCCESS
+transactionExitOverHard	50.0	istest	classes/HeapTimingTest.cls#transactionExitOverHard	System.LimitException: Apex heap size too large
+describeSmall	50.0	istest	classes/HeapTimingTest.cls#describeSmall	SUCCESS
+describeFull	50.0	istest	classes/HeapTimingTest.cls#describeFull	SUCCESS
+describeHardControl	50.0	istest	classes/HeapTimingTest.cls#describeHardControl	System.LimitException: Apex heap size too large
+methodBelow	50.0	anonymous	anonymous/methodBelow.apex	SUCCESS
+methodOverSix	50.0	anonymous	anonymous/methodOverSix.apex	SUCCESS
+methodOverReported	50.0	anonymous	anonymous/methodOverReported.apex	SUCCESS
+methodOverHard	50.0	anonymous	anonymous/methodOverHard.apex	System.LimitException: Apex heap size too large
+staticInitBelow	50.0	anonymous	anonymous/staticInitBelow.apex	SUCCESS
+staticInitOverSix	50.0	anonymous	anonymous/staticInitOverSix.apex	SUCCESS
+staticInitOverReported	50.0	anonymous	anonymous/staticInitOverReported.apex	SUCCESS
+staticInitOverHard	50.0	anonymous	anonymous/staticInitOverHard.apex	System.LimitException: Apex heap size too large
+loopBodyBelow	50.0	anonymous	anonymous/loopBodyBelow.apex	SUCCESS
+loopBodyOverSix	50.0	anonymous	anonymous/loopBodyOverSix.apex	SUCCESS
+loopBodyOverReported	50.0	anonymous	anonymous/loopBodyOverReported.apex	SUCCESS
+loopBodyOverHard	50.0	anonymous	anonymous/loopBodyOverHard.apex	System.LimitException: Apex heap size too large
+constructorBelow	50.0	anonymous	anonymous/constructorBelow.apex	SUCCESS
+constructorOverSix	50.0	anonymous	anonymous/constructorOverSix.apex	SUCCESS
+constructorOverReported	50.0	anonymous	anonymous/constructorOverReported.apex	SUCCESS
+constructorOverHard	50.0	anonymous	anonymous/constructorOverHard.apex	System.LimitException: Apex heap size too large
+sampleBelow	50.0	anonymous	anonymous/sampleBelow.apex	SUCCESS
+sampleOverSix	50.0	anonymous	anonymous/sampleOverSix.apex	SUCCESS
+sampleOverReported	50.0	anonymous	anonymous/sampleOverReported.apex	SUCCESS
+sampleNearHard	50.0	anonymous	anonymous/sampleNearHard.apex	SUCCESS
+sampleOverHard	50.0	anonymous	anonymous/sampleOverHard.apex	System.LimitException: Apex heap size too large
+loopEdgeBelow	50.0	anonymous	anonymous/loopEdgeBelow.apex	SUCCESS
+loopEdgeOverReported	50.0	anonymous	anonymous/loopEdgeOverReported.apex	SUCCESS
+loopEdgeNearHard	50.0	anonymous	anonymous/loopEdgeNearHard.apex	SUCCESS
+loopEdgeOverHard	50.0	anonymous	anonymous/loopEdgeOverHard.apex	System.LimitException: Apex heap size too large
+queryBelow	50.0	anonymous	anonymous/queryBelow.apex	SUCCESS
+queryOverReported	50.0	anonymous	anonymous/queryOverReported.apex	SUCCESS
+queryNearHard	50.0	anonymous	anonymous/queryNearHard.apex	SUCCESS
+queryOverHard	50.0	anonymous	anonymous/queryOverHard.apex	System.LimitException: Apex heap size too large
+dmlBelow	50.0	anonymous	anonymous/dmlBelow.apex	SUCCESS
+dmlOverReported	50.0	anonymous	anonymous/dmlOverReported.apex	SUCCESS
+dmlNearHard	50.0	anonymous	anonymous/dmlNearHard.apex	SUCCESS
+dmlOverHard	50.0	anonymous	anonymous/dmlOverHard.apex	System.LimitException: Apex heap size too large
+methodExitBelow	50.0	anonymous	anonymous/methodExitBelow.apex	SUCCESS
+methodExitOverReported	50.0	anonymous	anonymous/methodExitOverReported.apex	SUCCESS
+methodExitNearHard	50.0	anonymous	anonymous/methodExitNearHard.apex	SUCCESS
+methodExitOverHard	50.0	anonymous	anonymous/methodExitOverHard.apex	System.LimitException: Apex heap size too large
+clearBeforeReturnBelow	50.0	anonymous	anonymous/clearBeforeReturnBelow.apex	SUCCESS
+clearBeforeReturnOverReported	50.0	anonymous	anonymous/clearBeforeReturnOverReported.apex	SUCCESS
+clearBeforeReturnOverHard	50.0	anonymous	anonymous/clearBeforeReturnOverHard.apex	System.LimitException: Apex heap size too large
+transactionExitBelow	50.0	anonymous	anonymous/transactionExitBelow.apex	SUCCESS
+transactionExitOverReported	50.0	anonymous	anonymous/transactionExitOverReported.apex	SUCCESS
+transactionExitNearHard	50.0	anonymous	anonymous/transactionExitNearHard.apex	SUCCESS
+transactionExitOverHard	50.0	anonymous	anonymous/transactionExitOverHard.apex	System.LimitException: Apex heap size too large
+describeSmall	50.0	anonymous	anonymous/describeSmall.apex	SUCCESS
+describeFull	50.0	anonymous	anonymous/describeFull.apex	SUCCESS
+describeHardControl	50.0	anonymous	anonymous/describeHardControl.apex	System.LimitException: Apex heap size too large

@@ -1,0 +1,12 @@
+capture: g2p_eventbus_filetype
+source: advisor/ops/v2/capture.sh (capture-v7), driven by synthetic cases written for ledger batch g2p-011; no corpus code
+shards: 1 capture runs, each on its own fresh disposable scratch org; every org was deleted and the deletion verified
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+script: capture-v7 (rename mode: every class ran as a per-version copy, 30 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+apis: 50.0 56.0 57.0 62.0 68.0
+routes: anonymous named
+shapes: fvbrace fvdeclonly fvinlinebrace fvnewone fvparen fvvaronly
+rows: 42
+residue: records created by the cases were found, deleted and verified after each run; async jobs, platform events, outbound mail, org settings and pre-existing records are not covered
+notes: id-bearing outputs are masked in the shape itself (the *m shapes replace the record id with a placeholder); outputs of the unmasked variants were discarded before commit

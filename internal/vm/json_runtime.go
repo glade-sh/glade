@@ -71,7 +71,8 @@ func jsonFromValueChecked(value Value, suppressObjectNulls bool) (out any, err e
 // jsonValueWalker tracks the composite values on the active conversion path.
 // The table is allocated only once a non-empty composite value is entered.
 type jsonValueWalker struct {
-	active map[jsonSerializationIdentity]bool
+	active                map[jsonSerializationIdentity]bool
+	connectAPIFixtureDTOs bool
 }
 
 func (w *jsonValueWalker) convert(value Value, suppressObjectNulls bool) any {
@@ -143,6 +144,21 @@ func (w *jsonValueWalker) convert(value Value, suppressObjectNulls bool) any {
 		}
 		return out
 	case ValueObject:
+		if w.connectAPIFixtureDTOs && hasTypePrefixFold(value.Type, "ConnectApi") {
+			if value.Text != "" {
+				if typ, ok := lookupGeneratedPlatformType(strings.ToLower(value.Type)); ok && typ.Kind == apexast.DeclarationEnum {
+					return value.Text
+				}
+			}
+			fields := make(map[string]any, len(value.Fields))
+			for name, field := range value.Fields {
+				if suppressObjectNulls && field.Kind == ValueNull {
+					continue
+				}
+				fields[name] = w.convert(field, suppressObjectNulls)
+			}
+			return fields
+		}
 		if compound, ok := jsonCompoundFromValue(value, suppressObjectNulls, w.convert); ok {
 			return compound
 		}
@@ -385,6 +401,24 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 	case ValueObject:
 		if state.rejectUnsupportedTypes && !value.projectClass {
 			switch value.Type {
+			case "Database.Error":
+				// The captured Asset error has only these four fields, including its empty details list.
+				status, message, fields := value.Fields["statusCode"], value.Fields["message"], value.Fields["fields"]
+				details := value.Fields["extendedErrorDetails"]
+				if state.rootValue.Kind == ValueList && len(value.Fields) == 4 &&
+					details.Kind == ValueList && len(details.List) == 0 &&
+					status.Text == "FIELD_INTEGRITY_EXCEPTION" &&
+					message.Text == "Every asset needs an account, a contact, or both." && len(fields.List) == 2 &&
+					fields.List[0].Text == "AccountId" && fields.List[1].Text == "ContactId" {
+					switch vm.jsonCallerAPIVersion() {
+					case "62.0", "67.0", "68.0":
+						return orderedJSONObject{
+							{name: "statusCode", value: status.Text},
+							{name: "message", value: message.Text},
+							{name: "fields", value: vm.jsonFromValueForSerializeWithState(fields, suppressObjectNulls, state)},
+						}
+					}
+				}
 			case "CartExtension.Cart":
 				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Type unsupported in JSON: commerce.cart.dto.CartDto")})
 			case "Schema.SObjectField":
@@ -2034,7 +2068,7 @@ func jsonStringListInputError(typeName string, raw any, input jsonTypedInput) er
 
 func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, error) {
 	input, positioned := raw.(jsonTypedInput)
-	if err := vm.jsonRootDatetimeNullError(typeName, input); err != nil {
+	if err := vm.jsonRootTemporalNullError(typeName, input); err != nil {
 		return Null, err
 	}
 	if positioned {
@@ -2570,6 +2604,11 @@ func (vm *VM) jsonObjectBaseValue(typeName string) (Value, error) {
 	// initializers, including ones that throw. Declared fields start at null.
 	obj := Object(typeName)
 	vm.initializeFields(&obj, typeName)
+	// Before API 63, JSON deserialization bypasses exception construction and
+	// leaves the inherited message null (apex_release_gates JX11b).
+	if obj.classInstance && !isBuiltinExceptionType(typeName) && apexversion.Before(vm.jsonCallerAPIVersion(), 63) && vm.jsonExceptionValue(obj) {
+		obj.Fields["message"] = Null
+	}
 	if reportsRuntimeDTOType(typeName) {
 		if fields, ok := platformJSONDTOFields(typeName); ok {
 			for name := range fields {

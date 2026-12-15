@@ -89,3 +89,10 @@ func TestAdminOptionalFieldExplicitModeNativeConformance(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedAdminOptionalFieldAccessWithUserDML(t *testing.T) {
+	const family = "testdata/conformance/admin_optional_field_explicit_mode"
+	replaySavedMessagesWithProject(t, filepath.Join(family, "admin-direct.tsv"), "AdminProbe", len(releaseGateAPIs()), func(t *testing.T, api string) string {
+		return copyNativeBehaviorProject(t, filepath.Join(family, "project"), api)
+	})
+}

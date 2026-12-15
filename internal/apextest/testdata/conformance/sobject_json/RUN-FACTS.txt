@@ -1,0 +1,22 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+
+One fresh Developer Edition scratch org without a namespace. Deployed the fixture's
+custom object, four fields, permission set, and Apex classes. Assigned JSONProbe
+to the scratch user. Redeployed both Apex classes at each source version and
+verified their ApiVersion in Tooling API before running the probes.
+
+Anonymous called SObjectJSONProbe.emit(). The named @IsTest route ran
+SObjectJSONProbeTest.verifyNativeRows and logged the same observation map used
+by its original assertions. Both Tooling request versions matched the class
+source version. Serialized record URLs used runtime REST API 68.0. Inserted
+record IDs were replaced by the probe's existing placeholders.
+
+Each source version yielded 140 observations per route. The named Salesforce
+test passed at 17 of 17 source versions.
+Every new observation matched the corresponding retained API 67.0 value.
+The original API 62.0 and 67.0 capture remains in ASSIGNMENT-RUN.txt.
+Scratch org deletion was verified against the Dev Hub active scratch records.

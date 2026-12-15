@@ -13,3 +13,122 @@ api	case	source	expression	expected	seedAccount
 67.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
 62.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
 67.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+50.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+50.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+50.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+50.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+50.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+50.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+50.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+51.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+51.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+51.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+51.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+51.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+51.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+51.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+52.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+52.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+52.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+52.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+52.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+52.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+52.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+53.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+53.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+53.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+53.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+53.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+53.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+53.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+54.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+54.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+54.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+54.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+54.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+54.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+54.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+55.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+55.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+55.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+55.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+55.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+55.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+55.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+56.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+56.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+56.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+56.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+56.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+56.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+56.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+57.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+57.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+57.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+57.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+57.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+57.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+57.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+58.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+58.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+58.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+58.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+58.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+58.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+58.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+59.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+59.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+59.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+59.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+59.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+59.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+59.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+60.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+60.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+60.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+60.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+60.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+60.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+60.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+61.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+61.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+61.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+61.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+61.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+61.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+61.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+63.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+63.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+63.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+63.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+63.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+63.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+63.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+64.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+64.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+64.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+64.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+64.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+64.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+64.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+65.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+65.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+65.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+65.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+65.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+65.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+65.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+66.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+66.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+66.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+66.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+66.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+66.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+66.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false
+68.0	dollar-middle	DollarBindProbe	DollarBindProbe.observe('var$0')	ok|1	true
+68.0	dollar-repeated	DollarBindProbe	DollarBindProbe.observe('var$$1')	ok|1	true
+68.0	underscore-control	DollarBindProbe	DollarBindProbe.observe('var_0')	ok|1	true
+68.0	dollar-leading	DollarBindProbe	DollarBindProbe.observe('$var')	System.QueryException|unexpected token: '$'	false
+68.0	iterator-return	IteratorReturnProbe	IteratorReturnProbe.observe()	Aster|false	false
+68.0	permission-id-equivalence	PermissionIdProbe	String.valueOf(PermissionIdProbe.observe('id') == PermissionIdProbe.observe('string'))	true	false
+68.0	iterator-projection	IteratorProjectionProbe	IteratorProjectionProbe.observe()	Aster|false	false

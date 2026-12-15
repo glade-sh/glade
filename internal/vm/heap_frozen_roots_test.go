@@ -1,6 +1,8 @@
 package vm
 
 import (
+	"fmt"
+	"maps"
 	"strings"
 	"testing"
 )
@@ -89,34 +91,113 @@ Integer afterClear = Limits.getHeapSize();
 }
 
 func TestHeapFrozenStaticRootsDivergentAliases(t *testing.T) {
+	for _, tc := range []struct{ name, text string }{
+		{"different values", "longer"},
+		{"equal values", "short"},
+	} {
+		t.Run(tc.name, func(t *testing.T) { checkDivergentHeapRoots(t, tc.text) })
+	}
+}
+
+func TestHeapFrozenStaticRootsDivergentAliasesMatchStrictHeap(t *testing.T) {
 	machine := New(nil)
-	owner := Class{Name: "Holder", Namespace: "pkg", StaticFields: map[string]Field{
-		"Text": {Static: true, Value: String("short")},
-	}}
-	if err := machine.RegisterClass(owner); err != nil {
+	if err := machine.RegisterClass(Class{Name: "Holder", Namespace: "pkg", StaticFields: map[string]Field{
+		"Items": {Static: true, Value: List(String("left"))},
+	}}); err != nil {
 		t.Fatal(err)
 	}
-	qualified := machine.Classes["pkg.Holder"]
-	short := machine.Classes["Holder"]
-	short.StaticFields = map[string]Field{"Text": {Static: true, Value: String("longer")}}
-	machine.Classes["Holder"] = short
-	machine.FreezeClassLookup()
 
-	sample, ok := machine.limitValue("getHeapSize")
-	if !ok {
-		t.Fatal("missing getHeapSize")
+	// Either alias can win the uncached walk. Use distinct field maps with
+	// equally priced values so the expected heap size is independent of map order.
+	short := machine.Classes["Holder"]
+	short.StaticFields = maps.Clone(short.StaticFields)
+	field := short.StaticFields["Items"]
+	field.Value = List(String("west"))
+	short.StaticFields["Items"] = field
+	machine.Classes["Holder"] = short
+
+	machine.FreezeClassLookup()
+	machine.SetLimitMode(LimitModeStrict)
+	if err := machine.updateHeapLimit(); err != nil {
+		t.Fatal(err)
 	}
-	frozen := machine.frozenClassLookup
-	if frozen.heapStaticRootsOK || frozen.heapStaticRoots != nil {
-		t.Fatal("published shared roots for distinct static field maps of one owner")
+	if got, want := machine.limits.HeapSize, machine.currentHeapSizeFullWalk(); got != want {
+		t.Fatalf("strict heap with divergent static aliases = %d, full walk = %d", got, want)
 	}
-	// Map iteration may encounter either alias first. The private fallback
-	// must retain exactly one map and charge its payload once.
-	roots := machine.heapStaticRootMaps()
+}
+
+func checkDivergentHeapRoots(t *testing.T, text string) {
+	t.Helper()
+	base := New(nil)
+	holder := Class{Name: "Holder", Namespace: "pkg", StaticFields: map[string]Field{
+		"Text": {Static: true, Value: String("short")},
+	}}
+	if err := base.RegisterClass(holder); err != nil {
+		t.Fatal(err)
+	}
+	// A consumer can replace the exported class map entry for just one alias.
+	qualified := base.Classes["pkg.Holder"]
+	short := base.Classes["Holder"]
+	short.StaticFields = maps.Clone(qualified.StaticFields)
+	field := short.StaticFields["Text"]
+	field.Value = String(text)
+	short.StaticFields["Text"] = field
+	base.Classes["Holder"] = short
+	const passiveClassCount = 64
+	passiveClasses := NewLazyClassSet(passiveClassCount)
+	for i := range passiveClassCount {
+		name := fmt.Sprintf("Catalog.Type%d", i)
+		shell, ok := passiveClasses.Add(Class{Name: name}, func() Class {
+			t.Fatal("name search built a passive class")
+			return Class{}
+		})
+		if !ok {
+			t.Fatalf("could not add %s", name)
+		}
+		if err := base.RegisterClass(shell); err != nil {
+			t.Fatal(err)
+		}
+	}
+	base.FreezeClassLookup()
+
+	// Either entry can be the first visited. Only the VM-local root list
+	// may keep that winner. The frozen generation must decline to publish it.
+	sample, ok := base.limitValue("getHeapSize")
+	roots := base.heapStaticRootMaps()
 	if len(roots) != 1 || !(sameMap(roots[0], short.StaticFields) || sameMap(roots[0], qualified.StaticFields)) {
-		t.Fatalf("private heap roots = %v, want one of the two alias maps", roots)
+		t.Fatalf("private roots = %v, want one of the two alias maps", roots)
 	}
-	if want := len(roots[0]["Text"].Value.Text); sample.Kind != ValueInt || sample.Int != int64(want) {
+	if want := len(roots[0]["Text"].Value.Text); !ok || sample.Kind != ValueInt || sample.Int != int64(want) {
 		t.Fatalf("getHeapSize() = %v, selected alias retains %d bytes", sample, want)
+	}
+	if base.frozenClassLookup.heapStaticRootsOK || base.frozenClassLookup.heapStaticRoots != nil {
+		t.Fatal("published shared heap roots for divergent aliases")
+	}
+
+	// A frozen clone normalizes the aliases onto one primary. Its heap walk
+	// must select that map even if the parent visited the other alias first.
+	clone := base.CloneRuntimeFrozenShared(nil)
+	primary := clone.Classes["pkg.Holder"].StaticFields
+	cloneRoots := clone.heapStaticRootMaps()
+	if !sameMap(primary, clone.Classes["Holder"].StaticFields) ||
+		len(cloneRoots) != 1 || !sameMap(cloneRoots[0], primary) || sameSlice(cloneRoots, roots) {
+		t.Fatal("clone did not build its own roots from the normalized static fields")
+	}
+
+	allocs := testing.AllocsPerRun(5, func() {
+		clone.classNameSearchCache = nil
+		clone.classNameSearchEntries()
+	})
+	entries := clone.classNameSearchEntries()
+	if len(entries) != passiveClassCount+2 {
+		t.Fatalf("indexed %d names, want %d including both Holder aliases", len(entries), passiveClassCount+2)
+	}
+	for _, entry := range entries {
+		if want := strings.ToLower(entry.Name); entry.Lower != want {
+			t.Fatalf("folded name for %q = %q, want %q", entry.Name, entry.Lower, want)
+		}
+	}
+	if allocs > 8 {
+		t.Fatalf("frozen clone name search allocated %.0f times, want at most 8", allocs)
 	}
 }

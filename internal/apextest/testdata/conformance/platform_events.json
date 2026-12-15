@@ -2246,6 +2246,7 @@
     "62.0": {
       "P001": "ACCEPTED",
       "P002": "ACCEPTED",
+      "P003": "ACCEPTED",
       "P004": "true",
       "P009": "true",
       "P006": "true|false|1",
@@ -2254,6 +2255,7 @@
     "67.0": {
       "P001": "ACCEPTED",
       "P002": "ACCEPTED",
+      "P003": "ACCEPTED",
       "P004": "true",
       "P009": "true",
       "P007": "true"

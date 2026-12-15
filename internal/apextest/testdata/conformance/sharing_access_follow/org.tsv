@@ -107,3 +107,408 @@ api	method	observation
 68.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
 68.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
 68.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+50.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+50.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+50.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+50.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+50.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+50.0	f_d5_08_query_default	n=1
+50.0	f_suggest_admin	n=0
+50.0	f_suggest_admin_user	n=0
+50.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+50.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+50.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+50.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+50.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+50.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+50.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+50.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+50.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+50.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+50.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+51.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+51.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+51.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+51.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	f_d5_08_query_default	n=1
+51.0	f_suggest_admin	n=0
+51.0	f_suggest_admin_user	n=0
+51.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+51.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+51.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+51.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+51.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+51.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+51.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+51.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+51.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+51.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+52.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+52.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+52.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+52.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	f_d5_08_query_default	n=1
+52.0	f_suggest_admin	n=0
+52.0	f_suggest_admin_user	n=0
+52.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+52.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+52.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+52.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+52.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+52.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+52.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+52.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+52.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+52.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+53.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+53.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+53.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+53.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	f_d5_08_query_default	n=1
+53.0	f_suggest_admin	n=0
+53.0	f_suggest_admin_user	n=0
+53.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+53.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+53.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+53.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+53.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+53.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+53.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+53.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+53.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+53.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+54.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+54.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+54.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+54.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	f_d5_08_query_default	n=1
+54.0	f_suggest_admin	n=0
+54.0	f_suggest_admin_user	n=0
+54.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+54.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+54.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+54.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+54.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+54.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+54.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+54.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+54.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+55.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+55.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+55.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+55.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+55.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+55.0	f_d5_08_query_default	n=1
+55.0	f_suggest_admin	n=0
+55.0	f_suggest_admin_user	n=0
+55.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+55.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+55.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+55.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+55.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+55.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+55.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+55.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+55.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+55.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+55.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+56.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+56.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+56.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+56.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+56.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+56.0	f_d5_08_query_default	n=1
+56.0	f_suggest_admin	n=0
+56.0	f_suggest_admin_user	n=0
+56.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+56.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+56.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+56.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+56.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+56.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+56.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+56.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+56.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+56.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+56.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+57.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+57.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+57.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+57.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+57.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+57.0	f_d5_08_query_default	n=1
+57.0	f_suggest_admin	n=0
+57.0	f_suggest_admin_user	n=0
+57.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+57.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+57.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+57.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+57.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+57.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+57.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+57.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+57.0	f_undelete_obj_stmt_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+57.0	f_undelete_obj_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+57.0	f_undelete_sh_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: []
+58.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+58.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+58.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+58.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+58.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+58.0	f_d5_08_query_default	n=1
+58.0	f_suggest_admin	n=0
+58.0	f_suggest_admin_user	n=0
+58.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+58.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+58.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+58.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+58.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+58.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+58.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+58.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+58.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+58.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+59.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+59.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+59.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+59.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+59.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+59.0	f_d5_08_query_default	n=1
+59.0	f_suggest_admin	n=0
+59.0	f_suggest_admin_user	n=0
+59.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+59.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+59.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+59.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+59.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+59.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+59.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+59.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+59.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+59.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+59.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+60.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+60.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+60.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+60.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+60.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+60.0	f_d5_08_query_default	n=1
+60.0	f_suggest_admin	n=0
+60.0	f_suggest_admin_user	n=0
+60.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+60.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+60.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+60.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+60.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+60.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+60.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+60.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+60.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+60.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+60.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+61.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+61.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+61.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+61.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+61.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+61.0	f_d5_08_query_default	n=1
+61.0	f_suggest_admin	n=0
+61.0	f_suggest_admin_user	n=0
+61.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+61.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+61.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+61.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+61.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+61.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+61.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+61.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+61.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+61.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+63.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+63.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+63.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+63.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	f_d5_08_query_default	n=1
+63.0	f_suggest_admin	n=0
+63.0	f_suggest_admin_user	n=0
+63.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+63.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+63.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+63.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+63.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+63.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+63.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+63.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+63.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+63.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+64.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+64.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+64.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+64.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	f_d5_08_query_default	n=1
+64.0	f_suggest_admin	n=0
+64.0	f_suggest_admin_user	n=0
+64.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+64.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+64.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+64.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+64.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+64.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+64.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+64.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+64.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+64.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()
+65.0	f_adm_nopsa_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+65.0	f_adm_psa_cond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+65.0	f_adm_psa_uncond_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c) fls=false
+65.0	f_d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	f_d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	f_d5_08_query_default	n=1
+65.0	f_suggest_admin	n=0
+65.0	f_suggest_admin_user	n=0
+65.0	f_u1_07_child_denied	rm= recs=Id,Name,Sam_Nones__r; mod={}
+65.0	f_u1_08_parent_denied	rm=Sam_None__c=Name;Sam_Obj__c=None__c; recs=Id,Name,None__r; mod={0}
+65.0	f_u1_08b_parent_denied_noref	rm=Sam_Obj__c=None__c; recs=Id,Name; mod={0}
+65.0	f_u3_01_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	f_u3_01o_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	f_u3_02_secret_userclause_sysarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	f_u3_02o_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	f_u3_02u_open_userclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	f_u3_03_binds_secret_sysclause_userarg	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	f_u3_03c_count_where_secret	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	f_u3_03d_count_plain	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	f_u3_03o_binds_open_sysclause_userarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	f_u3_03p_binds_open_userclause_sysarg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+65.0	f_u3_04_null_level	EX System.NullPointerException: Argument 2 cannot be null
+65.0	f_u3_04c_null_level_count	EX System.NullPointerException: Argument 2 cannot be null
+65.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+65.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+65.0	f_undelete_obj_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+65.0	f_undelete_sh_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_OR_READONLY, insufficient access rights on object id: [] | n=1 st=INSUFFICIENT_ACCESS_OR_READONLY f=()

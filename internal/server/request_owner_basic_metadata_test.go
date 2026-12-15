@@ -42,4 +42,15 @@ func TestOwnerBasicRequiresBrowserMetadata(t *testing.T) {
 	if code := do(map[string]string{"Origin": "http://127.0.0.1:1789"}); code != http.StatusNoContent {
 		t.Fatalf("allowed Origin with Basic got %d", code)
 	}
+	t.Run("challenge", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:1789/lwc/api/x", nil)
+		req.Header.Set("Sec-Fetch-Site", "same-origin")
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+
+		const want = `Basic realm="Glade local owner", charset="UTF-8"`
+		if challenge := rec.Header().Get("WWW-Authenticate"); rec.Code != http.StatusUnauthorized || challenge != want {
+			t.Fatalf("unauthenticated browser request got HTTP %d and challenge %q, want HTTP 401 and %q", rec.Code, challenge, want)
+		}
+	})
 }

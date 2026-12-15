@@ -1,0 +1,4 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Replayed the unchanged moduleAvailability source using a check-only
+Metadata API 68.0 deployment per version. Changed only the bundle
+apiVersion. Recorded the component diagnostic or a successful deploy.

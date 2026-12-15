@@ -23,11 +23,16 @@ func TestDateLocaleA12C14NativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
+	apis := []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0",
+		"58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0",
+		"66.0", "67.0", "68.0",
+	}
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 {
+	if err != nil || len(rows) != 1+2*len(apis) {
 		t.Fatalf("invalid native observations: %v", err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")

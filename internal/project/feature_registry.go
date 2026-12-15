@@ -149,6 +149,13 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		},
 	},
 	{
+		Name: "B2CLoyaltyManagement",
+		Consumers: []FeatureConsumer{
+			{"storage", "internal/storage/org_object_availability.go"},
+			{"vm", "internal/vm/permissions_runtime.go"},
+		},
+	},
+	{
 		Name: "OrderManagement",
 		Consumers: []FeatureConsumer{
 			{"storage", "internal/storage/org_object_availability.go"},

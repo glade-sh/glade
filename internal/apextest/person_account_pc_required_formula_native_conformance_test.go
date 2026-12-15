@@ -61,7 +61,7 @@ func loadPersonAccountPCFixture(t *testing.T, dir string) (personAccountPCCases,
 		}
 		wants[key][row[2]] = value
 	}
-	if len(wants) != 4 {
+	if len(wants) != 38 {
 		t.Fatalf("native routes=%d", len(wants))
 	}
 	return cases, wants
@@ -96,7 +96,7 @@ func parsePersonAccountPCObservation(got map[string]any, line string) {
 func TestPersonAccountPCRequiredFormulaNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/person_account_pc_required_formula"
 	cases, wants := loadPersonAccountPCFixture(t, fixture)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		root := t.TempDir()
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 		writeFile(t, filepath.Join(root, "glade.yml"), "org:\n  features: [PersonAccounts]\n")

@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -68,5 +69,48 @@ try {
 	}
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
+	}
+	// The saved USER_MODE query must omit an unreadable lookup and keep a
+	// readable, unassigned lookup out of user-mode DML.
+	storage.EnsureStandardObject(&org, "User")
+	put("User", "005000000000099", map[string]storage.Value{"ProfileId": storage.IDValue(profile), "IsActive": storage.BooleanValue(true)})
+	for _, query := range []struct {
+		name, setup, where, fields, updatedName string
+	}{
+		{name: "saved", where: "Id=:parentId", fields: "Name, AccountId", updatedName: "Updated"},
+		{name: "saved-in", setup: "Set<Id> ids = new Set<Id>{parentId};", where: "Id IN :ids", fields: "AccountId, Name", updatedName: "Saved"},
+	} {
+		for _, readable := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s/readable=%t", query.name, readable), func(t *testing.T) {
+				state := org.Clone()
+				state.Objects["FieldPermissions"].Records["0FP000000000098"].Fields["PermissionsRead"] = storage.BooleanValue(readable)
+				saved := New(nil)
+				saved.SetOrg(&state)
+				saved.executionUser = machine.executionUser
+				saved.EnableTestContext()
+				body, err := CompileAnonymousWithOptions(childLookupProbeSeed+fmt.Sprintf(`
+%s
+Account row = Database.query('SELECT Id,(SELECT Id FROM Opportunities) FROM Account WHERE %s WITH USER_MODE');
+Opportunity child = row.Opportunities[0];
+System.assertEquals(%t, child.getPopulatedFieldsAsMap().containsKey('AccountId'));
+update new Opportunity(Id=child.Id, AccountId=destination.Id);
+child.Name = '%s';
+update as user child;
+Opportunity stored = [SELECT %s FROM Opportunity WHERE Id=:child.Id];
+System.assertEquals('%s', stored.Name);
+System.assertEquals(destination.Id, stored.AccountId);
+`, query.setup, query.where, readable, query.updatedName, query.fields, query.updatedName), CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				method := Method{Name: "LookupTest.observe", ClassName: "LookupTest", APIVersion: api, SourceContextBound: true, IsStatic: true, Modifiers: []string{"IsTest"}, Program: body}
+				if err := saved.RegisterClass(Class{Name: "LookupTest", APIVersion: api, IsTest: true, Methods: map[string]Method{"observe": method}}); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := saved.callMethod(method, nil, &Result{}); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
 	}
 }

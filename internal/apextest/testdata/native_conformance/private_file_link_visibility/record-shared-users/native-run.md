@@ -1,0 +1,3 @@
+# SharedUsers on an Account link
+
+The same scratch org and test setup as the enclosing private-file capture exercised SharedUsers with an Account target. A public file with an AllUsers link to that Account supplied a successful control. Both methods ran independently twice at class and Tooling endpoint versions 62.0, 67.0, and 68.0. Each execution had its own file, viewer, Account, and transaction. The private file link failed at insert with INVALID_FIELD_FOR_INSERT_UPDATE on Visibility. No reader could observe a resulting link. Header, body, duration and ID treatment follow the enclosing native-run.md.

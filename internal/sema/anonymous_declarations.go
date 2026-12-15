@@ -34,19 +34,20 @@ func AnalyzeAnonymousDeclarations(index typesys.Index) Result {
 // nesting rules and reported source diagnostics apply only to transient files.
 // Local methods belong to the enclosing anonymous block.
 func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index, localMethods ...ir.LocalMethod) Result {
-	if index.HasErrors() {
-		diagnostics := NativeLifecycleDiagnostics(index, index.Diagnostics)
-		diagnostics = anonymousReservedStaticPriority(index, diagnostics)
+	if transient.HasErrors() {
+		diagnostics := NativeLifecycleDiagnostics(transient, transient.Diagnostics)
+		diagnostics = anonymousReservedStaticPriority(transient, diagnostics)
 		return Result{Project: index.Project, Summary: Summary{Diagnostics: len(diagnostics)}, Diagnostics: diagnostics}
 	}
 	context := index
+	context.Diagnostics = transient.Diagnostics
 	context.Types = append([]typesys.TypeSymbol(nil), index.Types...)
 	transientFiles := make(map[string]bool, len(transient.Types))
 	for _, typ := range transient.Types {
 		transientFiles[typ.File] = true
 	}
 	var diagnostics []diagnostic.Diagnostic
-	sources := newSemaSources(nil, nil)
+	sources := newSemaSourcesWithCaptured(nil, index.CapturedSource(), nil)
 	projectTypes := make(map[string]bool)
 	for _, typ := range index.Types {
 		if !typ.Dependency && typ.HasSourceSnapshot() {
@@ -56,6 +57,11 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index, local
 	for i := range context.Types {
 		typ := &context.Types[i]
 		if !transientFiles[typ.File] || typ.Dependency || !typ.HasSourceSnapshot() {
+			continue
+		}
+		if typ.NestingDepth == 0 && strings.EqualFold(typ.LocalName, anonymousLocalTypeName) {
+			// The declaration shares the implicit enclosing type's name.
+			diagnostics = append(diagnostics, declarationContractDiagnostic(*typ, typ.Range, "Type name already in use: "+anonymousLocalTypeName))
 			continue
 		}
 		typ.Modifiers = append([]string(nil), typ.Modifiers...)
@@ -142,7 +148,7 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index, local
 			member.Modifiers = []string{"static", "public"}
 			key := normalizeName(member.Name)
 			analyzer.anonymousEnclosingMethods[key] = append(analyzer.anonymousEnclosingMethods[key], resolvedMember{
-				owner: anonymousLocalTypeName, member: member,
+				owner: anonymousLocalTypeName, member: member, enclosingBlock: true,
 			})
 		}
 	}

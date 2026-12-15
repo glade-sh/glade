@@ -12,7 +12,8 @@ import (
 )
 
 func (vm *VM) dataWeaveCreateScript(args []Value) (Value, error) {
-	namespace := vm.currentCallerNamespace()
+	caller := vm.currentCallerNamespace()
+	namespace := caller
 	var name Value
 	switch {
 	case len(args) == 1:
@@ -37,6 +38,9 @@ func (vm *VM) dataWeaveCreateScript(args []Value) (Value, error) {
 	if err != nil {
 		return Null, err
 	}
+	if !source.IsGlobal && !strings.EqualFold(source.Namespace, caller) {
+		return Null, dataWeaveSourceNotFound(name.Text)
+	}
 	script := Object("DataWeave.Script")
 	script.Fields["name"] = String(source.Name)
 	script.Fields["__gladeSource"] = String(source.Content)
@@ -60,30 +64,40 @@ func (vm *VM) dataWeaveSource(namespace, name string) (storage.DataWeaveResource
 		}
 	}
 	if found == nil || found.ContentPath == "" {
-		return storage.DataWeaveResourceMetadata{}, newExceptionError("NoDataFoundException", "Could not find DataWeave script "+name)
+		return storage.DataWeaveResourceMetadata{}, dataWeaveSourceNotFound(name)
 	}
 	return *found, nil
 }
 
-func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
-	name := dataWeaveScriptName(receiver)
-	source, ok := receiver.Fields["__gladeSource"]
-	api := receiver.Fields["__gladeAPIVersion"].Text
-	namespace := receiver.Fields["__gladeNamespace"].Text
-	if !ok {
-		resource, err := vm.dataWeaveSource(vm.currentCallerNamespace(), name)
-		if err != nil {
-			return Null, err
-		}
-		source = String(resource.Content)
-		api = resource.APIVersion
-		namespace = resource.Namespace
+func dataWeaveSourceNotFound(name string) error {
+	return newExceptionError("NoDataFoundException", "Could not find DataWeave script "+name)
+}
+
+// A dynamic handle already passed its visibility check in createScript. A
+// generated handle passed it through Apex class and constructor resolution.
+func (vm *VM) dataWeaveExecutionResource(receiver Value) (storage.DataWeaveResourceMetadata, error) {
+	if source, ok := receiver.Fields["__gladeSource"]; ok {
+		return storage.DataWeaveResourceMetadata{
+			Name:       receiver.Fields["name"].Text,
+			Content:    source.Text,
+			APIVersion: receiver.Fields["__gladeAPIVersion"].Text,
+			Namespace:  receiver.Fields["__gladeNamespace"].Text,
+		}, nil
 	}
-	request := dataweave.Request{Name: name, Source: source.Text, APIVersion: api, Inputs: make(map[string]dataweave.Input)}
+	namespace, name, _ := dataWeaveGeneratedResource(receiver.Type)
+	return vm.dataWeaveSource(namespace, name)
+}
+
+func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
+	script, err := vm.dataWeaveExecutionResource(receiver)
+	if err != nil {
+		return Null, err
+	}
+	request := dataweave.Request{Name: script.Name, Source: script.Content, APIVersion: script.APIVersion, Inputs: make(map[string]dataweave.Input)}
 	request.Modules = make(map[string]dataweave.Module)
 	if vm.Org != nil {
 		for _, resource := range vm.Org.Metadata.DataWeaveResources {
-			if resource.ContentPath == "" || !strings.EqualFold(resource.Namespace, namespace) {
+			if resource.ContentPath == "" || !strings.EqualFold(resource.Namespace, script.Namespace) {
 				continue
 			}
 			request.Modules[resource.Name] = dataweave.Module{Name: resource.Name, Namespace: resource.Namespace, APIVersion: resource.APIVersion, Source: resource.Content}
@@ -95,22 +109,27 @@ func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
 		if key.Kind != ValueString {
 			return Null, fmt.Errorf("DataWeave input names must be Strings")
 		}
-		switch {
-		case value.Kind == ValueString:
-			request.Inputs[key.Text] = dataweave.Input{Data: []byte(value.Text)}
-		case value.Kind == ValueObject && strings.EqualFold(value.Type, "Blob"):
-			request.Inputs[key.Text] = dataweave.Input{Data: []byte(blobText(value))}
-		default:
-			typed, err := vm.dataWeaveInputValue(value, make(map[uint64]bool), 0)
-			if err != nil {
-				return Null, err
-			}
-			request.Inputs[key.Text] = dataweave.Input{Typed: &typed}
+		if value.Kind == ValueObject && strings.EqualFold(value.Type, "Blob") {
+			request.Inputs[key.Text] = dataweave.Input{Data: []byte(blobText(value)), Blob: true}
+			continue
 		}
+		if value.Kind == ValueString {
+			request.Inputs[key.Text] = dataweave.Input{Data: []byte(value.Text)}
+			continue
+		}
+		typed, err := vm.dataWeaveInputValue(value, make(map[uint64]bool), 0)
+		if err != nil {
+			return Null, err
+		}
+		request.Inputs[key.Text] = dataweave.Input{Typed: &typed}
 	}
 	runtime, err := gladehome.DataWeaveRuntime()
 	if err != nil {
-		return Null, &RuntimeError{Type: "UnsupportedFeature", Message: "DataWeave is unsupported in Glade"}
+		message := "DataWeave toolchain could not be verified. Run glade toolchain status dataweave for details"
+		if errors.Is(err, gladehome.ErrDataWeaveToolchainMissing) {
+			message = gladehome.ErrDataWeaveToolchainMissing.Error()
+		}
+		return Null, dataWeaveToolchainError(message, err)
 	}
 	ctx := vm.ctx
 	if ctx == nil {
@@ -118,11 +137,7 @@ func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
 	}
 	output, err := runtime.Execute(ctx, request)
 	if err != nil {
-		var engineError *dataweave.EngineError
-		if errors.As(err, &engineError) {
-			return Null, newExceptionError("DataWeaveScriptException", engineError.Message)
-		}
-		return Null, err
+		return Null, dataWeaveExecutionError(err)
 	}
 	if output.Typed == nil && !strings.EqualFold(output.Charset, "UTF-8") && !strings.EqualFold(output.Charset, "UTF8") {
 		return Null, unsupportedCallError("DataWeave output charset " + output.Charset)
@@ -135,6 +150,9 @@ func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
 		}
 		result.Fields["value"] = value
 		result.Fields["__gladeTypedResult"] = Bool(true)
+		if order := dataWeaveSObjectListFieldOrder(value, *output.Typed); order.Kind != ValueNull {
+			result.Fields["__gladeDataWeaveFieldOrder"] = order
+		}
 	} else {
 		result.Fields["valueAsString"] = String(string(output.Data))
 		switch strings.ToLower(output.MIMEType) {
@@ -147,15 +165,85 @@ func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
 	return result, nil
 }
 
-func dataWeaveScriptName(receiver Value) string {
+func dataWeaveExecutionError(err error) error {
+	var engineError *dataweave.EngineError
+	if errors.As(err, &engineError) {
+		if engineError.Type == "UnsupportedFeature" {
+			return &RuntimeError{Type: engineError.Type, Message: engineError.Message}
+		}
+		if engineError.Unsupported {
+			return UnsupportedFeature("DataWeave: " + engineError.Message)
+		}
+		return newExceptionError("DataWeaveScriptException", engineError.Message)
+	}
+	var hostError *dataweave.HostError
+	if !errors.As(err, &hostError) {
+		return err
+	}
+	var message string
+	switch hostError.Kind {
+	case "unsupported-infix":
+		return dataWeaveToolchainError(hostError.Detail, err)
+	case "unsupported-feature":
+		return &RuntimeError{Type: "UnsupportedFeature", Message: hostError.Detail}
+	case "toolchain":
+		message = "DataWeave toolchain could not be verified"
+	case "process":
+		message = "DataWeave engine process failed"
+	case "protocol":
+		message = "DataWeave engine returned an invalid response"
+	default:
+		return err
+	}
+	return dataWeaveToolchainError(message+". Run glade toolchain status dataweave for details. "+
+		"To reinstall, run glade toolchain install dataweave", err)
+}
+
+func dataWeaveToolchainError(message string, cause error) error {
+	return &dataWeaveToolchainFailure{RuntimeError: &RuntimeError{Type: "UnsupportedFeature", Message: message}, cause: cause}
+}
+
+// The structured diagnostic is safe to show. The cause may contain process
+// stderr or local paths and is available only through error inspection.
+type dataWeaveToolchainFailure struct {
+	*RuntimeError
+	cause error
+}
+
+func (e *dataWeaveToolchainFailure) Unwrap() []error { return []error{e.RuntimeError, e.cause} }
+
+func dataWeaveScriptObject(receiver Value) bool {
 	if receiver.Kind != ValueObject {
-		return ""
+		return false
 	}
-	if _, value, ok := objectFieldValue(receiver, "name"); ok && value.Kind == ValueString {
-		return value.Text
+	if strings.EqualFold(receiver.Type, "DataWeave.Script") {
+		return true
 	}
-	if strings.HasPrefix(receiver.Type, "DataWeaveScriptResource.") {
-		return strings.TrimPrefix(receiver.Type, "DataWeaveScriptResource.")
+	_, _, generated := dataWeaveGeneratedResource(receiver.Type)
+	return generated
+}
+
+func dataWeaveScriptHandleName(receiver Value) (string, bool) {
+	if receiver.Kind != ValueObject {
+		return "", false
 	}
-	return ""
+	if strings.EqualFold(receiver.Type, "DataWeave.Script") {
+		name := receiver.Fields["name"].Text
+		return name, name != ""
+	}
+	_, name, generated := dataWeaveGeneratedResource(receiver.Type)
+	return name, generated
+}
+
+func dataWeaveGeneratedResource(typeName string) (namespace, name string, ok bool) {
+	const resourceType = "DataWeaveScriptResource"
+	if !hasTypePrefixFold(typeName, resourceType) {
+		prefix, tail, separated := strings.Cut(typeName, ".")
+		if !separated || !hasTypePrefixFold(tail, resourceType) {
+			return "", "", false
+		}
+		namespace, typeName = prefix, tail
+	}
+	name = typeName[len(resourceType)+1:]
+	return namespace, name, name != "" && !strings.Contains(name, ".")
 }

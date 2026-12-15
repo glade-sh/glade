@@ -57,40 +57,39 @@ insert record;
 Approval.lock(record);
 `, "System.UnexpectedException", approvalLockPreferenceDisabledMessage},
 		{"Account without an ID", "Approval.lock(new Account());", "System.StringException", "Invalid id at index 0: null"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Run("istest", func(t *testing.T) {
-				assertApprovalLockFault(t, executeDefaultDeveloperGridProbe(t, "61.0", tc.source), tc.fault, tc.message)
-			})
-			t.Run("anonymous", func(t *testing.T) {
-				program, err := CompileAnonymousWithOptions(tc.source, CompileOptions{APIVersion: "61.0"})
-				if err != nil {
-					t.Fatal(err)
-				}
-				machine := newFinanceOrderProbeVM("61.0")
-				machine.Org.Features = []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape}
-				_, err = machine.Execute(program)
-				assertApprovalLockFault(t, err, tc.fault, tc.message)
-			})
-		})
-	}
-	t.Run("enabled preference/anonymous", func(t *testing.T) {
-		const source = `
+		{"enabled preference", `
 Account record = new Account(Name='Approval preference probe');
 insert record;
 System.assert(Approval.lock(record).isSuccess());
-`
-		program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: "61.0"})
-		if err != nil {
-			t.Fatal(err)
+`, "", ""},
+	}
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		for _, tc := range cases {
+			if tc.fault != "" {
+				t.Run(api+"/"+tc.name+"/istest", func(t *testing.T) {
+					assertApprovalLockFault(t, executeDefaultDeveloperGridProbe(t, api, tc.source), tc.fault, tc.message)
+				})
+			}
+			t.Run(api+"/"+tc.name+"/anonymous", func(t *testing.T) {
+				program, err := CompileAnonymousWithOptions(tc.source, CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				machine := newFinanceOrderProbeVM(api)
+				machine.Org.Features = []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape}
+				if tc.fault == "" {
+					machine.Org.Features = append(machine.Org.Features, "ApexApprovalLockUnlock")
+				}
+				_, err = machine.Execute(program)
+				if tc.fault != "" {
+					assertApprovalLockFault(t, err, tc.fault, tc.message)
+				} else if err != nil {
+					t.Fatal(err)
+				}
+			})
 		}
-		machine := newFinanceOrderProbeVM("61.0")
-		machine.Org.Features = []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "ApexApprovalLockUnlock"}
-		if _, err := machine.Execute(program); err != nil {
-			t.Fatal(err)
-		}
-	})
+	}
 }
 
 func assertApprovalLockFault(t *testing.T, err error, wantType, wantMessage string) {

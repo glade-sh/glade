@@ -24,6 +24,8 @@ type replayDescribeExpected struct {
 	Outcome             string          `json:"outcome"`
 	Value               string          `json:"value,omitempty"`
 	Primary             string          `json:"primary,omitempty"`
+	Line                string          `json:"line,omitempty"`
+	Column              string          `json:"column,omitempty"`
 	ExceptionType       string          `json:"exceptionType,omitempty"`
 	Message             string          `json:"message,omitempty"`
 	Native              json.RawMessage `json:"native"`
@@ -253,6 +255,38 @@ func runReplayDescribeConformance(t *testing.T, cluster string, shapes, cells, c
 
 func replayDescribeIndex(t *testing.T, cluster, api string, classes map[string]string) typesys.Index {
 	t.Helper()
+	root := replayDescribeProject(t, api, classes)
+	if cluster == "ordinary_controls" {
+		dir := filepath.Join("testdata/conformance/replay_describe", "assignments", cluster)
+		record, err := os.ReadFile(filepath.Join(dir, "ASSIGNMENT-RUN.txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		entries := map[string]string{}
+		for _, line := range strings.Split(string(record), "\n") {
+			if k, v, ok := strings.Cut(line, "="); ok {
+				entries[k] = v
+			}
+		}
+		access := entries["replay_assignment:"+api]
+		if access != "C168A"+api[:2]+"00000000Access" {
+			t.Fatal("incomplete native assignment record")
+		}
+		metadata, err := os.ReadFile(filepath.Join(dir, "api"+api[:2]+".permissionset-meta.xml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fmt.Sprintf("%x", sha256.Sum256(metadata)) != entries["permission_sha256:"+api] {
+			t.Fatal("native permission metadata changed")
+		}
+		writeFile(t, filepath.Join(root, "force-app/main/default/permissionsets", access+".permissionset-meta.xml"), string(metadata))
+		writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: ["+access+"]\n")
+	}
+	return loadTestIndex(t, root)
+}
+
+func replayDescribeProject(t *testing.T, api string, classes map[string]string) string {
+	t.Helper()
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
 	fixtureRoot := "testdata/conformance/replay_describe"
@@ -280,38 +314,12 @@ func replayDescribeIndex(t *testing.T, cluster, api string, classes map[string]s
 		name := "C168A" + api[:2] + "00000000" + item.stem + item.suffix
 		writeFile(t, filepath.Join(root, "force-app/main/default/objects", name+".object"), string(metadata))
 	}
-	if cluster == "ordinary_controls" {
-		dir := filepath.Join(fixtureRoot, "assignments", cluster)
-		record, err := os.ReadFile(filepath.Join(dir, "ASSIGNMENT-RUN.txt"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		entries := map[string]string{}
-		for _, line := range strings.Split(string(record), "\n") {
-			if k, v, ok := strings.Cut(line, "="); ok {
-				entries[k] = v
-			}
-		}
-		access := entries["replay_assignment:"+api]
-		if access != "C168A"+api[:2]+"00000000Access" {
-			t.Fatal("incomplete native assignment record")
-		}
-		metadata, err := os.ReadFile(filepath.Join(dir, "api"+api[:2]+".permissionset-meta.xml"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if fmt.Sprintf("%x", sha256.Sum256(metadata)) != entries["permission_sha256:"+api] {
-			t.Fatal("native permission metadata changed")
-		}
-		writeFile(t, filepath.Join(root, "force-app/main/default/permissionsets", access+".permissionset-meta.xml"), string(metadata))
-		writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: ["+access+"]\n")
-	}
 	for name, source := range allClasses {
 		path := filepath.Join(root, "force-app/main/default/classes", name+".cls")
 		writeFile(t, path, source)
 		writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
 	}
-	return loadTestIndex(t, root)
+	return root
 }
 
 // Compile rejection cells retain the exact native diagnostic as evidence.

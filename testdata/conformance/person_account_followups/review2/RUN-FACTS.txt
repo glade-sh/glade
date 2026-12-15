@@ -1,0 +1,25 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Reused the Person Accounts fixture deployment. Ran anonymous.apex and PersonBoundaryReviewTest at each source API.
+
+The test service used API 67.0 to retrieve results.
+
+Salesforce native capture, 2026-12-02 09:27 UTC through 2026-12-02 10:00 UTC.
+One fresh Developer scratch org with Person Accounts enabled.
+Captured API 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+Deployed the fixture record types and the Admin and Route False profiles at API
+68.0. Deployed the probe classes at each target API.
+The scratch administrator ran review2/anonymous.apex at the target API.
+PersonBoundaryReviewTest.capture ran PersonBoundaryReview.observe as a Route
+False user. The assertion message carried the test observations.
+At APIs 50.0 through 57.0, an explicit user-mode upsert denied update access
+with System.SecurityException. At APIs 58.0 through 68.0 the same denial raised
+System.TypeException.
+For the test case api_existing_upsert, the Database call succeeded through API
+66.0 and returned CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY at APIs 67.0 and 68.0.
+Added 1428 scrubbed native rows.
+Scratch org deletion verified against the Dev Hub after capture.

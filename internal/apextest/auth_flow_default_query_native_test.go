@@ -20,14 +20,16 @@ func TestAuthFlowDefaultDynamicQueryNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 25 {
-		t.Fatalf("native observations=%d, want 24", len(rows)-1)
+	apis := conformanceAPIs50Through68()
+	wantRows := 4 * len(apis)
+	if len(rows) != 1+wantRows {
+		t.Fatalf("native observations=%d, want %d", len(rows)-1, wantRows)
 	}
 	observed := make(map[string]string, len(rows)-1)
 	for _, row := range rows[1:] {
 		observed[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range apis {
 		for _, field := range []string{"FlowDefaultAccountId", "FlowDefaultProfileId"} {
 			anonymous := observed[api+"/anonymous/"+field]
 			named := observed[api+"/istest/"+field]

@@ -1,7 +1,9 @@
 package vm
 
 import (
+	"encoding/csv"
 	"fmt"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -57,28 +59,50 @@ func TestReviewRegexDateUncaptured(t *testing.T) {
 }
 
 // NATIVE testdata/conformance/hybrid_locale_tokens_extended/neighbors/org.tsv
-// The API 66.0 rows cover the date and patterns from the former neighbor test.
+// Replay the captured patterns on both anonymous and direct test entry routes.
 func TestHybridLocaleLegacyNeighborNativeConformance(t *testing.T) {
-	for _, tc := range []struct{ locale, language, pattern, want string }{
-		{"fr_FR", "fr", "EEEE|u", "Friday|5"},
-		{"de_DE", "de", "EEEE|u", "Friday|5"},
-		{"es_ES", "es", "EEE|EEEE|u", "Fri|Friday|5"},
-	} {
-		t.Run(tc.locale, func(t *testing.T) {
-			program, e := CompileAnonymousWithOptions(fmt.Sprintf("String observation = Datetime.newInstanceGmt(1500,2,28,12,0,0).format('%s','GMT');", tc.pattern), CompileOptions{APIVersion: "66.0"})
+	file, err := os.Open("testdata/conformance/hybrid_locale_tokens_extended/neighbors/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil || len(rows) != 1+19*6 {
+		t.Fatalf("hybrid locale native rows: %d, %v", len(rows), err)
+	}
+	languages := map[string]string{"de_DE": "de", "es_ES": "es", "fr_FR": "fr"}
+	seen := make(map[string]bool)
+	for _, row := range rows[1:] {
+		api, route, locale, pattern, want := row[0], row[1], row[2], row[3], row[4]
+		language, ok := languages[locale]
+		key := api + "/" + route + "/" + locale
+		if !ok || (route != "anonymous" && route != "istest") || seen[key] {
+			t.Fatalf("invalid native locale row %q", row)
+		}
+		seen[key] = true
+		t.Run(key, func(t *testing.T) {
+			program, e := CompileAnonymousWithOptions(fmt.Sprintf("String observation = Datetime.newInstanceGmt(1500,2,28,12,0,0).format('%s','GMT');", pattern), CompileOptions{APIVersion: api})
 			if e != nil {
 				t.Fatal(e)
 			}
 			machine := New(nil)
 			machine.SetCurrentUser(storage.Record{Object: "User", Fields: map[string]storage.Value{
-				"LocaleSidKey":      storage.StringValue(tc.locale),
-				"LanguageLocaleKey": storage.StringValue(tc.language),
+				"LocaleSidKey":      storage.StringValue(locale),
+				"LanguageLocaleKey": storage.StringValue(language),
 				"TimeZoneSidKey":    storage.StringValue("GMT")}})
-			if _, e = machine.Execute(program); e != nil {
+			if route == "istest" {
+				machine.EnableTestContext()
+				_, e = machine.ExecuteTestInClass(program, "HybridLocaleProbeTest")
+			} else {
+				_, e = machine.Execute(program)
+			}
+			if e != nil {
 				t.Fatal(e)
 			}
-			if got := machine.Globals["observation"].Text; got != tc.want {
-				t.Errorf("got %q, native %q", got, tc.want)
+			if got := machine.Globals["observation"].Text; got != want {
+				t.Errorf("got %q, native %q", got, want)
 			}
 		})
 	}

@@ -324,8 +324,18 @@ func TestStandardFeatureFieldPicklistsKeepFullValueLists(t *testing.T) {
 		if !found {
 			t.Fatalf("%s.%s missing with features %v", c.object, c.field, c.features)
 		}
-		if got := len(definition.Fields[name].PicklistValues); got != c.values {
-			t.Errorf("%s.%s has %d picklist values, want %d", c.object, c.field, got, c.values)
+		got := definition.Fields[name].PicklistValues
+		if len(got) != c.values {
+			t.Errorf("%s.%s has %d picklist values, want %d", c.object, c.field, len(got), c.values)
+			continue
+		}
+		// Compare the ordered values, labels and active flags recorded by the feature describe.
+		for i, want := range captured {
+			entry := got[i]
+			if entry.Value != want.Value || entry.Label != want.Label || entry.Active != want.Active {
+				t.Errorf("%s.%s[%d] = (%q, %q, %t), want (%q, %q, %t)",
+					c.object, c.field, i, entry.Value, entry.Label, entry.Active, want.Value, want.Label, want.Active)
+			}
 		}
 	}
 }

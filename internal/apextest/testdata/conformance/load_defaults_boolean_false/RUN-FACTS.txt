@@ -1,0 +1,1 @@
+2026-12-06. Execute Anonymous ran the unchanged probe.apex at each missing API in a Developer scratch org. Eight CAPTURE debug observations were extracted per API.

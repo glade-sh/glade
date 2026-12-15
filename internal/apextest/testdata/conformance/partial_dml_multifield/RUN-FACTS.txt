@@ -1,0 +1,3 @@
+Follow-up capture: Developer scratch org with SynthPartial__c, CapPartial and the fixture Apex saved at each source API.
+Anonymous observations use the existing Execute Anonymous debug marker. Saved tests run the same 16-case matrix in each test transaction and emit one case per assertion to fit Salesforce's assertion message limit.
+Captured record identifiers in these rows were replaced with synthetic identifiers, preserving equality and null values.

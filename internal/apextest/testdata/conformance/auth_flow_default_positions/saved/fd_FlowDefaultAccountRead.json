@@ -1,0 +1,4 @@
+{
+ "name": "FlowDefaultAccountRead",
+ "class": "public class FlowDefaultAccountRead {\n    public static void observe() {\n        AuthProvider source = new AuthProvider();\n        Id value = source.FlowDefaultAccountId;\n    }\n}\n"
+}

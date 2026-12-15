@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -25,6 +26,28 @@ func TestChildSemiJoinMatrixNativeConformance67(t *testing.T) {
 	testChildSemiJoinMatrixAtAPI(t, "67.0")
 }
 
+// Replay the backfilled matrices at their saved and anonymous API versions.
+func TestChildSemiJoinMatrixAdditionalNativeConformance(t *testing.T) {
+	const base = "testdata/conformance/child_semijoin_matrix"
+	apis := map[string]bool{}
+	for _, part := range []string{"a", "c"} {
+		rows, err := readTSV(filepath.Join(base, part, "org.tsv"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range rows[1:] {
+			if row[1] != "62.0" && row[1] != "67.0" {
+				apis[row[1]] = true
+			}
+		}
+	}
+	for _, api := range releaseGateAPIs() {
+		if apis[api] {
+			runConformanceAPIVersion(t, api, func(t *testing.T) { testChildSemiJoinMatrixAtAPI(t, api) })
+		}
+	}
+}
+
 func testChildSemiJoinMatrixAtAPI(t *testing.T, sourceAPI string) {
 	const base = "testdata/conformance/child_semijoin_matrix"
 	classes := map[string]string{}
@@ -36,6 +59,9 @@ func testChildSemiJoinMatrixAtAPI(t *testing.T, sourceAPI string) {
 		classes[c[0]] = c[2]
 	}
 	seen := map[string]bool{}
+	counts := map[string]map[string]int{}
+	baselineCount := 0
+	apis := releaseGateAPIs()
 	// Each anonymous project consists solely of this config. Keep its
 	// frozen runner for the API. Each row still gets a private machine.
 	owner := t
@@ -45,6 +71,7 @@ func testChildSemiJoinMatrixAtAPI(t *testing.T, sourceAPI string) {
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 	}
 	for _, part := range []string{"a", "b", "c"} {
+		counts[part] = map[string]int{}
 		rows, err := readTSV(filepath.Join(base, part, "org.tsv"))
 		if err != nil {
 			t.Fatal(err)
@@ -59,8 +86,12 @@ func testChildSemiJoinMatrixAtAPI(t *testing.T, sourceAPI string) {
 				t.Fatalf("duplicate clean native row %s", key)
 			}
 			seen[key] = true
-			if api != "62.0" && api != "67.0" {
-				t.Fatalf("unregistered native API %q", api)
+			if !slices.Contains(apis, api) || (part == "b" && api != "62.0" && api != "67.0") {
+				t.Fatalf("unregistered native API %q for part %s", api, part)
+			}
+			counts[part][api]++
+			if api == "62.0" || api == "67.0" {
+				baselineCount++
 			}
 			if api != sourceAPI {
 				continue
@@ -119,8 +150,15 @@ func testChildSemiJoinMatrixAtAPI(t *testing.T, sourceAPI string) {
 			})
 		}
 	}
-	if len(seen) != 148 {
-		t.Fatalf("clean native cells: %d, want 148 (37 cases on two routes and two APIs)", len(seen))
+	if baselineCount != 148 {
+		t.Fatalf("clean native baseline cells: %d, want 148 (37 cases on two routes and two APIs)", baselineCount)
+	}
+	for part, byAPI := range counts {
+		for api, count := range byAPI {
+			if api != "62.0" && api != "67.0" && count != byAPI["62.0"] {
+				t.Fatalf("part %s API %s has %d clean cases, want %d", part, api, count, byAPI["62.0"])
+			}
+		}
 	}
 }
 

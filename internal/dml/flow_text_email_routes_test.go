@@ -1,26 +1,57 @@
 package dml
 
 import (
+	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
-// Expectations are pinned by flow_text_email/api{62,67}/org.tsv: FS, FF,
-// EB/EC Contains operands and the email true/false/omitted rows. Negation is
-// pinned end to end by the project conformance tests. Invocable calls are twins.
+type flowTextEmailObservation struct {
+	Matched *bool
+	Count   *int
+	Body    *string
+}
+
+func flowTextEmailNativeRows(t *testing.T, api string) map[string]flowTextEmailObservation {
+	t.Helper()
+	table := testutil.FlowRuntimeRows(t, "testdata/conformance/flow_text_email", api)
+	rows := make(map[string]flowTextEmailObservation)
+	for _, line := range strings.Split(strings.TrimSuffix(table, "\n"), "\n")[1:] {
+		fields := strings.SplitN(line, "\t", 3)
+		if len(fields) != 3 {
+			t.Fatalf("API %s: invalid native Flow row %q", api, line)
+		}
+		if fields[0] != "anonymous" {
+			continue
+		}
+		if _, exists := rows[fields[1]]; exists {
+			t.Fatalf("API %s: duplicate native Flow row %s", api, fields[1])
+		}
+		var row flowTextEmailObservation
+		if err := json.Unmarshal([]byte(fields[2]), &row); err != nil {
+			t.Fatal(err)
+		}
+		rows[fields[1]] = row
+	}
+	return rows
+}
+
+// Both engine routes use the text comparisons captured through Flow.Interview.
 func TestFlowTextDecisionInterviewAndInvocableRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for api := range testutil.FlowCaptureAPIs {
+		native := flowTextEmailNativeRows(t, api)
 		for _, route := range []string{"interview", "invocable"} {
 			for _, row := range []struct {
-				name, operation, comparison string
-				value                       storage.Value
-				want                        bool
+				name, nativeCase, operation, comparison string
+				value                                   storage.Value
 			}{
-				{"FS", "StartsWith", "hello", storage.StringValue("Hello World"), true},
-				{"FF", "EndsWith", "world", storage.StringValue("Hello World"), true},
-				{"EB_Contains_operand", "Contains", "world", storage.StringValue("Hello World"), true},
-				{"EC_Contains_operand", "Contains", "x", storage.NullValue(), false},
+				{"FS", "direct_FS", "StartsWith", "hello", storage.StringValue("Hello World")},
+				{"FF", "direct_FF", "EndsWith", "world", storage.StringValue("Hello World")},
+				{"EB_Contains_operand", "direct_B", "Contains", "world", storage.StringValue("Hello World")},
+				{"EC_Contains_operand", "direct_C", "Contains", "x", storage.NullValue()},
 			} {
 				t.Run(api+"/"+route+"/"+row.name, func(t *testing.T) {
 					org := storage.NewOrgState()
@@ -32,8 +63,12 @@ func TestFlowTextDecisionInterviewAndInvocableRoutes(t *testing.T) {
 					got, supported := engine.evaluateFlowFrameBranch(storage.FlowBranch{Criteria: []storage.WorkflowCriteriaItem{{
 						Field: "InputText", Operation: row.operation, Value: row.comparison,
 					}}}, storage.Record{}, storage.ObjectDefinition{}, frame)
-					if !supported || got != row.want {
-						t.Fatalf("matched=%t supported=%t; native matched=%t", got, supported, row.want)
+					want := native[row.nativeCase].Matched
+					if want == nil {
+						t.Fatalf("missing native comparison %s", row.nativeCase)
+					}
+					if !supported || got != *want {
+						t.Fatalf("matched=%t supported=%t; %s native matched=%t", got, supported, row.nativeCase, *want)
 					}
 				})
 			}
@@ -42,10 +77,15 @@ func TestFlowTextDecisionInterviewAndInvocableRoutes(t *testing.T) {
 }
 
 func TestFlowEmailLoggingInterviewInvocableAndTriggerRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
-		for _, route := range []string{"interview", "interview_subflow", "invocable", "invocable_subflow", "trigger", "trigger_subflow"} {
+	for api := range testutil.FlowCaptureAPIs {
+		native := flowTextEmailNativeRows(t, api)
+		for _, route := range []struct{ name, nativePrefix string }{
+			{"interview", "direct"}, {"interview_subflow", "subflow"},
+			{"invocable", "direct"}, {"invocable_subflow", "subflow"},
+			{"trigger", "trigger"}, {"trigger_subflow", "trigger_subflow"},
+		} {
 			for _, logSend := range []string{"true", "false", "omitted"} {
-				t.Run(api+"/"+route+"/"+logSend, func(t *testing.T) {
+				t.Run(api+"/"+route.name+"/"+logSend, func(t *testing.T) {
 					org := storage.NewOrgState()
 					org.APIVersion = api
 					storage.EnsureStandardObject(&org, "Account")
@@ -58,13 +98,13 @@ func TestFlowEmailLoggingInterviewInvocableAndTriggerRoutes(t *testing.T) {
 					}
 					rule := storage.FlowRule{Name: "LoggingRoute", Active: true, ProcessType: "AutoLaunchedFlow",
 						Steps: []storage.FlowStep{{Kind: "action", Action: storage.FlowAction{Name: "Send", ActionType: "emailSimple", ActionName: "emailSimple", Inputs: inputs}}}}
-					if route == "interview_subflow" || route == "invocable_subflow" || route == "trigger_subflow" {
+					if route.name == "interview_subflow" || route.name == "invocable_subflow" || route.name == "trigger_subflow" {
 						child := rule
 						child.Name = "LoggingChild"
 						org.Metadata.Flows = []storage.FlowRule{child}
 						rule.Steps = []storage.FlowStep{{Kind: "subflow", Subflow: storage.FlowSubflow{Name: "Call", FlowName: child.Name}}}
 					}
-					trigger := route == "trigger" || route == "trigger_subflow"
+					trigger := route.name == "trigger" || route.name == "trigger_subflow"
 					if trigger {
 						rule.TriggerType, rule.RecordTriggerType = "RecordAfterSave", "Create"
 						state := org.Objects["Account"]
@@ -72,7 +112,7 @@ func TestFlowEmailLoggingInterviewInvocableAndTriggerRoutes(t *testing.T) {
 						org.Objects["Account"] = state
 					}
 					engine := NewEngine(&org)
-					engine.InvocableFlow = route == "invocable" || route == "invocable_subflow"
+					engine.InvocableFlow = route.name == "invocable" || route.name == "invocable_subflow"
 					if trigger {
 						result := engine.Insert([]storage.Record{{Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Logging seed")}}})
 						if len(result) != 1 || !result[0].Success {
@@ -81,16 +121,20 @@ func TestFlowEmailLoggingInterviewInvocableAndTriggerRoutes(t *testing.T) {
 					} else if _, err := engine.RunAutolaunchedFlowWithOutput(rule, FlowInterviewInput{}); err != nil {
 						t.Fatal(err)
 					}
-					want := 0
-					if logSend == "true" {
-						want = 1
+					nativeCase := route.nativePrefix + "_email_" + logSend
+					want := native[nativeCase]
+					if want.Count == nil {
+						t.Fatalf("missing native email count for %s", nativeCase)
 					}
-					if got := len(org.Objects["EmailMessage"].Records); got != want {
-						t.Fatalf("EmailMessage count=%d; native count=%d", got, want)
+					if got := len(org.Objects["EmailMessage"].Records); got != *want.Count {
+						t.Fatalf("EmailMessage count=%d; %s native count=%d", got, nativeCase, *want.Count)
 					}
 					for _, message := range org.Objects["EmailMessage"].Records {
-						if got := message.Fields["TextBody"].String; got != "variable body" {
-							t.Fatalf("TextBody=%q; native body=variable body", got)
+						if want.Body == nil {
+							t.Fatalf("missing native email body for %s", nativeCase)
+						}
+						if got := message.Fields["TextBody"].String; got != *want.Body {
+							t.Fatalf("TextBody=%q; %s native body=%q", got, nativeCase, *want.Body)
 						}
 					}
 				})

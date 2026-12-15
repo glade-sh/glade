@@ -41,3 +41,4 @@ Deployed the original custom objects, roll-up field, validation rule, trigger an
 New observations: 34
 Merged org.tsv SHA-256: df4230669172b2051111330ae74b4edaba4f7abb5e60647a17763146b3f419b0
 Teardown: Dev Hub verified deletion of the scratch org created for this recapture.
+2026-12-06: Added 34 native observations using the same anonymous source and automation, and test classes saved at each added API.

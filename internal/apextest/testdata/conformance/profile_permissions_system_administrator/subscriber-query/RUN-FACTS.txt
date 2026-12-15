@@ -1,0 +1,6 @@
+Follow-up capture: 2026-12-07 UTC, Developer scratch org.
+Added APIs 50.0–66.0. Ran the retained inventory script as anonymous Apex and the retained named test. Captured the summary and every per-field value from each route’s debug stream.
+
+Follow-up capture: 2026-12-07 UTC, fresh 1-day Developer scratch org with no extra features.
+Added the API 67.0 anonymous inventory from two identical executions of inventory.apex. The saved probe matched the ordered field and enabled-value hashes and null counts. The scratch org was deleted and verified gone.
+See docs/native-evidence/profile_permissions_system_administrator/native-run.md for API 68.0.

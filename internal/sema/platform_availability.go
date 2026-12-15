@@ -73,8 +73,9 @@ var observedPlatformSourceMemberAvailability = map[string]apexversion.Range{
 	// NATIVE event_trigger_parent_visibility/org.tsv: the saved test class
 	// calls both scalar publishWithAccessLevel overloads at APIs 50 through 68.
 	"system.eventbus.publishwithaccesslevel": {Since: 50},
-	// apex_release_gates/org.tsv compiles getVersion at APIs 62 through 67.
-	"invocable.action.getversion": {Since: 62},
+	// apex_release_gates/org.tsv exercises both members in saved Apex from API 50.
+	"invocable.action.getversion":  {Since: 50},
+	"invocable.action.getdescribe": {Since: 50},
 	// NATIVE apex_version_boundary_capture/org.tsv:12 and
 	// scheduled_job_pause_resume/org.tsv:2-3: the four scheduled-job
 	// pause and resume methods compile and run in saved Apex at 50.0.
@@ -83,7 +84,6 @@ var observedPlatformSourceMemberAvailability = map[string]apexversion.Range{
 	"system.system.pausejobbyname":  {Since: 50},
 	"system.system.resumejobbyid":   {Since: 50},
 	"system.system.resumejobbyname": {Since: 50},
-	"invocable.action.getdescribe":  {Since: 62},
 }
 
 var observedPlatformSourceExactAvailability = map[string]apexversion.Range{
@@ -106,17 +106,17 @@ var observedPlatformSourceExactAvailability = map[string]apexversion.Range{
 	"apex:connectapi.namedcredentials.deletenamedcredential(string)":                                       {Since: 62},
 	"apex:connectapi.namedcredentials.updateexternalcredential(string,connectapi.externalcredentialinput)": {Since: 62},
 	"apex:connectapi.namedcredentials.deleteexternalcredential(string)":                                    {Since: 62},
-	"apex:system.eventbus.publishwithaccesslevel(list<sobject>,accesslevel)":                               {Since: 62},
+	"apex:system.eventbus.publishwithaccesslevel(list<sobject>,accesslevel)":                               {Since: 50},
 	"apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)":                                     {Since: 50},
-	"apex:system.system.purgeoldasyncjobs(date,integer)":                                                   {Since: 62},
-	"apex:invocable.action.createcustomaction(string,string,string,string)":                                {Since: 62},
-	"apex:invocable.action.getversion()":                                                                   {Since: 62},
+	"apex:system.system.purgeoldasyncjobs(date,integer)":                                                   {Since: 50},
+	"apex:invocable.action.createcustomaction(string,string,string,string)":                                {Since: 50},
+	"apex:invocable.action.getversion()":                                                                   {Since: 50},
 	// Scheduled-job pause/resume, captured in saved Apex at 50.0.
 	"apex:system.system.pausejobbyid(string)":    {Since: 50},
 	"apex:system.system.pausejobbyname(string)":  {Since: 50},
 	"apex:system.system.resumejobbyid(string)":   {Since: 50},
 	"apex:system.system.resumejobbyname(string)": {Since: 50},
-	"apex:invocable.action.getdescribe()":        {Since: 62},
+	"apex:invocable.action.getdescribe()":        {Since: 50},
 }
 
 // Each captured setter has a single overload. Install its measured range for
@@ -198,7 +198,7 @@ func semaPlatformTypeUnavailableInModel(version, typeName string, model *semaTyp
 			return true
 		}
 		if versions, ok := observedPlatformSourceTypeRejections[key]; ok {
-			if resolved, err := apexversion.PreserveSource(version); err == nil && (versions[resolved] || resolved == "68.0" && strings.HasPrefix(key, "commercestorepricing.") && semaCommercePricingDisabled(model)) {
+			if resolved, err := apexversion.PreserveSource(version); err == nil && (versions[resolved] || semaCommercePricingUnavailable(resolved, key, model)) {
 				// A declared source or dependency type can have the same
 				// qualified name. Only skip this platform observation; ordinary
 				// source constructor and method checks still apply.
@@ -227,14 +227,23 @@ func semaPlatformTypeUnavailableInModel(version, typeName string, model *semaTyp
 	return false
 }
 
-// Commerce-enabled API 68 orgs expose the contract types only when contract
-// pricing is enabled. An unspecified org shape retains the existing open-world
-// behavior; it is not evidence that the setting is disabled.
-func semaCommercePricingDisabled(model *semaTypeMemberView) bool {
-	if model == nil || model.state == nil || model.state.base == nil {
-		return false
+// The named Commerce capture rejects the contract pricing types throughout
+// APIs 50–67 with contract pricing enabled. At API 68 an enabled Commerce
+// org exposes them only when contract pricing is enabled. An unspecified org
+// shape retains the existing open-world behavior.
+func semaCommercePricingUnavailable(version, key string, model *semaTypeMemberView) bool {
+	commerce, pricing := semaCommercePricingFeatures(model)
+	if version == "68.0" {
+		return strings.HasPrefix(key, "commercestorepricing.") && commerce && !pricing
 	}
-	commerce, pricing := false, false
+	contractType := key == "commercestorepricing.contractresolutionrequest" || key == "commercestorepricing.contractresolutionresponse"
+	return contractType && pricing && !model.anonymous && (apexversion.Range{Since: 50, Until: 68}).Allows(version)
+}
+
+func semaCommercePricingFeatures(model *semaTypeMemberView) (commerce, pricing bool) {
+	if model == nil || model.state == nil || model.state.base == nil {
+		return false, false
+	}
 	for _, feature := range model.state.base.orgShapeFeatures {
 		if strings.EqualFold(feature, "CommerceEnabled") {
 			commerce = true
@@ -243,30 +252,62 @@ func semaCommercePricingDisabled(model *semaTypeMemberView) bool {
 			pricing = true
 		}
 	}
-	return commerce && !pricing
+	return commerce, pricing
+}
+
+// Saved fields and anonymous Apex have fewer captured APIs than @IsTest locals.
+// Each observation is for a simple contract type declaration.
+func semaCommerceContractVisibilityMessage(typ typesys.TypeSymbol, member typesys.MemberSymbol, typeName string, model *semaTypeMemberView) string {
+	var name string
+	switch normalizeName(typeName) {
+	case "commercestorepricing.contractresolutionrequest":
+		name = "commercestorepricing.ContractResolutionRequest"
+	case "commercestorepricing.contractresolutionresponse":
+		name = "commercestorepricing.ContractResolutionResponse"
+	default:
+		return ""
+	}
+	commerce, pricing := semaCommercePricingFeatures(model)
+	major, ok := apexversion.Major(typ.EffectiveAPIVersion)
+	if !commerce || !ok || major < 50 || major > 68 || major == 68 && pricing {
+		return ""
+	}
+	if !member.IsTest && major != 62 && major != 67 && (pricing || major != 60 && major < 65) {
+		return ""
+	}
+	resolved := resolveNestedTypeReference(model, typ.Name, typeName)
+	if members, _, found := semaLookupTypeMembers(model, resolved); found && !members.platform && !members.sobject {
+		return ""
+	}
+	return "Type is not visible: " + name
 }
 
 func semaPlatformMemberUnavailable(version, receiver, member string) bool {
+	rng, ok := semaPlatformMemberAvailability(receiver, member)
+	return ok && !semaVersionAllows(version, rng)
+}
+
+func semaPlatformMemberAvailability(receiver, member string) (apexversion.Range, bool) {
 	member = normalizeName(member)
 	for _, owner := range semaPlatformTypeKeys(receiver) {
 		if rng, ok := observedPlatformSourceMemberAvailability[owner+"."+member]; ok {
-			return !semaVersionAllows(version, rng)
+			return rng, true
 		}
 		if rng, ok := typesys.ConnectAPIMemberAvailability(owner, member); ok {
-			return !semaVersionAllows(version, rng)
+			return rng, true
 		}
 		if rng, ok := generatedPlatformMemberAvailability[owner+"."+member]; ok {
-			return !semaVersionAllows(version, rng)
+			return rng, true
 		}
 	}
-	return false
+	return apexversion.Range{}, false
 }
 
 // Captured ConnectApi member ranges belong to the declaring class, including
 // inherited properties (capi2_assigned_outputs/org.tsv).
-func semaConnectAPIInheritedFieldUnavailable(version, receiver, member string, model *semaTypeMemberView) bool {
+func semaConnectAPIUnavailableFieldRange(version, receiver, member string, model *semaTypeMemberView) (apexversion.Range, bool) {
 	if len(receiver) < len("ConnectApi.") || !strings.EqualFold(receiver[:len("ConnectApi.")], "ConnectApi.") || model == nil {
-		return false
+		return apexversion.Range{}, false
 	}
 	seen := map[string]bool{}
 	for current := receiver; current != ""; {
@@ -275,8 +316,8 @@ func semaConnectAPIInheritedFieldUnavailable(version, receiver, member string, m
 			break
 		}
 		seen[key] = true
-		if semaPlatformMemberUnavailable(version, current, member) {
-			return true
+		if rng, ok := semaPlatformMemberAvailability(current, member); ok && !semaVersionAllows(version, rng) {
+			return rng, true
 		}
 		members, _, ok := semaLookupTypeMembers(model, current)
 		if !ok || !members.platform {
@@ -284,7 +325,7 @@ func semaConnectAPIInheritedFieldUnavailable(version, receiver, member string, m
 		}
 		current = members.superClass
 	}
-	return false
+	return apexversion.Range{}, false
 }
 
 func semaPlatformFieldPathUnavailable(version, path string) bool {
@@ -370,17 +411,43 @@ func (a *Analyzer) hasKnownAtVersion(name, version string) bool {
 // Classes below 19.0 and triggers were not captured and get no warning.
 const (
 	retiringClassAPIVersion        = "19.0"
+	retiringClassAPIVersionCode    = "GLADESEMA_VERSION_RETIRING"
 	retiringClassAPIVersionMessage = "Apex API version 19.0 is scheduled for retirement. Update to the latest API version to avoid compilation errors."
 )
 
-// NATIVE api68_native/versioning/org.tsv VERSION-DEPLOY-19 and -20:
-// a saved public class with one public static String method warns at 19.
-func capturedRetiringClass19(typ typesys.TypeSymbol) bool {
-	if typ.RequestedAPIVersion != retiringClassAPIVersion || typ.Kind != apexast.DeclarationClass || typ.NestingDepth != 0 || !typ.SourceBacked || typ.Dependency || strings.TrimSpace(typ.Namespace) != "" || len(typ.Modifiers) != 1 || !hasModifier(typ.Modifiers, "public") || len(typ.Annotations) != 0 || typ.SuperClass != "" || len(typ.Interfaces) != 0 || len(typ.Members) != 1 {
+// The retirement receipts cover single static methods and a saved class with
+// two public instance methods. The project-version fallback predates these rows.
+func capturedRetiringClass19(typ typesys.TypeSymbol, metadata typesys.ApexMetadataInput) bool {
+	if typ.RequestedAPIVersion != retiringClassAPIVersion || typ.Kind != apexast.DeclarationClass || typ.NestingDepth != 0 || !typ.SourceBacked || typ.Dependency || strings.TrimSpace(typ.Namespace) != "" || len(typ.Modifiers) != 1 || !hasModifier(typ.Modifiers, "public") || len(typ.Annotations) != 0 || typ.SuperClass != "" || len(typ.Interfaces) != 0 {
 		return false
 	}
-	method := typ.Members[0]
-	return method.Kind == apexast.DeclarationMethod && len(method.Modifiers) == 2 && hasModifier(method.Modifiers, "public") && hasModifier(method.Modifiers, "static") && strings.EqualFold(method.Type, "String") && len(method.Parameters) == 0 && len(method.Annotations) == 0 && method.HasBody
+	for _, m := range typ.Members {
+		if m.Kind != apexast.DeclarationMethod || !hasModifier(m.Modifiers, "public") || len(m.Parameters) != 0 || len(m.Annotations) != 0 || !m.HasBody {
+			return false
+		}
+	}
+	switch len(typ.Members) {
+	case 1:
+		m := typ.Members[0]
+		return len(m.Modifiers) == 2 && hasModifier(m.Modifiers, "static") &&
+			(strings.EqualFold(m.Type, "String") || metadata.SavedAPIVersion == retiringClassAPIVersion && strings.EqualFold(m.Type, "Integer"))
+	case 2:
+		a, b := typ.Members[0], typ.Members[1]
+		return metadata.SavedAPIVersion == retiringClassAPIVersion && len(a.Modifiers) == 1 && len(b.Modifiers) == 1 &&
+			(strings.EqualFold(a.Type, "Integer") && strings.EqualFold(b.Type, "Boolean") ||
+				strings.EqualFold(a.Type, "Boolean") && strings.EqualFold(b.Type, "Integer"))
+	}
+	return false
+}
+
+func (s *semaSources) markRetiringClassName(typ typesys.TypeSymbol, d *diagnostic.Diagnostic) {
+	if positions, ok := s.declarationPositionsForType(typ); ok {
+		r := positions.nameRange("class_declaration", typ.LocalName, typ.Range)
+		if r != typ.Range {
+			d.Range = &r
+			d.HasNativeTokenRange = true
+		}
+	}
 }
 
 // withSourceDiagnosticAPIVersions applies the diagnostic fallback without
@@ -413,14 +480,17 @@ func withSourceDiagnosticAPIVersions(index typesys.Index) typesys.Index {
 
 // Apex class and trigger metadata can be saved starting at API 9.0.
 func validateSavedDeclarationVersion(version string, metadata typesys.ApexMetadataInput) error {
-	if apexversion.Before(metadata.SavedAPIVersion, 9) {
+	normalized, err := apexversion.NormalizeSource(version)
+	if err != nil {
+		return err
+	}
+	if metadata.SavedAPIVersion != "" && apexversion.Before(normalized, 9) {
 		return fmt.Errorf("Apex declarations require API version 9.0 or later")
 	}
-	_, err := apexversion.PreserveSource(version)
-	return err
+	return nil
 }
 
-func sourceAPIVersionDiagnostics(index typesys.Index) []diagnostic.Diagnostic {
+func sourceAPIVersionDiagnostics(index typesys.Index, sources *semaSources) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	for _, typ := range index.Types {
 		if typ.Dependency || !typ.HasSourceSnapshot() {
@@ -433,8 +503,12 @@ func sourceAPIVersionDiagnostics(index typesys.Index) []diagnostic.Diagnostic {
 		metadata, _ := index.ApexMetadataForType(typ)
 		if err := validateSavedDeclarationVersion(version, metadata); err != nil {
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_VERSION", NativeMessage: "Invalid api version:" + version, Message: fmt.Sprintf("%s %q: %v", typ.Kind, typ.Name, err), File: typ.File, Range: &typ.Range})
-		} else if capturedRetiringClass19(typ) {
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADESEMA_VERSION_RETIRING", NativeMessage: retiringClassAPIVersionMessage, Message: retiringClassAPIVersionMessage, File: typ.File, Range: &typ.Range})
+		} else if capturedRetiringClass19(typ, metadata) {
+			warning := diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: retiringClassAPIVersionCode, NativeMessage: retiringClassAPIVersionMessage, Message: retiringClassAPIVersionMessage, File: typ.File, Range: &typ.Range}
+			if metadata.SavedAPIVersion == retiringClassAPIVersion {
+				sources.markRetiringClassName(typ, &warning)
+			}
+			diagnostics = append(diagnostics, warning)
 		}
 	}
 	for _, trigger := range index.Triggers {

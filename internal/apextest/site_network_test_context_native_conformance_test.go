@@ -35,9 +35,16 @@ func TestSiteNetworkTestContextNativeProjectRoutes(t *testing.T) {
 		ids[id] = true
 	}
 	// Each metadata route executes the same deployed synthetic observation class.
-	for _, api := range []string{"62.0", "67.0"} {
-		for _, shape := range []string{"disabled", "disabled_scratch_definition", "disabled_alternate_definition", "disabled_cumulusci", "disabled_cumulusci_template", "explicit_features", "scratch_setting", "site_metadata"} {
-			t.Run(api+"/istest/"+shape, func(t *testing.T) {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		shapes := []string{"disabled", "disabled_scratch_definition", "disabled_alternate_definition", "disabled_cumulusci", "disabled_cumulusci_template", "explicit_features", "scratch_setting", "site_metadata"}
+		route := "istest"
+		if version < 54 {
+			shapes = []string{"scratch_setting"}
+			route = "compile"
+		}
+		for _, shape := range shapes {
+			t.Run(api+"/"+route+"/"+shape, func(t *testing.T) {
 				root := t.TempDir()
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
 				configuration := "networks_disabled"
@@ -82,6 +89,28 @@ func TestSiteNetworkTestContextNativeProjectRoutes(t *testing.T) {
 				}
 				index := loadTestIndex(t, root)
 				analysis := sema.Analyze(index)
+				if route == "compile" {
+					got := map[string]string{}
+					for _, d := range analysis.Diagnostics {
+						if d.Code == "GLADESEMA028" && d.Range != nil && filepath.Base(d.File) == "AuthContextProbe.cls" {
+							got[fmt.Sprint(d.Range.Start.Line)] = d.NativeMessage
+						}
+					}
+					checked := 0
+					for _, row := range rows[1:] {
+						if row[0] != configuration || row[1] != api || row[2] != route {
+							continue
+						}
+						checked++
+						if got[row[3]] != row[4] {
+							t.Errorf("line %s: native=%q Glade=%q", row[3], row[4], got[row[3]])
+						}
+					}
+					if checked != 3 || len(got) != checked || !analysis.HasErrors() {
+						t.Fatalf("checked %d native compiler errors, Glade diagnostics=%v", checked, analysis.Diagnostics)
+					}
+					return
+				}
 				if index.HasErrors() || analysis.HasErrors() {
 					t.Fatalf("native declarations compile: %v %v", index.Diagnostics, analysis.Diagnostics)
 				}

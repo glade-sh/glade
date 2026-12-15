@@ -33,6 +33,12 @@ func TestSystemExceptionHierarchyNativeConformance(t *testing.T) {
 	if err := json.Unmarshal(caseSource, &specs); err != nil || len(specs) != 229 {
 		t.Fatalf("incomplete captured cases: %v", err)
 	}
+	controls := csv.NewReader(strings.NewReader(string(read("native/winter27_anonymous/org.tsv"))))
+	controls.Comma = '\t'
+	controlRows, err := controls.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, api := range []string{"62", "67"} {
 		t.Run(api, func(t *testing.T) {
 			var capture struct {
@@ -79,12 +85,6 @@ func TestSystemExceptionHierarchyNativeConformance(t *testing.T) {
 			}
 			// The original API rows describe an older org release. Current native
 			// controls were captured separately so those historical rows stay intact.
-			controls := csv.NewReader(strings.NewReader(string(read("native/winter27_anonymous/org.tsv"))))
-			controls.Comma = '\t'
-			controlRows, err := controls.ReadAll()
-			if err != nil {
-				t.Fatal(err)
-			}
 			controlCount := 0
 			for _, row := range controlRows[1:] {
 				if len(row) != 5 {
@@ -238,4 +238,45 @@ func TestSystemExceptionHierarchyNativeConformance(t *testing.T) {
 			}
 		})
 	}
+	t.Run("winter27Anonymous", func(t *testing.T) {
+		sources := make(map[string]string, len(specs))
+		for _, spec := range specs {
+			sources[spec.Type+"/"+spec.Operation] = spec.Source
+		}
+		seen := make(map[string]bool, len(controlRows)-1)
+		for _, row := range controlRows[1:] {
+			if len(row) != 5 || row[3] != "anonymous" {
+				t.Fatalf("invalid winter control %v", row)
+			}
+			api, sourceKey := row[0], row[1]+"/"+row[2]
+			key := api + "/" + sourceKey
+			source := sources[sourceKey]
+			if source == "" || seen[key] {
+				t.Fatalf("invalid winter control %s", key)
+			}
+			seen[key] = true
+			if api == "62.0" || api == "67.0" {
+				continue // Already replayed with the historical matrix above.
+			}
+			t.Run(key, func(t *testing.T) {
+				index := nativeBoundaryIndex(t, api, nil, nil)
+				if analysis := sema.AnalyzeAnonymous(index, source, api); analysis.HasErrors() {
+					t.Fatalf("anonymous diagnostics: %v", analysis.Diagnostics)
+				}
+				program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true})
+				_, err = runner.newMachine().Execute(program)
+				var fault *vm.RuntimeError
+				if !errors.As(err, &fault) || fault.Type+": "+fault.ExceptionMessage() != row[4] {
+					t.Fatalf("native uncaught=%s; Glade=%v", row[4], err)
+				}
+			})
+		}
+		if len(seen) != 15*19 {
+			t.Fatalf("winter controls=%d, want %d", len(seen), 15*19)
+		}
+	})
 }

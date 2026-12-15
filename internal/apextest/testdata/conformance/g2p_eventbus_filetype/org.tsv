@@ -1,0 +1,43 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G2P011_fvbrace_anonymous_50	50.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvbrace_anonymous_56	56.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvbrace_named_50	50.0	named	false	false	Invalid type: FileEvent	50.0	n/a	0
+G2P011_fvbrace_named_56	56.0	named	false	false	Invalid type: FileEvent	56.0	n/a	0
+G2P011_fvbrace_named_57	57.0	named	true	false	accepted	57.0	n/a	0
+G2P011_fvbrace_named_62	62.0	named	true	false	accepted	62.0	n/a	0
+G2P011_fvbrace_named_68	68.0	named	true	false	accepted	68.0	n/a	0
+G2P011_fvdeclonly_anonymous_50	50.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvdeclonly_anonymous_56	56.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvdeclonly_named_50	50.0	named	false	false	Invalid type: FileEvent	50.0	n/a	0
+G2P011_fvdeclonly_named_56	56.0	named	false	false	Invalid type: FileEvent	56.0	n/a	0
+G2P011_fvdeclonly_named_57	57.0	named	true	false	declared	57.0	n/a	0
+G2P011_fvdeclonly_named_62	62.0	named	true	false	declared	62.0	n/a	0
+G2P011_fvdeclonly_named_68	68.0	named	true	false	declared	68.0	n/a	0
+G2P011_fvinlinebrace_anonymous_50	50.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvinlinebrace_anonymous_56	56.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvinlinebrace_named_50	50.0	named	false	false	Invalid type: FileEvent	50.0	n/a	0
+G2P011_fvinlinebrace_named_56	56.0	named	false	false	Invalid type: FileEvent	56.0	n/a	0
+G2P011_fvinlinebrace_named_57	57.0	named	true	false	accepted	57.0	n/a	0
+G2P011_fvinlinebrace_named_62	62.0	named	true	false	accepted	62.0	n/a	0
+G2P011_fvinlinebrace_named_68	68.0	named	true	false	accepted	68.0	n/a	0
+G2P011_fvnewone_anonymous_50	50.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvnewone_anonymous_56	56.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvnewone_named_50	50.0	named	false	false	Invalid type: FileEvent	50.0	n/a	0
+G2P011_fvnewone_named_56	56.0	named	false	false	Invalid type: FileEvent	56.0	n/a	0
+G2P011_fvnewone_named_57	57.0	named	true	false	created	57.0	n/a	0
+G2P011_fvnewone_named_62	62.0	named	true	false	created	62.0	n/a	0
+G2P011_fvnewone_named_68	68.0	named	true	false	created	68.0	n/a	0
+G2P011_fvparen_anonymous_50	50.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvparen_anonymous_56	56.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvparen_named_50	50.0	named	false	false	Invalid type: FileEvent	50.0	n/a	0
+G2P011_fvparen_named_56	56.0	named	false	false	Invalid type: FileEvent	56.0	n/a	0
+G2P011_fvparen_named_57	57.0	named	true	false	accepted	57.0	n/a	0
+G2P011_fvparen_named_62	62.0	named	true	false	accepted	62.0	n/a	0
+G2P011_fvparen_named_68	68.0	named	true	false	accepted	68.0	n/a	0
+G2P011_fvvaronly_anonymous_50	50.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvvaronly_anonymous_56	56.0	anonymous	false	false	Invalid type: FileEvent	n/a	n/a	0
+G2P011_fvvaronly_named_50	50.0	named	false	false	Invalid type: FileEvent	50.0	n/a	0
+G2P011_fvvaronly_named_56	56.0	named	false	false	Invalid type: FileEvent	56.0	n/a	0
+G2P011_fvvaronly_named_57	57.0	named	true	false	System.TypeException: DML operation INSERT not allowed on FileEvent	57.0	n/a	0
+G2P011_fvvaronly_named_62	62.0	named	true	false	System.TypeException: DML operation INSERT not allowed on FileEvent	62.0	n/a	0
+G2P011_fvvaronly_named_68	68.0	named	true	false	accepted	68.0	n/a	0

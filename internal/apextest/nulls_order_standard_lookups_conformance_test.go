@@ -2,8 +2,10 @@ package apextest
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -37,17 +39,30 @@ func nullsOrderRows(t *testing.T) []nullsOrderRow {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(body)), "\n")
-	if len(lines) != 933 || lines[0] != "api\tobject\tfield\tsource\tobservation" {
-		t.Fatalf("incomplete nulls order rows: %d", len(lines))
+	if lines[0] != "api\tobject\tfield\tsource\tobservation" {
+		t.Fatal("invalid nulls order header")
 	}
+	wantCounts := map[string]int{
+		"50.0": 480, "51.0": 480, "52.0": 480, "53.0": 480,
+		"54.0": 480, "55.0": 480, "56.0": 480,
+		"62.0": 465, "67.0": 467,
+	}
+	counts := make(map[string]int, len(wantCounts))
 	var rows []nullsOrderRow
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 5)
+		if len(cells) != 5 {
+			t.Fatal("invalid nulls order row")
+		}
 		row := nullsOrderRow{api: cells[0], object: cells[1], field: cells[2], source: cells[3]}
 		if err := json.Unmarshal([]byte(cells[4]), &row.observation); err != nil {
 			t.Fatal(err)
 		}
 		rows = append(rows, row)
+		counts[row.api]++
+	}
+	if !maps.Equal(counts, wantCounts) {
+		t.Fatalf("native row counts by API = %v, want %v", counts, wantCounts)
 	}
 	return rows
 }
@@ -65,15 +80,18 @@ func nullsOrderEqual(a, b []string) bool {
 }
 
 // Native rows: nulls_order_standard_lookups org.tsv. Every probed lookup either
-// honours the NULLS clause or ignores it, the same at 62.0 and 67.0, and the
-// Glade classification follows every probed field.
+// honours the NULLS clause or ignores it, and the Glade classification
+// follows every probed field.
 func TestNullsOrderStandardLookupsClassification(t *testing.T) {
-	probed := 0
+	probed, historicalProbed := 0, 0
 	for _, row := range nullsOrderRows(t) {
 		if _, skipped := row.observation["skip"]; skipped {
 			continue
 		}
 		probed++
+		if row.api == "62.0" || row.api == "67.0" {
+			historicalProbed++
+		}
 		name := row.object + "." + row.field
 		order := nullsOrderOf(row.observation)
 		if nullsOrderUnexplained[name] {
@@ -88,37 +106,49 @@ func TestNullsOrderStandardLookupsClassification(t *testing.T) {
 			t.Errorf("%s %s: native ignores the NULLS clause=%v; Glade=%v", row.api, name, ignored, got)
 		}
 	}
-	if probed != 270 {
-		t.Fatalf("probed rows %d", probed)
+	if historicalProbed != 270 || probed-historicalProbed != 1097 {
+		t.Fatalf("probed rows = %d historical and %d new, want 270 and 1097", historicalProbed, probed-historicalProbed)
 	}
 }
 
-// The hand-written probe classes (NullCoreHand62/67) replay in Glade: each
-// natively probed core lookup returns the five native orders.
+// The hand-written probe classes replay in Glade at each captured API.
+// Every natively probed core lookup returns the five native orders.
 func TestNullsOrderStandardLookupsNativeConformance(t *testing.T) {
 	want := map[string][]string{}
+	apiVersions := map[string]bool{}
 	for _, row := range nullsOrderRows(t) {
 		if _, skipped := row.observation["skip"]; row.source == "hand" && !skipped {
 			want[row.api+"|"+row.object+"|"+row.field] = nullsOrderOf(row.observation)
+			apiVersions[row.api] = true
 		}
 	}
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
 	classes := filepath.Join(nullsOrderStandardLookupsFixture, "project", "force-app", "main", "default", "classes")
-	for _, api := range []string{"62", "67"} {
+	var selected []string
+	for api := range apiVersions {
+		name := "NullCoreHand" + strings.TrimSuffix(api, ".0")
+		template, templateAPI := "NullCoreHand67", "67.0"
+		if api == "62.0" {
+			template, templateAPI = name, api
+		}
 		for _, suffix := range []string{".cls", ".cls-meta.xml"} {
-			body, err := os.ReadFile(filepath.Join(classes, "NullCoreHand"+api+suffix))
+			body, err := os.ReadFile(filepath.Join(classes, template+suffix))
 			if err != nil {
 				t.Fatal(err)
 			}
-			writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", "NullCoreHand"+api+suffix), string(body))
+			source := strings.ReplaceAll(string(body), template, name)
+			source = strings.Replace(source, "<apiVersion>"+templateAPI+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>", 1)
+			writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", name+suffix), source)
 		}
+		selected = append(selected, name)
 	}
+	sort.Strings(selected)
 	index := loadTestIndex(t, root)
 	if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 		t.Fatalf("project compilation: %v %v", index.Diagnostics, analysis.Diagnostics)
 	}
-	run := Run(index, Options{SelectedClasses: []string{"NullCoreHand62", "NullCoreHand67"}, NoDiskCache: true, Parallelism: 1})
+	run := Run(index, Options{SelectedClasses: selected, NoDiskCache: true, Parallelism: 1})
 	seen := 0
 	for _, suite := range run.Suites {
 		for _, tc := range suite.Cases {

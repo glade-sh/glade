@@ -955,13 +955,14 @@ func snapshotAlias(value Value) aliasSnapshot {
 // valueSameHeaderAndBacking checks every Value field so scope propagation can
 // only be skipped when the store leaves the record header and backing intact.
 func valueSameHeaderAndBacking(before, after Value) bool {
-	return before.scaleZeroNumberTokenDouble == after.scaleZeroNumberTokenDouble &&
+	return before.numericOrigin == after.numericOrigin &&
 		before.datetimeWeekTerm == after.datetimeWeekTerm &&
 		before.soqlEmptyCurrencyDisplay == after.soqlEmptyCurrencyDisplay &&
 		before.soqlProjection == after.soqlProjection &&
 		before.jsonGeneratorBuffer == after.jsonGeneratorBuffer &&
 		before.platformHTTPDTO == after.platformHTTPDTO &&
 		before.projectClass == after.projectClass &&
+		before.cmsTopicFixtureObject == after.cmsTopicFixtureObject &&
 		before.classInstance == after.classInstance &&
 		before.nativePaginationCursor == after.nativePaginationCursor &&
 		before.jsonDecodedPropertyBacking == after.jsonDecodedPropertyBacking &&
@@ -969,6 +970,7 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.dependencyClassLiteral == after.dependencyClassLiteral &&
 		before.jsonCompoundAddressClassLiteral == after.jsonCompoundAddressClassLiteral &&
 		before.exceptionAnonymousCallerLine == after.exceptionAnonymousCallerLine &&
+		before.inventoryDisplayName == after.inventoryDisplayName &&
 		before.exceptionFlags == after.exceptionFlags &&
 		before.idOriginalDisplay == after.idOriginalDisplay &&
 		before.reportEmptyDimension == after.reportEmptyDimension &&
@@ -1000,7 +1002,7 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.mapKeySetSource == after.mapKeySetSource &&
 		before.mapKeySetHashes == after.mapKeySetHashes &&
 		before.nativeListElement == after.nativeListElement &&
-		before.omitMetadataSystemModstamp == after.omitMetadataSystemModstamp &&
+		before.sobjectFieldMapPolicy == after.sobjectFieldMapPolicy &&
 		sameMapIdentity(before.Fields, after.Fields) &&
 		before.optionalChecked == after.optionalChecked &&
 		sameSliceHeaderBacking(before.List, after.List) &&
@@ -3952,8 +3954,11 @@ func replaceValueAlias(value, previous, updated Value, seen map[uint64]bool) (Va
 // updated value carries the view of the variable that was mutated, which can
 // be a supertype of the field or element it is written back into.
 func aliasReplacementKeepingSlotView(slot, updated Value) Value {
-	if slot.Kind == ValueObject && updated.Kind == ValueObject && slot.Static != "" && slot.Static != updated.Static {
-		updated.Static = slot.Static
+	if slot.Kind == ValueObject && updated.Kind == ValueObject {
+		if slot.Static != "" && slot.Static != updated.Static {
+			updated.Static = slot.Static
+		}
+		updated.inventoryDisplayName = slot.inventoryDisplayName
 	}
 	return updated
 }

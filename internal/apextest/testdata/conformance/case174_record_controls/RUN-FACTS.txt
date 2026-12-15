@@ -1,0 +1,25 @@
+Captured 2026-12-06 in the same plain Developer scratch org as the grant-context
+and record-access replays. The source APIs were 50.0–61.0, 63.0–66.0 and 68.0.
+The synthetic actor ran as Standard User and then Marketing User under the
+same object grant. The control scripts retained their query order, ownership,
+and access-level routes. The anonymous and named sequences ran in separate
+transactions. The permission change and runAs sequences ran through saved Apex
+tests. The administrator queried the profile permissions.
+The Tooling API verified the saved class versions. Each added API produced
+38 observations across the two profiles.
+The API 62.0 control matched all existing rows for that API.
+
+Recaptured 2026-12-07 in one fresh plain Developer scratch org.
+Two independent replays covered every source API from 50.0 through 68.0.
+Each replay produced 38 observations per API across Standard User and Marketing
+User. The probes used the same object grant, query order, ownership, and access
+routes. Each anonymous probe and saved test ran in its own transaction.
+The Tooling API verified all 76 saved class versions. The Apex and deploy
+requests completed at every tested source version. The API 68.0 describe
+identified PermissionSet as the sole target of ObjectPermissions.ParentId.
+
+org.tsv lines 720–1441 contain the first replay and lines 1442–2163 contain the
+second. The replays agreed with each other and with all previously recorded
+outcomes. Both replays include the four API 62.0 profile-order and profile-global
+observations absent from the earlier run. The scratch org was deleted and the
+Dev Hub reported zero matching active scratch orgs.

@@ -1,0 +1,2 @@
+Captured 2026-12-06 at APIs 50.0–61.0, 63.0–66.0 and 68.0 in one Developer scratch org.
+The Apex classes were pinned to each source API. The three routes were anonymous Apex, a named test assertion and an authenticated Apex REST GET.

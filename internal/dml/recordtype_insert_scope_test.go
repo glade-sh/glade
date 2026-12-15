@@ -56,3 +56,72 @@ func TestApexRecordTypeInsertPreservesAssignedDefaults(t *testing.T) {
 		})
 	}
 }
+
+func TestInsertRecordTypeDefaultRespectsLegacyNullMarker(t *testing.T) {
+	org := testOrg()
+	engine := NewEngine(&org)
+	const typeID storage.ID = "012000000000101AAA"
+	definition := storage.ObjectDefinition{
+		APIName: "ScopedRecord__c",
+		RecordTypes: []storage.RecordTypeInfo{{
+			ID: typeID, DeveloperName: "Assigned", Active: true, Available: true, Default: true,
+		}},
+	}
+	for _, field := range []string{"RecordTypeId", "recordtypeid"} {
+		t.Run(field, func(t *testing.T) {
+			record := storage.Record{Object: definition.APIName, ExplicitNulls: map[string]bool{field: true}}
+			engine.applyDefaultRecordTypeID(definition.APIName, definition, &record)
+			if value, present := record.GetField("RecordTypeId"); present {
+				t.Fatalf("explicit null marker was defaulted to %v", value)
+			}
+		})
+	}
+}
+
+func TestRecordTypeSelectionPrefersExactImportedID(t *testing.T) {
+	const short storage.ID = "012000000000101"
+	long := storage.ID(storage.ID18(string(short)))
+	for _, tc := range []struct {
+		name         string
+		exact, alias storage.ID
+	}{
+		{"short exact", short, long},
+		{"checksum exact", long, short},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			definition := storage.ObjectDefinition{
+				APIName: "ScopedRecord__c",
+				RecordTypes: []storage.RecordTypeInfo{
+					{ID: tc.alias, Unavailable: true, PicklistDefaults: map[string]string{"Status__c": "Other"}},
+					{ID: tc.exact, Available: true, PicklistDefaults: map[string]string{"Status__c": "Exact"}},
+				},
+			}
+			if recordTypeUnavailable(definition, tc.exact) {
+				t.Error("availability came from the other imported record type")
+			}
+			record := storage.Record{Fields: map[string]storage.Value{"RecordTypeId": storage.IDValue(tc.exact)}}
+			field := storage.Field{APIName: "Status__c", Type: storage.FieldPicklist}
+			if got, ok := storage.DefaultValueForRecordField(definition, record, field); !ok || got.String != "Exact" {
+				t.Errorf("picklist default=%v, exists=%t; want Exact", got, ok)
+			}
+		})
+	}
+}
+
+func TestUpdateRecordTypeDefaultClearsLegacyNullMarker(t *testing.T) {
+	const typeID storage.ID = "012000000000101AAA"
+	definition := storage.ObjectDefinition{
+		APIName: "ScopedRecord__c",
+		RecordTypes: []storage.RecordTypeInfo{{
+			ID: typeID, DeveloperName: "Assigned", Active: true, Available: true, Default: true,
+		}},
+	}
+	record := storage.Record{Object: definition.APIName, ExplicitNulls: map[string]bool{"recordtypeid": true}}
+	applyUpdateNullRecordTypeDefault(definition, &record)
+	if got, ok := record.GetField("RecordTypeId"); !ok || got.ID != typeID {
+		t.Fatalf("defaulted RecordTypeId=%v, exists=%t; want the profile default", got, ok)
+	}
+	if record.HasExplicitNull("RecordTypeId") {
+		t.Fatal("legacy explicit null still shadows the defaulted record type")
+	}
+}

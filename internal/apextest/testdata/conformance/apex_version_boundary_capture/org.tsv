@@ -12,3 +12,91 @@ FormulaProbe	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertio
 PauseProbe	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	50.0	n/a	n/a
 OverrideProbe	64.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	64.0	n/a	n/a
 OverrideProbe	65.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	65.0	n/a	n/a
+UuidProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	51.0	n/a	n/a
+UrlProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|Url:[delegate=<instance-url>]	51.0	n/a	n/a
+CoalesceProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	51.0	n/a	n/a
+ComparatorProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	51.0	n/a	n/a
+ZipProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	51.0	n/a	n/a
+FormulaProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	51.0	n/a	n/a
+PauseProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	51.0	n/a	n/a
+OverrideProbe	51.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	51.0	n/a	n/a
+CoalesceProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	52.0	n/a	n/a
+UuidProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	52.0	n/a	n/a
+ZipProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	52.0	n/a	n/a
+OverrideProbe	52.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	52.0	n/a	n/a
+UrlProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|Url:[delegate=<instance-url>]	52.0	n/a	n/a
+ComparatorProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	52.0	n/a	n/a
+FormulaProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	52.0	n/a	n/a
+PauseProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	52.0	n/a	n/a
+OverrideProbe	53.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	53.0	n/a	n/a
+UrlProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|Url:[delegate=<instance-url>]	53.0	n/a	n/a
+CoalesceProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	53.0	n/a	n/a
+UuidProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	53.0	n/a	n/a
+ComparatorProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	53.0	n/a	n/a
+ZipProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	53.0	n/a	n/a
+FormulaProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	53.0	n/a	n/a
+PauseProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	53.0	n/a	n/a
+UuidProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	54.0	n/a	n/a
+ZipProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	54.0	n/a	n/a
+UrlProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|Url:[delegate=<instance-url>]	54.0	n/a	n/a
+CoalesceProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	54.0	n/a	n/a
+ComparatorProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	54.0	n/a	n/a
+FormulaProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	54.0	n/a	n/a
+PauseProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	54.0	n/a	n/a
+OverrideProbe	54.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	54.0	n/a	n/a
+UuidProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	55.0	n/a	n/a
+UrlProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|Url:[delegate=<instance-url>]	55.0	n/a	n/a
+CoalesceProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	55.0	n/a	n/a
+ComparatorProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	55.0	n/a	n/a
+ZipProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	55.0	n/a	n/a
+FormulaProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	55.0	n/a	n/a
+PauseProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	55.0	n/a	n/a
+OverrideProbe	55.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	55.0	n/a	n/a
+UrlProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|Url:[delegate=<instance-url>]	56.0	n/a	n/a
+CoalesceProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	56.0	n/a	n/a
+UuidProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	56.0	n/a	n/a
+ComparatorProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	56.0	n/a	n/a
+ZipProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	56.0	n/a	n/a
+FormulaProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	56.0	n/a	n/a
+PauseProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	56.0	n/a	n/a
+OverrideProbe	56.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	56.0	n/a	n/a
+UrlProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|Url:[delegate=<instance-url>]	57.0	n/a	n/a
+CoalesceProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	57.0	n/a	n/a
+UuidProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	57.0	n/a	n/a
+ComparatorProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	57.0	n/a	n/a
+ZipProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	57.0	n/a	n/a
+FormulaProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	57.0	n/a	n/a
+PauseProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	57.0	n/a	n/a
+OverrideProbe	57.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	57.0	n/a	n/a
+UrlProbe	61.0	istest	false	false	UrlProbe: Method was removed after version 58.0: getSalesforceBaseUrl	61.0	n/a	n/a
+CoalesceProbe	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	61.0	n/a	n/a
+UuidProbe	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	61.0	n/a	n/a
+ComparatorProbe	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	61.0	n/a	n/a
+ZipProbe	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	61.0	n/a	n/a
+FormulaProbe	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	61.0	n/a	n/a
+PauseProbe	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	61.0	n/a	n/a
+OverrideProbe	61.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	61.0	n/a	n/a
+UrlProbe	66.0	istest	false	false	UrlProbe: Method was removed after version 58.0: getSalesforceBaseUrl	66.0	n/a	n/a
+CoalesceProbe	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	66.0	n/a	n/a
+UuidProbe	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	66.0	n/a	n/a
+ComparatorProbe	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	66.0	n/a	n/a
+ZipProbe	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	66.0	n/a	n/a
+FormulaProbe	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	66.0	n/a	n/a
+PauseProbe	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	66.0	n/a	n/a
+OverrideProbe	66.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	66.0	n/a	n/a
+UrlProbe	67.0	istest	false	false	UrlProbe: Method was removed after version 58.0: getSalesforceBaseUrl	67.0	n/a	n/a
+CoalesceProbe	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	67.0	n/a	n/a
+UuidProbe	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	67.0	n/a	n/a
+ComparatorProbe	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	67.0	n/a	n/a
+ZipProbe	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	67.0	n/a	n/a
+FormulaProbe	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	67.0	n/a	n/a
+PauseProbe	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	67.0	n/a	n/a
+OverrideProbe	67.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	67.0	n/a	n/a
+UrlProbe	68.0	istest	false	false	UrlProbe: Method was removed after version 58.0: getSalesforceBaseUrl	68.0	n/a	n/a
+CoalesceProbe	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: COAL_OBS|fallback	68.0	n/a	n/a
+UuidProbe	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: UUID_OBS|true	68.0	n/a	n/a
+ComparatorProbe	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CMP_OBS|a,b	68.0	n/a	n/a
+ZipProbe	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: ZIP_OBS|616c706861	68.0	n/a	n/a
+FormulaProbe	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FORM_OBS|A / B	68.0	n/a	n/a
+PauseProbe	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAUSE_OBS|PAUSED	68.0	n/a	n/a
+OverrideProbe	68.0	istest	false	false	OverrideProbe: Cannot reduce the visibility of method: void OverrideProbe.Sub.run()	68.0	n/a	n/a

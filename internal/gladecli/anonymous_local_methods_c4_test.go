@@ -16,7 +16,7 @@ import (
 )
 
 // The rows in ../apextest/testdata/conformance/anonymous_local_methods_c4
-// (captured 2026-11-07, sf apex run at API 62.0 and 67.0): anonymous blocks
+// (captured with Salesforce executeAnonymous at APIs 50.0 through 68.0): anonymous blocks
 // that declare methods (static, void, returning, overloaded, recursive,
 // forward-referenced, with modifiers, reading and writing top-level
 // variables, beside a local class) and call them. DEBUG rows list the CAP|lm|
@@ -32,7 +32,7 @@ func TestAnonymousLocalMethodsC4OrgRows(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 51 {
+	if err != nil || len(rows) != 1+19*25 {
 		t.Fatalf("rows=%d err=%v", len(rows), err)
 	}
 	for _, row := range rows[1:] {

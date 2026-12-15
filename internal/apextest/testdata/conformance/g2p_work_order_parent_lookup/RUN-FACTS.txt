@@ -1,0 +1,29 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Capture interval (UTC): 2026-12-02T17:27:59Z to 2026-12-02T17:31:29.013470Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org with Field Service enabled. The repository
+capture-conformance flow ran cases.py through Tooling REST executeAnonymous
+at each endpoint version. The exception transport rolled back each transaction.
+P1 through P3 were repeated with P4 on the same org. All repeated rows agreed.
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records.
+
+P1 attempts to insert a second WorkOrder with the original first 15 characters
+and a different checksum. The count includes both synthetic subjects.
+P2 submits that 15-character parent reference and queries the saved WorkPlan.
+WorkOrderId=original means the returned lookup equaled the allocated order ID.
+P3 attempts two noncanonical WorkOrders with the same 15-character prefix and
+submits the corresponding short parent. The rejected plan has no saved row.
+P4 records the status, message and field names for a missing WorkOrder parent,
+first with WorkOrderId omitted and then with the same ID supplied. <short>
+stands for the supplied 15-character ID. A trailing colon marks an empty
+field list. Compile errors preserve the line in the compact driver script.
+
+NOT-CAPTURABLE: two persisted WorkOrders with the same first 15 characters
+and distinct suffixes. Native DML rejected the contender at all 19 APIs (P1).
+NOT-CAPTURABLE: a persisted WorkPlan's WorkOrderId with two such parents.
+The WorkPlan constructor rejected ParentRecordId at 50.0 through 53.0. At
+54.0 through 68.0 both seed inserts failed and the plan insert failed (P3).
+The blank lookup for ambiguous imported keys is a Glade fixture behavior.

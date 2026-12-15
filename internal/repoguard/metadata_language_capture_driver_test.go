@@ -38,13 +38,13 @@ func TestMetadataLanguageDescribeAnonymousAndNamedCaptureDriverRegistered(t *tes
 				if err := format.Node(&source, positions, expr.X); err != nil {
 					t.Fatal(err)
 				}
-				if source.String() == `runNativeProjectRoutes(t, "metadata_language_describe", "LocaleRuleProbeTest", []string{"62.0", "67.0"}, 6)` {
+				if source.String() == `runNativeProjectRouteVersions(t, "metadata_language_describe", "LocaleRuleProbeTest", []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}, []string{"62.0", "67.0"}, 6, 6)` {
 					registered++
 				}
 			}
 		}
 	}
 	if registered != 1 {
-		t.Fatalf("metadata Language captures have %d conformance drivers, want one covering six methods on anonymous and named routes at API 62/67", registered)
+		t.Fatalf("metadata Language captures have %d conformance drivers, want one covering six methods on the anonymous 62/67 and named 50–68 routes", registered)
 	}
 }

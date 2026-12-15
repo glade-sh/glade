@@ -35,3 +35,309 @@ api	route	case	outcome	expected	source_sha256
 62.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
 67.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
 67.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+50.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+50.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+50.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+50.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+50.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+50.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+50.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+50.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+50.0	isTest	clear	observation	{"recordName":"first","size":0}	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	isTest	copy	observation	{"recordName":"first","size":0}	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	ce35882caf558b8234192837037d2092e8704873283f048b23f0bc5b30a0fc40
+50.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+50.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+51.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+51.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+51.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+51.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+51.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+51.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+51.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+51.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+51.0	isTest	clear	observation	{"recordName":"first","size":0}	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	isTest	copy	observation	{"recordName":"first","size":0}	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	18c98d337b401b5a5c72da1987d14843ba666467c376897b1478b31a183fa371
+51.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+51.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+52.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+52.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+52.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+52.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+52.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+52.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+52.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+52.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+52.0	isTest	clear	observation	{"recordName":"first","size":0}	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	isTest	copy	observation	{"recordName":"first","size":0}	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	16f74c1803027f5f81975a5f996cc06932893e95038053c29a407f14c9d95d3b
+52.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+52.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+53.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+53.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+53.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+53.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+53.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+53.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+53.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+53.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+53.0	isTest	clear	observation	{"recordName":"first","size":0}	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	isTest	copy	observation	{"recordName":"first","size":0}	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	a983551614f7440e069cffc96929d16ceddef626a21ad3115b2e82136eb99d4e
+53.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+53.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+54.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+54.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+54.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+54.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+54.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+54.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+54.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+54.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+54.0	isTest	clear	observation	{"recordName":"first","size":0}	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	isTest	copy	observation	{"recordName":"first","size":0}	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	f0433dd5309aa4f9f906002431f494af9612d7200fd6b3a6b04fe86a6707535c
+54.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+54.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+55.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+55.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+55.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+55.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+55.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+55.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+55.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+55.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+55.0	isTest	clear	observation	{"recordName":"first","size":0}	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	isTest	copy	observation	{"recordName":"first","size":0}	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	f5cb3d8c79c68e8fe31f739a5edd7e4bbc594bfa3a6a1aace556da3dfc740032
+55.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+55.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+56.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+56.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+56.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+56.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+56.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+56.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+56.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+56.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+56.0	isTest	clear	observation	{"recordName":"first","size":0}	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	isTest	copy	observation	{"recordName":"first","size":0}	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	15a96ed3448c446895a8f0d47b21bfd2361a3e63cbc3434c89950b7ff4d9f994
+56.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+56.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+57.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+57.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+57.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+57.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+57.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+57.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+57.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+57.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+57.0	isTest	clear	observation	{"recordName":"first","size":0}	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	isTest	copy	observation	{"recordName":"first","size":0}	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	c472c9e47ca3fefd57a77a110e0df21dd6b19e079bf01887d3f69cce6843f7e5
+57.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+57.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+58.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+58.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+58.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+58.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+58.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+58.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+58.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+58.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+58.0	isTest	clear	observation	{"recordName":"first","size":0}	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	isTest	copy	observation	{"recordName":"first","size":0}	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	7474f451ccb366c18744595bd90aaba5063ded564f3d75b5b2f72bf66feb1212
+58.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+58.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+59.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+59.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+59.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+59.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+59.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+59.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+59.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+59.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+59.0	isTest	clear	observation	{"recordName":"first","size":0}	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	isTest	copy	observation	{"recordName":"first","size":0}	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	2238fd24b8516b264780d7fb69b076459da435568cede4c414ced21222d2b6cb
+59.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+59.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+60.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+60.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+60.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+60.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+60.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+60.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+60.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+60.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+60.0	isTest	clear	observation	{"recordName":"first","size":0}	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	isTest	copy	observation	{"recordName":"first","size":0}	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	07cd920a978bdb5c829018b11f424d76b27aa423bb056ae406d4f4e72bc3b395
+60.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+60.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+61.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+61.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+61.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+61.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+61.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+61.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+61.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+61.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+61.0	isTest	clear	observation	{"recordName":"first","size":0}	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	isTest	copy	observation	{"recordName":"first","size":0}	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	ec3959c7526674b5100874a17dc6373b3b77c18258a9c6c0ae5f6846f10f12db
+61.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+61.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+63.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+63.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+63.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+63.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+63.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+63.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+63.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+63.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+63.0	isTest	clear	observation	{"recordName":"first","size":0}	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	isTest	copy	observation	{"recordName":"first","size":0}	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	a10c5292837f40a4dd072f10e8956e24804342b96f2dd24181e3d1e1bcbdfb88
+63.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+63.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+64.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+64.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+64.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+64.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+64.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+64.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+64.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+64.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+64.0	isTest	clear	observation	{"recordName":"first","size":0}	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	isTest	copy	observation	{"recordName":"first","size":0}	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	66bd8f439dd10e472d97c33cfa4e1be563eb2fe59ddbae8dbe3fd1606a8fe4ed
+64.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+64.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+65.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+65.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+65.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+65.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+65.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+65.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+65.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+65.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+65.0	isTest	clear	observation	{"recordName":"first","size":0}	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	isTest	copy	observation	{"recordName":"first","size":0}	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	e8cb771fb030a93026867043bfd028681e224362d7072ac18954d08a4d0b5307
+65.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+65.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+66.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+66.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+66.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+66.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+66.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+66.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+66.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+66.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+66.0	isTest	clear	observation	{"recordName":"first","size":0}	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	isTest	copy	observation	{"recordName":"first","size":0}	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	b324ed5ab885cc6a8b9cc8f043c587843638be9cc46f8afc3b80bc7389e6b758
+66.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+66.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22
+68.0	anonymous	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	8ff15a8d692bc0b27b1884deb9620c8efd341415513d6929ebed2b2de78b36d4
+68.0	anonymous	put	fatal	"System.FinalException: Collection is read-only"	c196d674c35bf2b285f55df836187c3e8781f75f04c3803c04d94aa7def77e07
+68.0	anonymous	remove	fatal	"System.FinalException: Collection is read-only"	ca2ddbb4818f0f0a373b431e7a49be251a2690fd02af62e310a39126b28272e9
+68.0	anonymous	clear	observation	{"recordName":"first","size":0}	69ad995e5ddbec592acd0232e52594ee42c05bad18293c4c98809ac79d186bf2
+68.0	anonymous	putAll	fatal	"System.FinalException: Collection is read-only"	23208f6a6441b850af72bfcf3cedcc4e066e59fef8e0935ffec3788ec37d4e38
+68.0	anonymous	copy	observation	{"recordName":"first","size":0}	0f53c238d1212f2470b439f1d7e7941afd0c54f63984eb43d901d05f62440750
+68.0	anonymous	relationship	observation	{"recordName":"second","mapName":"second"}	7e4e0bd54f7a6f0d93dae8a52a644825c283d8d6b2e45a2dc95e73a64a3e3899
+68.0	anonymous	clone	observation	{"recordName":"first","mapName":"second"}	61cd71337e1f673dda3f38ea5f0f39d81614c822c1193d9a6d6d180e1c4e03cb
+68.0	isTest	clear	observation	{"recordName":"first","size":0}	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	isTest	clone	observation	{"recordName":"first","mapName":"second"}	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	isTest	copy	observation	{"recordName":"first","size":0}	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	isTest	put	fatal	"System.FinalException: Collection is read-only"	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	isTest	putAll	fatal	"System.FinalException: Collection is read-only"	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	isTest	relationship	observation	{"recordName":"second","mapName":"second"}	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	isTest	remove	fatal	"System.FinalException: Collection is read-only"	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	isTest	snapshot	observation	{"freshAdded":true,"hasAdded":false,"recordName":"second","mapName":"first"}	9cab84f09582f0eb01b625ef467dcab092101dde9b9a4feba7fa1d31566e646a
+68.0	anonymous	emptyPut	fatal	"System.FinalException: Collection is read-only"	625a16af679de763455e3307e8416f9e59131c690182684f187ef1f2a3ad3765
+68.0	anonymous	clearThenPut	fatal	"System.FinalException: Collection is read-only"	b137a7669d465b65c2d7c1fd876da2bd8bc9997f5de82d07fdd793ab3876fa22

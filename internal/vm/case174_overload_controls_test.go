@@ -264,13 +264,8 @@ func TestCase174CapturedUserShapeLoop(t *testing.T) {
 				var source strings.Builder
 				source.Write(native)
 				count := 0
-				nativeAPI := api
-				// Only the std-object shape loop has literal API 68 evidence.
-				if api == "68.0" && group != "std-object" {
-					nativeAPI = "67.0"
-				}
 				for _, row := range rows[1:] {
-					if row[0] != nativeAPI || row[1] != group || row[2] != "anonymous" || row[3] == "cold" || row[3] == "sequence" {
+					if row[0] != api || row[1] != group || row[2] != "anonymous" || row[3] == "cold" || row[3] == "sequence" {
 						continue
 					}
 					key := strings.Join([]string{row[3], strings.ToUpper(row[5]), row[4]}, "|")

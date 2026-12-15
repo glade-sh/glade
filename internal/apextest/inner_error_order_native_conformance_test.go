@@ -11,8 +11,8 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 )
 
-// Native capture error-order-inner (deploy of OrdA at API 62.0 and
-// 67.0, identical): errors inside an inner type are reported before the outer
+// Native capture error-order-inner (deploy of OrdA at API 50.0–68.0,
+// identical): errors inside an inner type are reported before the outer
 // class's own method errors, each scope in source order. The @IsTest route
 // deploys the same OrdA beside a test class that uses it; the runner must
 // report the compile failure and the analysis keeps the captured OrdA order.
@@ -37,7 +37,7 @@ func TestInnerErrorOrderNativeConformance(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(string(raw)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 3 || strings.Join(rows[0], ",") != "id,api,route,compiled,outcome" {
+	if err != nil || len(rows) != 20 || strings.Join(rows[0], ",") != "id,api,route,compiled,outcome" {
 		t.Fatalf("incomplete native table: %v", err)
 	}
 	for _, row := range rows[1:] {

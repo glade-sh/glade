@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -23,7 +24,7 @@ func unescapeJunctionTSV(s string) string {
 // Native anonymous-route (administrator) rows of the two-parent
 // ControlledByParent junction capture: with-sharing and USER_MODE select
 // counts, UserRecordAccess rows and the ten USER_MODE mutations; see
-// testdata/conformance/junction_anonymous/ORG-RUN.txt.
+// testdata/conformance/junction_anonymous/RUN-FACTS.txt.
 func TestJunctionAnonymousNativeConformance(t *testing.T) {
 	const family = "testdata/conformance/junction_anonymous"
 	file, err := os.Open(filepath.Join(family, "org.tsv"))
@@ -43,8 +44,8 @@ func TestJunctionAnonymousNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
-		api := api
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		runConformanceSubtestParallel(t, api, func(t *testing.T) {
 			wantSelects := map[string]int{}
 			var wantAccess []string
@@ -107,13 +108,21 @@ func TestJunctionAnonymousNativeConformance(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			body := string(probeBytes)
+			if api != "62.0" && api != "67.0" {
+				// The native anonymous entry point delegates to a saved with-sharing class.
+				class := filepath.Join(root, "force-app/main/default/classes/IspJunctionReplay")
+				writeFile(t, class+".cls", "public with sharing class IspJunctionReplay { public static void run() {\n"+body+"\n} }")
+				writeFile(t, class+".cls-meta.xml", gapClassMeta(api))
+				body = "IspJunctionReplay.run();"
+			}
 			index := loadTestIndex(t, root)
 			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 				t.Fatalf("native compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
 			}
 			org := capturedFixtureOrg(t, index, api)
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			program, err := vm.CompileAnonymousWithOptions(string(probeBytes), vm.CompileOptions{APIVersion: api})
+			program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatalf("anonymous compile: %v", err)
 			}

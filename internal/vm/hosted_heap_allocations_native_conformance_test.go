@@ -20,11 +20,29 @@ func TestHostedHeapAllocationsNativeConformance(t *testing.T) {
 	reader := csv.NewReader(f)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 61 {
+	if err != nil || len(rows) != 572 {
 		t.Fatalf("native allocation rows = %d, err = %v", len(rows), err)
 	}
+	observations := make(map[string][]string)
 	for _, row := range rows[1:] {
-		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
+		key := strings.Join(row[:3], "/")
+		observations[key] = append(observations[key], row[3])
+	}
+	for _, row := range rows[1:] {
+		key := strings.Join(row[:3], "/")
+		values := observations[key]
+		if len(values) == 0 {
+			continue
+		}
+		delete(observations, key)
+		t.Run(key, func(t *testing.T) {
+			observationsPerCase := 1
+			if key == "58.0/anonymous/analytics_id" {
+				observationsPerCase = 2
+			}
+			if len(values) != observationsPerCase || len(values) == 2 && values[0] == values[1] {
+				t.Fatalf("native heap observations = %v, want %d distinct values", values, observationsPerCase)
+			}
 			api, route, shape := row[0], row[1], row[2]
 			want, err := strconv.Atoi(row[3])
 			if err != nil {
@@ -120,8 +138,17 @@ Integer after = (Integer) values.get('heap') + before;`
 					t.Fatal(err)
 				}
 			}
-			body := compile(fmt.Sprintf("%s\nInteger before = Limits.getHeapSize();\n%s\n%s\n%s\nSystem.assertEquals(%d, after - before);",
-				warm, operation, sample, verify, want))
+			assertion := fmt.Sprintf("System.assertEquals(%d, after - before);", want)
+			if len(values) > 1 {
+				for _, value := range values[1:] {
+					if _, err := strconv.Atoi(value); err != nil {
+						t.Fatal(err)
+					}
+				}
+				assertion = "System.assert(new List<Integer>{" + strings.Join(values, ",") + "}.contains(after - before));"
+			}
+			body := compile(fmt.Sprintf("%s\nInteger before = Limits.getHeapSize();\n%s\n%s\n%s\n%s",
+				warm, operation, sample, verify, assertion))
 			switch route {
 			case "anonymous":
 				_, err = machine.Execute(body)

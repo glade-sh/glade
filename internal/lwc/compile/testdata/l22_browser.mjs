@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import observeDOM from "./l22_dom_observer.mjs";
-import overlayAction from "./l22_overlay_actions.mjs";
+import overlayAction, { hasFollowUp } from "./l22_overlay_actions.mjs";
 
 const config = JSON.parse(fs.readFileSync(0, "utf8"));
 const { chromium } = createRequire(import.meta.url)(config.playwrightModule);
@@ -51,12 +51,18 @@ async function waitRow(page, id, stages) {
 
 try {
   const values = {}, errors = {};
-  let next = 0;
-  async function worker() {
+  const specs = config.specs.values();
+  async function newPage() {
     const page = await browser.newPage();
+    await page.addInitScript({ content: `window.l22ObserveDOM = ${observeDOM};` });
+    return page;
+  }
+  async function worker() {
+    const workerPage = await newPage();
     try {
-      while (next < config.specs.length) {
-        const spec = config.specs[next++];
+      for (const spec of specs) {
+        // A paused clock is scoped to the rows that require close sequencing.
+        const page = hasFollowUp(spec) ? await newPage() : workerPage;
         try {
           await page.goto(config.url + "?c__case=" + encodeURIComponent(spec.id), {
             waitUntil: "domcontentloaded", timeout: 30000,
@@ -67,15 +73,9 @@ try {
             value = await waitRow(page, spec.id, ["interaction-ready", "done"]);
             if (value.stage !== "done") {
               const snapshots = [await page.evaluate(observeDOM)];
-              const actions = [(await overlayAction(page, spec)).observation];
-              if (spec.operation === "open_twice") {
-                actions.push((await overlayAction(page, spec)).observation);
-              }
-              if (spec.operation === "reopen" && actions[0].performed) {
-                await page.locator("[data-l22-host] [data-reopen]").evaluate(node => node.click());
-                actions.push((await overlayAction(page, spec)).observation);
-              }
-              snapshots.push(await page.evaluate(observeDOM));
+              const { observation, followUp, checkpoint } = await overlayAction(page, spec);
+              const actions = followUp ? [observation, followUp] : [observation];
+              snapshots.push(checkpoint ?? await page.evaluate(observeDOM));
               await page.locator("[data-l22-host] [data-finish]").evaluate(node => node.click());
               value = await waitRow(page, spec.id, ["done"]);
               if (!value.observation || typeof value.observation !== "object") {
@@ -90,10 +90,12 @@ try {
         } catch (error) {
           if (page.isClosed() || !browser.isConnected()) throw error;
           errors[spec.id] = error.message;
+        } finally {
+          if (page !== workerPage) await page.close();
         }
       }
     } finally {
-      await page.close();
+      await workerPage.close();
     }
   }
   // Independent pages retain each row's complete observation windows.

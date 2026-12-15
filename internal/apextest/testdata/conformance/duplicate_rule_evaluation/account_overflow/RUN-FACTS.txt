@@ -32,3 +32,78 @@ The rows record match labels and confidences. Neither they nor the replay test
 specify the shuffled seed names, their mapping to labels or the search Account
 used by the driver. The transaction counts and timing alone cannot reproduce
 those inputs. No scratch org was created and no new native rows were recorded.
+
+2026-12-06 capture for APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+A single fresh Developer Edition scratch org ran all 37 checked-in methods
+from cases.json, with two anonymous and two @IsTest observations per method
+and API. The standard cases used the default Account, Contact and Lead
+duplicate rules and the checked-in Ext__c permission set assignment. The custom
+exact and fuzzy rules were enabled in separate phases with the standard
+Account rule disabled.
+
+Version-suffixed copies of the existing helper and test classes ran side by
+side. Tooling API verified each saved class's ApiVersion. Anonymous Apex used
+the matching Tooling API endpoint. Each observation came from the full framed
+assertion with the expected method, route flag and payload length.
+
+The appended 2516 observations agree across repeats. The committed-seed
+driver described above is still unavailable. The original committed and
+committedSettled240 rows were preserved.
+org.tsv after this capture sha256: 796be2af470915f050ed25567a0d2de2db7a31d650733f23c67188ee679a5b0c
+
+2026-12-07 independent recapture for APIs 50.0 through 68.0 inclusive
+One fresh 30-day Developer Edition scratch org ran all 37 methods in
+cases.json for account, overfull, customExact and customFuzzy, including
+the controls embedded in those methods. The default Account, Contact and
+Lead rules and checked-in ExtAccess permission set were used for the
+standard cases. The custom rules ran in separate phases with the standard
+Account rule disabled, using the checked-in custom matching and duplicate
+rules and the scratch org's retrieved standard rule metadata.
+
+Tooling API read back each version-suffixed helper and test class's saved
+ApiVersion. Anonymous Apex used the corresponding Tooling API version.
+Repeat values 3 and 4 distinguish this capture from earlier runs. Each
+repeat ran each anonymous method in its own transaction and submitted a
+separate Apex test job per group. All 2812 observations had complete
+assertion frames and agreed with the existing rows for their API and route.
+There were no compilation or deployment errors for these cases. The Dev
+Hub active scratch record went from 1 to 0 and the local target no longer
+resolved after deletion.
+
+Both routes completed at API 50.0 for all 37 checked-in methods.
+org.tsv after this capture sha256: bffdec62a27e3f32672c6742f4bcdb16877bd1f7e92a070b35f55c341bcca2cc
+
+2026-12-07 fresh capture for APIs 50.0 through 68.0 inclusive
+Capture started 2026-12-07T11:52:23 UTC and ended 2026-12-07T12:06:39 UTC.
+One fresh 30-day Developer Edition scratch org ran the 37 checked-in methods
+from cases.json and their embedded controls. Standard cases used the default
+Account, Contact and Lead rules and the checked-in ExtAccess permission set.
+The custom exact and fuzzy rules ran in separate phases with the standard
+Account rule disabled.
+
+Tooling API verified the saved version of each version-suffixed class.
+Each anonymous method ran in its own transaction on its corresponding Tooling
+API endpoint. Each saved test class ran in a separate synchronous request
+per group, API and repeat. Both routes ran twice at every API. Repeat values
+5 and 6 identify the new observations.
+
+All 2812 complete assertion frames match the prior native observations at
+their respective APIs and routes. No compile or deployment errors occurred.
+After deletion, the Dev Hub reported no active record for the scratch org
+and its local authorization no longer resolved.
+org.tsv after this capture sha256: 605891351cf209fcdab8dc52974948b5f5dfce5b08be257c2394da87ea917185
+
+## NEIGHBOR PROBES
+
+- NEEDS-CAPTURE — Anonymous committedEqual and committedShuffled with immediate
+  search (committed) and with a 240-second wait after the last seed transaction
+  (committedSettled240) at APIs 50.0–61.0, 63.0–66.0 and 68.0. The 12 historical
+  rows in org.tsv cover APIs 62.0 and 67.0. The original committed-driver.py,
+  exact seed field values in label order and search Account field values are
+  unavailable. Recover them before running on a campaign scratch org. Insert
+  the 120 seeds in three committed transactions of 40, search in a separate
+  transaction, then delete the seeds and verify that zero remain. Use two
+  immediate repeats and one settled repeat per variant and API, matching the
+  historical protocol. Record each result as an observation because the
+  returned member sets varied across immediate repeats and remained partial
+  or gapped after settling.

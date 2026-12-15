@@ -1,0 +1,18 @@
+Observed 2026-12-06 UTC in a Developer scratch org with Person Accounts enabled.
+Deployed the fixture Account and Person Account record types and profiles. Deployed matching API versions of the review class and its test, with distinct class names for each API. The anonymous invocation used the fixture review code and the row API. The synchronous test invoked the same cases as the restricted review user. Decoded debug-log separators and removed platform record identifiers from diagnostics.
+
+Salesforce native capture, 2026-12-02 09:27 UTC through 2026-12-02 10:00 UTC.
+One fresh Developer scratch org with Person Accounts enabled.
+Captured API 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+Deployed the fixture record types and the Admin and Route False profiles at API
+68.0. Deployed the probe classes at each target API.
+The scratch administrator ran review/anonymous.apex at the target API.
+PersonFollowupReviewTest.capture ran PersonFollowupReview.observe as a Route
+False user. The assertion message carried the test observations.
+At APIs 50.0 through 57.0, an explicit user-mode upsert denied update access
+with System.SecurityException. At APIs 58.0 through 68.0 the same denial raised
+System.TypeException.
+For the test case api_update_existing, the Database call succeeded through API
+66.0 and returned CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY at APIs 67.0 and 68.0.
+Added 578 scrubbed native rows.
+Scratch org deletion verified against the Dev Hub after capture.

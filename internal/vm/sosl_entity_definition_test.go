@@ -1,7 +1,9 @@
 package vm
 
 import (
+	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -70,6 +72,68 @@ func TestSOSLEntityDefinitionPreservesExplicitMetadata(t *testing.T) {
 	names = entityDefinitionSearchNames(t, machine, "FIND 'Quote Template Override' RETURNING EntityDefinition(QualifiedApiName)")
 	if !slices.Equal(names, []string{"QuoteTemplateRichTextData"}) {
 		t.Fatalf("search with explicit label returned %v", names)
+	}
+}
+
+func TestSOSLEntityDefinitionStoredRowsHonorReturningOptions(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, "Quotes"})
+	storage.EnsureStandardObject(&org, "EntityDefinition")
+	entities := org.Objects["EntityDefinition"]
+	for _, name := range []string{"AAExtension", "ZZExtension"} {
+		id := storage.ID(name)
+		entities.PutRecord(id, storage.Record{
+			ID: id, Object: "EntityDefinition", Fields: map[string]storage.Value{
+				"QualifiedApiName": storage.StringValue(name),
+				"Label":            storage.StringValue("Account Extension"),
+			},
+		})
+	}
+	org.Objects["EntityDefinition"] = entities
+	machine := New(nil)
+	machine.SetOrg(&org)
+
+	for _, tc := range []struct{ name, clause string }{
+		{"predicate", "WHERE QualifiedApiName = 'ZZExtension'"},
+		{"descending", "ORDER BY QualifiedApiName DESC LIMIT 1"},
+		{"offset", "LIMIT 1 OFFSET 1"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assertEntityDefinitionSearchRoutes(t, machine, "Account Extension",
+				" RETURNING EntityDefinition(QualifiedApiName "+tc.clause+")", `
+				System.assertEquals(1, rows.size());
+				System.assertEquals('ZZExtension', rows[0].get('QualifiedApiName'));`)
+		})
+	}
+}
+
+func TestSOSLEntityDefinitionConfiguredCapabilities(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, "Communities", "NetworksEnabled", "Quotes"})
+	storage.EnsureStandardObject(&org, "EntityDefinition")
+	machine := New(nil)
+	machine.SetOrg(&org)
+	for _, tc := range []struct {
+		name, label                           string
+		customizable, triggerable, searchable bool
+	}{
+		{"Account", "Account", false, true, true}, {"Quote", "Quote", false, true, true},
+		{"AccountChangeEvent", "Account Change Event", true, false, false},
+		{"QuoteTemplateRichTextData", "Quote Template Rich Text Data", true, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org.Objects[tc.name] = storage.ProjectObjectState(storage.ObjectDefinition{
+				APIName: tc.name, Label: tc.label,
+				Metadata: map[string]string{"customizable": strconv.FormatBool(tc.customizable), "triggerable": strconv.FormatBool(tc.triggerable)},
+			})
+			assertEntityDefinitionSearchRoutes(t, machine, tc.label,
+				" RETURNING EntityDefinition(QualifiedApiName, IsCustomizable, IsTriggerable, IsSearchable)",
+				fmt.Sprintf(`System.assertEquals(1, rows.size());
+					System.assertEquals('%s', rows[0].get('QualifiedApiName'));
+					System.assertEquals(%t, rows[0].get('IsCustomizable'));
+					System.assertEquals(%t, rows[0].get('IsTriggerable'));
+					System.assertEquals(%t, rows[0].get('IsSearchable'));`, tc.name, tc.customizable, tc.triggerable, tc.searchable))
+		})
 	}
 }
 

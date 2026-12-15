@@ -14,7 +14,7 @@ import (
 const partnerAccountActivationFamily = "testdata/conformance/partner_account_activation"
 
 func TestPartnerAccountActivationContactOwnerNativeConformance(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			index := partnerAccountActivationIndex(t, api)
 			run := Run(index, Options{
@@ -117,7 +117,7 @@ func TestPartnerAccountActivationAnonymousNativeConformance(t *testing.T) {
 	}
 	org.Objects["Account"], org.Objects["Contact"] = accounts, contacts
 
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
 			if err != nil {

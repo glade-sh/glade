@@ -231,10 +231,10 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 			}
 			return Null, newExceptionError("QueryException", message)
 		}
-		// Anonymous dynamic handles over UserRecordAccess reject an explicit
-		// SYSTEM_MODE argument, just like the query and count overloads.
+		// The anonymous_system_mode captures cover explicit SYSTEM_MODE on
+		// UserRecordAccess cursor and locator routes from API 50 through 68.
 		if strings.EqualFold(parsed.Object, "UserRecordAccess") &&
-			(apexversion.Range{Since: 62, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+			(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
 			if err := vm.validateExplicitAccessLevel(accessLevel); err != nil {
 				return Null, err
 			}
@@ -278,6 +278,11 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 	handle := Object(typeName)
 	handle.Fields["Records"] = records
 	handle.Fields["Query"] = query
+	// A direct UserRecordAccess user-mode cursor opens successfully, but
+	// Salesforce raises an uncatchable fault when anonymous Apex asks for its size.
+	if cursor && vm.isAnonymousSOQLExecution() && databaseAccessLevelSecurityMode(accessLevel) == "USER_MODE" && strings.EqualFold(querySource.object, "UserRecordAccess") {
+		handle.Fields["__recordAccessCountFault"] = Bool(true)
+	}
 	if emptySumConstruction || (emptyDateConstruction && len(values) != 0) {
 		// SUM iteration remains unobserved. The captured Date aggregate shapes
 		// use the ordinary iterator only with a validated empty snapshot.
@@ -622,7 +627,7 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 		return page, nil
 	}
 	var context soql.ExecutionContext
-	if useSourceIDs {
+	if useSourceIDs || strings.EqualFold(query.Object, "SiteDetail") {
 		query.Where = nil
 		context.SourceRecordIDs = ids
 	} else {

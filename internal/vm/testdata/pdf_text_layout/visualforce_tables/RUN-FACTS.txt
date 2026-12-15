@@ -1,0 +1,5 @@
+capture: 2026-12-03
+route: anonymous PageReference.getContentAsPDF with deployed Visualforce pages
+tagged: CapPdf67.page and CapPdf68.page from the API 68 native PDF fixture
+no_header_scope: CapPdf67.page with the scope attribute removed
+border_zero: CapPdf67.page with border="0" on the table

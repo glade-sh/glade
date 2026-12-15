@@ -53,6 +53,10 @@ func (h *Handler) StartLiveSessionWithDone(machine *vm.VM, program ir.Program, d
 }
 
 func (h *Handler) StartLiveSessionInClassWithDone(machine *vm.VM, program ir.Program, className string, doneHook LiveSessionDoneHook) *LiveSession {
+	return h.startLiveSessionInClass(machine, program, className, false, doneHook)
+}
+
+func (h *Handler) startLiveSessionInClass(machine *vm.VM, program ir.Program, className string, namedTest bool, doneHook LiveSessionDoneHook) *LiveSession {
 	session := &LiveSession{
 		handler: h,
 		control: make(chan liveControl, 1),
@@ -73,8 +77,12 @@ func (h *Handler) StartLiveSessionInClassWithDone(machine *vm.VM, program ir.Pro
 			"output":   "USER_DEBUG|" + consoleDebugMessage(event.Message) + "\n",
 		}))
 	})
+	execute := machine.ExecuteInClass
+	if namedTest {
+		execute = machine.ExecuteTestInClass
+	}
 	go func() {
-		_, err := machine.ExecuteInClass(program, className)
+		_, err := execute(program, className)
 		if doneHook != nil {
 			if hookErr := doneHook(machine, err); hookErr != nil {
 				err = hookErr

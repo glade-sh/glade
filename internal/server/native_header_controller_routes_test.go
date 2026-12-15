@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/csv"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -89,18 +90,44 @@ func TestHeaderIdLocalHostRoutes(t *testing.T) {
 // and 67 (standard_controller_record_field/org.tsv:6-7). Page rendering here
 // is a local route check, not a captured Salesforce page execution result.
 func TestStandardControllerRecordIdLocalVisualforceHost(t *testing.T) {
-	const fixture = "../apextest/testdata/conformance/standard_controller_record_field/project"
-	for _, version := range []string{"59", "67"} {
+	const fixture = "../apextest/testdata/conformance/standard_controller_record_field"
+	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows[1:] {
+		if row[1] != "id-extension" {
+			continue
+		}
+		version := strings.TrimSuffix(row[0], ".0")
 		t.Run(version, func(t *testing.T) {
+			if row[2] != "visualforce-deploy" || row[3] != "Pass" {
+				t.Fatalf("unexpected native Visualforce observation: %v", row)
+			}
 			root := t.TempDir()
 			writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
 			name := "CaptureExtension" + version
 			for _, item := range []struct{ dir, suffix string }{{"classes", ".cls"}, {"classes", ".cls-meta.xml"}, {"pages", ".page"}, {"pages", ".page-meta.xml"}} {
-				data, err := os.ReadFile(filepath.Join(fixture, item.dir, name+item.suffix))
+				template := name
+				if version != "59" && version != "67" {
+					template = "CaptureExtension67"
+				}
+				data, err := os.ReadFile(filepath.Join(fixture, "project", item.dir, template+item.suffix))
 				if err != nil {
 					t.Fatal(err)
 				}
-				writeServerTestFile(t, filepath.Join(root, "force-app/main/default", item.dir, name+item.suffix), string(data))
+				body := strings.ReplaceAll(string(data), template, name)
+				if template != name {
+					body = strings.ReplaceAll(body, "<apiVersion>67.0</apiVersion>", "<apiVersion>"+row[0]+"</apiVersion>")
+				}
+				writeServerTestFile(t, filepath.Join(root, "force-app/main/default", item.dir, name+item.suffix), body)
 			}
 			p, err := project.Load(root)
 			if err != nil {

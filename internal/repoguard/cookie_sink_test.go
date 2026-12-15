@@ -2,14 +2,16 @@ package repoguard
 
 import (
 	"go/ast"
+	"go/token"
 	"strings"
 	"testing"
 )
 
-// The Visualforce cookie flags come from Apex. The public playground session
-// cookie is separately pinned below because CodeQL's cookie queries are excluded.
+// Visualforce cookie flags come from Apex. The public playground and loopback
+// Slack preview session flags are pinned below.
 const cookieSinkFile = "internal/server/visualforce.go"
 const publicCookieSinkFile = "internal/playground/public_sessions.go"
+const slackCookieSinkFile = "internal/server/slack_preview.go"
 
 // cookieSinkScope reports whether the cookie-sink review scans rel: every
 // non-test Go file of the working tree except the directories its walk
@@ -24,7 +26,7 @@ func cookieSinkScope(rel string) bool {
 	return true
 }
 
-// cookieSinkFileScan holds the public session cookie file's pinned flags.
+// cookieSinkFileScan holds a reviewed session cookie file's pinned flags.
 type cookieSinkFileScan struct {
 	literals       int
 	setCookieCalls int
@@ -33,16 +35,19 @@ type cookieSinkFileScan struct {
 
 // cookieSinkScanFile inspects one parsed non-test Go file for response cookie
 // sinks. The returned uses are the file's http.SetCookie and http.Cookie
-// references; the sink statistics exist only for the public session cookie
-// file, whose literal must pin Secure, HttpOnly and SameSite=Lax.
+// references. The session cookie sinks also pin transport and SameSite flags.
 func cookieSinkScanFile(rel string, file *ast.File) ([]string, *cookieSinkFileScan) {
 	var sink *cookieSinkFileScan
-	if rel == publicCookieSinkFile {
+	sameSite := "SameSiteLaxMode"
+	if rel == publicCookieSinkFile || rel == slackCookieSinkFile {
 		sink = &cookieSinkFileScan{}
+	}
+	if rel == slackCookieSinkFile {
+		sameSite = "SameSiteStrictMode"
 	}
 	var uses []string
 	ast.Inspect(file, func(node ast.Node) bool {
-		if literal, ok := node.(*ast.CompositeLit); ok && rel == publicCookieSinkFile {
+		if literal, ok := node.(*ast.CompositeLit); ok && sink != nil {
 			if typ, ok := literal.Type.(*ast.SelectorExpr); ok && typ.Sel.Name == "Cookie" {
 				if pkg, ok := typ.X.(*ast.Ident); ok && pkg.Name == "http" {
 					sink.literals++
@@ -56,15 +61,23 @@ func cookieSinkScanFile(rel string, file *ast.File) ([]string, *cookieSinkFileSc
 						if !ok {
 							continue
 						}
+						flags[key.Name] = false
 						switch value := kv.Value.(type) {
 						case *ast.Ident:
 							flags[key.Name] = value.Name == "true"
 						case *ast.SelectorExpr:
 							pkg, ok := value.X.(*ast.Ident)
-							flags[key.Name] = ok && pkg.Name == "http" && value.Sel.Name == "SameSiteLaxMode"
+							flags[key.Name] = ok && pkg.Name == "http" && value.Sel.Name == sameSite
+						case *ast.BinaryExpr:
+							if rel == slackCookieSinkFile && key.Name == "Secure" && value.Op == token.NEQ {
+								field, hasField := value.X.(*ast.SelectorExpr)
+								right, hasRight := value.Y.(*ast.Ident)
+								flags[key.Name] = hasField && field.Sel.Name == "TLS" && hasRight && right.Name == "nil"
+							}
 						}
 					}
-					sink.safe = flags["Secure"] && flags["HttpOnly"] && flags["SameSite"]
+					_, hasDomain := flags["Domain"]
+					sink.safe = flags["Secure"] && flags["HttpOnly"] && flags["SameSite"] && (rel != slackCookieSinkFile || !hasDomain)
 				}
 			}
 		}
@@ -72,7 +85,7 @@ func cookieSinkScanFile(rel string, file *ast.File) ([]string, *cookieSinkFileSc
 		case *ast.SelectorExpr:
 			if pkg, ok := n.X.(*ast.Ident); ok && pkg.Name == "http" && (n.Sel.Name == "SetCookie" || n.Sel.Name == "Cookie") {
 				uses = append(uses, rel+": http."+n.Sel.Name)
-				if rel == publicCookieSinkFile && n.Sel.Name == "SetCookie" {
+				if sink != nil && n.Sel.Name == "SetCookie" {
 					sink.setCookieCalls++
 				}
 			}
@@ -88,15 +101,11 @@ func cookieSinkScanFile(rel string, file *ast.File) ([]string, *cookieSinkFileSc
 func TestResponseCookieSinksAreReviewed(t *testing.T) {
 	var found []string
 	visualforceFound := false
-	publicCookieLiterals := 0
-	publicSetCookieCalls := 0
-	publicCookieSafe := false
+	sessions := make(map[string]*cookieSinkFileScan)
 	for _, file := range structuralScanFiles(t) {
 		found = append(found, file.cookieUses...)
 		if file.cookieSink != nil {
-			publicCookieLiterals += file.cookieSink.literals
-			publicSetCookieCalls += file.cookieSink.setCookieCalls
-			publicCookieSafe = file.cookieSink.safe
+			sessions[file.rel] = file.cookieSink
 		}
 	}
 	if len(found) == 0 {
@@ -105,14 +114,20 @@ func TestResponseCookieSinksAreReviewed(t *testing.T) {
 	for _, use := range found {
 		if strings.HasPrefix(use, cookieSinkFile+":") {
 			visualforceFound = true
-		} else if !strings.HasPrefix(use, publicCookieSinkFile+":") {
+		} else if !strings.HasPrefix(use, publicCookieSinkFile+":") && !strings.HasPrefix(use, slackCookieSinkFile+":") {
 			t.Errorf("unreviewed response cookie sink %s", use)
 		}
 	}
 	if !visualforceFound {
 		t.Errorf("expected Visualforce cookie sink in %s", cookieSinkFile)
 	}
-	if publicCookieLiterals != 1 || publicSetCookieCalls != 1 || !publicCookieSafe {
-		t.Errorf("public session cookie must pin Secure, HttpOnly and SameSite=Lax (literals=%d, sinks=%d)", publicCookieLiterals, publicSetCookieCalls)
+	for _, policy := range []struct{ file, flags string }{
+		{publicCookieSinkFile, "Secure, HttpOnly and SameSite=Lax"},
+		{slackCookieSinkFile, "Secure for TLS, HttpOnly, host-only scope and SameSite=Strict"},
+	} {
+		sink := sessions[policy.file]
+		if sink == nil || sink.literals != 1 || sink.setCookieCalls != 1 || !sink.safe {
+			t.Errorf("session cookie in %s must pin %s (scan=%+v)", policy.file, policy.flags, sink)
+		}
 	}
 }

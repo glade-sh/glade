@@ -28,6 +28,11 @@ type receiverTrivia struct {
 	stack                []receiverEnclosure
 }
 
+// Salesforce reports the same receiver trivia diagnostics across the checked APIs.
+func receiverTriviaAPISupported(major int) bool {
+	return major >= 50 && major <= 68
+}
+
 // scanReceiverTrivia scans a compilation unit once. It retains only dots that
 // can require receiver handling. Quoted text, comments and query text are not
 // Apex receiver expressions.

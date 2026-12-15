@@ -1,0 +1,3 @@
+# The native replay observes reads of the subordinate role's D hier record.
+org:
+  hierarchyAccessObjects: [G2pRaPriv__c]

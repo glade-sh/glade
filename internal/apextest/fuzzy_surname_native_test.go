@@ -17,18 +17,24 @@ import (
 )
 
 func TestFuzzySurnameNativeRoutes(t *testing.T) {
-	surnameNativeRoutes(t, "../dml/testdata/conformance/surname_keyboard", []string{"stage1", "stage1b", "stage2"})
+	surnameNativeRoutes(t, "../dml/testdata/conformance/surname_keyboard", []string{"stage1", "stage1b", "stage2"}, []string{"62.0", "67.0"})
 }
 
 func TestFuzzySurnameSubstitutionNativeRoutes(t *testing.T) {
-	surnameNativeRoutes(t, "../dml/testdata/conformance/surname_substitution", []string{"panel"})
+	surnameNativeRoutes(t, "../dml/testdata/conformance/surname_substitution", []string{"panel"}, []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0",
+		"58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0",
+		"66.0", "67.0", "68.0",
+	})
 }
 
-func surnameNativeRoutes(t *testing.T, dir string, stages []string) {
+func surnameNativeRoutes(t *testing.T, dir string, stages, required []string) {
 	t.Helper()
 	t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", "on")
 	groups := map[string]map[string]string{}
 	rows := map[string]string{}
+	apis := map[string]bool{"62.0": true, "67.0": true}
+	captured := map[string]bool{}
 	methodPattern := regexp.MustCompile(`public static String (m_[A-Za-z0-9_]+)\(\)`)
 	for _, stage := range stages {
 		body, err := os.ReadFile(filepath.Join(dir, stage+".cls"))
@@ -56,12 +62,19 @@ func surnameNativeRoutes(t *testing.T, dir string, stages []string) {
 					t.Fatalf("conflicting repeats %s", key)
 				}
 				rows[key] = f[5]
+				apis[f[0]] = true
+				captured[f[0]] = true
 			}
+		}
+	}
+	for _, api := range required {
+		if !captured[api] {
+			t.Fatalf("missing native API %s", api)
 		}
 	}
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
 		cases := groups[group]
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range slices.Sorted(maps.Keys(apis)) {
 			t.Run(group+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
 				base := filepath.Join(root, "force-app/main/default")

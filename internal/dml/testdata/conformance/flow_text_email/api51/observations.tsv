@@ -1,0 +1,65 @@
+api	context	id	outcome	observation
+51.0	anonymous	direct_A	runtime	{"matched":true}
+51.0	anonymous	direct_B	runtime	{"matched":true}
+51.0	anonymous	direct_C	runtime	{"matched":false}
+51.0	anonymous	direct_D	runtime	{"matched":false}
+51.0	anonymous	direct_EB	runtime	{"matched":false}
+51.0	anonymous	direct_EC	runtime	{"matched":true}
+51.0	anonymous	direct_FE	runtime	{"matched":true}
+51.0	anonymous	direct_FS	runtime	{"matched":true}
+51.0	anonymous	direct_FF	runtime	{"matched":true}
+51.0	anonymous	subflow_A	runtime	{"matched":true}
+51.0	anonymous	subflow_B	runtime	{"matched":true}
+51.0	anonymous	subflow_C	runtime	{"matched":false}
+51.0	anonymous	subflow_D	runtime	{"matched":false}
+51.0	anonymous	subflow_EB	runtime	{"matched":false}
+51.0	anonymous	subflow_EC	runtime	{"matched":true}
+51.0	anonymous	subflow_FE	runtime	{"matched":true}
+51.0	anonymous	subflow_FS	runtime	{"matched":true}
+51.0	anonymous	subflow_FF	runtime	{"matched":true}
+51.0	anonymous	direct_email_true	runtime	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	anonymous	direct_email_false	runtime	{"completed":true,"count":0}
+51.0	anonymous	direct_email_omitted	runtime	{"completed":true,"count":0}
+51.0	anonymous	subflow_email_true	runtime	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	anonymous	subflow_email_false	runtime	{"completed":true,"count":0}
+51.0	anonymous	subflow_email_omitted	runtime	{"completed":true,"count":0}
+51.0	anonymous	trigger_email_true	runtime	{"addressMatches":true,"body":"variable body","count":1}
+51.0	anonymous	trigger_email_false	runtime	{"count":0}
+51.0	anonymous	trigger_email_omitted	runtime	{"count":0}
+51.0	anonymous	trigger_subflow_email_true	runtime	{"addressMatches":true,"body":"variable body","count":1}
+51.0	anonymous	trigger_subflow_email_false	runtime	{"count":0}
+51.0	anonymous	trigger_subflow_email_omitted	runtime	{"count":0}
+51.0	anonymous	direct_email_formula	runtime	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+51.0	anonymous	subflow_email_formula	runtime	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+51.0	istest	direct_A	runtime	{"matched":true}
+51.0	istest	direct_B	runtime	{"matched":true}
+51.0	istest	direct_C	runtime	{"matched":false}
+51.0	istest	direct_D	runtime	{"matched":false}
+51.0	istest	direct_EB	runtime	{"matched":false}
+51.0	istest	direct_EC	runtime	{"matched":true}
+51.0	istest	direct_FE	runtime	{"matched":true}
+51.0	istest	direct_FS	runtime	{"matched":true}
+51.0	istest	direct_FF	runtime	{"matched":true}
+51.0	istest	subflow_A	runtime	{"matched":true}
+51.0	istest	subflow_B	runtime	{"matched":true}
+51.0	istest	subflow_C	runtime	{"matched":false}
+51.0	istest	subflow_D	runtime	{"matched":false}
+51.0	istest	subflow_EB	runtime	{"matched":false}
+51.0	istest	subflow_EC	runtime	{"matched":true}
+51.0	istest	subflow_FE	runtime	{"matched":true}
+51.0	istest	subflow_FS	runtime	{"matched":true}
+51.0	istest	subflow_FF	runtime	{"matched":true}
+51.0	istest	direct_email_true	runtime	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	istest	direct_email_false	runtime	{"completed":true,"count":0}
+51.0	istest	direct_email_omitted	runtime	{"completed":true,"count":0}
+51.0	istest	subflow_email_true	runtime	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	istest	subflow_email_false	runtime	{"completed":true,"count":0}
+51.0	istest	subflow_email_omitted	runtime	{"completed":true,"count":0}
+51.0	istest	trigger_email_true	runtime	{"addressMatches":true,"body":"variable body","count":1}
+51.0	istest	trigger_email_false	runtime	{"count":0}
+51.0	istest	trigger_email_omitted	runtime	{"count":0}
+51.0	istest	trigger_subflow_email_true	runtime	{"addressMatches":true,"body":"variable body","count":1}
+51.0	istest	trigger_subflow_email_false	runtime	{"count":0}
+51.0	istest	trigger_subflow_email_omitted	runtime	{"count":0}
+51.0	istest	direct_email_formula	runtime	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+51.0	istest	subflow_email_formula	runtime	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}

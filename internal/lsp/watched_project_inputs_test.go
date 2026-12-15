@@ -89,7 +89,10 @@ func TestRegisteredProjectInputChangesMatchFreshWorkspaceSymbols(t *testing.T) {
 				}
 				return false
 			}
-			if matches("src/objects/Thing__c.objectx") || matches("src/.forceignore-backup") {
+			if !matches("src/flows/Probe.FloW") || !matches("src/flows/Probe.flow-Meta.XML") {
+				t.Fatal("discovered Flow file lacks a watcher")
+			}
+			if matches("src/flows/Probe.flowx") || matches("src/objects/Thing__c.objectx") || matches("src/.forceignore-backup") {
 				t.Fatal("neighbor file matched registration")
 			}
 			query := func(client *serveClient) []byte {

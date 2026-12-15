@@ -35,10 +35,14 @@ const (
 
 type Run struct {
 	RuntimeRESTAPIVersion string                   `json:"runtimeRestApiVersion,omitempty"`
+	ToolingAPIVersion     string                   `json:"toolingApiVersion,omitempty"`
 	Name                  string                   `json:"name,omitempty"`
 	DurationMS            int64                    `json:"durationMs,omitempty"`
 	Dependencies          []typesys.DependencyInfo `json:"dependencies,omitempty"`
 	Suites                []Suite                  `json:"suites"`
+	// SetupResults holds the successful @TestSetup rows of an asynchronous
+	// named run. Suites contains the selected test methods.
+	SetupResults []Case `json:"-"`
 	// ExcludedClasses lists every class the dependency-scoped compile gate kept
 	// from running: classes with compile errors and the classes that depend on
 	// them. Their selected test methods also appear as compile_error cases.
@@ -114,10 +118,8 @@ type Problem struct {
 	ApexStackTrace string       `json:"stackTrace,omitempty"`
 }
 
-// ResultMessage is the test-result message a report shows. Native named
-// test results omit the exception message's trailing spaces and keep its
-// leading ones (apextest test_failure_whitespace); Message keeps the raw
-// exception text that Apex getMessage() returns.
+// ResultMessage is the full test-result message shown in reports. It omits
+// trailing spaces and preserves tabs. Message stores the raw exception text.
 func (p *Problem) ResultMessage() string {
 	if p == nil {
 		return ""
@@ -125,16 +127,18 @@ func (p *Problem) ResultMessage() string {
 	return strings.TrimRight(p.Message, " ")
 }
 
-// NativeResultMessage is ResultMessage as a native named test result stores
-// it. For an Apex exception the result holds at most nativeResultLimit
-// characters of "<type>: <message>", and the cut drops the spaces it leaves
-// (grid approval-automation rows, API 50.0 through 68.0). Reports and saved
-// artifacts use ResultMessage or Message and keep the full text.
+// NativeResultMessage projects the message as a native named test result.
+// It omits trailing spaces and tabs. Apex exception results hold at most
+// nativeResultLimit characters of "<type>: <message>", and the cut drops the
+// spaces it leaves (grid approval-automation rows, API 50.0 through 68.0).
 func (p *Problem) NativeResultMessage() string {
-	message := p.ResultMessage()
+	if p == nil {
+		return ""
+	}
+	message := strings.TrimRight(p.Message, " \t")
 	// Apex exception class names end in Exception. Glade diagnostics use
 	// problem types such as CompileError and are not cut.
-	if p == nil || !strings.HasSuffix(strings.ToLower(p.Type), "exception") {
+	if !strings.HasSuffix(strings.ToLower(p.Type), "exception") {
 		return message
 	}
 	limit := nativeResultLimit - utf8.RuneCountInString(p.Type) - len(": ")
@@ -244,6 +248,7 @@ func (s Suite) Summary() Summary {
 func (r Run) MarshalJSON() ([]byte, error) {
 	type jsonRun struct {
 		RuntimeRESTAPIVersion string                   `json:"runtimeRestApiVersion,omitempty"`
+		ToolingAPIVersion     string                   `json:"toolingApiVersion,omitempty"`
 		Name                  string                   `json:"name,omitempty"`
 		DurationMS            int64                    `json:"durationMs,omitempty"`
 		Dependencies          []typesys.DependencyInfo `json:"dependencies,omitempty"`
@@ -258,6 +263,7 @@ func (r Run) MarshalJSON() ([]byte, error) {
 	}
 	return json.Marshal(jsonRun{
 		RuntimeRESTAPIVersion: r.RuntimeRESTAPIVersion,
+		ToolingAPIVersion:     r.ToolingAPIVersion,
 		Name:                  r.Name,
 		DurationMS:            r.DurationMS,
 		Dependencies:          r.Dependencies,
@@ -305,7 +311,8 @@ func (c Case) MarshalJSON() ([]byte, error) {
 	problem := c.Problem
 	if problem != nil {
 		reported := *problem
-		reported.Message = problem.ResultMessage()
+		// Full JSON reports preserve trailing tabs and omit trailing spaces.
+		reported.Message = strings.TrimRight(problem.Message, " ")
 		problem = &reported
 	}
 	return json.Marshal(jsonCase{

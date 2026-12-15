@@ -364,15 +364,17 @@ consume_platform_payload() {
 		exit 1
 	fi
 
-	local goos goarch name binary archive platform_root verifydir vscode_extension_package
+	local goos goarch name binary archive dataweave_asset platform_root verifydir vscode_extension_package
 	goos="$(go env GOOS)"
 	goarch="$(go env GOARCH)"
 	name="glade_${VERSION}_${goos}_${goarch}"
 	binary="glade"
 	archive="${name}.tar.gz"
+	dataweave_asset="glade-dataweave_${VERSION}_${goos}_${goarch}"
 	if [[ "${goos}" == "windows" ]]; then
 		binary="glade.exe"
 		archive="${name}.zip"
+		dataweave_asset+=".exe"
 	fi
 	platform_root="${workdir}/platform-root"
 	mkdir -p "${platform_root}" "${DIST_DIR}"
@@ -389,6 +391,8 @@ consume_platform_payload() {
 		echo "ERROR: release build requires a clean Git worktree for embedded VCS metadata" >&2
 		exit 1
 	fi
+	# The base archive's provenance binds the optional download to these exact bytes.
+	local dataweave_path="${workdir}/${dataweave_asset}" dataweave_sha256 platform_ldflags
 	(
 		cd "${ROOT}"
 		if [[ "${goos}" == "darwin" ]]; then
@@ -397,7 +401,12 @@ consume_platform_payload() {
 			export CGO_CFLAGS="$(go env CGO_CFLAGS) -mmacosx-version-min=${MACOS_RELEASE_MIN}"
 			export CGO_CXXFLAGS="$(go env CGO_CXXFLAGS) -mmacosx-version-min=${MACOS_RELEASE_MIN}"
 		fi
-		CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${platform_root}/${binary}" ./cmd/glade
+		CGO_ENABLED=0 GOOS="${goos}" GOARCH="${goarch}" \
+			go build -trimpath -ldflags "-s -w" -o "${dataweave_path}" ./cmd/glade-dataweave
+		dataweave_sha256="$(shasum -a 256 <"${dataweave_path}" | awk '{print $1}')"
+		platform_ldflags="${LDFLAGS} -X github.com/glade-sh/glade/internal/dataweave.ReleaseURL=https://github.com/glade-sh/glade/releases/download/${VERSION}/${dataweave_asset}"
+		platform_ldflags+=" -X github.com/glade-sh/glade/internal/dataweave.ReleaseSHA256=${dataweave_sha256}"
+		CGO_ENABLED=1 go build -trimpath -ldflags "${platform_ldflags}" -o "${platform_root}/${binary}" ./cmd/glade
 	)
 	if [[ "${goos}" == "darwin" ]]; then
 		local macos_min
@@ -535,12 +544,15 @@ for path in (os.environ["RELEASE_MANIFEST_PATH"], os.environ["RELEASE_PLATFORM_M
 PY
 	python3 "${ROOT}/scripts/release-bundle.py" sbom "${DIST_DIR}/${archive}" \
 		"${DIST_DIR}/${archive}.sbom.json" --source-root "${ROOT}" --version "${VERSION}"
+	mv "${dataweave_path}" "${DIST_DIR}/${dataweave_asset}"
 	python3 "${ROOT}/scripts/release-checksums.py" "${DIST_DIR}"
 	cp "${DIST_DIR}/${archive}" "${DIST_DIR}/${archive}.sha256" \
 		"${DIST_DIR}/${archive}.sbom.json" "${DIST_DIR}/SHA256SUMS.txt" \
-		"${DIST_DIR}/index.json" "${RELEASE_PLATFORM_MANIFEST_PATH}" "${DIST_DIR}/${VERSION}/"
+		"${DIST_DIR}/index.json" "${RELEASE_PLATFORM_MANIFEST_PATH}" \
+		"${DIST_DIR}/${dataweave_asset}" "${DIST_DIR}/${VERSION}/"
 
 	echo "release artifact written to ${DIST_DIR}/${archive}"
+	echo "optional DataWeave executable written to ${DIST_DIR}/${dataweave_asset}"
 	echo "release manifest written to ${DIST_DIR}/release-manifest.json"
 }
 

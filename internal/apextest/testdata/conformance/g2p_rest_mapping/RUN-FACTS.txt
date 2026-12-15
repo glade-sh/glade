@@ -1,0 +1,4 @@
+Captured 2026-12-02 UTC in one fresh Enterprise Edition scratch org.
+One Metadata API 68.0 deployment contained 19 independent global Apex classes with source API versions 50.0 through 68.0. Each class used its row's literal RestResource urlMapping and a no-argument global static void HttpPatch method. Each row records the component's own deployment error. The g2p_rest_wildcard fixture supplies the slash-delimited wildcard controls.
+
+The scratch org was deleted after capture. A Dev Hub query confirmed its removal.

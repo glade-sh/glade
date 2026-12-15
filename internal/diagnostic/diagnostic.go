@@ -35,6 +35,13 @@ type Range struct {
 	End   Position `json:"end"`
 }
 
+// SourceMethod identifies a resolved method on a project Apex class.
+type SourceMethod struct {
+	Owner     string
+	Name      string
+	Signature string
+}
+
 type Diagnostic struct {
 	Severity Severity `json:"severity"`
 	Code     string   `json:"code,omitempty"`
@@ -46,6 +53,8 @@ type Diagnostic struct {
 	// keeps the richer local explanation for editors and existing consumers.
 	NativeMessage string `json:"nativeMessage,omitempty"`
 	NativeLine    *int   `json:"nativeLine,omitempty"`
+	// SavedCallRange retains the ordinary saved-source span when a dependent diagnostic uses the method token.
+	SavedCallRange *Range `json:"-"`
 	// HasNativeTokenRange marks a Range set to the token reported by the native compiler.
 	HasNativeTokenRange bool `json:"hasNativeTokenRange,omitempty"`
 	// CallTokenEnd identifies a body call independently of its displayed range.
@@ -55,6 +64,8 @@ type Diagnostic struct {
 	// NativePosition identifies the Apex compiler's caret when it points
 	// at a different token from the local diagnostic.
 	NativePosition *Position `json:"nativePosition,omitempty"`
+	// RecoveryAnchor keeps a follow-on error in source order with its primary error.
+	RecoveryAnchor *Position `json:"-"`
 	// HistoricalQueryField marks a query field rejection for the saved-source
 	// check used by anonymous execution. The diagnostic keeps its query code.
 	HistoricalQueryField bool `json:"-"`
@@ -70,6 +81,10 @@ type Diagnostic struct {
 	// call with incompatible arguments or a proven incompatible return.
 	// The compile gate consumes this metadata from semantic cache snapshots.
 	IncompatibleMethodOwner string `json:"-"`
+	// ReturnValueMethod identifies the source of a rejected receiver or
+	// argument during saved class validity analysis. Ordinary semantic results
+	// leave it empty.
+	ReturnValueMethod SourceMethod `json:"-"`
 	// SchemaObject identifies a missing object or one with invalid metadata. Consumers
 	// can attribute static dependencies even when the schema has no source file.
 	SchemaObject string `json:"schemaObject,omitempty"`

@@ -110,6 +110,10 @@ func testDuplicateFuzzyPanelRoutes(t *testing.T, withResiduals bool) {
 	if lines[0] != "api\troute\trepeat\tgroup\tmethod\tobservation" {
 		t.Fatal("invalid native row header")
 	}
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, fmt.Sprintf("%d.0", version))
+	}
 	rows := map[string]string{}
 	repeats := map[string]int{}
 	for _, line := range lines[1:] {
@@ -128,7 +132,7 @@ func testDuplicateFuzzyPanelRoutes(t *testing.T, withResiduals bool) {
 	for _, cases := range groups {
 		caseCount += len(cases)
 	}
-	if caseCount == 0 || len(rows) != 4*caseCount {
+	if caseCount == 0 || len(rows) != 2*len(apis)*caseCount {
 		t.Fatalf("native matrix has %d observations for %d cases", len(rows), caseCount)
 	}
 	for key, n := range repeats {
@@ -190,7 +194,7 @@ func testDuplicateFuzzyPanelRoutes(t *testing.T, withResiduals bool) {
 		if groupPinned != withResiduals {
 			continue
 		}
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range apis {
 			used := map[string]bool{}
 			usedByRoute = append(usedByRoute, used)
 			runConformanceSubtestParallel(t, group+"/"+api, func(t *testing.T) {

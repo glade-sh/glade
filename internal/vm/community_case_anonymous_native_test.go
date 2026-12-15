@@ -98,7 +98,7 @@ func TestCommunityCaseAnonymousCreateUpdateNativeConformance(t *testing.T) {
 			})
 		}
 	}
-	if selected != 2 {
-		t.Fatalf("create/update rows=%d, want 2", selected)
+	if selected != 19 {
+		t.Fatalf("create/update rows=%d, want 19", selected)
 	}
 }

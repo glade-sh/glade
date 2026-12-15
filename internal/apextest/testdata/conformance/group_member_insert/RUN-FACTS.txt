@@ -1,0 +1,15 @@
+Regular group membership insert captures, 2026-12-06 UTC.
+
+One Developer Edition scratch org with default settings covered APIs
+50.0–61.0 and 63.0–65.0. The project and all ApexClass and ApexTrigger
+metadata used the API in the row. Tooling API queries confirmed the
+deployed component versions. Both test submissions used the same API.
+
+The anonymous route ran direct.apex and checked both membership counts
+before rolling back. The synchronous ProbeMemberTest route returned native
+values through its MEMBER_ROW assertion. When a case failed before that
+assertion, the value records the complete native exception type and message.
+
+The depsManageUsers and grantManageUsers cases both rejected the dynamic
+PermissionsFreezeUsers setter at APIs 56.0–60.0. Both routes were repeated
+at APIs 55.0–61.0 and reproduced all 18 observations at each API.

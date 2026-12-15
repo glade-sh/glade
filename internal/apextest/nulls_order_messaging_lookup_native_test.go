@@ -26,8 +26,8 @@ func nullsOrderMessagingLookupRows(t *testing.T) []nullsOrderRow {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 31 {
-		t.Fatalf("native observations=%d, want 30", len(rows)-1)
+	if len(rows) != 286 {
+		t.Fatalf("native observations=%d, want 285", len(rows)-1)
 	}
 	observations := make([]nullsOrderRow, 0, len(rows)-1)
 	for _, row := range rows[1:] {
@@ -57,8 +57,8 @@ func TestNullsOrderMessagingLookupClassification(t *testing.T) {
 			t.Errorf("%s %s.%s native ignores NULLS=%v; Glade=%v", row.api, row.object, row.field, ignored, got)
 		}
 	}
-	if checked != 8 {
-		t.Fatalf("classified observations=%d, want 8", checked)
+	if checked != 52 {
+		t.Fatalf("classified observations=%d, want 52", checked)
 	}
 }
 

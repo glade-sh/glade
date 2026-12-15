@@ -28,8 +28,8 @@ func TestNumericAddressAndGraphemeNativeProjectAnonymousAndIsTestRoutes(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9 {
-		t.Fatalf("native row count=%d want 8 plus header", len(rows)-1)
+	if len(rows) != 1+19*4 {
+		t.Fatalf("native row count=%d want 76 plus header", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
@@ -43,7 +43,7 @@ func TestNumericAddressAndGraphemeNativeProjectAnonymousAndIsTestRoutes(t *testi
 		} else if id != "numeric-address-routes" {
 			t.Fatal("unexpected native row id")
 		}
-		if (api != "62.0" && api != "67.0") || (context != "anonymous" && context != "isTest") {
+		if context != "anonymous" && context != "isTest" {
 			t.Fatal("unexpected native cell")
 		}
 		label := api + "/" + context + "/" + id
@@ -105,7 +105,14 @@ func TestNumericAddressAndGraphemeNativeProjectAnonymousAndIsTestRoutes(t *testi
 			}
 		})
 	}
-	if len(seen) != 8 {
-		t.Fatalf("native matrix cells=%d", len(seen))
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		for _, context := range []string{"anonymous", "isTest"} {
+			for _, id := range []string{"numeric-address-routes", "grapheme-boundary"} {
+				if !seen[api+"/"+context+"/"+id] {
+					t.Fatalf("missing native cell %s/%s/%s", api, context, id)
+				}
+			}
+		}
 	}
 }

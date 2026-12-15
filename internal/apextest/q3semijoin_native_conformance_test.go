@@ -40,7 +40,7 @@ func TestQ3ChildSemiJoinNativeConformance(t *testing.T) {
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 			class := "Q3Synthetic" + strings.TrimSuffix(api, ".0")
 			for _, suffix := range []string{".cls", ".cls-meta.xml"} {
-				data, err := os.ReadFile(filepath.Join(fixture, "project/classes", class+suffix))
+				data, err := readVersionedQ3Source(filepath.Join(fixture, "project/classes", class+suffix), api)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -80,7 +80,7 @@ func TestQ3ChildSemiJoinNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 4 {
+	if len(seen) != 2*19 {
 		t.Fatalf("missing native route/version rows: %v", seen)
 	}
 }
@@ -117,7 +117,7 @@ func TestQ3BundleNativeConformance(t *testing.T) {
 			helper := "Q3Bundle" + version
 			for _, item := range []struct{ dir, name string }{{"project/classes", testClass}, {"bundleclasses", helper}} {
 				for _, ext := range []string{".cls", ".cls-meta.xml"} {
-					b, err := os.ReadFile(filepath.Join(fixture, item.dir, item.name+ext))
+					b, err := readVersionedQ3Source(filepath.Join(fixture, item.dir, item.name+ext), api)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -142,7 +142,7 @@ func TestQ3BundleNativeConformance(t *testing.T) {
 			if route != "anonymous" {
 				t.Fatalf("unknown route %s", route)
 			}
-			body, err := os.ReadFile(filepath.Join(fixture, "bundle"+version+".apex"))
+			body, err := readVersionedQ3Source(filepath.Join(fixture, "bundle"+version+".apex"), api)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -160,7 +160,24 @@ func TestQ3BundleNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 4 {
+	if len(seen) != 2*19 {
 		t.Fatalf("missing native rows: %v", seen)
 	}
+}
+
+// The 62.0 fixtures supply the source template for subsequent captures.
+// Keep the independently retained 62.0 and 67.0 source files in use.
+func readVersionedQ3Source(path, api string) ([]byte, error) {
+	if api == "62.0" || api == "67.0" {
+		return os.ReadFile(path)
+	}
+	version := strings.TrimSuffix(api, ".0")
+	dir, name := filepath.Split(path)
+	parts := strings.SplitN(name, ".", 2)
+	stem := strings.TrimSuffix(parts[0], version)
+	template, err := os.ReadFile(filepath.Join(dir, stem+"62."+parts[1]))
+	if err != nil {
+		return nil, err
+	}
+	return []byte(strings.ReplaceAll(string(template), "62", version)), nil
 }

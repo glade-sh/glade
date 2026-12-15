@@ -9,6 +9,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -24,13 +25,13 @@ func TestUnresolvedReceiverNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 46 {
+	if err != nil || len(rows) != 286 {
 		t.Fatalf("native rows=%d: %v", len(rows), err)
 	}
 
 	classes := namespaceFamilyClasses(t, dir, "classes")
 	deployClasses := namespaceFamilyClasses(t, dir, "deploy-checks")
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range testutil.ApexCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
 			index := namespaceFamilyProject(t, "", api, classes)
 			deployRows := map[string]map[string]string{}

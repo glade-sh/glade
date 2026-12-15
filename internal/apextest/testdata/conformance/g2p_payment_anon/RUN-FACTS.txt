@@ -1,0 +1,11 @@
+Anonymous Apex payment request constructors and nested authorization contexts
+First API batch completed 2026-12-02T00:42:45+00:00
+Final API batch completed 2026-12-02T00:54:41+00:00
+Fresh Developer scratch org with OrderManagement and PaymentPlatform enabled.
+Tooling REST executeAnonymous at each API from 50.0 through 68.0.
+28 synthetic cases per version. Source contains each case body.
+An intentional Apex exception returned each result, including the exception type and message for rejected constructor calls.
+Compile failures were isolated to individual cases and their compile messages recorded.
+The response constructor and non-null assertion verified successful execution. No DML or callouts.
+
+After capture, both disposable orgs were deleted. Dev Hub queries confirmed each registration was Deleted and each active scratch-org record was gone.

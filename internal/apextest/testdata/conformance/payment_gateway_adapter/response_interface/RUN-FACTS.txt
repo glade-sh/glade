@@ -19,3 +19,7 @@ same scratch org as the guarded casts. The org was deleted and verified.
 interface casts: both boxed tokenization DTOs threw System.TypeException when
 cast to the unrelated project interfaces at 62.0, 67.0 and 68.0 in anonymous
 Apex and @IsTest. The Developer scratch org was deleted after the capture.
+
+API 50.0–68.0 follow-up\nDeployed versioned adapter and test classes and verified saved class APIs
+with Tooling. Replayed all seven shapes via sf apex run and sf apex run test.
+Used the original unqualified synthetic interfaces for the name checks.

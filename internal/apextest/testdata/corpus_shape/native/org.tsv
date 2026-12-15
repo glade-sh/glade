@@ -9,3 +9,88 @@ api	variant	component	accepted	detail
 67.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
 67.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
 67.0	corrected	force-app	true	21 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeLeaf__c, ShapeLevels, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+50.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+50.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+50.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+50.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+50.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+51.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+51.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+51.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+51.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+51.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+52.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+52.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+52.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+52.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+52.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+53.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+53.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+53.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+53.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+53.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+54.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+54.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+54.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+54.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+54.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+55.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+55.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+55.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+55.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+55.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+56.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+56.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+56.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+56.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+56.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+57.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+57.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+57.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+57.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+57.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+58.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+58.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+58.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+58.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+58.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+59.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+59.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+59.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+59.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+59.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+60.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+60.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+60.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+60.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+60.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+61.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+61.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+61.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+61.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+61.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+63.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+63.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+63.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+63.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+63.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+64.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+64.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+64.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+64.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+64.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+65.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+65.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+65.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+65.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+65.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+66.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+66.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+66.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+66.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+66.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork
+68.0	original	ShapeOpaque	false	Invalid type: cloudkit.Envelope
+68.0	original	ShapeOuter	false	Variable does not exist: grove.ShapeOuter.Instance.Text
+68.0	original	ShapeGrove__c	false	Must specify a deployment status for the Custom Object
+68.0	original	ShapeLeaf__c	false	Must specify a deployment status for the Custom Object
+68.0	corrected	force-app	true	25 components; 0 errors; ShapeAccount, ShapeAccountChange, ShapeBatch, ShapeChange, ShapeDispatcher, ShapeDomain, ShapeGrove__c, ShapeInnerPeer, ShapeInnerTargets, ShapeLeaf__c, ShapeLevels, ShapeLevelsChild, ShapeOpaque, ShapeOuter, ShapePlanner, ShapeProjectTest, ShapePublisher, ShapeQueue, ShapeRelationships, ShapeReturn, ShapeSchedule, ShapeSelector, ShapeShadow, ShapeWork

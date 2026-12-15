@@ -1,0 +1,4 @@
+Capture date: 2026-12-07 UTC. One unnamespaced Developer scratch org.
+Route: Salesforce execute anonymous at APIs 50.0–61.0, 63.0–66.0 and 68.0.
+For R065 and R067, declare a local variable of the recorded type.
+The message is the compiler diagnostic returned by Salesforce.

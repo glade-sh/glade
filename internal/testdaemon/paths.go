@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/glade-sh/glade/internal/redact"
 )
 
 const serveDir = ".glade/test"
@@ -94,7 +96,7 @@ var (
 
 func warnUntrustedDiscovery(dir string) {
 	discoveryWarnOnce.Do(func() {
-		fmt.Fprintf(discoveryWarnWriter, "glade: refusing daemon directory %s (not owned by you or writable by others); using the per-user cache directory\n", dir)
+		fmt.Fprintf(discoveryWarnWriter, "glade: refusing daemon directory %s (not owned by you or writable by others); using the per-user cache directory\n", redact.New().DiagnosticText(dir))
 	})
 }
 

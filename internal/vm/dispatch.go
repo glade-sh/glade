@@ -75,6 +75,9 @@ func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, resu
 	}
 	originalCallee := callee
 	callee = normalizeStaticCallCasing(callee)
+	if value, handled, err := vm.callSlackStatic(callee, args); handled || err != nil {
+		return value, err
+	}
 	if (hasTypePrefixFold(callee, "ConnectApi") || hasTypePrefixFold(callee, "System.ConnectApi")) && !vm.calleeStartsWithRuntimeReceiver(callee, args) {
 		// Native rows call.CredentialPrincipalType.valueOf.null (APIs 62/67).
 		if className, methodName, ok := vm.splitClassMember(strings.TrimPrefix(callee, "System.")); ok && strings.EqualFold(methodName, "valueOf") &&
@@ -420,6 +423,9 @@ platformStaticCall:
 	if value, handled, err := vm.callConnectAPITestFixtureStatic(callee, args); handled || err != nil {
 		return value, err
 	}
+	if value, handled, err := vm.callProjectConnectAPIFixture(callee, args, nil); handled {
+		return value, err
+	}
 	if value, handled, err := vm.callConnectAPILocalStatic(callee, args); handled || err != nil {
 		return value, err
 	}
@@ -540,6 +546,7 @@ platformStaticCall:
 		}
 		return vm.systemCustomHashCode(args[0], result)
 	case "System.debug":
+		vm.loadAnonymousSystemHeap()
 		if len(args) != 1 && len(args) != 2 {
 			return Null, fmt.Errorf("System.debug expects message or logging level and message")
 		}
@@ -578,7 +585,9 @@ platformStaticCall:
 			TracePos: len(result.Trace),
 		}
 		if result.traceEnabled {
-			result.DebugEvents = append(result.DebugEvents, event)
+			traced := event
+			traced.CallLine = vm.currentCallLine()
+			result.DebugEvents = append(result.DebugEvents, traced)
 		}
 		if vm.debugOutputSink != nil {
 			vm.debugOutputSink(event)
@@ -1016,6 +1025,7 @@ platformStaticCall:
 			*vm.Org = restored
 			vm.capturedEmails = slices.Clone(vm.emailSavepoints[idValue.Text])
 		}
+		vm.rollbackLocalPlatformEventsAfter(vm.flowPathSavepoints[idValue.Text])
 		// A rollback leaves the captured first-assignment sequence. Re-evaluate
 		// later grants instead of retaining its transaction-local marker.
 		vm.mixedDML.newAdminPermissionSetID = ""
@@ -1028,11 +1038,7 @@ platformStaticCall:
 		// still-active savepoint is the blocker ("All active Savepoints
 		// must be released"). Keyed on a KNOWN caller version; the
 		// version-less anonymous route keeps the captured modern behavior.
-		work := &vm.calloutPendingWork
-		if work.pending && len(work.savepoints) == 1 && !work.savepoints[idValue.Text] &&
-			vm.currentMethod.ClassName != "" && vm.currentAsyncKind == "" && vm.defaultDeveloperFieldTest() {
-			work.rolledBackTestWrite = true
-		}
+		vm.noteCalloutRollback(idValue.Text)
 		if major, known := apexversion.Major(vm.currentMethod.APIVersion); !known || major >= 60 {
 			vm.calloutPendingWork.pending = vm.calloutPendingWork.savepoints[idValue.Text]
 		}
@@ -1102,6 +1108,9 @@ platformStaticCall:
 			// A named method inserts the standard error event as it would
 			// publish it (native rows share_mdt_event_runas).
 			return vm.eventBusPublishRoute([]Value{cloneValue(args[0])}, result, true, databaseInsertImmediateEvent)
+		}
+		if value, handled, err := vm.versionedExternalInsert(op, args, result, false); handled {
+			return value, err
 		}
 		return vm.executeDatabaseDMLWithHistoryTestSeed(op, args, result, false, false)
 	case "Database.getAsyncSaveResult", "Database.getAsyncDeleteResult":
@@ -1270,6 +1279,15 @@ platformStaticCall:
 		if value, handled, err := vm.stringValueOfOverride(args[0], result); handled {
 			return value, err
 		}
+		// Native apex_version_boundary_capture UrlProbe: String.valueOf
+		// wraps platform URLs through API 60, with external form from 61.
+		if args[0].Type == "URL" && apexversion.Before(vm.currentMethod.APIVersion, 61) {
+			if class, found := vm.lookupClass("URL"); !found || class.PlatformType {
+				if text, err := platformScalarText(args[0], "URL"); err == nil {
+					return String("Url:[delegate=" + text + "]"), nil
+				}
+			}
+		}
 		if text, captured := vm.stubNamespaceValueOfText(args[0]); captured {
 			return String(vm.resolveLabelMergeExpressions(text)), nil
 		}
@@ -1340,7 +1358,7 @@ platformStaticCall:
 	case "RoundingMode.valueOf":
 		return roundingModeStatic(args)
 	case "Id.valueOf":
-		return idStatic(callee, args, vm.currentMethod.APIVersion)
+		return vm.idStatic(callee, args)
 	case "Pattern.compile":
 		return patternCompile(args)
 	case "Pattern.matches":
@@ -1351,11 +1369,15 @@ platformStaticCall:
 		return vm.pageReferenceForResource(args)
 	case "Matcher.quoteReplacement":
 		return matcherQuoteReplacement(args)
-	case "Math.abs", "Math.floor", "Math.ceil", "Math.round", "Math.rint", "Math.roundToLong", "Math.signum", "Math.sqrt", "Math.cbrt",
+	case "Math.abs":
+		return vm.rememberIntegerMathResult(mathUnary(callee, args))
+	case "Math.floor", "Math.ceil", "Math.round", "Math.rint", "Math.roundToLong", "Math.signum", "Math.sqrt", "Math.cbrt",
 		"Math.acos", "Math.asin", "Math.atan", "Math.cos", "Math.sin", "Math.tan", "Math.cosh", "Math.sinh", "Math.tanh",
 		"Math.exp", "Math.log", "Math.log10":
 		return mathUnary(callee, args)
-	case "Math.max", "Math.min", "Math.mod", "Math.pow", "Math.atan2":
+	case "Math.max", "Math.min", "Math.mod":
+		return vm.rememberIntegerMathResult(mathBinary(callee, args))
+	case "Math.pow", "Math.atan2":
 		return mathBinary(callee, args)
 	case "Math.random":
 		if len(args) != 0 {
@@ -1457,7 +1479,7 @@ platformStaticCall:
 		}
 		// In test methods before API 54, implicit display retains the UTC hour.
 		if args[0].Kind == ValueObject && strings.EqualFold(args[0].Type, "Datetime") {
-			if apexversion.Before(vm.currentMethod.APIVersion, 54) && vm.testContext != nil {
+			if apexversion.Before(vm.currentMethod.APIVersion, 54) && vm.testContext != nil && !vm.currentTrigger && vm.currentAsyncKind == "" {
 				if instant, err := parsePlatformDatetime(args[0]); err == nil {
 					out := platformScalar("Date", instant.Format("2006-01-02"))
 					out.Fields[dateLeakedTimeField] = String(instant.Format("15:00:00"))
@@ -1817,6 +1839,9 @@ platformStaticCall:
 		if len(args) != 0 {
 			return Null, fmt.Errorf("%s expects 0 arguments", callee)
 		}
+		if callee != "System.isRunningTest" {
+			vm.loadTestHeap()
+		}
 		return Bool(vm.testContext != nil), nil
 	case "Test.Database.hasRecords":
 		if len(args) != 0 {
@@ -1913,14 +1938,13 @@ platformStaticCall:
 		if len(args) != 1 || args[0].Kind != ValueString {
 			return Null, fmt.Errorf("Blob.toPdf expects String")
 		}
-		blob := platformScalar("Blob", string(vm.renderStaticBlobPDF(args[0].Text)))
+		pdf, err := vm.renderStaticBlobPDF(args[0].Text)
+		if err != nil {
+			return Null, err
+		}
+		blob := platformScalar("Blob", string(pdf))
 		if vm.testContext != nil && vm.hasNativeSavedHostedHeapSizes() {
 			vm.retainHeapPlatformObject(blob, heapHandleSize)
-			// APIs 62 and 67 already count map operands. Only activate the
-			// wider map accounting for a render at the saved test's own API.
-			if !vm.hasNativeHostedHeapSizes() {
-				vm.limits.heapPDFBlobRetained = true
-			}
 		}
 		return blob, nil
 	case "EncodingUtil.base64Encode":

@@ -1,1 +1,3 @@
 Native Salesforce capture, 2026-11-26. org.tsv records the observed result by API version and Apex route.
+
+2026-12-06 follow-up: one Developer scratch org. The saved future worker used APIs 50.0, 51.0 and 59.0-68.0. Execute Anonymous at API 67.0 confirmed that the Account was absent in the submitting transaction, then read the completed worker result in a later transaction. Each pair independently observed the key in synchronous Apex and its absence in the future.

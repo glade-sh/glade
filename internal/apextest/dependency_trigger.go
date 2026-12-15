@@ -1,7 +1,6 @@
 package apextest
 
 import (
-	"errors"
 	"path/filepath"
 	"strings"
 
@@ -9,19 +8,19 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Keep excluded dependency triggers executable as local boundary checks. A
-// filtered trigger must not let DML succeed merely because its body was removed.
-// Definitions stay on the run's private VM; the semantic subset and cache remain
-// unchanged. Unrelated invalid triggers retain the normal compile-gate policy.
-func (g *compileGate) restoreDependencyTriggers(machine *vm.VM) ([]typesys.TriggerSymbol, error) {
-	if g == nil || g.dependencyIndex == nil {
-		return nil, nil
+// dependencyTriggerFiles finds the excluded triggers and their reachable helpers
+// that a filtered test runtime still needs to execute.
+func (g *compileGate) dependencyTriggerFiles() ([]typesys.TriggerSymbol, map[string]bool, error) {
+	if g == nil || g.dependencyIndex == nil || len(g.excluded) == 0 {
+		return nil, nil, nil
 	}
 	sources := g.dependencySources
 	if err := sources.validateCapturedSourceGeneration(); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	index := *g.dependencyIndex
+	explainer := newDependencyExplainer(index)
+	units := explainer.compileGateUnits()
 	roots := map[string]bool{}
 	for _, entry := range g.excluded {
 		if entry.DependsOn != "" {
@@ -33,9 +32,18 @@ func (g *compileGate) restoreDependencyTriggers(machine *vm.VM) ([]typesys.Trigg
 				message += "\n" + problem.Message
 			}
 		}
-		original := &vm.RuntimeError{Type: "CompileError", Message: message, Stack: []vm.StackFrame{{File: entry.File}}}
-		var explained *vm.RuntimeError
-		if err := ExplainDependencyError(index, "", original); err != original && errors.As(err, &explained) && explained.Type == "dependency_missing" || g.hasKnownSchemaMemberError(index, entry.File) {
+		ref := dependencyErrorReference(message)
+		missing := false
+		if ref != "" && !explainer.typeKnown(ref) {
+			root, _, _ := strings.Cut(strings.ToLower(ref), ".")
+			targets := compileGateUnits{fileOf: map[string]string{root: root}, types: units.types, namespace: units.namespace}
+			source, err := sources.read(entry.File)
+			if err != nil {
+				return nil, nil, err
+			}
+			missing = explainer.referenceAnswer(entry.File, source, root, targets).referenced
+		}
+		if missing || g.hasKnownSchemaMemberError(index, entry.File) {
 			roots[strings.ToLower(entry.Root)] = true
 		}
 	}
@@ -50,12 +58,11 @@ func (g *compileGate) restoreDependencyTriggers(machine *vm.VM) ([]typesys.Trigg
 		}
 	}
 	if len(triggers) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	// An exclusion records only one root, but a trigger can reach several
 	// independently excluded helpers. Follow bound references from every
 	// restored trigger instead of using that single attribution as its closure.
-	units := newCompileGateUnits(index)
 	requiredFiles := map[string]bool{}
 	var pending []string
 	for _, trigger := range triggers {
@@ -67,7 +74,7 @@ func (g *compileGate) restoreDependencyTriggers(machine *vm.VM) ([]typesys.Trigg
 		pending = pending[1:]
 		source, err := sources.read(file)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		for _, target := range compileGateReferences(file, source, units) {
 			dependency := units.fileOf[target]
@@ -77,6 +84,15 @@ func (g *compileGate) restoreDependencyTriggers(machine *vm.VM) ([]typesys.Trigg
 			}
 		}
 	}
+	return triggers, requiredFiles, nil
+}
+
+func (g *compileGate) restoreDependencyTriggers(machine *vm.VM) ([]typesys.TriggerSymbol, error) {
+	triggers, requiredFiles, err := g.dependencyTriggerFiles()
+	if err != nil || len(triggers) == 0 {
+		return nil, err
+	}
+	index, sources := *g.dependencyIndex, g.dependencySources
 	include := func(typ typesys.TypeSymbol) bool {
 		return requiredFiles[typ.File]
 	}

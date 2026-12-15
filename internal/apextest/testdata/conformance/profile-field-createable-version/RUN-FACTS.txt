@@ -1,3 +1,15 @@
 Source: an archived campaign branch at 1099bcfca9d55def8d7e7a7607d30c15125c7365, archived-advisor/oracle/families/profile-field-createable-version.
 Route: selected saved Apex test in the default scratch-org shape at each recorded API.
 Only the captured OBS delimiter is decoded for comparison. The original probe class and its called helper are retained.
+
+Follow-up capture 2026-12-06
+
+Ran the saved Profile field probe and its helper in a Developer scratch org at APIs 59.0, 60.0, 61.0, and 63.0–67.0. The original probe passed at each source API. A companion test emitted the same serialized observation in its assertion for capture.
+
+API 50.0 through 68.0 recapture
+One disposable Developer scratch org with Person Accounts and active flow deployment enabled.
+Scratch org ready 2026-12-02 00:15 UTC. Last observation saved 2026-12-02 00:19 UTC.
+APIs recaptured: 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 67.0
+New rows: 8
+The saved probe and ProfileLicenseProbe helper were deployed at each recorded API. The selected method log supplied the OBS line.
+Deletion verified against the owned ActiveScratchOrg record in the Dev Hub.

@@ -3,6 +3,7 @@ package apextest
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -15,7 +16,7 @@ import (
 // Database.insert(row, false) under a Block rule.
 // NATIVE internal/dml/testdata/conformance/fuzzy_name_keys/org.tsv din and
 // dsuf (Alert rules; find= is the verdict asserted here), anonymous and
-// istest, 62.0 and 67.0.
+// istest, 50.0 through 68.0.
 func TestFuzzyNameKeysProjectRoutes(t *testing.T) {
 	t.Cleanup(InvalidateRuntimeCaches)
 	type pair struct {
@@ -31,7 +32,8 @@ func TestFuzzyNameKeysProjectRoutes(t *testing.T) {
 		// dsuf pairs 2, 0 and 5: suffix words, the last-word key.
 		{"LastName", []pair{{"Harlow", "Harlow III", true}, {"Harlow", "Harlow Jr", false}, {"McAllen", "Mc Allen", false}}},
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		for _, c := range cases {
 			t.Run(api+"/"+c.method, func(t *testing.T) {
 				root := copyLookupFilterValidationProject(t, "testdata/conformance/dml_policies/project", api)

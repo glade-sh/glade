@@ -48,6 +48,7 @@ type pendingLiveSession struct {
 	machine   *vm.VM
 	program   ir.Program
 	className string
+	namedTest bool
 	start     func(*vm.VM)
 	done      LiveSessionDoneHook
 }
@@ -151,15 +152,15 @@ func (h *Handler) PrepareLiveSessionWithDone(machine *vm.VM, program ir.Program,
 }
 
 func (h *Handler) PrepareLiveSessionInClassWithDone(machine *vm.VM, program ir.Program, className string, done LiveSessionDoneHook) {
-	h.PrepareLiveSessionInClassWithHooks(machine, program, className, nil, done)
+	h.PrepareLiveSessionInClassWithHooks(machine, program, className, false, nil, done)
 }
 
 // PrepareLiveSessionInClassWithHooks installs request-local resources only when
 // execution actually starts, so an abandoned pending launch retains none.
-func (h *Handler) PrepareLiveSessionInClassWithHooks(machine *vm.VM, program ir.Program, className string, start func(*vm.VM), done LiveSessionDoneHook) {
+func (h *Handler) PrepareLiveSessionInClassWithHooks(machine *vm.VM, program ir.Program, className string, namedTest bool, start func(*vm.VM), done LiveSessionDoneHook) {
 	h.stateMu.Lock()
 	defer h.stateMu.Unlock()
-	h.pending = &pendingLiveSession{machine: machine, program: program, className: className, start: start, done: done}
+	h.pending = &pendingLiveSession{machine: machine, program: program, className: className, namedTest: namedTest, start: start, done: done}
 }
 
 func (h *Handler) handleEvaluate(request Request) Response {
@@ -612,7 +613,7 @@ func (h *Handler) startPendingLiveSession() {
 	if pending.start != nil {
 		pending.start(pending.machine)
 	}
-	h.StartLiveSessionInClassWithDone(pending.machine, pending.program, pending.className, pending.done)
+	h.startLiveSessionInClass(pending.machine, pending.program, pending.className, pending.namedTest, pending.done)
 }
 
 func (h *Handler) setLiveSession(session *LiveSession) {

@@ -8,6 +8,8 @@ export interface GladeRunSummary {
   unsupported: number;
   errors: number;
   durationMs: number;
+  excludedClasses?: number;
+  coverageGateFailed?: boolean;
 }
 
 export interface GladeTestCase {

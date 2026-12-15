@@ -74,8 +74,10 @@ func TestPersonAccountProfileDefaultsNativeRows(t *testing.T) {
 			}
 		})
 	}
-	if count != 16 {
-		t.Fatalf("native default rows=%d, want 16", count)
+	// Each API from 50.0 through 68.0 has eight omitted-type rows.
+	const wantRows = 19 * 8
+	if count != wantRows {
+		t.Fatalf("native default rows=%d, want %d", count, wantRows)
 	}
 }
 

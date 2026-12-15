@@ -22,7 +22,7 @@ func TestAsyncReturnIdentityAnonymousAndIsTestNative(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 61 {
+	if err != nil || len(rows) != 571 {
 		t.Fatalf("incomplete native return identity matrix: %v", err)
 	}
 	for _, row := range rows[1:] {

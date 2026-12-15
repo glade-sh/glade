@@ -13,6 +13,16 @@ func (vm *VM) currentUserCanSeeSharedRecord(objectName string, record storage.Re
 	if strings.EqualFold(objectName, "PermissionSetAssignment") || strings.EqualFold(record.Object, "PermissionSetAssignment") {
 		return vm.permissionSetAssignmentVisibleToUser(record, userID)
 	}
+	if strings.EqualFold(objectName, "CaseShare") {
+		// The grantee can read the manual share even when the SOQL
+		// projection omits UserOrGroupId.
+		share, found := vm.findOrgRecord("CaseShare", record.ID)
+		if !found {
+			return false
+		}
+		recipient, _, manual := caseManualShareRecipient(share)
+		return manual && recipient.userID == storedRecordIDKey(storage.ID(userID))
+	}
 	if strings.EqualFold(objectName, "Account") || strings.EqualFold(record.Object, "Account") {
 		return storage.IDsEqual(record.ID, storage.ID(vm.currentUserContactAccountID())) ||
 			vm.accountShareAccessLevel(record.ID, userID, "AccountAccessLevel", false) != ""
@@ -658,23 +668,8 @@ func (vm *VM) currentUserContactAccountID() string {
 	return string(value.ID)
 }
 
-// Developer scratch defaults from standard_object_sharing and
-// entity_sharing_models. The CASE174 matrix shows public read and edit for
-// non-owners with the corresponding CRUD grants in a default scratch org.
-// Explicit models always take precedence over these defaults.
-var standardObjectDefaultSharingModels = map[string]string{
-	"account":     "ReadWrite",
-	"asset":       "ReadWrite",
-	"case":        "ReadWriteTransfer",
-	"contact":     "ControlledByParent",
-	"contract":    "ReadWrite",
-	"opportunity": "ReadWrite",
-	"order":       "ReadWrite",
-	"pricebook2":  "ReadWrite",
-}
-
 func standardObjectDefaultSharingModel(objectName string) string {
-	return standardObjectDefaultSharingModels[strings.ToLower(strings.TrimSpace(objectName))]
+	return storage.StandardObjectDefaultSharingModel(objectName)
 }
 
 func standardObjectDefaultsToPublicRead(objectName string) bool {
@@ -746,6 +741,26 @@ func (vm *VM) currentUserObjectRecordGrant(objectName string, fields ...string) 
 	return false
 }
 
+// crewResourceRecordGrants resolves the actor's explicit rights before the
+// ServiceResource CRUD ceiling applies. Group muting affects its own source.
+func (vm *VM) crewResourceRecordGrants() (read, edit bool) {
+	user := vm.fieldPermissionPrincipal()
+	profileID := stringField(user, "ProfileId")
+	sources := vm.resolvePermissionSources(stringField(user, "Id"), true, true)
+	sources = append(sources, permissionGrantSource{ID: profileID}, permissionGrantSource{ID: vm.profileOwnedPermissionSetID(profileID)})
+	for _, source := range sources {
+		if _, set, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSet"].Records, storage.ID(source.ID)); found && set.System.IsDeleted {
+			continue
+		}
+		read = read || vm.sourceObjectPermissionField(source, "ServiceResource", "PermissionsRead", true)
+		edit = edit || vm.sourceObjectPermissionField(source, "ServiceResource", "PermissionsEdit", true)
+		if read && edit {
+			break
+		}
+	}
+	return read, edit
+}
+
 func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record, userID, operation string) bool {
 	if vm == nil || userID == "" {
 		return true
@@ -782,8 +797,19 @@ func (vm *VM) currentUserCanWriteRecord(objectName string, record storage.Record
 				if vm.leadScratchDefaultEdit(canonical, record) {
 					return true
 				}
+			} else if canonical == "Case" && strings.EqualFold(model, "ReadWriteTransfer") {
+				userType := vm.currentUserInfoField("UserType", "")
+				if strings.EqualFold(userType, "Standard") ||
+					userType == "" && vm.currentProfileName(vm.currentUserInfoField("ProfileId", "")) == "Standard User" {
+					return true
+				}
 			}
 			if strings.EqualFold(model, "ReadWrite") || strings.EqualFold(model, "PublicReadWrite") {
+				return true
+			}
+			// Custom objects grant hierarchy access only when enabled for the object.
+			hierarchyEnabled := !hasSuffixFold(canonical, "__c") || vm.Org.Objects[canonical].Definition.Metadata["gladeHierarchyAccess"] == "true"
+			if strings.EqualFold(model, "Read") && hierarchyEnabled && vm.currentUserCanSeeUserThroughRoleHierarchy(record.System.OwnerID, userID) {
 				return true
 			}
 		}

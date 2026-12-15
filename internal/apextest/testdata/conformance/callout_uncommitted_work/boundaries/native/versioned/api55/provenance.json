@@ -1,0 +1,17 @@
+{
+  "anonymous_source_sha256": {},
+  "anonymous_transport": "Tooling API executeAnonymous",
+  "answer_source": "Salesforce scratch org",
+  "api": "55.0",
+  "captured_utc": "2026-12-02T20:36:23.861512+00:00",
+  "family": "callout_uncommitted_work/boundaries",
+  "named_source_sha256": "b67c276df78a6b2aaced50b650c55a0be23102a6095a3db07f7064cf8d48a25b",
+  "named_transport": "Metadata API checkOnly RunSpecifiedTests",
+  "output_sha256": {
+    "istest": "1fd7a86d1c8bae0576dad24a109df8bf174f2b70527ea445c4ddae54d3bc9405"
+  },
+  "setup_sha256": {
+    "classes/PendingBoundaryProbe.cls": "2ae411f9c119cbb0fb4bbf2ee9048f4763d99c6ab682f169a6fe6340b688d64b",
+    "classes/PendingBoundaryProbe.cls-meta.xml": "59c07cf4276a26b788a4bb5ef9dc234a22ab233a3b71a7c14d1bf0981e76c188"
+  }
+}

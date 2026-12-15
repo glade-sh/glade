@@ -9,6 +9,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/automation"
+	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/resource"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -437,4 +440,117 @@ func TestDBSchemaRefreshPreservesToolingWritesAndPurgedIDs(t *testing.T) {
 		t.Fatalf("removing the object with purge history: exit %d, error %s", code, stderr.String())
 	}
 	checkSaved()
+}
+
+func TestDBRefreshRetainsFlowWhenOnlyComponentVersionChanges(t *testing.T) {
+	root := t.TempDir()
+	const fixture = "../dml/testdata/conformance/flow_value_boundaries/project"
+	const objects = "force-app/main/default/objects"
+	const flow = "force-app/main/default/flows/ValueIntegerWholeTrigger.flow-meta.xml"
+	if err := os.CopyFS(filepath.Join(root, objects), os.DirFS(filepath.Join(fixture, objects))); err != nil {
+		t.Fatal(err)
+	}
+	body, err := os.ReadFile(filepath.Join(fixture, flow))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"62.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	check := func(t *testing.T, db, root, version string) {
+		t.Helper()
+		store, org, err := openDBStore(nil, db, root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer store.Close()
+		rules := org.Objects["FlowValueRecord__c"].Definition.FlowRules
+		if len(rules) != 1 || !rules[0].ProjectSourceOwned || rules[0].APIVersion != version {
+			t.Fatalf("expected a saved project Flow with component API %s, got %+v", version, rules)
+		}
+	}
+	for _, route := range []string{"explicit_project", "stored_binding"} {
+		t.Run(route, func(t *testing.T) {
+			db := filepath.Join(t.TempDir(), "org.sqlite")
+			writeTestFile(t, filepath.Join(root, flow), string(body))
+			check(t, db, root, "62.0")
+			writeTestFile(t, filepath.Join(root, flow), strings.Replace(string(body), "<apiVersion>62.0</apiVersion>", "<apiVersion>50.0</apiVersion>", 1))
+			if route == "stored_binding" {
+				t.Chdir(t.TempDir())
+				check(t, db, ".", "50.0")
+			} else {
+				check(t, db, root, "50.0")
+			}
+		})
+	}
+}
+
+func TestDBRefreshToleratesUnrelatedFlowDiagnostics(t *testing.T) {
+	root := t.TempDir()
+	const fixture = "../dml/testdata/conformance/flow_value_boundaries"
+	const objects = "force-app/main/default/objects"
+	if err := os.CopyFS(filepath.Join(root, objects), os.DirFS(filepath.Join(fixture, "project", objects))); err != nil {
+		t.Fatal(err)
+	}
+	const sibling = "force-app/main/default/flows/ValueParentRecordUpdateTrigger.flow-meta.xml"
+	valid, err := os.ReadFile(filepath.Join(fixture, "project", sibling))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(root, sibling), string(valid))
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"50.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	db := filepath.Join(t.TempDir(), "org.sqlite")
+	store, _, err := openDBStore(nil, db, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	const invalid = "ValueInvalidNullUpdate.flow-meta.xml"
+	body, err := os.ReadFile(filepath.Join(fixture, "rejected", invalid))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, input := range []struct{ name, xml string }{
+		{"semantic", string(body)},
+		{"malformed", "<Flow><apiVersion>50.0</apiVersion><actionCalls><flowTransactionModel>"},
+		{"malformed_tail", "<Flow><apiVersion>50.0</apiVersion><processType>AutoLaunchedFlow</processType><actionCalls><flowTransactionModel/></actionCalls></Flow><truncated>"},
+	} {
+		t.Run(input.name, func(t *testing.T) {
+			path := filepath.Join(root, "force-app/main/default/flows", invalid)
+			writeTestFile(t, path, input.xml)
+			if input.name == "malformed" {
+				p, err := project.Load(root)
+				if err != nil {
+					t.Fatal(err)
+				}
+				index, err := automation.LoadProject(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !slices.ContainsFunc(index.Diagnostics, func(d diagnostic.Diagnostic) bool {
+					return d.File == path && d.Code == "GLADEAUTO003" && d.Severity == diagnostic.Warning
+				}) {
+					t.Fatalf("expected a warning for the truncated Flow, got %v", index.Diagnostics)
+				}
+			}
+			for _, route := range []string{"explicit_project", "stored_binding"} {
+				t.Run(route, func(t *testing.T) {
+					projectRoot := root
+					if route == "stored_binding" {
+						t.Chdir(t.TempDir())
+						projectRoot = "."
+					}
+					store, org, err := openDBStore(nil, db, projectRoot)
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer store.Close()
+					if rules := org.Objects["FlowValueRecord__c"].Definition.FlowRules; len(rules) != 1 || !rules[0].ProjectSourceOwned {
+						t.Fatalf("valid sibling Flow missing from saved project: %+v", rules)
+					}
+				})
+			}
+		})
+	}
 }

@@ -3,7 +3,6 @@ package apextest
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -14,9 +13,10 @@ import (
 // Replay the captured profile rows through Apex anonymous and project test
 // execution, including parent relationship projection.
 func TestProfilePermissionSOQLNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62", "67"} {
+	captures := readProfilePermissionObservations(t)
+	for _, api := range captures.apis {
 		t.Run(api, func(t *testing.T) {
-			data, err := os.ReadFile("testdata/conformance/profile_permission_rows/native-payload/s0-" + api + "-anonymous-fields.json")
+			data, err := captures.payload("testdata/conformance/profile_permission_rows", "s0-"+api+"-anonymous-fields")
 			if err != nil {
 				t.Fatal(err)
 			}

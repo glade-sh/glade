@@ -9,3 +9,88 @@ api	route	row	value
 67.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
 67.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
 67.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+50.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+50.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+50.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+50.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+50.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+51.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+51.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+51.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+51.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+51.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+52.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+52.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+52.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+52.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+52.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+53.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+53.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+53.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+53.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+53.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+54.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+54.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+54.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+54.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+54.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+55.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+55.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+55.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+55.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+55.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+56.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+56.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+56.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+56.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+56.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+57.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+57.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+57.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+57.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+57.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+58.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+58.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+58.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+58.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+58.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+59.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+59.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+59.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+59.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+59.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+60.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+60.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+60.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+60.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+60.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+61.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+61.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+61.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+61.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+61.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+63.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+63.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+63.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+63.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+63.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+64.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+64.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+64.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+64.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+64.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+65.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+65.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+65.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+65.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+65.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+66.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+66.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+66.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+66.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+66.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account
+68.0	test	acctThenPsla	psla=DmlException MIXED_DML_OPERATION PermissionSetLicenseAssign, original object: Account
+68.0	test	pslaThenAcct	acct=DmlException MIXED_DML_OPERATION Account, original object: PermissionSetLicenseAssign
+68.0	test	pslaThenPsa	psa=no MIXED_DML_OPERATION (FIELD_INTEGRITY_EXCEPTION license mismatch only)
+68.0	test	psaThenPsla	first psa=no MIXED_DML_OPERATION; then psla=OK
+68.0	test	acctThenPsa	psa=DmlException MIXED_DML_OPERATION PermissionSetAssignment, original object: Account

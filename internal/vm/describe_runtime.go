@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"math/big"
@@ -14,6 +15,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -32,8 +34,12 @@ type describeCacheKey struct {
 	CustomFieldCaseOrder            bool
 	DeveloperCatalogFieldOrder      bool
 	OmitMetadataSystemModstamp      bool
+	CustomMetadataAccessible        bool
+	AnonymousWhatProfile            string
+	AnonymousWhatAPI                int
 	TaskWhatReferences              taskWhatReferenceBand
 	PrivacyWhatReference            bool
+	ApprovalSubmissionWhatReference bool
 	WhatReferenceAPI                int
 	FeedParentAPI                   string
 	SavedCreateDenied               bool
@@ -45,6 +51,8 @@ type describeCacheKey struct {
 	OmitFieldServiceAccess          bool
 	LegacyProfileFieldCreateDenied  bool
 	FeatureAPIVersion               string
+	SavedFieldInventoryAPI          string
+	SourceWriteAccess               storage.StandardObjectWriteAccess
 	CapturedApexDescribeAPI         string
 	CapturedSchemaAPI               string
 	MessagingLookupSchema           bool
@@ -57,6 +65,7 @@ type describeCacheKey struct {
 	PlainDeveloperNamed             bool
 	PlainDeveloperProjection        bool
 	LegacyOptionalFieldPolicy       bool
+	AdminOptionalFieldPolicy        bool
 	TestAccountTextFieldGrant       bool
 	TestCaseTextFieldGrant          bool
 	OmitAccountPortal               bool
@@ -66,6 +75,7 @@ type describeCacheKey struct {
 	OmitPrivacyRequestRecordType    bool
 	DeveloperLeadDescribeGrant      bool
 	EnterpriseContactDoNotCall      bool
+	DeveloperContactPreferenceGrant bool
 }
 
 // childRelationshipCache memoizes parent-object -> child relationship describe
@@ -314,16 +324,28 @@ func (vm *VM) describeObjectWritePermission(name, method string) bool {
 	if strings.EqualFold(name, "AuthProvider") && vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator" {
 		return false
 	}
+	if vm.testContext != nil && storage.PlainDeveloperApexWriteDenied(name, vm.currentMethod.APIVersion, method) && vm.plainDeveloperApexInventoryAPI() != "" {
+		return false
+	}
 	return vm.currentUserObjectPermission(name, method)
 }
 
 func (vm *VM) savedObjectCreateDenied(name string) bool {
-	return vm != nil && vm.testContext != nil && storage.SavedObjectCreateDenied(name, vm.currentMethod.APIVersion) && vm.plainDeveloperFieldOrderTest()
+	return vm != nil && vm.testContext != nil &&
+		(vm.loyaltyPromotionCreateDenied(name) || storage.SavedObjectCreateDenied(name, vm.currentMethod.APIVersion) && vm.plainDeveloperFieldOrderTest())
 }
 
 func (vm *VM) describeSObjectValue(name string, definition storage.ObjectDefinition) Value {
 	vm.ensureMetadataCacheGeneration()
 	cacheKey := vm.describeSObjectCacheKey(name)
+	customMetadata := hasSuffixFold(definition.APIName, "__mdt")
+	var customMetadataAccessible bool
+	if customMetadata {
+		customMetadataAccessible = vm.pre54SettingDescribeAccessible(name) || vm.currentUserObjectPermission(name, "isAccessible")
+		if cacheKey != (describeCacheKey{}) {
+			cacheKey.CustomMetadataAccessible = customMetadataAccessible
+		}
+	}
 	cacheKey.OmitMetadataSystemModstamp = cacheKey != (describeCacheKey{}) && vm.omitCustomMetadataSystemModstamp(definition)
 	cacheKey.CustomFieldCaseOrder = cacheKey != (describeCacheKey{}) && hasSuffixFold(name, "__c") && vm.plainDeveloperFieldOrderTest()
 	if cacheKey != (describeCacheKey{}) {
@@ -344,8 +366,18 @@ func (vm *VM) describeSObjectValue(name string, definition storage.ObjectDefinit
 	if (prefixKnown && prefix == nil) || metadataNull == "true" {
 		desc.Fields["keyPrefix"] = Null
 	}
-	desc.Fields["sObjectType"] = sObjectTypeToken(name)
-	desc.Fields["accessible"] = Bool(vm.currentUserObjectPermission(name, "isAccessible"))
+	if inventoryName := definition.Metadata[plainTestInventoryTokenField]; inventoryName != "" {
+		desc.Fields["sObjectType"] = plainTestInventoryTypeToken(inventoryName)
+	} else if inventoryName := definition.Metadata[measuredGlobalInventoryField]; inventoryName != "" {
+		desc.Fields["sObjectType"] = measuredInventoryTypeToken(inventoryName)
+	} else {
+		desc.Fields["sObjectType"] = sObjectTypeToken(name)
+	}
+	if customMetadata {
+		desc.Fields["accessible"] = Bool(customMetadataAccessible)
+	} else {
+		desc.Fields["accessible"] = Bool(vm.currentUserObjectPermission(name, "isAccessible"))
+	}
 	desc.Fields["createable"] = Bool(vm.describeObjectWritePermission(name, "isCreateable"))
 	desc.Fields["updateable"] = Bool(vm.describeObjectWritePermission(name, "isUpdateable"))
 	desc.Fields["deletable"] = Bool(vm.describeObjectWritePermission(name, "isDeletable"))
@@ -452,6 +484,16 @@ func (vm *VM) describeSObjectValue(name string, definition storage.ObjectDefinit
 			byID.MapKeys[encodedKey] = key
 		}
 	}
+	// For a local custom object the by-name map visits labels in order, then
+	// Master. The record_types capture varies both label and deployment order.
+	if len(byName.Map) > 1 && strings.HasSuffix(name, "__c") && strings.Count(name, "__") == 1 {
+		master := mapKey(String("Master"))
+		if byName.Map[master].Fields["master"].Bool {
+			keys := sortedMapKeys(byName.Map)
+			i := slices.Index(keys, master)
+			byName.MapOrder = append(slices.Delete(keys, i, i+1), master)
+		}
+	}
 	desc.Fields["recordTypeInfos"] = List(recordTypes...)
 	desc.Fields["recordTypeInfosByName"] = byName
 	desc.Fields["recordTypeInfosByDeveloperName"] = byDeveloperName
@@ -467,34 +509,57 @@ func (vm *VM) omitCustomMetadataSystemModstamp(definition storage.ObjectDefiniti
 	return storage.IsCustomMetadataDefinition(definition) && apexversion.Before(vm.currentMethod.APIVersion, 56)
 }
 
+// A standard object's custom fields can carry explicit field permissions.
+func (vm *VM) standardFieldMapChecksGrants(objectName string) bool {
+	return vm != nil && vm.Org != nil && len(vm.Org.Objects["FieldPermissions"].Records) != 0 && storage.IsKnownStandardObject(objectName)
+}
+
 // describeSObjectFieldMap builds the field tokens and their aliases from a
 // prepared definition. The result stays immutable while shared across clones.
 func (vm *VM) describeSObjectFieldMap(name string, definition storage.ObjectDefinition) Value {
 	fieldsMap := Map()
 	fieldsMap.Type = "Schema.SObjectFieldMap"
 	fieldsMap.Runtime = "sobjectfieldmap:" + name
+	if definition.Metadata[plainTestInventoryTokenField] == agentHealthAlertEvent {
+		fieldsMap.sobjectFieldMapPolicy |= completeFieldInventory
+		return fieldsMap
+	}
 	fieldNames := make([]string, 0, len(definition.Fields))
 	for fieldName := range definition.Fields {
 		fieldNames = append(fieldNames, fieldName)
 	}
 	vm.sortDescribeFieldNames(name, definition, fieldNames)
 	omitCustomMetadataStamp := vm.omitCustomMetadataSystemModstamp(definition)
-	fieldsMap.omitMetadataSystemModstamp = omitCustomMetadataStamp
+	if omitCustomMetadataStamp {
+		fieldsMap.sobjectFieldMapPolicy |= omitMetadataSystemModstamp
+	}
 	omitViewAllFields := vm.omitPermissionViewAllFields(name, 50)
 	omittedPermissionField := vm.standardPermissionDescribeOmission(name)
 	featureVersion := vm.featureDescribeVersion(name)
+	// Execute Anonymous describes omit this reference throughout APIs 50–61.
+	omitMessagingCampaign := strings.EqualFold(name, "MessagingSession") && (apexversion.Range{Since: 50, Until: 62}).Allows(featureVersion)
 	capturedFields := vm.capturedApexSchemaFields(name)
 	projection := vm.apexFieldMapProjection(name)
+	if name == anomalyEvent && vm.hasSavedAnomalyEvent() {
+		storage.VisitStandardRESTDescribeFields(name, "67.0", nil, func(field string) {
+			projection.CatalogOrder = append(projection.CatalogOrder, strings.ToLower(field))
+		})
+	}
 	var catalogMembers map[string]bool
 	if len(projection.CatalogOrder) > 0 {
 		catalogMembers = make(map[string]bool, len(projection.CatalogOrder))
 		for _, field := range projection.CatalogOrder {
-			catalogMembers[field] = true
+			catalogMembers[strings.ToLower(field)] = true
 		}
 	}
 	namedOnly := storage.StandardFeatureHasNamedOnlyFields(name)
 	namedSource := vm.featureNamedSource(name)
-	anonymousPolicy := vm.anonymousFieldPolicyScope() && (vm.ordinaryCustomPermissionObject(name) || hasAdminFLSStandardFields(name))
+	anonymous := vm.anonymousFieldPolicyScope()
+	anonymousPolicy := anonymous && (vm.ordinaryCustomPermissionObject(name) || vm.hasAnonymousGrantStandardFields(name))
+	var grantUser storage.Record
+	if anonymous && vm.standardFieldMapChecksGrants(name) {
+		grantUser, _ = vm.findOrgRecord("User", storage.ID(vm.currentUserID()))
+	}
 	omitPausedFlowInterview := strings.EqualFold(name, "DynamicDataCapture") && apexversion.Before(featureVersion, 62)
 	// NATIVE DynamicDataCapture describe lists no CurrencyIsoCode or
 	// RecordTypeId, and OwnerId only from API 64: g2p_vmcore/org.tsv:204 anonymous 62.0
@@ -511,10 +576,12 @@ func (vm *VM) describeSObjectFieldMap(name string, definition storage.ObjectDefi
 		return recordType.DeveloperName != "" && !strings.EqualFold(recordType.DeveloperName, "Master")
 	})
 	omitMasterOnlyLookup := (plainIdea || vm.omitPrivacyRequestRecordType(name)) && !hasNonMasterRecordType
-	if catalogMembers != nil && hasNonMasterRecordType && vm.Org.HasDeveloperOrdersShape() {
-		// Record type metadata supplies this lookup independently of the Orders catalog.
+	if catalogMembers != nil && hasNonMasterRecordType {
+		// Record type metadata supplies this lookup independently of the captured catalog.
 		catalogMembers["recordtypeid"] = true
 	}
+	developerAPI := vm.developerApexPermissionInventoryAPI(name)
+	permissionInventory := storage.DeveloperApexPermissionFields(name, developerAPI)
 	for _, fieldName := range fieldNames {
 		field := definition.Fields[fieldName]
 		if (omitAccountPortal && strings.EqualFold(fieldName, "IsCustomerPortal") ||
@@ -535,6 +602,12 @@ func (vm *VM) describeSObjectFieldMap(name string, definition storage.ObjectDefi
 			continue
 		}
 		key := strings.ToLower(apiName)
+		if _, member := permissionInventory[key]; permissionInventory != nil && !member {
+			if _, _, versioned := storage.DeveloperPermissionToken(name, apiName, developerAPI); versioned &&
+				!configuredPermissionToken(vm.Org.Objects[name].Definition, apiName) {
+				continue
+			}
+		}
 		if omitCustomMetadataStamp && key == "systemmodstamp" {
 			continue
 		}
@@ -548,6 +621,9 @@ func (vm *VM) describeSObjectFieldMap(name string, definition storage.ObjectDefi
 			continue
 		}
 		if namedOnly && !namedSource && storage.StandardFeatureNamedOnlyField(name, apiName) {
+			continue
+		}
+		if omitMessagingCampaign && key == "campaignid" && !storage.StandardFieldPolicyPreservesConfiguredField(definition, apiName) {
 			continue
 		}
 		if featureVersion != "" {
@@ -565,6 +641,18 @@ func (vm *VM) describeSObjectFieldMap(name string, definition storage.ObjectDefi
 		}
 		if anonymousPolicy && vm.policyHiddenField(name, apiName) {
 			continue
+		}
+		// Anonymous describe uses the effective grant on the compound parent
+		// for its components as well (location_describe/org.tsv:135-666).
+		if grantUser.ID != "" {
+			grantField := apiName
+			if field.CompoundFieldName != "" {
+				grantField = field.CompoundFieldName
+			}
+			if isCustomSchemaName(grantField) && vm.anyFieldPermissionGrant(name, grantField) &&
+				!vm.customFieldHasIntrinsicAccess(name, grantField) && !HasAssignedFieldReadGrant(vm.Org, grantUser, name, grantField) {
+				continue
+			}
 		}
 		field.APIName = apiName
 		field = describeFieldWithSystemOverlay(field)
@@ -655,7 +743,7 @@ func (vm *VM) describeSObjectFieldMap(name string, definition storage.ObjectDefi
 			}
 		}
 		for _, fieldName := range slices.Sorted(maps.Keys(supplements)) {
-			if _, found := fieldsMap.Map[mapKey(String(fieldName))]; found {
+			if _, found := fieldsMap.Map[mapKey(String(strings.ToLower(fieldName)))]; found {
 				continue
 			}
 			field, found := storage.CapturedApexDescribeField(name, fieldName)
@@ -674,6 +762,9 @@ func (vm *VM) describeSObjectFieldMap(name string, definition storage.ObjectDefi
 	}
 	if len(projection.Order) != 0 || len(projection.CatalogOrder) != 0 {
 		applyCapturedApexDescribeOrder(&fieldsMap, projection)
+	}
+	if names, _ := vm.savedTestFieldInventory(name); names != nil {
+		vm.projectSavedTestFieldInventory(&fieldsMap, name, definition, names)
 	}
 	return fieldsMap
 }
@@ -730,6 +821,14 @@ func (vm *VM) describeChildRelationshipsForDescribe(receiver *Value) (Value, err
 func (vm *VM) describePreparedDefinition(name string, definition storage.ObjectDefinition) storage.ObjectDefinition {
 	vm.ensureMetadataCacheGeneration()
 	cacheKey := strings.ToLower(strings.TrimSpace(name))
+	var savedFields []string
+	var savedAPI string
+	if cacheKey == "user" || cacheKey == "permissionset" {
+		savedFields, savedAPI = vm.savedTestFieldInventory(name)
+		if savedAPI != "" {
+			cacheKey += "@savedCheckboxes/" + savedAPI
+		}
+	}
 	if vm != nil && cacheKey != "" {
 		if vm.describeDefCache == nil {
 			vm.describeDefCache = make(map[string]storage.ObjectDefinition)
@@ -743,12 +842,14 @@ func (vm *VM) describePreparedDefinition(name string, definition storage.ObjectD
 			return vm.prepareDescribeDefinition(name, definition)
 		})
 		if ok {
+			prepared = savedCheckboxDefinition(prepared, savedFields, savedAPI)
 			vm.describeDefCache[cacheKey] = prepared
 			vm.indexPreparedChildTargets(cacheKey, prepared)
 			return prepared
 		}
 	}
 	definition = vm.prepareDescribeDefinition(name, definition)
+	definition = savedCheckboxDefinition(definition, savedFields, savedAPI)
 	if vm != nil && cacheKey != "" {
 		vm.describeDefCache[cacheKey] = definition
 		vm.indexPreparedChildTargets(cacheKey, definition)
@@ -998,6 +1099,12 @@ func (vm *VM) describeChildRelationships(name string) []Value {
 	storage.VisitVersionedPlatformChildRelationships(name, sourceAPI, func(child string, relation storage.Relationship) {
 		platformChildren = append(platformChildren, contentChildRelationship{childObject: child, relationship: relation})
 	})
+	parent, exists := vm.Org.Objects[name]
+	ordinaryLocalParent := exists && strings.HasSuffix(name, "__c") && strings.Count(name, "__") == 1 &&
+		!storage.IsCustomSettingDefinition(parent.Definition)
+	if ordinaryLocalParent {
+		platformChildren = vm.addUnnamedCustomPlatformChildren(platformChildren, name, sourceAPI)
+	}
 	platformByField := make(map[string]storage.Relationship, len(platformChildren))
 	childFieldKey := func(child, field string) string { return strings.ToLower(child) + "\x00" + strings.ToLower(field) }
 	for _, child := range platformChildren {
@@ -1036,12 +1143,16 @@ func (vm *VM) describeChildRelationships(name string) []Value {
 				continue
 			}
 			if relationshipTargetsObject(relationship, name) {
-				if len(platformChildren) != 0 {
-					key := childFieldKey(childName, relationship.Field)
-					if platform, ok := platformByField[key]; ok {
+				key := childFieldKey(childName, relationship.Field)
+				if platform, ok := platformByField[key]; ok {
+					if platform.ChildRelationship != "" {
 						relationship = platform
+						seenPlatformFields[key] = true
+					} else if relationship.ChildRelationship == "" {
+						// The supplement supplies the unnamed edge, alongside any
+						// explicitly named relationship on the same field.
+						continue
 					}
-					seenPlatformFields[key] = true
 				}
 				if relationship.ChildRelationship == "" && !vm.capturedTaskAccountChildRelationship(childName, relationship) && canDeriveChildRelationshipName(name, childName, relationship) {
 					relationship.ChildRelationship = derivedVMChildRelationshipName(childDefinition)
@@ -1056,8 +1167,28 @@ func (vm *VM) describeChildRelationships(name string) []Value {
 	for _, child := range platformChildren {
 		if !seenPlatformFields[childFieldKey(child.childObject, child.relationship.Field)] &&
 			vm.childDescribeRelationshipVisible(name, child.childObject, child.relationship, sourceAPI) {
-			childRelationships = append(childRelationships, vm.childRelationshipValue(child.childObject, child.relationship))
+			value := vm.childRelationshipValue(child.childObject, child.relationship)
+			if child.relationship.ChildRelationship == "" {
+				value.Fields["relationshipName"] = Null
+			}
+			if child.describeOnly {
+				value.Fields["childSObject"].Fields[platformChildDescribeToken] = Bool(true)
+				value.Fields["field"].Fields[platformChildDescribeToken] = Bool(true)
+			}
+			childRelationships = append(childRelationships, value)
 		}
+	}
+	// The platform supplements above can interleave with project lookups.
+	// Custom parent and leaf describe rows visit child type, then field.
+	if len(platformChildren) > 0 && ordinaryLocalParent {
+		sort.SliceStable(childRelationships, func(i, j int) bool {
+			left := childRelationships[i].Fields["field"].Fields
+			right := childRelationships[j].Fields["field"].Fields
+			if left["object"].Text != right["object"].Text {
+				return left["object"].Text < right["object"].Text
+			}
+			return left["field"].Text < right["field"].Text
+		})
 	}
 	return vm.childRelCache.store(cacheKey, childRelationships)
 }
@@ -1096,15 +1227,22 @@ const globalDescribeMapType = "Schema.GlobalDescribeMap"
 const globalDescribeOmittedObjectPrefix = "__global_describe_omitted_"
 
 func (vm *VM) globalDescribeMapValue() Value {
-	value := vm.schemaGlobalDescribe()
-	value = vm.projectStandardAPI68Global(value)
+	raw := vm.schemaGlobalDescribe()
+	value := vm.projectStandardAPI68Global(raw)
 	value.Runtime = globalDescribeMapType
 	value, extended := vm.withNamedApexReferenceGlobalEntries(value)
 	value, changeEvents := vm.withChangeEventGlobalEntries(value)
 	extended = extended || changeEvents
 	if vm.Org == nil || vm.Org.Namespace == "" {
-		if extended {
+		if projected, applied := vm.withPlainDeveloperTestInventory(value, raw); applied {
+			return projected
+		}
+		value, measured := vm.withPlainGlobalInventory(raw, value)
+		if extended || measured {
 			vm.fillGlobalDescribeProjectionKeys(&value, vm.currentCallerNamespace())
+		}
+		if measured {
+			return value
 		}
 		return vm.projectPlainDeveloperGlobalInventory(vm.projectGlobalDescribeObjectAvailability(value))
 	}
@@ -1140,6 +1278,62 @@ type globalDescribeOmission struct {
 	entries map[string]Value
 	keys    map[string]Value
 	order   []string
+}
+
+func (vm *VM) globalDescribeDeploymentOrdinals() map[string]int {
+	if vm.Org == nil {
+		return nil
+	}
+	return vm.Org.RuntimeGenerationCacheValue("vm:global-describe-deployment-ordinals", func() any {
+		ordinals := make(map[string]int)
+		for name, object := range vm.Org.Objects {
+			key := strings.ToLower(name)
+			if schema.TracksCustomObjectDeploymentOrder(key) ||
+				(strings.Count(key, "__") == 1 && strings.HasSuffix(key, "__mdt")) {
+				ordinals[key] = object.Definition.DeploymentOrdinal
+			}
+		}
+		return ordinals
+	}).(map[string]int)
+}
+
+// orderGlobalDescribeKeys arranges the local custom keys for keySet().
+// Keep other catalog keys in their existing positions.
+func orderGlobalDescribeKeys(value Value, keys []string, ordinals map[string]int) {
+	if ordinals == nil {
+		return
+	}
+	type deployedKey struct {
+		key     string
+		ordinal int
+	}
+	var positions []int
+	var objects []deployedKey
+	var metadata []string
+	for i, key := range keys {
+		alias := strings.ToLower(mapStoredKey(value, key).Text)
+		ordinal, deployed := ordinals[alias]
+		if !deployed {
+			continue
+		}
+		switch {
+		case strings.HasSuffix(alias, "__c"):
+			positions = append(positions, i)
+			objects = append(objects, deployedKey{key, ordinal})
+		case strings.HasSuffix(alias, "__mdt"):
+			positions = append(positions, i)
+			metadata = append(metadata, key)
+		}
+	}
+	sort.SliceStable(objects, func(i, j int) bool {
+		return objects[i].ordinal < objects[j].ordinal
+	})
+	for i, object := range objects {
+		keys[positions[i]] = object.key
+	}
+	for i, key := range metadata {
+		keys[positions[len(objects)+i]] = key
+	}
 }
 
 // projectGlobalDescribeObjectAvailability preserves the raw app/module map
@@ -1185,6 +1379,9 @@ func (vm *VM) globalDescribeOmittedObjects() []string {
 		// NATIVE g2p_vmcore/org.tsv:desc_anon anonymous 50.0: the global
 		// describe of a default org has no DynamicDataCapture before API 62.
 		omitted = append(omitted, "DynamicDataCapture")
+	}
+	if (apexversion.Range{Since: 12, Until: 26}).Allows(vm.capturedHistoricalNetworkAPI()) {
+		omitted = append(omitted, "Network")
 	}
 	major, _ = apexversion.Major(vm.currentMethod.APIVersion)
 	if major < 50 || major > 68 || vm.testContext == nil || vm.currentClass == "" ||
@@ -1269,11 +1466,26 @@ func (vm *VM) storeGlobalDescribeCacheEntry(entry Value) {
 		return
 	}
 	if cached, ok := vm.globalDescribeCacheEntry(entry.Ref); ok {
+		if cached.globalDescribeEntriesCanonical && !entry.globalDescribeEntriesCanonical &&
+			vm.Org != nil && vm.Org.HasFeature(project.PlainDeveloperObjectShape) {
+			if vm.plainTestGlobalRawBases == nil {
+				vm.plainTestGlobalRawBases = make(map[uint64]map[string]Value)
+			}
+			vm.plainTestGlobalRawBases[entry.Ref] = cached.Map
+		}
 		// The base cache also backs app/module describe. The global-only
 		// lookup marker belongs to the returned view, never to that base.
 		entry.Runtime = ""
 		vm.refreshGlobalDescribeExtensions(cached.Map, entry.Map)
 		vm.globalDescribeOmission = nil
+
+		if !entry.globalDescribeEntriesCanonical {
+			if len(entry.Map) == 0 || cached.Fields[rawGlobalDescribeClearedField].Bool {
+				// A later put into this cleared raw map starts from the empty catalog.
+				entry.Fields = map[string]Value{rawGlobalDescribeClearedField: Bool(true)}
+			}
+			vm.plainGlobalProjection = nil
+		}
 		*cached = entry
 		return
 	}
@@ -1472,6 +1684,18 @@ func (vm *VM) describeAPI68ObjectDefinition(objectName string) (string, storage.
 		if canonical, ok := vm.resolveObjectName(objectName); ok {
 			return canonical, vm.Org.Objects[canonical].Definition, true
 		}
+	}
+	if strings.EqualFold(objectName, anomalyEvent) && vm.hasSavedAnomalyEvent() {
+		definition := storage.ObjectDefinition{
+			APIName: anomalyEvent, Label: "Universal Anomaly Event", PluralLabel: "Universal Anomaly Events",
+			KeyPrefix: "1f1", Fields: map[string]storage.Field{},
+		}
+		storage.VisitStandardRESTDescribeFields(anomalyEvent, "67.0", nil, func(name string) {
+			if field, found := storage.CapturedApexDescribeField(anomalyEvent, name); found {
+				definition.Fields[name] = field
+			}
+		})
+		return anomalyEvent, definition, true
 	}
 	if definition, ok := vm.standardAPI68ObjectDefinition(objectName); ok {
 		return definition.APIName, definition, true
@@ -2493,19 +2717,78 @@ func recordTypeInfoValue(recordType storage.RecordTypeInfo) Value {
 	return value
 }
 
+// A token passed from a newer class can describe fields omitted from the
+// consuming class's own field map. Keep those facets out of the ordinary
+// field cache, which also serves direct lookups.
+func (vm *VM) describeFieldTokenValue(objectName, fieldName string) (Value, error) {
+	if vm.Org == nil || vm.Org.Namespace != "" || vm.currentCallerNamespace() != "" ||
+		vm.currentMethod.ClassName == "" || vm.currentTrigger || hasNamespaceTokenInSchemaName(objectName) {
+		return vm.describeFieldValue(objectName, fieldName)
+	}
+	// The saved API 55 consumer rejects the stock token supplied by newer code.
+	if api, _ := apexversion.Major(vm.currentMethod.APIVersion); api == 55 && strings.EqualFold(fieldName, "SystemModstamp") {
+		if name, definition, found := vm.describeAPI68ObjectDefinition(objectName); found && storage.IsCustomMetadataDefinition(definition) {
+			_, field, defined := storage.ResolveFieldDefinition(definition, "", fieldName)
+			stock, _ := syntheticSObjectSystemField(fieldName)
+			stock.Createable, stock.Updateable = storage.BoolFlag(false), storage.BoolFlag(false)
+			if !defined || reflect.DeepEqual(field, stock) {
+				return Null, newExceptionError("SObjectException", "Field "+name+".SystemModstamp is inaccessible in this context")
+			}
+		}
+	}
+	if strings.EqualFold(objectName, "Network") {
+		projection := storage.CapturedApexDescribeOrder(objectName, vm.capturedApexDescribeAPI(objectName))
+		if allowed, captured := projection.TokenDescribe[strings.ToLower(fieldName)]; captured {
+			if _, _, defined := vm.sObjectFieldDefinition(objectName, fieldName); defined {
+				return vm.describeFieldValue(objectName, fieldName)
+			}
+			if !allowed {
+				return Null, newExceptionError("SObjectException", "Field "+objectName+"."+fieldName+" is inaccessible in this context")
+			}
+			if field, ok := storage.CapturedApexDescribeField(objectName, fieldName); ok {
+				return vm.buildSyntheticFieldValue(objectName, field.APIName, field)
+			}
+		}
+	}
+	return vm.describeFieldValue(objectName, fieldName)
+}
+
 func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 	vm.ensureMetadataCacheGeneration()
 	objectName, definition, ok := vm.describeAPI68ObjectDefinition(objectName)
 	if !ok {
 		return Null, fmt.Errorf("Schema field describe unknown object %s", objectName)
 	}
-	requestedFieldName := fieldName
 	if omitted := vm.standardPermissionDescribeOmission(objectName); omitted != "" && strings.EqualFold(omitted, fieldName) {
 		prepared := vm.describePreparedDefinition(objectName, definition)
 		if !storage.StandardFieldPolicyPreservesConfiguredField(prepared, fieldName) {
 			return Null, fmt.Errorf("Schema field describe unknown field %s.%s", objectName, fieldName)
 		}
 	}
+	ordinary, err := vm.describeFieldFromDefinition(objectName, fieldName, definition)
+	if vm.Org != nil && vm.testContext != nil && vm.currentClassIsTest() && (strings.EqualFold(objectName, "Profile") || strings.EqualFold(objectName, "PermissionSet")) {
+		if profile, known := vm.standardAPI68Profile(); known && profile == "P0" {
+			api, _ := apexversion.Major(vm.currentMethod.APIVersion)
+			if field, present, observed := storage.DeveloperPermissionToken(objectName, fieldName, api); observed && present &&
+				!configuredPermissionToken(definition, fieldName) {
+				if err != nil {
+					// A captured direct token can exist outside the ordinary field inventory.
+					return vm.buildSyntheticFieldValue(objectName, field.APIName, field)
+				}
+				ordinary.Fields = maps.Clone(ordinary.Fields)
+				ordinary.Fields["type"] = schemaDisplayTypeValue(field.DisplayType)
+				ordinary.Fields["nillable"] = Bool(*field.Nillable)
+				if !*field.Accessible {
+					ordinary.Fields["accessible"], ordinary.Fields["createable"], ordinary.Fields["updateable"] = Bool(false), Bool(false), Bool(false)
+				}
+			}
+		}
+	}
+	return ordinary, err
+}
+
+func (vm *VM) describeFieldFromDefinition(objectName, fieldName string, definition storage.ObjectDefinition) (Value, error) {
+	requestedFieldName := fieldName
 	if cached, ok := vm.lookupFieldDescribeCache(objectName, requestedFieldName); ok {
 		return cached, nil
 	}
@@ -2515,15 +2798,38 @@ func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 	if vm.Org != nil {
 		namespace = vm.Org.Namespace
 	}
-	fieldName, ok = storage.ResolveFieldName(definition, namespace, fieldName)
+	fieldName, ok := storage.ResolveFieldName(definition, namespace, fieldName)
 	if !ok {
 		fieldName = requestedFieldName
+		names, api := vm.savedTestFieldInventory(objectName)
+		if api != "" {
+			if field, measured := storage.SavedDeveloperFieldDetail(objectName, fieldName, api); measured {
+				desc, err := vm.describeSyntheticFieldValue(objectName, field.APIName, field)
+				if err == nil {
+					desc.Fields[savedDeveloperFieldDetailField] = Bool(true)
+					desc.Fields["length"] = Int(int64(field.Length))
+					desc.Fields["precision"] = Int(int64(field.Precision))
+					desc.Fields["scale"] = Int(int64(field.Scale))
+					if field.DefaultedOnCreate != nil {
+						desc.Fields["defaultedOnCreate"] = Bool(*field.DefaultedOnCreate)
+					}
+					if field.Createable != nil {
+						desc.Fields["createable"] = Bool(*field.Createable)
+					}
+					if field.Updateable != nil {
+						desc.Fields["updateable"] = Bool(*field.Updateable)
+					}
+				}
+				return desc, err
+			}
+		}
 		if strings.EqualFold(objectName, "Account") && strings.EqualFold(fieldName, "Tier") && vm.namedAccountTier() {
 			return vm.describePlainDeveloperTier(objectName)
 		}
 		if projection := vm.apexFieldMapProjection(objectName); projection.HasObservations() || len(projection.CatalogOrder) != 0 {
 			key := strings.ToLower(fieldName)
-			if projection.Presence[key] || slices.Contains(projection.CatalogOrder, key) || capturedDescribeOrderFields(projection.Order)[key] {
+			inCatalog := slices.ContainsFunc(projection.CatalogOrder, func(name string) bool { return strings.EqualFold(name, key) })
+			if projection.Presence[key] || inCatalog || capturedDescribeOrderFields(projection.Order)[key] {
 				if field, found := storage.CapturedApexDescribeField(objectName, fieldName); found {
 					return vm.describeSyntheticFieldValue(objectName, field.APIName, field)
 				}
@@ -2544,6 +2850,14 @@ func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 		if vm.canSynthesizeSchemaField(objectName) {
 			if field := vm.syntheticSchemaFieldForObject(objectName, fieldName); field.APIName != "" {
 				return vm.describeSyntheticFieldValue(objectName, field.APIName, field)
+			}
+		}
+		for _, canonical := range names {
+			if strings.EqualFold(canonical, fieldName) {
+				if field, found := storage.CapturedApexDescribeField(objectName, canonical); found {
+					return vm.describeSyntheticFieldValue(objectName, canonical, field)
+				}
+				break
 			}
 		}
 		if strings.TrimSpace(fieldName) == "" {
@@ -2572,6 +2886,32 @@ func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 			field.APIName = requestedFieldName
 		} else {
 			field.APIName = fieldName
+		}
+	}
+	if cacheKey.SavedFieldInventoryAPI != "" && objectName == "EmailMessage" && field.APIName == "RelatedToId" &&
+		field.RelationshipName == "" && !storage.SavedLookupFieldIsConfigured(orgDefinition, field.APIName) {
+		field.RelationshipName = "RelatedTo"
+	}
+	// A generated stub can omit the nillability of a required input.
+	// Saved Developer describes report the catalog facet for those fields.
+	if cacheKey.SavedFieldInventoryAPI != "" && field.Nillable == nil &&
+		!isCustomSchemaName(objectName) && !isCustomSchemaName(field.APIName) &&
+		!storage.SavedLookupFieldIsConfigured(orgDefinition, field.APIName) {
+		if captured, ok := storage.CapturedApexDescribeField(objectName, field.APIName); ok && captured.Required {
+			field.Nillable = captured.Nillable
+		}
+	}
+	// The saved DandBCompany lookup controls measure these input flags even
+	// when the generated standard fields omit them.
+	if cacheKey.SavedFieldInventoryAPI != "" && strings.EqualFold(objectName, "DandBCompany") &&
+		!storage.SavedLookupFieldIsConfigured(orgDefinition, field.APIName) {
+		switch strings.ToLower(field.APIName) {
+		case "name", "dunsnumber", "isdeleted":
+			writable := !strings.EqualFold(field.APIName, "IsDeleted")
+			field.Createable = cmp.Or(field.Createable, storage.BoolFlag(writable))
+			field.Updateable = cmp.Or(field.Updateable, storage.BoolFlag(writable))
+			field.Nillable = cmp.Or(field.Nillable, storage.BoolFlag(false))
+			field.DefaultedOnCreate = cmp.Or(field.DefaultedOnCreate, storage.BoolFlag(!writable))
 		}
 	}
 	field = describeFieldWithSystemOverlay(field)
@@ -2707,7 +3047,10 @@ func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 	referenceTo := describeFieldReferenceTargets(definition, field)
 	whatReferenceAPI := vm.whatReferenceAPI(objectName, field.APIName)
 	if activityWhatIDField(objectName, field.APIName) {
-		referenceTo = vm.availableReferenceTargets(referenceTo, vm.taskWhatReferenceBand(objectName, field.APIName), whatReferenceAPI)
+		referenceTo = vm.availableReferenceTargets(referenceTo, cacheKey.TaskWhatReferences, whatReferenceAPI)
+		if targets := storage.PlainActivityReferenceTargets(cacheKey.AnonymousWhatProfile, cacheKey.AnonymousWhatAPI, referenceTo); targets != nil {
+			referenceTo = targets
+		}
 	}
 	if whatReferenceAPI != 0 && strings.EqualFold(objectName, "ContactRequest") && !vm.allowsStandardObject("VoiceCall") {
 		referenceTo = slices.DeleteFunc(slices.Clone(referenceTo), func(name string) bool { return strings.EqualFold(name, "VoiceCall") })
@@ -2730,9 +3073,7 @@ func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 		}
 		slices.Sort(referenceTo)
 	}
-	if observed.ReferenceTo != nil {
-		referenceTo = observed.ReferenceTo
-	}
+	referenceTo = capturedReferenceTargets(referenceTo, observed.ReferenceTo)
 	if cacheKey.FeedParentAPI != "" {
 		captured := storage.SavedFeedParentTargets(cacheKey.FeedParentAPI)
 		if len(captured) != 0 {
@@ -2752,11 +3093,7 @@ func (vm *VM) describeFieldValue(objectName, fieldName string) (Value, error) {
 	if namedMetadata {
 		referenceTo = nil
 	}
-	references := make([]Value, 0, len(referenceTo))
-	for _, target := range referenceTo {
-		references = append(references, sObjectTypeToken(target))
-	}
-	desc.Fields["referenceTo"] = List(references...)
+	desc.Fields["referenceTo"] = describeReferenceTokens(referenceTo, cacheKey.SavedFieldInventoryAPI != "")
 	desc.Fields["accessible"] = Bool(storage.FieldFlagValue(field.Accessible, true) && vm.currentUserDescribeFieldPermission(objectName, field.APIName, "isAccessible"))
 	desc.Fields["createable"] = Bool(!cacheKey.LegacyProfileFieldCreateDenied && storage.FieldFlagValue(field.Createable, !calculated && !field.AutoNumber) && vm.currentUserDescribeFieldPermission(objectName, field.APIName, "isCreateable"))
 	desc.Fields["updateable"] = Bool(storage.FieldFlagValue(field.Updateable, !calculated && !field.AutoNumber) && vm.currentUserDescribeFieldPermission(objectName, field.APIName, "isUpdateable"))
@@ -2982,17 +3319,32 @@ func (vm *VM) fieldDescribeCacheKeys(objectName, fieldName string) []describeCac
 func (vm *VM) describeSObjectCacheKey(objectName string) describeCacheKey {
 	key := vm.describePermissionCacheKey(strings.ToLower(strings.TrimSpace(objectName)), "")
 	key.SavedCreateDenied = vm.savedObjectCreateDenied(objectName)
+	_, key.SavedFieldInventoryAPI = vm.savedTestFieldInventory(key.ObjectName)
+	// Supplemental parent captures measured createability without a full field map.
+	if key.SavedFieldInventoryAPI == "" && vm.testContext != nil && storage.PlainDeveloperApexWriteDenied(key.ObjectName, vm.currentMethod.APIVersion, "isCreateable") {
+		key.SavedFieldInventoryAPI = vm.plainDeveloperApexInventoryAPI()
+	}
 	key.TaskFieldOrder = vm.usesCapturedTaskDescribeFieldOrder(objectName)
 	key.DeveloperCatalogFieldOrder = vm.developerFieldOrderCatalog(objectName) != ""
 	key.OmitPermissionViewAllFields = vm.omitPermissionViewAllFields(objectName, 50)
 	key.OmitFieldServiceAccess = vm.standardPermissionDescribeOmission(objectName) != ""
 	key.FeatureAPIVersion = vm.featureDescribeVersion(objectName)
+	// These ceilings depend on the active source API. Key on their outcome so
+	// callers with equivalent write permissions can reuse the same describe.
+	switch key.ObjectName {
+	case "approvalsubmission", "webstorenetwork":
+		key.SourceWriteAccess = storage.StandardObjectWriteAccess{
+			Createable: !vm.objectWritePermissionDenied(key.ObjectName, "isCreateable"),
+			Updateable: !vm.objectWritePermissionDenied(key.ObjectName, "isUpdateable"),
+			Deletable:  !vm.objectWritePermissionDenied(key.ObjectName, "isDeletable"),
+		}
+	}
 	if len(vm.capturedApexSchemaFields(objectName)) != 0 {
 		key.CapturedSchemaAPI = vm.currentMethod.APIVersion
 		key.MessagingLookupSchema = !vm.Org.HasFeature(project.PlainDeveloperObjectShape)
 	}
 	key.FeatureNamedSource = vm.featureNamedSource(objectName)
-	if api := vm.capturedApexDescribeAPI(objectName); api != "" {
+	if api := vm.capturedFieldMapAPI(objectName); api != "" {
 		if projection := storage.CapturedApexDescribeOrder(objectName, api); projection.HasObservations() {
 			key.CapturedApexDescribeAPI = api
 		}
@@ -3008,9 +3360,12 @@ func (vm *VM) describeSObjectCacheKey(objectName string) describeCacheKey {
 	key.OmitDeveloperPicklistFields = vm.omitsDeveloperPicklistFields(objectName)
 	key.OmitPrivacyRequestRecordType = vm.omitPrivacyRequestRecordType(objectName)
 	vm.applyStandardAPI68DescribeCacheContext(&key, objectName)
-	// Only custom objects can hide policy fields; keep other keys
-	// allocation-free (TestDescribeCacheKeyWarmAllocations).
-	key.AnonymousFieldPolicy = key != (describeCacheKey{}) && hasSuffixFold(strings.TrimSpace(objectName), "__c") && vm.anonymousFieldPolicyScope()
+	// The field-map builder applies anonymous FLS to ordinary custom objects
+	// and to standard objects with captured administrator field grants.
+	key.AnonymousFieldPolicy = (strings.HasSuffix(key.ObjectName, "__c") || vm.hasAnonymousGrantStandardFields(key.ObjectName) ||
+		vm.standardFieldMapChecksGrants(key.ObjectName)) && vm.anonymousFieldPolicyScope()
+	key.LegacyOptionalFieldPolicy = key.AnonymousFieldPolicy && apexversion.Before(vm.currentMethod.APIVersion, 62)
+	key.DeveloperContactPreferenceGrant = key.AnonymousFieldPolicy && vm.anonymousContactRequiresAssignedGrant(objectName, "DoNotCall")
 	return key
 }
 
@@ -3146,18 +3501,13 @@ func (vm *VM) knowledgePicklistCapturedVersion() bool {
 }
 
 // knowledgePicklistRoute selects only the captured anonymous and direct test
-// entry routes; named helpers and other test versions retain the catalog.
+// entry routes. Named helpers and versions outside the capture retain the catalog.
 func (vm *VM) knowledgePicklistRoute() string {
 	if !vm.knowledgePicklistCapturedVersion() {
 		return ""
 	}
 	if entry := vm.testExecutionEntry; entry != nil {
-		version := strings.TrimSpace(vm.currentMethod.APIVersion)
-		if version == "" && vm.Org != nil {
-			version = vm.Org.APIVersion
-		}
-		if (version == "62.0" || version == "67.0" || version == "68.0") &&
-			!vm.currentTrigger && strings.EqualFold(vm.currentClass, entry.className) && len(vm.callStack) <= entry.depth {
+		if !vm.currentTrigger && strings.EqualFold(vm.currentClass, entry.className) && len(vm.callStack) <= entry.depth {
 			return "knowledge-test"
 		}
 		return ""
@@ -3180,11 +3530,20 @@ func (vm *VM) standardPermissionDescribeOmission(objectName string) string {
 // The P11 default administrator can read and write Contact.DoNotCall without
 // an explicit grant in the captured anonymous and named Apex routes.
 func (vm *VM) enterpriseContactDoNotCallDefaultAccess(objectName, fieldName string) bool {
-	if vm.currentTrigger || !strings.EqualFold(objectName, "Contact") || !strings.EqualFold(fieldName, "DoNotCall") {
+	if vm.Org == nil || vm.currentTrigger || !strings.EqualFold(objectName, "Contact") || !strings.EqualFold(fieldName, "DoNotCall") {
 		return false
 	}
-	profile, api, _, known := vm.standardAPI68Context()
-	return known && profile == "P11" && (api == 62 || api == 67)
+	version := vm.currentMethod.APIVersion
+	if version == "" {
+		version = vm.Org.APIVersion
+	}
+	api, ok := apexversion.Major(version)
+	if !ok || api < 50 || api > 68 {
+		return false
+	}
+	profile, known := vm.standardAPI68Profile()
+	return known && profile == "P11" && (api == 62 || api == 67 ||
+		storage.IDsEqual(storage.ID(stringField(vm.fieldPermissionPrincipal(), "Id")), storage.DefaultUserID))
 }
 
 func (vm *VM) fieldDescribeCacheKey(objectName, fieldName string) describeCacheKey {
@@ -3196,7 +3555,9 @@ func (vm *VM) fieldDescribeCacheKey(objectName, fieldName string) describeCacheK
 	key := vm.describePermissionCacheKey(objectKey, fieldKey)
 	// Same-user runAs can change legacy administrator field permissions.
 	if strings.HasSuffix(objectKey, "__c") && isCustomSchemaName(fieldKey) {
-		key.LegacyOptionalFieldPolicy = vm.legacyTestOptionalFieldPolicy(vm.currentSourceExecutionPolicy().APIVersion)
+		api := vm.currentSourceExecutionPolicy().APIVersion
+		key.LegacyOptionalFieldPolicy = vm.legacyTestOptionalFieldPolicy(api)
+		key.AdminOptionalFieldPolicy = adminOptionalFieldPolicyAPI(api)
 	}
 	featureField := fieldName
 	if !exactFeature {
@@ -3208,10 +3569,23 @@ func (vm *VM) fieldDescribeCacheKey(objectName, fieldName string) describeCacheK
 			featureField = storage.StripNamespaceToken(vm.Org.Namespace, featureField)
 		}
 	}
+	key.SavedFieldInventoryAPI = vm.plainDeveloperApexInventoryAPI()
+	if activityWhatIDField(objectName, featureField) && vm.inTopLevelAnonymousSource() && vm.Org != nil {
+		profile, _ := vm.standardAPI68Profile()
+		key.AnonymousWhatProfile = vm.Org.PlainDescribeProfile(profile)
+		api := vm.currentMethod.APIVersion
+		if api == "" {
+			api = vm.Org.APIVersion
+		}
+		key.AnonymousWhatAPI, _ = apexversion.Major(api)
+	}
 	key.TaskWhatReferences = vm.taskWhatReferenceBand(objectName, featureField)
-	// The caller's object inventory can hide this WhatId target across API 59
-	// even when the captured saved-test reference bands do not apply.
-	key.PrivacyWhatReference = activityWhatIDField(objectName, featureField) && vm.allowsStandardObject("PrivacyRTBFRequest")
+	// The caller's object inventory can hide these WhatId targets even when
+	// the captured saved-test reference bands do not apply.
+	if activityWhatIDField(objectName, featureField) {
+		key.PrivacyWhatReference = vm.allowsStandardObject("PrivacyRTBFRequest")
+		key.ApprovalSubmissionWhatReference = vm.allowsStandardObject("ApprovalSubmission")
+	}
 	key.WhatReferenceAPI = vm.whatReferenceAPI(objectName, featureField)
 	if objectKey == "feeditem" && strings.EqualFold(featureField, "ParentId") && vm.plainDeveloperFieldOrderTest() {
 		key.FeedParentAPI = vm.currentMethod.APIVersion
@@ -3234,11 +3608,14 @@ func (vm *VM) fieldDescribeCacheKey(objectName, fieldName string) describeCacheK
 		}
 	}
 	key.LegacyProfileFieldCreateDenied = vm.legacyProfileFieldCreateDenied(objectName, featureField)
+	key.SavedCreateDenied = strings.EqualFold(featureField, "Name") && vm.loyaltyPromotionCreateDenied(objectName)
 	key.TestAccountTextFieldGrant = vm.testAccountTextDescribeNeedsGrant(objectName, featureField)
 	key.TestCaseTextFieldGrant = vm.testCaseTextDescribeNeedsGrant(objectName, featureField)
 	if exactFeature || storage.StandardFeaturePicklistField(objectName, featureField) ||
 		objectKey == "name" && strings.EqualFold(featureField, "Type") {
 		key.FeatureAPIVersion = vm.knowledgePicklistRoute()
+	} else if activityWhatIDField(objectName, featureField) && vm.Org.HasFeature("OrderManagement") && !vm.Org.HasFeature(project.UnspecifiedStandardFieldShape) {
+		key.FeatureAPIVersion = vm.globalDescribeAvailabilityKey()
 	}
 	key.PlainDeveloperProjection = vm.plainDeveloperDescribe(objectName)
 	key.TestPicklistAPI = vm.defaultTestPicklistAPI(objectName)
@@ -3254,6 +3631,9 @@ func (vm *VM) fieldDescribeCacheKey(objectName, fieldName string) describeCacheK
 	}
 	key.DeveloperLeadDescribeGrant = vm.developerLeadDescribeRequiresGrant(objectName, featureField)
 	key.EnterpriseContactDoNotCall = vm.enterpriseContactDoNotCallDefaultAccess(objectName, featureField)
+	key.DeveloperContactPreferenceGrant = vm.developerContactPreferenceField(objectName, featureField) &&
+		adminOptionalFieldPolicyAPI(vm.currentMethod.APIVersion)
+	key.AnonymousFieldPolicy = key.DeveloperContactPreferenceGrant && vm.anonymousContactRequiresAssignedGrant(objectName, featureField)
 	vm.applyStandardAPI68DescribeCacheContext(&key, objectName)
 	return key
 }
@@ -3284,6 +3664,10 @@ func (vm *VM) describePermissionCacheKey(objectName, fieldName string) describeC
 	if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
 		user = vm.testContext.CurrentUser
 	}
+	if fieldName == "" && (user.Kind == "" || user.Kind == ValueNull) &&
+		vm.standardFieldMapChecksGrants(objectName) && vm.anonymousFieldPolicyScope() {
+		user = vm.fieldPermissionPrincipal()
+	}
 	userID := strings.TrimSpace(stringField(user, "Id"))
 	profileID := strings.ToLower(strings.TrimSpace(stringField(user, "ProfileId")))
 	permissionSetIDs := vm.assignedPermissionSetIDs(userID)
@@ -3295,6 +3679,21 @@ func (vm *VM) describePermissionCacheKey(objectName, fieldName string) describeC
 	key.UserID = strings.ToLower(userID)
 	key.PermissionSets = strings.Join(permissionSetIDs, ",")
 	return key
+}
+
+// Native saved lookup captures describe standard targets in source-version
+// order. A project can contribute additional custom targets to the same field.
+func capturedReferenceTargets(current, captured []string) []string {
+	if captured == nil {
+		return current
+	}
+	targets := slices.Clip(captured)
+	for _, name := range current {
+		if strings.Contains(name, "__") && !storage.IsKnownStandardObject(name) {
+			targets = appendUniqueStringFold(targets, name)
+		}
+	}
+	return targets
 }
 
 func describeFieldReferenceTargets(definition storage.ObjectDefinition, field storage.Field) []string {
@@ -3315,16 +3714,22 @@ func activityWhatIDField(objectName, fieldName string) bool {
 	return strings.EqualFold(fieldName, "WhatId") && (strings.EqualFold(objectName, "Task") || strings.EqualFold(objectName, "Event"))
 }
 
-// Event.WhatId's source-version projection was captured in saved tests.
+// Plain Developer anonymous Task.WhatId and Event.WhatId share the
+// legacy source-version projection captured for Event.WhatId in saved tests.
 // ContactRequest.WhatId's VoiceCall exclusion also applies to ordinary
 // transactions, triggers, and anonymous execution in the same Developer org.
 func (vm *VM) whatReferenceAPI(objectName, fieldName string) int {
-	event := strings.EqualFold(objectName, "Event")
-	if !strings.EqualFold(fieldName, "WhatId") || (!event && !strings.EqualFold(objectName, "ContactRequest")) ||
-		vm.Org == nil || vm.currentAsyncKind != "" || (vm.testContext != nil && vm.testContext.Draining) {
+	if !strings.EqualFold(fieldName, "WhatId") || vm.Org == nil || vm.currentAsyncKind != "" ||
+		(vm.testContext != nil && vm.testContext.Draining) {
 		return 0
 	}
-	if event && (vm.currentMethod.ClassName == "" || vm.currentTrigger || vm.testContext == nil) {
+	event := strings.EqualFold(objectName, "Event")
+	anonymousActivity := activityWhatIDField(objectName, fieldName) && vm.testContext == nil &&
+		vm.currentMethod.ClassName == "" && vm.currentClass == "" && !vm.currentTrigger
+	if !event && !strings.EqualFold(objectName, "ContactRequest") && !anonymousActivity {
+		return 0
+	}
+	if event && !anonymousActivity && (vm.currentMethod.ClassName == "" || vm.currentTrigger || vm.testContext == nil) {
 		return 0
 	}
 	version := vm.currentMethod.APIVersion
@@ -3333,6 +3738,12 @@ func (vm *VM) whatReferenceAPI(objectName, fieldName string) int {
 	}
 	major, ok := apexversion.Major(version)
 	if !ok || major < 50 || major > 68 {
+		return 0
+	}
+	if anonymousActivity {
+		if major < 62 && vm.Org.HasFeature(project.PlainDeveloperObjectShape) && vm.describeAsEnglishUSAdministrator() {
+			return major
+		}
 		return 0
 	}
 	if !vm.whatReferenceDeveloper() {
@@ -3377,31 +3788,16 @@ func (vm *VM) whatReferenceDeveloper() bool {
 	return false
 }
 
-// First source APIs for the Event.WhatId targets already in the API 62
-// catalog, from the complete saved-test API 50 through 62 capture.
-var eventWhatReferenceMinimumAPI = map[string]int{
-	"apptbundleaggrdurdnscale": 51, "apptbundleaggrpolicy": 51,
-	"apptbundleconfig": 51, "apptbundlepolicy": 51, "apptbundlepolicysvcterr": 51,
-	"apptbundlepropagatepolicy": 51, "apptbundlerestrictpolicy": 51, "apptbundlesortpolicy": 51,
-	"productservicecampaignitem": 51, "shiftpatternentry": 51, "shipmentitem": 51, "travelmode": 51,
-	"assetaccountparticipant": 55, "assetcontactparticipant": 55, "attributedefinition": 55,
-	"attributepicklist": 57, "attributepicklistvalue": 57,
-	"privacyrtbfrequest":  59,
-	"schedulingworkspace": 60, "schedulingworkspaceterritory": 60,
-	"geolocationbasedaction": 61,
-	"approvalsubmission":     62, "approvalsubmissiondetail": 62, "approvalworkitem": 62,
-}
-
 // availableReferenceTargets drops standard targets the org shape lacks:
 // every native Task.WhatId target is in the global describe
 // (record_type_shape whatRefInGlobal). Custom targets are kept.
-func (vm *VM) availableReferenceTargets(targets []string, taskWhatBand taskWhatReferenceBand, eventWhatAPI int) []string {
+func (vm *VM) availableReferenceTargets(targets []string, taskWhatBand taskWhatReferenceBand, activityWhatAPI int) []string {
 	if vm == nil || vm.Org == nil {
 		return targets
 	}
 	out := targets[:0]
 	for _, target := range targets {
-		if taskWhatBand.omits(target) || (eventWhatAPI > 0 && eventWhatAPI < 62 && eventWhatAPI < eventWhatReferenceMinimumAPI[strings.ToLower(target)]) {
+		if taskWhatBand.omits(target) || (activityWhatAPI > 0 && activityWhatAPI < 62 && storage.ActivityTargetBeforeAPI62(target, activityWhatAPI)) {
 			continue
 		}
 		if hasSuffixFold(target, "__c") || vm.allowsStandardObject(target) {
@@ -3476,27 +3872,7 @@ func (band taskWhatReferenceBand) omits(target string) bool {
 	if band == taskWhatReferencesCurrent || band == activityWhatReferencesAPI68 {
 		return false
 	}
-	switch strings.ToLower(target) {
-	case "approvalsubmission", "approvalsubmissiondetail", "approvalworkitem":
-		return true
-	case "apptbundleaggrdurdnscale", "apptbundleaggrpolicy", "apptbundleconfig",
-		"apptbundlepolicy", "apptbundlepolicysvcterr", "apptbundlepropagatepolicy",
-		"apptbundlerestrictpolicy", "apptbundlesortpolicy", "productservicecampaignitem",
-		"shiftpatternentry", "shipmentitem", "travelmode":
-		return band < 51
-	case "assetaccountparticipant", "assetcontactparticipant", "attributedefinition":
-		return band < 55
-	case "attributepicklist", "attributepicklistvalue":
-		return band < 57
-	case "privacyrtbfrequest":
-		return band < 59
-	case "schedulingworkspace", "schedulingworkspaceterritory":
-		return band < 60
-	case "geolocationbasedaction":
-		return band < 61
-	default:
-		return false
-	}
+	return storage.ActivityTargetBeforeAPI62(target, int(band))
 }
 
 func describeProviderIDAllowsUserTarget(definition storage.ObjectDefinition, field storage.Field) bool {
@@ -3569,6 +3945,29 @@ func (vm *VM) describePlainDeveloperTier(objectName string) (Value, error) {
 	return desc, nil
 }
 
+// A reference token in a saved test can describe an inventory-only target
+// through the same versioned membership check as a global-describe token.
+func describeReferenceTokens(names []string, saved bool) Value {
+	tokens := make([]Value, len(names))
+	for i, name := range names {
+		if saved {
+			tokens[i] = plainTestInventoryTypeToken(name)
+		} else {
+			tokens[i] = sObjectTypeToken(name)
+		}
+	}
+	return List(tokens...)
+}
+
+func applyCapturedRelationshipOrder(desc *Value, observed storage.ApexSchemaFieldObservation) {
+	if order := observed.RelationshipOrder; order != nil {
+		desc.Fields["relationshipOrder"] = Null
+		if order.Value != nil {
+			desc.Fields["relationshipOrder"] = Int(*order.Value)
+		}
+	}
+}
+
 func (vm *VM) describeSyntheticFieldValue(objectName, fieldName string, field storage.Field) (Value, error) {
 	vm.ensureMetadataCacheGeneration()
 	cacheKey := vm.fieldDescribeCacheKey(objectName, fieldName)
@@ -3579,18 +3978,16 @@ func (vm *VM) describeSyntheticFieldValue(objectName, fieldName string, field st
 	if err == nil {
 		observed := vm.capturedApexSchemaFields(objectName)[strings.ToLower(fieldName)]
 		applyCapturedRelationshipOrder(&desc, observed)
+		if observed.NamePointing != nil {
+			desc.Fields["namePointing"] = Bool(*observed.NamePointing)
+		}
+		if observed.ReferenceTo != nil {
+			targets := capturedReferenceTargets(field.ReferenceTo, observed.ReferenceTo)
+			desc.Fields["referenceTo"] = describeReferenceTokens(targets, cacheKey.SavedFieldInventoryAPI != "")
+		}
 		vm.fieldDescribeCache[cacheKey] = desc
 	}
 	return desc, err
-}
-
-func applyCapturedRelationshipOrder(desc *Value, observed storage.ApexSchemaFieldObservation) {
-	if order := observed.RelationshipOrder; order != nil {
-		desc.Fields["relationshipOrder"] = Null
-		if order.Value != nil {
-			desc.Fields["relationshipOrder"] = Int(*order.Value)
-		}
-	}
 }
 
 // Token-backed descriptors must not populate the caller's ordinary field cache.
@@ -3642,11 +4039,7 @@ func (vm *VM) buildSyntheticFieldValue(objectName, fieldName string, field stora
 	} else {
 		desc.Fields["relationshipName"] = String(field.RelationshipName)
 	}
-	references := make([]Value, 0, len(field.ReferenceTo))
-	for _, target := range field.ReferenceTo {
-		references = append(references, sObjectTypeToken(target))
-	}
-	desc.Fields["referenceTo"] = List(references...)
+	desc.Fields["referenceTo"] = describeReferenceTokens(field.ReferenceTo, vm.plainDeveloperApexInventoryAPI() != "")
 	desc.Fields["picklistValues"] = List()
 	desc.Fields["sObjectType"] = sObjectTypeToken(objectName)
 	desc.Fields["sortable"] = Bool(storage.FieldFlagValue(field.Sortable, describeFieldSortable(field)))
@@ -3948,6 +4341,7 @@ type heapVisitSet struct {
 	staticStrings map[heapStringKey]struct{}
 	long          bool
 	sampleStrings bool
+	entryRecords  bool
 	nativeSample  bool
 	enumTypes     map[string]struct{}
 }
@@ -3976,6 +4370,7 @@ func (s *heapVisitSet) clear() {
 	clear(s.enumTypes)
 	s.long = false
 	s.sampleStrings = false
+	s.entryRecords = false
 	s.nativeSample = false
 }
 

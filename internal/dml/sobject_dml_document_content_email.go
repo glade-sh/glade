@@ -62,6 +62,10 @@ func ContentVersionPrivacyDefault(org *storage.OrgState, version storage.Record)
 	if !found {
 		return storage.Value{}, false
 	}
+	return contentDocumentPrivacy(org, document)
+}
+
+func contentDocumentPrivacy(org *storage.OrgState, document storage.Record) (storage.Value, bool) {
 	if privacy, ok := document.GetField("SharingPrivacy"); ok {
 		return privacy, true
 	}

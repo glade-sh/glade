@@ -1,0 +1,15 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+
+All added rows came from one Developer Edition scratch org. Each Apex
+probe and test class used the API version of its observation. The cases
+and Account data match the original capture in native-run.md.
+
+Each API adds six anonymous rows and 106 @IsTest rows. The anonymous
+runs used the default locale followed by de_DE, sv_SE, ja_JP, and zh_CN.
+The test runs used System.runAs with the original Standard User locales
+and reassembled the three assertion-message chunks for each locale.
+The restricted-picklist errors are retained as native answers.

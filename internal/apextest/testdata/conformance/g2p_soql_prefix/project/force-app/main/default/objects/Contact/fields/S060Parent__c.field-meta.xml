@@ -1,0 +1,5 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>S060Parent__c</fullName><deleteConstraint>SetNull</deleteConstraint><label>S060 Parent</label>
+  <referenceTo>Account</referenceTo><relationshipLabel>S060 People</relationshipLabel>
+  <relationshipName>S060People</relationshipName><required>false</required><type>Lookup</type>
+</CustomField>

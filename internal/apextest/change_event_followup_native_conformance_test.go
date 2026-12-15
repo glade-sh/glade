@@ -56,10 +56,11 @@ func readChangeEventFollowups(t *testing.T) []changeEventFollowupCase {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if lines[0] != "api\tconfiguration\troute\tid\tobservation" || len(lines) != manifest.Rows+1 {
+	if lines[0] != "api\tconfiguration\troute\tid\tobservation" || len(lines) < manifest.Rows+1 {
 		t.Fatal("incomplete native observations")
 	}
 	seen := map[string]bool{}
+	apiCounts := make(map[string]int)
 	var rows []changeEventFollowupCase
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 5)
@@ -71,9 +72,32 @@ func readChangeEventFollowups(t *testing.T) []changeEventFollowupCase {
 			t.Fatalf("duplicate native observation: %s", key)
 		}
 		seen[key] = true
+		apiCounts[cells[0]]++
 		rows = append(rows, changeEventFollowupCase{cells[0], cells[1], cells[2], cells[3], json.RawMessage(cells[4])})
 	}
+	const cellsPerAPI = 66
+	if apiCounts["62.0"]+apiCounts["67.0"]+apiCounts["68.0"] != manifest.Rows {
+		t.Fatal("incomplete baseline native observations")
+	}
+	for api, count := range apiCounts {
+		if count != cellsPerAPI {
+			t.Fatalf("incomplete native observations at %s: %d, want %d", api, count, cellsPerAPI)
+		}
+	}
 	return rows
+}
+
+func changeEventFollowupAPIs(t *testing.T) []string {
+	t.Helper()
+	var apis []string
+	seen := make(map[string]bool)
+	for _, row := range readChangeEventFollowups(t) {
+		if !seen[row.API] {
+			seen[row.API] = true
+			apis = append(apis, row.API)
+		}
+	}
+	return apis
 }
 
 func changeEventFollowupNative(t *testing.T, api, configuration, route string) map[string]json.RawMessage {
@@ -145,7 +169,7 @@ func assertChangeEventFollowupShapesAndUserChildren(t *testing.T, got, native ma
 // These are capture checks, not assertions of Glade's FLS implementation.
 // In particular, field-map membership and field accessibility are distinct.
 func TestChangeEventFollowupNativeRowsAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range changeEventFollowupAPIs(t) {
 		t.Run(api, func(t *testing.T) {
 			for _, route := range []string{"administrator.anonymous", "administrator.istest", "no-field-access.anonymous", "no-field-access.istest"} {
 				rows := changeEventFollowupNative(t, api, "division-on", route)
@@ -226,7 +250,7 @@ func copyChangeEventFollowupProject(t *testing.T, api string) string {
 }
 
 func TestChangeEventFollowupShapesAndUserChildrenNativeConformanceAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range changeEventFollowupAPIs(t) {
 		t.Run(api, func(t *testing.T) {
 			index := loadTestIndex(t, copyChangeEventFollowupProject(t, api))
 			analysis := sema.Analyze(index)

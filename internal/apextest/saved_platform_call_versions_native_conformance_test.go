@@ -14,6 +14,37 @@ func TestPaginationFactorySavedNativeConformance(t *testing.T) {
 	replaySavedTestAssertionObservations(t, "pagination_and_override_versions", "PaginationProbe")
 }
 
+func TestPaginationAccessControlSavedNativeConformance(t *testing.T) {
+	replaySavedTestAssertionObservations(t, "pagination_and_override_versions", "AccessControl")
+}
+
+func TestPaginationOverrideSavedNativeConformance(t *testing.T) {
+	const family = "testdata/conformance/pagination_and_override_versions"
+	sources := make(map[string]string)
+	for _, class := range []string{"AccessBase", "AccessChild", "AccessTest"} {
+		body, err := os.ReadFile(filepath.Join(family, "source", class+".cls"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sources[class] = string(body)
+	}
+	for _, row := range readNativeTSV(t, filepath.Join(family, "org.tsv")) {
+		if row["id"] != "AccessTest" {
+			continue
+		}
+		api := row["api"]
+		t.Run(api, func(t *testing.T) {
+			if row["route"] != "istest" || row["compiled"] != "false" || row["success"] != "false" {
+				t.Fatalf("unexpected native row: %v", row)
+			}
+			result := sema.Analyze(nativeBoundaryIndex(t, api, sources, nil))
+			if len(result.Diagnostics) == 0 || "AccessChild: "+result.Diagnostics[0].NativeMessage != row["outcome"] {
+				t.Fatalf("native %q; Glade %v", row["outcome"], result.Diagnostics)
+			}
+		})
+	}
+}
+
 func TestContentAssetMasterLabelNativeConformance(t *testing.T) {
 	replaySavedTestAssertionObservations(t, "content_asset_master_label", "AssetMasterLabelProbe")
 }

@@ -23,8 +23,8 @@ func TestLocatorSystemModePrecedenceNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 61 {
-		t.Fatalf("native observations=%d, want 60", len(rows)-1)
+	if len(rows) != 191 {
+		t.Fatalf("native observations=%d, want 190", len(rows)-1)
 	}
 	observed := make(map[string]string, len(rows)-1)
 	for _, row := range rows[1:] {
@@ -43,7 +43,7 @@ func TestLocatorSystemModePrecedenceNativeRoutes(t *testing.T) {
 			return ""
 		}
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		for _, route := range []string{"account", "contact", "invalid", "missingBind", "count"} {
 			{
 				key := route

@@ -84,3 +84,6 @@ testfor	istest	65.0	"{""success"":false,""errors"":[{""message"":""Annotation pr
 testfor	istest	66.0	"{""success"":true,""errors"":[]}"
 testfor	istest	67.0	"{""success"":true,""errors"":[]}"
 testfor	istest	68.0	"{""success"":true,""errors"":[]}"
+scope-parameter	class	50.0	"{""success"":false,""errors"":[{""message"":""Annotation property, scope on AuraEnabled, must be in version 55 or higher"",""line"":1,""column"":35}]}"
+scope-invalid	class	50.0	"{""success"":false,""errors"":[{""message"":""Annotation property, scope on AuraEnabled, must be in version 55 or higher"",""line"":1,""column"":35}]}"
+cacheable-only	class	50.0	"{""success"":true,""errors"":[]}"

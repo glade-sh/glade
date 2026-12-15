@@ -24,8 +24,8 @@ func TestPrivateQueueMemberFixedSOSLRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 3 {
-		t.Fatalf("native rows=%d, want 2", len(rows)-1)
+	if len(rows) != 20 {
+		t.Fatalf("native rows=%d, want 19", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		row := row

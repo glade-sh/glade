@@ -167,6 +167,53 @@ func TestKnowledgeNameTypeRESTCatalogEntriesStayGatedAfterSave(t *testing.T) {
 					t.Errorf("reloaded entry %s = %+v, capture has a null label, active, not default", entry.Value, entry)
 				}
 			}
+
+			t.Run("with-stored-entry", func(t *testing.T) {
+				// The native profiles only cover the catalog entries. Exercise
+				// the local save contract by appending a stored entry with the
+				// same value and facets as a catalog entry.
+				const storedValue = "Knowledge__kav"
+				state := org.Objects["Name"]
+				state.Definition = state.Definition.Clone()
+				field := state.Definition.Fields["Type"]
+				field.PicklistValues = append(field.PicklistValues, storage.PicklistValue{Value: storedValue, Active: true})
+				state.Definition.Fields["Type"] = field
+				org.Objects["Name"] = state
+
+				if err := store.Save(org); err != nil {
+					t.Fatal(err)
+				}
+				saved, err := store.Load()
+				if err != nil {
+					t.Fatal(err)
+				}
+				entries := describeNameTypeKnowledgeEntries(t, &saved, "67.0")
+				var storedCount, catalogCount int
+				for _, entry := range entries {
+					switch entry.Value {
+					case storedValue:
+						storedCount++
+						if entry.Label == nil || *entry.Label != storedValue || !entry.Active || entry.Default {
+							t.Errorf("reloaded stored entry = %+v, want its saved facets and value as label", entry)
+						}
+					case "Knowledge__ka":
+						catalogCount++
+						if entry.Label != nil || !entry.Active || entry.Default {
+							t.Errorf("reloaded catalog entry = %+v, capture has a null label, active, not default", entry)
+						}
+					}
+				}
+				if storedCount != 1 {
+					t.Errorf("reloaded %s org lists %d stored %s entries, want 1", shape, storedCount, storedValue)
+				}
+				wantCatalog := 0
+				if shape == "enabled" {
+					wantCatalog = 1
+				}
+				if catalogCount != wantCatalog {
+					t.Errorf("reloaded %s org lists %d Knowledge__ka entries, capture lists %d", shape, catalogCount, wantCatalog)
+				}
+			})
 		})
 	}
 }

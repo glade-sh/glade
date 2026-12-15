@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -39,13 +41,14 @@ func readThrowSuccessorNativeRows(t *testing.T) (map[string]string, [][]string) 
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 1+6*len(cases) || len(cases) != 8 || strings.Join(rows[0], ",") != "api,route,case,outcome,diagnostic,runtime_error" {
+	apis := testutil.ApexCaptureAPIs()
+	if err != nil || len(rows) != 1+2*len(apis)*len(cases) || len(cases) != 8 || strings.Join(rows[0], ",") != "api,route,case,outcome,diagnostic,runtime_error" {
 		t.Fatalf("incomplete native matrix: %v", err)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		key := strings.Join(row[:3], "/")
-		if seen[key] || bodies[row[2]] == "" || (row[0] != "62.0" && row[0] != "67.0" && row[0] != "68.0") || (row[1] != "anonymous" && row[1] != "istest") || (row[3] != "accepted" && row[3] != "rejected") || (row[3] == "rejected" && row[4] != "Unreachable statement") {
+		if seen[key] || bodies[row[2]] == "" || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "istest") || (row[3] != "accepted" && row[3] != "rejected") || (row[3] == "rejected" && row[4] != "Unreachable statement") {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[key] = true

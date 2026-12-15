@@ -25,7 +25,8 @@ func TestReportShowDetailsNative(t *testing.T) {
 			rows[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, route := range []string{"anonymous", "seealldata"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				root := t.TempDir()

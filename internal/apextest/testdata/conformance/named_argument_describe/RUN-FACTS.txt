@@ -1,0 +1,5 @@
+Capture: 2026-12-06 UTC
+APIs: 50.0–61.0, 63.0–66.0, and 68.0.
+Routes: Execute Anonymous with debug for probe.apex and Tooling REST executeAnonymous for reject.apex.
+Setup: One non-namespaced Developer scratch org shared by the batch. No metadata deployed for these cases.
+The new reject.apex probes all returned Field does not exist: key on ObjectPermissions. Glade’s open standard-object field catalog accepts the constructor, so those follow-up rejection rows are omitted.

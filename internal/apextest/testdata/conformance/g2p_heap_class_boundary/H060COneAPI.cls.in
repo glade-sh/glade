@@ -1,0 +1,1 @@
+public class H060COneAPI { public static Integer marker; public static void touch() {} }

@@ -19,7 +19,7 @@ import (
 func TestToolingSourceAPIVersionNativeConformance(t *testing.T) {
 	fixtures := readToolingSourceVersionTSV(t, "cases.tsv", "object,name,path,source,sidecar")
 	observations := readToolingSourceVersionTSV(t, "org.tsv", "object,name,sidecar_api_version,tooling_api_version")
-	if len(fixtures) != 12 || len(observations) != len(fixtures) {
+	if len(fixtures) != 12 || len(observations) != 4*(68-49+1) {
 		t.Fatalf("incomplete Tooling API version capture: %d fixtures, %d observations", len(fixtures), len(observations))
 	}
 	nativeVersions := make(map[[2]string]string, len(observations))
@@ -46,6 +46,20 @@ func TestToolingSourceAPIVersionNativeConformance(t *testing.T) {
 			writeServerTestFile(t, path+"-meta.xml", row[4]+"\n")
 		}
 		queries = append(queries, queryCase{row[0], row[1], version, filterByVersion})
+	}
+	// The API 62 fixtures are the templates for the additional native versions.
+	for _, row := range append([][]string(nil), fixtures...) {
+		if !strings.HasSuffix(row[1], "62") {
+			continue
+		}
+		for major := 50; major < 68; major++ {
+			if major == 62 {
+				continue
+			}
+			suffix := strconv.Itoa(major)
+			rename := strings.NewReplacer(row[1], strings.TrimSuffix(row[1], "62")+suffix, "<apiVersion>62.0</apiVersion>", "<apiVersion>"+suffix+".0</apiVersion>")
+			fixtures = append(fixtures, []string{row[0], rename.Replace(row[1]), rename.Replace(row[2]), rename.Replace(row[3]), rename.Replace(row[4])})
+		}
 	}
 	for _, row := range fixtures {
 		key := [2]string{row[0], row[1]}

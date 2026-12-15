@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// NATIVE testdata/conformance/regex_surrogate_edges/org.tsv:2-949 anonymous 50.0, 62.0, 67.0, 68.0.
+// NATIVE testdata/conformance/regex_surrogate_edges/org.tsv anonymous API 50.0 through 68.0.
 func TestRegexSurrogateEdgesNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/regex_surrogate_edges"
 	data, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
@@ -29,7 +29,8 @@ func TestRegexSurrogateEdgesNativeConformance(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
+		for major := 50; major <= 68; major++ {
+			api := fmt.Sprintf("%d.0", major)
 			first := line
 			line += probe.count
 			if line > len(rows) {
@@ -41,6 +42,7 @@ func TestRegexSurrogateEdgesNativeConformance(t *testing.T) {
 					t.Fatal(err)
 				}
 				machine := New(nil)
+				machine.SetToolingExecuteAnonymous(true)
 				if _, err := machine.Execute(program); err != nil {
 					t.Fatal(err)
 				}

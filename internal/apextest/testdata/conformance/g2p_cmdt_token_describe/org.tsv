@@ -1,0 +1,5 @@
+producer_api	consumer_api	route	operation	outcome	observation
+55.0	56.0	saved-to-saved	describe	returned	Id=Id/SystemModstamp=null/G2DDummy__c=null
+56.0	55.0	saved-to-saved	describe	threw	System.SObjectException|Field G2DFlag__mdt.SystemModstamp is inaccessible in this context
+55.0	56.0	saved-to-saved	lookup	returned	Id=true/SystemModstamp=false/G2DDummy__c=false
+56.0	55.0	saved-to-saved	lookup	returned	Id=true/SystemModstamp=true/G2DDummy__c=false

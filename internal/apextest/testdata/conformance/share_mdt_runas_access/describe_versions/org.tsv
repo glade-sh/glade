@@ -1,0 +1,10 @@
+fixture	route	profile	outer_api	acquire_api	consume_api	observation
+share_mdt_profile_grant	saved original methods	granted and ungranted	50-52	same as outer	same as outer	6 of 6 captured outcomes reproduced verbatim
+share_mdt_runas_access	saved original methods	all seven fixture users	50-52	same as outer	same as outer	21 of 21 captured outcomes reproduced verbatim
+Synth__mdt	explicit getDescribe, implicit Schema.SObjectType, getGlobalDescribe, describeSObjects	ungranted	50-53	same as outer	same as outer	accessible=true on all four routes
+Synth__mdt	explicit getDescribe, implicit Schema.SObjectType, getGlobalDescribe, describeSObjects	ungranted	54-68	same as outer	same as outer	accessible=false on all four routes
+Synth__mdt	explicit getDescribe, implicit Schema.SObjectType, getGlobalDescribe, describeSObjects	granted	50-68	same as outer	same as outer	accessible=true on all four routes
+Synth__mdt	pass DescribeSObjectResult to versioned consumer	ungranted	50, 68, and acquisition API	50-53	50-68	accessible=true for every combination
+Synth__mdt	pass DescribeSObjectResult to versioned consumer	ungranted	50, 68, and acquisition API	54-68	50-68	accessible=false for every combination
+Synth__mdt	pass DescribeSObjectResult to versioned consumer	granted	acquisition API	50-68	50-68	accessible=true for every combination
+System.runAs	anonymous	current user	50-68	n/a	n/a	System.TypeException: System.runAs can only be used within a test method

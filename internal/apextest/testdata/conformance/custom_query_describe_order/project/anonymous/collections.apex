@@ -1,0 +1,10 @@
+List<String> observed = new List<String>();
+for (Cfg__mdt r : [SELECT DeveloperName FROM Cfg__mdt]) observed.add(r.DeveloperName);
+System.debug('OBS|mdt_query|' + String.join(observed, ','));
+observed.clear();
+for (String k : Cfg__mdt.getAll().keySet()) observed.add(k);
+System.debug('OBS|mdt_keys|' + String.join(observed, ','));
+observed.clear();
+for (String k : RankList__c.getAll().keySet()) observed.add(k);
+System.debug('OBS|setting_keys|' + String.join(observed, ','));
+observed.clear();

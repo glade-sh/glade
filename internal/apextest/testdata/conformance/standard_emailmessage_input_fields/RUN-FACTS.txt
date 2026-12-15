@@ -1,0 +1,4 @@
+API 50.0 through 61.0, 63.0 through 66.0, and 68.0
+Salesforce Developer Edition scratch org. Replayed the existing EmailMessage sources from observations.json.
+Executed the anonymous cases, deployed the named and @IsTest cases at matching APIs, and invoked the named methods and test runner.
+Versioned named classes were generated from the API 62.0 sources with the API number in each class name replaced.

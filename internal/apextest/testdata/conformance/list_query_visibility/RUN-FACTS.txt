@@ -1,0 +1,5 @@
+Capture date: 2026-12-06
+Source APIs: 50.0-61.0, 63.0-66.0, 68.0
+Org: Developer scratch org shared by the batch, with Knowledge enabled.
+Metadata: The project custom object, record types, permission set, and classes used by QueryProbeVisibilityTest.visibility. Each class copy used the requested source API, verified through ApexClass.ApiVersion after deployment.
+Route: Synchronous saved Apex test. The deliberate OBSERVED assertion transports the native observation.

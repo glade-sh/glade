@@ -1,0 +1,17 @@
+Captured 2026-12-06 UTC at REST API 50.0 through 61.0, 63.0 through 66.0,
+and 68.0. A fresh Developer scratch org used default features and no
+namespace or deployed metadata.
+
+SELECT Parent.Profile.Name, SobjectType, Field, PermissionsRead, PermissionsEdit
+FROM FieldPermissions
+WHERE Parent.IsOwnedByProfile = true
+  AND Parent.Profile.Name IN ('System Administrator', 'Standard User')
+  AND SobjectType IN ('Account', 'Contact', 'Lead', 'Case', 'Task', 'Product2',
+                      'Pricebook2', 'Campaign')
+ORDER BY Parent.Profile.Name, SobjectType, Field
+
+Each API returned 224 records with done=true. Both profiles returned zero
+Pricebook2 records. The API 62.0 control and every new capture matched the
+existing API 62.0 and 67.0 rows after normalization.
+
+The scratch org was deleted and its ScratchOrgInfo status was verified as Deleted.

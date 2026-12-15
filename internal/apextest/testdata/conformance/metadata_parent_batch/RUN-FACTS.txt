@@ -1,7 +1,7 @@
 native_complete=true
 captured_utc=2026-10-22T20:42:24.920885+00:00
-apis=62.0,67.0
-rows=18
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+rows=171
 source_sha256:api62/anonymous.apex=0599f0c30dcecf4b91b4ca7dcb22c005298014497ae2ee818a623123e10e0e30
 source_sha256:api62/extra/customMetadata/UnknownRow62.Stray.md-meta.xml=662600e1a19b36fdffee25cd601dc8cca85fb91859002ddb91d46273dfb59d16
 source_sha256:api62/force-app/main/default/classes/MetadataBatchProbeTest.cls=d79cd50db00f80a4acb2cfee2716702fbc7e02429998289ae42e27ea6fa0ac27
@@ -31,4 +31,9 @@ source_sha256:api67/force-app/main/default/objects/ChildRow67__mdt/fields/Parent
 source_sha256:api67/force-app/main/default/objects/ParentRow67__mdt/ParentRow67__mdt.object-meta.xml=1f453cd57c3ac60c88ca2d7605c8a6c9ab851511a426be05ed5dec101fbb9212
 source_sha256:api67/sfdx-project.json=970783a73306606817fb0533d305ec5cb908d5edb4fb01bf103abe60a149d3e1
 source_sha256:cases.tsv=22d09af41248ccc50583273f418f5b65b82de4db4134c1aebec4f45c7fca94cb
-org_tsv_sha256=1f52658b8595b9ebe642ced1f847b228e73a13ff78f131dde48ff9d551652ef9
+org_tsv_sha256=1faa8941a7fc19dc79c181e507c96f3ebcd6388d91cf4d5550d0608b4d179118
+backfill_captured_utc=2026-12-06T16:25:41+00:00
+backfill_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+backfill_source=api67 template with Row67 names and saved and request API versions set for each capture
+backfill_deploy=one deployment of both types, the test class, and all seven records with rollbackOnError=false, reporting custom metadata records in the TSV
+backfill_routes=the original anonymous probe and MetadataBatchProbeTest.observe at each capture API

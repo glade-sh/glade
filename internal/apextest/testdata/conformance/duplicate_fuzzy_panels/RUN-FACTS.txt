@@ -22,3 +22,9 @@ scored once: 597 of 684 native pairs matched, 3 false matches: Wexmoore finds We
 cases.json sha256: 77c9e9877f2cb09885e4a5ef5858fe90cff179bf7f1deb03feda5dda852e138a
 FuzzyPanel.cls sha256: 84c8cf5feb12044b138599f5268b9d2e453413741a4360fbaa66cb8b5d4d3ab2
 org.tsv sha256: f64b99e20091cba84f21b425f149920a44fc8f9ad009ae7fb4b8a3284e485ce8
+
+Capture date: 2026-12-06 UTC (cap50-091).
+APIs added: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0.
+Rows added: 1360.
+Reused the captured matching rules, duplicate rules, helper and panel inputs. Each API ran every case twice through anonymous Apex and twice through named tests. Tooling API readback verified each helper and test class API. Each observation frame was checked for route, case and payload length.
+org.tsv sha256 after this capture: 82e713e8f6a26c86784e96782f40478ebf310f036a4d4ce62dc2dbabf7f4cfeb

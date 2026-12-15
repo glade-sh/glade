@@ -1,0 +1,7 @@
+On December 3, 2026 the Dev Hub showed that the original Enterprise scratch org was deleted and its scheduled expiration date had arrived. A fresh Developer scratch org hosted the installed-namespace follow-up for ledger row 582.
+
+The install used the project-owned, metadata-only NS113B managed beta. Tooling API confirmed the installed subscriber package version and namespace. The source and observation keys use the existing public fixture spelling gladens001 for that namespace. Every returned type name and null result is unchanged. Glade loads the corresponding provider metadata and package declaration from ../custom_metadata_namespace/fixture.
+
+Each saved test deployed with its matching global target from ../g2p_apex/source/G2P582TargetV50.cls. Replace V50 with the row's major version in both sources and set both class metadata versions to the row's API. Tooling API confirmed the saved test versions from 50.0 through 68.0. Each probe recorded Type.forName for a local global nested class, interface, enum, and missing member using the installed namespace, a null namespace, and a missing namespace.
+
+The observations are the complete maps in the intentional G2P| assertion messages retrieved from ApexTestResult. The capture sorted the map keys for storage. After deletion, the Dev Hub reported Deleted and zero matching ActiveScratchOrg records.

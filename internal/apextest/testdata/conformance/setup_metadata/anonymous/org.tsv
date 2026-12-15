@@ -3,3 +3,37 @@ source_api	method	observation
 62.0	personDuplicateRule	{"active":true,"count":1,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","object":"Account","subtype":"PersonAccount"}
 67.0	duplicateRule	{"active":true,"count":1,"label":"Grove Email Check","name":"Grove_Email_Check","object":"Contact"}
 67.0	personDuplicateRule	{"active":true,"count":1,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","object":"Account","subtype":"PersonAccount"}
+50.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+50.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+51.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+51.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+52.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+52.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+53.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+53.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+54.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+54.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+55.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+55.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+56.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+56.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+57.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+57.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+58.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+58.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+59.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+59.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+60.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+60.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+61.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+61.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+63.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+63.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+64.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+64.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+65.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+65.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+66.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+66.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}
+68.0	duplicateRule	{"object":"Contact","active":true,"label":"Grove Email Check","name":"Grove_Email_Check","count":1}
+68.0	personDuplicateRule	{"subtype":"PersonAccount","object":"Account","active":true,"label":"Grove Person Email Check","name":"Grove_PersonEmail_Check","count":1}

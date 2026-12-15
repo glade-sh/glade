@@ -1,3 +1,7 @@
 Captured on a Developer scratch org on 2026-11-26.
 Anonymous uses the listed Tooling API version. Saved tests use the listed class version.
 Creation columns: queries, query rows, pagination rows, snapshot size. Page columns: case, live row count, first name, deleted row count, next index, done, queries, query rows, pagination rows.
+
+2026-12-06 UTC, disposable Developer scratch org.
+Replayed the original probe through anonymous Apex using Tooling API
+50.0–60.0, 63.0 and 64.0. Decoded the GLADE_R4G1 debug frame.

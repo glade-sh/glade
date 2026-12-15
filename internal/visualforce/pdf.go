@@ -3,6 +3,7 @@ package visualforce
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -32,14 +33,14 @@ type PDFRenderer interface {
 
 // PDFToolchain is the Glade-managed PDF renderer entry point.
 type PDFToolchain struct {
-	Command string
-	machine *vm.VM
+	Command       string
+	renderBuiltin func(string) []byte
 }
 
 func (p PDFToolchain) RenderPDF(ctx context.Context, html string, baseURL string) ([]byte, error) {
 	if strings.TrimSpace(p.Command) == "" {
-		if p.machine != nil {
-			return p.machine.RenderTextPDF(html), nil
+		if p.renderBuiltin != nil {
+			return p.renderBuiltin(html), nil
 		}
 		return renderBasicPDF(html, baseURL), nil
 	}
@@ -72,11 +73,7 @@ func SetPDFRendererForTest(renderer PDFRenderer) func() {
 	}
 }
 
-func renderPDFForVM(machine *vm.VM, ctx context.Context, html string, baseURL string) ([]byte, error) {
-	return renderPDFWithToolchain(machine, ctx, html, baseURL)
-}
-
-func renderPDFWithToolchain(machine *vm.VM, ctx context.Context, html, baseURL string) ([]byte, error) {
+func renderPDFWithToolchain(machine *vm.VM, renderBuiltin func(string) []byte, ctx context.Context, html, baseURL string) ([]byte, error) {
 	pdfRendererMu.Lock()
 	renderer := pdfRenderer
 	pdfRendererMu.Unlock()
@@ -96,12 +93,12 @@ func renderPDFWithToolchain(machine *vm.VM, ctx context.Context, html, baseURL s
 	default:
 		return renderer.RenderPDF(ctx, html, baseURL)
 	}
-	toolchain.machine = machine
+	toolchain.renderBuiltin = renderBuiltin
 	return toolchain.RenderPDF(ctx, html, baseURL)
 }
 
 func RenderPDFContent(ctx context.Context, html string, baseURL string) ([]byte, error) {
-	return renderPDFWithToolchain(nil, ctx, html, baseURL)
+	return renderPDFWithToolchain(nil, nil, ctx, html, baseURL)
 }
 
 func runPDFCommand(ctx context.Context, command string, html string, baseURL string) ([]byte, error) {
@@ -138,7 +135,9 @@ func runPDFCommand(ctx context.Context, command string, html string, baseURL str
 	if readErr != nil {
 		return nil, readErr
 	}
-	if waitErr != nil {
+	// Stdout reached EOF above. ErrWaitDelay means the renderer exited normally
+	// and Wait stopped waiting for the remaining I/O copies.
+	if waitErr != nil && !errors.Is(waitErr, exec.ErrWaitDelay) {
 		if _, ok := waitErr.(*exec.ExitError); ok {
 			return nil, fmt.Errorf("PDF toolchain failed: %s", strings.TrimSpace(stderr.String()))
 		}

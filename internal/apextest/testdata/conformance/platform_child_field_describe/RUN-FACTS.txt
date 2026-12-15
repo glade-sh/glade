@@ -1,0 +1,4 @@
+Captured on 2026-12-06 in a Developer scratch org using the anonymous Apex in capture.apex.
+Replayed API 50.0 through 68.0 with the Salesforce CLI API version set for each request.
+The seven observations at each replayed API matched the previously captured 62.0 and 67.0 rows.
+No fixture metadata was deployed for this capture.

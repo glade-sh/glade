@@ -1,0 +1,3 @@
+cluster	status	api_versions	evidence
+U0008	HARNESS	50.0-68.0	advisor/oracle/fixture-companion-deployments/nested-type-visibility.md:3
+U0023	HARNESS	50.0-68.0	advisor/oracle/fixture-companion-deployments/sharing-reason.md:3

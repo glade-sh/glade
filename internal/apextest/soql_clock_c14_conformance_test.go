@@ -26,7 +26,7 @@ func TestSOQLClockC14NativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 13 {
+	if err != nil || len(rows) != 115 {
 		t.Fatalf("invalid clock rows: %v", err)
 	}
 	for _, row := range rows[1:] {
@@ -36,7 +36,7 @@ func TestSOQLClockC14NativeConformance(t *testing.T) {
 			if err := json.Unmarshal([]byte(row[4]), &want); err != nil {
 				t.Fatal(err)
 			}
-			clock := "2026-10-31T12:00:00Z" // Captured Saturday for the week-literal cells.
+			var clock string
 			if row[2] == "futureToday" {
 				before, err := time.Parse(time.RFC3339Nano, want["before"].(string))
 				if err != nil {
@@ -55,6 +55,16 @@ func TestSOQLClockC14NativeConformance(t *testing.T) {
 					t.Fatal(err)
 				}
 				clock = instant.UTC().Format(time.RFC3339Nano)
+			} else {
+				today, ok := want["today"].(string)
+				if !ok {
+					t.Fatal("missing native UTC date")
+				}
+				day, err := time.Parse(time.DateOnly, today)
+				if err != nil {
+					t.Fatal(err)
+				}
+				clock = day.Add(12 * time.Hour).Format(time.RFC3339Nano)
 			}
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")

@@ -14,7 +14,7 @@ test('quickstart offers a real sample test and a focused existing-project route'
   assert.match(page, /Apex source \| 62\.0-68\.0/)
   assert.match(page, /LWC bundles \| 59\.0-67\.0/)
   assert.match(page, /Visualforce \| 59\.0-67\.0/)
-  assert.match(page, /Execute Anonymous \| 65\.0, 66\.0, 67\.0, 68\.0/)
+  assert.match(page, /Execute Anonymous admission \| Tooling GET 38\.0–68\.0, Tooling POST 65\.0–68\.0, native Apex SOAP 38\.0–68\.0/)
   assert.match(page, /export PATH="\$HOME\/\.local\/bin:\$PATH"/)
   assert.match(page, /github\.com\/glade-sh\/glade\/issues/)
   assert.doesNotMatch(page, /\[Execute Apex and SOQL\]\(\/guide\/workbench#exec\)/)

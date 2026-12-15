@@ -8,3 +8,8 @@ String p=Site.getPathPrefix(), b=Site.getBaseUrl(); Id i=Site.getSiteId();
 String row='ROAD549|'+(p==null?'NULL':p==''?'EMPTY':'NONEMPTY')+'|'+(b==null?'NULL':b==''?'EMPTY':'NONEMPTY')+'|'+(i==null?'NULL':'NONEMPTY')+'|TEST='+Test.isRunningTest()+'|COUNT='+[SELECT COUNT() FROM Site];
 System.assert(false,row);
 Metadata: internal/apextest/testdata/conformance/nulls_order_prompt_experience/synthetic/{sites,pages}, deployed via Salesforce CLI.
+
+Salesforce Developer scratch org capture, 2026-12-07 UTC.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Routes: anonymous, istest
+Apex classes and triggers used the recorded source API versions. Execute anonymous used the recorded request API.

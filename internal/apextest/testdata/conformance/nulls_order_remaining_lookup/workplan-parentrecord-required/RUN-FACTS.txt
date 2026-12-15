@@ -1,0 +1,13 @@
+Salesforce native run
+
+Captured 2026-12-06 in a Developer scratch org provisioned with the nulls_order_remaining_lookup scratch definition.
+APIs added: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 67.0.
+@IsTest(SeeAllData=false), NullProbe62_06.m04 with NullCore62, from the nulls_order_remaining_lookup fixture. The two class names were changed in the scratch org so each version could be deployed at once. Both classes were compiled at the row API version.
+Each API was captured twice. Repeat observations agreed.
+
+Capture started 2026-12-02 UTC in one fresh Developer scratch org using the remaining lookup scratch definition (LiveAgent and LiveMessage).
+Source: nulls_order_remaining_lookup/force-app/main/default/classes/NullCore62.cls and NullProbe62_06.cls, method m04.
+Compiled the retained helper and test class at each requested API: 51–57, 59–61, 63–67. The class and method names are unchanged.
+The exception rows retain the assertion type, message, method and status from the native Apex test result.
+Both lookups report a missing ParentRecordId at APIs 50 through 53. From API 54 through 68 both report field integrity errors.
+Deletion verified 2026-12-02 UTC from the matching Dev Hub ScratchOrgInfo record with status Deleted.

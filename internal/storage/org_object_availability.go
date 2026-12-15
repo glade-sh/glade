@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/project"
 )
 
@@ -84,9 +85,30 @@ var standardObjectFeatures = []struct{ object, feature string }{
 	{"PendingOrderSummary", "OrderManagement"},
 }
 
+// StandardFeatureObjectUnavailableAtAPI reports the object boundary observed
+// in the API 50 DocGen and Fundraising scratch profiles.
+func StandardFeatureObjectUnavailableAtAPI(name, api string) bool {
+	if !apexversion.Before(api, 51) {
+		return false
+	}
+	switch strings.ToLower(name) {
+	case "documentgenerationprocess", "documenttemplatecontentdoc", "documenttemplate",
+		"documenttemplatesection", "documenttemplatetoken",
+		"gifttransaction", "giftcommitment", "giftcommitmentschedule", "outreachsourcecode", "paymentinstrument":
+		return true
+	}
+	return false
+}
+
 // HasCapturedB2BCommerceShape identifies the exact native-probed combination.
 func (o *OrgState) HasCapturedB2BCommerceShape() bool {
 	return o != nil && o.HasFeature("B2BCommerce") && o.HasFeature("Communities") && o.HasFeature("NetworksEnabled") && o.HasFeature("CommerceEnabled")
+}
+
+// OrderManagementObjectMinimumAPI returns the introduction observed for the
+// Order Management feature. A zero leaves the caller's existing visibility intact.
+func OrderManagementObjectMinimumAPI(name string) int {
+	return orderManagementObjectLookup[strings.ToLower(name)]
 }
 
 // AllowsStandardObject checks availability for the declared shape. The
@@ -121,7 +143,13 @@ func (o *OrgState) AllowsStandardObjectWithSchema(objectName string, projectSche
 }
 
 func (o *OrgState) allowsPlainDeveloperObject(objectName string) bool {
-	return !o.HasFeature(project.PlainDeveloperObjectShape) || PlainDeveloperObjectPresent(objectName, PlainDeveloperAnyRoute)
+	if !o.HasFeature(project.PlainDeveloperObjectShape) || PlainDeveloperObjectPresent(objectName, PlainDeveloperAnyRoute) {
+		return true
+	}
+	// A fixture can enable Networks while retaining the project's plain
+	// Developer marker. The captured Networks setting controls these objects.
+	return (stringsEqualFold(objectName, "Network") || stringsEqualFold(objectName, "NetworkMember")) &&
+		o.HasFeature("NetworksEnabled")
 }
 
 // Route visibility alone does not remove a definition from the physical spread.
@@ -154,6 +182,11 @@ func (o *OrgState) allowsStandardObjectFeatures(objectName string) bool {
 			return false
 		}
 		if o.HasFeature(project.UnspecifiedStandardFieldShape) || o.HasFeature("OrderManagement") {
+			return true
+		}
+		// The saved outbound target probes also see Promotion with B2C
+		// Loyalty Management provisioned independently of Order Management.
+		if stringsEqualFold(objectName, "Promotion") && o.HasFeature("B2CLoyaltyManagement") {
 			return true
 		}
 		// Captured rows cover the order-management and exact B2B shapes only.
@@ -461,7 +494,7 @@ func (o *OrgState) SuppressesSpreadObject(name string) bool {
 		}
 		return matchesSpreadSuppressionFingerprint(object.Definition, fingerprint)
 	}
-	return !exists && (o.StandardSpread != "" || o.lazyStandardSpread) && !o.AllowsStandardObject(canonical)
+	return !exists && (o.StandardSpread != "" || o.lazyStandardSpread) && !spreadReadView(o).AllowsStandardObject(canonical)
 }
 
 // SuppressedSpreadVisibilityStamp tracks every input that can change whether
@@ -733,6 +766,11 @@ var completeFieldSnapshotFingerprintIndex = func() int {
 	return field.Index[0]
 }()
 
+var deploymentOrdinalFingerprintIndex = func() int {
+	field, _ := reflect.TypeFor[ObjectDefinition]().FieldByName("DeploymentOrdinal")
+	return field.Index[0]
+}()
+
 var picklistGroupingFingerprintIndex = func() int {
 	field, _ := reflect.TypeFor[PicklistValue]().FieldByName("GroupingString")
 	return field.Index[0]
@@ -763,6 +801,11 @@ func fingerprintSpreadDefinition(d ObjectDefinition, format spreadFingerprintFor
 		// Older persisted fingerprints have no entry for an unmarked field
 		// inventory. A complete inventory still participates in invalidation.
 		if i == completeFieldSnapshotFingerprintIndex && !d.CompleteFieldSnapshot {
+			continue
+		}
+		// Standard definitions have no deployment ordinal. Preserve the
+		// fingerprints stored by releases before the ordinal was added.
+		if i == deploymentOrdinalFingerprintIndex && d.DeploymentOrdinal == 0 {
 			continue
 		}
 		hashSpreadValue(&data, definition.Field(i), format)

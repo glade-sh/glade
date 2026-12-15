@@ -1,0 +1,78 @@
+@IsTest
+private class H060HeapAPI {
+    private enum Shade { OCHRE, JADE }
+
+    @IsTest static void enumCold() {
+        Integer start = Limits.getHeapSize();
+        Shade first = Shade.OCHRE;
+        Integer middle = Limits.getHeapSize();
+        Shade second = Shade.JADE;
+        Integer finish = Limits.getHeapSize();
+        System.assertEquals(Shade.OCHRE, first);
+        System.assertEquals(Shade.JADE, second);
+        System.assert(false, 'H060|' + (middle-start) + ',' + (finish-middle));
+    }
+    @IsTest static void noEnum() {
+        Integer start = Limits.getHeapSize();
+        Shade first = null;
+        Integer middle = Limits.getHeapSize();
+        Shade second = null;
+        Integer finish = Limits.getHeapSize();
+        System.assertEquals(null, first);
+        System.assertEquals(null, second);
+        System.assert(false, 'H060|' + (middle-start) + ',' + (finish-middle));
+    }
+    @IsTest static void pageCold() {
+        Integer start = Limits.getHeapSize();
+        PageReference first = new PageReference('/h060/a');
+        Integer middle = Limits.getHeapSize();
+        PageReference second = new PageReference('/h060/abc');
+        Integer finish = Limits.getHeapSize();
+        System.assertEquals('/h060/a', first.getUrl());
+        System.assertEquals('/h060/abc', second.getUrl());
+        System.assert(false, 'H060|' + (middle-start) + ',' + (finish-middle));
+    }
+    @IsTest static void noPage() {
+        Integer start = Limits.getHeapSize();
+        PageReference first = null;
+        Integer middle = Limits.getHeapSize();
+        PageReference second = null;
+        Integer finish = Limits.getHeapSize();
+        System.assertEquals(null, first);
+        System.assertEquals(null, second);
+        System.assert(false, 'H060|' + (middle-start) + ',' + (finish-middle));
+    }
+
+    @IsTest static void noRender() { observeMap(0); }
+    @IsTest static void oneRender() { observeMap(1); }
+    @IsTest static void twoRenders() { observeMap(2); }
+    @IsTest static void failedFetch() { observeMap(3); }
+    private static void observeMap(Integer mode) {
+        Integer before = Limits.getHeapSize();
+        if (mode == 1 || mode == 2) {
+            Blob first = Blob.toPdf('H060');
+            if (first.size() == 0) System.assert(false, 'Empty first PDF');
+        }
+        if (mode == 2) {
+            Blob second = Blob.toPdf('H060');
+            if (second.size() == 0) System.assert(false, 'Empty second PDF');
+        }
+        if (mode == 3) {
+            try {
+                new PageReference('/h060').getContent();
+                System.assert(false, 'Unexpected successful fetch');
+            } catch (System.VisualforceException expected) {}
+        }
+        Integer after = Limits.getHeapSize();
+        Map<String,Object> later = new Map<String,Object>{
+            'first' => Limits.getHeapSize(),
+            'next' => new Map<String,Integer>{
+                'one' => 1, 'two' => Limits.getHeapSize()
+            }
+        };
+        Integer outerSample = (Integer)later.get('first');
+        Map<String,Integer> nestedMap = (Map<String,Integer>)later.get('next');
+        System.assertEquals(1, nestedMap.get('one'));
+        System.assert(false, 'H060|' + (after-before) + ',' + (outerSample-after) + ',' + (nestedMap.get('two')-outerSample));
+    }
+}

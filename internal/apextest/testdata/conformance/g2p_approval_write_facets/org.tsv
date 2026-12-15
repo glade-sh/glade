@@ -1,0 +1,13 @@
+profile	source_api	route	case	observation
+P0	62.0	anonymous	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+P0	62.0	saved-test	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+P0	63.0	anonymous	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+P0	63.0	saved-test	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+P0	67.0	anonymous	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+P0	67.0	saved-test	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+PU	62.0	anonymous	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+PU	62.0	saved-test	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+PU	63.0	anonymous	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+PU	63.0	saved-test	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+PU	67.0	anonymous	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}
+PU	67.0	saved-test	observe	{"Account":"CUD","ApprovalSubmission":"-UD","FacetMissing__c":"absent"}

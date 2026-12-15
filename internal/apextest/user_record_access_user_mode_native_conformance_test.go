@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -52,7 +53,7 @@ func TestUserRecordAccessUserModeNativeConformance(t *testing.T) {
 	if closeErr != nil {
 		t.Fatal(closeErr)
 	}
-	if len(oracleRows) != 5 || strings.Join(oracleRows[0], "|") != "source_api|case_id|route|observation" {
+	if len(oracleRows) != 1+19*len(data.Cases) || strings.Join(oracleRows[0], "|") != "source_api|case_id|route|observation" {
 		t.Fatalf("native oracle rows = %d", len(oracleRows))
 	}
 	oracle := map[string]map[string]string{}
@@ -68,7 +69,8 @@ func TestUserRecordAccessUserModeNativeConformance(t *testing.T) {
 		}
 		oracle[row[0]][row[1]] = row[3]
 	}
-	for _, api := range data.APIVersions {
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			for _, testCase := range data.Cases {
 				if oracle[api][testCase.ID] != testCase.Expected || testCase.Expected != "ok|true|1" {

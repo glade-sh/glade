@@ -1,0 +1,89 @@
+api	case	route	method	high	low
+62.0	HEAP-SA	anonymous		System.AssertException: Assertion Failed: P|HEAP-SA|i=79|n=79|h0=101019|h1=8001495|h2=8001511|overOld=true|overCap=false|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SA|i=79|n=79|h0=100203|h1=8000679|h2=8000695|overOld=true|overCap=false|limit=10000000
+62.0	HEAP-SAT	saved	observe	System.AssertException: Assertion Failed: P|HEAP-SAT|i=79|n=79|h0=101023|h1=8001499|h2=8001515|overOld=true|overCap=false|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SAT|i=79|n=79|h0=100207|h1=8000683|h2=8000699|overOld=true|overCap=false|limit=10000000
+62.0	HEAP-SR	anonymous		System.AssertException: Assertion Failed: P|HEAP-SR|i=119|n=119|h0=101019|h1=12001754|h2=12001770|overOld=true|overCap=true|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SR|i=119|n=119|h0=100203|h1=12000938|h2=12000954|overOld=true|overCap=true|limit=10000000
+62.0	HEAP-SRT	saved	observe	System.AssertException: Assertion Failed: P|HEAP-SRT|i=119|n=119|h0=101023|h1=12001758|h2=12001774|overOld=true|overCap=true|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SRT|i=119|n=119|h0=100207|h1=12000942|h2=12000958|overOld=true|overCap=true|limit=10000000
+62.0	HEAP3-L60A	anonymous		System.LimitException: Apex heap size too large: 52504652	System.LimitException: Apex heap size too large: 52503836
+62.0	HEAP3-L60AE	anonymous		System.LimitException: Apex heap size too large: 52504652	System.LimitException: Apex heap size too large: 52503836
+62.0	HEAP3-L60T	saved	observe	System.LimitException: Apex heap size too large: 52504656	System.LimitException: Apex heap size too large: 52503840
+62.0	HEAP3-L60TE	saved	observe	System.LimitException: Apex heap size too large: 52504656	System.LimitException: Apex heap size too large: 52503840
+62.0	HEAP3-Q100	saved	observe	System.LimitException: Apex heap size too large: 52504770	System.LimitException: Apex heap size too large: 52503954
+62.0	HEAP3-Q60	saved	observe	System.LimitException: Apex heap size too large: 52504770	System.LimitException: Apex heap size too large: 52503954
+62.0	HEAP4-F60	saved	observe	System.LimitException: Apex heap size too large: 52504762	System.LimitException: Apex heap size too large: 52503946
+62.0	HEAP5-ACROSS	anonymous		-	System.LimitException: Apex heap size too large: 52427513
+62.0	HEAP5-ASTOP	anonymous		-	System.LimitException: Apex heap size too large: 52427513
+62.0	HEAP5-ASTOP2-62	anonymous		System.AssertException: Assertion Failed: P|HEAP5-ASTOP2-62|limit=10000000|coarse=52304573|i=522|j=120|heap=52426319|cpu=9	System.AssertException: Assertion Failed: P|HEAP5-ASTOP2-62|limit=10000000|coarse=52303757|i=522|j=121|heap=52426510|cpu=9
+62.0	HEAP5-TCROSS	saved	observe	System.LimitException: Apex heap size too large: 52424304	System.LimitException: Apex heap size too large: 52424495
+62.0	HEAP5-THROWS	saved	blobFuture	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=future|stage=completed|count=600|start=1211|heap10=202074|heap20=202883|heap30=203691|heap40=204499|heap50=205307|last=206115|payload=100001|complete=true	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=future|stage=completed|count=600|start=395|heap10=201258|heap20=202067|heap30=202875|heap40=203683|heap50=204491|last=205299|payload=100001|complete=true
+62.0	HEAP5-THROWS	saved	blobQueueable	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=queueable|stage=completed|count=600|start=1249|heap10=202112|heap20=202921|heap30=203729|heap40=204537|heap50=205345|last=206153|payload=100001|complete=true	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=queueable|stage=completed|count=600|start=433|heap10=201296|heap20=202105|heap30=202913|heap40=203721|heap50=204529|last=205337|payload=100001|complete=true
+62.0	HEAP5-THROWS	saved	blobSync	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=sync|stage=completed|count=600|start=1092|heap10=201955|heap20=202764|heap30=203572|heap40=204380|heap50=205188|last=205996|payload=100001|complete=true	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=sync|stage=completed|count=600|start=276|heap10=201139|heap20=201948|heap30=202756|heap40=203564|heap50=204372|last=205180|payload=100001|complete=true
+62.0	HEAP5-THROWS	saved	listFuture	System.LimitException: Apex heap size too large: 52504866	System.LimitException: Apex heap size too large: 52504050
+62.0	HEAP5-THROWS	saved	listQueueable	System.LimitException: Apex heap size too large: 52504904	System.LimitException: Apex heap size too large: 52504088
+62.0	HEAP5-THROWS	saved	listSync	System.LimitException: Apex heap size too large: 52504747	System.LimitException: Apex heap size too large: 52503931
+62.0	HEAP5-THROWS	saved	mapFuture	System.LimitException: Apex heap size too large: 52508416	System.LimitException: Apex heap size too large: 52507600
+62.0	HEAP5-THROWS	saved	mapQueueable	System.LimitException: Apex heap size too large: 52508454	System.LimitException: Apex heap size too large: 52507638
+62.0	HEAP5-THROWS	saved	mapSync	System.LimitException: Apex heap size too large: 52508297	System.LimitException: Apex heap size too large: 52507481
+62.0	direct-null-flatd	anonymous		System.AssertException: Assertion Failed: H|1007|1015|1023	-
+62.0	direct-null-flatd	saved	direct	System.AssertException: Assertion Failed: H|1002|1010|1018	-
+62.0	direct-null-flatw	anonymous		System.AssertException: Assertion Failed: H|1007|1015|1023	-
+62.0	direct-null-flatw	saved	direct	System.AssertException: Assertion Failed: H|1004|1012|1020	-
+62.0	direct-null-nulls	anonymous		System.AssertException: Assertion Failed: H|1007|1015|1023	System.AssertException: Assertion Failed: H|191|199|207
+62.0	direct-null-nulls	saved	direct	System.AssertException: Assertion Failed: H|1004|1012|1020	System.AssertException: Assertion Failed: H|188|196|204
+62.0	empty	anonymous		System.AssertException: Assertion Failed: H|1007|1015|1023	-
+62.0	empty	saved	direct	System.AssertException: Assertion Failed: H|1004|1012|1020	-
+62.0	entry-simple	anonymous		System.AssertException: Assertion Failed: 991	System.AssertException: Assertion Failed: 175
+62.0	entry-simple-initial	anonymous		-	System.AssertException: Assertion Failed: 175
+62.0	field	anonymous		System.AssertException: Assertion Failed: H|1007|1015|1023	-
+62.0	field	saved	direct	System.AssertException: Assertion Failed: H|1004|1012|1020	-
+62.0	growth-1	anonymous		System.LimitException: Apex heap size too large: 52504553	System.LimitException: Apex heap size too large: 52503737
+62.0	growth-1	saved	observe	System.LimitException: Apex heap size too large: 52504707	System.LimitException: Apex heap size too large: 52503891
+62.0	growth-2	anonymous		System.LimitException: Apex heap size too large: 52504553	-
+62.0	growth-2	saved	observe	System.LimitException: Apex heap size too large: 52504707	-
+62.0	growth-soap	anonymous		System.LimitException: Apex heap size too large: 52504553	-
+62.0	growth-validation	queueable	observe	System.LimitException: Apex heap size too large: 52504707	-
+62.0	plain	anonymous		System.AssertException: Assertion Failed: H|1007|1015|1023	-
+62.0	plain	saved	direct	System.AssertException: Assertion Failed: H|1004|1012|1020	-
+67.0	HEAP-SA	anonymous		System.AssertException: Assertion Failed: P|HEAP-SA|i=79|n=79|h0=101019|h1=8001495|h2=8001511|overOld=true|overCap=false|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SA|i=79|n=79|h0=100203|h1=8000679|h2=8000695|overOld=true|overCap=false|limit=10000000
+67.0	HEAP-SAT	saved	observe	System.AssertException: Assertion Failed: P|HEAP-SAT|i=79|n=79|h0=101028|h1=8001504|h2=8001520|overOld=true|overCap=false|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SAT|i=79|n=79|h0=100212|h1=8000688|h2=8000704|overOld=true|overCap=false|limit=10000000
+67.0	HEAP-SR	anonymous		System.AssertException: Assertion Failed: P|HEAP-SR|i=119|n=119|h0=101019|h1=12001754|h2=12001770|overOld=true|overCap=true|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SR|i=119|n=119|h0=100203|h1=12000938|h2=12000954|overOld=true|overCap=true|limit=10000000
+67.0	HEAP-SRT	saved	observe	System.AssertException: Assertion Failed: P|HEAP-SRT|i=119|n=119|h0=101028|h1=12001763|h2=12001779|overOld=true|overCap=true|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SRT|i=119|n=119|h0=100212|h1=12000947|h2=12000963|overOld=true|overCap=true|limit=10000000
+67.0	HEAP3-L60A	anonymous		System.LimitException: Apex heap size too large: 52504652	System.LimitException: Apex heap size too large: 52503836
+67.0	HEAP3-L60AE	anonymous		System.LimitException: Apex heap size too large: 52504652	System.LimitException: Apex heap size too large: 52503836
+67.0	HEAP3-L60T	saved	observe	System.LimitException: Apex heap size too large: 52504661	System.LimitException: Apex heap size too large: 52503845
+67.0	HEAP3-L60TE	saved	observe	System.LimitException: Apex heap size too large: 52504661	System.LimitException: Apex heap size too large: 52503845
+67.0	HEAP3-Q100	saved	observe	System.LimitException: Apex heap size too large: 52504775	System.LimitException: Apex heap size too large: 52503959
+67.0	HEAP3-Q60	saved	observe	System.LimitException: Apex heap size too large: 52504775	System.LimitException: Apex heap size too large: 52503959
+67.0	HEAP4-F60	saved	observe	System.LimitException: Apex heap size too large: 52504767	System.LimitException: Apex heap size too large: 52503951
+67.0	HEAP5-ACROSS	anonymous		-	System.LimitException: Apex heap size too large: 52427513
+67.0	HEAP5-ASTOP	anonymous		-	System.LimitException: Apex heap size too large: 52427513
+67.0	HEAP5-ASTOP2-67	anonymous		System.AssertException: Assertion Failed: P|HEAP5-ASTOP2-67|limit=10000000|coarse=52304573|i=522|j=120|heap=52426319|cpu=8	System.AssertException: Assertion Failed: P|HEAP5-ASTOP2-67|limit=10000000|coarse=52303757|i=522|j=121|heap=52426510|cpu=9
+67.0	HEAP5-TCROSS	saved	observe	System.LimitException: Apex heap size too large: 52421288	System.LimitException: Apex heap size too large: 52420472
+67.0	HEAP5-THROWS	saved	blobFuture	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=future|stage=completed|count=600|start=1221|heap10=202084|heap20=202893|heap30=203701|heap40=204509|heap50=205317|last=206125|payload=100001|complete=true	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=future|stage=completed|count=600|start=405|heap10=201268|heap20=202077|heap30=202885|heap40=203693|heap50=204501|last=205309|payload=100001|complete=true
+67.0	HEAP5-THROWS	saved	blobQueueable	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=queueable|stage=completed|count=600|start=1259|heap10=202122|heap20=202931|heap30=203739|heap40=204547|heap50=205355|last=206163|payload=100001|complete=true	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=queueable|stage=completed|count=600|start=443|heap10=201306|heap20=202115|heap30=202923|heap40=203731|heap50=204539|last=205347|payload=100001|complete=true
+67.0	HEAP5-THROWS	saved	blobSync	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=sync|stage=completed|count=600|start=1102|heap10=201965|heap20=202774|heap30=203582|heap40=204390|heap50=205198|last=206006|payload=100001|complete=true	System.AssertException: Assertion Failed: P|HEAP5|kind=blob|route=sync|stage=completed|count=600|start=286|heap10=201149|heap20=201958|heap30=202766|heap40=203574|heap50=204382|last=205190|payload=100001|complete=true
+67.0	HEAP5-THROWS	saved	listFuture	System.LimitException: Apex heap size too large: 52504876	System.LimitException: Apex heap size too large: 52504060
+67.0	HEAP5-THROWS	saved	listQueueable	System.LimitException: Apex heap size too large: 52504914	System.LimitException: Apex heap size too large: 52504098
+67.0	HEAP5-THROWS	saved	listSync	System.LimitException: Apex heap size too large: 52504757	System.LimitException: Apex heap size too large: 52503941
+67.0	HEAP5-THROWS	saved	mapFuture	System.LimitException: Apex heap size too large: 52508426	System.LimitException: Apex heap size too large: 52507610
+67.0	HEAP5-THROWS	saved	mapQueueable	System.LimitException: Apex heap size too large: 52508464	System.LimitException: Apex heap size too large: 52507648
+67.0	HEAP5-THROWS	saved	mapSync	System.LimitException: Apex heap size too large: 52508307	System.LimitException: Apex heap size too large: 52507491
+67.0	direct-null-nulls	anonymous		System.AssertException: Assertion Failed: H|1012|1020|1028	System.AssertException: Assertion Failed: H|196|204|212
+67.0	direct-null-nulls	saved	direct	System.AssertException: Assertion Failed: H|1014|1022|1030	System.AssertException: Assertion Failed: H|198|206|214
+67.0	entry-simple	anonymous		System.AssertException: Assertion Failed: 991	-
+67.0	growth-1	anonymous		System.LimitException: Apex heap size too large: 52504553	System.LimitException: Apex heap size too large: 52503737
+67.0	growth-1	saved	observe	System.LimitException: Apex heap size too large: 52504712	System.LimitException: Apex heap size too large: 52503896
+67.0	growth-2	anonymous		System.LimitException: Apex heap size too large: 52504553	-
+67.0	growth-2	saved	observe	System.LimitException: Apex heap size too large: 52504712	-
+67.0	growth-soap	anonymous		System.LimitException: Apex heap size too large: 52504553	-
+67.0	growth-validation	queueable	observe	System.LimitException: Apex heap size too large: 52504712	-
+68.0	HEAP-SA	anonymous		System.AssertException: Assertion Failed: P|HEAP-SA|i=79|n=79|h0=101019|h1=8001495|h2=8001511|overOld=true|overCap=false|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SA|i=79|n=79|h0=100203|h1=8000679|h2=8000695|overOld=true|overCap=false|limit=10000000
+68.0	HEAP-SAT	saved	observe	System.AssertException: Assertion Failed: P|HEAP-SAT|i=79|n=79|h0=101028|h1=8001504|h2=8001520|overOld=true|overCap=false|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SAT|i=79|n=79|h0=100212|h1=8000688|h2=8000704|overOld=true|overCap=false|limit=10000000
+68.0	HEAP-SR	anonymous		System.AssertException: Assertion Failed: P|HEAP-SR|i=119|n=119|h0=101019|h1=12001754|h2=12001770|overOld=true|overCap=true|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SR|i=119|n=119|h0=100203|h1=12000938|h2=12000954|overOld=true|overCap=true|limit=10000000
+68.0	HEAP-SRT	saved	observe	System.AssertException: Assertion Failed: P|HEAP-SRT|i=119|n=119|h0=101028|h1=12001763|h2=12001779|overOld=true|overCap=true|limit=10000000	System.AssertException: Assertion Failed: P|HEAP-SRT|i=119|n=119|h0=100212|h1=12000947|h2=12000963|overOld=true|overCap=true|limit=10000000
+68.0	HEAP5-ACROSS	anonymous		-	System.LimitException: Apex heap size too large: 52427513
+68.0	HEAP5-ASTOP	anonymous		-	System.LimitException: Apex heap size too large: 52427513
+68.0	HEAP5-ASTOP2-68	anonymous		System.AssertException: Assertion Failed: P|HEAP5-ASTOP2-68|limit=10000000|coarse=52304573|i=522|j=120|heap=52426319|cpu=9	System.AssertException: Assertion Failed: P|HEAP5-ASTOP2-68|limit=10000000|coarse=52303757|i=522|j=121|heap=52426510|cpu=9
+68.0	HEAP5-TCROSS	saved	observe	System.LimitException: Apex heap size too large: 52421288	System.LimitException: Apex heap size too large: 52420472
+68.0	direct-null-nulls	anonymous		System.AssertException: Assertion Failed: H|1012|1020|1028	System.AssertException: Assertion Failed: H|196|204|212
+68.0	direct-null-nulls	saved	direct	System.AssertException: Assertion Failed: H|1014|1022|1030	System.AssertException: Assertion Failed: H|198|206|214
+68.0	entry-simple	anonymous		System.AssertException: Assertion Failed: 991	-

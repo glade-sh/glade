@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -22,14 +23,16 @@ import (
 )
 
 // The native REST and Apex routes agree on the full profile inventory and
-// stable email metadata in inventory_host_routes/org.tsv, API 62 and 67.
+// stable email metadata in inventory_host_routes/org.tsv at APIs 50 through 68.
 func TestInventoryHostRoutesNative(t *testing.T) {
 	fixture := filepath.Join("..", "apextest", "testdata", "conformance", "inventory_host_routes")
 	raw, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for versionNumber := 50; versionNumber <= 68; versionNumber++ {
+		version := strconv.Itoa(versionNumber)
+		api := version + ".0"
 		t.Run(api, func(t *testing.T) {
 			var want any
 			for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
@@ -57,7 +60,12 @@ func TestInventoryHostRoutesNative(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				writeServerTestFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(data), "capture.user@example.invalid", "system@example.invalid"))
+				body := strings.ReplaceAll(string(data), "capture.user@example.invalid", "system@example.invalid")
+				if versionNumber != 62 && versionNumber != 67 && strings.Contains(rel, "V62.") {
+					rel = strings.ReplaceAll(rel, "V62.", "V"+version+".")
+					body = strings.NewReplacer("V62", "V"+version, "inventory-host-62", "inventory-host-"+version, "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>").Replace(body)
+				}
+				writeServerTestFile(t, filepath.Join(root, rel), body)
 				return nil
 			}); err != nil {
 				t.Fatal(err)
@@ -89,7 +97,6 @@ func TestInventoryHostRoutesNative(t *testing.T) {
 			host := newLightningTestServer(t, &org, source)
 			host.VisualforceHTMLUserID = storage.DefaultUserID
 			host.SetProjectIndex(idx)
-			version := strings.TrimSuffix(api, ".0")
 			routes := []struct{ name, method, path, body string }{
 				{"vf", http.MethodGet, "/apex/InventoryHostPageV" + version, ""},
 				{"rest", http.MethodGet, "/services/apexrest/inventory-host-" + version + "/", ""},

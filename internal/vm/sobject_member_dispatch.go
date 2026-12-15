@@ -726,7 +726,20 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				(apexversion.Range{Since: 50, Until: 54}).Allows(vm.currentSourceExecutionPolicy().APIVersion)) {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 		}
-		if vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) || vm.anonymousPolicyHiddenField(receiver.Type, field) {
+		if !receiver.classInstance && args[0].Kind == ValueString && vm.Org != nil && strings.EqualFold(receiver.Type, "WebStore") {
+			major, _ := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
+			if storage.StandardWebStoreOptionUnavailable(receiver.Type, field, major, vm.Org.ResolvedFeaturesReadOnly(), true) {
+				definition, _, _ := vm.sObjectFieldDefinition(receiver.Type, field)
+				if !storage.StandardFieldPolicyPreservesConfiguredField(definition, field) {
+					return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
+				}
+			}
+		}
+		// The Manage Users and group membership captures reject this string selector at APIs 56–60.
+		freezeUsersUnavailable := args[0].Kind == ValueString && !receiver.classInstance &&
+			strings.EqualFold(receiver.Type, "PermissionSet") && strings.EqualFold(field, "PermissionsFreezeUsers") &&
+			(apexversion.Range{Since: 56, Until: 61}).Allows(vm.currentSourceExecutionPolicy().APIVersion)
+		if freezeUsersUnavailable || vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) || vm.anonymousPolicyHiddenField(receiver.Type, field) {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 		}
 		if vm.featureFieldHiddenForAccess(&receiver, field) {
@@ -744,11 +757,18 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if strings.EqualFold(runtimeObjectType(receiver), "AggregateResult") {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+fieldArg+" for AggregateResult")
 		}
+		actualField, previous, ok := vm.sObjectTwinAwareFieldValue(receiver, field)
+		columnOnly := false
+		if !receiver.classInstance && previous.Kind != ValueList {
+			definition, _, _ := vm.sObjectFieldDefinition(receiver.Type, field)
+			columnOnly = declaredSObjectColumn(definition, field) && vm.childRelationshipLookup(receiver.Type, field).ChildType == ""
+		}
 		// Dynamic put accepts columns only. Parent and child relationships
 		// follow the same invalid-field path regardless of the supplied value.
 		// Resolved class instances shadowing SObject names use their own surface;
 		// schema records keep this restriction even when a same-name class is loaded.
-		if !receiver.classInstance && (vm.sObjectParentRelationshipField(receiver.Type, field) || vm.sObjectChildRelationshipField(receiver.Type, field)) {
+		if !receiver.classInstance && (vm.sObjectParentRelationshipField(receiver.Type, field) ||
+			!columnOnly && vm.sObjectChildRelationshipField(receiver.Type, field)) {
 			if err := vm.unknownSObjectFieldError(receiver, field); err != nil {
 				return Null, true, err
 			}
@@ -779,7 +799,10 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		}
 		// Both captured overloads reject writes to this calculated field.
 		_, _, featureReadOnly := storage.StandardFeatureReadOnlyField(receiver.Type, field)
-		if !receiver.classInstance && (featureReadOnly || storage.StandardFieldDynamicPutReadOnly(receiver.Type, field)) {
+		newDocumentTitle := strings.EqualFold(receiver.Type, "ContentDocument") && strings.EqualFold(field, "Title") &&
+			sObjectIDFromFields(receiver.Fields) == "" && vm.Org.HasCapturedB2BCommerceShape() &&
+			vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "Minimum Access - Salesforce"
+		if !receiver.classInstance && (featureReadOnly || newDocumentTitle || storage.StandardFieldDynamicPutReadOnly(receiver.Type, field)) {
 			return Null, true, newExceptionError("SObjectException", "Field "+field+" is not editable")
 		}
 		if reason, ok := sobjectReadOnlyReason(receiver); ok {
@@ -818,7 +841,6 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				return Null, true, err
 			}
 		}
-		actualField, previous, ok := vm.sObjectTwinAwareFieldValue(receiver, field)
 		if !ok {
 			actualField = field
 			previous = Null
@@ -826,7 +848,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		value := args[1]
 		if vm.Org != nil {
 			if _, definition, ok := vm.sObjectDefinitionForRead(receiver.Type); ok {
-				if canonical, ok := storage.ResolveFieldName(definition, vm.Org.Namespace, actualField); ok {
+				if definition, canonical, ok := vm.resolveDynamicField(definition, vm.Org.Namespace, actualField); ok {
 					actualField = canonical
 					fieldDef := definition.Fields[canonical]
 					// A record that already has an Id cannot take a new master through
@@ -992,8 +1014,11 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				return Null, true, newExceptionError("SObjectException", "Invalid field: "+fieldArg)
 			}
 		}
-		if _, _, ok := objectFieldValue(receiver, field); ok {
-			return Bool(true), true, nil
+		// A subquery can carry its join lookup for writeback without selecting it.
+		if actual, _, ok := objectFieldValue(receiver, field); ok {
+			if _, implicit := receiver.Fields[jsonSObjectQueryProjectionField].Fields[actual]; !implicit {
+				return Bool(true), true, nil
+			}
 		}
 		if vm.queriedSObjectFieldsIncludes(receiver, field) {
 			return Bool(true), true, nil
@@ -1095,11 +1120,19 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			}
 			addField(actual, value, true)
 		}
+		// With the implicit Master selection and defaults disabled, the
+		// constructor's RecordTypeId and unloaded checkboxes stay out of
+		// the populated map. Queried fields and assignments appear above.
+		recordTypeID, _ := idValueText(receiver.Fields["RecordTypeId"])
+		implicitMaster := isDescribeOnlyMasterRecordTypeID(storage.ID(recordTypeID)) && !isExplicitSObjectField(receiver, "RecordTypeId")
 		for field, value := range receiver.Fields {
 			if _, ok := added[strings.ToLower(field)]; ok {
 				continue
 			}
 			if isDefaultedSObjectField(receiver, field) {
+				continue
+			}
+			if implicitMaster && (field == "RecordTypeId" || value.Kind == ValueNull && value.Type == "Boolean") {
 				continue
 			}
 			addField(field, value, isLoadedSObjectDefault(receiver, field) || vm.triggerCreationTimestampPopulated(receiver, field, value))

@@ -1,0 +1,12 @@
+capture_date=2026-12-10
+route=deploy-then-test (whole project deploy, then sf apex run test)
+org_type=one-day Developer scratch org, one per case
+observations=flow apiVersion 63.0 with Apex invocable input offset; sourceApiVersion 60.0 (a,c), 62.0 (b62), 67.0 (b67)
+synthetic=yes; no corpus code
+stamp=20261210T164618Z
+native_route=deploy-then-test: whole-project sf project deploy start, then sf apex run test of UnrelatedThingTest
+org_deleted=true
+org_deletion_verified=true
+deletion_verification=sf org display failed for each deleted scratch org alias
+flow_present_in_cases=a,b62,b67 (project/force-app/main/default/flows/OffsetFlow.flow-meta.xml); case c omits the flows directory
+case_rewrite=cases.tsv source_api replaces 60.0 in project/sfdx-project.json and the class metadata apiVersion; the Flow apiVersion stays 63.0

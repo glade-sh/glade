@@ -31,3 +31,275 @@ api	route	case	compiled	observation
 67.0	named	publish_file	true	accepted
 67.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
 67.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+50.0	anonymous	file_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+50.0	anonymous	file_date	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+50.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEventStore
+50.0	anonymous	report_date	true	accepted
+50.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+50.0	anonymous	publish_file	false	Compilation failed at Line 1 column 18 with the error:  Invalid type: FileEvent
+50.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+50.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+51.0	anonymous	file_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+51.0	anonymous	file_date	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+51.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEventStore
+51.0	anonymous	report_date	true	accepted
+51.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+51.0	anonymous	publish_file	false	Compilation failed at Line 1 column 18 with the error:  Invalid type: FileEvent
+51.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+51.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+52.0	anonymous	file_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+52.0	anonymous	file_date	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+52.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEventStore
+52.0	anonymous	report_date	true	accepted
+52.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+52.0	anonymous	publish_file	false	Compilation failed at Line 1 column 18 with the error:  Invalid type: FileEvent
+52.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+52.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+53.0	anonymous	file_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+53.0	anonymous	file_date	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+53.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEventStore
+53.0	anonymous	report_date	true	accepted
+53.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+53.0	anonymous	publish_file	false	Compilation failed at Line 1 column 18 with the error:  Invalid type: FileEvent
+53.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+53.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+54.0	anonymous	file_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+54.0	anonymous	file_date	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+54.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEventStore
+54.0	anonymous	report_date	true	accepted
+54.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+54.0	anonymous	publish_file	false	Compilation failed at Line 1 column 18 with the error:  Invalid type: FileEvent
+54.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+54.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+55.0	anonymous	file_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+55.0	anonymous	file_date	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+55.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEventStore
+55.0	anonymous	report_date	true	accepted
+55.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+55.0	anonymous	publish_file	false	Compilation failed at Line 1 column 18 with the error:  Invalid type: FileEvent
+55.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+55.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+56.0	anonymous	file_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+56.0	anonymous	file_date	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEvent
+56.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 1 with the error:  Invalid type: FileEventStore
+56.0	anonymous	report_date	true	accepted
+56.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+56.0	anonymous	publish_file	false	Compilation failed at Line 1 column 18 with the error:  Invalid type: FileEvent
+56.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+56.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+57.0	anonymous	file_action	false	Compilation failed at Line 1 column 34 with the error:  Variable does not exist: FileAction
+57.0	anonymous	file_date	true	accepted
+57.0	anonymous	file_store_action	false	Compilation failed at Line 1 column 44 with the error:  Variable does not exist: FileAction
+57.0	anonymous	report_date	true	accepted
+57.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+57.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+57.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+57.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+58.0	anonymous	file_action	true	accepted
+58.0	anonymous	file_date	true	accepted
+58.0	anonymous	file_store_action	true	accepted
+58.0	anonymous	report_date	true	accepted
+58.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+58.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+58.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+58.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+59.0	anonymous	file_action	true	accepted
+59.0	anonymous	file_date	true	accepted
+59.0	anonymous	file_store_action	true	accepted
+59.0	anonymous	report_date	true	accepted
+59.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+59.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+59.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+59.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+60.0	anonymous	file_action	true	accepted
+60.0	anonymous	file_date	true	accepted
+60.0	anonymous	file_store_action	true	accepted
+60.0	anonymous	report_date	true	accepted
+60.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+60.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+60.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+60.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+61.0	anonymous	file_action	true	accepted
+61.0	anonymous	file_date	true	accepted
+61.0	anonymous	file_store_action	true	accepted
+61.0	anonymous	report_date	true	accepted
+61.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+61.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+61.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+61.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+63.0	anonymous	file_action	true	accepted
+63.0	anonymous	file_date	true	accepted
+63.0	anonymous	file_store_action	true	accepted
+63.0	anonymous	report_date	true	accepted
+63.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+63.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+63.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+63.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+64.0	anonymous	file_action	true	accepted
+64.0	anonymous	file_date	true	accepted
+64.0	anonymous	file_store_action	true	accepted
+64.0	anonymous	report_date	true	accepted
+64.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+64.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+64.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+64.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+65.0	anonymous	file_action	true	accepted
+65.0	anonymous	file_date	true	accepted
+65.0	anonymous	file_store_action	true	accepted
+65.0	anonymous	report_date	true	accepted
+65.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+65.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+65.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+65.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+66.0	anonymous	file_action	true	accepted
+66.0	anonymous	file_date	true	accepted
+66.0	anonymous	file_store_action	true	accepted
+66.0	anonymous	report_date	true	accepted
+66.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+66.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+66.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+66.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+68.0	anonymous	file_action	true	accepted
+68.0	anonymous	file_date	true	accepted
+68.0	anonymous	file_store_action	true	accepted
+68.0	anonymous	report_date	true	accepted
+68.0	anonymous	account_date	false	Compilation failed at Line 1 column 30 with the error:  Field is not writeable: Account.CreatedDate
+68.0	anonymous	publish_file	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on FileEvent
+68.0	anonymous	publish_report	false	Compilation failed at Line 1 column 10 with the error:  DML operation Insert not allowed on ReportEvent
+68.0	anonymous	publish_account	false	Compilation failed at Line 1 column 10 with the error:  Argument must be a Platform Event sObject type.
+50.0	named	file_action	false	Invalid type: FileEvent; Variable does not exist: e
+50.0	named	file_date	false	Invalid type: FileEvent; Variable does not exist: e
+50.0	named	file_store_action	false	Invalid type: FileEventStore; Variable does not exist: e
+50.0	named	report_date	true	accepted
+50.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+50.0	named	publish_file	false	Invalid type: FileEvent
+50.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+50.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+51.0	named	file_action	false	Invalid type: FileEvent; Variable does not exist: e
+51.0	named	file_date	false	Invalid type: FileEvent; Variable does not exist: e
+51.0	named	file_store_action	false	Invalid type: FileEventStore; Variable does not exist: e
+51.0	named	report_date	true	accepted
+51.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+51.0	named	publish_file	false	Invalid type: FileEvent
+51.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+51.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+52.0	named	file_action	false	Invalid type: FileEvent; Variable does not exist: e
+52.0	named	file_date	false	Invalid type: FileEvent; Variable does not exist: e
+52.0	named	file_store_action	false	Invalid type: FileEventStore; Variable does not exist: e
+52.0	named	report_date	true	accepted
+52.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+52.0	named	publish_file	false	Invalid type: FileEvent
+52.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+52.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+53.0	named	file_action	false	Invalid type: FileEvent; Variable does not exist: e
+53.0	named	file_date	false	Invalid type: FileEvent; Variable does not exist: e
+53.0	named	file_store_action	false	Invalid type: FileEventStore; Variable does not exist: e
+53.0	named	report_date	true	accepted
+53.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+53.0	named	publish_file	false	Invalid type: FileEvent
+53.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+53.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+54.0	named	file_action	false	Invalid type: FileEvent; Variable does not exist: e
+54.0	named	file_date	false	Invalid type: FileEvent; Variable does not exist: e
+54.0	named	file_store_action	false	Invalid type: FileEventStore; Variable does not exist: e
+54.0	named	report_date	true	accepted
+54.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+54.0	named	publish_file	false	Invalid type: FileEvent
+54.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+54.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+55.0	named	file_action	false	Invalid type: FileEvent; Variable does not exist: e
+55.0	named	file_date	false	Invalid type: FileEvent; Variable does not exist: e
+55.0	named	file_store_action	false	Invalid type: FileEventStore; Variable does not exist: e
+55.0	named	report_date	true	accepted
+55.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+55.0	named	publish_file	false	Invalid type: FileEvent
+55.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+55.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+56.0	named	file_action	false	Invalid type: FileEvent; Variable does not exist: e
+56.0	named	file_date	false	Invalid type: FileEvent; Variable does not exist: e
+56.0	named	file_store_action	false	Invalid type: FileEventStore; Variable does not exist: e
+56.0	named	report_date	true	accepted
+56.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+56.0	named	publish_file	false	Invalid type: FileEvent
+56.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+56.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+57.0	named	file_action	false	Variable does not exist: FileAction
+57.0	named	file_date	true	accepted
+57.0	named	file_store_action	false	Variable does not exist: FileAction
+57.0	named	report_date	true	accepted
+57.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+57.0	named	publish_file	true	accepted
+57.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+57.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+58.0	named	file_action	true	accepted
+58.0	named	file_date	true	accepted
+58.0	named	file_store_action	true	accepted
+58.0	named	report_date	true	accepted
+58.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+58.0	named	publish_file	true	accepted
+58.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+58.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+59.0	named	file_action	true	accepted
+59.0	named	file_date	true	accepted
+59.0	named	file_store_action	true	accepted
+59.0	named	report_date	true	accepted
+59.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+59.0	named	publish_file	true	accepted
+59.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+59.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+60.0	named	file_action	true	accepted
+60.0	named	file_date	true	accepted
+60.0	named	file_store_action	true	accepted
+60.0	named	report_date	true	accepted
+60.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+60.0	named	publish_file	true	accepted
+60.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+60.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+61.0	named	file_action	true	accepted
+61.0	named	file_date	true	accepted
+61.0	named	file_store_action	true	accepted
+61.0	named	report_date	true	accepted
+61.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+61.0	named	publish_file	true	accepted
+61.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+61.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+63.0	named	file_action	true	accepted
+63.0	named	file_date	true	accepted
+63.0	named	file_store_action	true	accepted
+63.0	named	report_date	true	accepted
+63.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+63.0	named	publish_file	true	accepted
+63.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+63.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+64.0	named	file_action	true	accepted
+64.0	named	file_date	true	accepted
+64.0	named	file_store_action	true	accepted
+64.0	named	report_date	true	accepted
+64.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+64.0	named	publish_file	true	accepted
+64.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+64.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+65.0	named	file_action	true	accepted
+65.0	named	file_date	true	accepted
+65.0	named	file_store_action	true	accepted
+65.0	named	report_date	true	accepted
+65.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+65.0	named	publish_file	true	accepted
+65.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+65.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+66.0	named	file_action	true	accepted
+66.0	named	file_date	true	accepted
+66.0	named	file_store_action	true	accepted
+66.0	named	report_date	true	accepted
+66.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+66.0	named	publish_file	true	accepted
+66.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+66.0	named	publish_account	false	Argument must be a Platform Event sObject type.
+68.0	named	file_action	true	accepted
+68.0	named	file_date	true	accepted
+68.0	named	file_store_action	true	accepted
+68.0	named	report_date	true	accepted
+68.0	named	account_date	false	Field is not writeable: Account.CreatedDate
+68.0	named	publish_file	true	accepted
+68.0	named	publish_report	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+68.0	named	publish_account	false	Argument must be a Platform Event sObject type.

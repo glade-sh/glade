@@ -12,13 +12,14 @@ import (
 	"testing"
 )
 
-// The lookups and query rows in plain_describe_query/org.tsv cover both APIs.
+// The lookups and query rows in plain_describe_query/org.tsv cover source APIs 50.0 through 68.0.
 func TestRunExecPlainDescribeQueryNativeConformance(t *testing.T) {
 	data, err := os.ReadFile("testdata/plain_describe_query/org.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		t.Run(api, func(t *testing.T) {
 			root := execStandardOrgProject(t, "")
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -63,7 +64,8 @@ func TestPlainDescribeQueryTestRunnerNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		t.Run(api, func(t *testing.T) {
 			root := execStandardOrgProject(t, "")
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)

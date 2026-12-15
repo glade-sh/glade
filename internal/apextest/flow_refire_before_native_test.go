@@ -3,7 +3,6 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -33,41 +32,7 @@ func TestFlowRefireBeforeNativeProject(t *testing.T) {
 		api := row[1]
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
-			err := filepath.WalkDir(filepath.Join(fixture, "project"), func(path string, entry fs.DirEntry, err error) error {
-				if err != nil || entry.IsDir() {
-					return err
-				}
-				rel, err := filepath.Rel(filepath.Join(fixture, "project"), path)
-				if err != nil {
-					return err
-				}
-				body, err := os.ReadFile(path)
-				if err != nil {
-					return err
-				}
-				if api == "67.0" {
-					if strings.HasSuffix(rel, "flows/SyntheticFault.flow-meta.xml") {
-						body, err = os.ReadFile(filepath.Join(fixture, "ceiling-flow.xml"))
-					}
-					if strings.HasSuffix(rel, "classes/SyntheticAction.cls-meta.xml") {
-						body, err = os.ReadFile(filepath.Join(fixture, "ceiling-action-meta.xml"))
-					}
-					if strings.HasSuffix(rel, "triggers/SyntheticRefire.trigger-meta.xml") {
-						body, err = os.ReadFile(filepath.Join(fixture, "ceiling-trigger-meta.xml"))
-					}
-					if strings.HasSuffix(rel, "classes/SyntheticGuard.cls-meta.xml") {
-						body, err = os.ReadFile(filepath.Join(fixture, "ceiling-guard-meta.xml"))
-					}
-					if err != nil {
-						return err
-					}
-				}
-				writeFile(t, filepath.Join(root, rel), string(body))
-				return nil
-			})
-			if err != nil {
-				t.Fatal(err)
-			}
+			writeRefireNativeProject(t, root, fixture, row[0], api)
 			index := loadTestIndex(t, root)
 			class := "FaultProbe" + strings.TrimSuffix(api, ".0")
 			result := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: "probe", RuntimeRESTAPIVersion: "67.0", NoDiskCache: true, Parallelism: 1})

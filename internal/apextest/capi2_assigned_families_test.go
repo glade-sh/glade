@@ -4,15 +4,17 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/testreport"
 )
 
-// org.tsv records the native argument error preceding the data-silo boundary.
+// org.tsv records the native compilation and serialization results for assigned types.
 func TestCapi2AssignedOutputFamilies(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "capi2_assigned_outputs")
 	data, err := os.ReadFile(filepath.Join(dir, "cases.json"))
@@ -28,24 +30,29 @@ func TestCapi2AssignedOutputFamilies(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
+	sourceAPIs := map[string]string{"62.0": "62.0", "67.0": "67.0", "68.0": "68.0"}
 	expected := map[string]string{}
 	scan := bufio.NewScanner(f)
 	for scan.Scan() {
 		parts := strings.SplitN(scan.Text(), "\t", 4)
 		if len(parts) == 4 && parts[0] != "api" {
+			// The follow-up captures reuse the checked-in API 62.0 case bodies.
+			if _, ok := sourceAPIs[parts[0]]; !ok {
+				sourceAPIs[parts[0]] = "62.0"
+			}
 			expected[parts[0]+"/"+parts[2]] = parts[3]
 		}
 	}
 	if err := scan.Err(); err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range slices.Sorted(maps.Keys(sourceAPIs)) {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
 			byClass := map[string]struct{ id, want string }{}
 			for i, row := range rows {
-				if row.API != api {
+				if row.API != sourceAPIs[api] {
 					continue
 				}
 				want, ok := expected[api+"/"+row.ID]
@@ -58,7 +65,14 @@ func TestCapi2AssignedOutputFamilies(t *testing.T) {
 				writeFile(t, path, "@IsTest private class "+name+" { @IsTest static void probe() {\n"+row.Code+"\nSystem.assert(false, 'ROW|'+o); } }")
 				writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
 			}
+			if len(byClass) == 0 {
+				t.Fatal("no native cases selected")
+			}
 			run := Run(loadTestIndex(t, root), Options{Parallelism: 1, NoDiskCache: true})
+			exclusions := make(map[string]testreport.CompileExclusion, len(run.ExcludedClasses))
+			for _, exclusion := range run.ExcludedClasses {
+				exclusions[exclusion.ClassName] = exclusion
+			}
 			seen := map[string]bool{}
 			failures := 0
 			for _, suite := range run.Suites {
@@ -74,8 +88,12 @@ func TestCapi2AssignedOutputFamilies(t *testing.T) {
 					}
 					_, got, found := strings.Cut(msg, "ROW|")
 					matched := c.Status == testreport.StatusFail && found && strings.TrimSpace(got) == row.want
-					if strings.HasPrefix(row.want, "COMPILE|") {
-						matched = c.Status == testreport.StatusCompileError
+					if want, compile := strings.CutPrefix(row.want, "COMPILE|"); compile {
+						exclusion := exclusions[c.ClassName]
+						matched = c.Status == testreport.StatusCompileError && exclusion.Message == want
+						for _, problem := range exclusion.Problems {
+							matched = matched && problem.Message == want
+						}
 					}
 					if !matched {
 						failures++

@@ -1,0 +1,7 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Deployed versioned copies of the original token, write and qualified
+controllers, followed by their pages, using matched Apex and page APIs.
+Verified stored ApexClass API versions for successful deployments.
+Reduced the missing-controller diagnostic to the existing fixture text.
+At APIs 50.0–55.0 Salesforce accepted all three controllers and pages.
+Those observations differ from Glade's existing named-Apex field gate.

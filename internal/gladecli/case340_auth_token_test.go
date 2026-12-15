@@ -3,6 +3,7 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -144,7 +145,9 @@ func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 			t.Skip("sf fixture uses a POSIX executable script")
 		}
 		bin := t.TempDir()
-		if err := os.WriteFile(filepath.Join(bin, "sf"), []byte("#!/bin/sh\nprintf '%s\\n' \"$SF_ACCESS_TOKEN\" \"$4\" \"$5\"\n"), 0o700); err != nil {
+		receipt := filepath.Join(bin, "input")
+		t.Setenv("GLADE_TEST_HELPER_INPUT", receipt)
+		if err := os.WriteFile(filepath.Join(bin, "sf"), []byte("#!/bin/sh\nprintf '%s\\n' \"$SF_ACCESS_TOKEN\" \"$4\" \"$5\" > \"$GLADE_TEST_HELPER_INPUT\"\nprintf '%s\\n' \"$SF_ACCESS_TOKEN\" \"$4\" \"$5\"\n"), 0o700); err != nil {
 			t.Fatal(err)
 		}
 		t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -153,22 +156,26 @@ func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 			t.Fatal(err)
 		}
 		want := defaultOrgID + "!fixture-issued-token\n--instance-url\n" + cfg.InstanceURL + "\n"
-		if output.String() != want {
+		data, err := os.ReadFile(receipt)
+		if err != nil || string(data) != want {
 			t.Fatal("sf did not receive the issued token for the trusted local URL")
+		}
+		if output.String() != "[REDACTED]\n--instance-url\n"+cfg.InstanceURL+"\n" {
+			t.Fatal("login output lost its destination or exposed its issued credential")
 		}
 	})
 }
 
-func TestCase340OrgAuthPassesIssuedToken(t *testing.T) {
-	root := t.TempDir()
+func installCase340LoginHelper(t *testing.T, root, bin, script string) {
+	t.Helper()
 	cfg := orgConfig{Alias: "demo", Project: root, InstanceURL: "http://127.0.0.1:1789", Addr: "127.0.0.1:1789", UserID: "005000000000123"}
 	if err := writeOrgConfig(root, cfg); err != nil {
 		t.Fatal(err)
 	}
-	bin := t.TempDir()
-	if err := os.WriteFile(filepath.Join(bin, "sf"), []byte("#!/bin/sh\nprintf '%s' \"$SF_ACCESS_TOKEN\"\n"), 0700); err != nil {
+	if err := os.WriteFile(filepath.Join(bin, "sf"), []byte(script), 0700); err != nil {
 		t.Fatal(err)
 	}
+	t.Setenv("SF_CONFIG_DIR", t.TempDir())
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	previous := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = previous })
@@ -179,6 +186,13 @@ func TestCase340OrgAuthPassesIssuedToken(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
 	})
+}
+
+func TestCase340OrgAuthPassesIssuedToken(t *testing.T) {
+	root := t.TempDir()
+	receipt := filepath.Join(root, "helper-input")
+	t.Setenv("GLADE_TEST_HELPER_INPUT", receipt)
+	installCase340LoginHelper(t, root, t.TempDir(), "#!/bin/sh\nprintf '%s' \"$SF_ACCESS_TOKEN\" > \"$GLADE_TEST_HELPER_INPUT\"\nprintf '%s' \"$SF_ACCESS_TOKEN\"\n")
 	out, err := os.CreateTemp(root, "sf-output-")
 	if err != nil {
 		t.Fatal(err)
@@ -187,12 +201,121 @@ func TestCase340OrgAuthPassesIssuedToken(t *testing.T) {
 	if err := runOrgAuth(context.Background(), []string{"demo", "--project", root}, out, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(out.Name())
+	data, err := os.ReadFile(receipt)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if string(data) != defaultOrgID+"!issued-example" {
 		t.Fatal("sf did not receive the issued token")
+	}
+	output, err := os.ReadFile(out.Name())
+	if err != nil || string(output) != "[REDACTED]" {
+		t.Fatal("redirected helper output did not mask the issued token")
+	}
+	var captured bytes.Buffer
+	if err := runOrgAuth(t.Context(), []string{"demo", "--project", root}, &captured, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if captured.String() != "[REDACTED]" {
+		t.Fatal("captured helper output did not mask the issued token")
+	}
+}
+
+func TestCase340OrgAuthCapturesHelperOutputSafely(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake helper requires a shell")
+	}
+	root := t.TempDir()
+	helper := "#!/bin/sh\n" +
+		"if [ -n \"$GLADE_TEST_SF_TRUNCATION_STATUS\" ]; then\n" +
+		"  printf 'early %s\\n' \"$SF_ACCESS_TOKEN\"\n" +
+		"  if [ \"$GLADE_TEST_SF_TRUNCATION_STATUS\" = records ]; then printf '%1100000s\\n' filled; printf 'final %s\\n' \"$SF_ACCESS_TOKEN\"; exit 0; fi\n" +
+		"  if [ \"$GLADE_TEST_SF_TRUNCATION_STATUS\" = oversize ]; then printf '%1100000s' tail; printf ' %s' \"$SF_ACCESS_TOKEN\"; exit 0; fi\n" +
+		"  if [ \"$GLADE_TEST_SF_TRUNCATION_STATUS\" = signal ]; then\n" +
+		"    printf 'partial unpublished-fixture'\n" +
+		"    printf 'partial diagnostic' >&2\n" +
+		"    kill -KILL \"$$\"\n" +
+		"  fi\n" +
+		"  printf 'partial %s' \"${SF_ACCESS_TOKEN%?}\"\n" +
+		"  (sleep 2; printf '%s\\n' \"${SF_ACCESS_TOKEN#${SF_ACCESS_TOKEN%?}}\") &\n" +
+		"  exit \"$GLADE_TEST_SF_TRUNCATION_STATUS\"\n" +
+		"fi\n" +
+		"printf 'diagnostic %s\\n' \"$SF_ACCESS_TOKEN\" >&2; printf 'success %s\\n' \"$SF_ACCESS_TOKEN\"; printf 'done\\n' >&2\n"
+	installCase340LoginHelper(t, root, t.TempDir(), helper)
+	t.Setenv("GLADE_TEST_SF_TRUNCATION_STATUS", "")
+	args := []string{"demo", "--project", root}
+	const combined = "diagnostic [REDACTED]\nsuccess [REDACTED]\ndone\n"
+	t.Run("shared", func(t *testing.T) {
+		var out bytes.Buffer
+		if err := runOrgAuth(t.Context(), args, &out, &out); err != nil {
+			t.Fatal(err)
+		}
+		if got := out.String(); got != combined {
+			t.Error("shared helper output lost masking or order")
+		}
+	})
+	t.Run("CLI shared", func(t *testing.T) {
+		var out bytes.Buffer
+		if code := Run(t.Context(), append([]string{"org", "auth"}, args...), &out, &out); code != 0 {
+			t.Fatalf("org auth exit code = %d", code)
+		}
+		if got := out.String(); got != combined {
+			t.Error("shared CLI output lost masking or order")
+		}
+	})
+	t.Run("separate", func(t *testing.T) {
+		var out, stderr bytes.Buffer
+		if err := runOrgAuth(t.Context(), args, &out, &stderr); err != nil {
+			t.Fatal(err)
+		}
+		if out.String() != "success [REDACTED]\n" || stderr.String() != "diagnostic [REDACTED]\ndone\n" {
+			t.Error("separate output lost masking or stream boundaries")
+		}
+	})
+	t.Run("complete large output", func(t *testing.T) {
+		t.Setenv("GLADE_TEST_SF_TRUNCATION_STATUS", "records")
+		var out bytes.Buffer
+		if err := runOrgAuth(t.Context(), args, &out, &out); err != nil {
+			t.Fatal(err)
+		}
+		if got, want := out.String(), fmt.Sprintf("early [REDACTED]\n%1100000s\nfinal [REDACTED]\n", "filled"); got != want {
+			t.Error("successful login lost complete records or their masking")
+		}
+	})
+	t.Run("complete large final record", func(t *testing.T) {
+		t.Setenv("GLADE_TEST_SF_TRUNCATION_STATUS", "oversize")
+		var out bytes.Buffer
+		if err := runOrgAuth(t.Context(), args, &out, &out); err != nil {
+			t.Fatal(err)
+		}
+		if out.String() != fmt.Sprintf("early [REDACTED]\n%1100000s [REDACTED]", "tail") {
+			t.Error("successful login lost its EOF-terminated record or its masking")
+		}
+	})
+	t.Run("signaled", func(t *testing.T) {
+		t.Setenv("GLADE_TEST_SF_TRUNCATION_STATUS", "signal")
+		var out, stderr bytes.Buffer
+		if err := runOrgAuth(t.Context(), args, &out, &stderr); err == nil {
+			t.Fatal("org auth accepted a killed helper")
+		}
+		const omitted = "sf login output was truncated\n"
+		if out.String() != "early [REDACTED]\n"+omitted || stderr.String() != omitted {
+			t.Error("partial auth output was not fully omitted")
+		}
+	})
+	for _, status := range []string{"0", "4"} {
+		t.Run("truncation exit "+status, func(t *testing.T) {
+			t.Setenv("GLADE_TEST_SF_TRUNCATION_STATUS", status)
+			var out bytes.Buffer
+			err := runOrgAuth(t.Context(), args, &out, &out)
+			if (err != nil) != (status == "4") {
+				t.Fatalf("unexpected result for helper exit %s: %v", status, err)
+			}
+			omitted := "sf login output was truncated\n"
+			if out.String() != "early [REDACTED]\n"+omitted {
+				t.Error("partial auth output was not fully omitted")
+			}
+		})
 	}
 }
 

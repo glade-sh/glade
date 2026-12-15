@@ -1,18 +1,20 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
 )
 
-// org.tsv:12-15 captures the direct call and caught null receiver at both APIs.
+// The native fixture captures the direct call and caught null receiver.
 func TestCartOrchestratorDirectIsTestNativeRoutes(t *testing.T) {
 	source, err := os.ReadFile("../sema/testdata/cart_orchestrator_visibility/DirectVisibilityTest.cls")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)

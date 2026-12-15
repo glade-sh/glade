@@ -37,7 +37,8 @@ func TestSchemaFieldMapCopyReviewConformance(t *testing.T) {
 		observed[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 	}
 	debug := regexp.MustCompile(`System\.debug\('CASE123\|(C[0-9]+)\|'\+(.+)\);`)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		var named strings.Builder
 		named.WriteString("@IsTest private class FieldMapCopyReview {\n")
 		for _, name := range []string{"capture", "detail", "lower", "keys"} {

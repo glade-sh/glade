@@ -1,0 +1,5 @@
+source_api	component	message	source_sha256
+50.0	ValueIntegerFraction	Property 'flowTransactionModel' not valid in version 50.0	28bc6d739c82ae0265ae324f99cde9fa320ef5e56a653afe771c643630f96b25
+50.0	ValueIntegerFractionTrigger	Property 'flowTransactionModel' not valid in version 50.0	322b1e12bf00394565a017943781acd3e0fe9abfa1e60475317639ba2da68c8b
+50.0	ValueIntegerWhole	Property 'flowTransactionModel' not valid in version 50.0	69cc8cd617692391751b1337642e20ab6050ac403b8586c31717e987177f471d
+50.0	ValueIntegerWholeTrigger	Property 'flowTransactionModel' not valid in version 50.0	d1a3cb0d73c5cace3a34709c4f1f37ccc446b5a221d96de79889b7b3825bc625

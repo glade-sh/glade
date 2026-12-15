@@ -66,6 +66,7 @@ var serverErrorSpecs = map[serverErrorKind]serverErrorSpec{
 	errMalformedJSON:        {status: http.StatusBadRequest, code: "JSON_PARSER_ERROR", message: "malformed JSON"},
 	errInvalidBatchSize:     {status: http.StatusBadRequest, code: "INVALID_BATCH_SIZE", message: "invalid batch size"},
 	errInvalidArgumentType:  {status: http.StatusBadRequest, code: "INVALID_ARGUMENT_TYPE", message: "invalid argument type"},
+	errMalformedRequest:     {status: http.StatusBadRequest, code: "MALFORMED_REQUEST", message: "malformed request"},
 	errMalformedQuery:       {status: http.StatusBadRequest, code: "MALFORMED_QUERY", message: "malformed query"},
 	errInvalidQueryLocator:  {status: http.StatusBadRequest, code: "INVALID_QUERY_LOCATOR", message: "invalid query locator"},
 	errMalformedID:          {status: http.StatusBadRequest, code: "MALFORMED_ID", message: "malformed id"},
@@ -136,7 +137,7 @@ func writeMethodNotAllowed(w http.ResponseWriter, allowed ...string) {
 }
 
 func writeUnavailableDescribe(w http.ResponseWriter, r *http.Request) {
-	detail := salesforceError{ErrorCode: "NOT_FOUND", Message: nativeUnservedRESTVersionMessage}
+	detail := salesforceError{ErrorCode: "NOT_FOUND", Message: nativeRESTResourceNotFoundMessage}
 	accept, _, _ := mime.ParseMediaType(r.Header.Get("Accept"))
 	if accept == "application/xml" {
 		w.Header().Set("Content-Type", "application/xml;charset=UTF-8")

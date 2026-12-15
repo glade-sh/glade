@@ -10,12 +10,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 // Replay both routes from t2fix-setupdml's d7c557a0c capture.
 func TestWorkPlanLineItemNativeConformance(t *testing.T) {
-	runSavedApexNativeConformance(t, "nulls_order_workparent_lookup/tier2/workplan-line-item", "WorkPlanLineItemProbe", 6)
+	runSavedApexNativeConformance(t, "nulls_order_workparent_lookup/tier2/workplan-line-item", "WorkPlanLineItemProbe", 34)
 }
 
 func TestWorkPlanOrderConflictNativeConformance(t *testing.T) {
@@ -85,6 +87,9 @@ func runSavedApexNativeMatrix(t *testing.T, fixture, probe string, expectedRows 
 		t.Run(api+"/"+route, func(t *testing.T) {
 			t.Logf("NATIVE %s %s/org.tsv:%d %s %s", probe, fixture, i+2, route, api)
 			root := t.TempDir()
+			if route == "deploy" {
+				writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
+			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(
 				`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
 			for name, source := range classes {
@@ -95,6 +100,18 @@ func runSavedApexNativeMatrix(t *testing.T, fixture, probe string, expectedRows 
 			index := loadTestIndex(t, root)
 			var message string
 			switch route {
+			case "deploy":
+				var diagnostics []diagnostic.Diagnostic
+				for _, item := range sema.Analyze(index).Diagnostics {
+					if item.Severity == diagnostic.Error && filepath.Base(item.File) == probe+".cls" {
+						diagnostics = append(diagnostics, item)
+					}
+				}
+				var messages []string
+				for _, problem := range compileGateProblems(diagnostics) {
+					messages = append(messages, problem.Message)
+				}
+				message = "OBS|" + strings.Join(messages, "|")
 			case "istest":
 				run := Run(index, Options{SelectedClasses: []string{probe + "Test"}, NoDiskCache: true, Parallelism: 1})
 				if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {

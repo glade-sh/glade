@@ -196,7 +196,9 @@ func observedPaginationSourceCall(typ typesys.TypeSymbol, member typesys.MemberS
 				!(systemModeOrCountRead && isSavedPaginationMethod(member, model)) {
 				return false
 			}
-			if !strings.EqualFold(semaCanonicalPlatformAlias(argTypes[1]), "AccessLevel") || semaProjectTypeShadowsPlatform(model, argTypes[1]) {
+			second := semaCanonicalPlatformAlias(argTypes[1])
+			savedInteger := typ.IsTest && hasModifier(member.Modifiers, "testMethod") && strings.EqualFold(second, "Integer")
+			if (!strings.EqualFold(second, "AccessLevel") && !savedInteger) || semaProjectTypeShadowsPlatform(model, argTypes[1]) {
 				return false
 			}
 			signature = "getpaginationcursor(string,object)"
@@ -241,10 +243,16 @@ func observedPaginationSourceCall(typ typesys.TypeSymbol, member typesys.MemberS
 }
 
 // At APIs 50–60 the deployed ApexClass captures use the access-level factory
-// in a test class and read getNumRecords in nested instance helpers. A saved helper
-// calls the bound factory. Loose declarations retain their existing gates.
+// in a test class and read getNumRecords in nested instance helpers. Saved helpers, property accessors,
+// and static initializers compile the bound factory. Loose declarations retain their existing gates.
 func observedEarlySavedPaginationCall(typ typesys.TypeSymbol, member typesys.MemberSymbol, method string, model *semaTypeMemberView) bool {
-	if !isSavedPaginationMethod(member, model) || !apexversion.Before(typ.EffectiveAPIVersion, 61) {
+	if !apexversion.Before(typ.EffectiveAPIVersion, 61) {
+		return false
+	}
+	if semaStaticInitializer(member) {
+		return model != nil && model.savedPaginationBody == paginationClass && strings.EqualFold(method, "getPaginationCursorWithBinds")
+	}
+	if !isSavedPaginationMethod(member, model) {
 		return false
 	}
 	nestedInstance := typ.NestingDepth > 0 && !hasModifier(member.Modifiers, "static")
@@ -252,7 +260,7 @@ func observedEarlySavedPaginationCall(typ typesys.TypeSymbol, member typesys.Mem
 	case "getpaginationcursorwithbinds":
 		return true
 	case "getpaginationcursor":
-		return typ.IsTest || nestedInstance
+		return (typ.IsTest && !semaStaticInitializer(member)) || nestedInstance
 	case "getnumrecords":
 		return nestedInstance
 	default:
@@ -372,4 +380,41 @@ func paginationSystemMode(arg ir.Expr, scope irSemaScope, currentType string, mo
 	root, _, _ := strings.Cut(owner, ".")
 	_, scoped := scope.lookup(root)
 	return !scoped && !semaProjectTypeShadowsPlatform(model, root) && semaLexicalShadowingInner(model, currentType, root) == ""
+}
+
+// A saved call with an invalid signature resolves the factory name even at API
+// versions where the general catalog lacks the overload. Keep the editor code
+// and attach the actual compiler signature for native-facing consumers.
+func paginationFactorySignatureCandidate(receiver, method, mode string, argc int) bool {
+	if argc < 3 || mode != "class" || !strings.EqualFold(semaCanonicalPlatformAlias(receiver), "Database") {
+		return false
+	}
+	return strings.EqualFold(method, "getPaginationCursor") ||
+		strings.EqualFold(method, "getPaginationCursorWithBinds")
+}
+
+func paginationFactorySignatureDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, receiver, method string, argTypes []string, model *semaTypeMemberView, start, end int, source string) (diagnostic.Diagnostic, bool) {
+	// The three-argument bound factory takes an access level. Its catalog
+	// entry also lists Object, which would admit the captured Integer call.
+	if strings.EqualFold(method, "getPaginationCursorWithBinds") && len(argTypes) == 3 {
+		if !strings.EqualFold(semaCanonicalAssignableType(argTypes[0]), "String") ||
+			!strings.EqualFold(semaCanonicalAssignableType(argTypes[1]), "Map<String,Object>") ||
+			!strings.EqualFold(semaCanonicalAssignableType(argTypes[2]), "Integer") {
+			return diagnostic.Diagnostic{}, false
+		}
+	}
+	d := collectionCallDiagnostic(typ, member, method, len(argTypes), start, end, source)
+	if semaPlatformTypeUnavailableInModel(typ.EffectiveAPIVersion, receiver, model) || semaPlatformMemberUnavailable(typ.EffectiveAPIVersion, receiver, method) {
+		d = unsupportedLocalFeatureDiagnostic(typ, member, receiver+"."+method, start, end, source)
+	}
+	if !semaArgTypesContainUnknown(argTypes) {
+		for i, arg := range argTypes {
+			argTypes[i] = semaCanonicalAssignableType(arg)
+			if strings.EqualFold(argTypes[i], "AccessLevel") && !semaProjectTypeShadowsPlatform(model, arg) {
+				argTypes[i] = "System.AccessLevel"
+			}
+		}
+		d.NativeMessage = fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type Database", method, strings.Join(argTypes, ", "))
+	}
+	return d, true
 }

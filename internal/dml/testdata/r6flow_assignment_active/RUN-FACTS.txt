@@ -43,3 +43,7 @@ API	route	case	status	diagnostic
 56.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n                 ^\nERROR at Row:1:Column:18\nNo such column 'IsRevoked' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
 56.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
 Teardown: Dev Hub verified deletion of the scratch org created for this recapture.
+2026-12-06: Replayed the anonymous block and all three methods of the deployed test class with the same synthetic permission set.
+Added state observations at APIs 57.0–61.0, 63.0–66.0, and 68.0. The revoked test reported SETUP on both API 68.0 runs.
+APIs 50.0–51.0 rejected the fixture at compilation because ExpirationDate is unavailable. APIs 52.0–56.0 rejected it because IsRevoked is unavailable. Both state columns carry COMPILE_ERROR when the fixture fails before an assignment query.
+Note: the 12-02 recapture's isTest DEPLOY_ERROR rows for APIs 50.0-56.0 are kept; the 12-06 COMPILE_ERROR state rows for those keys are superseded.

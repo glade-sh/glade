@@ -1,0 +1,1 @@
+Savepoint sp=Database.setSavepoint(); Account rec=new Account(Name='G2P575V50'); insert rec; String observed=[SELECT Description FROM Account WHERE Id=:rec.Id].Description; Database.rollback(sp); System.assert(false,'G2P|'+observed);

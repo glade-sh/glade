@@ -18,3 +18,13 @@ org.tsv sha256: 60890a30752b7fe553fdc434ce559a9148a597495507e1c2fc58dbf9b46033bd
 pairs.tsv sha256: df64b98659c9d0876a79e4d1cc81bf88eddd8d51a278fa29be8db80489333b8e
 panel.cls sha256: ae7dc04a2cd1cf2906dc93965f8f46e6179ab2fbde260e6ea3670ca77a687f06
 cases.json sha256: a4139e4567fc72d536c14f689953d5116023e8d0a9bf966832f4902ab1f21451
+
+API 50.0–68.0 extension
+Started: 2026-12-07T01:37:50Z
+Finished: 2026-12-07T01:55:04Z
+Org: one fresh 30-day Developer Edition scratch org on an authorized campaign Dev Hub. Deleted and verified at 2026-12-07T01:55:12+00:00.
+Added APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0. Existing API 62.0 and 67.0 observations retained.
+Metadata: unchanged SurnameBehavior panel and generated ObservationTest class. The ApexClass.ApiVersion pins were verified for both classes at each added API.
+Routes: Tooling executeAnonymous and synchronous named @IsTest. Each of the 64 methods ran twice per route and API, using the same rollback assertion and checked observation frame.
+Rows: 4352 new observations. Both repeats and routes matched the prior API 62.0 observations byte for byte.
+Extended org.tsv sha256: 6912c1a957bf21ad10aea3261edbfb96503434998141076e43ff42a1c8b580d2

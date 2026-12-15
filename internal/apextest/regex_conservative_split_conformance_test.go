@@ -13,9 +13,9 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Native regex_conservative_split/org.tsv and ORG-RUN.txt capture a parser
+// Native regex_conservative_split/org.tsv captures a parser
 // using its separator twice, including Unicode folding and octal classes.
-// Keep the project runner and anonymous routes at both API 62 and 67.
+// Exercise both routes at every captured API.
 func TestConservativeSplitNativeProjectAnonymousAndIsTestRoutes(t *testing.T) {
 	runConservativeSplitNativeProjectRoutes(t, false)
 }
@@ -55,7 +55,7 @@ func runConservativeSplitNativeProjectRoutes(t *testing.T, warm bool) {
 		cases[row[0]] = [2]string{p, s}
 	}
 	rows := read("org.tsv")
-	if len(rows) != 52 || len(cases) != 13 {
+	if len(rows) != 19*26 || len(cases) != 13 {
 		t.Fatalf("oracle rows=%d cases=%d", len(rows), len(cases))
 	}
 	quote := func(s string) string {
@@ -64,7 +64,8 @@ func runConservativeSplitNativeProjectRoutes(t *testing.T, warm bool) {
 		s = strings.ReplaceAll(s, "\b", `'+String.fromCharArray(new List<Integer>{8})+'`)
 		return "'" + s + "'"
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {

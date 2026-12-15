@@ -22,8 +22,9 @@ func TestMatcherUTF16ReplacementNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9 {
-		t.Fatalf("got %d rows, want 8", len(rows)-1)
+	const wantRows = 4 * 19
+	if len(rows) != wantRows+1 {
+		t.Fatalf("got %d rows, want %d", len(rows)-1, wantRows)
 	}
 	source := `String a = Pattern.compile('').matcher('a\uD83D\uDE00b').replaceAll('-');
 String b = Pattern.compile('x*').matcher('\uD83D\uDE00').replaceAll('-');

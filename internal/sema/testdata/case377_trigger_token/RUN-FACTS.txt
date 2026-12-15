@@ -3,3 +3,4 @@
 Added 51 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
 
 A check-only metadata deployment pinned the Account before-insert trigger and its test class to the requested API. The trigger assigned the object’s SObjectType token and asserted its describe name. A named test inserted an Account. Both positive controls passed. The missing-object control records the trigger compiler’s diagnostic.
+2026-12-06. Developer scratch org. Saved Account triggers and matching test classes used the listed source APIs. Each test inserted an Account and asserted the two describe names. A separate check-only deployment captured the unknown-object diagnostic at each API.

@@ -18,8 +18,8 @@ func TestHistoricalSeeAllDataNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 2 {
-		t.Fatalf("expected two native rows, got %d", len(rows))
+	if want := 2 + (68 - 50 + 1); len(rows) != want {
+		t.Fatalf("expected %d native rows, got %d", want, len(rows))
 	}
 	for _, row := range rows {
 		row := row

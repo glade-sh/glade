@@ -3,3 +3,4 @@
 Added 48 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.
 
 Each case was deployed again independently using a check-only Account before-insert trigger and one named Account insert test. The trigger and test class used the requested API. The two positive controls asserted the describe name, and the negative control recorded the native compilation diagnostic.
+2026-12-06. Developer scratch org. Repeated the Account insert test and the separate check-only trigger deployment at each added source API. The tests asserted both describe names and the compiler rejected the unknown-object token.

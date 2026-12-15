@@ -56,7 +56,10 @@ func RefreshStandardObjectFieldOverlay(definition *ObjectDefinition) bool {
 		return false
 	}
 	featureSignature, applied := definition.Metadata[standardFieldsOverlayMarker]
-	if !applied || !standardObjectFieldsNeedWrite(*definition, featureSignature) {
+	if !applied {
+		return refreshAssignmentStateFields(definition)
+	}
+	if !standardObjectFieldsNeedWrite(*definition, featureSignature) {
 		return false
 	}
 	*definition = definition.Clone()
@@ -64,9 +67,30 @@ func RefreshStandardObjectFieldOverlay(definition *ObjectDefinition) bool {
 	return true
 }
 
-// RemoveRetiredOverlayFeatures removes obsolete legacy capability evidence
-// from saved definitions. Schema refresh owns the fields themselves.
-func RemoveRetiredOverlayFeatures(org *OrgState, previous []string) {
+// Deterministic assignment fixtures can contain just the lookups, without a
+// standard overlay. Add only the state fields used by reads and writes.
+func refreshAssignmentStateFields(definition *ObjectDefinition) bool {
+	if definition.APIName != "PermissionSetAssignment" || definition.Fields["AssigneeId"].Type != FieldReference || definition.Fields["PermissionSetId"].Type != FieldReference {
+		return false
+	}
+	changed := false
+	for _, name := range []string{"IsActive", "ExpirationDate", "IsRevoked"} {
+		if _, ok := ResolveFieldName(*definition, "", name); ok {
+			continue
+		}
+		if !changed {
+			definition.Fields = maps.Clone(definition.Fields)
+			changed = true
+		}
+		definition.Fields[name] = cloneField(standardObjectCatalogData["PermissionSetAssignment"].Definition.Fields[name])
+	}
+	return changed
+}
+
+// RefreshSavedOrgFeatures reconciles the local Organization seed and removes
+// obsolete capability evidence after a project refresh has restored saved rows.
+func RefreshSavedOrgFeatures(org *OrgState, previous []string) {
+	reconcileSeedOrganizationEdition(org, false)
 	retired := func(feature string) bool {
 		return slices.Contains(previous, feature) && !slices.Contains(org.Features, feature)
 	}
@@ -279,7 +303,7 @@ func standardFieldsOverlayNeedsRefresh(definition ObjectDefinition, featureSigna
 // the capture landed; refresh it so the supplemented field reappears.
 func capturedDescribeFacetsNeedRepair(definition ObjectDefinition) bool {
 	if stringsEqualFold(definition.APIName, "OpportunityLineItem") {
-		for _, fieldName := range []string{"UnitPrice", "TotalPrice"} {
+		for _, fieldName := range []string{"UnitPrice", "TotalPrice", "Quantity"} {
 			name, ok := ResolveFieldName(definition, "", fieldName)
 			if field := definition.Fields[name]; ok && field.Type == FieldDecimal &&
 				!field.ScaleSpecified && field.Precision == 0 && field.Scale == 0 {
@@ -1632,11 +1656,11 @@ func mergeStandardSObjectStubFields(definition *ObjectDefinition, features []str
 }
 
 // Stub field lists carry no precision or scale. The native quote and
-// opportunity line price captures use the embedded describe's currency scale.
+// opportunity line fields use the numeric facets from the embedded describe.
 func standardStubScaleFromDescribe(objectName, fieldName string) bool {
 	return stringsEqualFold(objectName, "QuoteLineItem") ||
 		stringsEqualFold(objectName, "OpportunityLineItem") &&
-			(stringsEqualFold(fieldName, "UnitPrice") || stringsEqualFold(fieldName, "TotalPrice"))
+			(stringsEqualFold(fieldName, "UnitPrice") || stringsEqualFold(fieldName, "TotalPrice") || stringsEqualFold(fieldName, "Quantity"))
 }
 
 func enrichStandardStubWriteFlagsFromV2Describe(definition *ObjectDefinition) {
@@ -2112,7 +2136,13 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 		ensureReferenceTarget(definition, "ParentId", "User")
 		ensureReferenceTarget(definition, "ParentId", "CollaborationGroup")
 		markFieldCreateable(definition, "ParentId")
-		markFieldCreateable(definition, "Body")
+		if name, ok := ResolveFieldName(*definition, "", "Body"); ok {
+			body := definition.Fields[name]
+			body.Createable = BoolFlag(true)
+			// NATIVE g2p_runas_query_feed/org.tsv:2-5 rejects a Body predicate.
+			body.Filterable = BoolFlag(false)
+			definition.Fields[name] = body
+		}
 		markFieldCreateable(definition, "Type")
 		markFieldCreateable(definition, "Visibility")
 	case stringsEqualFold(definition.APIName, "Site"):
@@ -2787,14 +2817,19 @@ func enrichStandardField(existing *Field, field Field) {
 	if existing.Label == "" || (field.RestrictedPicklist && existing.Label == field.APIName) {
 		existing.Label = field.Label
 	}
+	if existing.DisplayType == "" || strings.EqualFold(existing.DisplayType, "ANY") {
+		existing.DisplayType = field.DisplayType
+		// The broad catalog represents multiselects with a PICKLIST storage
+		// type. An existing single-select declaration keeps its cardinality.
+		if existing.Type == FieldPicklist && strings.EqualFold(field.DisplayType, string(FieldMultiPicklist)) {
+			existing.DisplayType = string(FieldPicklist)
+		}
+	}
 	if existing.Type == "" || existing.Type == FieldAny {
 		existing.Type = field.Type
 	}
 	if strings.EqualFold(field.APIName, "PersonDoNotCall") && field.Type == FieldBoolean {
 		existing.Type = field.Type
-	}
-	if existing.DisplayType == "" || strings.EqualFold(existing.DisplayType, "ANY") {
-		existing.DisplayType = field.DisplayType
 	}
 	if existing.Length == 0 {
 		existing.Length = field.Length

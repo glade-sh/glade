@@ -19,7 +19,9 @@ const passiveHeapChildEnv = "GLADE_PASSIVE_HEAP_CHILD"
 
 // The runner's passive registration must retain at most one-third of the
 // heap used to register the full declarations. A fresh subprocess isolates
-// both readings from process-wide caches populated by other tests.
+// the readings from process-wide caches populated by other tests. The
+// cold path has a separate bound because it owns additional declarations.
+// The project-class capacity test checks spare registration slots directly.
 func TestPassiveStandardRegistrationRetainsLessHeap(t *testing.T) {
 	if os.Getenv(passiveHeapChildEnv) == "" {
 		exe, err := os.Executable()
@@ -68,12 +70,17 @@ func measurePassiveStandardHeap(t *testing.T) {
 	}
 	full := retained(func() []vm.Class { return freshPassiveStandardRuntimeClasses(nil, nil) })
 	runner := retained(func() []vm.Class { return passiveStandardRuntimeClasses(nil, nil) })
-	t.Logf("retained heap: full declarations %d B (%.1f MiB), runner registration %d B (%.1f MiB)", full, float64(full)/(1<<20), runner, float64(runner)/(1<<20))
+	cold := retained(func() []vm.Class { return (*runtimeBuildWork)(nil).ownedPassiveStandardRuntimeClasses(nil, nil) })
+	t.Logf("retained heap: eager %d B (%.2f MiB), cached %d B (%.2f MiB), cold %d B (%.2f MiB)",
+		full, float64(full)/(1<<20), runner, float64(runner)/(1<<20), cold, float64(cold)/(1<<20))
 	if full < passiveHeapFullFloor {
 		t.Fatalf("full registration retains %d bytes; the measurement is not seeing the passive classes", full)
 	}
 	if runner > full/3 {
 		t.Fatalf("runner registration retains %d bytes, more than a third of full registration (%d)", runner, full)
+	}
+	if cold > full*2/5 {
+		t.Fatalf("cold registration retains %d bytes, more than 40%% of full registration (%d)", cold, full)
 	}
 }
 

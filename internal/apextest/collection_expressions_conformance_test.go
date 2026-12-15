@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -43,10 +44,39 @@ func TestCollectionExpressionsOrgConformance(t *testing.T) {
 	if strings.Join(data.APIs, ",") != "62.0,67.0,68.0" || len(data.Cases) != 16 || len(data.Carries) != 1 {
 		t.Fatalf("native fixture shape: APIs=%v cases=%d carries=%d", data.APIs, len(data.Cases), len(data.Carries))
 	}
+	const family = "testdata/conformance/collection_expressions/"
+	rows, err := readTSV(family + "org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) < 103 || strings.Join(rows[0], ",") != "case_id,api,context,status,observed" {
+		t.Fatal("incomplete native TSV")
+	}
+	additional := map[string][]cell{}
+	additionalAPIs := map[string]bool{}
+	allowedAPIs := releaseGateAPIs()
+	for _, row := range rows[1:] {
+		if len(row) != 5 {
+			t.Fatalf("invalid native TSV row: %q", row)
+		}
+		api := row[1] + ".0"
+		if slices.Contains(data.APIs, api) {
+			continue
+		}
+		if !slices.Contains(allowedAPIs, api) {
+			t.Fatalf("invalid native API %s", api)
+		}
+		item := cell{API: api, Context: row[2], Status: row[3]}
+		if err := json.Unmarshal([]byte(row[4]), &item.Native); err != nil {
+			t.Fatalf("%s %s %s: %v", row[0], api, row[2], err)
+		}
+		additional[row[0]] = append(additional[row[0]], item)
+		additionalAPIs[api] = true
+	}
 	seen := map[string]bool{}
 	validateCell := func(id string, item cell) string {
 		name := id + "/" + item.API + "/" + item.Context
-		if seen[name] || !strings.Contains(",62.0,67.0,68.0,", ","+item.API+",") || (item.Context != "anonymous" && item.Context != "istest") {
+		if seen[name] || !slices.Contains(allowedAPIs, item.API) || (item.Context != "anonymous" && item.Context != "istest") {
 			t.Fatalf("unexpected/repeated native cell %s", name)
 		}
 		seen[name] = true
@@ -57,16 +87,30 @@ func TestCollectionExpressionsOrgConformance(t *testing.T) {
 		if tc.ID == "" || len(tc.Cells) != 6 {
 			t.Fatalf("invalid semantic case %s: cells=%d", tc.ID, len(tc.Cells))
 		}
-		for _, item := range tc.Cells {
+		for _, api := range data.APIs {
+			for _, route := range []string{"istest", "anonymous"} {
+				if !slices.ContainsFunc(tc.Cells, func(item cell) bool { return item.API == api && item.Context == route }) {
+					t.Fatalf("missing baseline observation %s/%s/%s", tc.ID, api, route)
+				}
+			}
+		}
+		captured := additional[tc.ID]
+		delete(additional, tc.ID)
+		for _, item := range append(tc.Cells, captured...) {
 			name := validateCell(tc.ID, item)
-			if item.Status == "OBSERVED" {
-				accepted++
-			} else if item.Status == "COMPILE-REJECTED" {
-				rejected++
-			} else {
+			switch item.Status {
+			case "OBSERVED":
+				if slices.Contains(data.APIs, item.API) {
+					accepted++
+				}
+			case "COMPILE-REJECTED":
+				if slices.Contains(data.APIs, item.API) {
+					rejected++
+				}
+			default:
 				t.Fatalf("unexpected native status %s: %s", name, item.Status)
 			}
-			t.Run(name, func(t *testing.T) {
+			runConformanceSubtestParallel(t, name, func(t *testing.T) {
 				root := t.TempDir()
 				helperPath := filepath.Join(root, "ExpressionProbe.cls")
 				helper := "public class ExpressionProbe { List<Object> values=new List<Object>(); " + tc.Methods + " public Map<String,Object> observe(){Map<String,Object> observed=new Map<String,Object>();" + tc.Observation + "\nobserved.put('size',values.size());return observed;}}"
@@ -128,11 +172,17 @@ func TestCollectionExpressionsOrgConformance(t *testing.T) {
 			})
 		}
 	}
+	if len(additional) != 0 {
+		t.Fatalf("unknown native expression cases: %v", additional)
+	}
 	for _, carry := range data.Carries {
 		if carry.ID != "P01" || strings.TrimSpace(carry.Reason) == "" || len(carry.Cells) != 6 {
 			t.Fatalf("invalid configuration carry: %#v", carry)
 		}
 		for _, item := range carry.Cells {
+			if !slices.Contains(data.APIs, item.API) {
+				t.Fatalf("unexpected configuration carry API %s", item.API)
+			}
 			name := validateCell(carry.ID, item)
 			carried++
 			t.Run(name, func(t *testing.T) {
@@ -143,7 +193,17 @@ func TestCollectionExpressionsOrgConformance(t *testing.T) {
 			})
 		}
 	}
-	if accepted != 54 || rejected != 42 || carried != 6 || len(seen) != 102 {
+	for api := range additionalAPIs {
+		for _, tc := range data.Cases {
+			for _, route := range []string{"istest", "anonymous"} {
+				key := tc.ID + "/" + api + "/" + route
+				if !seen[key] {
+					t.Fatalf("missing native cell %s", key)
+				}
+			}
+		}
+	}
+	if accepted != 54 || rejected != 42 || carried != 6 || len(seen) != 102+len(additionalAPIs)*len(data.Cases)*2 {
 		t.Fatalf("native cell coverage accepted=%d rejected=%d configuration-carry=%d unique=%d", accepted, rejected, carried, len(seen))
 	}
 }

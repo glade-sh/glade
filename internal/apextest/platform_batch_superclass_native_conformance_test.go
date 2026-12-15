@@ -28,6 +28,7 @@ func TestPlatformBatchSuperclassProjectAnonymousAndIsTestNativeConformance(t *te
 	if err := json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
 	}
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	byMethod := map[string]string{}
 	expectedKeys := map[string]bool{}
 	for _, c := range cases {
@@ -35,7 +36,7 @@ func TestPlatformBatchSuperclassProjectAnonymousAndIsTestNativeConformance(t *te
 			t.Fatal("incomplete source case")
 		}
 		byMethod[c.Method] = c.Anonymous
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range apis {
 			for _, route := range c.Routes {
 				expectedKeys[api+"/"+route+"/"+c.Method] = true
 			}
@@ -49,20 +50,28 @@ func TestPlatformBatchSuperclassProjectAnonymousAndIsTestNativeConformance(t *te
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(cases) != 5 || len(rows) != 19 || strings.Join(rows[0], ",") != "source_api,helper_api,route,method,observation" {
+	if err != nil || len(cases) != 5 || len(rows) != 1+len(expectedKeys) || strings.Join(rows[0], ",") != "source_api,helper_api,route,method,observation" {
 		t.Fatalf("incomplete native runtime matrix: %v", err)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		key := row[0] + "/" + row[2] + "/" + row[3]
-		if seen[key] || !expectedKeys[key] || (row[1] != "62.0" && row[1] != "67.0") {
+		helperAPI := "67.0"
+		if row[2] == "istest" {
+			helperAPI = row[0]
+		}
+		if seen[key] || !expectedKeys[key] || row[1] != helperAPI {
 			t.Fatalf("invalid native row %v", row)
 		}
 		seen[key] = true
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
-			for _, helperAPI := range []string{"62.0", "67.0"} {
+			helperAPIs := []string{api}
+			if api != "67.0" {
+				helperAPIs = append(helperAPIs, "67.0")
+			}
+			for _, helperAPI := range helperAPIs {
 				applicable := false
 				for _, row := range rows[1:] {
 					if row[0] == api && row[1] == helperAPI {

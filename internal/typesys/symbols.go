@@ -19,6 +19,7 @@ import (
 	"github.com/glade-sh/glade/internal/packageartifact"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/slacklocal"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -48,7 +49,20 @@ type Index struct {
 	Subset             bool `json:"-"`
 	projectIdentity    string
 	sourceDigests      *SourceDigestSet
+	*SourceCapture     `json:"-"`
 	apexMetadataInputs map[SourceOccurrenceKey]ApexMetadataInput
+	slackCatalog       *slacklocal.Catalog
+}
+
+// DeclaredPackageNamespaces lists installed packages declared without source.
+func (i Index) DeclaredPackageNamespaces() []string {
+	var namespaces []string
+	for _, dependency := range i.Dependencies {
+		if dependency.Status == project.DependencyStatusDeclared {
+			namespaces = append(namespaces, dependency.Namespace)
+		}
+	}
+	return namespaces
 }
 
 type ProjectInfo struct {
@@ -278,6 +292,7 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 		depSchema = namespaceDependencySchema(depSchema, dep.Namespace)
 		beforeTypes := len(idx.Types)
 		appendFlowInterviewSymbols(&idx, *dep.Project, dep.Namespace, true)
+		appendDataWeaveScriptResourceSymbols(&idx, *dep.Project, true, dep.Version)
 		appendProjectSymbols(&idx, parser, *dep.Project, true, dep.Namespace, dep.Version, seenTypes, sources)
 		idx.Objects = append(idx.Objects, depSchema.Objects...)
 		idx.CustomMetadataRecords = append(idx.CustomMetadataRecords, depSchema.CustomMetadataRecords...)
@@ -313,13 +328,17 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 		})
 	}
 	for _, rejection := range project.FlowVersionRejectionsFromShapes(p, flowShapes) {
-		idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{
+		item := diagnostic.Diagnostic{
 			Severity:      diagnostic.Error,
 			Code:          rejection.Code,
 			File:          rejection.File,
 			Message:       rejection.Message,
 			NativeMessage: rejection.Message,
-		})
+		}
+		if at := rejection.Position; at.Line != 0 {
+			item.Range = &diagnostic.Range{Start: at, End: at}
+		}
+		idx.Diagnostics = append(idx.Diagnostics, item)
 	}
 	for _, rejection := range project.PermissionMutingRejections(p, nil) {
 		idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{
@@ -333,7 +352,8 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 	if p.Namespace != "" {
 		appendFlowInterviewSymbols(&idx, p, p.Namespace, false)
 	}
-	appendDataWeaveScriptResourceSymbols(&idx, p)
+	appendDataWeaveScriptResourceSymbols(&idx, p, false, "")
+	appendSlackResourceSymbols(&idx, p)
 	appendProjectSymbols(&idx, parser, p, false, p.Namespace, "", seenTypes, sources)
 	artifacts.SourceDigests = sources.sourceDigestSet()
 	artifacts.ApexMetadataInputs = capturedApexMetadataInputs(idx, sources)
@@ -553,36 +573,6 @@ func appendProjectSymbols(idx *Index, parser *apexast.Parser, p project.Project,
 	}
 }
 
-func appendDataWeaveScriptResourceSymbols(idx *Index, p project.Project) {
-	scriptNames := dataWeaveScriptResourceNames(p)
-	for _, name := range scriptNames {
-		idx.Types = append(idx.Types, TypeSymbol{
-			Kind:       apexast.DeclarationClass,
-			Name:       "DataWeaveScriptResource." + name,
-			File:       dataWeaveScriptResourceFile(p, name),
-			Dependency: true,
-			SuperClass: "DataWeave.Script",
-			Members: []MemberSymbol{
-				{
-					Kind:      apexast.DeclarationConstructor,
-					Name:      name,
-					Modifiers: []string{"public"},
-				},
-				{
-					Kind:      apexast.DeclarationMethod,
-					Name:      "execute",
-					Type:      "DataWeave.Result",
-					Modifiers: []string{"public", "passive-generated"},
-					Parameters: []apexast.Parameter{{
-						Name: "inputs",
-						Type: "Map<String,Object>",
-					}},
-				},
-			},
-		})
-	}
-}
-
 func appendFlowInterviewSymbols(idx *Index, p project.Project, namespace string, dependency bool) {
 	for _, flow := range flowInterviewNames(p) {
 		name := "Flow.Interview." + flow
@@ -633,12 +623,12 @@ func flowInterviewNames(p project.Project) []string {
 
 func flowInterviewName(path string) string {
 	base := filepath.Base(path)
-	base = strings.TrimSuffix(base, "-meta.xml")
-	base = strings.TrimSuffix(base, ".flow")
-	if base == "" || base == filepath.Base(path) {
-		return ""
+	for _, suffix := range []string{".flow-meta.xml", ".flow"} {
+		if strings.HasSuffix(strings.ToLower(base), suffix) {
+			return base[:len(base)-len(suffix)]
+		}
 	}
-	return base
+	return ""
 }
 
 func flowInterviewFile(p project.Project, name string) string {
@@ -648,52 +638,6 @@ func flowInterviewFile(p project.Project, name string) string {
 		}
 	}
 	return "<flow>"
-}
-
-func dataWeaveScriptResourceNames(p project.Project) []string {
-	seen := make(map[string]bool)
-	for _, path := range append(append([]string{}, p.DataWeaveFiles...), p.DataWeaveMetas...) {
-		name := dataWeaveScriptResourceName(path)
-		if name != "" {
-			seen[strings.ToLower(name)] = true
-		}
-	}
-	names := make([]string, 0, len(seen))
-	for _, path := range append(append([]string{}, p.DataWeaveFiles...), p.DataWeaveMetas...) {
-		name := dataWeaveScriptResourceName(path)
-		key := strings.ToLower(name)
-		if name == "" || !seen[key] {
-			continue
-		}
-		names = append(names, name)
-		delete(seen, key)
-	}
-	sort.Strings(names)
-	return names
-}
-
-func dataWeaveScriptResourceName(path string) string {
-	base := filepath.Base(path)
-	base = strings.TrimSuffix(base, "-meta.xml")
-	base = strings.TrimSuffix(base, ".dwl")
-	if base == "" || base == filepath.Base(path) {
-		return ""
-	}
-	return base
-}
-
-func dataWeaveScriptResourceFile(p project.Project, name string) string {
-	for _, path := range p.DataWeaveFiles {
-		if strings.EqualFold(dataWeaveScriptResourceName(path), name) {
-			return path
-		}
-	}
-	for _, path := range p.DataWeaveMetas {
-		if strings.EqualFold(dataWeaveScriptResourceName(path), name) {
-			return path
-		}
-	}
-	return "<dataweave>"
 }
 
 type projectSymbolFile struct {
@@ -1135,6 +1079,52 @@ func ProjectIdentityDigest(idx Index) ([sha256.Size]byte, bool) {
 	return sha256.Sum256([]byte(idx.projectIdentity)), true
 }
 
+// SourceCapture identifies one immutable Apex source reader.
+type SourceCapture struct{ read func(string) (string, bool) }
+
+// WithCapturedSource binds this copy of the index to immutable Apex source.
+func (idx Index) WithCapturedSource(read func(string) (string, bool)) Index {
+	idx.SourceCapture = nil
+	if read != nil {
+		idx.SourceCapture = &SourceCapture{read}
+	}
+	return idx
+}
+
+// CapturedSource returns the index's authoritative Apex source reader, if bound.
+func (c *SourceCapture) CapturedSource() func(string) (string, bool) {
+	if c == nil {
+		return nil
+	}
+	return c.read
+}
+
+// WithBuildSources binds analysis to the Apex bytes used to build this index.
+func (idx Index) WithBuildSources(artifacts BuildArtifacts) Index {
+	raw := make(map[string]string)
+	for _, source := range artifacts.Sources.All() {
+		raw[source.metadata.RequestedPath] = source.RawString()
+	}
+	return idx.WithCapturedSource(func(file string) (string, bool) {
+		source, ok := raw[file]
+		return source, ok
+	})
+}
+
+// SourceDigests returns the immutable Apex source digests retained by the build.
+func (idx Index) SourceDigests() *SourceDigestSet { return idx.sourceDigests }
+
+// ValidateCapturedApexMetadata compares runtime companions to the index generation.
+func (idx Index) ValidateCapturedApexMetadata(inputs map[string]ApexMetadataInput) error {
+	for occurrence, expected := range idx.apexMetadataInputs {
+		path := occurrence.RequestedPath() + "-meta.xml"
+		if actual, ok := inputs[path]; ok && actual != expected {
+			return sourceSnapshotMismatch(path, expected.Digest, &actual.Digest, nil)
+		}
+	}
+	return nil
+}
+
 // SourceDigest returns the raw source digest retained by the build that
 // produced idx. It never reads the filesystem.
 func (idx Index) SourceDigest(path string) ([32]byte, bool) {
@@ -1239,6 +1229,7 @@ type incrementalResolvedSource struct {
 }
 
 type incrementalProjectConfigIdentity struct {
+	DataWeaveSymbolInputs     map[string]string `json:",omitempty"`
 	Root                      string
 	Namespace                 string
 	SourceNamespaces          []string
@@ -1267,6 +1258,7 @@ type incrementalPackageShimIdentity struct {
 }
 
 type incrementalProjectIdentityLedger struct {
+	SlackMetadataDigests  map[string]string `json:"slackMetadataDigests,omitempty"`
 	OrgShapeFeatures      []string
 	VisualforcePageNames  []string
 	VisualforcePagesKnown bool
@@ -1344,6 +1336,7 @@ func incrementalProjectConfigForIdentity(p project.Project) incrementalProjectCo
 		selection = selected
 	}
 	return incrementalProjectConfigIdentity{
+		DataWeaveSymbolInputs:     dataWeaveSymbolInputs(p),
 		Root:                      p.Root,
 		Namespace:                 p.Namespace,
 		SourceNamespaces:          p.SourceNamespaces,
@@ -1375,6 +1368,7 @@ func incrementalProjectIdentity(p project.Project) string {
 
 func incrementalProjectIdentityWithFeatures(p project.Project, features, labelNames []string, labelsKnown bool, flowShapes map[string]project.FlowVersionShape) string {
 	ledger := incrementalProjectIdentityLedger{
+		SlackMetadataDigests:       slackMetadataDigests(p),
 		OrgShapeFeatures:           features,
 		VisualforcePageNames:       projectVisualforcePageNames(p),
 		VisualforcePagesKnown:      projectVisualforcePagesKnown(p),
@@ -1648,6 +1642,7 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		projectIdentity:       previous.projectIdentity,
 		sourceDigests:         previous.sourceDigests,
 		apexMetadataInputs:    cloneApexMetadataInputs(previous.apexMetadataInputs),
+		slackCatalog:          previous.slackCatalog,
 	}
 	idx.Project.ProfilePermissionSetLabelsByName = p.ProfilePermissionSetLabelsByName
 	for path := range deleted {

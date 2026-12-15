@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -11,6 +12,11 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/vm"
 )
+
+var paymentCaptureAPIs = []string{
+	"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0",
+	"60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0",
+}
 
 // NATIVE adapter dispatch testdata/conformance/payment_gateway_adapter/org.tsv:2 anonymous 62.0
 // NATIVE adapter dispatch testdata/conformance/payment_gateway_adapter/org.tsv:3 anonymous 67.0
@@ -39,8 +45,8 @@ func TestPaymentGatewayAdapterNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 {
-		t.Fatalf("expected six native rows, got %d", len(rows)-1)
+	if len(rows) != 1+3*len(paymentCaptureAPIs) {
+		t.Fatalf("expected three native rows per source API, got %d", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
@@ -49,7 +55,7 @@ func TestPaymentGatewayAdapterNativeConformance(t *testing.T) {
 		}
 		id, api, route := row[0], row[1], row[2]
 		key := id + "/" + api
-		if seen[key] || (api != "62.0" && api != "67.0") {
+		if seen[key] || !slices.Contains(paymentCaptureAPIs, api) {
 			t.Fatalf("unexpected row %v", row)
 		}
 		seen[key] = true
@@ -130,12 +136,12 @@ func TestPaymentGatewayAdapterTestConstructionNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 3 {
-		t.Fatalf("expected two native rows, got %d", len(rows)-1)
+	if len(rows) != 1+len(paymentCaptureAPIs) {
+		t.Fatalf("expected one native row per source API, got %d", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 9 || row[0] != "INTERFACE_CONSTRUCTION_TEST" || row[2] != "istest" || row[3] != "false" || row[4] != "false" || (row[1] != "62.0" && row[1] != "67.0") || seen[row[1]] {
+		if len(row) != 9 || row[0] != "INTERFACE_CONSTRUCTION_TEST" || row[2] != "istest" || row[3] != "false" || row[4] != "false" || !slices.Contains(paymentCaptureAPIs, row[1]) || seen[row[1]] {
 			t.Fatalf("unexpected native row: %v", row)
 		}
 		seen[row[1]] = true

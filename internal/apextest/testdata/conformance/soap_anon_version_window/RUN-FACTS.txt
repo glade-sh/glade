@@ -1,0 +1,16 @@
+probe: soap-anon-probe (executeAnonymous SOAP per API, Tooling REST GET at two APIs)
+started: 2026-12-09T14:05:05Z
+finished: 2026-12-09T14:05:36Z
+source: Integer i = 1; (anonymous, no DML)
+soap apis: 49.0 50.0 59.0 60.0 61.0 64.0 65.0 66.0 67.0 68.0 69.0
+rest apis: 60.0 66.0
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+org alias: <org-alias>
+2026-12-09T14:05:08Z hub chosen (index 2 of the candidate list)
+2026-12-09T14:05:22Z scratch org created
+diag connectedStatus=None
+2026-12-09T14:05:25Z diag tokenLen=112 tokenShapeOK=yes
+2026-12-09T14:05:31Z soap probes done
+2026-12-09T14:05:32Z rest probes done
+2026-12-09T14:05:36Z org deleted and verified gone
+rows: 13

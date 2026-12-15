@@ -25,8 +25,8 @@ func TestInheritedFinalVersionNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(records) != 8 {
-		t.Fatalf("expected seven native rows, got %d", len(records)-1)
+	if len(records) != 20 {
+		t.Fatalf("unexpected native row count, got %d", len(records)-1)
 	}
 	classes := make(map[string]string)
 	for _, name := range []string{"C126Scope", "C126Test"} {

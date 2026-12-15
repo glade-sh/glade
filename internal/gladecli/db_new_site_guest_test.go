@@ -3,6 +3,7 @@ package gladecli
 import (
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/apextest"
@@ -106,6 +107,89 @@ func TestFreshSiteGuestRetainsDeclaredProfileGrant(t *testing.T) {
 			rows, err := soql.ParseAndExecute(org, "SELECT Id FROM ObjectPermissions WHERE SobjectType = 'Contact' AND PermissionsRead = true AND Parent.ProfileId = '"+string(guest.Fields["ProfileId"].ID)+"'")
 			if err != nil || len(rows.Records) != 1 {
 				t.Fatalf("linked profile has %d Contact read grants, want 1, err=%v", len(rows.Records), err)
+			}
+		})
+	}
+}
+
+func TestRefreshCollidingSiteGuestRetainsDeclaredProfileGrants(t *testing.T) {
+	t.Run("linked profile", func(t *testing.T) { checkRefreshCollidingSiteGuestGrants(t, "Guest User License", 1, false) })
+	t.Run("same name on another license", func(t *testing.T) { checkRefreshCollidingSiteGuestGrants(t, "Guest", 0, true) })
+}
+
+func checkRefreshCollidingSiteGuestGrants(t *testing.T, license string, wantContactReads int, wantEmailEdit bool) {
+	t.Helper()
+	root := t.TempDir()
+	writeSiteActivityProject(t, root, ".site-meta.xml")
+	addSite := func(name string) {
+		t.Helper()
+		writeTestFile(t, filepath.Join(root, "force-app/main/default/sites", name+".site-meta.xml"),
+			"<CustomSite><active>true</active><masterLabel>"+name+"</masterLabel><siteType>Visualforce</siteType></CustomSite>")
+	}
+	addSite("Portal2")
+	store, initial := openSiteDB(t, root)
+	first := siteQueryRows(t, initial, "SELECT GuestUserId FROM Site WHERE Name = 'Portal2'", 1)[0].Fields["GuestUserId"].ID
+	users, _ := storage.EnsureMutableObjectRecords(&initial, "User")
+	guestID, guest, found := storage.LookupRecordByID(users.Records, first)
+	if !found {
+		t.Fatal("first Site guest is missing")
+	}
+	local, domain, ok := strings.Cut(guest.Fields["Username"].String, "@")
+	if !ok || !strings.HasSuffix(local, "2") {
+		t.Fatal("first Site guest login has no trailing 2 to remove")
+	}
+	guest = guest.Clone()
+	guest.Fields["Username"] = storage.StringValue(strings.TrimSuffix(local, "2") + "@" + domain)
+	users.PutRecord(guestID, guest)
+	initial.Objects["User"] = *users
+	checkSiteDBError(t, store.Save(initial))
+	checkSiteDBError(t, store.Close())
+
+	addSite("Portal")
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/profiles/Portal Profile.profile-meta.xml"), `<Profile>
+		<userLicense>`+license+`</userLicense>
+		<objectPermissions><object>Contact</object><allowRead>true</allowRead></objectPermissions>
+		<fieldPermissions><field>Contact.Email</field><readable>true</readable><editable>false</editable></fieldPermissions>
+	</Profile>`)
+
+	check := func(t *testing.T, org storage.OrgState) {
+		t.Helper()
+		// Native distinct guest IDs and retained first guest:
+		// internal/vm/testdata/guest_user_contract/site_guest/two_sites/org.tsv:3
+		// internal/vm/testdata/guest_user_contract/site_guest/two_sites/collision/org.tsv:19
+		sites := siteQueryRows(t, org, "SELECT GuestUserId, GuestUser.ProfileId FROM Site WHERE Name IN ('Portal', 'Portal2') ORDER BY Name", 2)
+		portal, first := sites[0].Fields["GuestUserId"].ID, sites[1].Fields["GuestUserId"].ID
+		if portal == "" || first == "" || storage.IDsEqual(portal, first) {
+			t.Fatal("expected two distinct Site guests")
+		}
+		// Native profile metadata supplies read-only field and object grants:
+		// internal/apextest/testdata/conformance/security_model_rows/67.0/org.tsv:6
+		// internal/apextest/testdata/conformance/security_model_rows/67.0/org.tsv:15
+		// The Site profile's defaults are captured in:
+		// internal/vm/testdata/guest_user_contract/site_guest/native-run.md:39
+		// internal/vm/testdata/guest_user_contract/site_guest/field-grants.tsv:37
+		profile := "'" + string(sites[0].Fields["GuestUser.ProfileId"].ID) + "'"
+		siteQueryRows(t, org, "SELECT Id FROM ObjectPermissions WHERE Parent.ProfileId = "+profile+" AND SobjectType = 'Contact' AND PermissionsRead = true", wantContactReads)
+		email := siteQueryRows(t, org, "SELECT PermissionsEdit FROM FieldPermissions WHERE Parent.ProfileId = "+profile+" AND Field = 'Contact.Email'", 1)[0]
+		if got := email.Fields["PermissionsEdit"]; got.Kind != storage.ValueBoolean || got.Boolean != wantEmailEdit {
+			t.Errorf("Contact.Email PermissionsEdit = %v, want %t", got, wantEmailEdit)
+		}
+	}
+
+	cold, err := orgForProject(root)
+	checkSiteDBError(t, err)
+	t.Run("cold load", func(t *testing.T) { check(t, cold) })
+	for _, phase := range []string{"refresh", "reopen"} {
+		t.Run(phase, func(t *testing.T) {
+			store, refreshed := openSiteDB(t, root)
+			defer store.Close()
+			saved := loadSiteDB(t, store)
+			for _, org := range []storage.OrgState{refreshed, saved} {
+				second := siteQueryRows(t, org, "SELECT GuestUserId FROM Site WHERE Name = 'Portal2'", 1)[0].Fields["GuestUserId"].ID
+				if !storage.IDsEqual(second, first) {
+					t.Error("deploying Portal changed the first Site guest")
+				}
+				check(t, org)
 			}
 		})
 	}

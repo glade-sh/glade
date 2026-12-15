@@ -12,7 +12,7 @@ import (
 )
 
 // Native commerce_extension_shapes/org.tsv pins abstract calculators, virtual
-// dispatch, and CheckoutPlaceOrder.validate at API62 and API67. Hosted service
+// dispatch, and CheckoutPlaceOrder.validate at APIs 60, 62, and 65–68. Hosted service
 // execution is outside these owned callback bodies.
 func TestCommerceExtensionDispatchNativeProjectRoutes(t *testing.T) {
 	const dir = "../../testdata/conformance/commerce_extension_shapes/"
@@ -76,7 +76,7 @@ func TestCommerceExtensionDispatchNativeProjectRoutes(t *testing.T) {
 			}
 		})
 	}
-	if checked != 8 {
-		t.Fatalf("native dispatch rows=%d, want 8", checked)
+	if checked != 24 {
+		t.Fatalf("native dispatch rows=%d, want 24", checked)
 	}
 }

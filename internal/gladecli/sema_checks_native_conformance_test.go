@@ -16,6 +16,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestFieldsPre51DuplicateDiagnosticNativeConformance(t *testing.T) {
@@ -66,7 +67,7 @@ func checkSemaNativeRows(t *testing.T, family string, count int) {
 	cases := readSemaNativeTSV(t, dir, "cases.tsv")
 	dependencyColumn := slices.Index(cases[0], "dependencies")
 	sources := make(map[string][]string)
-	expected := make(map[string]bool)
+	expected := make(map[string]int)
 	for _, row := range cases[1:] {
 		files := []string{row[2]}
 		if dependencyColumn >= 0 {
@@ -75,21 +76,29 @@ func checkSemaNativeRows(t *testing.T, family string, count int) {
 			}
 		}
 		sources[row[0]] = files
-		for _, api := range strings.Fields(row[len(row)-1]) {
-			expected[row[0]+"/"+api] = true
+		apis := strings.Fields(row[len(row)-1])
+		if family == "fields-pre51-duplicate-diagnostic" {
+			apis = testutil.ApexCaptureAPIs()
+		}
+		for _, api := range apis {
+			captures := 1
+			// The API sweep repeated the selected-test captures at 52–68.
+			if family == "fields-pre51-duplicate-diagnostic" && row[1] == "istest" && api >= "52.0" {
+				captures++
+			}
+			expected[row[0]+"/"+api] = captures
 		}
 	}
 	rows := readSemaNativeTSV(t, dir, "org.tsv")
-	if len(rows)-1 != count || len(expected) != count || !slices.Equal(rows[0], []string{"id", "api", "route", "observation"}) {
+	if len(expected) != count || !slices.Equal(rows[0], []string{"id", "api", "route", "observation"}) {
 		t.Fatalf("unexpected native matrix: %d cases, %d rows", len(expected), len(rows)-1)
 	}
+	requireNativeCaptureRows(t, rows[1:], expected, func(row []string) string {
+		return row[0] + "/" + row[1]
+	})
 	for _, row := range rows[1:] {
 		id, api, route, observation := row[0], row[1], row[2], []byte(row[3])
 		key := id + "/" + api
-		if !expected[key] {
-			t.Fatalf("unexpected or duplicate row %q", key)
-		}
-		delete(expected, key)
 		t.Run(key, func(t *testing.T) {
 			root := t.TempDir()
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(
@@ -114,6 +123,30 @@ func checkSemaNativeRows(t *testing.T, family string, count int) {
 			}
 		})
 	}
+}
+
+// requireNativeCaptureRows checks the complete capture matrix, including
+// explicitly recorded repeat runs, and returns every row for replay.
+func requireNativeCaptureRows[K comparable](t *testing.T, rows [][]string, expected map[K]int, key func([]string) K) map[K][][]string {
+	t.Helper()
+	indexed := make(map[K][][]string, len(expected))
+	for _, row := range rows {
+		k := key(row)
+		group := indexed[k]
+		if len(group) >= expected[k] {
+			t.Fatalf("unexpected capture for %v", k)
+		}
+		if len(group) > 0 && !slices.Equal(group[0], row) {
+			t.Fatalf("conflicting repeat capture for %v", k)
+		}
+		indexed[k] = append(group, row)
+	}
+	for k, count := range expected {
+		if got := len(indexed[k]); got != count {
+			t.Fatalf("capture count for %v = %d, want %d", k, got, count)
+		}
+	}
+	return indexed
 }
 
 var nativeSemaDiagnosticPrefix = regexp.MustCompile(`(?m)^.*\.cls:([0-9]+):([0-9]+): [A-Z_0-9]+: `)

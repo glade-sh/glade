@@ -2,8 +2,10 @@ package apextest
 
 import (
 	"encoding/csv"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -20,16 +22,41 @@ func TestBatchCalloutMarkerIdentityNativeConformance(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(string(raw)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 3 || rows[1][1] != "isTest" || rows[2][1] != "anonymous" {
+	if err != nil || len(rows) != 39 || strings.Join(rows[0], ",") != "source_api,route,start_execute_finish" || rows[1][1] != "isTest" || rows[2][1] != "anonymous" {
 		t.Fatalf("invalid native rows: %v %v", rows, err)
 	}
-	index := loadTestIndex(t, filepath.Join(dir, "project"))
-	if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
-		t.Fatalf("native accepted project: %v %v", index.Diagnostics, analysis.Diagnostics)
-	}
+	seen := make(map[string]bool)
 	for _, row := range rows[1:] {
 		api, route, want := row[0], row[1], row[2]
-		t.Run(api+"/"+route, func(t *testing.T) {
+		key := api + "/" + route
+		if seen[key] || !slices.Contains([]string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}, api) || (route != "isTest" && route != "anonymous") {
+			t.Fatalf("invalid native row: %q", row)
+		}
+		seen[key] = true
+		t.Run(key, func(t *testing.T) {
+			root := t.TempDir()
+			sourceRoot := filepath.Join(dir, "project")
+			if err := filepath.WalkDir(sourceRoot, func(path string, entry fs.DirEntry, err error) error {
+				if err != nil || entry.IsDir() {
+					return err
+				}
+				raw, err := os.ReadFile(path)
+				if err != nil {
+					return err
+				}
+				rel, err := filepath.Rel(sourceRoot, path)
+				if err != nil {
+					return err
+				}
+				writeFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(raw), "68.0", api))
+				return nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			index := loadTestIndex(t, root)
+			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
+				t.Fatalf("native accepted project: %v %v", index.Diagnostics, analysis.Diagnostics)
+			}
 			var got string
 			switch route {
 			case "isTest":

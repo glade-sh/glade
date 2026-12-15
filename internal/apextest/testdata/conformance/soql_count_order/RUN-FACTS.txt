@@ -1,0 +1,8 @@
+Capture batch cap50-029 (2026-12-06 UTC), Salesforce Developer scratch org.
+APIs added: 50.0-61.0, 63.0-66.0, 68.0.
+Deployed ShapeRecord__c and Known__c and assigned ShapeProbeAccess.
+Ran QueryShapeProbe and QueryShapeProbeTest copies at each source API.
+Anonymous observations used executeAnonymous with the same request API.
+The terminal assertion captures the observation and rolls back case DML.
+The compile cases used executeAnonymous and Tooling ApexClass creation,
+with the ApexClass ApiVersion set to the source API.

@@ -3,13 +3,16 @@ package apextest
 import "testing"
 
 func TestAuthProviderInsertNativeConformance(t *testing.T) {
-	// nulls_order_standard_lookups/org.tsv records the API 67 TypeException
-	// when attempting to insert AuthProvider with ExecutionUserId populated.
+	// The capture in nulls_order_standard_lookups/org.tsv:470 issues insert
+	// on a List<SObject>. The typed constructor operand is a compile error
+	// (g2p_insert_neighbors/org.tsv:450), before the runtime refusal.
 	const className = "AuthProviderInsertProbe"
 	classes := map[string]string{className: `@IsTest private class AuthProviderInsertProbe {
 		@IsTest static void probe() {
-			SObject provider = new AuthProvider(ExecutionUserId = UserInfo.getUserId());
-			insert provider;
+			List<SObject> records = new List<SObject>{
+				new AuthProvider(ExecutionUserId = UserInfo.getUserId())
+			};
+			insert records;
 		}
 	}`}
 	_, problem := runTier2SavedProbe(t, "67.0", classes, className, "probe")

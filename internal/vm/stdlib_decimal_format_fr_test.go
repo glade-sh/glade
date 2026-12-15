@@ -17,7 +17,7 @@ func TestDecimalFormatFrenchLocaleNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 5 || lines[0] != "api\troute\tlocale\tinput\toutput" {
+	if len(lines) != 1+19*2 || lines[0] != "api\troute\tlocale\tinput\toutput" {
 		t.Fatal("invalid native table")
 	}
 	for _, line := range lines[1:] {

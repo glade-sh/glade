@@ -1,0 +1,3 @@
+Native capture on 2026-12-06 covered APIs 50.0–61.0, 63.0–66.0, and 68.0 in a Person Accounts scratch org.
+The original Account field, classes, and trigger were deployed. Each class and trigger used the indicated API. A scratch-only permission set granted field access.
+The original anonymous probes and test classes ran at each API. A temporary test collected compact named-case observations from the same probe methods.

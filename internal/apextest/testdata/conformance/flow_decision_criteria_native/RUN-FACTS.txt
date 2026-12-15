@@ -87,3 +87,8 @@ source_sha256:67.0:force-app/main/default/flows/Cedar_VariableIsNullWhitespace.f
 source_sha256:67.0:force-app/main/default/flows/Cedar_VariableNotEqualCase.flow-meta.xml=6e5c2429b0d4e12a8d897a88fc4a858664cd4e7c2fe981934bd3805acbef5c19
 source_sha256:67.0:force-app/main/default/flows/Cedar_VariableNotEqualTrim.flow-meta.xml=7dc48a25baf5a1665189e1e96819c25607d9da006f7a14111f0e86c5a4b42535
 source_sha256:67.0:sfdx-project.json=ece09f02849beee1576b8307e38ffb5e6f106eda50f0073a5fe5bb826592ded4
+
+Batch cap50-096 reran the existing cases in one Developer scratch org.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Named Apex and Flow metadata use the captured API. Versioned synthetic
+Account filters and Contact lookup keys match within each capture.

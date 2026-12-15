@@ -1,10 +1,12 @@
 package apextest
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/soql"
@@ -22,7 +24,8 @@ func TestProfilePermissionRowsNativeDeployment(t *testing.T) {
 		}
 		return string(b)
 	}
-	for _, api := range []string{"62", "67"} {
+	captures := readProfilePermissionObservations(t)
+	for _, api := range captures.apis {
 		for _, stage := range []string{"s0", "s1", "s2"} {
 			for _, route := range []string{"anonymous", "test"} {
 				t.Run(api+"/"+stage+"/"+route, func(t *testing.T) {
@@ -40,7 +43,7 @@ func TestProfilePermissionRowsNativeDeployment(t *testing.T) {
 					}
 					index := loadTestIndex(t, root)
 					org := OrgFromIndex(index)
-					fieldData, err := os.ReadFile(filepath.Join(fixture, "native-payload", fmt.Sprintf("%s-%s-%s-fields.json", stage, api, route)))
+					fieldData, err := captures.payload(fixture, fmt.Sprintf("%s-%s-%s-fields", stage, api, route))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -113,7 +116,7 @@ func TestProfilePermissionRowsNativeDeployment(t *testing.T) {
 					if stage == "s0" && api == "67" {
 						objectFile += "-nullguard"
 					}
-					objectData, err := os.ReadFile(filepath.Join(fixture, "native-payload", objectFile+".json"))
+					objectData, err := captures.payload(fixture, objectFile)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -180,4 +183,70 @@ func TestProfilePermissionRowsNativeDeployment(t *testing.T) {
 			}
 		}
 	}
+}
+
+type profilePermissionObservations struct {
+	apis []string
+	byID map[string]json.RawMessage
+}
+
+func readProfilePermissionObservations(t *testing.T) profilePermissionObservations {
+	t.Helper()
+	const fixture = "testdata/conformance/profile_permission_rows"
+	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+	reader.Comma, reader.LazyQuotes = '\t', true
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	captures := profilePermissionObservations{
+		apis: []string{"62", "67"},
+		byID: map[string]json.RawMessage{},
+	}
+	seen := make(map[string]int)
+	for _, row := range rows[1:] {
+		if row[13] != "inline:outcome_or_value" {
+			continue // Earlier captures retain their existing payload files.
+		}
+		var native struct {
+			Payload      string          `json:"payload"`
+			Observations json.RawMessage `json:"observations"`
+		}
+		if err := json.Unmarshal([]byte(row[3]), &native); err != nil || native.Payload != "complete" || len(native.Observations) == 0 {
+			t.Fatalf("missing native payload for %s: %v", row[0], err)
+		}
+		api := strings.TrimSuffix(row[1], ".0")
+		key := strings.ToLower(row[5]) + "-" + api + "-" + row[2] + "-" + row[6]
+		if key != row[0] || captures.byID[key] != nil {
+			t.Fatalf("unexpected or duplicate native observation %s", key)
+		}
+		captures.byID[key] = native.Observations
+		seen[api]++
+	}
+	for version := 50; version <= 67; version++ {
+		if version == 62 || version == 67 {
+			continue
+		}
+		api := fmt.Sprint(version)
+		if seen[api] != 18 {
+			t.Fatalf("incomplete native permission matrix for %s: %d", api, seen[api])
+		}
+		captures.apis = append(captures.apis, api)
+	}
+	if len(seen) != len(captures.apis)-2 {
+		t.Fatal("unexpected permission capture API")
+	}
+	return captures
+}
+
+func (c profilePermissionObservations) payload(dir, id string) ([]byte, error) {
+	if data, ok := c.byID[id]; ok {
+		return data, nil
+	}
+	return os.ReadFile(filepath.Join(dir, "native-payload", id+".json"))
 }

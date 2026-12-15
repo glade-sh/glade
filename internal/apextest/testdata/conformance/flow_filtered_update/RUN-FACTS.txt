@@ -1,5 +1,5 @@
 capture_date=2026-11-02
-source_apis=62.0,67.0
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 native_route=named synchronous Apex test
 org_type=one-day Developer scratch org
 org_deleted=true
@@ -31,3 +31,10 @@ source_sha256:67.0:force-app/main/default/objects/FlowCoreAORecord__c/fields/Uni
 source_sha256:67.0:force-app/main/default/permissionsets/FlowCoreAOCaptureAccess.permissionset-meta.xml=466fce5cbce4f4dbb21e02f5245b218aa04812c13b4f39484f913fe7879d499c
 source_sha256:67.0:sfdx-project.json=3c6a78ac0412a18cd5d7040a888ff0123ab24d7ca38b52b11c14f2af1bbab37c
 naming=Apex class, trigger and assertion-marker names were renamed after capture to behavior names; logic is unchanged. Any source_sha256 line refers to the original names.
+additional_capture_date=2026-12-06
+additional_capture_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+additional_capture_project=API 62 sources with Apex and Flow apiVersion and project sourceApiVersion set to the observed API
+additional_capture_transport=Metadata API 68.0 with the project manifest and Apex request APIs set to source_api
+additional_capture_component_names=isolated synthetic Apex classes, Flow, object and permission set using the original case and assertion marker
+additional_capture_permissions=fixture permission set assigned to the scratch admin
+additional_capture_deploy_error=case 2 setup failed during Flow deployment before the named test could run

@@ -25,19 +25,34 @@ func TestStandardPlainDeveloperDescribeSupplementNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 31 {
+	apis := conformanceAPIs50Through68()
+	if len(rows) != 1+len(apis)*15 {
 		t.Fatalf("native rows: %d", len(rows)-1)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
+		var apiRows [][]string
+		for _, row := range rows[1:] {
+			if row[1] == api {
+				apiRows = append(apiRows, row)
+			}
+		}
+		if len(apiRows) != 15 {
+			t.Fatalf("API %s: native rows: %d", api, len(apiRows))
+		}
 		suffix := strings.TrimSuffix(api, ".0")
+		template := suffix
+		if suffix != "67" {
+			template = "62"
+		}
+		versioned := strings.NewReplacer("StandardProbe"+template, "StandardProbe"+suffix, "StandardTest"+template, "StandardTest"+suffix)
 		classes := map[string]string{}
 		for _, prefix := range []string{"StandardProbe", "StandardTest"} {
 			name := prefix + suffix
-			b, err := os.ReadFile(filepath.Join(dir, "classes", name+".cls"))
+			b, err := os.ReadFile(filepath.Join(dir, "classes", prefix+template+".cls"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			classes[name] = string(b)
+			classes[name] = versioned.Replace(string(b))
 		}
 		classes["StandardResultException"] = "public class StandardResultException extends Exception {}"
 		index := standardDescribeDeclaredBoundaryIndex(t, api, classes, nil)
@@ -47,20 +62,22 @@ func TestStandardPlainDeveloperDescribeSupplementNative(t *testing.T) {
 		org := orgFromIndex(index)
 		org.APIVersion = api
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-		for _, row := range rows[1:] {
-			if row[1] != api {
-				continue
+		casesSeen := map[string]bool{}
+		for _, row := range apiRows {
+			key := row[0] + "/" + row[2]
+			if casesSeen[key] {
+				t.Fatalf("API %s duplicate native case %s", api, key)
 			}
-			row := row
+			casesSeen[key] = true
 			t.Run(api+"/"+row[2]+"/"+row[0], func(t *testing.T) {
 				machine := runner.newMachine()
 				var got string
 				if row[2] == "anonymous" {
-					source, err := os.ReadFile(filepath.Join(dir, "anonymous", row[0]+suffix+".apex"))
+					source, err := os.ReadFile(filepath.Join(dir, "anonymous", row[0]+template+".apex"))
 					if err != nil {
 						t.Fatal(err)
 					}
-					p, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
+					p, err := vm.CompileAnonymousWithOptions(versioned.Replace(string(source)), vm.CompileOptions{APIVersion: api})
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -100,6 +117,9 @@ func TestStandardPlainDeveloperDescribeSupplementNative(t *testing.T) {
 					t.Errorf("native row %s\ngot %s\nwant %s", row[0], got, row[4])
 				}
 			})
+		}
+		if len(casesSeen) != 15 {
+			t.Fatalf("API %s has %d native cases", api, len(casesSeen))
 		}
 	}
 }

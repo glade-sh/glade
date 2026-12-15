@@ -47,3 +47,411 @@ api	route	case	outcome	diagnostic
 67.0	anonymous	list_commerce_argument	accepted	
 67.0	anonymous	item_constructor	accepted	
 67.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+50.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+50.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+50.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+50.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+50.0	named	item_as_commerce	accepted	
+50.0	istest	item_as_commerce	accepted	
+50.0	trigger	item_as_commerce	accepted	
+50.0	anonymous	item_as_commerce	accepted	
+50.0	named	group_as_commerce	accepted	
+50.0	istest	group_as_commerce	accepted	
+50.0	trigger	group_as_commerce	accepted	
+50.0	anonymous	group_as_commerce	accepted	
+50.0	named	list_commerce_argument	accepted	
+50.0	istest	list_commerce_argument	accepted	
+50.0	trigger	list_commerce_argument	accepted	
+50.0	anonymous	list_commerce_argument	accepted	
+50.0	named	item_constructor	accepted	
+50.0	istest	item_constructor	accepted	
+50.0	trigger	item_constructor	accepted	
+50.0	anonymous	item_constructor	accepted	
+50.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+50.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+50.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+50.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+51.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+51.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+51.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+51.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+51.0	named	item_as_commerce	accepted	
+51.0	istest	item_as_commerce	accepted	
+51.0	trigger	item_as_commerce	accepted	
+51.0	anonymous	item_as_commerce	accepted	
+51.0	named	group_as_commerce	accepted	
+51.0	istest	group_as_commerce	accepted	
+51.0	trigger	group_as_commerce	accepted	
+51.0	anonymous	group_as_commerce	accepted	
+51.0	named	list_commerce_argument	accepted	
+51.0	istest	list_commerce_argument	accepted	
+51.0	trigger	list_commerce_argument	accepted	
+51.0	anonymous	list_commerce_argument	accepted	
+51.0	named	item_constructor	accepted	
+51.0	istest	item_constructor	accepted	
+51.0	trigger	item_constructor	accepted	
+51.0	anonymous	item_constructor	accepted	
+51.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+51.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+51.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+51.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+52.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+52.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+52.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+52.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+52.0	named	item_as_commerce	accepted	
+52.0	istest	item_as_commerce	accepted	
+52.0	trigger	item_as_commerce	accepted	
+52.0	anonymous	item_as_commerce	accepted	
+52.0	named	group_as_commerce	accepted	
+52.0	istest	group_as_commerce	accepted	
+52.0	trigger	group_as_commerce	accepted	
+52.0	anonymous	group_as_commerce	accepted	
+52.0	named	list_commerce_argument	accepted	
+52.0	istest	list_commerce_argument	accepted	
+52.0	trigger	list_commerce_argument	accepted	
+52.0	anonymous	list_commerce_argument	accepted	
+52.0	named	item_constructor	accepted	
+52.0	istest	item_constructor	accepted	
+52.0	trigger	item_constructor	accepted	
+52.0	anonymous	item_constructor	accepted	
+52.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+52.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+52.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+52.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+53.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+53.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+53.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+53.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+53.0	named	item_as_commerce	accepted	
+53.0	istest	item_as_commerce	accepted	
+53.0	trigger	item_as_commerce	accepted	
+53.0	anonymous	item_as_commerce	accepted	
+53.0	named	group_as_commerce	accepted	
+53.0	istest	group_as_commerce	accepted	
+53.0	trigger	group_as_commerce	accepted	
+53.0	anonymous	group_as_commerce	accepted	
+53.0	named	list_commerce_argument	accepted	
+53.0	istest	list_commerce_argument	accepted	
+53.0	trigger	list_commerce_argument	accepted	
+53.0	anonymous	list_commerce_argument	accepted	
+53.0	named	item_constructor	accepted	
+53.0	istest	item_constructor	accepted	
+53.0	trigger	item_constructor	accepted	
+53.0	anonymous	item_constructor	accepted	
+53.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+53.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+53.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+53.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+54.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+54.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+54.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+54.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+54.0	named	item_as_commerce	accepted	
+54.0	istest	item_as_commerce	accepted	
+54.0	trigger	item_as_commerce	accepted	
+54.0	anonymous	item_as_commerce	accepted	
+54.0	named	group_as_commerce	accepted	
+54.0	istest	group_as_commerce	accepted	
+54.0	trigger	group_as_commerce	accepted	
+54.0	anonymous	group_as_commerce	accepted	
+54.0	named	list_commerce_argument	accepted	
+54.0	istest	list_commerce_argument	accepted	
+54.0	trigger	list_commerce_argument	accepted	
+54.0	anonymous	list_commerce_argument	accepted	
+54.0	named	item_constructor	accepted	
+54.0	istest	item_constructor	accepted	
+54.0	trigger	item_constructor	accepted	
+54.0	anonymous	item_constructor	accepted	
+54.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+54.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+54.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+54.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+55.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+55.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+55.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+55.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+55.0	named	item_as_commerce	accepted	
+55.0	istest	item_as_commerce	accepted	
+55.0	trigger	item_as_commerce	accepted	
+55.0	anonymous	item_as_commerce	accepted	
+55.0	named	group_as_commerce	accepted	
+55.0	istest	group_as_commerce	accepted	
+55.0	trigger	group_as_commerce	accepted	
+55.0	anonymous	group_as_commerce	accepted	
+55.0	named	list_commerce_argument	accepted	
+55.0	istest	list_commerce_argument	accepted	
+55.0	trigger	list_commerce_argument	accepted	
+55.0	anonymous	list_commerce_argument	accepted	
+55.0	named	item_constructor	accepted	
+55.0	istest	item_constructor	accepted	
+55.0	trigger	item_constructor	accepted	
+55.0	anonymous	item_constructor	accepted	
+55.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+55.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+55.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+55.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+56.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+56.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+56.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+56.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+56.0	named	item_as_commerce	accepted	
+56.0	istest	item_as_commerce	accepted	
+56.0	trigger	item_as_commerce	accepted	
+56.0	anonymous	item_as_commerce	accepted	
+56.0	named	group_as_commerce	accepted	
+56.0	istest	group_as_commerce	accepted	
+56.0	trigger	group_as_commerce	accepted	
+56.0	anonymous	group_as_commerce	accepted	
+56.0	named	list_commerce_argument	accepted	
+56.0	istest	list_commerce_argument	accepted	
+56.0	trigger	list_commerce_argument	accepted	
+56.0	anonymous	list_commerce_argument	accepted	
+56.0	named	item_constructor	accepted	
+56.0	istest	item_constructor	accepted	
+56.0	trigger	item_constructor	accepted	
+56.0	anonymous	item_constructor	accepted	
+56.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+56.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+56.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+56.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+57.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+57.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+57.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+57.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+57.0	named	item_as_commerce	accepted	
+57.0	istest	item_as_commerce	accepted	
+57.0	trigger	item_as_commerce	accepted	
+57.0	anonymous	item_as_commerce	accepted	
+57.0	named	group_as_commerce	accepted	
+57.0	istest	group_as_commerce	accepted	
+57.0	trigger	group_as_commerce	accepted	
+57.0	anonymous	group_as_commerce	accepted	
+57.0	named	list_commerce_argument	accepted	
+57.0	istest	list_commerce_argument	accepted	
+57.0	trigger	list_commerce_argument	accepted	
+57.0	anonymous	list_commerce_argument	accepted	
+57.0	named	item_constructor	accepted	
+57.0	istest	item_constructor	accepted	
+57.0	trigger	item_constructor	accepted	
+57.0	anonymous	item_constructor	accepted	
+57.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+57.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+57.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+57.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+58.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+58.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+58.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+58.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+58.0	named	item_as_commerce	accepted	
+58.0	istest	item_as_commerce	accepted	
+58.0	trigger	item_as_commerce	accepted	
+58.0	anonymous	item_as_commerce	accepted	
+58.0	named	group_as_commerce	accepted	
+58.0	istest	group_as_commerce	accepted	
+58.0	trigger	group_as_commerce	accepted	
+58.0	anonymous	group_as_commerce	accepted	
+58.0	named	list_commerce_argument	accepted	
+58.0	istest	list_commerce_argument	accepted	
+58.0	trigger	list_commerce_argument	accepted	
+58.0	anonymous	list_commerce_argument	accepted	
+58.0	named	item_constructor	accepted	
+58.0	istest	item_constructor	accepted	
+58.0	trigger	item_constructor	accepted	
+58.0	anonymous	item_constructor	accepted	
+58.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+58.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+58.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+58.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+59.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+59.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+59.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+59.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+59.0	named	item_as_commerce	accepted	
+59.0	istest	item_as_commerce	accepted	
+59.0	trigger	item_as_commerce	accepted	
+59.0	anonymous	item_as_commerce	accepted	
+59.0	named	group_as_commerce	accepted	
+59.0	istest	group_as_commerce	accepted	
+59.0	trigger	group_as_commerce	accepted	
+59.0	anonymous	group_as_commerce	accepted	
+59.0	named	list_commerce_argument	accepted	
+59.0	istest	list_commerce_argument	accepted	
+59.0	trigger	list_commerce_argument	accepted	
+59.0	anonymous	list_commerce_argument	accepted	
+59.0	named	item_constructor	accepted	
+59.0	istest	item_constructor	accepted	
+59.0	trigger	item_constructor	accepted	
+59.0	anonymous	item_constructor	accepted	
+59.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+59.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+59.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+59.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+60.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+60.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+60.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+60.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+60.0	named	item_as_commerce	accepted	
+60.0	istest	item_as_commerce	accepted	
+60.0	trigger	item_as_commerce	accepted	
+60.0	anonymous	item_as_commerce	accepted	
+60.0	named	group_as_commerce	accepted	
+60.0	istest	group_as_commerce	accepted	
+60.0	trigger	group_as_commerce	accepted	
+60.0	anonymous	group_as_commerce	accepted	
+60.0	named	list_commerce_argument	accepted	
+60.0	istest	list_commerce_argument	accepted	
+60.0	trigger	list_commerce_argument	accepted	
+60.0	anonymous	list_commerce_argument	accepted	
+60.0	named	item_constructor	accepted	
+60.0	istest	item_constructor	accepted	
+60.0	trigger	item_constructor	accepted	
+60.0	anonymous	item_constructor	accepted	
+60.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+60.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+60.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+60.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+61.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+61.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+61.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+61.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+61.0	named	item_as_commerce	accepted	
+61.0	istest	item_as_commerce	accepted	
+61.0	trigger	item_as_commerce	accepted	
+61.0	anonymous	item_as_commerce	accepted	
+61.0	named	group_as_commerce	accepted	
+61.0	istest	group_as_commerce	accepted	
+61.0	trigger	group_as_commerce	accepted	
+61.0	anonymous	group_as_commerce	accepted	
+61.0	named	list_commerce_argument	accepted	
+61.0	istest	list_commerce_argument	accepted	
+61.0	trigger	list_commerce_argument	accepted	
+61.0	anonymous	list_commerce_argument	accepted	
+61.0	named	item_constructor	accepted	
+61.0	istest	item_constructor	accepted	
+61.0	trigger	item_constructor	accepted	
+61.0	anonymous	item_constructor	accepted	
+61.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+61.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+61.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+61.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+63.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+63.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+63.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+63.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+63.0	named	item_as_commerce	accepted	
+63.0	istest	item_as_commerce	accepted	
+63.0	trigger	item_as_commerce	accepted	
+63.0	anonymous	item_as_commerce	accepted	
+63.0	named	group_as_commerce	accepted	
+63.0	istest	group_as_commerce	accepted	
+63.0	trigger	group_as_commerce	accepted	
+63.0	anonymous	group_as_commerce	accepted	
+63.0	named	list_commerce_argument	accepted	
+63.0	istest	list_commerce_argument	accepted	
+63.0	trigger	list_commerce_argument	accepted	
+63.0	anonymous	list_commerce_argument	accepted	
+63.0	named	item_constructor	accepted	
+63.0	istest	item_constructor	accepted	
+63.0	trigger	item_constructor	accepted	
+63.0	anonymous	item_constructor	accepted	
+63.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+63.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+63.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+63.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+64.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+64.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+64.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+64.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+64.0	named	item_as_commerce	accepted	
+64.0	istest	item_as_commerce	accepted	
+64.0	trigger	item_as_commerce	accepted	
+64.0	anonymous	item_as_commerce	accepted	
+64.0	named	group_as_commerce	accepted	
+64.0	istest	group_as_commerce	accepted	
+64.0	trigger	group_as_commerce	accepted	
+64.0	anonymous	group_as_commerce	accepted	
+64.0	named	list_commerce_argument	accepted	
+64.0	istest	list_commerce_argument	accepted	
+64.0	trigger	list_commerce_argument	accepted	
+64.0	anonymous	list_commerce_argument	accepted	
+64.0	named	item_constructor	accepted	
+64.0	istest	item_constructor	accepted	
+64.0	trigger	item_constructor	accepted	
+64.0	anonymous	item_constructor	accepted	
+64.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+64.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+64.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+64.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+65.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+65.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+65.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+65.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+65.0	named	item_as_commerce	accepted	
+65.0	istest	item_as_commerce	accepted	
+65.0	trigger	item_as_commerce	accepted	
+65.0	anonymous	item_as_commerce	accepted	
+65.0	named	group_as_commerce	accepted	
+65.0	istest	group_as_commerce	accepted	
+65.0	trigger	group_as_commerce	accepted	
+65.0	anonymous	group_as_commerce	accepted	
+65.0	named	list_commerce_argument	accepted	
+65.0	istest	list_commerce_argument	accepted	
+65.0	trigger	list_commerce_argument	accepted	
+65.0	anonymous	list_commerce_argument	accepted	
+65.0	named	item_constructor	accepted	
+65.0	istest	item_constructor	accepted	
+65.0	trigger	item_constructor	accepted	
+65.0	anonymous	item_constructor	accepted	
+65.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+65.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+65.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+65.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+66.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+66.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+66.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+66.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+66.0	named	item_as_commerce	accepted	
+66.0	istest	item_as_commerce	accepted	
+66.0	trigger	item_as_commerce	accepted	
+66.0	anonymous	item_as_commerce	accepted	
+66.0	named	group_as_commerce	accepted	
+66.0	istest	group_as_commerce	accepted	
+66.0	trigger	group_as_commerce	accepted	
+66.0	anonymous	group_as_commerce	accepted	
+66.0	named	list_commerce_argument	accepted	
+66.0	istest	list_commerce_argument	accepted	
+66.0	trigger	list_commerce_argument	accepted	
+66.0	anonymous	list_commerce_argument	accepted	
+66.0	named	item_constructor	accepted	
+66.0	istest	item_constructor	accepted	
+66.0	trigger	item_constructor	accepted	
+66.0	anonymous	item_constructor	accepted	
+66.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+66.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+66.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+66.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+68.0	named	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+68.0	istest	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+68.0	trigger	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+68.0	anonymous	list_constructor	rejected	Constructor not defined: [CartExtension.CartItemList].<Constructor>()
+68.0	named	item_as_commerce	accepted	
+68.0	istest	item_as_commerce	accepted	
+68.0	trigger	item_as_commerce	accepted	
+68.0	anonymous	item_as_commerce	accepted	
+68.0	named	group_as_commerce	accepted	
+68.0	istest	group_as_commerce	accepted	
+68.0	trigger	group_as_commerce	accepted	
+68.0	anonymous	group_as_commerce	accepted	
+68.0	named	list_commerce_argument	accepted	
+68.0	istest	list_commerce_argument	accepted	
+68.0	trigger	list_commerce_argument	accepted	
+68.0	anonymous	list_commerce_argument	accepted	
+68.0	named	item_constructor	accepted	
+68.0	istest	item_constructor	accepted	
+68.0	trigger	item_constructor	accepted	
+68.0	anonymous	item_constructor	accepted	
+68.0	named	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+68.0	istest	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList | Method does not exist or incorrect signature: void remove(String) from the type CartExtension.CartItemList
+68.0	trigger	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList
+68.0	anonymous	list_string_argument	rejected	Method does not exist or incorrect signature: void add(String) from the type CartExtension.CartItemList

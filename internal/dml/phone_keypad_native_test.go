@@ -2,6 +2,7 @@ package dml
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"reflect"
 	"strconv"
@@ -78,8 +79,9 @@ func TestPhoneKeypadNativeConformance(t *testing.T) {
 				}
 				seen++
 			}
-			if seen != 8 {
-				t.Fatalf("got %d captured rows, want 8", seen)
+			const wantRows = 19 * 2 * 2
+			if seen != wantRows {
+				t.Fatalf("got %d captured rows, want %d", seen, wantRows)
 			}
 			for i, a := range panel.Values {
 				for j, b := range panel.Values {
@@ -143,7 +145,8 @@ func BenchmarkPhoneKeypadPanel(b *testing.B) {
 // Native pair 6: the stored vanity number blocks insert and update of the
 // digit form. A single bulk insert into an empty org does not self-match.
 func TestPhoneKeypadDMLNativeConformance(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			newOrg := func() *storage.OrgState {
 				org := &storage.OrgState{APIVersion: api, Objects: map[string]storage.ObjectState{}}

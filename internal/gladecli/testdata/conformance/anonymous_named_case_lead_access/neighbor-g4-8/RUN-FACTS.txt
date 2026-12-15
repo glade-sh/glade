@@ -1,0 +1,4 @@
+Captured 2026-12-07 in a Developer scratch org at APIs 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+Deployed the Case and Lead sharing metadata and verified ReadWriteTransfer internal and Private external sharing for both objects.
+Ran LarkStandard.apex once to seed the Standard User, then ran probe.apex through anonymous Apex at each requested API.
+The outcome contains the six G4 observations in probe order. The probe deploys no Apex classes or triggers.

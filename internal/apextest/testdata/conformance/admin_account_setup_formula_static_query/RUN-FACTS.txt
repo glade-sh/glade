@@ -3,4 +3,6 @@ source: the archived native version-oracle capture of this fixture, taken in a d
 metadata: Prefs__c is a public hierarchy custom setting. Account.SetupFlag__c is a Checkbox formula, $Setup.Prefs__c.Flag__c. The SetupProbe permission set grants read on the field. Nothing assigns it to the running user, and no profile metadata is deployed.
 route: one named @IsTest method, no System.runAs. It deletes the setting rows, inserts an Account, then runs [SELECT SetupFlag__c FROM Account WHERE Id=:a.Id].
 observation: at both APIs the method fails with System.QueryException and the missing-column message in org.tsv, which names SetupFlag__c. The query before the setting insert is the first statement that reads the field, so the rows do not observe the query after the insert.
-not observed: API versions below 67.0, the query once the setting holds a row, the same query with the permission set assigned to the running user, other formula return types, other query shapes, and Person Account orgs.
+The archived runs did not reach the query after the setting insert. The permission set assignment, other formula return types, other query shapes, and Person Account orgs were outside the capture scope.
+
+On 2026-12-06, one Developer Edition scratch org ran SetupFlagStaticQueryTest.probe, with SetupProbe unassigned. The classes were saved at each observed source API: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0. Both assertions ran in the saved class. A passing row uses hyphens for the inapplicable exception columns.

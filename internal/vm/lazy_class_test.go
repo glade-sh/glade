@@ -496,3 +496,44 @@ func TestLazyClassStaticWritesStayInTheRuntime(t *testing.T) {
 		t.Fatalf("Ns.Alpha after ResetStatics = %v", got.FieldOrder)
 	}
 }
+
+func TestLazyClassNameSearchAllocations(t *testing.T) {
+	const size = 256
+	set := NewLazyClassSet(size)
+	machine := &VM{Classes: make(map[string]Class, size)}
+	for i := range size {
+		name := fmt.Sprintf("Catalog.Type%d", i)
+		if i == 0 {
+			// Lookup keys fold ASCII, but search entries also fold Unicode.
+			name = "Catalog.Étage"
+		}
+		shell, ok := set.Add(Class{Name: name}, func() Class {
+			t.Fatal("name search built a passive class")
+			return Class{}
+		})
+		if !ok {
+			t.Fatalf("could not add %s", name)
+		}
+		machine.Classes[name] = shell
+	}
+	allocs := testing.AllocsPerRun(5, func() {
+		machine.classNameSearchCache = nil
+		machine.classNameSearchEntries()
+	})
+	entries := machine.classNameSearchEntries()
+	if len(entries) != size {
+		t.Fatalf("indexed %d class names, want %d", len(entries), size)
+	}
+	for i, entry := range entries {
+		if want := strings.ToLower(entry.Name); entry.Lower != want {
+			t.Fatalf("folded name for %q = %q, want %q", entry.Name, entry.Lower, want)
+		}
+		if i > 0 && entries[i-1].Name >= entry.Name {
+			t.Fatalf("search names out of order: %q, %q", entries[i-1].Name, entry.Name)
+		}
+	}
+	t.Logf("indexed %d passive names in %.0f allocations", size, allocs)
+	if allocs > 8 {
+		t.Fatalf("search index for %d passive names used %.0f allocations, want at most 8", size, allocs)
+	}
+}

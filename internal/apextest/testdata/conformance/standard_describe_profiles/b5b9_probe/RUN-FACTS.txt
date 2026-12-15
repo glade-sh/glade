@@ -1,0 +1,4 @@
+API 50.0 through 61.0, 63.0 through 66.0, and 68.0
+Salesforce Developer Edition scratch org with the default feature set.
+Ran builder-anonymous.apex and describe-anonymous.apex through execute anonymous at each API.
+The Commerce profile requires a different scratch definition and is absent from this capture.

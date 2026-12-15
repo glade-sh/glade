@@ -29,7 +29,7 @@ type setupRenderingCapture struct {
 }
 
 func (capture setupRenderingCapture) apiVersions() []string {
-	if capture.family == "email_services_metadata" {
+	if capture.family == "email_services_metadata" || capture.family == "pdf_rendering" {
 		return conformanceAPIs50Through68()
 	}
 	return []string{"62.0", "67.0"}
@@ -159,8 +159,8 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 						return err
 					}
 					source := strings.ReplaceAll(string(body), "62.0", api)
-					if capture.family == "pdf_rendering" && api == "67.0" && strings.HasSuffix(name, ".page-meta.xml") {
-						source = strings.ReplaceAll(source, "<apiVersion>59.0</apiVersion>", "<apiVersion>67.0</apiVersion>")
+					if capture.family == "pdf_rendering" && api != "62.0" && strings.HasSuffix(name, ".page-meta.xml") {
+						source = strings.ReplaceAll(source, "<apiVersion>59.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
 					}
 					source = strings.ReplaceAll(source, "capture.user@example.invalid", "system@example.invalid")
 					writeFile(t, filepath.Join(root, name), source)

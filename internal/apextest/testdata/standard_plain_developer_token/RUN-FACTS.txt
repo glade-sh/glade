@@ -4,3 +4,6 @@ Anonymous Apex at APIs 62.0 and 67.0 called a named helper compiled at API 62.0.
 The context probe returned en_US and System Administrator in the same org at both APIs.
 The rows combine debug lines from each successful capture case; all values were repeated in prior captures.
 Other Tier descriptor facets retain the runtime's generic synthetic-field defaults and were not qualified by this capture.
+
+The added captures ran the same anonymous files at each missing API in one plain Developer scratch org and kept DescribeProbe at API 62.0.
+At APIs 50.0–52.0, cross.apex, facets.apex and more_facets.apex each stopped at getDescribe with System.SObjectException. The facets and more rows record those full-route exceptions.

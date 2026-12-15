@@ -450,7 +450,7 @@ func TestServeIgnoresClientResponses(t *testing.T) {
 		h:        NewHandler(sampleIndex(t)),
 		output:   startMessageWriter(ctx, &out),
 		ctx:      ctx,
-		inflight: make(map[string]context.CancelFunc),
+		inflight: make(map[string]*activeRequest),
 	}
 	s.dispatch([]byte(`{"jsonrpc":"2.0","id":42,"result":null}`))
 	s.dispatch([]byte(`{"jsonrpc":"2.0","id":43,"error":{"code":-32601,"message":"unsupported"}}`))

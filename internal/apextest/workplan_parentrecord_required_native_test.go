@@ -11,6 +11,13 @@ import (
 
 func TestWorkPlanParentRecordNativeConformance(t *testing.T) {
 	replayTier2LookupCapture(t, "nulls_order_remaining_lookup", "workplan-parentrecord-required", "force-app/main/default/classes", "NullCore62")
+	var workPlanRows []map[string]string
+	for _, row := range readNativeTSV(t, "../dml/testdata/conformance/g3_required_fields/org.tsv") {
+		if row["entry"] == "NullProbe62_06.m04" {
+			workPlanRows = append(workPlanRows, row)
+		}
+	}
+	replayTier2LookupRows(t, "testdata/conformance/nulls_order_remaining_lookup/force-app/main/default/classes", "NullCore62", workPlanRows)
 }
 
 // The retry fixture supplies each WorkOrderLineItem as ParentRecordId and the

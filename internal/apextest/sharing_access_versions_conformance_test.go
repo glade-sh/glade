@@ -15,6 +15,8 @@ import (
 // NATIVE original observations testdata/conformance/sharing_access_versions/org.tsv:2–11 isTest 50.0–68.0
 // NATIVE fresh scratch observations testdata/conformance/sharing_access_versions/org.tsv:12–21 isTest 50.0–68.0
 // NATIVE independent repeat testdata/conformance/sharing_access_versions/org.tsv:22–31 isTest 50.0–68.0
+// NATIVE independent scratch org, first pass testdata/conformance/sharing_access_versions/org.tsv:32–41 isTest 50.0–68.0
+// NATIVE independent scratch org, independent repeat testdata/conformance/sharing_access_versions/org.tsv:42–51 isTest 50.0–68.0
 func TestSharingAccessSourceVersions(t *testing.T) {
 	base := filepath.Join("testdata", "conformance")
 	dir := filepath.Join(base, "sharing_access_versions")
@@ -27,9 +29,11 @@ func TestSharingAccessSourceVersions(t *testing.T) {
 		version        int
 	}
 	captures := map[string]map[observationKey]string{
-		"archive": {},
-		"run-1":   {},
-		"run-2":   {},
+		"archive":     {},
+		"run-1":       {},
+		"run-2":       {},
+		"recapture-1": {},
+		"recapture-2": {},
 	}
 	for i, row := range readNativeTSV(t, filepath.Join(dir, "org.tsv")) {
 		native := captures[row["capture"]]
@@ -60,7 +64,7 @@ func TestSharingAccessSourceVersions(t *testing.T) {
 					if msg == "" {
 						t.Fatalf("missing native observation for %s at %s", method, api)
 					}
-					for _, run := range []string{"run-1", "run-2"} {
+					for _, run := range []string{"run-1", "run-2", "recapture-1", "recapture-2"} {
 						if got := captures[run][key]; got != msg {
 							t.Fatalf("%s %s at %s: got %q, archive %q", run, method, api, got, msg)
 						}

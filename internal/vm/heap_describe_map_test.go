@@ -88,3 +88,39 @@ func TestSharedDescribeHeapMatchesFullWalk(t *testing.T) {
 		}
 	}
 }
+
+func TestStrictHeapSharedDescribeAliases(t *testing.T) {
+	base, template := describeSharePrimedBase(t)
+	for _, staticMap := range []bool{true, false} {
+		name := "static token"
+		if staticMap {
+			name = "static map"
+		}
+		t.Run(name, func(t *testing.T) {
+			m := describeShareClone(base, template)
+			m.SetLimitMode(LimitModeStrict)
+			describe := globalDescribeMapBacking(t, m)
+			token, ok := describe.Map[mapKey(String("account"))]
+			if !ok {
+				t.Fatal("Account missing from global describe")
+			}
+			field := Field{Name: "cached", Type: "Object", Static: true}
+			if err := m.RegisterClass(Class{Name: "Holder", StaticFields: map[string]Field{"cached": field}}); err != nil {
+				t.Fatal(err)
+			}
+			static, local := token, describe
+			if staticMap {
+				static, local = describe, token
+			}
+			m.writeStaticFieldValue("Holder", "cached", m.Classes["Holder"], field, static)
+			m.heapCheck.staticActive = true
+			if got, want := m.heapSizeAndArm(), m.currentHeapSizeFullWalk(); got != want {
+				t.Fatalf("static root: got %d bytes, want %d", got, want)
+			}
+			m.Globals["alias"] = local
+			if got, want := m.heapSizeAndArm(), m.currentHeapSizeFullWalk(); got != want {
+				t.Fatalf("shared token: got %d bytes, want %d", got, want)
+			}
+		})
+	}
+}

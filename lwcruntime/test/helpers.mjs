@@ -2,7 +2,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { after } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -537,19 +537,22 @@ export function startLightningServer({
   });
 }
 
-function lightningStubJS() {
-  return `(function(){` +
-    `function n(v){return String(v||"").trim().toLowerCase();}` +
-    `function c(){var el=document.getElementById("glade-lightning-config");if(!el){return {outApps:[],manifest:{modules:{}}};}try{return JSON.parse(el.textContent||"{}");}catch(_e){return {outApps:[],manifest:{modules:{}}};}}` +
-    `function m(cfg){return cfg&&cfg.manifest&&cfg.manifest.modules||{};}` +
-    `function e(cb,msg){if(typeof cb==="function"){cb(null,"ERROR",msg);}}` +
-    `function d(code,msg,q){return code+" "+msg+": "+q;}` +
-    `window.__gladeLightningPending=window.__gladeLightningPending||[];` +
-    `window.$Lightning=window.$Lightning||{` +
-    `use:function(a,cb){var cfg=c();var apps=(cfg.outApps||[]).map(n);if(apps.indexOf(n(a))===-1){console.error("[glade] Lightning Out app not found",a);e(cb,d("GLADELWC080","Lightning Out app missing",a));return;}window.__gladeLightningPending.push(["use",a,cb]);},` +
-    `createComponent:function(q,p,l,cb){var cfg=c();if(n(q).indexOf("lightning:")===0){e(cb,d("GLADELWC082","Lightning Out service unsupported in Visualforce host",q));return;}if(!m(cfg)[n(q)]){console.error("[glade] Lightning component not found",q);e(cb,d("GLADELWC081","Lightning Out dependency missing",q));return;}window.__gladeLightningPending.push(["create",q,p,l,cb]);}` +
-    `};` +
-    `})();`;
+let bootstrapScripts;
+function productionBootstrapScripts() {
+  if (bootstrapScripts === undefined) {
+    const html = execFileSync("go", ["run", "./lwcruntime/test/testdata/bootstrap.go"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+    });
+    // Fixtures supply their own config and decide when to import the runtime.
+    // Run the classic inline scripts that BootstrapHTML emits before that import.
+    const scripts = html.match(/<script>[\s\S]*?<\/script>/g);
+    if (!scripts) {
+      throw new Error("BootstrapHTML emitted no classic inline scripts");
+    }
+    bootstrapScripts = scripts.join("\n");
+  }
+  return bootstrapScripts;
 }
 
 function localLWCImportMap(config, origin) {
@@ -591,10 +594,9 @@ export function harnessHTML(baseURL, config, moduleScript) {
   return `<!DOCTYPE html>
 <html>
 <head>
-  <script>window.process = { env: { NODE_ENV: "production" } };</script>
   <script type="importmap">${JSON.stringify({ imports })}</script>
   <script type="application/json" id="glade-lightning-config">${JSON.stringify(config)}</script>
-  <script>${lightningStubJS()}</script>
+  ${productionBootstrapScripts()}
 </head>
 <body>
   <div id="host"></div>
@@ -612,7 +614,7 @@ after(() => {
   }
 });
 
-function buildDevServerBinary(t) {
+export function buildDevServerBinary(t) {
   if (devServerBuild) {
     return devServerBuild.binary;
   }
@@ -717,6 +719,7 @@ export async function startVisualforceDevServer(t, { projectRel, pagePath = "/ap
 export async function startLWCDevServer(t, {
   projectRel,
   pagePath = "/lwc/preview/component/c/contextProbe",
+  dbPath,
 } = {}) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "glade-lwc-server-"));
   let child;
@@ -735,10 +738,14 @@ export async function startLWCDevServer(t, {
   }
 
   const readyFile = path.join(tmpDir, "ready.json");
-  const projectRoot = path.join(repoRoot, projectRel || ".");
+  const projectRoot = path.resolve(repoRoot, projectRel || ".");
+  const args = ["dev", "lwc", "--project", projectRoot, "--addr", "127.0.0.1:0", "--ready-file", readyFile];
+  if (dbPath) {
+    args.push("--db", dbPath);
+  }
   child = spawn(
     binary,
-    ["dev", "lwc", "--project", projectRoot, "--addr", "127.0.0.1:0", "--ready-file", readyFile],
+    args,
     {
       cwd: repoRoot,
       env: { ...process.env, TMPDIR: tmpDir, TMP: tmpDir, TEMP: tmpDir, GLADE_HOME: repoRoot },

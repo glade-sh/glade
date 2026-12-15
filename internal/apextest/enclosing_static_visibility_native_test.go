@@ -22,9 +22,6 @@ func replayCapturedEnclosingStaticVisibility(t *testing.T, fixture string) {
 	t.Helper()
 	apis := testutil.ApexCaptureAPIs()
 	original := fixture == "testdata/native_conformance/enclosing_static_visibility"
-	if original {
-		apis = []string{"62.0", "67.0"}
-	}
 	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
@@ -36,24 +33,53 @@ func replayCapturedEnclosingStaticVisibility(t *testing.T, fixture string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	testutil.RequireVisibilityCaptureRows(t, fixture, rows, apis)
-	if original && len(rows) != 31 {
-		t.Fatalf("incomplete native matrix: %d rows", len(rows))
+	coverage := rows
+	if original {
+		const repeatedDeployments = 17
+		if len(rows) != 1+15*len(apis)+repeatedDeployments {
+			t.Fatalf("incomplete native matrix: %d rows", len(rows))
+		}
+		coverage = [][]string{rows[0]}
+		deployments := map[[2]string]string{}
+		for _, row := range rows[1:] {
+			if len(row) != 4 {
+				t.Fatalf("invalid native row: %v", row)
+			}
+			if row[2] == "metadata-deploy" {
+				key := [2]string{row[0], row[1]}
+				if previous, found := deployments[key]; found {
+					// The two native captures differ only in the spacing of deployment errors.
+					if previous == row[3] || strings.Join(strings.Fields(previous), " ") != strings.Join(strings.Fields(row[3]), " ") {
+						t.Fatalf("unexpected repeated deployment: %v and %q", row, previous)
+					}
+					continue
+				}
+				deployments[key] = row[3]
+			}
+			coverage = append(coverage, row)
+		}
+		if len(coverage) != 1+15*len(apis) {
+			t.Fatalf("incomplete native coverage: %d rows", len(coverage))
+		}
 	}
-	seen := map[string]bool{}
+	testutil.RequireVisibilityCaptureRows(t, fixture, coverage, apis)
+	executions := map[string]int{}
 	for _, row := range rows[1:] {
 		if len(row) != 4 {
 			t.Fatalf("invalid native row: %v", row)
 		}
-		if row[2] != "anonymous" {
+		rejected := row[2] == "metadata-deploy" && row[3] != "accepted"
+		if row[2] != "anonymous" && !(original && rejected) {
 			continue
 		}
 		name, api, outcome := row[0], row[1], row[3]
 		key := name + "/" + api
-		if seen[key] || !strings.HasPrefix(outcome, "value=") {
-			t.Fatalf("invalid native observation: %v", row)
+		if !rejected {
+			if !strings.HasPrefix(outcome, "value=") {
+				t.Fatalf("invalid native observation: %v", row)
+			}
+			executions[api]++
 		}
-		seen[key] = true
 		t.Run(key, func(t *testing.T) {
 			sources, anonymous := testutil.VisibilitySources(t, fixture, name, api)
 			root := t.TempDir()
@@ -64,7 +90,14 @@ func replayCapturedEnclosingStaticVisibility(t *testing.T, fixture string) {
 				writeFile(t, path+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
 			}
 			index := loadTestIndex(t, root)
-			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
+			analysis := sema.Analyze(index)
+			if rejected {
+				if !index.HasErrors() && !analysis.HasErrors() {
+					t.Fatalf("local compilation accepted native rejection: %s", outcome)
+				}
+				return
+			}
+			if index.HasErrors() || analysis.HasErrors() {
 				t.Fatalf("native accepted project: %v %v", index.Diagnostics, analysis.Diagnostics)
 			}
 			program, err := vm.CompileAnonymousWithOptions(anonymous, vm.CompileOptions{APIVersion: api})
@@ -89,8 +122,12 @@ func replayCapturedEnclosingStaticVisibility(t *testing.T, fixture string) {
 			}
 		})
 	}
-	if original && len(seen) != 6 {
-		t.Fatalf("native executions covered %d cells, want 6", len(seen))
+	if original {
+		for _, api := range apis {
+			if executions[api] != 3 {
+				t.Errorf("anonymous observations at %s: got %d, want 3", api, executions[api])
+			}
+		}
 	}
 }
 

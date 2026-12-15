@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,15 +21,20 @@ func TestFrozenStandardOrgNativeConformance(t *testing.T) {
 	if len(cases) != 5 || strings.Join(cases[0], ",") != "source_api,route,test_class,test_method,behavior" {
 		t.Fatalf("incomplete frozen standard org case table: %d rows", len(cases))
 	}
-	if len(native) != 5 || strings.Join(native[0], ",") != "source_api,route,test_class,test_method,outcome" {
+	if len(native) != 39 || strings.Join(native[0], ",") != "source_api,route,test_class,test_method,outcome" {
 		t.Fatalf("incomplete frozen standard org native table: %d rows", len(native))
 	}
 
-	for _, api := range []string{"59.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		caseAPI := api
+		if api != "59.0" && api != "67.0" {
+			caseAPI = "67.0"
+		}
 		t.Run(api, func(t *testing.T) {
 			want := make(map[string]testreport.Status)
 			for _, row := range cases[1:] {
-				if len(row) != 5 || row[0] != api || row[1] != "isTest" || row[2] != "FrozenStandardOrgIsolationTest" {
+				if len(row) != 5 || row[0] != caseAPI || row[1] != "isTest" || row[2] != "FrozenStandardOrgIsolationTest" {
 					continue
 				}
 				want[row[3]] = testreport.StatusUnsupported
@@ -36,6 +42,9 @@ func TestFrozenStandardOrgNativeConformance(t *testing.T) {
 			for _, row := range native[1:] {
 				if len(row) != 5 || row[0] != api || row[1] != "isTest" || row[2] != "FrozenStandardOrgIsolationTest" {
 					continue
+				}
+				if want[row[3]] != testreport.StatusUnsupported {
+					t.Fatalf("unexpected or repeated native method %s at API %s", row[3], api)
 				}
 				want[row[3]] = testreport.Status(strings.ToLower(row[4]))
 			}

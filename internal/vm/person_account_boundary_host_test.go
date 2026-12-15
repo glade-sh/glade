@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,7 +35,14 @@ func TestPersonAccountBoundaryHostNativeConformance(t *testing.T) {
 			want[row[0]] = append(want[row[0]], row[2]+"|"+row[3])
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	versions := []string{"62.0", "67.0"}
+	for api := range want {
+		if !slices.Contains(versions, api) {
+			versions = append(versions, api)
+		}
+	}
+	slices.Sort(versions)
+	for _, api := range versions {
 		t.Run(api, func(t *testing.T) {
 			t.Parallel()
 			root := t.TempDir()

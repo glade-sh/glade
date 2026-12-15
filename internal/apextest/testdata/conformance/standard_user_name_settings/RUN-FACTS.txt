@@ -8,3 +8,10 @@ sf: @salesforce/cli/2.157.8
 hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
 cases.tsv sha256: cfcee24c457d5282
 mode: live
+
+Native replay: one Developer scratch org with the Name and LiveAgent settings
+from definition.json deployed before the probes. The original cases.tsv is
+unavailable in this tree. The field-access probes were reconstructed from their
+case IDs, with NoSuchField used as the negative control. The describe field dump
+uses a sorted comma-separated key list and the existing 300-character outcome
+format. All 18 existing 62.0 and 67.0 rows matched on replay.

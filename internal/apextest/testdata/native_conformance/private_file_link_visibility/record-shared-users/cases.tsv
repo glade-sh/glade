@@ -1,0 +1,7 @@
+id	api	route	source
+publicRecord	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateRecordVisibilityProbe", "testMethods": ["publicRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+sharedRecord	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateRecordVisibilityProbe", "testMethods": ["sharedRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+publicRecord	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateRecordVisibilityProbe", "testMethods": ["publicRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+sharedRecord	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateRecordVisibilityProbe", "testMethods": ["sharedRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+publicRecord	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateRecordVisibilityProbe", "testMethods": ["publicRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+sharedRecord	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateRecordVisibilityProbe", "testMethods": ["sharedRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}

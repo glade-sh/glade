@@ -272,7 +272,7 @@ func runWithCompileGate(ctx context.Context, index typesys.Index, opts Options, 
 		}
 	}
 	if outermost {
-		run.ExcludedClasses = gate.sortedExclusions()
+		run.ExcludedClasses = gate.reportedExclusions(opts.SelectedClasses)
 	}
 	run.DurationMS = time.Since(started).Milliseconds()
 	return run
@@ -441,12 +441,20 @@ func compileGateAllOwnErrors(units compileGateUnits, byFile map[string][]diagnos
 	return true
 }
 
+func (units compileGateUnits) hasSavedSignatureMismatch(file string, diag diagnostic.Diagnostic) bool {
+	// Older semantic caches also stored an owner on built-in call errors.
+	if diag.Code != "GLADESEMA009" {
+		return false
+	}
+	owner, ok := units.types[strings.ToLower(diag.IncompatibleMethodOwner)]
+	return ok && filepath.Clean(owner.File) != file
+}
+
 func (g *compileGate) excludeRoot(units compileGateUnits, file string, diags []diagnostic.Diagnostic) {
 	g.excludedFiles[file] = true
 	g.rootProblems[file] = indexCompileError(diags).Error()
 	for _, diag := range diags {
-		owner, ok := units.types[strings.ToLower(diag.IncompatibleMethodOwner)]
-		if ok && filepath.Clean(owner.File) != file {
+		if units.hasSavedSignatureMismatch(file, diag) {
 			if g.signatureInvalidations == nil {
 				g.signatureInvalidations = make(map[string]bool)
 			}
@@ -584,6 +592,7 @@ func (units compileGateUnits) supertypes(file string) []string {
 // which is the order Salesforce lists them: declarations before bodies, then
 // source order (GATE2-05, 05S, 05P).
 func compileGateProblems(diags []diagnostic.Diagnostic) []testreport.CompileProblem {
+	diags = sema.DiagnosticsWithSharedFieldTypesCollapsed(diags)
 	problems := make([]testreport.CompileProblem, 0, len(diags))
 	for _, diag := range diags {
 		message := diag.NativeMessage
@@ -625,9 +634,16 @@ func (g *compileGate) add(entry testreport.CompileExclusion) {
 	}
 }
 
-// sortedExclusions lists the excluded classes by name, the order in which
-// Salesforce lists component failures (G05, GATE2-13B).
-func (g *compileGate) sortedExclusions() []testreport.CompileExclusion {
+// reportedExclusions scopes a named signature failure to the selected class.
+// Project exclusions are ordered by name (G05, GATE2-13B).
+func (g *compileGate) reportedExclusions(selectedClasses []string) []testreport.CompileExclusion {
+	if selected := selectedClassSet(selectedClasses); len(selected) == 1 {
+		for className := range selected {
+			if i, ok := g.classEntry[className]; ok && g.signatureInvalidations[g.excluded[i].File] {
+				return []testreport.CompileExclusion{g.excluded[i]}
+			}
+		}
+	}
 	out := append([]testreport.CompileExclusion(nil), g.excluded...)
 	sort.SliceStable(out, func(i, j int) bool {
 		left, right := strings.ToLower(out[i].ClassName), strings.ToLower(out[j].ClassName)

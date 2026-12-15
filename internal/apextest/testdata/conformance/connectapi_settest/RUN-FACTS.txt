@@ -8,3 +8,13 @@ sf: @salesforce/cli/2.157.8
 hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
 cases.tsv sha256: aad5b91456f3c7f1
 mode: live
+
+Batch cap50-084 (2026-12-06 UTC): native captures at API 52.0, 54.0, 57.0, 58.0, 60.0, 65.0 in the batch scratch org.
+Saved callers were deployed as API-specific copies and their versions verified through Tooling API.
+
+Batch cap50-084 (2026-12-06 UTC): native captures at API 50.0, 53.0, 55.0, 56.0, 59.0, 61.0, 63.0, 64.0, 66.0, 68.0 in the batch scratch org.
+Saved callers were deployed as API-specific copies and their versions verified through Tooling API.
+
+Batch cap50-084 (2026-12-07 UTC): native captures at API 51.0 in the batch scratch org.
+Saved callers were deployed as API-specific copies and their versions verified through Tooling API.
+The same versioned Apex callers were verified in the Developer scratch org with Knowledge enabled. Only test methods interrupted by the Chatter quota were replayed there.

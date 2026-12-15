@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -26,9 +27,39 @@ func TestCDCAsyncFlowUserModeNativeConformance(t *testing.T) {
 		if err := json.Unmarshal([]byte(f[2]), &v); err != nil {
 			t.Fatal(err)
 		}
+		if rows[f[0]] != nil {
+			t.Fatalf("duplicate native CDC observation at %s", f[0])
+		}
 		rows[f[0]] = v
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, row := range readFlowUserModeRecap(t, "cdc_async_flow_user_mode") {
+		if row[1] != "committed_cdc_async" {
+			t.Fatalf("invalid native route %q", row[1])
+		}
+		var observation map[string]any
+		if err := json.Unmarshal([]byte(row[2]), &observation); err != nil {
+			t.Fatal(err)
+		}
+		if original, exists := rows[row[0]]; exists {
+			if d := observationDiffs("", original, observation); len(d) > 0 {
+				t.Fatalf("original and recap %s: %v", row[0], d)
+			}
+		} else {
+			rows[row[0]] = observation
+		}
+	}
+	apis := make([]string, 0, len(rows))
+	for api := range rows {
+		apis = append(apis, api)
+	}
+	slices.Sort(apis)
+	// The committed async path deploys at every API from 53.
+	for _, api := range conformanceAPIs50Through68()[53-50:] {
+		if rows[api] == nil {
+			t.Fatalf("missing native CDC observation at %s", api)
+		}
+	}
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.Walk(filepath.Join(dir, "project"), func(path string, info os.FileInfo, err error) error {
@@ -40,9 +71,11 @@ func TestCDCAsyncFlowUserModeNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				s := string(data)
+				s := strings.ReplaceAll(string(data), "67.0", api)
+				if api == "50.0" && rel == "sfdx-project.json" {
+					s = strings.ReplaceAll(string(data), "67.0", "68.0")
+				}
 				if api == "62.0" {
-					s = strings.ReplaceAll(s, "67.0", "62.0")
 					s = strings.ReplaceAll(s, "asyncap67", "asyncap")
 				}
 				writeFile(t, filepath.Join(root, rel), s)

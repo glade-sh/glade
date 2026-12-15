@@ -43,6 +43,7 @@ func TestRESTSObjectPatchDateNativeConformance(t *testing.T) {
 			org := testOrg()
 			addAccountForTest(&org, id, "Before patch")
 			account := org.Objects["Account"]
+			account.Definition.Fields["LastModifiedDate"] = storage.Field{APIName: "LastModifiedDate", Type: storage.FieldDateTime}
 			record := account.Records[id]
 			record.System.LastModifiedDate = modified.Format(time.RFC3339)
 			account.Records[id] = record
@@ -78,6 +79,13 @@ func TestRESTSObjectPatchDateNativeConformance(t *testing.T) {
 			}
 			if !wantChanged && stored.System.LastModifiedDate != record.System.LastModifiedDate {
 				t.Errorf("rejected PATCH changed LastModifiedDate to %q", stored.System.LastModifiedDate)
+			}
+
+			// The native run read both fields from the record endpoint after each PATCH.
+			var readback struct{ Name, LastModifiedDate string }
+			getDiscoveryLink(t, handler, path+"?fields=Name,LastModifiedDate", "", &readback)
+			if readback.Name != wantName || readback.LastModifiedDate == "" || readback.LastModifiedDate != stored.System.LastModifiedDate {
+				t.Errorf("record GET returned Name %q, LastModifiedDate %q, want %q and %q", readback.Name, readback.LastModifiedDate, wantName, stored.System.LastModifiedDate)
 			}
 		})
 	}

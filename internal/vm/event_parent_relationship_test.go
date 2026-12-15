@@ -100,7 +100,7 @@ func TestEventSubscriberUnrelatedShareRowNeighbor(t *testing.T) {
 	}
 }
 
-// Native event_subscriber_unrelated_visibility rows 2-3 count the second
+// Native event_subscriber_unrelated_visibility rows at APIs 50.0–68.0 count the second
 // publisher-owned parent when both parents have the captured share set.
 func TestEventSecondParentCapturedScope(t *testing.T) {
 	for _, change := range []string{"captured", "extra parent", "different owner", "extra share", "extra payload", "access level"} {
@@ -162,7 +162,7 @@ func TestEventSecondParentCapturedScope(t *testing.T) {
 				if change == "access level" {
 					machine.testContext.eventParentPublishedIDs[0].AccessLevelRoute = true
 				}
-				want := change == "captured" && (version == 62 || version == 67)
+				want := change == "captured"
 				if got := machine.capturedEventSubscriberCount(query); got != want {
 					t.Errorf("API %d: second parent scope = %t, want %t", version, got, want)
 				}

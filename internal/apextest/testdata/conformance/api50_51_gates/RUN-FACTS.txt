@@ -48,3 +48,5 @@ residue rows: n/a=12
   outside a Functions callback at both. The guide's "Available in API
   version 51.0 and later" is release availability with no saved-class
   cutoff (the pause/resume precedent); no version key.
+
+2026-12-06 follow-up: captured all six saved-class cases at API 52.0 through 68.0 in a temporary Developer Edition scratch org. Per-version class copies used the existing case bodies, and Tooling API confirmed the saved class versions before the named Apex tests ran. Residue was not measured. The generated Id hash values vary by record. Equality and matching hashes were observed at every added API.

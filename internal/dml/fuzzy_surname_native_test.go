@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -63,16 +64,25 @@ var surnameKnownExactDifferences = map[string][2]int{
 // NATIVE surname_keyboard/org.tsv:2 anonymous 62.0; all APIs, routes and repeats
 // are checked, including the Lead mirrors and corroboration negative controls.
 func TestFuzzySurnameNativeRows(t *testing.T) {
-	surnameNativeRows(t, surnameNativeDir, []string{"pairs1.tsv", "pairs1b.tsv", "pairs2.tsv"}, 496, 62, surnameKnownExactDifferences)
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, strconv.Itoa(version)+".0")
+	}
+	surnameNativeRows(t, surnameNativeDir, []string{"pairs1.tsv", "pairs1b.tsv", "pairs2.tsv"}, apis, 62, surnameKnownExactDifferences)
 }
 
-// NATIVE first, middle and final substitutions at both APIs and routes:
-// testdata/conformance/surname_substitution/org.tsv. Each method repeats twice.
+// NATIVE first, middle and final substitutions in
+// testdata/conformance/surname_substitution/org.tsv. Each method repeats twice
+// on both routes at every captured API version.
 func TestFuzzySurnameSubstitutionNativeRows(t *testing.T) {
-	surnameNativeRows(t, "testdata/conformance/surname_substitution/", []string{"pairs.tsv"}, 512, 64, nil)
+	surnameNativeRows(t, "testdata/conformance/surname_substitution/", []string{"pairs.tsv"}, []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0",
+		"58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0",
+		"66.0", "67.0", "68.0",
+	}, 64, nil)
 }
 
-func surnameNativeRows(t *testing.T, dir string, tables []string, observations, methods int, residuals map[string][2]int) {
+func surnameNativeRows(t *testing.T, dir string, tables, apis []string, methods int, residuals map[string][2]int) {
 	t.Helper()
 	t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", "on")
 	inputs := map[string][]map[string]string{}
@@ -84,14 +94,15 @@ func surnameNativeRows(t *testing.T, dir string, tables []string, observations, 
 	type counts struct{ total, exact, membership, falseMatches int }
 	panels := map[string]*counts{}
 	rows := surnameTable(t, dir, "org.tsv")
-	if len(rows) != observations || len(inputs) != methods {
+	const observationsPerMethodAndAPI = 2 * 2 // routes × repeats
+	if len(rows) != methods*len(apis)*observationsPerMethodAndAPI || len(inputs) != methods {
 		t.Fatalf("matrix: %d observations, %d methods", len(rows), len(inputs))
 	}
 	seenResidual := map[string]bool{}
 	seenRows := map[string]bool{}
 	for _, row := range rows {
 		key := row["method"] + "/" + row["api"] + "/" + row["route"] + "/" + row["repeat"]
-		if seenRows[key] || (row["api"] != "62.0" && row["api"] != "67.0") || (row["route"] != "anonymous" && row["route"] != "istest") || (row["repeat"] != "1" && row["repeat"] != "2") {
+		if seenRows[key] || !slices.Contains(apis, row["api"]) || (row["route"] != "anonymous" && row["route"] != "istest") || (row["repeat"] != "1" && row["repeat"] != "2") {
 			t.Fatalf("invalid or duplicate observation %s", key)
 		}
 		seenRows[key] = true

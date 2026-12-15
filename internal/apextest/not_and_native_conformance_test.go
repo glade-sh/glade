@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -13,7 +14,7 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// TestNotAndNativeConformance pins the fresh API 62/67 capture, including
+// TestNotAndNativeConformance pins the API 50–68 capture, including
 // scalar controls for the grouped semi-join, default visibility, and name case.
 func TestNotAndNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/not_and"
@@ -36,14 +37,22 @@ func TestNotAndNativeConformance(t *testing.T) {
 	if len(cases) != 20 {
 		t.Fatalf("expected 20 captured cases, got %d", len(cases))
 	}
+	apis := make(map[string]bool)
+	for major := 50; major <= 68; major++ {
+		apis[fmt.Sprintf("%d.0", major)] = true
+	}
+	routes := []struct{ name, class string }{
+		{"isTest_explicit", "NotAndExplicitTest"},
+		{"isTest_default", "NotAndDefaultTest"},
+	}
 	native := make(map[string]map[string]any)
 	lines := strings.Split(strings.TrimSpace(read("org.tsv")), "\n")
-	if lines[0] != "source_api\troute\tcase_id\tobservation" || len(lines) != 121 {
+	if lines[0] != "source_api\troute\tcase_id\tobservation" || len(lines) != 1+len(apis)*(1+len(routes))*len(cases) {
 		t.Fatal("incomplete native matrix")
 	}
 	for _, line := range lines[1:] {
 		row := strings.SplitN(line, "\t", 4)
-		if len(row) != 4 || (row[0] != "62.0" && row[0] != "67.0") ||
+		if len(row) != 4 || !apis[row[0]] ||
 			(row[1] != "anonymous" && row[1] != "isTest_explicit" && row[1] != "isTest_default") || !cases[row[2]] {
 			t.Fatalf("invalid native row: %q", line)
 		}
@@ -84,7 +93,8 @@ func TestNotAndNativeConformance(t *testing.T) {
 	}
 	t.Cleanup(EnableDiskCacheForTesting())
 	t.Cleanup(InvalidateRuntimeCaches)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
@@ -133,10 +143,7 @@ func TestNotAndNativeConformance(t *testing.T) {
 				}
 				assertObservation(t, payloads[0], api+"/anonymous")
 			})
-			for _, route := range []struct{ name, class string }{
-				{"isTest_explicit", "NotAndExplicitTest"},
-				{"isTest_default", "NotAndDefaultTest"},
-			} {
+			for _, route := range routes {
 				t.Run(route.name, func(t *testing.T) {
 					InvalidateRuntimeCaches()
 					// Each modifier twin starts cold. The uncached run comes last

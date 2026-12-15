@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -13,6 +14,9 @@ import (
 )
 
 func TestSOQLFormulaWhereDirectNativeRows(t *testing.T) {
+	const firstAPI, lastAPI = 50, 68
+	const routeCount, caseCount = 2, 40
+	const apiCount = lastAPI - firstAPI + 1
 	const fixture = "../apextest/testdata/conformance/soql_formula_where"
 	read := func(name string) []byte {
 		t.Helper()
@@ -23,13 +27,13 @@ func TestSOQLFormulaWhereDirectNativeRows(t *testing.T) {
 		return body
 	}
 	var queries []struct{ ID, Query string }
-	if err := json.Unmarshal(read("queries.json"), &queries); err != nil || len(queries) != 40 {
+	if err := json.Unmarshal(read("queries.json"), &queries); err != nil || len(queries) != caseCount {
 		t.Fatalf("native query table: %d queries, %v", len(queries), err)
 	}
 	reader := csv.NewReader(strings.NewReader(string(read("org.tsv"))))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 241 {
+	if err != nil || len(rows) != 1+apiCount*routeCount*caseCount {
 		t.Fatalf("native rows: %d rows, %v", len(rows), err)
 	}
 	want := map[string]string{}
@@ -58,8 +62,15 @@ func TestSOQLFormulaWhereDirectNativeRows(t *testing.T) {
 		object.Records[id] = storage.Record{ID: id, Object: "Account", Fields: fields}
 	}
 	org.Objects["Account"] = object
-	// Revisit both lower versions after warming the shared parsed-query cache.
-	for _, api := range []string{"68.0", "62.0", "67.0", "68.0"} {
+	// Warm the shared parsed-query cache at the latest API, then revisit it
+	// after exercising every earlier API.
+	latest := strconv.Itoa(lastAPI) + ".0"
+	versions := []string{latest}
+	for version := firstAPI; version < lastAPI; version++ {
+		versions = append(versions, strconv.Itoa(version)+".0")
+	}
+	versions = append(versions, latest)
+	for _, api := range versions {
 		org.APIVersion = api
 		for _, query := range queries {
 			t.Run(api+"/direct/"+query.ID, func(t *testing.T) {

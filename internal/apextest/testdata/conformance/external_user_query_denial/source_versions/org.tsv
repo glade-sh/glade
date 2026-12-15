@@ -1,0 +1,41 @@
+api	probe	helper_api	transport_api	observation
+50.0	PclMsgCcLeadTest.run	50.0	50.0	System.AssertException: Assertion Failed: ok
+51.0	PclMsgCcLeadTest.run	51.0	51.0	System.AssertException: Assertion Failed: ok
+52.0	PclMsgCcLeadTest.run	52.0	52.0	System.AssertException: Assertion Failed: ok
+53.0	PclMsgCcLeadTest.run	53.0	53.0	System.AssertException: Assertion Failed: ok
+54.0	PclMsgCcLeadTest.run	54.0	54.0	System.AssertException: Assertion Failed: ok
+55.0	PclMsgCcLeadTest.run	55.0	55.0	System.AssertException: Assertion Failed: ok
+56.0	PclMsgCcLeadTest.run	56.0	56.0	System.AssertException: Assertion Failed: ok
+57.0	PclMsgCcLeadTest.run	57.0	57.0	System.AssertException: Assertion Failed: ok
+58.0	PclMsgCcLeadTest.run	58.0	58.0	System.AssertException: Assertion Failed: ok
+59.0	PclMsgCcLeadTest.run	59.0	59.0	System.AssertException: Assertion Failed: ok
+60.0	PclMsgCcLeadTest.run	60.0	60.0	System.AssertException: Assertion Failed: ok
+61.0	PclMsgCcLeadTest.run	61.0	61.0	System.AssertException: Assertion Failed: ok
+62.0	PclMsgCcLeadTest.run	62.0	62.0	System.AssertException: Assertion Failed: ok
+62.0	PclMsgCcLeadTest.run	67.0	62.0	System.AssertException: Assertion Failed: System.SecurityException:Access to entity 'Lead' denied
+62.0	PclMsgCcLeadTest.run	67.0	67.0	System.AssertException: Assertion Failed: System.SecurityException:Access to entity 'Lead' denied
+63.0	PclMsgCcLeadTest.run	63.0	63.0	System.AssertException: Assertion Failed: ok
+64.0	PclMsgCcLeadTest.run	64.0	64.0	System.AssertException: Assertion Failed: ok
+65.0	PclMsgCcLeadTest.run	65.0	65.0	System.AssertException: Assertion Failed: ok
+66.0	PclMsgCcLeadTest.run	66.0	66.0	System.AssertException: Assertion Failed: ok
+67.0	PclMsgCcLeadTest.run	67.0	67.0	System.AssertException: Assertion Failed: System.SecurityException:Access to entity 'Lead' denied
+68.0	PclMsgCcLeadTest.run	68.0	68.0	System.AssertException: Assertion Failed: System.SecurityException:Access to entity 'Lead' denied
+50.0	SeededLeadCount.run	50.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+51.0	SeededLeadCount.run	51.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+52.0	SeededLeadCount.run	52.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+53.0	SeededLeadCount.run	53.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+54.0	SeededLeadCount.run	54.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+55.0	SeededLeadCount.run	55.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+56.0	SeededLeadCount.run	56.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+57.0	SeededLeadCount.run	57.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+58.0	SeededLeadCount.run	58.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+59.0	SeededLeadCount.run	59.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+60.0	SeededLeadCount.run	60.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+61.0	SeededLeadCount.run	61.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+62.0	SeededLeadCount.run	62.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+63.0	SeededLeadCount.run	63.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+64.0	SeededLeadCount.run	64.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+65.0	SeededLeadCount.run	65.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+66.0	SeededLeadCount.run	66.0	68.0	System.AssertException: Assertion Failed: admin=1 community=0
+67.0	SeededLeadCount.run	67.0	68.0	System.AssertException: Assertion Failed: admin=1 community=System.SecurityException:Access to entity 'Lead' denied
+68.0	SeededLeadCount.run	68.0	68.0	System.AssertException: Assertion Failed: admin=1 community=System.SecurityException:Access to entity 'Lead' denied

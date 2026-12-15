@@ -1,0 +1,10 @@
+API 50.0 through 68.0 coverage update
+All six fixtures ran on one fresh Developer scratch org with Person Accounts enabled.
+Scratch org ready at 2026-12-02 00:17 UTC. Deletion verified against its Dev Hub signup record at 2026-12-02 00:42 UTC.
+Salesforce CLI 2.159.7 deployed the metadata. Anonymous Apex and synchronous tests used its Apex SOAP and Tooling API transports.
+Captured source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+New observations    102
+
+Versioned the fixture project, both Apex classes and the Flow metadata. The shared metadata validation failed at package APIs 50.0 through 58.0. Each affected route and case records the blocking component diagnostic. The first successful shared deployment used API 59.0. For deployable packages, the named test was deployed separately, and each anonymous permission state was established in a preceding transaction.
+
+Two crossed native check-only deployments used Metadata API transport 67.0. Flow source 50.0 with package 67.0 validated. Flow source 62.0 with package 50.0 failed with "Property 'customErrors' not valid in version 50.0".

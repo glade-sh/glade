@@ -67,3 +67,18 @@ func localRequestOriginAllowed(r *http.Request) bool {
 	}
 	return originPort == targetPort
 }
+
+func directLoopbackRequest(r *http.Request) bool {
+	if trustedProxy, _ := r.Context().Value(proxyAuthorityContextKey{}).(bool); trustedProxy {
+		return false
+	}
+	peer, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil || !net.ParseIP(peer).IsLoopback() {
+		return false
+	}
+	host := r.Host
+	if parsed, _, err := net.SplitHostPort(host); err == nil {
+		host = parsed
+	}
+	return strings.EqualFold(host, "localhost") || net.ParseIP(strings.Trim(host, "[]")).IsLoopback()
+}

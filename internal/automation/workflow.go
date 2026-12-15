@@ -2,6 +2,7 @@ package automation
 
 import (
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"sort"
@@ -24,6 +25,21 @@ type Index struct {
 	Workflows              []Workflow              `json:"workflows,omitempty"`
 	Flows                  []Flow                  `json:"flows,omitempty"`
 	Diagnostics            []diagnostic.Diagnostic `json:"diagnostics,omitempty"`
+}
+
+// FlowMetadataVersionError reports Flow components rejected by the package
+// API version. A runtime or a bound database cannot use that project snapshot.
+func (idx Index) FlowMetadataVersionError() error {
+	var rejected []string
+	for _, d := range idx.Diagnostics {
+		if d.Code == flowMetadataVersionDiagnostic {
+			rejected = append(rejected, flowFileName(d.File)+": "+d.Message)
+		}
+	}
+	if len(rejected) == 0 {
+		return nil
+	}
+	return errors.New(strings.Join(rejected, "\n"))
 }
 
 type Workflow struct {
@@ -132,7 +148,7 @@ func LoadProject(p project.Project, metadataReaders ...func(string) ([]byte, err
 	flowDefinitions := flowProjectRelationshipDefinitions(p, schemaLoader)
 	flowPaths := make([]string, 0, len(p.FlowFiles))
 	for _, path := range p.FlowFiles {
-		flow, diagnostics, err := loadFlowWith(p.ReadFile, path, flowDefinitions)
+		flow, diagnostics, err := loadFlowWith(p.ReadFile, path, p.SourceAPIVersion, flowDefinitions)
 		if err != nil {
 			idx.Diagnostics = append(idx.Diagnostics, loadFailure(path, "flow", flowFileName(path), err))
 			continue
@@ -159,6 +175,39 @@ func LoadProject(p project.Project, metadataReaders ...func(string) ([]byte, err
 	}
 	if err := flowCoreValidateProjectDeleteFilters(p, &idx); err != nil {
 		return Index{}, err
+	}
+
+	if order := p.ProcessBuilderPackageOrder(); len(order) != 0 {
+		packageOrder := make(map[string]int, len(order))
+		for i, path := range order {
+			packageOrder[path] = i + 1
+		}
+		processes := make(map[string][]*storage.FlowRule)
+		for i := range idx.Flows {
+			flow := &idx.Flows[i]
+			for j := range flow.Rules {
+				rule := &flow.Rules[j]
+				if rule.Active && strings.EqualFold(strings.TrimSpace(rule.ProcessType), "Workflow") {
+					object := strings.ToLower(flow.ObjectName)
+					processes[object] = append(processes[object], rule)
+				}
+			}
+		}
+		// Apply registration order to a tied pair in distinct manifest packages.
+		for _, pair := range processes {
+			if len(pair) != 2 || pair[0].TriggerOrder != pair[1].TriggerOrder {
+				continue
+			}
+			first := packageOrder[p.PackagePathForFile(pair[0].File)]
+			second := packageOrder[p.PackagePathForFile(pair[1].File)]
+			if first == 0 || second == 0 || first == second {
+				continue
+			}
+			if first > second {
+				pair[0], pair[1] = pair[1], pair[0]
+			}
+			pair[0].ProcessRegistrationOrder, pair[1].ProcessRegistrationOrder = 1, 2
+		}
 	}
 	sort.Slice(idx.Workflows, func(i, j int) bool { return idx.Workflows[i].ObjectName < idx.Workflows[j].ObjectName })
 	sort.Slice(idx.Flows, func(i, j int) bool { return idx.Flows[i].ObjectName < idx.Flows[j].ObjectName })

@@ -6,3 +6,7 @@ R3G3-25_standard_istest	65.0	istest	true	Fail	ORACLE object=true field=true dml=
 R3G3-25_standard_istest	66.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	66.0	n/a	n/a
 R3G3-25_standard_istest	67.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	67.0	n/a	n/a
 R3G3-25_standard_istest	68.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	68.0	n/a	n/a
+R3G3-25_standard_istest	58.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	58.0	n/a	n/a
+R3G3-25_standard_istest	59.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	59.0	n/a	n/a
+R3G3-25_standard_istest	60.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	60.0	n/a	n/a
+R3G3-25_standard_istest	61.0	istest	true	Fail	ORACLE object=true field=true dml=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY	61.0	n/a	n/a

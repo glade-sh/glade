@@ -1,0 +1,65 @@
+2026-11-30 UTC, 06:04 through 06:31. API 62.0 and 67.0, anonymous Apex.
+Eight fresh Developer scratch orgs on environment-provided Dev Hubs. List custom
+settings enabled. Only the synthetic project was deployed. The executing user
+received RankOrderAccess. Repository oracle-native scratch_session and
+deploy_project managed the orgs and schema. Each sf apex run selected its API.
+The table retains USER_DEBUG payloads in emitted order and the platform's full
+exception text for rejected reads. Each observation ran three times per API.
+All eight Dev Hub ScratchOrgInfo records reported Deleted. A final org list
+contained none of the eight scratch orgs.
+
+o1 and o2 (342 observations each)
+One committed seed transaction per org. Both used the same 17 logical rows
+per regular object and list setting. For i=0..16 the insert permutations were
+(7*i+3) mod 17 and (5*i+9) mod 17. Each metadata record was deployed in its
+own transaction in the corresponding order. SOQL reads occurred after commit.
+Id-only projections mapped back to Code__c using a separate query. The two
+text Name fields included a three-way tie. Multiple children shared one
+parent. The coded text, Boolean and external-id values varied independently
+of insertion. The static SOQL statements in project/anonymous are the queries
+under measurement. Controls include explicit sorting, empty prefix results,
+a missing column and an invalid object in a multi-name describe call.
+
+Every unordered custom-object query produced the corresponding explicit Id
+sequence restricted to the matching labels. Across permutations the nontrivial
+sequences changed. These rows cannot distinguish insertion from Id order.
+The setting key sequence followed insertion. The metadata query and metadata
+keys returned Key00 through Key16 in both orgs.
+
+o3 and o4 (48 observations each)
+The same describe script ran after seeding the corresponding data permutation.
+Objects were deployed separately in the following orders (API suffixes omitted).
+o3: Cfg, RankParent, RankText, RankList, RankIndex, RankAuto
+o4: RankList, RankParent, RankAuto, RankIndex, RankText, Cfg
+The extra record type is project/supplemental/Alpha.recordType-meta.xml with
+label Zinnia. Record types were deployed separately, in developer-name orders
+West/Alpha/Central/East and East/West/Central/Alpha. These orgs deployed the
+original metadata records as one batch.
+The selected global keys changed order. This probe projects the synthetic
+child relationships. The mixed field map, child relationships,
+picklist values and multi-name describes agreed. By-name record type keys
+visited the sorted labels and then Master, including when Alpha sorted first
+as a developer name and Zinnia sorted last as a label.
+
+o5 and o6 (30 observations each)
+Deployed the same object schema with the 17 supplemental metadata records in
+place of the original Key records, one deployment per record. Logical row n
+has label Label(16-n), zero padded. The two original permutations selected n.
+The unfiltered DeveloperName projection and getAll keys agreed case for case.
+Their case-sensitive sequence differed from explicit DeveloperName ascending
+and descending sorts. The explicit Id control returned different permutations
+in the two orgs. The regression replays singleton metadata installs and checks
+the explicit Id control against the local record Ids and the native members.
+
+o7 and o8 (12 observations each)
+Same schema deployments and seeds as o3 and o4. The unfiltered child list for
+RankParent contained 58 child-object, field, relationship-name triples.
+RankIndex had 55. Every sequence agreed across APIs, repeats and permutations.
+They visited child object names in ascending order, then the fields within a
+child. Each sequence includes 27 unnamed platform relationships. The replay
+compares the complete ordered triples, including entries with a null name.
+
+Table format
+cases.tsv selects the source and API. org.tsv has one row per emitted shape
+within each case. A quoted empty TSV field is the observed empty sequence.
+Reads after the two data seeds share org state but have separate transactions.

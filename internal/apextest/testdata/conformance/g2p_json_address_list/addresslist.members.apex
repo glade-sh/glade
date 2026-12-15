@@ -1,0 +1,1 @@
+public class Crate { public List<System.Address> items; }

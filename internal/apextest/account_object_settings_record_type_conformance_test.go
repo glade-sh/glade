@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -19,13 +20,16 @@ var accountObjectSettingsKnownGaps = map[string]string{}
 
 // TestAccountObjectSettingsRecordTypeNativeConformance replays the
 // account_object_settings_record_type capture (fresh Developer scratch org
-// whose definition sets objectSettings.account.defaultRecordType, API 62.0
-// and 67.0, anonymous and isTest): static and dynamic Account.RecordTypeId,
+// with an active, unavailable Account record type, APIs 50.0 through 68.0,
+// anonymous and isTest): static and dynamic Account.RecordTypeId,
 // its describe, record type infos and inserts.
 func TestAccountObjectSettingsRecordTypeNativeConformance(t *testing.T) {
 	native := accountCaptureNativeRows(t, accountObjectSettingsFixture)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.ApexCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
+			if len(native[api]["anonymous"]) != 24 || len(native[api]["istest"]) != 13 {
+				t.Fatal("incomplete native record-type observations")
+			}
 			index := loadTestIndex(t, accountCaptureProject(t, accountObjectSettingsFixture, api))
 			org := capturedFixtureOrg(t, index, api)
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, LinkProject: true})

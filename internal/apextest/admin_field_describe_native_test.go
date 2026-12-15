@@ -12,8 +12,8 @@ func TestAdminFieldDescribeNativeConformance(t *testing.T) {
 	base := filepath.Join("testdata", "conformance")
 	fixture := filepath.Join(base, "admin_field_describe")
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
-	if len(rows) != 32 {
-		t.Fatalf("got %d native rows, want 26 describe cells and six replay cells", len(rows))
+	if len(rows) != 36 {
+		t.Fatalf("got %d native rows, want 30 describe cells and six replay cells", len(rows))
 	}
 	seen := map[string]bool{}
 	for _, row := range rows {

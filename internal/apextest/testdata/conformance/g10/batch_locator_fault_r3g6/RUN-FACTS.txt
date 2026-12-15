@@ -1,0 +1,8 @@
+Native recapture on 2026-12-06 UTC (cap50-012).
+API 50.0–61.0, 63.0–66.0, and 68.0 were captured in one Developer
+scratch org. Deployed a copy of the batch and its test at each source API,
+with the batch error event trigger pinned to 62.0. Anonymous Apex submitted
+each batch at its source API, then read the completed job and event after
+delivery. The saved test reported the state after Test.stopTest and after
+explicit event delivery. Both routes reproduced the API 62.0 control.
+The Tooling API confirmed the deployed Apex component versions.

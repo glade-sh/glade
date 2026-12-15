@@ -15,6 +15,11 @@ type ExecutionContext struct {
 	Language           string
 	// RESTProjection builds nested parent records and retains selected nulls.
 	RESTProjection bool
+	// CommittedQueryPopulation indicates that the candidate records reflect
+	// the committed population used to choose a name-index or table scan.
+	CommittedQueryPopulation bool
+	// IsolatedTestQuery identifies a saved Database.query against test data.
+	IsolatedTestQuery bool
 	// SeparateRelationshipIDs keeps parent identity out of projected fields.
 	SeparateRelationshipIDs bool
 	// SourceRecordIDs restricts a query handle refresh to its captured storage keys.
@@ -22,6 +27,9 @@ type ExecutionContext struct {
 	// Locale is the user's LocaleSidKey for collation and field case rules.
 	Locale         string
 	textComparator *textComparator
+	// singleParentLookup lets a child range use the selected parent's foreign
+	// key bucket when an equality lookup resolved to a single parent.
+	singleParentLookup bool
 	// FormatDatetime renders a stored Datetime for FORMAT() in the user's
 	// time zone and locale.
 	FormatDatetime       func(text string) (string, bool)

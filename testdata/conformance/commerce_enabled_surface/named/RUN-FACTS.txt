@@ -1,0 +1,2 @@
+Observed 2026-12-06 UTC in a Developer scratch org with B2BCommerce and Communities.
+Deployed the fixture Commerce settings with contract pricing enabled. Submitted each named Apex declaration in cases.json in a public class whose metadata API version matched the row. Recorded the Metadata API compile diagnostic. Both API 68.0 declarations deployed as controls.

@@ -94,15 +94,15 @@ func (vm *VM) namedStandardEventPublishMode(value Value, route platformEventPubl
 	if !ok {
 		return 0
 	}
-	// API 68 anonymous callers get failed SaveResults from saved helpers
-	// for EventBus.publish and Database.insertImmediate. See the native
-	// event_publish_forwarding and share_mdt_event_runas fixtures.
+	// At API 68, saved helpers return failed SaveResults to anonymous callers
+	// for EventBus.publish, Database.insertImmediate, and partial scalar
+	// Database.insert. See standard_event_route_twins and event_publish_forwarding.
 	switch {
 	case major >= 50 && major < platformEventTestSaveResultAPIVersion && vm.testContext != nil:
 		return 1
 	case major == platformEventTestSaveResultAPIVersion,
 		major > platformEventTestSaveResultAPIVersion && vm.testContext != nil,
-		major == 68 && (route == eventBusPublishDefault || route == databaseInsertImmediateEvent):
+		major == 68 && (route == eventBusPublishDefault || route == databaseInsertImmediateEvent || route == databaseInsertEvent):
 		return -1
 	}
 	return 0

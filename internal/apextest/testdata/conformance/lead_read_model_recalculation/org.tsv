@@ -3,3 +3,37 @@ PclEditA	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Fail
 PclEditA	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
 PclEditB	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=10|updCase=ok|updLead=System.DmlException:Update failed. F
 PclEditB	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=10|updCase=ok|updLead=System.DmlException:Update failed. F
+PclEditA	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
+PclEditA	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
+PclEditA	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
+PclEditA	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
+PclEditA	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=10|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
+PclEditA	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	65.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
+PclEditA	66.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditA	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=11|uraLead=11|updCase=ok|updLead=ok
+PclEditB	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	65.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	66.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]
+PclEditB	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: uraCase=10|uraLead=10|updCase=System.DmlException|updLead=System.DmlException:Update failed. First exception on row 0 with id [ID]

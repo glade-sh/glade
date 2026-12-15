@@ -1,0 +1,21 @@
+These ledger entries describe review activity. Each lacks a Salesforce operation with an observable result.
+The Site introduction refers to the three questions that follow it in the source ledger.
+The Knowledge source pointer continues the setting-only Developer picklist question.
+Original question ledger d384e909cf54b6201ef3ffae452621d102a02472, advisor/oracle/NEIGHBOR-PROBES.jsonl, lines 6–9 and 22–23.
+Row 6. Sender test and scratch-revert report, first half.
+Row 7. Continuation of the sender test report and its suite-selection note.
+Row 8. Elapsed time for the sender review.
+Row 13. Elapsed time for the Site review.
+Row 20. Annotation test and scratch-revert report, first half.
+Row 21. Continuation of the annotation test report and its suite-selection note.
+Row 22. Elapsed time for the annotation review.
+Row 26. Apex gate test report and local harness-selection note, first half.
+Row 27. Continuation of the Apex gate harness-selection note.
+Row 29. Local review report that a project test expression matched zero tests.
+Row 30. Elapsed time for the Apex gate review.
+Row 35. Knowledge test and scratch-revert report, first half.
+Row 36. Continuation of the Knowledge scratch-revert and restoration report.
+Row 37. Elapsed time for the Knowledge review.
+Row 42. Server test and scratch-revert report, first half.
+Row 43. Continuation of the server restoration report and its suite-selection note.
+Row 44. Elapsed time for the server review.

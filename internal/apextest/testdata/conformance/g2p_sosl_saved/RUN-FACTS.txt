@@ -1,0 +1,3 @@
+Captured 2026-12-02T22:16:01.260658+00:00 on Developer with Quotes and Communities enabled and the original Probe Item object. Each saved class uses the source of entity_definition_sosl/project/force-app/main/default/classes/EntitySoslProbe.cls with a unique class name and source version. Tooling executeAnonymous calls the saved class at its declared API. Each transaction verified that the alternate custom label object was absent. Names are sorted by the original Apex after the native search limit.
+
+The disposable scratch org used for the independent 2026-12-02 capture was deleted. The Dev Hub returned zero matching ActiveScratchOrg records after deletion.

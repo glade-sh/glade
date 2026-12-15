@@ -3,6 +3,7 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -98,6 +99,9 @@ func malformedCLIRunner(t *testing.T, caseNumber int) func([]string) {
 
 func runMalformedProjects(t *testing.T, manifests []string, firstManifest int) {
 	t.Helper()
+	// Keep upward walks from the malformed manifests and configs inside
+	// this test's tree, where they can find earlier malformed projects.
+	casesDir := filepath.Join(t.TempDir(), "inputs", "projects")
 	run := malformedCLIRunner(t, firstManifest*len(malformedProjectConfigs)*len(malformedProjectCommands))
 	apex := []string{
 		``, `{`, `}`, `public class A {`, `public class A { void m() { Account a = [SELECT`, `public class A extends A {}`, `public class A implements A {}`, `interface A extends A {}`, `class B extends C {} class C extends B {}`,
@@ -117,7 +121,8 @@ func runMalformedProjects(t *testing.T, manifests []string, firstManifest int) {
 		for ci, c := range malformedProjectConfigs {
 			// Pair inputs diagonally so each hostile value is seen without a full cross product.
 			a, m, o := apex[(si+ci)%len(apex)], metas[(si*3+ci)%len(metas)], objs[(si+ci*2)%len(objs)]
-			dir := t.TempDir()
+			caseNumber := si*len(malformedProjectConfigs) + ci + 1
+			dir := filepath.Join(casesDir, fmt.Sprintf("%03d", caseNumber))
 			writeMalformedProject(t, dir, s, c, a, m, o)
 			if err := os.Chdir(dir); err != nil {
 				t.Fatal(err)
@@ -130,10 +135,11 @@ func runMalformedProjects(t *testing.T, manifests []string, firstManifest int) {
 }
 
 func TestRunMalformedFlagValuesNeverPanic(t *testing.T) {
+	// Keep --project ../../.. and the absolute project path in the fixture.
+	dir := filepath.Join(t.TempDir(), "inputs", "projects", "flags")
 	projectCount := (len(malformedPathManifests) + len(malformedMetadataManifests)) * len(malformedProjectConfigs)
 	run := malformedCLIRunner(t, projectCount*len(malformedProjectCommands))
 	flagValues := []string{"", "-1", "0", "99999999999999999999", "NaN", "x", "../../..", "/", "\x00", "-", "--", "=", "a=b", "1e999"}
-	dir := t.TempDir()
 	writeMalformedProject(t, dir, `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`, ``, `public class A { public static Integer f() { return 1; } }`, `<ApexClass><apiVersion>67.0</apiVersion></ApexClass>`, `<CustomObject/>`)
 	if err := os.Chdir(dir); err != nil {
 		t.Fatal(err)
@@ -143,6 +149,9 @@ func TestRunMalformedFlagValuesNeverPanic(t *testing.T) {
 	for _, cmd := range []string{"exec", "test", "check", "parse", "inspect", "schema", "report", "refactor", "config", "explain", "examples", "completion", "profile", "editor"} {
 		for _, f := range flags {
 			for _, v := range flagValues {
+				if f == "--project" && v == "/" {
+					v = dir
+				}
 				run([]string{cmd, f, v, "System.debug(1);"})
 			}
 		}

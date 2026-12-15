@@ -48,6 +48,7 @@ type Query struct {
 
 	// selectFieldOffsets parallels Fields in the parsed SELECT list.
 	selectFieldOffsets []int
+	groupBySpans       [][2]int
 
 	// TimeZoneID is the user zone the query was parsed for; convertTimezone()
 	// in grouped date functions shifts into it.
@@ -80,6 +81,15 @@ func (q Query) SelectFieldOffset(index int) int {
 		return -1
 	}
 	return q.selectFieldOffsets[index]
+}
+
+// GroupByFieldSpan returns the written grouping operand before alias rewriting.
+func (q Query) GroupByFieldSpan(index int) (start, end int) {
+	if index >= 0 && index < len(q.groupBySpans) {
+		span := q.groupBySpans[index]
+		return span[0], span[1]
+	}
+	return 0, 0
 }
 
 // fromRelationship retains an additional FROM path in source order.
@@ -118,9 +128,10 @@ func (q Query) childHasFromRelationships() bool {
 }
 
 type OrderSpec struct {
-	Field string
-	Desc  bool
-	Nulls string
+	FieldSpan [2]int `json:"-"`
+	Field     string
+	Desc      bool
+	Nulls     string
 
 	// RewrittenAggregate distinguishes a selected aggregate expression from
 	// an author-written exprN selector.
@@ -129,6 +140,14 @@ type OrderSpec struct {
 	// textComparator carries the running user’s locale for text ordering.
 	textComparator *textComparator
 }
+
+// InvalidChildOffset reports the SOQL restriction on paginating child rows.
+func (q Query) InvalidChildOffset(child Query) bool {
+	return child.HasOffset && (!q.HasLimit || q.Limit != 1 || q.LimitBind != "")
+}
+
+const ChildOffsetMessage = "SOQL OFFSET clause may not appear in a sub-query where the parent query retrieves more than one record"
+
 type ChildQuery struct {
 	Relationship string
 	Query        Query
@@ -169,7 +188,18 @@ type Aggregate struct {
 	// textComparator supplies secondary strength for MIN and MAX over text.
 	textComparator *textComparator
 }
+
+// HavingField returns the path bound against GROUP BY and the FROM aliases.
+func (c Condition) HavingField() string {
+	if c.boundHavingField != "" {
+		return c.boundHavingField
+	}
+	return c.Field
+}
+
 type Condition struct {
+	FieldSpan        [2]int `json:"-"`
+	boundHavingField string
 	// ResolvedLookupField marks a null comparison whose field was resolved by
 	// saved Apex SYSTEM_MODE lookup policy on this execution's condition copy.
 	ResolvedLookupField bool `json:"-"`
@@ -209,8 +239,9 @@ type Condition struct {
 	// the amounts; only an Id or reference comparison reads the IDs.
 	bareIDSpellings map[string][]storage.Value
 	// bareIDValues is Values with those amounts read as IDs, resolved once at
-	// parse time for the bareIDSourceLen values the list then held.
+	// parse time for the original operands.
 	bareIDValues    []storage.Value
+	bareIDSource    *storage.Value
 	bareIDSourceLen int
 }
 type Result struct {

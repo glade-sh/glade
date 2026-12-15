@@ -1,379 +1,3592 @@
 case	api	route	observation
+a_b_addAfter	50.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	51.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	52.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	53.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	54.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	55.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	56.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	57.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	58.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	59.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	60.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	61.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
 a_b_addAfter	62.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	63.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	64.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	65.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	66.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
 a_b_addAfter	67.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_addAfter	68.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_b_base	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_b_base	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_b_base	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_base	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_b_beforeStart	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_b_beforeStart	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_beforeStart	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_clearAfter	50.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	51.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	52.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	53.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	54.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	55.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	56.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	57.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	58.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	59.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	60.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	61.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_b_clearAfter	62.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	63.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	64.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	65.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	66.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_b_clearAfter	67.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_clearAfter	68.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_inline	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_b_inline	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_b_inline	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_inline	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_b_limits	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
 a_b_limits	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
 a_b_limits	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_limits	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_b_none	50.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	51.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	52.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	53.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	54.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	55.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	56.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	57.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	58.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	59.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	60.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	61.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_b_none	62.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	63.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	64.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	65.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	66.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_b_none	67.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_none	68.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_b_override	50.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	51.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	52.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	53.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	54.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	55.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	56.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	57.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	58.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	59.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	60.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	61.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_b_override	62.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	63.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	64.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	65.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	66.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_b_override	67.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_override	68.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setAfter	50.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	51.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	52.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	53.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	54.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	55.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	56.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	57.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	58.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	59.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	60.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	61.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
 a_b_setAfter	62.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	63.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	64.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	65.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	66.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
 a_b_setAfter	67.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setAfter	68.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_b_setInside	50.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	51.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	52.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	53.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	54.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	55.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	56.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	57.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	58.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	59.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	60.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	61.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_b_setInside	62.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	63.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	64.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	65.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	66.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_b_setInside	67.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_b_setInside	68.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_addAfter	50.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	51.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	52.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	53.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	54.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	55.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	56.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	57.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	58.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	59.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	60.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	61.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
 a_f_addAfter	62.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	63.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	64.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	65.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	66.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
 a_f_addAfter	67.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_addAfter	68.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_f_base	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_f_base	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_f_base	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_base	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_f_beforeStart	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_f_beforeStart	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_beforeStart	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_clearAfter	50.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	51.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	52.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	53.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	54.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	55.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	56.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	57.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	58.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	59.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	60.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	61.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_f_clearAfter	62.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	63.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	64.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	65.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	66.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_f_clearAfter	67.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_clearAfter	68.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_inline	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_f_inline	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_f_inline	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_inline	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_f_limits	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
 a_f_limits	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
 a_f_limits	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_limits	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_f_none	50.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	51.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	52.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	53.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	54.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	55.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	56.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	57.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	58.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	59.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	60.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	61.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_f_none	62.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	63.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	64.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	65.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	66.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_f_none	67.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_none	68.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_f_override	50.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	51.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	52.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	53.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	54.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	55.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	56.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	57.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	58.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	59.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	60.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	61.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_f_override	62.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	63.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	64.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	65.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	66.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_f_override	67.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_override	68.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setAfter	50.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	51.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	52.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	53.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	54.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	55.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	56.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	57.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	58.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	59.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	60.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	61.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
 a_f_setAfter	62.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	63.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	64.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	65.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	66.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
 a_f_setAfter	67.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setAfter	68.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_f_setInside	50.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	51.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	52.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	53.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	54.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	55.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	56.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	57.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	58.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	59.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	60.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	61.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_f_setInside	62.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	63.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	64.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	65.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	66.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_f_setInside	67.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_f_setInside	68.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_addAfter	50.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	51.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	52.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	53.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	54.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	55.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	56.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	57.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	58.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	59.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	60.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	61.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
 a_q_addAfter	62.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	63.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	64.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	65.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	66.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
 a_q_addAfter	67.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_addAfter	68.0	istest	{"asyncSaw": "[A,B,C,E]@sosl=1@isTest=true", "syncAfter": "[A,B,C,E]"}
+a_q_base	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_q_base	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_q_base	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_base	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_q_beforeStart	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_q_beforeStart	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_beforeStart	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_clearAfter	50.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	51.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	52.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	53.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	54.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	55.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	56.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	57.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	58.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	59.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	60.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	61.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_q_clearAfter	62.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	63.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	64.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	65.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	66.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_q_clearAfter	67.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_clearAfter	68.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_inline	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_q_inline	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
 a_q_inline	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_inline	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]"}
+a_q_limits	50.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	51.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	52.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	53.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	54.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	55.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	56.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	57.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	58.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	59.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	60.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	61.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
 a_q_limits	62.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	63.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	64.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	65.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	66.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
 a_q_limits	67.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_limits	68.0	istest	{"asyncSaw": "[A,C,E]@sosl=1@isTest=true", "syncAfter": "[A,C,E]@sosl=1"}
+a_q_none	50.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	51.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	52.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	53.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	54.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	55.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	56.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	57.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	58.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	59.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	60.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	61.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_q_none	62.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	63.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	64.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	65.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	66.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
 a_q_none	67.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_none	68.0	istest	{"asyncSaw": "[]@sosl=1@isTest=true", "syncAfter": "[]"}
+a_q_override	50.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	51.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	52.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	53.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	54.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	55.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	56.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	57.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	58.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	59.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	60.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	61.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_q_override	62.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	63.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	64.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	65.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	66.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_q_override	67.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_override	68.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setAfter	50.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	51.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	52.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	53.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	54.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	55.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	56.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	57.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	58.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	59.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	60.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	61.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
 a_q_setAfter	62.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	63.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	64.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	65.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	66.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
 a_q_setAfter	67.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setAfter	68.0	istest	{"asyncSaw": "[B,D]@sosl=1@isTest=true", "syncAfter": "[B,D]"}
+a_q_setInside	50.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	51.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	52.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	53.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	54.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	55.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	56.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	57.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	58.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	59.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	60.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	61.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_q_setInside	62.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	63.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	64.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	65.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	66.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
 a_q_setInside	67.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+a_q_setInside	68.0	istest	{"asyncSaw": "set-ok|[F]@sosl=1@isTest=true", "syncAfter": "[F]"}
+allUnq10_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 allUnq10_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 allUnq10_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq10_nf	50.0	istest	
+allUnq10_nf	51.0	istest	
+allUnq10_nf	52.0	istest	
+allUnq10_nf	53.0	istest	
+allUnq10_nf	54.0	istest	
+allUnq10_nf	55.0	istest	
+allUnq10_nf	56.0	istest	
+allUnq10_nf	57.0	istest	
+allUnq10_nf	58.0	istest	
+allUnq10_nf	59.0	istest	
+allUnq10_nf	60.0	istest	
+allUnq10_nf	61.0	istest	
 allUnq10_nf	62.0	istest	
+allUnq10_nf	63.0	istest	
+allUnq10_nf	64.0	istest	
+allUnq10_nf	65.0	istest	
+allUnq10_nf	66.0	istest	
 allUnq10_nf	67.0	istest	
+allUnq10_nf	68.0	istest	
+allUnq10_sub	50.0	istest	A,D,H,L
+allUnq10_sub	51.0	istest	A,D,H,L
+allUnq10_sub	52.0	istest	A,D,H,L
+allUnq10_sub	53.0	istest	A,D,H,L
+allUnq10_sub	54.0	istest	A,D,H,L
+allUnq10_sub	55.0	istest	A,D,H,L
+allUnq10_sub	56.0	istest	A,D,H,L
+allUnq10_sub	57.0	istest	A,D,H,L
+allUnq10_sub	58.0	istest	A,D,H,L
+allUnq10_sub	59.0	istest	A,D,H,L
+allUnq10_sub	60.0	istest	A,D,H,L
+allUnq10_sub	61.0	istest	A,D,H,L
 allUnq10_sub	62.0	istest	A,D,H,L
+allUnq10_sub	63.0	istest	A,D,H,L
+allUnq10_sub	64.0	istest	A,D,H,L
+allUnq10_sub	65.0	istest	A,D,H,L
+allUnq10_sub	66.0	istest	A,D,H,L
 allUnq10_sub	67.0	istest	A,D,H,L
+allUnq10_sub	68.0	istest	A,D,H,L
+allUnq7_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 allUnq7_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 allUnq7_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+allUnq7_nf	50.0	istest	
+allUnq7_nf	51.0	istest	
+allUnq7_nf	52.0	istest	
+allUnq7_nf	53.0	istest	
+allUnq7_nf	54.0	istest	
+allUnq7_nf	55.0	istest	
+allUnq7_nf	56.0	istest	
+allUnq7_nf	57.0	istest	
+allUnq7_nf	58.0	istest	
+allUnq7_nf	59.0	istest	
+allUnq7_nf	60.0	istest	
+allUnq7_nf	61.0	istest	
 allUnq7_nf	62.0	istest	
+allUnq7_nf	63.0	istest	
+allUnq7_nf	64.0	istest	
+allUnq7_nf	65.0	istest	
+allUnq7_nf	66.0	istest	
 allUnq7_nf	67.0	istest	
+allUnq7_nf	68.0	istest	
+allUnq7_sub	50.0	istest	A,D,H,L
+allUnq7_sub	51.0	istest	A,D,H,L
+allUnq7_sub	52.0	istest	A,D,H,L
+allUnq7_sub	53.0	istest	A,D,H,L
+allUnq7_sub	54.0	istest	A,D,H,L
+allUnq7_sub	55.0	istest	A,D,H,L
+allUnq7_sub	56.0	istest	A,D,H,L
+allUnq7_sub	57.0	istest	A,D,H,L
+allUnq7_sub	58.0	istest	A,D,H,L
+allUnq7_sub	59.0	istest	A,D,H,L
+allUnq7_sub	60.0	istest	A,D,H,L
+allUnq7_sub	61.0	istest	A,D,H,L
 allUnq7_sub	62.0	istest	A,D,H,L
+allUnq7_sub	63.0	istest	A,D,H,L
+allUnq7_sub	64.0	istest	A,D,H,L
+allUnq7_sub	65.0	istest	A,D,H,L
+allUnq7_sub	66.0	istest	A,D,H,L
 allUnq7_sub	67.0	istest	A,D,H,L
+allUnq7_sub	68.0	istest	A,D,H,L
+fmtDash10_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtDash10_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtDash10_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash10_nf	50.0	istest	
+fmtDash10_nf	51.0	istest	
+fmtDash10_nf	52.0	istest	
+fmtDash10_nf	53.0	istest	
+fmtDash10_nf	54.0	istest	
+fmtDash10_nf	55.0	istest	
+fmtDash10_nf	56.0	istest	
+fmtDash10_nf	57.0	istest	
+fmtDash10_nf	58.0	istest	
+fmtDash10_nf	59.0	istest	
+fmtDash10_nf	60.0	istest	
+fmtDash10_nf	61.0	istest	
 fmtDash10_nf	62.0	istest	
+fmtDash10_nf	63.0	istest	
+fmtDash10_nf	64.0	istest	
+fmtDash10_nf	65.0	istest	
+fmtDash10_nf	66.0	istest	
 fmtDash10_nf	67.0	istest	
+fmtDash10_nf	68.0	istest	
+fmtDash10_sub	50.0	istest	A,D,H,L
+fmtDash10_sub	51.0	istest	A,D,H,L
+fmtDash10_sub	52.0	istest	A,D,H,L
+fmtDash10_sub	53.0	istest	A,D,H,L
+fmtDash10_sub	54.0	istest	A,D,H,L
+fmtDash10_sub	55.0	istest	A,D,H,L
+fmtDash10_sub	56.0	istest	A,D,H,L
+fmtDash10_sub	57.0	istest	A,D,H,L
+fmtDash10_sub	58.0	istest	A,D,H,L
+fmtDash10_sub	59.0	istest	A,D,H,L
+fmtDash10_sub	60.0	istest	A,D,H,L
+fmtDash10_sub	61.0	istest	A,D,H,L
 fmtDash10_sub	62.0	istest	A,D,H,L
+fmtDash10_sub	63.0	istest	A,D,H,L
+fmtDash10_sub	64.0	istest	A,D,H,L
+fmtDash10_sub	65.0	istest	A,D,H,L
+fmtDash10_sub	66.0	istest	A,D,H,L
 fmtDash10_sub	67.0	istest	A,D,H,L
+fmtDash10_sub	68.0	istest	A,D,H,L
+fmtDash7_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtDash7_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtDash7_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtDash7_nf	50.0	istest	
+fmtDash7_nf	51.0	istest	
+fmtDash7_nf	52.0	istest	
+fmtDash7_nf	53.0	istest	
+fmtDash7_nf	54.0	istest	
+fmtDash7_nf	55.0	istest	
+fmtDash7_nf	56.0	istest	
+fmtDash7_nf	57.0	istest	
+fmtDash7_nf	58.0	istest	
+fmtDash7_nf	59.0	istest	
+fmtDash7_nf	60.0	istest	
+fmtDash7_nf	61.0	istest	
 fmtDash7_nf	62.0	istest	
+fmtDash7_nf	63.0	istest	
+fmtDash7_nf	64.0	istest	
+fmtDash7_nf	65.0	istest	
+fmtDash7_nf	66.0	istest	
 fmtDash7_nf	67.0	istest	
+fmtDash7_nf	68.0	istest	
+fmtDash7_sub	50.0	istest	A,D,H,L
+fmtDash7_sub	51.0	istest	A,D,H,L
+fmtDash7_sub	52.0	istest	A,D,H,L
+fmtDash7_sub	53.0	istest	A,D,H,L
+fmtDash7_sub	54.0	istest	A,D,H,L
+fmtDash7_sub	55.0	istest	A,D,H,L
+fmtDash7_sub	56.0	istest	A,D,H,L
+fmtDash7_sub	57.0	istest	A,D,H,L
+fmtDash7_sub	58.0	istest	A,D,H,L
+fmtDash7_sub	59.0	istest	A,D,H,L
+fmtDash7_sub	60.0	istest	A,D,H,L
+fmtDash7_sub	61.0	istest	A,D,H,L
 fmtDash7_sub	62.0	istest	A,D,H,L
+fmtDash7_sub	63.0	istest	A,D,H,L
+fmtDash7_sub	64.0	istest	A,D,H,L
+fmtDash7_sub	65.0	istest	A,D,H,L
+fmtDash7_sub	66.0	istest	A,D,H,L
 fmtDash7_sub	67.0	istest	A,D,H,L
+fmtDash7_sub	68.0	istest	A,D,H,L
+fmtParen10_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtParen10_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtParen10_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen10_nf	50.0	istest	
+fmtParen10_nf	51.0	istest	
+fmtParen10_nf	52.0	istest	
+fmtParen10_nf	53.0	istest	
+fmtParen10_nf	54.0	istest	
+fmtParen10_nf	55.0	istest	
+fmtParen10_nf	56.0	istest	
+fmtParen10_nf	57.0	istest	
+fmtParen10_nf	58.0	istest	
+fmtParen10_nf	59.0	istest	
+fmtParen10_nf	60.0	istest	
+fmtParen10_nf	61.0	istest	
 fmtParen10_nf	62.0	istest	
+fmtParen10_nf	63.0	istest	
+fmtParen10_nf	64.0	istest	
+fmtParen10_nf	65.0	istest	
+fmtParen10_nf	66.0	istest	
 fmtParen10_nf	67.0	istest	
+fmtParen10_nf	68.0	istest	
+fmtParen10_sub	50.0	istest	A,D,H,L
+fmtParen10_sub	51.0	istest	A,D,H,L
+fmtParen10_sub	52.0	istest	A,D,H,L
+fmtParen10_sub	53.0	istest	A,D,H,L
+fmtParen10_sub	54.0	istest	A,D,H,L
+fmtParen10_sub	55.0	istest	A,D,H,L
+fmtParen10_sub	56.0	istest	A,D,H,L
+fmtParen10_sub	57.0	istest	A,D,H,L
+fmtParen10_sub	58.0	istest	A,D,H,L
+fmtParen10_sub	59.0	istest	A,D,H,L
+fmtParen10_sub	60.0	istest	A,D,H,L
+fmtParen10_sub	61.0	istest	A,D,H,L
 fmtParen10_sub	62.0	istest	A,D,H,L
+fmtParen10_sub	63.0	istest	A,D,H,L
+fmtParen10_sub	64.0	istest	A,D,H,L
+fmtParen10_sub	65.0	istest	A,D,H,L
+fmtParen10_sub	66.0	istest	A,D,H,L
 fmtParen10_sub	67.0	istest	A,D,H,L
+fmtParen10_sub	68.0	istest	A,D,H,L
+fmtParen7_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtParen7_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtParen7_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtParen7_nf	50.0	istest	
+fmtParen7_nf	51.0	istest	
+fmtParen7_nf	52.0	istest	
+fmtParen7_nf	53.0	istest	
+fmtParen7_nf	54.0	istest	
+fmtParen7_nf	55.0	istest	
+fmtParen7_nf	56.0	istest	
+fmtParen7_nf	57.0	istest	
+fmtParen7_nf	58.0	istest	
+fmtParen7_nf	59.0	istest	
+fmtParen7_nf	60.0	istest	
+fmtParen7_nf	61.0	istest	
 fmtParen7_nf	62.0	istest	
+fmtParen7_nf	63.0	istest	
+fmtParen7_nf	64.0	istest	
+fmtParen7_nf	65.0	istest	
+fmtParen7_nf	66.0	istest	
 fmtParen7_nf	67.0	istest	
+fmtParen7_nf	68.0	istest	
+fmtParen7_sub	50.0	istest	A,D,H,L
+fmtParen7_sub	51.0	istest	A,D,H,L
+fmtParen7_sub	52.0	istest	A,D,H,L
+fmtParen7_sub	53.0	istest	A,D,H,L
+fmtParen7_sub	54.0	istest	A,D,H,L
+fmtParen7_sub	55.0	istest	A,D,H,L
+fmtParen7_sub	56.0	istest	A,D,H,L
+fmtParen7_sub	57.0	istest	A,D,H,L
+fmtParen7_sub	58.0	istest	A,D,H,L
+fmtParen7_sub	59.0	istest	A,D,H,L
+fmtParen7_sub	60.0	istest	A,D,H,L
+fmtParen7_sub	61.0	istest	A,D,H,L
 fmtParen7_sub	62.0	istest	A,D,H,L
+fmtParen7_sub	63.0	istest	A,D,H,L
+fmtParen7_sub	64.0	istest	A,D,H,L
+fmtParen7_sub	65.0	istest	A,D,H,L
+fmtParen7_sub	66.0	istest	A,D,H,L
 fmtParen7_sub	67.0	istest	A,D,H,L
+fmtParen7_sub	68.0	istest	A,D,H,L
+fmtPlain10_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtPlain10_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtPlain10_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain10_nf	50.0	istest	
+fmtPlain10_nf	51.0	istest	
+fmtPlain10_nf	52.0	istest	
+fmtPlain10_nf	53.0	istest	
+fmtPlain10_nf	54.0	istest	
+fmtPlain10_nf	55.0	istest	
+fmtPlain10_nf	56.0	istest	
+fmtPlain10_nf	57.0	istest	
+fmtPlain10_nf	58.0	istest	
+fmtPlain10_nf	59.0	istest	
+fmtPlain10_nf	60.0	istest	
+fmtPlain10_nf	61.0	istest	
 fmtPlain10_nf	62.0	istest	
+fmtPlain10_nf	63.0	istest	
+fmtPlain10_nf	64.0	istest	
+fmtPlain10_nf	65.0	istest	
+fmtPlain10_nf	66.0	istest	
 fmtPlain10_nf	67.0	istest	
+fmtPlain10_nf	68.0	istest	
+fmtPlain10_sub	50.0	istest	A,D,H,L
+fmtPlain10_sub	51.0	istest	A,D,H,L
+fmtPlain10_sub	52.0	istest	A,D,H,L
+fmtPlain10_sub	53.0	istest	A,D,H,L
+fmtPlain10_sub	54.0	istest	A,D,H,L
+fmtPlain10_sub	55.0	istest	A,D,H,L
+fmtPlain10_sub	56.0	istest	A,D,H,L
+fmtPlain10_sub	57.0	istest	A,D,H,L
+fmtPlain10_sub	58.0	istest	A,D,H,L
+fmtPlain10_sub	59.0	istest	A,D,H,L
+fmtPlain10_sub	60.0	istest	A,D,H,L
+fmtPlain10_sub	61.0	istest	A,D,H,L
 fmtPlain10_sub	62.0	istest	A,D,H,L
+fmtPlain10_sub	63.0	istest	A,D,H,L
+fmtPlain10_sub	64.0	istest	A,D,H,L
+fmtPlain10_sub	65.0	istest	A,D,H,L
+fmtPlain10_sub	66.0	istest	A,D,H,L
 fmtPlain10_sub	67.0	istest	A,D,H,L
+fmtPlain10_sub	68.0	istest	A,D,H,L
+fmtPlain7_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtPlain7_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 fmtPlain7_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+fmtPlain7_nf	50.0	istest	
+fmtPlain7_nf	51.0	istest	
+fmtPlain7_nf	52.0	istest	
+fmtPlain7_nf	53.0	istest	
+fmtPlain7_nf	54.0	istest	
+fmtPlain7_nf	55.0	istest	
+fmtPlain7_nf	56.0	istest	
+fmtPlain7_nf	57.0	istest	
+fmtPlain7_nf	58.0	istest	
+fmtPlain7_nf	59.0	istest	
+fmtPlain7_nf	60.0	istest	
+fmtPlain7_nf	61.0	istest	
 fmtPlain7_nf	62.0	istest	
+fmtPlain7_nf	63.0	istest	
+fmtPlain7_nf	64.0	istest	
+fmtPlain7_nf	65.0	istest	
+fmtPlain7_nf	66.0	istest	
 fmtPlain7_nf	67.0	istest	
+fmtPlain7_nf	68.0	istest	
+fmtPlain7_sub	50.0	istest	A,D,H,L
+fmtPlain7_sub	51.0	istest	A,D,H,L
+fmtPlain7_sub	52.0	istest	A,D,H,L
+fmtPlain7_sub	53.0	istest	A,D,H,L
+fmtPlain7_sub	54.0	istest	A,D,H,L
+fmtPlain7_sub	55.0	istest	A,D,H,L
+fmtPlain7_sub	56.0	istest	A,D,H,L
+fmtPlain7_sub	57.0	istest	A,D,H,L
+fmtPlain7_sub	58.0	istest	A,D,H,L
+fmtPlain7_sub	59.0	istest	A,D,H,L
+fmtPlain7_sub	60.0	istest	A,D,H,L
+fmtPlain7_sub	61.0	istest	A,D,H,L
 fmtPlain7_sub	62.0	istest	A,D,H,L
+fmtPlain7_sub	63.0	istest	A,D,H,L
+fmtPlain7_sub	64.0	istest	A,D,H,L
+fmtPlain7_sub	65.0	istest	A,D,H,L
+fmtPlain7_sub	66.0	istest	A,D,H,L
 fmtPlain7_sub	67.0	istest	A,D,H,L
+fmtPlain7_sub	68.0	istest	A,D,H,L
+leadStar_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 leadStar_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 leadStar_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+leadStar_nf	50.0	istest	
+leadStar_nf	51.0	istest	
+leadStar_nf	52.0	istest	
+leadStar_nf	53.0	istest	
+leadStar_nf	54.0	istest	
+leadStar_nf	55.0	istest	
+leadStar_nf	56.0	istest	
+leadStar_nf	57.0	istest	
+leadStar_nf	58.0	istest	
+leadStar_nf	59.0	istest	
+leadStar_nf	60.0	istest	
+leadStar_nf	61.0	istest	
 leadStar_nf	62.0	istest	
+leadStar_nf	63.0	istest	
+leadStar_nf	64.0	istest	
+leadStar_nf	65.0	istest	
+leadStar_nf	66.0	istest	
 leadStar_nf	67.0	istest	
+leadStar_nf	68.0	istest	
+leadStar_sub	50.0	istest	A,D,H,L
+leadStar_sub	51.0	istest	A,D,H,L
+leadStar_sub	52.0	istest	A,D,H,L
+leadStar_sub	53.0	istest	A,D,H,L
+leadStar_sub	54.0	istest	A,D,H,L
+leadStar_sub	55.0	istest	A,D,H,L
+leadStar_sub	56.0	istest	A,D,H,L
+leadStar_sub	57.0	istest	A,D,H,L
+leadStar_sub	58.0	istest	A,D,H,L
+leadStar_sub	59.0	istest	A,D,H,L
+leadStar_sub	60.0	istest	A,D,H,L
+leadStar_sub	61.0	istest	A,D,H,L
 leadStar_sub	62.0	istest	A,D,H,L
+leadStar_sub	63.0	istest	A,D,H,L
+leadStar_sub	64.0	istest	A,D,H,L
+leadStar_sub	65.0	istest	A,D,H,L
+leadStar_sub	66.0	istest	A,D,H,L
 leadStar_sub	67.0	istest	A,D,H,L
+leadStar_sub	68.0	istest	A,D,H,L
+loneQ3_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 loneQ3_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 loneQ3_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3_nf	50.0	istest	
+loneQ3_nf	51.0	istest	
+loneQ3_nf	52.0	istest	
+loneQ3_nf	53.0	istest	
+loneQ3_nf	54.0	istest	
+loneQ3_nf	55.0	istest	
+loneQ3_nf	56.0	istest	
+loneQ3_nf	57.0	istest	
+loneQ3_nf	58.0	istest	
+loneQ3_nf	59.0	istest	
+loneQ3_nf	60.0	istest	
+loneQ3_nf	61.0	istest	
 loneQ3_nf	62.0	istest	
+loneQ3_nf	63.0	istest	
+loneQ3_nf	64.0	istest	
+loneQ3_nf	65.0	istest	
+loneQ3_nf	66.0	istest	
 loneQ3_nf	67.0	istest	
+loneQ3_nf	68.0	istest	
+loneQ3_sub	50.0	istest	A,D,H,L
+loneQ3_sub	51.0	istest	A,D,H,L
+loneQ3_sub	52.0	istest	A,D,H,L
+loneQ3_sub	53.0	istest	A,D,H,L
+loneQ3_sub	54.0	istest	A,D,H,L
+loneQ3_sub	55.0	istest	A,D,H,L
+loneQ3_sub	56.0	istest	A,D,H,L
+loneQ3_sub	57.0	istest	A,D,H,L
+loneQ3_sub	58.0	istest	A,D,H,L
+loneQ3_sub	59.0	istest	A,D,H,L
+loneQ3_sub	60.0	istest	A,D,H,L
+loneQ3_sub	61.0	istest	A,D,H,L
 loneQ3_sub	62.0	istest	A,D,H,L
+loneQ3_sub	63.0	istest	A,D,H,L
+loneQ3_sub	64.0	istest	A,D,H,L
+loneQ3_sub	65.0	istest	A,D,H,L
+loneQ3_sub	66.0	istest	A,D,H,L
 loneQ3_sub	67.0	istest	A,D,H,L
+loneQ3_sub	68.0	istest	A,D,H,L
+loneQ3b_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 loneQ3b_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 loneQ3b_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+loneQ3b_nf	50.0	istest	
+loneQ3b_nf	51.0	istest	
+loneQ3b_nf	52.0	istest	
+loneQ3b_nf	53.0	istest	
+loneQ3b_nf	54.0	istest	
+loneQ3b_nf	55.0	istest	
+loneQ3b_nf	56.0	istest	
+loneQ3b_nf	57.0	istest	
+loneQ3b_nf	58.0	istest	
+loneQ3b_nf	59.0	istest	
+loneQ3b_nf	60.0	istest	
+loneQ3b_nf	61.0	istest	
 loneQ3b_nf	62.0	istest	
+loneQ3b_nf	63.0	istest	
+loneQ3b_nf	64.0	istest	
+loneQ3b_nf	65.0	istest	
+loneQ3b_nf	66.0	istest	
 loneQ3b_nf	67.0	istest	
+loneQ3b_nf	68.0	istest	
+loneQ3b_sub	50.0	istest	A,D,H,L
+loneQ3b_sub	51.0	istest	A,D,H,L
+loneQ3b_sub	52.0	istest	A,D,H,L
+loneQ3b_sub	53.0	istest	A,D,H,L
+loneQ3b_sub	54.0	istest	A,D,H,L
+loneQ3b_sub	55.0	istest	A,D,H,L
+loneQ3b_sub	56.0	istest	A,D,H,L
+loneQ3b_sub	57.0	istest	A,D,H,L
+loneQ3b_sub	58.0	istest	A,D,H,L
+loneQ3b_sub	59.0	istest	A,D,H,L
+loneQ3b_sub	60.0	istest	A,D,H,L
+loneQ3b_sub	61.0	istest	A,D,H,L
 loneQ3b_sub	62.0	istest	A,D,H,L
+loneQ3b_sub	63.0	istest	A,D,H,L
+loneQ3b_sub	64.0	istest	A,D,H,L
+loneQ3b_sub	65.0	istest	A,D,H,L
+loneQ3b_sub	66.0	istest	A,D,H,L
 loneQ3b_sub	67.0	istest	A,D,H,L
+loneQ3b_sub	68.0	istest	A,D,H,L
+nameUnq10_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 nameUnq10_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 nameUnq10_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq10_nf	50.0	istest	
+nameUnq10_nf	51.0	istest	
+nameUnq10_nf	52.0	istest	
+nameUnq10_nf	53.0	istest	
+nameUnq10_nf	54.0	istest	
+nameUnq10_nf	55.0	istest	
+nameUnq10_nf	56.0	istest	
+nameUnq10_nf	57.0	istest	
+nameUnq10_nf	58.0	istest	
+nameUnq10_nf	59.0	istest	
+nameUnq10_nf	60.0	istest	
+nameUnq10_nf	61.0	istest	
 nameUnq10_nf	62.0	istest	
+nameUnq10_nf	63.0	istest	
+nameUnq10_nf	64.0	istest	
+nameUnq10_nf	65.0	istest	
+nameUnq10_nf	66.0	istest	
 nameUnq10_nf	67.0	istest	
+nameUnq10_nf	68.0	istest	
+nameUnq10_sub	50.0	istest	A,D,H,L
+nameUnq10_sub	51.0	istest	A,D,H,L
+nameUnq10_sub	52.0	istest	A,D,H,L
+nameUnq10_sub	53.0	istest	A,D,H,L
+nameUnq10_sub	54.0	istest	A,D,H,L
+nameUnq10_sub	55.0	istest	A,D,H,L
+nameUnq10_sub	56.0	istest	A,D,H,L
+nameUnq10_sub	57.0	istest	A,D,H,L
+nameUnq10_sub	58.0	istest	A,D,H,L
+nameUnq10_sub	59.0	istest	A,D,H,L
+nameUnq10_sub	60.0	istest	A,D,H,L
+nameUnq10_sub	61.0	istest	A,D,H,L
 nameUnq10_sub	62.0	istest	A,D,H,L
+nameUnq10_sub	63.0	istest	A,D,H,L
+nameUnq10_sub	64.0	istest	A,D,H,L
+nameUnq10_sub	65.0	istest	A,D,H,L
+nameUnq10_sub	66.0	istest	A,D,H,L
 nameUnq10_sub	67.0	istest	A,D,H,L
+nameUnq10_sub	68.0	istest	A,D,H,L
+nameUnq7_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 nameUnq7_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 nameUnq7_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+nameUnq7_nf	50.0	istest	
+nameUnq7_nf	51.0	istest	
+nameUnq7_nf	52.0	istest	
+nameUnq7_nf	53.0	istest	
+nameUnq7_nf	54.0	istest	
+nameUnq7_nf	55.0	istest	
+nameUnq7_nf	56.0	istest	
+nameUnq7_nf	57.0	istest	
+nameUnq7_nf	58.0	istest	
+nameUnq7_nf	59.0	istest	
+nameUnq7_nf	60.0	istest	
+nameUnq7_nf	61.0	istest	
 nameUnq7_nf	62.0	istest	
+nameUnq7_nf	63.0	istest	
+nameUnq7_nf	64.0	istest	
+nameUnq7_nf	65.0	istest	
+nameUnq7_nf	66.0	istest	
 nameUnq7_nf	67.0	istest	
+nameUnq7_nf	68.0	istest	
+nameUnq7_sub	50.0	istest	A,D,H,L
+nameUnq7_sub	51.0	istest	A,D,H,L
+nameUnq7_sub	52.0	istest	A,D,H,L
+nameUnq7_sub	53.0	istest	A,D,H,L
+nameUnq7_sub	54.0	istest	A,D,H,L
+nameUnq7_sub	55.0	istest	A,D,H,L
+nameUnq7_sub	56.0	istest	A,D,H,L
+nameUnq7_sub	57.0	istest	A,D,H,L
+nameUnq7_sub	58.0	istest	A,D,H,L
+nameUnq7_sub	59.0	istest	A,D,H,L
+nameUnq7_sub	60.0	istest	A,D,H,L
+nameUnq7_sub	61.0	istest	A,D,H,L
 nameUnq7_sub	62.0	istest	A,D,H,L
+nameUnq7_sub	63.0	istest	A,D,H,L
+nameUnq7_sub	64.0	istest	A,D,H,L
+nameUnq7_sub	65.0	istest	A,D,H,L
+nameUnq7_sub	66.0	istest	A,D,H,L
 nameUnq7_sub	67.0	istest	A,D,H,L
+nameUnq7_sub	68.0	istest	A,D,H,L
+pfxAQ1_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxAQ1_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxAQ1_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ1_nf	50.0	istest	
+pfxAQ1_nf	51.0	istest	
+pfxAQ1_nf	52.0	istest	
+pfxAQ1_nf	53.0	istest	
+pfxAQ1_nf	54.0	istest	
+pfxAQ1_nf	55.0	istest	
+pfxAQ1_nf	56.0	istest	
+pfxAQ1_nf	57.0	istest	
+pfxAQ1_nf	58.0	istest	
+pfxAQ1_nf	59.0	istest	
+pfxAQ1_nf	60.0	istest	
+pfxAQ1_nf	61.0	istest	
 pfxAQ1_nf	62.0	istest	
+pfxAQ1_nf	63.0	istest	
+pfxAQ1_nf	64.0	istest	
+pfxAQ1_nf	65.0	istest	
+pfxAQ1_nf	66.0	istest	
 pfxAQ1_nf	67.0	istest	
+pfxAQ1_nf	68.0	istest	
+pfxAQ1_sub	50.0	istest	A,D,H,L
+pfxAQ1_sub	51.0	istest	A,D,H,L
+pfxAQ1_sub	52.0	istest	A,D,H,L
+pfxAQ1_sub	53.0	istest	A,D,H,L
+pfxAQ1_sub	54.0	istest	A,D,H,L
+pfxAQ1_sub	55.0	istest	A,D,H,L
+pfxAQ1_sub	56.0	istest	A,D,H,L
+pfxAQ1_sub	57.0	istest	A,D,H,L
+pfxAQ1_sub	58.0	istest	A,D,H,L
+pfxAQ1_sub	59.0	istest	A,D,H,L
+pfxAQ1_sub	60.0	istest	A,D,H,L
+pfxAQ1_sub	61.0	istest	A,D,H,L
 pfxAQ1_sub	62.0	istest	A,D,H,L
+pfxAQ1_sub	63.0	istest	A,D,H,L
+pfxAQ1_sub	64.0	istest	A,D,H,L
+pfxAQ1_sub	65.0	istest	A,D,H,L
+pfxAQ1_sub	66.0	istest	A,D,H,L
 pfxAQ1_sub	67.0	istest	A,D,H,L
+pfxAQ1_sub	68.0	istest	A,D,H,L
+pfxAQ2_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxAQ2_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxAQ2_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAQ2_nf	50.0	istest	
+pfxAQ2_nf	51.0	istest	
+pfxAQ2_nf	52.0	istest	
+pfxAQ2_nf	53.0	istest	
+pfxAQ2_nf	54.0	istest	
+pfxAQ2_nf	55.0	istest	
+pfxAQ2_nf	56.0	istest	
+pfxAQ2_nf	57.0	istest	
+pfxAQ2_nf	58.0	istest	
+pfxAQ2_nf	59.0	istest	
+pfxAQ2_nf	60.0	istest	
+pfxAQ2_nf	61.0	istest	
 pfxAQ2_nf	62.0	istest	
+pfxAQ2_nf	63.0	istest	
+pfxAQ2_nf	64.0	istest	
+pfxAQ2_nf	65.0	istest	
+pfxAQ2_nf	66.0	istest	
 pfxAQ2_nf	67.0	istest	
+pfxAQ2_nf	68.0	istest	
+pfxAQ2_sub	50.0	istest	A,D,H,L
+pfxAQ2_sub	51.0	istest	A,D,H,L
+pfxAQ2_sub	52.0	istest	A,D,H,L
+pfxAQ2_sub	53.0	istest	A,D,H,L
+pfxAQ2_sub	54.0	istest	A,D,H,L
+pfxAQ2_sub	55.0	istest	A,D,H,L
+pfxAQ2_sub	56.0	istest	A,D,H,L
+pfxAQ2_sub	57.0	istest	A,D,H,L
+pfxAQ2_sub	58.0	istest	A,D,H,L
+pfxAQ2_sub	59.0	istest	A,D,H,L
+pfxAQ2_sub	60.0	istest	A,D,H,L
+pfxAQ2_sub	61.0	istest	A,D,H,L
 pfxAQ2_sub	62.0	istest	A,D,H,L
+pfxAQ2_sub	63.0	istest	A,D,H,L
+pfxAQ2_sub	64.0	istest	A,D,H,L
+pfxAQ2_sub	65.0	istest	A,D,H,L
+pfxAQ2_sub	66.0	istest	A,D,H,L
 pfxAQ2_sub	67.0	istest	A,D,H,L
+pfxAQ2_sub	68.0	istest	A,D,H,L
+pfxAS_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxAS_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxAS_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxAS_nf	50.0	istest	
+pfxAS_nf	51.0	istest	
+pfxAS_nf	52.0	istest	
+pfxAS_nf	53.0	istest	
+pfxAS_nf	54.0	istest	
+pfxAS_nf	55.0	istest	
+pfxAS_nf	56.0	istest	
+pfxAS_nf	57.0	istest	
+pfxAS_nf	58.0	istest	
+pfxAS_nf	59.0	istest	
+pfxAS_nf	60.0	istest	
+pfxAS_nf	61.0	istest	
 pfxAS_nf	62.0	istest	
+pfxAS_nf	63.0	istest	
+pfxAS_nf	64.0	istest	
+pfxAS_nf	65.0	istest	
+pfxAS_nf	66.0	istest	
 pfxAS_nf	67.0	istest	
+pfxAS_nf	68.0	istest	
+pfxAS_sub	50.0	istest	A,D,H,L
+pfxAS_sub	51.0	istest	A,D,H,L
+pfxAS_sub	52.0	istest	A,D,H,L
+pfxAS_sub	53.0	istest	A,D,H,L
+pfxAS_sub	54.0	istest	A,D,H,L
+pfxAS_sub	55.0	istest	A,D,H,L
+pfxAS_sub	56.0	istest	A,D,H,L
+pfxAS_sub	57.0	istest	A,D,H,L
+pfxAS_sub	58.0	istest	A,D,H,L
+pfxAS_sub	59.0	istest	A,D,H,L
+pfxAS_sub	60.0	istest	A,D,H,L
+pfxAS_sub	61.0	istest	A,D,H,L
 pfxAS_sub	62.0	istest	A,D,H,L
+pfxAS_sub	63.0	istest	A,D,H,L
+pfxAS_sub	64.0	istest	A,D,H,L
+pfxAS_sub	65.0	istest	A,D,H,L
+pfxAS_sub	66.0	istest	A,D,H,L
 pfxAS_sub	67.0	istest	A,D,H,L
+pfxAS_sub	68.0	istest	A,D,H,L
+pfxQ1_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxQ1_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxQ1_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ1_nf	50.0	istest	
+pfxQ1_nf	51.0	istest	
+pfxQ1_nf	52.0	istest	
+pfxQ1_nf	53.0	istest	
+pfxQ1_nf	54.0	istest	
+pfxQ1_nf	55.0	istest	
+pfxQ1_nf	56.0	istest	
+pfxQ1_nf	57.0	istest	
+pfxQ1_nf	58.0	istest	
+pfxQ1_nf	59.0	istest	
+pfxQ1_nf	60.0	istest	
+pfxQ1_nf	61.0	istest	
 pfxQ1_nf	62.0	istest	
+pfxQ1_nf	63.0	istest	
+pfxQ1_nf	64.0	istest	
+pfxQ1_nf	65.0	istest	
+pfxQ1_nf	66.0	istest	
 pfxQ1_nf	67.0	istest	
+pfxQ1_nf	68.0	istest	
+pfxQ1_sub	50.0	istest	A,D,H,L
+pfxQ1_sub	51.0	istest	A,D,H,L
+pfxQ1_sub	52.0	istest	A,D,H,L
+pfxQ1_sub	53.0	istest	A,D,H,L
+pfxQ1_sub	54.0	istest	A,D,H,L
+pfxQ1_sub	55.0	istest	A,D,H,L
+pfxQ1_sub	56.0	istest	A,D,H,L
+pfxQ1_sub	57.0	istest	A,D,H,L
+pfxQ1_sub	58.0	istest	A,D,H,L
+pfxQ1_sub	59.0	istest	A,D,H,L
+pfxQ1_sub	60.0	istest	A,D,H,L
+pfxQ1_sub	61.0	istest	A,D,H,L
 pfxQ1_sub	62.0	istest	A,D,H,L
+pfxQ1_sub	63.0	istest	A,D,H,L
+pfxQ1_sub	64.0	istest	A,D,H,L
+pfxQ1_sub	65.0	istest	A,D,H,L
+pfxQ1_sub	66.0	istest	A,D,H,L
 pfxQ1_sub	67.0	istest	A,D,H,L
+pfxQ1_sub	68.0	istest	A,D,H,L
+pfxQ2_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxQ2_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxQ2_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxQ2_nf	50.0	istest	
+pfxQ2_nf	51.0	istest	
+pfxQ2_nf	52.0	istest	
+pfxQ2_nf	53.0	istest	
+pfxQ2_nf	54.0	istest	
+pfxQ2_nf	55.0	istest	
+pfxQ2_nf	56.0	istest	
+pfxQ2_nf	57.0	istest	
+pfxQ2_nf	58.0	istest	
+pfxQ2_nf	59.0	istest	
+pfxQ2_nf	60.0	istest	
+pfxQ2_nf	61.0	istest	
 pfxQ2_nf	62.0	istest	
+pfxQ2_nf	63.0	istest	
+pfxQ2_nf	64.0	istest	
+pfxQ2_nf	65.0	istest	
+pfxQ2_nf	66.0	istest	
 pfxQ2_nf	67.0	istest	
+pfxQ2_nf	68.0	istest	
+pfxQ2_sub	50.0	istest	A,D,H,L
+pfxQ2_sub	51.0	istest	A,D,H,L
+pfxQ2_sub	52.0	istest	A,D,H,L
+pfxQ2_sub	53.0	istest	A,D,H,L
+pfxQ2_sub	54.0	istest	A,D,H,L
+pfxQ2_sub	55.0	istest	A,D,H,L
+pfxQ2_sub	56.0	istest	A,D,H,L
+pfxQ2_sub	57.0	istest	A,D,H,L
+pfxQ2_sub	58.0	istest	A,D,H,L
+pfxQ2_sub	59.0	istest	A,D,H,L
+pfxQ2_sub	60.0	istest	A,D,H,L
+pfxQ2_sub	61.0	istest	A,D,H,L
 pfxQ2_sub	62.0	istest	A,D,H,L
+pfxQ2_sub	63.0	istest	A,D,H,L
+pfxQ2_sub	64.0	istest	A,D,H,L
+pfxQ2_sub	65.0	istest	A,D,H,L
+pfxQ2_sub	66.0	istest	A,D,H,L
 pfxQ2_sub	67.0	istest	A,D,H,L
+pfxQ2_sub	68.0	istest	A,D,H,L
+pfxS_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxS_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 pfxS_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+pfxS_nf	50.0	istest	
+pfxS_nf	51.0	istest	
+pfxS_nf	52.0	istest	
+pfxS_nf	53.0	istest	
+pfxS_nf	54.0	istest	
+pfxS_nf	55.0	istest	
+pfxS_nf	56.0	istest	
+pfxS_nf	57.0	istest	
+pfxS_nf	58.0	istest	
+pfxS_nf	59.0	istest	
+pfxS_nf	60.0	istest	
+pfxS_nf	61.0	istest	
 pfxS_nf	62.0	istest	
+pfxS_nf	63.0	istest	
+pfxS_nf	64.0	istest	
+pfxS_nf	65.0	istest	
+pfxS_nf	66.0	istest	
 pfxS_nf	67.0	istest	
+pfxS_nf	68.0	istest	
+pfxS_sub	50.0	istest	A,D,H,L
+pfxS_sub	51.0	istest	A,D,H,L
+pfxS_sub	52.0	istest	A,D,H,L
+pfxS_sub	53.0	istest	A,D,H,L
+pfxS_sub	54.0	istest	A,D,H,L
+pfxS_sub	55.0	istest	A,D,H,L
+pfxS_sub	56.0	istest	A,D,H,L
+pfxS_sub	57.0	istest	A,D,H,L
+pfxS_sub	58.0	istest	A,D,H,L
+pfxS_sub	59.0	istest	A,D,H,L
+pfxS_sub	60.0	istest	A,D,H,L
+pfxS_sub	61.0	istest	A,D,H,L
 pfxS_sub	62.0	istest	A,D,H,L
+pfxS_sub	63.0	istest	A,D,H,L
+pfxS_sub	64.0	istest	A,D,H,L
+pfxS_sub	65.0	istest	A,D,H,L
+pfxS_sub	66.0	istest	A,D,H,L
 pfxS_sub	67.0	istest	A,D,H,L
+pfxS_sub	68.0	istest	A,D,H,L
+phDash_fx	50.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	51.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	52.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	53.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	54.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	55.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	56.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	57.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	58.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	59.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	60.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	61.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
 phDash_fx	62.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	63.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	64.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	65.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	66.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
 phDash_fx	67.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_fx	68.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	50.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	51.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	52.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	53.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	54.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	55.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	56.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	57.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	58.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	59.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	60.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	61.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
 phDash_nf	62.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	63.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	64.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	65.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	66.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
 phDash_nf	67.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_nf	68.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	50.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	51.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	52.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	53.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	54.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	55.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	56.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	57.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	58.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	59.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	60.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	61.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
 phDash_sub	62.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	63.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	64.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	65.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	66.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
 phDash_sub	67.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phDash_sub	68.0	istest	System.QueryException|line 1:9 mismatched character '-' expecting '}'
+phQDash_fx	50.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	51.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	52.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	53.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	54.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	55.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	56.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	57.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	58.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	59.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	60.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	61.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 phQDash_fx	62.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	63.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	64.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	65.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	66.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 phQDash_fx	67.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_fx	68.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	50.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	51.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	52.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	53.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	54.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	55.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	56.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	57.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	58.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	59.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	60.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	61.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 phQDash_nf	62.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	63.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	64.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	65.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	66.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 phQDash_nf	67.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_nf	68.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	50.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	51.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	52.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	53.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	54.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	55.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	56.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	57.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	58.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	59.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	60.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	61.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 phQDash_sub	62.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	63.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	64.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	65.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	66.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 phQDash_sub	67.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phQDash_sub	68.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+phUnq10_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq10_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq10_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq10_nf	50.0	istest	
+phUnq10_nf	51.0	istest	
+phUnq10_nf	52.0	istest	
+phUnq10_nf	53.0	istest	
+phUnq10_nf	54.0	istest	
+phUnq10_nf	55.0	istest	
+phUnq10_nf	56.0	istest	
+phUnq10_nf	57.0	istest	
+phUnq10_nf	58.0	istest	
+phUnq10_nf	59.0	istest	
+phUnq10_nf	60.0	istest	
+phUnq10_nf	61.0	istest	
 phUnq10_nf	62.0	istest	
+phUnq10_nf	63.0	istest	
+phUnq10_nf	64.0	istest	
+phUnq10_nf	65.0	istest	
+phUnq10_nf	66.0	istest	
 phUnq10_nf	67.0	istest	
+phUnq10_nf	68.0	istest	
+phUnq10_sub	50.0	istest	A,D,H,L
+phUnq10_sub	51.0	istest	A,D,H,L
+phUnq10_sub	52.0	istest	A,D,H,L
+phUnq10_sub	53.0	istest	A,D,H,L
+phUnq10_sub	54.0	istest	A,D,H,L
+phUnq10_sub	55.0	istest	A,D,H,L
+phUnq10_sub	56.0	istest	A,D,H,L
+phUnq10_sub	57.0	istest	A,D,H,L
+phUnq10_sub	58.0	istest	A,D,H,L
+phUnq10_sub	59.0	istest	A,D,H,L
+phUnq10_sub	60.0	istest	A,D,H,L
+phUnq10_sub	61.0	istest	A,D,H,L
 phUnq10_sub	62.0	istest	A,D,H,L
+phUnq10_sub	63.0	istest	A,D,H,L
+phUnq10_sub	64.0	istest	A,D,H,L
+phUnq10_sub	65.0	istest	A,D,H,L
+phUnq10_sub	66.0	istest	A,D,H,L
 phUnq10_sub	67.0	istest	A,D,H,L
+phUnq10_sub	68.0	istest	A,D,H,L
+phUnq11_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq11_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq11_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq11_nf	50.0	istest	
+phUnq11_nf	51.0	istest	
+phUnq11_nf	52.0	istest	
+phUnq11_nf	53.0	istest	
+phUnq11_nf	54.0	istest	
+phUnq11_nf	55.0	istest	
+phUnq11_nf	56.0	istest	
+phUnq11_nf	57.0	istest	
+phUnq11_nf	58.0	istest	
+phUnq11_nf	59.0	istest	
+phUnq11_nf	60.0	istest	
+phUnq11_nf	61.0	istest	
 phUnq11_nf	62.0	istest	
+phUnq11_nf	63.0	istest	
+phUnq11_nf	64.0	istest	
+phUnq11_nf	65.0	istest	
+phUnq11_nf	66.0	istest	
 phUnq11_nf	67.0	istest	
+phUnq11_nf	68.0	istest	
+phUnq11_sub	50.0	istest	A,D,H,L
+phUnq11_sub	51.0	istest	A,D,H,L
+phUnq11_sub	52.0	istest	A,D,H,L
+phUnq11_sub	53.0	istest	A,D,H,L
+phUnq11_sub	54.0	istest	A,D,H,L
+phUnq11_sub	55.0	istest	A,D,H,L
+phUnq11_sub	56.0	istest	A,D,H,L
+phUnq11_sub	57.0	istest	A,D,H,L
+phUnq11_sub	58.0	istest	A,D,H,L
+phUnq11_sub	59.0	istest	A,D,H,L
+phUnq11_sub	60.0	istest	A,D,H,L
+phUnq11_sub	61.0	istest	A,D,H,L
 phUnq11_sub	62.0	istest	A,D,H,L
+phUnq11_sub	63.0	istest	A,D,H,L
+phUnq11_sub	64.0	istest	A,D,H,L
+phUnq11_sub	65.0	istest	A,D,H,L
+phUnq11_sub	66.0	istest	A,D,H,L
 phUnq11_sub	67.0	istest	A,D,H,L
+phUnq11_sub	68.0	istest	A,D,H,L
+phUnq4_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq4_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq4_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq4_nf	50.0	istest	
+phUnq4_nf	51.0	istest	
+phUnq4_nf	52.0	istest	
+phUnq4_nf	53.0	istest	
+phUnq4_nf	54.0	istest	
+phUnq4_nf	55.0	istest	
+phUnq4_nf	56.0	istest	
+phUnq4_nf	57.0	istest	
+phUnq4_nf	58.0	istest	
+phUnq4_nf	59.0	istest	
+phUnq4_nf	60.0	istest	
+phUnq4_nf	61.0	istest	
 phUnq4_nf	62.0	istest	
+phUnq4_nf	63.0	istest	
+phUnq4_nf	64.0	istest	
+phUnq4_nf	65.0	istest	
+phUnq4_nf	66.0	istest	
 phUnq4_nf	67.0	istest	
+phUnq4_nf	68.0	istest	
+phUnq4_sub	50.0	istest	A,D,H,L
+phUnq4_sub	51.0	istest	A,D,H,L
+phUnq4_sub	52.0	istest	A,D,H,L
+phUnq4_sub	53.0	istest	A,D,H,L
+phUnq4_sub	54.0	istest	A,D,H,L
+phUnq4_sub	55.0	istest	A,D,H,L
+phUnq4_sub	56.0	istest	A,D,H,L
+phUnq4_sub	57.0	istest	A,D,H,L
+phUnq4_sub	58.0	istest	A,D,H,L
+phUnq4_sub	59.0	istest	A,D,H,L
+phUnq4_sub	60.0	istest	A,D,H,L
+phUnq4_sub	61.0	istest	A,D,H,L
 phUnq4_sub	62.0	istest	A,D,H,L
+phUnq4_sub	63.0	istest	A,D,H,L
+phUnq4_sub	64.0	istest	A,D,H,L
+phUnq4_sub	65.0	istest	A,D,H,L
+phUnq4_sub	66.0	istest	A,D,H,L
 phUnq4_sub	67.0	istest	A,D,H,L
+phUnq4_sub	68.0	istest	A,D,H,L
+phUnq7_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq7_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 phUnq7_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+phUnq7_nf	50.0	istest	
+phUnq7_nf	51.0	istest	
+phUnq7_nf	52.0	istest	
+phUnq7_nf	53.0	istest	
+phUnq7_nf	54.0	istest	
+phUnq7_nf	55.0	istest	
+phUnq7_nf	56.0	istest	
+phUnq7_nf	57.0	istest	
+phUnq7_nf	58.0	istest	
+phUnq7_nf	59.0	istest	
+phUnq7_nf	60.0	istest	
+phUnq7_nf	61.0	istest	
 phUnq7_nf	62.0	istest	
+phUnq7_nf	63.0	istest	
+phUnq7_nf	64.0	istest	
+phUnq7_nf	65.0	istest	
+phUnq7_nf	66.0	istest	
 phUnq7_nf	67.0	istest	
+phUnq7_nf	68.0	istest	
+phUnq7_sub	50.0	istest	A,D,H,L
+phUnq7_sub	51.0	istest	A,D,H,L
+phUnq7_sub	52.0	istest	A,D,H,L
+phUnq7_sub	53.0	istest	A,D,H,L
+phUnq7_sub	54.0	istest	A,D,H,L
+phUnq7_sub	55.0	istest	A,D,H,L
+phUnq7_sub	56.0	istest	A,D,H,L
+phUnq7_sub	57.0	istest	A,D,H,L
+phUnq7_sub	58.0	istest	A,D,H,L
+phUnq7_sub	59.0	istest	A,D,H,L
+phUnq7_sub	60.0	istest	A,D,H,L
+phUnq7_sub	61.0	istest	A,D,H,L
 phUnq7_sub	62.0	istest	A,D,H,L
+phUnq7_sub	63.0	istest	A,D,H,L
+phUnq7_sub	64.0	istest	A,D,H,L
+phUnq7_sub	65.0	istest	A,D,H,L
+phUnq7_sub	66.0	istest	A,D,H,L
 phUnq7_sub	67.0	istest	A,D,H,L
+phUnq7_sub	68.0	istest	A,D,H,L
+prefixAnne_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixAnne_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixAnne_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixAnne_nf	50.0	istest	
+prefixAnne_nf	51.0	istest	
+prefixAnne_nf	52.0	istest	
+prefixAnne_nf	53.0	istest	
+prefixAnne_nf	54.0	istest	
+prefixAnne_nf	55.0	istest	
+prefixAnne_nf	56.0	istest	
+prefixAnne_nf	57.0	istest	
+prefixAnne_nf	58.0	istest	
+prefixAnne_nf	59.0	istest	
+prefixAnne_nf	60.0	istest	
+prefixAnne_nf	61.0	istest	
 prefixAnne_nf	62.0	istest	
+prefixAnne_nf	63.0	istest	
+prefixAnne_nf	64.0	istest	
+prefixAnne_nf	65.0	istest	
+prefixAnne_nf	66.0	istest	
 prefixAnne_nf	67.0	istest	
+prefixAnne_nf	68.0	istest	
+prefixAnne_sub	50.0	istest	A,D,H,L
+prefixAnne_sub	51.0	istest	A,D,H,L
+prefixAnne_sub	52.0	istest	A,D,H,L
+prefixAnne_sub	53.0	istest	A,D,H,L
+prefixAnne_sub	54.0	istest	A,D,H,L
+prefixAnne_sub	55.0	istest	A,D,H,L
+prefixAnne_sub	56.0	istest	A,D,H,L
+prefixAnne_sub	57.0	istest	A,D,H,L
+prefixAnne_sub	58.0	istest	A,D,H,L
+prefixAnne_sub	59.0	istest	A,D,H,L
+prefixAnne_sub	60.0	istest	A,D,H,L
+prefixAnne_sub	61.0	istest	A,D,H,L
 prefixAnne_sub	62.0	istest	A,D,H,L
+prefixAnne_sub	63.0	istest	A,D,H,L
+prefixAnne_sub	64.0	istest	A,D,H,L
+prefixAnne_sub	65.0	istest	A,D,H,L
+prefixAnne_sub	66.0	istest	A,D,H,L
 prefixAnne_sub	67.0	istest	A,D,H,L
+prefixAnne_sub	68.0	istest	A,D,H,L
+prefixApos_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixApos_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixApos_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixApos_nf	50.0	istest	
+prefixApos_nf	51.0	istest	
+prefixApos_nf	52.0	istest	
+prefixApos_nf	53.0	istest	
+prefixApos_nf	54.0	istest	
+prefixApos_nf	55.0	istest	
+prefixApos_nf	56.0	istest	
+prefixApos_nf	57.0	istest	
+prefixApos_nf	58.0	istest	
+prefixApos_nf	59.0	istest	
+prefixApos_nf	60.0	istest	
+prefixApos_nf	61.0	istest	
 prefixApos_nf	62.0	istest	
+prefixApos_nf	63.0	istest	
+prefixApos_nf	64.0	istest	
+prefixApos_nf	65.0	istest	
+prefixApos_nf	66.0	istest	
 prefixApos_nf	67.0	istest	
+prefixApos_nf	68.0	istest	
+prefixApos_sub	50.0	istest	A,D,H,L
+prefixApos_sub	51.0	istest	A,D,H,L
+prefixApos_sub	52.0	istest	A,D,H,L
+prefixApos_sub	53.0	istest	A,D,H,L
+prefixApos_sub	54.0	istest	A,D,H,L
+prefixApos_sub	55.0	istest	A,D,H,L
+prefixApos_sub	56.0	istest	A,D,H,L
+prefixApos_sub	57.0	istest	A,D,H,L
+prefixApos_sub	58.0	istest	A,D,H,L
+prefixApos_sub	59.0	istest	A,D,H,L
+prefixApos_sub	60.0	istest	A,D,H,L
+prefixApos_sub	61.0	istest	A,D,H,L
 prefixApos_sub	62.0	istest	A,D,H,L
+prefixApos_sub	63.0	istest	A,D,H,L
+prefixApos_sub	64.0	istest	A,D,H,L
+prefixApos_sub	65.0	istest	A,D,H,L
+prefixApos_sub	66.0	istest	A,D,H,L
 prefixApos_sub	67.0	istest	A,D,H,L
+prefixApos_sub	68.0	istest	A,D,H,L
+prefixBrien_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixBrien_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixBrien_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixBrien_nf	50.0	istest	
+prefixBrien_nf	51.0	istest	
+prefixBrien_nf	52.0	istest	
+prefixBrien_nf	53.0	istest	
+prefixBrien_nf	54.0	istest	
+prefixBrien_nf	55.0	istest	
+prefixBrien_nf	56.0	istest	
+prefixBrien_nf	57.0	istest	
+prefixBrien_nf	58.0	istest	
+prefixBrien_nf	59.0	istest	
+prefixBrien_nf	60.0	istest	
+prefixBrien_nf	61.0	istest	
 prefixBrien_nf	62.0	istest	
+prefixBrien_nf	63.0	istest	
+prefixBrien_nf	64.0	istest	
+prefixBrien_nf	65.0	istest	
+prefixBrien_nf	66.0	istest	
 prefixBrien_nf	67.0	istest	
+prefixBrien_nf	68.0	istest	
+prefixBrien_sub	50.0	istest	A,D,H,L
+prefixBrien_sub	51.0	istest	A,D,H,L
+prefixBrien_sub	52.0	istest	A,D,H,L
+prefixBrien_sub	53.0	istest	A,D,H,L
+prefixBrien_sub	54.0	istest	A,D,H,L
+prefixBrien_sub	55.0	istest	A,D,H,L
+prefixBrien_sub	56.0	istest	A,D,H,L
+prefixBrien_sub	57.0	istest	A,D,H,L
+prefixBrien_sub	58.0	istest	A,D,H,L
+prefixBrien_sub	59.0	istest	A,D,H,L
+prefixBrien_sub	60.0	istest	A,D,H,L
+prefixBrien_sub	61.0	istest	A,D,H,L
 prefixBrien_sub	62.0	istest	A,D,H,L
+prefixBrien_sub	63.0	istest	A,D,H,L
+prefixBrien_sub	64.0	istest	A,D,H,L
+prefixBrien_sub	65.0	istest	A,D,H,L
+prefixBrien_sub	66.0	istest	A,D,H,L
 prefixBrien_sub	67.0	istest	A,D,H,L
+prefixBrien_sub	68.0	istest	A,D,H,L
+prefixHyphen_fx	50.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	51.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	52.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	53.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	54.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	55.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	56.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	57.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	58.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	59.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	60.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	61.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 prefixHyphen_fx	62.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	63.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	64.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	65.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	66.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 prefixHyphen_fx	67.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_fx	68.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	50.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	51.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	52.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	53.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	54.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	55.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	56.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	57.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	58.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	59.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	60.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	61.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 prefixHyphen_nf	62.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	63.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	64.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	65.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	66.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 prefixHyphen_nf	67.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_nf	68.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	50.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	51.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	52.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	53.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	54.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	55.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	56.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	57.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	58.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	59.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	60.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	61.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 prefixHyphen_sub	62.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	63.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	64.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	65.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	66.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
 prefixHyphen_sub	67.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixHyphen_sub	68.0	istest	System.QueryException|line 1:10 mismatched character '-' expecting '}'
+prefixRun_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixRun_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixRun_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixRun_nf	50.0	istest	
+prefixRun_nf	51.0	istest	
+prefixRun_nf	52.0	istest	
+prefixRun_nf	53.0	istest	
+prefixRun_nf	54.0	istest	
+prefixRun_nf	55.0	istest	
+prefixRun_nf	56.0	istest	
+prefixRun_nf	57.0	istest	
+prefixRun_nf	58.0	istest	
+prefixRun_nf	59.0	istest	
+prefixRun_nf	60.0	istest	
+prefixRun_nf	61.0	istest	
 prefixRun_nf	62.0	istest	
+prefixRun_nf	63.0	istest	
+prefixRun_nf	64.0	istest	
+prefixRun_nf	65.0	istest	
+prefixRun_nf	66.0	istest	
 prefixRun_nf	67.0	istest	
+prefixRun_nf	68.0	istest	
+prefixRun_sub	50.0	istest	A,D,H,L
+prefixRun_sub	51.0	istest	A,D,H,L
+prefixRun_sub	52.0	istest	A,D,H,L
+prefixRun_sub	53.0	istest	A,D,H,L
+prefixRun_sub	54.0	istest	A,D,H,L
+prefixRun_sub	55.0	istest	A,D,H,L
+prefixRun_sub	56.0	istest	A,D,H,L
+prefixRun_sub	57.0	istest	A,D,H,L
+prefixRun_sub	58.0	istest	A,D,H,L
+prefixRun_sub	59.0	istest	A,D,H,L
+prefixRun_sub	60.0	istest	A,D,H,L
+prefixRun_sub	61.0	istest	A,D,H,L
 prefixRun_sub	62.0	istest	A,D,H,L
+prefixRun_sub	63.0	istest	A,D,H,L
+prefixRun_sub	64.0	istest	A,D,H,L
+prefixRun_sub	65.0	istest	A,D,H,L
+prefixRun_sub	66.0	istest	A,D,H,L
 prefixRun_sub	67.0	istest	A,D,H,L
+prefixRun_sub	68.0	istest	A,D,H,L
+prefixSecond_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixSecond_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 prefixSecond_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+prefixSecond_nf	50.0	istest	
+prefixSecond_nf	51.0	istest	
+prefixSecond_nf	52.0	istest	
+prefixSecond_nf	53.0	istest	
+prefixSecond_nf	54.0	istest	
+prefixSecond_nf	55.0	istest	
+prefixSecond_nf	56.0	istest	
+prefixSecond_nf	57.0	istest	
+prefixSecond_nf	58.0	istest	
+prefixSecond_nf	59.0	istest	
+prefixSecond_nf	60.0	istest	
+prefixSecond_nf	61.0	istest	
 prefixSecond_nf	62.0	istest	
+prefixSecond_nf	63.0	istest	
+prefixSecond_nf	64.0	istest	
+prefixSecond_nf	65.0	istest	
+prefixSecond_nf	66.0	istest	
 prefixSecond_nf	67.0	istest	
+prefixSecond_nf	68.0	istest	
+prefixSecond_sub	50.0	istest	A,D,H,L
+prefixSecond_sub	51.0	istest	A,D,H,L
+prefixSecond_sub	52.0	istest	A,D,H,L
+prefixSecond_sub	53.0	istest	A,D,H,L
+prefixSecond_sub	54.0	istest	A,D,H,L
+prefixSecond_sub	55.0	istest	A,D,H,L
+prefixSecond_sub	56.0	istest	A,D,H,L
+prefixSecond_sub	57.0	istest	A,D,H,L
+prefixSecond_sub	58.0	istest	A,D,H,L
+prefixSecond_sub	59.0	istest	A,D,H,L
+prefixSecond_sub	60.0	istest	A,D,H,L
+prefixSecond_sub	61.0	istest	A,D,H,L
 prefixSecond_sub	62.0	istest	A,D,H,L
+prefixSecond_sub	63.0	istest	A,D,H,L
+prefixSecond_sub	64.0	istest	A,D,H,L
+prefixSecond_sub	65.0	istest	A,D,H,L
+prefixSecond_sub	66.0	istest	A,D,H,L
 prefixSecond_sub	67.0	istest	A,D,H,L
+prefixSecond_sub	68.0	istest	A,D,H,L
+qThenStar_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 qThenStar_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 qThenStar_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+qThenStar_nf	50.0	istest	
+qThenStar_nf	51.0	istest	
+qThenStar_nf	52.0	istest	
+qThenStar_nf	53.0	istest	
+qThenStar_nf	54.0	istest	
+qThenStar_nf	55.0	istest	
+qThenStar_nf	56.0	istest	
+qThenStar_nf	57.0	istest	
+qThenStar_nf	58.0	istest	
+qThenStar_nf	59.0	istest	
+qThenStar_nf	60.0	istest	
+qThenStar_nf	61.0	istest	
 qThenStar_nf	62.0	istest	
+qThenStar_nf	63.0	istest	
+qThenStar_nf	64.0	istest	
+qThenStar_nf	65.0	istest	
+qThenStar_nf	66.0	istest	
 qThenStar_nf	67.0	istest	
+qThenStar_nf	68.0	istest	
+qThenStar_sub	50.0	istest	A,D,H,L
+qThenStar_sub	51.0	istest	A,D,H,L
+qThenStar_sub	52.0	istest	A,D,H,L
+qThenStar_sub	53.0	istest	A,D,H,L
+qThenStar_sub	54.0	istest	A,D,H,L
+qThenStar_sub	55.0	istest	A,D,H,L
+qThenStar_sub	56.0	istest	A,D,H,L
+qThenStar_sub	57.0	istest	A,D,H,L
+qThenStar_sub	58.0	istest	A,D,H,L
+qThenStar_sub	59.0	istest	A,D,H,L
+qThenStar_sub	60.0	istest	A,D,H,L
+qThenStar_sub	61.0	istest	A,D,H,L
 qThenStar_sub	62.0	istest	A,D,H,L
+qThenStar_sub	63.0	istest	A,D,H,L
+qThenStar_sub	64.0	istest	A,D,H,L
+qThenStar_sub	65.0	istest	A,D,H,L
+qThenStar_sub	66.0	istest	A,D,H,L
 qThenStar_sub	67.0	istest	A,D,H,L
+qThenStar_sub	68.0	istest	A,D,H,L
+quotedFour_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedFour_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedFour_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedFour_nf	50.0	istest	
+quotedFour_nf	51.0	istest	
+quotedFour_nf	52.0	istest	
+quotedFour_nf	53.0	istest	
+quotedFour_nf	54.0	istest	
+quotedFour_nf	55.0	istest	
+quotedFour_nf	56.0	istest	
+quotedFour_nf	57.0	istest	
+quotedFour_nf	58.0	istest	
+quotedFour_nf	59.0	istest	
+quotedFour_nf	60.0	istest	
+quotedFour_nf	61.0	istest	
 quotedFour_nf	62.0	istest	
+quotedFour_nf	63.0	istest	
+quotedFour_nf	64.0	istest	
+quotedFour_nf	65.0	istest	
+quotedFour_nf	66.0	istest	
 quotedFour_nf	67.0	istest	
+quotedFour_nf	68.0	istest	
+quotedFour_sub	50.0	istest	A,D,H,L
+quotedFour_sub	51.0	istest	A,D,H,L
+quotedFour_sub	52.0	istest	A,D,H,L
+quotedFour_sub	53.0	istest	A,D,H,L
+quotedFour_sub	54.0	istest	A,D,H,L
+quotedFour_sub	55.0	istest	A,D,H,L
+quotedFour_sub	56.0	istest	A,D,H,L
+quotedFour_sub	57.0	istest	A,D,H,L
+quotedFour_sub	58.0	istest	A,D,H,L
+quotedFour_sub	59.0	istest	A,D,H,L
+quotedFour_sub	60.0	istest	A,D,H,L
+quotedFour_sub	61.0	istest	A,D,H,L
 quotedFour_sub	62.0	istest	A,D,H,L
+quotedFour_sub	63.0	istest	A,D,H,L
+quotedFour_sub	64.0	istest	A,D,H,L
+quotedFour_sub	65.0	istest	A,D,H,L
+quotedFour_sub	66.0	istest	A,D,H,L
 quotedFour_sub	67.0	istest	A,D,H,L
+quotedFour_sub	68.0	istest	A,D,H,L
+quotedLocal_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedLocal_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedLocal_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedLocal_nf	50.0	istest	
+quotedLocal_nf	51.0	istest	
+quotedLocal_nf	52.0	istest	
+quotedLocal_nf	53.0	istest	
+quotedLocal_nf	54.0	istest	
+quotedLocal_nf	55.0	istest	
+quotedLocal_nf	56.0	istest	
+quotedLocal_nf	57.0	istest	
+quotedLocal_nf	58.0	istest	
+quotedLocal_nf	59.0	istest	
+quotedLocal_nf	60.0	istest	
+quotedLocal_nf	61.0	istest	
 quotedLocal_nf	62.0	istest	
+quotedLocal_nf	63.0	istest	
+quotedLocal_nf	64.0	istest	
+quotedLocal_nf	65.0	istest	
+quotedLocal_nf	66.0	istest	
 quotedLocal_nf	67.0	istest	
+quotedLocal_nf	68.0	istest	
+quotedLocal_sub	50.0	istest	A,D,H,L
+quotedLocal_sub	51.0	istest	A,D,H,L
+quotedLocal_sub	52.0	istest	A,D,H,L
+quotedLocal_sub	53.0	istest	A,D,H,L
+quotedLocal_sub	54.0	istest	A,D,H,L
+quotedLocal_sub	55.0	istest	A,D,H,L
+quotedLocal_sub	56.0	istest	A,D,H,L
+quotedLocal_sub	57.0	istest	A,D,H,L
+quotedLocal_sub	58.0	istest	A,D,H,L
+quotedLocal_sub	59.0	istest	A,D,H,L
+quotedLocal_sub	60.0	istest	A,D,H,L
+quotedLocal_sub	61.0	istest	A,D,H,L
 quotedLocal_sub	62.0	istest	A,D,H,L
+quotedLocal_sub	63.0	istest	A,D,H,L
+quotedLocal_sub	64.0	istest	A,D,H,L
+quotedLocal_sub	65.0	istest	A,D,H,L
+quotedLocal_sub	66.0	istest	A,D,H,L
 quotedLocal_sub	67.0	istest	A,D,H,L
+quotedLocal_sub	68.0	istest	A,D,H,L
+quotedMiss_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedMiss_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedMiss_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedMiss_nf	50.0	istest	
+quotedMiss_nf	51.0	istest	
+quotedMiss_nf	52.0	istest	
+quotedMiss_nf	53.0	istest	
+quotedMiss_nf	54.0	istest	
+quotedMiss_nf	55.0	istest	
+quotedMiss_nf	56.0	istest	
+quotedMiss_nf	57.0	istest	
+quotedMiss_nf	58.0	istest	
+quotedMiss_nf	59.0	istest	
+quotedMiss_nf	60.0	istest	
+quotedMiss_nf	61.0	istest	
 quotedMiss_nf	62.0	istest	
+quotedMiss_nf	63.0	istest	
+quotedMiss_nf	64.0	istest	
+quotedMiss_nf	65.0	istest	
+quotedMiss_nf	66.0	istest	
 quotedMiss_nf	67.0	istest	
+quotedMiss_nf	68.0	istest	
+quotedMiss_sub	50.0	istest	A,D,H,L
+quotedMiss_sub	51.0	istest	A,D,H,L
+quotedMiss_sub	52.0	istest	A,D,H,L
+quotedMiss_sub	53.0	istest	A,D,H,L
+quotedMiss_sub	54.0	istest	A,D,H,L
+quotedMiss_sub	55.0	istest	A,D,H,L
+quotedMiss_sub	56.0	istest	A,D,H,L
+quotedMiss_sub	57.0	istest	A,D,H,L
+quotedMiss_sub	58.0	istest	A,D,H,L
+quotedMiss_sub	59.0	istest	A,D,H,L
+quotedMiss_sub	60.0	istest	A,D,H,L
+quotedMiss_sub	61.0	istest	A,D,H,L
 quotedMiss_sub	62.0	istest	A,D,H,L
+quotedMiss_sub	63.0	istest	A,D,H,L
+quotedMiss_sub	64.0	istest	A,D,H,L
+quotedMiss_sub	65.0	istest	A,D,H,L
+quotedMiss_sub	66.0	istest	A,D,H,L
 quotedMiss_sub	67.0	istest	A,D,H,L
+quotedMiss_sub	68.0	istest	A,D,H,L
+quotedNational_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedNational_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 quotedNational_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+quotedNational_nf	50.0	istest	
+quotedNational_nf	51.0	istest	
+quotedNational_nf	52.0	istest	
+quotedNational_nf	53.0	istest	
+quotedNational_nf	54.0	istest	
+quotedNational_nf	55.0	istest	
+quotedNational_nf	56.0	istest	
+quotedNational_nf	57.0	istest	
+quotedNational_nf	58.0	istest	
+quotedNational_nf	59.0	istest	
+quotedNational_nf	60.0	istest	
+quotedNational_nf	61.0	istest	
 quotedNational_nf	62.0	istest	
+quotedNational_nf	63.0	istest	
+quotedNational_nf	64.0	istest	
+quotedNational_nf	65.0	istest	
+quotedNational_nf	66.0	istest	
 quotedNational_nf	67.0	istest	
+quotedNational_nf	68.0	istest	
+quotedNational_sub	50.0	istest	A,D,H,L
+quotedNational_sub	51.0	istest	A,D,H,L
+quotedNational_sub	52.0	istest	A,D,H,L
+quotedNational_sub	53.0	istest	A,D,H,L
+quotedNational_sub	54.0	istest	A,D,H,L
+quotedNational_sub	55.0	istest	A,D,H,L
+quotedNational_sub	56.0	istest	A,D,H,L
+quotedNational_sub	57.0	istest	A,D,H,L
+quotedNational_sub	58.0	istest	A,D,H,L
+quotedNational_sub	59.0	istest	A,D,H,L
+quotedNational_sub	60.0	istest	A,D,H,L
+quotedNational_sub	61.0	istest	A,D,H,L
 quotedNational_sub	62.0	istest	A,D,H,L
+quotedNational_sub	63.0	istest	A,D,H,L
+quotedNational_sub	64.0	istest	A,D,H,L
+quotedNational_sub	65.0	istest	A,D,H,L
+quotedNational_sub	66.0	istest	A,D,H,L
 quotedNational_sub	67.0	istest	A,D,H,L
+quotedNational_sub	68.0	istest	A,D,H,L
+spanA0_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA0_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA0_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA0_nf	50.0	istest	
+spanA0_nf	51.0	istest	
+spanA0_nf	52.0	istest	
+spanA0_nf	53.0	istest	
+spanA0_nf	54.0	istest	
+spanA0_nf	55.0	istest	
+spanA0_nf	56.0	istest	
+spanA0_nf	57.0	istest	
+spanA0_nf	58.0	istest	
+spanA0_nf	59.0	istest	
+spanA0_nf	60.0	istest	
+spanA0_nf	61.0	istest	
 spanA0_nf	62.0	istest	
+spanA0_nf	63.0	istest	
+spanA0_nf	64.0	istest	
+spanA0_nf	65.0	istest	
+spanA0_nf	66.0	istest	
 spanA0_nf	67.0	istest	
+spanA0_nf	68.0	istest	
+spanA0_sub	50.0	istest	A,D,H,L
+spanA0_sub	51.0	istest	A,D,H,L
+spanA0_sub	52.0	istest	A,D,H,L
+spanA0_sub	53.0	istest	A,D,H,L
+spanA0_sub	54.0	istest	A,D,H,L
+spanA0_sub	55.0	istest	A,D,H,L
+spanA0_sub	56.0	istest	A,D,H,L
+spanA0_sub	57.0	istest	A,D,H,L
+spanA0_sub	58.0	istest	A,D,H,L
+spanA0_sub	59.0	istest	A,D,H,L
+spanA0_sub	60.0	istest	A,D,H,L
+spanA0_sub	61.0	istest	A,D,H,L
 spanA0_sub	62.0	istest	A,D,H,L
+spanA0_sub	63.0	istest	A,D,H,L
+spanA0_sub	64.0	istest	A,D,H,L
+spanA0_sub	65.0	istest	A,D,H,L
+spanA0_sub	66.0	istest	A,D,H,L
 spanA0_sub	67.0	istest	A,D,H,L
+spanA0_sub	68.0	istest	A,D,H,L
+spanA2_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA2_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA2_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA2_nf	50.0	istest	
+spanA2_nf	51.0	istest	
+spanA2_nf	52.0	istest	
+spanA2_nf	53.0	istest	
+spanA2_nf	54.0	istest	
+spanA2_nf	55.0	istest	
+spanA2_nf	56.0	istest	
+spanA2_nf	57.0	istest	
+spanA2_nf	58.0	istest	
+spanA2_nf	59.0	istest	
+spanA2_nf	60.0	istest	
+spanA2_nf	61.0	istest	
 spanA2_nf	62.0	istest	
+spanA2_nf	63.0	istest	
+spanA2_nf	64.0	istest	
+spanA2_nf	65.0	istest	
+spanA2_nf	66.0	istest	
 spanA2_nf	67.0	istest	
+spanA2_nf	68.0	istest	
+spanA2_sub	50.0	istest	A,D,H,L
+spanA2_sub	51.0	istest	A,D,H,L
+spanA2_sub	52.0	istest	A,D,H,L
+spanA2_sub	53.0	istest	A,D,H,L
+spanA2_sub	54.0	istest	A,D,H,L
+spanA2_sub	55.0	istest	A,D,H,L
+spanA2_sub	56.0	istest	A,D,H,L
+spanA2_sub	57.0	istest	A,D,H,L
+spanA2_sub	58.0	istest	A,D,H,L
+spanA2_sub	59.0	istest	A,D,H,L
+spanA2_sub	60.0	istest	A,D,H,L
+spanA2_sub	61.0	istest	A,D,H,L
 spanA2_sub	62.0	istest	A,D,H,L
+spanA2_sub	63.0	istest	A,D,H,L
+spanA2_sub	64.0	istest	A,D,H,L
+spanA2_sub	65.0	istest	A,D,H,L
+spanA2_sub	66.0	istest	A,D,H,L
 spanA2_sub	67.0	istest	A,D,H,L
+spanA2_sub	68.0	istest	A,D,H,L
+spanA3_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA3_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA3_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA3_nf	50.0	istest	
+spanA3_nf	51.0	istest	
+spanA3_nf	52.0	istest	
+spanA3_nf	53.0	istest	
+spanA3_nf	54.0	istest	
+spanA3_nf	55.0	istest	
+spanA3_nf	56.0	istest	
+spanA3_nf	57.0	istest	
+spanA3_nf	58.0	istest	
+spanA3_nf	59.0	istest	
+spanA3_nf	60.0	istest	
+spanA3_nf	61.0	istest	
 spanA3_nf	62.0	istest	
+spanA3_nf	63.0	istest	
+spanA3_nf	64.0	istest	
+spanA3_nf	65.0	istest	
+spanA3_nf	66.0	istest	
 spanA3_nf	67.0	istest	
+spanA3_nf	68.0	istest	
+spanA3_sub	50.0	istest	A,D,H,L
+spanA3_sub	51.0	istest	A,D,H,L
+spanA3_sub	52.0	istest	A,D,H,L
+spanA3_sub	53.0	istest	A,D,H,L
+spanA3_sub	54.0	istest	A,D,H,L
+spanA3_sub	55.0	istest	A,D,H,L
+spanA3_sub	56.0	istest	A,D,H,L
+spanA3_sub	57.0	istest	A,D,H,L
+spanA3_sub	58.0	istest	A,D,H,L
+spanA3_sub	59.0	istest	A,D,H,L
+spanA3_sub	60.0	istest	A,D,H,L
+spanA3_sub	61.0	istest	A,D,H,L
 spanA3_sub	62.0	istest	A,D,H,L
+spanA3_sub	63.0	istest	A,D,H,L
+spanA3_sub	64.0	istest	A,D,H,L
+spanA3_sub	65.0	istest	A,D,H,L
+spanA3_sub	66.0	istest	A,D,H,L
 spanA3_sub	67.0	istest	A,D,H,L
+spanA3_sub	68.0	istest	A,D,H,L
+spanA4_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA4_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanA4_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanA4_nf	50.0	istest	
+spanA4_nf	51.0	istest	
+spanA4_nf	52.0	istest	
+spanA4_nf	53.0	istest	
+spanA4_nf	54.0	istest	
+spanA4_nf	55.0	istest	
+spanA4_nf	56.0	istest	
+spanA4_nf	57.0	istest	
+spanA4_nf	58.0	istest	
+spanA4_nf	59.0	istest	
+spanA4_nf	60.0	istest	
+spanA4_nf	61.0	istest	
 spanA4_nf	62.0	istest	
+spanA4_nf	63.0	istest	
+spanA4_nf	64.0	istest	
+spanA4_nf	65.0	istest	
+spanA4_nf	66.0	istest	
 spanA4_nf	67.0	istest	
+spanA4_nf	68.0	istest	
+spanA4_sub	50.0	istest	A,D,H,L
+spanA4_sub	51.0	istest	A,D,H,L
+spanA4_sub	52.0	istest	A,D,H,L
+spanA4_sub	53.0	istest	A,D,H,L
+spanA4_sub	54.0	istest	A,D,H,L
+spanA4_sub	55.0	istest	A,D,H,L
+spanA4_sub	56.0	istest	A,D,H,L
+spanA4_sub	57.0	istest	A,D,H,L
+spanA4_sub	58.0	istest	A,D,H,L
+spanA4_sub	59.0	istest	A,D,H,L
+spanA4_sub	60.0	istest	A,D,H,L
+spanA4_sub	61.0	istest	A,D,H,L
 spanA4_sub	62.0	istest	A,D,H,L
+spanA4_sub	63.0	istest	A,D,H,L
+spanA4_sub	64.0	istest	A,D,H,L
+spanA4_sub	65.0	istest	A,D,H,L
+spanA4_sub	66.0	istest	A,D,H,L
 spanA4_sub	67.0	istest	A,D,H,L
+spanA4_sub	68.0	istest	A,D,H,L
+spanR0_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR0_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR0_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR0_nf	50.0	istest	
+spanR0_nf	51.0	istest	
+spanR0_nf	52.0	istest	
+spanR0_nf	53.0	istest	
+spanR0_nf	54.0	istest	
+spanR0_nf	55.0	istest	
+spanR0_nf	56.0	istest	
+spanR0_nf	57.0	istest	
+spanR0_nf	58.0	istest	
+spanR0_nf	59.0	istest	
+spanR0_nf	60.0	istest	
+spanR0_nf	61.0	istest	
 spanR0_nf	62.0	istest	
+spanR0_nf	63.0	istest	
+spanR0_nf	64.0	istest	
+spanR0_nf	65.0	istest	
+spanR0_nf	66.0	istest	
 spanR0_nf	67.0	istest	
+spanR0_nf	68.0	istest	
+spanR0_sub	50.0	istest	A,D,H,L
+spanR0_sub	51.0	istest	A,D,H,L
+spanR0_sub	52.0	istest	A,D,H,L
+spanR0_sub	53.0	istest	A,D,H,L
+spanR0_sub	54.0	istest	A,D,H,L
+spanR0_sub	55.0	istest	A,D,H,L
+spanR0_sub	56.0	istest	A,D,H,L
+spanR0_sub	57.0	istest	A,D,H,L
+spanR0_sub	58.0	istest	A,D,H,L
+spanR0_sub	59.0	istest	A,D,H,L
+spanR0_sub	60.0	istest	A,D,H,L
+spanR0_sub	61.0	istest	A,D,H,L
 spanR0_sub	62.0	istest	A,D,H,L
+spanR0_sub	63.0	istest	A,D,H,L
+spanR0_sub	64.0	istest	A,D,H,L
+spanR0_sub	65.0	istest	A,D,H,L
+spanR0_sub	66.0	istest	A,D,H,L
 spanR0_sub	67.0	istest	A,D,H,L
+spanR0_sub	68.0	istest	A,D,H,L
+spanR1_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR1_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR1_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR1_nf	50.0	istest	
+spanR1_nf	51.0	istest	
+spanR1_nf	52.0	istest	
+spanR1_nf	53.0	istest	
+spanR1_nf	54.0	istest	
+spanR1_nf	55.0	istest	
+spanR1_nf	56.0	istest	
+spanR1_nf	57.0	istest	
+spanR1_nf	58.0	istest	
+spanR1_nf	59.0	istest	
+spanR1_nf	60.0	istest	
+spanR1_nf	61.0	istest	
 spanR1_nf	62.0	istest	
+spanR1_nf	63.0	istest	
+spanR1_nf	64.0	istest	
+spanR1_nf	65.0	istest	
+spanR1_nf	66.0	istest	
 spanR1_nf	67.0	istest	
+spanR1_nf	68.0	istest	
+spanR1_sub	50.0	istest	A,D,H,L
+spanR1_sub	51.0	istest	A,D,H,L
+spanR1_sub	52.0	istest	A,D,H,L
+spanR1_sub	53.0	istest	A,D,H,L
+spanR1_sub	54.0	istest	A,D,H,L
+spanR1_sub	55.0	istest	A,D,H,L
+spanR1_sub	56.0	istest	A,D,H,L
+spanR1_sub	57.0	istest	A,D,H,L
+spanR1_sub	58.0	istest	A,D,H,L
+spanR1_sub	59.0	istest	A,D,H,L
+spanR1_sub	60.0	istest	A,D,H,L
+spanR1_sub	61.0	istest	A,D,H,L
 spanR1_sub	62.0	istest	A,D,H,L
+spanR1_sub	63.0	istest	A,D,H,L
+spanR1_sub	64.0	istest	A,D,H,L
+spanR1_sub	65.0	istest	A,D,H,L
+spanR1_sub	66.0	istest	A,D,H,L
 spanR1_sub	67.0	istest	A,D,H,L
+spanR1_sub	68.0	istest	A,D,H,L
+spanR2_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR2_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR2_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2_nf	50.0	istest	
+spanR2_nf	51.0	istest	
+spanR2_nf	52.0	istest	
+spanR2_nf	53.0	istest	
+spanR2_nf	54.0	istest	
+spanR2_nf	55.0	istest	
+spanR2_nf	56.0	istest	
+spanR2_nf	57.0	istest	
+spanR2_nf	58.0	istest	
+spanR2_nf	59.0	istest	
+spanR2_nf	60.0	istest	
+spanR2_nf	61.0	istest	
 spanR2_nf	62.0	istest	
+spanR2_nf	63.0	istest	
+spanR2_nf	64.0	istest	
+spanR2_nf	65.0	istest	
+spanR2_nf	66.0	istest	
 spanR2_nf	67.0	istest	
+spanR2_nf	68.0	istest	
+spanR2_sub	50.0	istest	A,D,H,L
+spanR2_sub	51.0	istest	A,D,H,L
+spanR2_sub	52.0	istest	A,D,H,L
+spanR2_sub	53.0	istest	A,D,H,L
+spanR2_sub	54.0	istest	A,D,H,L
+spanR2_sub	55.0	istest	A,D,H,L
+spanR2_sub	56.0	istest	A,D,H,L
+spanR2_sub	57.0	istest	A,D,H,L
+spanR2_sub	58.0	istest	A,D,H,L
+spanR2_sub	59.0	istest	A,D,H,L
+spanR2_sub	60.0	istest	A,D,H,L
+spanR2_sub	61.0	istest	A,D,H,L
 spanR2_sub	62.0	istest	A,D,H,L
+spanR2_sub	63.0	istest	A,D,H,L
+spanR2_sub	64.0	istest	A,D,H,L
+spanR2_sub	65.0	istest	A,D,H,L
+spanR2_sub	66.0	istest	A,D,H,L
 spanR2_sub	67.0	istest	A,D,H,L
+spanR2_sub	68.0	istest	A,D,H,L
+spanR2b_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR2b_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR2b_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR2b_nf	50.0	istest	
+spanR2b_nf	51.0	istest	
+spanR2b_nf	52.0	istest	
+spanR2b_nf	53.0	istest	
+spanR2b_nf	54.0	istest	
+spanR2b_nf	55.0	istest	
+spanR2b_nf	56.0	istest	
+spanR2b_nf	57.0	istest	
+spanR2b_nf	58.0	istest	
+spanR2b_nf	59.0	istest	
+spanR2b_nf	60.0	istest	
+spanR2b_nf	61.0	istest	
 spanR2b_nf	62.0	istest	
+spanR2b_nf	63.0	istest	
+spanR2b_nf	64.0	istest	
+spanR2b_nf	65.0	istest	
+spanR2b_nf	66.0	istest	
 spanR2b_nf	67.0	istest	
+spanR2b_nf	68.0	istest	
+spanR2b_sub	50.0	istest	A,D,H,L
+spanR2b_sub	51.0	istest	A,D,H,L
+spanR2b_sub	52.0	istest	A,D,H,L
+spanR2b_sub	53.0	istest	A,D,H,L
+spanR2b_sub	54.0	istest	A,D,H,L
+spanR2b_sub	55.0	istest	A,D,H,L
+spanR2b_sub	56.0	istest	A,D,H,L
+spanR2b_sub	57.0	istest	A,D,H,L
+spanR2b_sub	58.0	istest	A,D,H,L
+spanR2b_sub	59.0	istest	A,D,H,L
+spanR2b_sub	60.0	istest	A,D,H,L
+spanR2b_sub	61.0	istest	A,D,H,L
 spanR2b_sub	62.0	istest	A,D,H,L
+spanR2b_sub	63.0	istest	A,D,H,L
+spanR2b_sub	64.0	istest	A,D,H,L
+spanR2b_sub	65.0	istest	A,D,H,L
+spanR2b_sub	66.0	istest	A,D,H,L
 spanR2b_sub	67.0	istest	A,D,H,L
+spanR2b_sub	68.0	istest	A,D,H,L
+spanR3_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR3_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR3_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR3_nf	50.0	istest	
+spanR3_nf	51.0	istest	
+spanR3_nf	52.0	istest	
+spanR3_nf	53.0	istest	
+spanR3_nf	54.0	istest	
+spanR3_nf	55.0	istest	
+spanR3_nf	56.0	istest	
+spanR3_nf	57.0	istest	
+spanR3_nf	58.0	istest	
+spanR3_nf	59.0	istest	
+spanR3_nf	60.0	istest	
+spanR3_nf	61.0	istest	
 spanR3_nf	62.0	istest	
+spanR3_nf	63.0	istest	
+spanR3_nf	64.0	istest	
+spanR3_nf	65.0	istest	
+spanR3_nf	66.0	istest	
 spanR3_nf	67.0	istest	
+spanR3_nf	68.0	istest	
+spanR3_sub	50.0	istest	A,D,H,L
+spanR3_sub	51.0	istest	A,D,H,L
+spanR3_sub	52.0	istest	A,D,H,L
+spanR3_sub	53.0	istest	A,D,H,L
+spanR3_sub	54.0	istest	A,D,H,L
+spanR3_sub	55.0	istest	A,D,H,L
+spanR3_sub	56.0	istest	A,D,H,L
+spanR3_sub	57.0	istest	A,D,H,L
+spanR3_sub	58.0	istest	A,D,H,L
+spanR3_sub	59.0	istest	A,D,H,L
+spanR3_sub	60.0	istest	A,D,H,L
+spanR3_sub	61.0	istest	A,D,H,L
 spanR3_sub	62.0	istest	A,D,H,L
+spanR3_sub	63.0	istest	A,D,H,L
+spanR3_sub	64.0	istest	A,D,H,L
+spanR3_sub	65.0	istest	A,D,H,L
+spanR3_sub	66.0	istest	A,D,H,L
 spanR3_sub	67.0	istest	A,D,H,L
+spanR3_sub	68.0	istest	A,D,H,L
+spanR4_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR4_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR4_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR4_nf	50.0	istest	
+spanR4_nf	51.0	istest	
+spanR4_nf	52.0	istest	
+spanR4_nf	53.0	istest	
+spanR4_nf	54.0	istest	
+spanR4_nf	55.0	istest	
+spanR4_nf	56.0	istest	
+spanR4_nf	57.0	istest	
+spanR4_nf	58.0	istest	
+spanR4_nf	59.0	istest	
+spanR4_nf	60.0	istest	
+spanR4_nf	61.0	istest	
 spanR4_nf	62.0	istest	
+spanR4_nf	63.0	istest	
+spanR4_nf	64.0	istest	
+spanR4_nf	65.0	istest	
+spanR4_nf	66.0	istest	
 spanR4_nf	67.0	istest	
+spanR4_nf	68.0	istest	
+spanR4_sub	50.0	istest	A,D,H,L
+spanR4_sub	51.0	istest	A,D,H,L
+spanR4_sub	52.0	istest	A,D,H,L
+spanR4_sub	53.0	istest	A,D,H,L
+spanR4_sub	54.0	istest	A,D,H,L
+spanR4_sub	55.0	istest	A,D,H,L
+spanR4_sub	56.0	istest	A,D,H,L
+spanR4_sub	57.0	istest	A,D,H,L
+spanR4_sub	58.0	istest	A,D,H,L
+spanR4_sub	59.0	istest	A,D,H,L
+spanR4_sub	60.0	istest	A,D,H,L
+spanR4_sub	61.0	istest	A,D,H,L
 spanR4_sub	62.0	istest	A,D,H,L
+spanR4_sub	63.0	istest	A,D,H,L
+spanR4_sub	64.0	istest	A,D,H,L
+spanR4_sub	65.0	istest	A,D,H,L
+spanR4_sub	66.0	istest	A,D,H,L
 spanR4_sub	67.0	istest	A,D,H,L
+spanR4_sub	68.0	istest	A,D,H,L
+spanR5_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR5_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 spanR5_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+spanR5_nf	50.0	istest	
+spanR5_nf	51.0	istest	
+spanR5_nf	52.0	istest	
+spanR5_nf	53.0	istest	
+spanR5_nf	54.0	istest	
+spanR5_nf	55.0	istest	
+spanR5_nf	56.0	istest	
+spanR5_nf	57.0	istest	
+spanR5_nf	58.0	istest	
+spanR5_nf	59.0	istest	
+spanR5_nf	60.0	istest	
+spanR5_nf	61.0	istest	
 spanR5_nf	62.0	istest	
+spanR5_nf	63.0	istest	
+spanR5_nf	64.0	istest	
+spanR5_nf	65.0	istest	
+spanR5_nf	66.0	istest	
 spanR5_nf	67.0	istest	
+spanR5_nf	68.0	istest	
+spanR5_sub	50.0	istest	A,D,H,L
+spanR5_sub	51.0	istest	A,D,H,L
+spanR5_sub	52.0	istest	A,D,H,L
+spanR5_sub	53.0	istest	A,D,H,L
+spanR5_sub	54.0	istest	A,D,H,L
+spanR5_sub	55.0	istest	A,D,H,L
+spanR5_sub	56.0	istest	A,D,H,L
+spanR5_sub	57.0	istest	A,D,H,L
+spanR5_sub	58.0	istest	A,D,H,L
+spanR5_sub	59.0	istest	A,D,H,L
+spanR5_sub	60.0	istest	A,D,H,L
+spanR5_sub	61.0	istest	A,D,H,L
 spanR5_sub	62.0	istest	A,D,H,L
+spanR5_sub	63.0	istest	A,D,H,L
+spanR5_sub	64.0	istest	A,D,H,L
+spanR5_sub	65.0	istest	A,D,H,L
+spanR5_sub	66.0	istest	A,D,H,L
 spanR5_sub	67.0	istest	A,D,H,L
+spanR5_sub	68.0	istest	A,D,H,L
+starEight_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starEight_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starEight_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starEight_nf	50.0	istest	
+starEight_nf	51.0	istest	
+starEight_nf	52.0	istest	
+starEight_nf	53.0	istest	
+starEight_nf	54.0	istest	
+starEight_nf	55.0	istest	
+starEight_nf	56.0	istest	
+starEight_nf	57.0	istest	
+starEight_nf	58.0	istest	
+starEight_nf	59.0	istest	
+starEight_nf	60.0	istest	
+starEight_nf	61.0	istest	
 starEight_nf	62.0	istest	
+starEight_nf	63.0	istest	
+starEight_nf	64.0	istest	
+starEight_nf	65.0	istest	
+starEight_nf	66.0	istest	
 starEight_nf	67.0	istest	
+starEight_nf	68.0	istest	
+starEight_sub	50.0	istest	A,D,H,L
+starEight_sub	51.0	istest	A,D,H,L
+starEight_sub	52.0	istest	A,D,H,L
+starEight_sub	53.0	istest	A,D,H,L
+starEight_sub	54.0	istest	A,D,H,L
+starEight_sub	55.0	istest	A,D,H,L
+starEight_sub	56.0	istest	A,D,H,L
+starEight_sub	57.0	istest	A,D,H,L
+starEight_sub	58.0	istest	A,D,H,L
+starEight_sub	59.0	istest	A,D,H,L
+starEight_sub	60.0	istest	A,D,H,L
+starEight_sub	61.0	istest	A,D,H,L
 starEight_sub	62.0	istest	A,D,H,L
+starEight_sub	63.0	istest	A,D,H,L
+starEight_sub	64.0	istest	A,D,H,L
+starEight_sub	65.0	istest	A,D,H,L
+starEight_sub	66.0	istest	A,D,H,L
 starEight_sub	67.0	istest	A,D,H,L
+starEight_sub	68.0	istest	A,D,H,L
+starFive_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starFive_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starFive_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starFive_nf	50.0	istest	
+starFive_nf	51.0	istest	
+starFive_nf	52.0	istest	
+starFive_nf	53.0	istest	
+starFive_nf	54.0	istest	
+starFive_nf	55.0	istest	
+starFive_nf	56.0	istest	
+starFive_nf	57.0	istest	
+starFive_nf	58.0	istest	
+starFive_nf	59.0	istest	
+starFive_nf	60.0	istest	
+starFive_nf	61.0	istest	
 starFive_nf	62.0	istest	
+starFive_nf	63.0	istest	
+starFive_nf	64.0	istest	
+starFive_nf	65.0	istest	
+starFive_nf	66.0	istest	
 starFive_nf	67.0	istest	
+starFive_nf	68.0	istest	
+starFive_sub	50.0	istest	A,D,H,L
+starFive_sub	51.0	istest	A,D,H,L
+starFive_sub	52.0	istest	A,D,H,L
+starFive_sub	53.0	istest	A,D,H,L
+starFive_sub	54.0	istest	A,D,H,L
+starFive_sub	55.0	istest	A,D,H,L
+starFive_sub	56.0	istest	A,D,H,L
+starFive_sub	57.0	istest	A,D,H,L
+starFive_sub	58.0	istest	A,D,H,L
+starFive_sub	59.0	istest	A,D,H,L
+starFive_sub	60.0	istest	A,D,H,L
+starFive_sub	61.0	istest	A,D,H,L
 starFive_sub	62.0	istest	A,D,H,L
+starFive_sub	63.0	istest	A,D,H,L
+starFive_sub	64.0	istest	A,D,H,L
+starFive_sub	65.0	istest	A,D,H,L
+starFive_sub	66.0	istest	A,D,H,L
 starFive_sub	67.0	istest	A,D,H,L
+starFive_sub	68.0	istest	A,D,H,L
+starLongMiss_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starLongMiss_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starLongMiss_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starLongMiss_nf	50.0	istest	
+starLongMiss_nf	51.0	istest	
+starLongMiss_nf	52.0	istest	
+starLongMiss_nf	53.0	istest	
+starLongMiss_nf	54.0	istest	
+starLongMiss_nf	55.0	istest	
+starLongMiss_nf	56.0	istest	
+starLongMiss_nf	57.0	istest	
+starLongMiss_nf	58.0	istest	
+starLongMiss_nf	59.0	istest	
+starLongMiss_nf	60.0	istest	
+starLongMiss_nf	61.0	istest	
 starLongMiss_nf	62.0	istest	
+starLongMiss_nf	63.0	istest	
+starLongMiss_nf	64.0	istest	
+starLongMiss_nf	65.0	istest	
+starLongMiss_nf	66.0	istest	
 starLongMiss_nf	67.0	istest	
+starLongMiss_nf	68.0	istest	
+starLongMiss_sub	50.0	istest	A,D,H,L
+starLongMiss_sub	51.0	istest	A,D,H,L
+starLongMiss_sub	52.0	istest	A,D,H,L
+starLongMiss_sub	53.0	istest	A,D,H,L
+starLongMiss_sub	54.0	istest	A,D,H,L
+starLongMiss_sub	55.0	istest	A,D,H,L
+starLongMiss_sub	56.0	istest	A,D,H,L
+starLongMiss_sub	57.0	istest	A,D,H,L
+starLongMiss_sub	58.0	istest	A,D,H,L
+starLongMiss_sub	59.0	istest	A,D,H,L
+starLongMiss_sub	60.0	istest	A,D,H,L
+starLongMiss_sub	61.0	istest	A,D,H,L
 starLongMiss_sub	62.0	istest	A,D,H,L
+starLongMiss_sub	63.0	istest	A,D,H,L
+starLongMiss_sub	64.0	istest	A,D,H,L
+starLongMiss_sub	65.0	istest	A,D,H,L
+starLongMiss_sub	66.0	istest	A,D,H,L
 starLongMiss_sub	67.0	istest	A,D,H,L
+starLongMiss_sub	68.0	istest	A,D,H,L
+starNine_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starNine_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starNine_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starNine_nf	50.0	istest	
+starNine_nf	51.0	istest	
+starNine_nf	52.0	istest	
+starNine_nf	53.0	istest	
+starNine_nf	54.0	istest	
+starNine_nf	55.0	istest	
+starNine_nf	56.0	istest	
+starNine_nf	57.0	istest	
+starNine_nf	58.0	istest	
+starNine_nf	59.0	istest	
+starNine_nf	60.0	istest	
+starNine_nf	61.0	istest	
 starNine_nf	62.0	istest	
+starNine_nf	63.0	istest	
+starNine_nf	64.0	istest	
+starNine_nf	65.0	istest	
+starNine_nf	66.0	istest	
 starNine_nf	67.0	istest	
+starNine_nf	68.0	istest	
+starNine_sub	50.0	istest	A,D,H,L
+starNine_sub	51.0	istest	A,D,H,L
+starNine_sub	52.0	istest	A,D,H,L
+starNine_sub	53.0	istest	A,D,H,L
+starNine_sub	54.0	istest	A,D,H,L
+starNine_sub	55.0	istest	A,D,H,L
+starNine_sub	56.0	istest	A,D,H,L
+starNine_sub	57.0	istest	A,D,H,L
+starNine_sub	58.0	istest	A,D,H,L
+starNine_sub	59.0	istest	A,D,H,L
+starNine_sub	60.0	istest	A,D,H,L
+starNine_sub	61.0	istest	A,D,H,L
 starNine_sub	62.0	istest	A,D,H,L
+starNine_sub	63.0	istest	A,D,H,L
+starNine_sub	64.0	istest	A,D,H,L
+starNine_sub	65.0	istest	A,D,H,L
+starNine_sub	66.0	istest	A,D,H,L
 starNine_sub	67.0	istest	A,D,H,L
+starNine_sub	68.0	istest	A,D,H,L
+starThenStar_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starThenStar_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starThenStar_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThenStar_nf	50.0	istest	
+starThenStar_nf	51.0	istest	
+starThenStar_nf	52.0	istest	
+starThenStar_nf	53.0	istest	
+starThenStar_nf	54.0	istest	
+starThenStar_nf	55.0	istest	
+starThenStar_nf	56.0	istest	
+starThenStar_nf	57.0	istest	
+starThenStar_nf	58.0	istest	
+starThenStar_nf	59.0	istest	
+starThenStar_nf	60.0	istest	
+starThenStar_nf	61.0	istest	
 starThenStar_nf	62.0	istest	
+starThenStar_nf	63.0	istest	
+starThenStar_nf	64.0	istest	
+starThenStar_nf	65.0	istest	
+starThenStar_nf	66.0	istest	
 starThenStar_nf	67.0	istest	
+starThenStar_nf	68.0	istest	
+starThenStar_sub	50.0	istest	A,D,H,L
+starThenStar_sub	51.0	istest	A,D,H,L
+starThenStar_sub	52.0	istest	A,D,H,L
+starThenStar_sub	53.0	istest	A,D,H,L
+starThenStar_sub	54.0	istest	A,D,H,L
+starThenStar_sub	55.0	istest	A,D,H,L
+starThenStar_sub	56.0	istest	A,D,H,L
+starThenStar_sub	57.0	istest	A,D,H,L
+starThenStar_sub	58.0	istest	A,D,H,L
+starThenStar_sub	59.0	istest	A,D,H,L
+starThenStar_sub	60.0	istest	A,D,H,L
+starThenStar_sub	61.0	istest	A,D,H,L
 starThenStar_sub	62.0	istest	A,D,H,L
+starThenStar_sub	63.0	istest	A,D,H,L
+starThenStar_sub	64.0	istest	A,D,H,L
+starThenStar_sub	65.0	istest	A,D,H,L
+starThenStar_sub	66.0	istest	A,D,H,L
 starThenStar_sub	67.0	istest	A,D,H,L
+starThenStar_sub	68.0	istest	A,D,H,L
+starThree_fx	50.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	51.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	52.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	53.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	54.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	55.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	56.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	57.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	58.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	59.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	60.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	61.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starThree_fx	62.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	63.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	64.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	65.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	66.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
 starThree_fx	67.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_fx	68.0	istest	A,B,C,D,E,F,G,H,I,J,K,L
+starThree_nf	50.0	istest	
+starThree_nf	51.0	istest	
+starThree_nf	52.0	istest	
+starThree_nf	53.0	istest	
+starThree_nf	54.0	istest	
+starThree_nf	55.0	istest	
+starThree_nf	56.0	istest	
+starThree_nf	57.0	istest	
+starThree_nf	58.0	istest	
+starThree_nf	59.0	istest	
+starThree_nf	60.0	istest	
+starThree_nf	61.0	istest	
 starThree_nf	62.0	istest	
+starThree_nf	63.0	istest	
+starThree_nf	64.0	istest	
+starThree_nf	65.0	istest	
+starThree_nf	66.0	istest	
 starThree_nf	67.0	istest	
+starThree_nf	68.0	istest	
+starThree_sub	50.0	istest	A,D,H,L
+starThree_sub	51.0	istest	A,D,H,L
+starThree_sub	52.0	istest	A,D,H,L
+starThree_sub	53.0	istest	A,D,H,L
+starThree_sub	54.0	istest	A,D,H,L
+starThree_sub	55.0	istest	A,D,H,L
+starThree_sub	56.0	istest	A,D,H,L
+starThree_sub	57.0	istest	A,D,H,L
+starThree_sub	58.0	istest	A,D,H,L
+starThree_sub	59.0	istest	A,D,H,L
+starThree_sub	60.0	istest	A,D,H,L
+starThree_sub	61.0	istest	A,D,H,L
 starThree_sub	62.0	istest	A,D,H,L
+starThree_sub	63.0	istest	A,D,H,L
+starThree_sub	64.0	istest	A,D,H,L
+starThree_sub	65.0	istest	A,D,H,L
+starThree_sub	66.0	istest	A,D,H,L
 starThree_sub	67.0	istest	A,D,H,L
+starThree_sub	68.0	istest	A,D,H,L

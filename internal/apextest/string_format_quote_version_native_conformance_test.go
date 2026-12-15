@@ -15,5 +15,5 @@ private class FmtQuotes {
     }
 }
 `},
-	}, 2)
+	}, len(conformanceAPIs50Through68()))
 }

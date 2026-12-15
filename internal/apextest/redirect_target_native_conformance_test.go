@@ -28,7 +28,7 @@ func TestRedirectTargetNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 17 || strings.Join(rows[0], ",") != "source_api,route,case,observation" {
+	if len(rows) != 153 || strings.Join(rows[0], ",") != "source_api,route,case,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	want := map[string]map[string]string{}
@@ -42,15 +42,15 @@ func TestRedirectTargetNativeConformance(t *testing.T) {
 		}
 		want[key][row[2]] = row[3]
 	}
-	if len(want) != 4 {
-		t.Fatal("expected four API/route pairs")
+	if len(want) != 2*len(nativeAPIs50Through68()) {
+		t.Fatal("incomplete API/route pairs")
 	}
 	classes := map[string]string{}
 	for _, name := range []string{"RedirectTargetProbe", "RedirectTargetProbeTest"} {
 		classes[name] = read("project/force-app/main/default/classes/" + name + ".cls")
 	}
 	anonymous := read("anonymous.apex")
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		index := nativeBoundaryIndex(t, api, classes, nil)
 		if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 			t.Fatalf("native declarations compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)

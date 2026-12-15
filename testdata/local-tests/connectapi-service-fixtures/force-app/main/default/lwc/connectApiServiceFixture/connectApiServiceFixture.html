@@ -1,0 +1,7 @@
+<template>
+  <label>Language <input type="text" value={language} onchange={changeLanguage} /></label>
+  <button type="button" onclick={showPrompt}>Generate greeting</button>
+  <button type="button" onclick={showContent}>Show content</button>
+  <p lwc:if={result} role="status">{result}</p>
+  <p lwc:if={error} role="alert">{error}</p>
+</template>

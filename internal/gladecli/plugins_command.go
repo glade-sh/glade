@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/glade-sh/glade/internal/flagparse"
+	"github.com/glade-sh/glade/internal/redact"
 	"io"
 	"os"
 	"path/filepath"
@@ -572,7 +573,7 @@ func runPluginsDoctor(ctx context.Context, args []string, stdout, stderr io.Writ
 			fmt.Fprintf(stdout, "%s %s ok\n", result.Plugin.IdentityName(), result.Plugin.Version)
 			continue
 		}
-		fmt.Fprintf(stdout, "%s %s %s\n", result.Plugin.IdentityName(), result.Plugin.Version, result.Message)
+		fmt.Fprintf(stdout, "%s %s %s\n", result.Plugin.IdentityName(), result.Plugin.Version, redact.New().DiagnosticText(result.Message))
 	}
 	return nil
 }
@@ -614,7 +615,7 @@ func writePluginsDoctorJSON(w io.Writer, results []pluginhost.DoctorResult) erro
 			ManifestPath: plugin.Manifest,
 			Source:       plugin.Source,
 			OK:           result.OK,
-			Message:      result.Message,
+			Message:      redact.New().DiagnosticText(result.Message),
 		})
 	}
 	enc := json.NewEncoder(w)

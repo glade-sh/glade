@@ -24,7 +24,7 @@ func bareFieldExpected(t *testing.T) map[string]string {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 21 {
+	if err != nil || len(rows) != 1+2*len(bareFieldIDs)*len(nativeAPIs50Through68()) {
 		t.Fatalf("native matrix: rows=%d err=%v", len(rows), err)
 	}
 	expected := map[string]string{}
@@ -72,7 +72,7 @@ func copyBareFieldFixture(t *testing.T, api, namespace string) string {
 // name. Native non-namespaced orgs answer it exactly like Object.Field values.
 func TestMetadataBareFieldRelationshipNativeConformance(t *testing.T) {
 	expected := bareFieldExpected(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			root := copyBareFieldFixture(t, api, "")
 			var assertions strings.Builder

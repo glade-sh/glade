@@ -19,7 +19,7 @@ func TestSetupObjectReadSharingNativeRows(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 {
+	if err != nil || len(rows) != 1+19*2 {
 		t.Fatalf("native matrix: %v, rows=%d", err, len(rows))
 	}
 	for _, row := range rows[1:] {

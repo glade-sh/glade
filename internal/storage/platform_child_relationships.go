@@ -311,6 +311,12 @@ func CustomPlatformChildFieldVisible(parent, child, field, api string) bool {
 // when an edge is already present in a loaded or persisted schema. It
 // compares the edge name without installing either object.
 func PlatformChildRelationshipAvailableAtVersion(parent, child, field, api string) bool {
+	// Native standard_platform_child_fields walks first expose this User edge
+	// at API 61. The Account and Contact edges are visible earlier.
+	if strings.EqualFold(parent, "User") && strings.EqualFold(child, "MessagingEndUser") &&
+		strings.EqualFold(field, "AuthenticatedEndUserId") && apexversion.Before(strings.TrimPrefix(api, "v"), 61) {
+		return false
+	}
 	// Children of an object that does not exist yet are absent too. Native
 	// OutboundEngmtContentRsrc is first present at API 63.0.
 	if strings.EqualFold(child, "outboundengmtcontentrsrc") && !apexversion.AtLeast(strings.TrimPrefix(api, "v"), 63) {
@@ -348,6 +354,9 @@ func VersionedPlatformChildObject(name, api string) (ObjectDefinition, bool) {
 // without adding it to the shared version-independent catalog.
 func LookupPlatformChildRelationshipAtVersion(parent ObjectDefinition, name, api string) (string, Relationship, bool) {
 	if child, relation, ok := LookupPlatformChildRelationship(parent, name); ok {
+		if !PlatformChildRelationshipAvailableAtVersion(parent.APIName, child, relation.Field, api) {
+			return "", Relationship{}, false
+		}
 		return child, relation, true
 	}
 	var child string

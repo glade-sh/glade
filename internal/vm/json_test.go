@@ -234,6 +234,24 @@ System.assertEquals(wire.get('id'), scalar);
 	}
 }
 
+func TestJSONSerializePopulatedAssetErrorDetails(t *testing.T) {
+	program, err := CompileAnonymousWithOptions(`
+String errorFields = '{"statusCode":"FIELD_INTEGRITY_EXCEPTION","message":"Every asset needs an account, a contact, or both.","fields":["AccountId","ContactId"],';
+Database.SaveResult saved = JSON.deserialize('{"errors":[' + errorFields + '"extendedErrorDetails":[{"row":17}]},' + errorFields + '"extendedErrorDetails":[],"sourceRow":17}]}', Database.SaveResult.class);
+for (String encoded : new List<String>{JSON.serialize(saved.getErrors()), JSON.serializePretty(saved.getErrors())}) {
+    List<Database.Error> errors = (List<Database.Error>) JSON.deserialize(encoded, List<Database.Error>.class);
+    System.assertEquals('[{"row":17}]', JSON.serialize(errors[0].getExtendedErrorDetails()));
+    List<Object> wire = (List<Object>) JSON.deserializeUntyped(encoded);
+    System.assertEquals(17, ((Map<String,Object>) wire[1]).get('sourceRow'));
+}`, CompileOptions{APIVersion: "68.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(nil).Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestExecJSONDeserializeDatabaseResultsPreservesOpaqueIDs(t *testing.T) {
 	program, err := CompileAnonymous(`
 String payload = '{"id":"001000000000000001","success":true}';

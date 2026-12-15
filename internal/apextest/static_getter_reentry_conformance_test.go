@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,48 +10,64 @@ import (
 
 func TestStaticGetterReentryNative(t *testing.T) {
 	const fixture = "testdata/conformance/static_getter_reentry"
-	data, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 5 {
-		t.Fatalf("expected four native rows, got %d", len(lines)-1)
-	}
-	root := t.TempDir()
-	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
-	for _, name := range []string{"CaptureGetter62", "CaptureGetter67", "CaptureRecursion62", "CaptureRecursion67"} {
-		for _, suffix := range []string{".cls", ".cls-meta.xml"} {
-			b, err := os.ReadFile(filepath.Join(fixture, "project/classes", name+suffix))
-			if err != nil {
-				t.Fatal(err)
-			}
-			writeFile(t, filepath.Join(root, "force-app/main/default/classes", name+suffix), string(b))
-		}
-	}
-	index := loadTestIndex(t, root)
-	for _, tc := range []struct {
-		row           int
-		class, method string
-		fail          bool
+	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
+	apis := conformanceAPIs50Through68()
+	cases := []struct {
+		id, classPrefix, method, outcome string
+		fail                             bool
 	}{
-		{1, "CaptureGetter62", "finiteReentry", false}, {2, "CaptureGetter67", "finiteReentry", false},
-		{3, "CaptureRecursion62", "genuineRecursion", true}, {4, "CaptureRecursion67", "genuineRecursion", true},
-	} {
-		t.Run(tc.class, func(t *testing.T) {
-			if !strings.Contains(lines[tc.row], map[bool]string{true: "System.LimitException: Maximum stack depth reached: 1001", false: "Pass; visits=2"}[tc.fail]) {
-				t.Fatal("unexpected native row", lines[tc.row])
+		{"finite-reentry", "CaptureGetter", "finiteReentry", "Pass; visits=2", false},
+		{"genuine-recursion", "CaptureRecursion", "genuineRecursion", "System.LimitException: Maximum stack depth reached: 1001", true},
+	}
+	if len(rows) != len(apis)*len(cases) {
+		t.Fatalf("expected %d native rows, got %d", len(apis)*len(cases), len(rows))
+	}
+	observed := make(map[string]string, len(rows))
+	for _, row := range rows {
+		key := row["api"] + "/" + row["case"]
+		if _, exists := observed[key]; exists || row["route"] != "IsTest" {
+			t.Fatalf("unexpected native row: %v", row)
+		}
+		observed[key] = row["outcome"]
+	}
+	for _, api := range apis {
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf("{\"sourceApiVersion\":%q,\"packageDirectories\":[{\"path\":\"force-app\",\"default\":true}]}", api))
+			templateVersion := "67"
+			if api == "62.0" {
+				templateVersion = "62"
 			}
-			run := Run(index, Options{SelectedClasses: []string{tc.class}, SelectedMethod: tc.method, NoDiskCache: true, Parallelism: 1})
-			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
-				t.Fatalf("missing test result: %+v", run.Summary())
+			for _, tc := range cases {
+				name := tc.classPrefix + templateVersion
+				for _, suffix := range []string{".cls", ".cls-meta.xml"} {
+					b, err := os.ReadFile(filepath.Join(fixture, "project/classes", name+suffix))
+					if err != nil {
+						t.Fatal(err)
+					}
+					writeFile(t, filepath.Join(root, "force-app/main/default/classes", name+suffix), strings.ReplaceAll(string(b), templateVersion+".0", api))
+				}
 			}
-			result := run.Suites[0].Cases[0]
-			if !tc.fail && result.Problem != nil {
-				t.Fatalf("native passed, local failed: %+v", result.Problem)
-			}
-			if tc.fail && (result.Problem == nil || result.Problem.Type != "System.LimitException" || !strings.Contains(result.Problem.Message, "Maximum stack depth reached: 1001")) {
-				t.Fatalf("native recursion reached stack limit, local result: %+v", result)
+			index := loadTestIndex(t, root)
+			for _, tc := range cases {
+				t.Run(tc.id, func(t *testing.T) {
+					outcome := observed[api+"/"+tc.id]
+					if outcome != tc.outcome {
+						t.Fatalf("unexpected native outcome %q, want %q", outcome, tc.outcome)
+					}
+					class := tc.classPrefix + templateVersion
+					run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: tc.method, NoDiskCache: true, Parallelism: 1})
+					if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+						t.Fatalf("missing test result: %+v", run.Summary())
+					}
+					result := run.Suites[0].Cases[0]
+					if !tc.fail && result.Problem != nil {
+						t.Fatalf("native passed, local failed: %+v", result.Problem)
+					}
+					if tc.fail && (result.Problem == nil || result.Problem.Type != "System.LimitException" || !strings.Contains(result.Problem.Message, "Maximum stack depth reached: 1001")) {
+						t.Fatalf("native recursion reached stack limit, local result: %+v", result)
+					}
+				})
 			}
 		})
 	}

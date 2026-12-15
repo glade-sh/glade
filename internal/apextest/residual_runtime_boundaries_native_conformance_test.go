@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -30,14 +31,14 @@ func TestResidualRuntimeBoundariesNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 31 || strings.Join(rows[0], "\t") != "source_api\troute\tmethod\tobservation" {
+	if err != nil || len(rows) != 286 || strings.Join(rows[0], "\t") != "source_api\troute\tmethod\tobservation" {
 		t.Fatalf("native rows=%d: %v", len(rows), err)
 	}
 	capture, err := os.ReadFile(filepath.Join(fixture, "RUN-FACTS.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			t.Setenv("GLADE_HOME", filepath.Join(root, ".glade"))
@@ -99,7 +100,7 @@ func TestResidualRuntimeBoundariesNativeConformance(t *testing.T) {
 				}
 				seen := map[string]bool{}
 				for _, row := range rows[1:] {
-					if len(row) != 4 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") {
+					if len(row) != 4 || !slices.Contains(nativeAPIs50Through68(), row[0]) || (row[1] != "anonymous" && row[1] != "isTest") {
 						t.Fatal("invalid native row")
 					}
 					if row[0] != api {

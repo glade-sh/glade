@@ -1,0 +1,28 @@
+Type.forName from independent callers
+
+The saved tests report case values through assertion messages containing
+OBS markers. The API 61.0 rows use OuterTest.cls. The full API 62.0 and 67.0
+captures also use OuterMain.cls, OtherTest.cls, CallerTest.cls, and
+anon/anon.apex. The two named rejection controls are separate compilations.
+For the mixed runs, T24, N24, and C24 use class API 24.0, T62 and C62 use
+class API 62.0, and mixed/anon.apex uses the run API.
+
+The qualified lookups and returned type names depend on the fixture's
+gladens004 owner namespace. On 2026-12-06 UTC the selected Dev Hub rejected
+a Developer Edition scratch org request with INVALID_NAMESPACE_PREFIX.
+The request created no scratch org. Native captures are still missing for
+APIs 50.0 through 60.0, 63.0 through 66.0, and 68.0.
+
+NEIGHBOR PROBES
+
+NEEDS-CAPTURE — API 50.0 independent Type.forName lookups. The retry on
+2026-12-07 checked NamespaceRegistry and Organization.NamespacePrefix on
+all 28 connected campaign Dev Hubs. None had the fixture's owner namespace.
+A single Developer Edition scratch org request from the API 50.0 fixture
+project returned INVALID_NAMESPACE_PREFIX before an org was created. No
+Apex was deployed or run, and no API 50.0 rows were observed.
+
+A Dev Hub that owns or has registered the fixture namespace is required.
+Deploy classes/OuterTest.cls at class API 50.0 and capture its @IsTest OBS
+markers. The saved API 48.0 and 61.0 OuterTest rows bracket the missing
+version and cover the lookup spellings and nested visibility controls.

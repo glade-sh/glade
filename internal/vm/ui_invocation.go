@@ -43,11 +43,17 @@ func (err *UIActionError) ExceptionTypeName() string {
 }
 
 func (vm *VM) InvokeAuraAction(className, methodName string, params map[string]any) (UIInvocationResult, error) {
-	return vm.invokeUIAction("aura", className, methodName, params)
+	return vm.invokeUIAction("aura", className, methodName, params, true)
 }
 
 func (vm *VM) InvokeLWCMethod(className, methodName string, params map[string]any) (UIInvocationResult, error) {
-	return vm.invokeUIAction("lwc", className, methodName, params)
+	return vm.invokeUIAction("lwc", className, methodName, params, true)
+}
+
+// ValidateLWCMethod resolves the target and converts its parameters without
+// initializing the class or executing the action.
+func (vm *VM) ValidateLWCMethod(className, methodName string, params map[string]any) (UIInvocationResult, error) {
+	return vm.invokeUIAction("lwc", className, methodName, params, false)
 }
 
 func (vm *VM) InvokeVisualforceAction(className, methodName, pageURL string, params map[string]string) (out UIInvocationResult, err error) {
@@ -299,7 +305,7 @@ func mergeCurrentPageStringParams(page Value, params map[string]string) {
 	page.Fields["parameters"] = pageParams
 }
 
-func (vm *VM) invokeUIAction(framework, className, methodName string, params map[string]any) (out UIInvocationResult, err error) {
+func (vm *VM) invokeUIAction(framework, className, methodName string, params map[string]any, execute bool) (out UIInvocationResult, err error) {
 	previousExceptionContext := vm.uiExceptionContext
 	vm.uiExceptionContext = true
 	defer func() { vm.uiExceptionContext = previousExceptionContext }()
@@ -320,6 +326,10 @@ func (vm *VM) invokeUIAction(framework, className, methodName string, params map
 		}
 		out.Success = false
 		out.Error = &UIActionError{Type: "UnsupportedFeature", Message: err.Error()}
+		return out, nil
+	}
+	if !execute {
+		out.Success = true
 		return out, nil
 	}
 	if err := vm.ensureClassInitialized(method.ClassName); err != nil {
@@ -368,9 +378,12 @@ func (vm *VM) resolveUIAction(className, methodName string, params map[string]an
 	// class and the method table. Check the distinct signatures in sorted order.
 	singleParamAction := len(candidates) > 0 && len(candidates[0].Params) == 1 &&
 		uiMethodSignature(candidates[0]) == uiMethodSignature(candidates[len(candidates)-1])
+	rankedParamAction := false
 	if lwc {
 		candidates = historicalLightningCandidates(candidates)
-		candidates = historicalLightningRankedCandidates(candidates)
+		ranked := historicalLightningRankedCandidates(candidates)
+		rankedParamAction = len(ranked) < len(candidates)
+		candidates = ranked
 	}
 	var matchedMethod Method
 	var matchedArgs []Value
@@ -396,7 +409,7 @@ func (vm *VM) resolveUIAction(className, methodName string, params map[string]an
 				break
 			}
 			typeName := vm.resolveTypeNameInClass(method.ClassName, param.Type)
-			value, err := vm.lightningParameterValue(typeName, raw, method, singleParamAction, lwc)
+			value, err := vm.lightningParameterValue(typeName, raw, method, singleParamAction, rankedParamAction, lwc)
 			if err != nil {
 				parameterErr = &UIActionDiagnosticError{Type: "InvalidActionParameter", Message: fmt.Sprintf("Value provided is invalid for action parameter '%s' of type '%s'", param.Name, param.Type)}
 				var actionErr *UIActionDiagnosticError
@@ -470,13 +483,17 @@ func historicalLightningCandidates(candidates []Method) []Method {
 	return []Method{candidates[maxIndex]}
 }
 
-// The additional Lightning string conversions were captured on single-parameter
-// actions. Using them to match overloads would change historical dispatch.
-func (vm *VM) lightningParameterValue(typeName string, raw any, method Method, singleParamAction, lwc bool) (Value, error) {
+// Apply the captured single-action conversions without using them to choose
+// overloads. A historical rank winner can report record parser diagnostics
+// because ranking has already selected the method before argument conversion.
+func (vm *VM) lightningParameterValue(typeName string, raw any, method Method, singleParamAction, rankedParamAction, lwc bool) (Value, error) {
 	api, _ := apexversion.Major(savedSourceAPIVersion(method.SavedAPIVersion, method.APIVersion))
-	if text, ok := raw.(string); ok && singleParamAction && api >= 50 && api <= 68 {
+	if text, ok := raw.(string); ok && api >= 50 && api <= 68 {
 		switch strings.ToLower(typeName) {
 		case "date", "system.date":
+			if !singleParamAction {
+				break
+			}
 			if strings.HasSuffix(text, "Z") {
 				if instant, err := time.Parse(time.RFC3339Nano, text); err == nil {
 					value := platformScalar("Date", dateLabelFromGregorian(instant))
@@ -484,13 +501,16 @@ func (vm *VM) lightningParameterValue(typeName string, raw any, method Method, s
 					return value, nil
 				}
 			}
+			if strings.EqualFold(typeName, "System.Date") && lwcDateOnlyText(text) {
+				typeName = "Date"
+			}
 		case "account", "schema.account":
 			if !strings.EqualFold(vm.typeTokenName(typeName), "Schema.Account") {
 				break
 			}
 			fallthrough
 		case "sobject":
-			if !lightningRecordRoute(api, method, lwc) {
+			if !(singleParamAction || rankedParamAction) || !lightningRecordRoute(api, method, lwc) {
 				break
 			}
 			if text == "" && strings.EqualFold(typeName, "SObject") {
@@ -514,9 +534,10 @@ func (vm *VM) lightningParameterValue(typeName string, raw any, method Method, s
 			return Null, fmt.Errorf("LWC Datetime parameter requires UTC JSON")
 		}
 	}
-	if fields, ok := raw.(map[string]any); ok && vm.isSObjectLikeType(typeName) && !strings.EqualFold(typeName, "SObject") {
-		if actual, ok := fields["sobjectType"].(string); ok {
-			if !strings.EqualFold(typeName, actual) {
+	if fields, ok := raw.(map[string]any); ok && !strings.EqualFold(typeName, "SObject") {
+		recordType, qualified := vm.explicitSchemaRecordType(typeName)
+		if actual, ok := fields["sobjectType"].(string); ok && (qualified || vm.isSObjectLikeType(typeName)) {
+			if !strings.EqualFold(typeName, actual) && !(qualified && strings.EqualFold(recordType, actual)) {
 				// Preserve the entity mismatch as an explicit local boundary. The
 				// native U# identifiers in r_serial_account_wrong_type are hosted
 				// identities, not local schema identifiers.
@@ -706,7 +727,7 @@ func (vm *VM) lwcJSONFromValue(value Value) any {
 			return scalar
 		}
 		out := make(map[string]any)
-		if _, ok := vm.lookupClass(value.Type); ok {
+		if _, ok := vm.lookupClass(value.Type); ok && !value.cmsTopicFixtureObject {
 			names := vm.jsonSerializableFieldNames(value.Type)
 			deferScalars := false
 			if value.classInstance && value.projectClass {

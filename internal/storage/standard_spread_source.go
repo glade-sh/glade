@@ -562,6 +562,18 @@ func installSpreadObjectWithPlan(org *OrgState, name string, plan map[string]str
 	if !ok {
 		return "", false
 	}
+	// A legacy Organization can already own rows under a different spelling.
+	// Complete that table in place before an empty template can shadow it.
+	if canonical == "Organization" && canonicalizeObjectKey(org, canonical) {
+		if _, exists := org.Objects[canonical]; exists {
+			org.ensureFeatureProfile()
+			ensureCanonicalStandardObjectWithProfile(org, canonical, nil)
+			if org.StandardSpread == standardSpreadShaped {
+				applyShapeToLazyObject(org, canonical)
+			}
+			return canonical, true
+		}
+	}
 	template, ok := spreadTemplate(org, canonical)
 	if !ok {
 		return "", false
@@ -709,12 +721,18 @@ func spreadKeyPrefixPlan(org *OrgState) map[string]string {
 		if seen[name] {
 			continue
 		}
-		if _, owed := spreadObjectOwed(org, name); owed {
-			prefix, assignedBefore := org.spreadPrefixSeed[name]
-			if !assignedBefore {
-				prefix = StandardKeyPrefix(name)
+		if canonical, owed := spreadObjectOwed(org, name); owed {
+			// Two catalog spellings (FeedSignal, feedSignal) fold to one
+			// canonical object; plan it once, under the name it installs as.
+			if seen[canonical] {
+				continue
 			}
-			entries = append(entries, keyPrefixEntry{name: name, prefix: prefix})
+			seen[canonical] = true
+			prefix, assignedBefore := org.spreadPrefixSeed[canonical]
+			if !assignedBefore {
+				prefix = StandardKeyPrefix(canonical)
+			}
+			entries = append(entries, keyPrefixEntry{name: canonical, prefix: prefix})
 		}
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].name < entries[j].name })

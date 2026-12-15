@@ -1,0 +1,5 @@
+
+2026-12-06 UTC, disposable Developer scratch org.
+Replayed the same three anonymous Apex programs at each previously
+unmeasured Tooling API. Used the 62.0 source files, whose contents match
+the 67.0 copies. Captured runtime faults and caught exceptions.

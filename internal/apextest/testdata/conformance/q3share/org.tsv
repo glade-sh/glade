@@ -25,3 +25,224 @@ source_api	route	case	result
 67.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
 62.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
 67.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+50.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+50.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+50.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+50.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+50.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+50.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+50.0	anonymous	variable_member	Variable does not exist: Manual
+50.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+50.0	class_compile	variable_member	Variable does not exist: Manual
+50.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+50.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+50.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+50.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+51.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+51.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+51.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+51.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+51.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+51.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+51.0	anonymous	variable_member	Variable does not exist: Manual
+51.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+51.0	class_compile	variable_member	Variable does not exist: Manual
+51.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+51.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+51.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+51.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+52.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+52.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+52.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+52.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+52.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+52.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+52.0	anonymous	variable_member	Variable does not exist: Manual
+52.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+52.0	class_compile	variable_member	Variable does not exist: Manual
+52.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+52.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+52.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+52.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+53.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+53.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+53.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+53.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+53.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+53.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+53.0	anonymous	variable_member	Variable does not exist: Manual
+53.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+53.0	class_compile	variable_member	Variable does not exist: Manual
+53.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+53.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+53.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+53.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+54.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+54.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+54.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+54.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+54.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+54.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+54.0	anonymous	variable_member	Variable does not exist: Manual
+54.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+54.0	class_compile	variable_member	Variable does not exist: Manual
+54.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+54.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+54.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+54.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+55.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+55.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+55.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+55.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+55.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+55.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+55.0	anonymous	variable_member	Variable does not exist: Manual
+55.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+55.0	class_compile	variable_member	Variable does not exist: Manual
+55.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+55.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+55.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+55.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+56.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+56.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+56.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+56.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+56.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+56.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+56.0	anonymous	variable_member	Variable does not exist: Manual
+56.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+56.0	class_compile	variable_member	Variable does not exist: Manual
+56.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+56.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+56.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+56.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+57.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+57.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+57.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+57.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+57.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+57.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+57.0	anonymous	variable_member	Variable does not exist: Manual
+57.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+57.0	class_compile	variable_member	Variable does not exist: Manual
+57.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+57.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+57.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+57.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+58.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+58.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+58.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+58.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+58.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+58.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+58.0	anonymous	variable_member	Variable does not exist: Manual
+58.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+58.0	class_compile	variable_member	Variable does not exist: Manual
+58.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+58.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+58.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+58.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+59.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+59.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+59.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+59.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+59.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+59.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+59.0	anonymous	variable_member	Variable does not exist: Manual
+59.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+59.0	class_compile	variable_member	Variable does not exist: Manual
+59.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+59.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+59.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+59.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+60.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+60.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+60.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+60.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+60.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+60.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+60.0	anonymous	variable_member	Variable does not exist: Manual
+60.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+60.0	class_compile	variable_member	Variable does not exist: Manual
+60.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+60.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+60.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+60.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+61.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+61.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+61.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+61.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+61.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+61.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+61.0	anonymous	variable_member	Variable does not exist: Manual
+61.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+61.0	class_compile	variable_member	Variable does not exist: Manual
+61.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+61.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+61.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+61.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+63.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+63.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+63.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+63.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+63.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+63.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+63.0	anonymous	variable_member	Variable does not exist: Manual
+63.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+63.0	class_compile	variable_member	Variable does not exist: Manual
+63.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+63.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+63.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+63.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+64.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+64.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+64.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+64.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+64.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+64.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+64.0	anonymous	variable_member	Variable does not exist: Manual
+64.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+64.0	class_compile	variable_member	Variable does not exist: Manual
+64.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+64.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+64.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+64.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+65.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+65.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+65.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+65.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+65.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+65.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+65.0	anonymous	variable_member	Variable does not exist: Manual
+65.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+65.0	class_compile	variable_member	Variable does not exist: Manual
+65.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+65.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+65.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+65.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+66.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+66.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+66.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+66.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+66.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+66.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+66.0	anonymous	variable_member	Variable does not exist: Manual
+66.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+66.0	class_compile	variable_member	Variable does not exist: Manual
+66.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+66.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+66.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+66.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes
+68.0	anonymous	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+68.0	anonymous	invalid_reason	Variable does not exist: NotARealReason
+68.0	anonymous	shadowed_roots	local AccountShare and Schema chains return local
+68.0	anonymous	standard_boundary	AccountShare Owner and Rule each stringify to their name
+68.0	anonymous	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+68.0	anonymous	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; getDescribe().getName() returns RowCause
+68.0	anonymous	variable_member	Variable does not exist: Manual
+68.0	class_compile	invalid_reason	Variable does not exist: NotARealReason
+68.0	class_compile	variable_member	Variable does not exist: Manual
+68.0	istest	catalog_reasons	all 52 catalog-listed reason members compiled and returned their names
+68.0	istest	shadowed_roots	local AccountShare and Schema chains return local
+68.0	istest	standard_manual	AccountShare and OpportunityShare Manual each stringify to Manual
+68.0	istest_compile	variable_boundaries	Manual, Owner, Name, and NotARealMember reject; valid method test passes

@@ -1,0 +1,2 @@
+Recaptured Developer scratch org observations at APIs 50.0–61.0, 63.0–66.0, and 68.0 using the existing anonymous and isTest cases with versioned Apex classes.
+The anonymous probe returned its serialized map in an assertion message.

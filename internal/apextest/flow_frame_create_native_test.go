@@ -25,11 +25,8 @@ func TestFlowFrameCreateNativeProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range rows[1:] {
-		if row[0] != row[1] {
-			continue
-		}
-		api := row[1]
-		t.Run(api, func(t *testing.T) {
+		flowAPI, testAPI := row[0], row[1]
+		t.Run(flowAPI+"/"+testAPI, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(filepath.Join(fixture, "project"), func(path string, entry fs.DirEntry, err error) error {
 				if err != nil || entry.IsDir() {
@@ -43,11 +40,17 @@ func TestFlowFrameCreateNativeProject(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				if api == "67.0" && strings.HasSuffix(rel, ".flow-meta.xml") {
+				if flowAPI == "67.0" && strings.HasSuffix(rel, ".flow-meta.xml") {
 					body, err = os.ReadFile(filepath.Join(fixture, "ceiling-"+filepath.Base(path)))
 					if err != nil {
 						return err
 					}
+				}
+				if flowAPI != "67.0" && strings.HasSuffix(rel, ".flow-meta.xml") {
+					body = []byte(strings.Replace(string(body), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+flowAPI+"</apiVersion>", 1))
+				}
+				if testAPI != "62.0" && testAPI != "67.0" && strings.HasSuffix(rel, "FrameProbe62.cls-meta.xml") {
+					body = []byte(strings.Replace(string(body), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+testAPI+"</apiVersion>", 1))
 				}
 				writeFile(t, filepath.Join(root, rel), string(body))
 				return nil
@@ -56,7 +59,10 @@ func TestFlowFrameCreateNativeProject(t *testing.T) {
 				t.Fatal(err)
 			}
 			index := loadTestIndex(t, root)
-			class := "FrameProbe" + strings.TrimSuffix(api, ".0")
+			class := "FrameProbe62"
+			if testAPI == "67.0" {
+				class = "FrameProbe67"
+			}
 			result := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: "probe", RuntimeRESTAPIVersion: "67.0", NoDiskCache: true, Parallelism: 1})
 			if result.Summary().Total != 1 || len(result.Suites) != 1 || len(result.Suites[0].Cases) != 1 {
 				t.Fatalf("unexpected selection: %+v; %s", result.Summary(), firstRunProblem(result))

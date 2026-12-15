@@ -1,6 +1,7 @@
 package gladecli
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -51,7 +52,8 @@ func TestAnonymousNamedCaseLeadAccessNativeConformance(t *testing.T) {
 			db := filepath.Join(root, "state.sqlite")
 			setup(t, db)
 
-			for _, api := range []string{"62.0", "67.0"} {
+			for major := 50; major <= 67; major++ {
+				api := fmt.Sprintf("%d.0", major)
 				project(api)
 				checked := 0
 				for _, row := range rows {

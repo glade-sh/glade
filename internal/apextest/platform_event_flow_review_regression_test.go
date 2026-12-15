@@ -129,3 +129,50 @@ func TestPlatformEventFlowLoopAllowlistSyntheticProjectAPIRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestConfiguredPlatformEventOrderAcrossExplicitDeliveryRoutes(t *testing.T) {
+	for _, order := range []struct {
+		catalog string
+		phases  string
+	}{
+		{"ElementSignal__e/Flow, ElementSignal__e/ApexTrigger", "'flow','trigger'"},
+		{"ElementSignal__e/ApexTrigger, ElementSignal__e/Flow", "'trigger','flow'"},
+	} {
+		t.Run(strings.Split(order.catalog, ",")[0], func(t *testing.T) {
+			root := copyEventElementsProject(t, "51.0", "", false)
+			settingsPath := filepath.Join(root, "glade.yml")
+			settings, err := os.ReadFile(settingsPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, settingsPath, string(settings)+"  eventSubscribers: ["+order.catalog+"]\n")
+			const deliver = "System.assert(ElementProbe.publish('order-key','order')); Test.getEventBus().deliver();"
+			check := "System.assertEquals(new List<String>{" + order.phases + "}, ElementProbe.read('order-key').get('phases'));"
+			path := filepath.Join(root, "force-app/main/default/classes/ExplicitEventOrderTest.cls")
+			writeFile(t, path, `@IsTest private class ExplicitEventOrderTest {
+				@IsTest static void insideWindow() { Test.startTest(); `+deliver+check+` Test.stopTest(); }
+				@IsTest static void afterWindow() { Test.startTest(); Test.stopTest(); `+deliver+check+` }
+				@IsTest static void insideRunAs() {
+					System.runAs(new User(Id=UserInfo.getUserId())) { `+deliver+check+` }
+				}
+				@IsTest static void stopInsideRunAs() {
+					System.runAs(new User(Id=UserInfo.getUserId())) {
+						Test.startTest();
+						System.assert(ElementProbe.publish('order-key','order'));
+						Test.stopTest();
+						`+check+`
+					}
+				}
+			}`)
+			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"ExplicitEventOrderTest"}, NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 4 {
+				t.Fatalf("expected four event routes, got %+v; exclusions %v", run.Summary(), run.ExcludedClasses)
+			}
+			for _, result := range run.Suites[0].Cases {
+				if result.Problem != nil {
+					t.Errorf("%s: %+v", result.Name, result.Problem)
+				}
+			}
+		})
+	}
+}

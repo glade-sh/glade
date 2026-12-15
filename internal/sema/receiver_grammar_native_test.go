@@ -15,11 +15,13 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// TestReceiverGrammarNative compares each supplied native primary diagnostic,
-// including its source position, at both captured API versions. The native
-// class rows also contain cascades: CA, D1-D6 and E1-E2. CB contains five
-// independent variable errors. Those additional outcomes are retained in the
-// fixture and are not substituted for the primary diagnostic.
+// TestReceiverGrammarNative checks native diagnostics and their source positions.
+// The non-namespaced cases span API 50.0 through 68.0, with the repeated capture
+// adding testdata/receiver_split/org.tsv:3789-4757 to the earlier evidence.
+// Class rows retain the full diagnostic sequences, including cascades. CB
+// contains five independent variable errors. The namespaced cases span API
+// 50.0 through 68.0: org.tsv:248-253 at 62.0 and 67.0, and the namespaced
+// dev-org capture at org.tsv:4758-4808 for the other 17 versions.
 // NATIVE F1 testdata/receiver_split/org.tsv:144 anonymous 62.0
 // NATIVE F1 testdata/receiver_split/org.tsv:145 anonymous 67.0
 // NATIVE F2 testdata/receiver_split/org.tsv:146 anonymous 62.0
@@ -130,6 +132,57 @@ import (
 // NATIVE custom_namespace_root testdata/receiver_split/org.tsv:251 anonymous 67.0
 // NATIVE custom_control testdata/receiver_split/org.tsv:252 anonymous 62.0
 // NATIVE custom_control testdata/receiver_split/org.tsv:253 anonymous 67.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4758 anonymous 50.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4759 anonymous 50.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4760 anonymous 50.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4761 anonymous 51.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4762 anonymous 51.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4763 anonymous 51.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4764 anonymous 52.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4765 anonymous 52.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4766 anonymous 52.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4767 anonymous 53.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4768 anonymous 53.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4769 anonymous 53.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4770 anonymous 54.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4771 anonymous 54.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4772 anonymous 54.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4773 anonymous 55.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4774 anonymous 55.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4775 anonymous 55.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4776 anonymous 56.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4777 anonymous 56.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4778 anonymous 56.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4779 anonymous 57.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4780 anonymous 57.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4781 anonymous 57.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4782 anonymous 58.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4783 anonymous 58.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4784 anonymous 58.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4785 anonymous 59.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4786 anonymous 59.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4787 anonymous 59.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4788 anonymous 60.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4789 anonymous 60.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4790 anonymous 60.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4791 anonymous 61.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4792 anonymous 61.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4793 anonymous 61.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4794 anonymous 63.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4795 anonymous 63.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4796 anonymous 63.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4797 anonymous 64.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4798 anonymous 64.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4799 anonymous 64.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4800 anonymous 65.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4801 anonymous 65.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4802 anonymous 65.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4803 anonymous 66.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4804 anonymous 66.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4805 anonymous 66.0
+// NATIVE custom_namespace_type testdata/receiver_split/org.tsv:4806 anonymous 68.0
+// NATIVE custom_namespace_root testdata/receiver_split/org.tsv:4807 anonymous 68.0
+// NATIVE custom_control testdata/receiver_split/org.tsv:4808 anonymous 68.0
 // NATIVE ternary testdata/receiver_split/org.tsv:254 anonymous 62.0
 // NATIVE ternary testdata/receiver_split/org.tsv:255 anonymous 67.0
 // NATIVE constructor_argument testdata/receiver_split/org.tsv:256 anonymous 62.0

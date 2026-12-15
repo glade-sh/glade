@@ -5,3 +5,20 @@ Deployed each saved class with its requested class API and executed observe.apex
 New observations: 119
 Merged org.tsv SHA-256: 38d2456dbd59e283376c93c78a6f9aa57f889fb8135123b092ba3f1be9688c9e
 Teardown: Dev Hub verified deletion of the scratch org created for this recapture.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+All new rows came from a single unnamespaced Developer Edition scratch org
+with default features and no seed data. For each API above, copy project/,
+then set sourceApiVersion in sfdx-project.json and apiVersion in all seven
+Apex class metadata files. Deploy force-app at that API and run observe.apex
+twice with sf apex run at the same API.
+
+Map each ROW debug payload to the case_id and observed columns. The route is
+named-class and the status is OBSERVED. Both runs agreed for every case and
+API. Salesforce CLI confirmed the scratch org deletion, and the org was
+absent from the CLI authorization list afterward.

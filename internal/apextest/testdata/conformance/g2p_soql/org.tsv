@@ -1,0 +1,267 @@
+id	api	route	observation
+fieldContact	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+fieldDifferentLimit	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+fieldNoLimit	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+fieldProjection	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+fieldFilter	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+fieldSemiJoin	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+fieldSystem	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+fieldUser	50.0	saved-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+selectIdControl	50.0	saved-test	rows|0
+optionsDirect	50.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	50.0	helper-from-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+helperOptions	50.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	50.0	trigger-from-test	System.QueryException|The SOQL FIELDS function is not supported in this version of the API
+triggerOptions	50.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	51.0	saved-test	rows|0
+fieldDifferentLimit	51.0	saved-test	rows|0
+fieldNoLimit	51.0	saved-test	rows|0
+fieldProjection	51.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	51.0	saved-test	rows|0
+fieldSemiJoin	51.0	saved-test	rows|0
+fieldSystem	51.0	saved-test	rows|0
+fieldUser	51.0	saved-test	rows|0
+selectIdControl	51.0	saved-test	rows|0
+optionsDirect	51.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	51.0	helper-from-test	rows|0
+helperOptions	51.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	51.0	trigger-from-test	rows|0
+triggerOptions	51.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	52.0	saved-test	rows|0
+fieldDifferentLimit	52.0	saved-test	rows|0
+fieldNoLimit	52.0	saved-test	rows|0
+fieldProjection	52.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	52.0	saved-test	rows|0
+fieldSemiJoin	52.0	saved-test	rows|0
+fieldSystem	52.0	saved-test	rows|0
+fieldUser	52.0	saved-test	rows|0
+selectIdControl	52.0	saved-test	rows|0
+optionsDirect	52.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	52.0	helper-from-test	rows|0
+helperOptions	52.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	52.0	trigger-from-test	rows|0
+triggerOptions	52.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	53.0	saved-test	rows|0
+fieldDifferentLimit	53.0	saved-test	rows|0
+fieldNoLimit	53.0	saved-test	rows|0
+fieldProjection	53.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	53.0	saved-test	rows|0
+fieldSemiJoin	53.0	saved-test	rows|0
+fieldSystem	53.0	saved-test	rows|0
+fieldUser	53.0	saved-test	rows|0
+selectIdControl	53.0	saved-test	rows|0
+optionsDirect	53.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	53.0	helper-from-test	rows|0
+helperOptions	53.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	53.0	trigger-from-test	rows|0
+triggerOptions	53.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	54.0	saved-test	rows|0
+fieldDifferentLimit	54.0	saved-test	rows|0
+fieldNoLimit	54.0	saved-test	rows|0
+fieldProjection	54.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	54.0	saved-test	rows|0
+fieldSemiJoin	54.0	saved-test	rows|0
+fieldSystem	54.0	saved-test	rows|0
+fieldUser	54.0	saved-test	rows|0
+selectIdControl	54.0	saved-test	rows|0
+optionsDirect	54.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	54.0	helper-from-test	rows|0
+helperOptions	54.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	54.0	trigger-from-test	rows|0
+triggerOptions	54.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	55.0	saved-test	rows|0
+fieldDifferentLimit	55.0	saved-test	rows|0
+fieldNoLimit	55.0	saved-test	rows|0
+fieldProjection	55.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	55.0	saved-test	rows|0
+fieldSemiJoin	55.0	saved-test	rows|0
+fieldSystem	55.0	saved-test	rows|0
+fieldUser	55.0	saved-test	rows|0
+selectIdControl	55.0	saved-test	rows|0
+optionsDirect	55.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	55.0	helper-from-test	rows|0
+helperOptions	55.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	55.0	trigger-from-test	rows|0
+triggerOptions	55.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	56.0	saved-test	rows|0
+fieldDifferentLimit	56.0	saved-test	rows|0
+fieldNoLimit	56.0	saved-test	rows|0
+fieldProjection	56.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	56.0	saved-test	rows|0
+fieldSemiJoin	56.0	saved-test	rows|0
+fieldSystem	56.0	saved-test	rows|0
+fieldUser	56.0	saved-test	rows|0
+selectIdControl	56.0	saved-test	rows|0
+optionsDirect	56.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	56.0	helper-from-test	rows|0
+helperOptions	56.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	56.0	trigger-from-test	rows|0
+triggerOptions	56.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	57.0	saved-test	rows|0
+fieldDifferentLimit	57.0	saved-test	rows|0
+fieldNoLimit	57.0	saved-test	rows|0
+fieldProjection	57.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	57.0	saved-test	rows|0
+fieldSemiJoin	57.0	saved-test	rows|0
+fieldSystem	57.0	saved-test	rows|0
+fieldUser	57.0	saved-test	rows|0
+selectIdControl	57.0	saved-test	rows|0
+optionsDirect	57.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	57.0	helper-from-test	rows|0
+helperOptions	57.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	57.0	trigger-from-test	rows|0
+triggerOptions	57.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	58.0	saved-test	rows|0
+fieldDifferentLimit	58.0	saved-test	rows|0
+fieldNoLimit	58.0	saved-test	rows|0
+fieldProjection	58.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	58.0	saved-test	rows|0
+fieldSemiJoin	58.0	saved-test	rows|0
+fieldSystem	58.0	saved-test	rows|0
+fieldUser	58.0	saved-test	rows|0
+selectIdControl	58.0	saved-test	rows|0
+optionsDirect	58.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	58.0	helper-from-test	rows|0
+helperOptions	58.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	58.0	trigger-from-test	rows|0
+triggerOptions	58.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	59.0	saved-test	rows|0
+fieldDifferentLimit	59.0	saved-test	rows|0
+fieldNoLimit	59.0	saved-test	rows|0
+fieldProjection	59.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	59.0	saved-test	rows|0
+fieldSemiJoin	59.0	saved-test	rows|0
+fieldSystem	59.0	saved-test	rows|0
+fieldUser	59.0	saved-test	rows|0
+selectIdControl	59.0	saved-test	rows|0
+optionsDirect	59.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	59.0	helper-from-test	rows|0
+helperOptions	59.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	59.0	trigger-from-test	rows|0
+triggerOptions	59.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	60.0	saved-test	rows|0
+fieldDifferentLimit	60.0	saved-test	rows|0
+fieldNoLimit	60.0	saved-test	rows|0
+fieldProjection	60.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	60.0	saved-test	rows|0
+fieldSemiJoin	60.0	saved-test	rows|0
+fieldSystem	60.0	saved-test	rows|0
+fieldUser	60.0	saved-test	rows|0
+selectIdControl	60.0	saved-test	rows|0
+optionsDirect	60.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	60.0	helper-from-test	rows|0
+helperOptions	60.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	60.0	trigger-from-test	rows|0
+triggerOptions	60.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	61.0	saved-test	rows|0
+fieldDifferentLimit	61.0	saved-test	rows|0
+fieldNoLimit	61.0	saved-test	rows|0
+fieldProjection	61.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	61.0	saved-test	rows|0
+fieldSemiJoin	61.0	saved-test	rows|0
+fieldSystem	61.0	saved-test	rows|0
+fieldUser	61.0	saved-test	rows|0
+selectIdControl	61.0	saved-test	rows|0
+optionsDirect	61.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	61.0	helper-from-test	rows|0
+helperOptions	61.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	61.0	trigger-from-test	rows|0
+triggerOptions	61.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	62.0	saved-test	rows|0
+fieldDifferentLimit	62.0	saved-test	rows|0
+fieldNoLimit	62.0	saved-test	rows|0
+fieldProjection	62.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	62.0	saved-test	rows|0
+fieldSemiJoin	62.0	saved-test	rows|0
+fieldSystem	62.0	saved-test	rows|0
+fieldUser	62.0	saved-test	rows|0
+selectIdControl	62.0	saved-test	rows|0
+optionsDirect	62.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	62.0	helper-from-test	rows|0
+helperOptions	62.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	62.0	trigger-from-test	rows|0
+triggerOptions	62.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	63.0	saved-test	rows|0
+fieldDifferentLimit	63.0	saved-test	rows|0
+fieldNoLimit	63.0	saved-test	rows|0
+fieldProjection	63.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	63.0	saved-test	rows|0
+fieldSemiJoin	63.0	saved-test	rows|0
+fieldSystem	63.0	saved-test	rows|0
+fieldUser	63.0	saved-test	rows|0
+selectIdControl	63.0	saved-test	rows|0
+optionsDirect	63.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	63.0	helper-from-test	rows|0
+helperOptions	63.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	63.0	trigger-from-test	rows|0
+triggerOptions	63.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	64.0	saved-test	rows|0
+fieldDifferentLimit	64.0	saved-test	rows|0
+fieldNoLimit	64.0	saved-test	rows|0
+fieldProjection	64.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	64.0	saved-test	rows|0
+fieldSemiJoin	64.0	saved-test	rows|0
+fieldSystem	64.0	saved-test	rows|0
+fieldUser	64.0	saved-test	rows|0
+selectIdControl	64.0	saved-test	rows|0
+optionsDirect	64.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	64.0	helper-from-test	rows|0
+helperOptions	64.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	64.0	trigger-from-test	rows|0
+triggerOptions	64.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	65.0	saved-test	rows|0
+fieldDifferentLimit	65.0	saved-test	rows|0
+fieldNoLimit	65.0	saved-test	rows|0
+fieldProjection	65.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	65.0	saved-test	rows|0
+fieldSemiJoin	65.0	saved-test	rows|0
+fieldSystem	65.0	saved-test	rows|0
+fieldUser	65.0	saved-test	rows|0
+selectIdControl	65.0	saved-test	rows|0
+optionsDirect	65.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	65.0	helper-from-test	rows|0
+helperOptions	65.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	65.0	trigger-from-test	rows|0
+triggerOptions	65.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	66.0	saved-test	rows|0
+fieldDifferentLimit	66.0	saved-test	rows|0
+fieldNoLimit	66.0	saved-test	rows|0
+fieldProjection	66.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	66.0	saved-test	rows|0
+fieldSemiJoin	66.0	saved-test	rows|0
+fieldSystem	66.0	saved-test	rows|0
+fieldUser	66.0	saved-test	rows|0
+selectIdControl	66.0	saved-test	rows|0
+optionsDirect	66.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	66.0	helper-from-test	rows|0
+helperOptions	66.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	66.0	trigger-from-test	rows|0
+triggerOptions	66.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	67.0	saved-test	rows|0
+fieldDifferentLimit	67.0	saved-test	rows|0
+fieldNoLimit	67.0	saved-test	rows|0
+fieldProjection	67.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	67.0	saved-test	rows|0
+fieldSemiJoin	67.0	saved-test	rows|0
+fieldSystem	67.0	saved-test	rows|0
+fieldUser	67.0	saved-test	rows|0
+selectIdControl	67.0	saved-test	rows|0
+optionsDirect	67.0	saved-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+helperFields	67.0	helper-from-test	rows|0
+helperOptions	67.0	helper-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+triggerFields	67.0	trigger-from-test	rows|0
+triggerOptions	67.0	trigger-from-test	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+fieldContact	68.0	saved-test	rows|0
+fieldDifferentLimit	68.0	saved-test	rows|0
+fieldNoLimit	68.0	saved-test	rows|0
+fieldProjection	68.0	saved-test	System.QueryException|duplicate field selected: Id
+fieldFilter	68.0	saved-test	rows|0
+fieldSemiJoin	68.0	saved-test	rows|0
+fieldSystem	68.0	saved-test	rows|0
+fieldUser	68.0	saved-test	rows|0
+selectIdControl	68.0	saved-test	rows|0
+optionsDirect	68.0	saved-test	rows|1|seed|true
+helperFields	68.0	helper-from-test	rows|0
+helperOptions	68.0	helper-from-test	rows|1|seed|true
+triggerFields	68.0	trigger-from-test	rows|0
+triggerOptions	68.0	trigger-from-test	rows|1|seed|true

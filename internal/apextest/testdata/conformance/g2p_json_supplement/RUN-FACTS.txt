@@ -1,0 +1,2 @@
+Capture began 2026-12-02T00:25:34+00:00 and ended 2026-12-02T00:30:04+00:00.
+Fresh disposable scratch org. Each API from 50.0 through 68.0 used execute anonymous and a synchronous named Apex test. Companion and test classes compiled at the reported API. Anonymous debug rows and named assertion messages carried the observed values.

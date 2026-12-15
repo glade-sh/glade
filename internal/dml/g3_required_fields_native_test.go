@@ -43,7 +43,10 @@ func TestG3RequiredFieldsNativeConformance(t *testing.T) {
 					assertG3Required(t, result, []string{"MessagingChannelId", "MessagingEndUserId"})
 				}
 			case "NullProbe62_06.m04":
-				if !strings.Contains(native, "Required fields are missing: [ParentRecordId]") {
+				// The saved probe can populate ParentRecordId starting at API 54.
+				// TestWorkPlanParentRecordNativeConformance checks its full result.
+				if visible, _ := storage.StandardFeatureFieldVersion("WorkPlan", "ParentRecordId", row[1]); !visible &&
+					!strings.Contains(native, "Required fields are missing: [ParentRecordId]") {
 					t.Fatalf("missing native WorkPlan observation: %s", native)
 				}
 				storage.EnsureStandardObject(&org, "WorkPlan")

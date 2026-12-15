@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
@@ -38,7 +39,9 @@ func nativeStandardChildFieldRows(t *testing.T, api, route string) []string {
 		}
 	}
 	count := 15
-	if api == "62.0" {
+	if apexversion.Before(api, 61) {
+		count = 7
+	} else if apexversion.Before(api, 67) {
 		count = 8
 	}
 	if len(want) != count {
@@ -63,22 +66,18 @@ func TestStandardParentPlatformChildFieldDescribeProjectRoutes(t *testing.T) {
 		return string(raw)
 	}
 	walk := read("walk.apex")
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
-			apiWalk := walk
-			if api == "62.0" {
-				// Native rows expose the staged-sharing object only at later
-				// APIs. The local catalog still walks all edges, while facet
-				// comparisons use only fields observed at this source API.
-				apiWalk = strings.ReplaceAll(apiWalk, ", 'ExtlRecShrStagedRecordAccounts'", "")
-				apiWalk = strings.ReplaceAll(apiWalk, ", 'ParentRecords'", "")
-				apiWalk = strings.ReplaceAll(apiWalk, "{'ParentRecords'}", "{}")
-			}
 			for _, tokenRoute := range []string{"relationship-token", "child-field-map"} {
 				t.Run(tokenRoute, func(t *testing.T) {
 					root := t.TempDir()
+					// RUN-FACTS records the Person Accounts Developer shape for the recapture.
+					if major != 62 && major != 67 {
+						writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","features":["PersonAccounts"]}`)
+					}
 					writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
-					body := apiWalk
+					body := walk
 					if tokenRoute == "child-field-map" {
 						body = strings.Replace(body,
 							"Schema.DescribeFieldResult d = cr.getField().getDescribe();",

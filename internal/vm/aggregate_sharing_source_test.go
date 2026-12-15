@@ -148,3 +148,35 @@ func TestAggregateSharingKeepsSourceAndActorCachesSeparate(t *testing.T) {
 		}
 	}
 }
+
+// Private sharing removes hidden index entries while retaining the existing
+// index lookup semantics for visible records with omitted fields.
+func TestAggregateSharingIgnoresHiddenIndexEntries(t *testing.T) {
+	machine := recordSharingControlMachine(t, "Private")
+	state := machine.Org.Objects["Widget__c"]
+	for id, record := range state.Records {
+		record.Fields["Amount__c"] = storage.NullValue()
+		state.Records[id] = record
+	}
+	missing := state.Records["a00000000000002"]
+	missing.ID = "a00000000000000"
+	missing.Fields = map[string]storage.Value{"Name": storage.StringValue("Missing")}
+	state.Records[missing.ID] = missing
+	state.Definition.Indexes = []storage.IndexDefinition{{Name: "byAmount", Fields: []string{"Amount__c"}}}
+	machine.Org.Objects["Widget__c"] = state
+	storage.RebuildObjectIndexes(machine.Org, "Widget__c")
+	for _, query := range []string{
+		"SELECT Name, SUM(Amount__c) amount FROM Widget__c WHERE Amount__c = NULL WITH USER_MODE GROUP BY Name",
+		"SELECT Name FROM Widget__c WHERE Amount__c = NULL WITH USER_MODE LIMIT 1",
+	} {
+		t.Run(query, func(t *testing.T) {
+			result, err := machine.executeSOQLQuery(query, &Result{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(result.List) != 1 || result.List[0].Fields["Name"].Text != "Other" {
+				t.Fatalf("expected only the visible indexed row Other, got %v", result.List)
+			}
+		})
+	}
+}

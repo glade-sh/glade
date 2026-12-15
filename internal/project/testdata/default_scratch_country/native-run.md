@@ -1,0 +1,3 @@
+The 57 saved Apex tests queried Organization and the running User in Developer scratch orgs with no country in the scratch definition. Each of the three fixtures ran at every source API from 50.0 through 68.0. Each method passed and logged one JSON observation. The country, org locale and time zone in org.tsv come from the archived Salesforce payloads.
+
+Each archive_row refers to grid-retriage-int6/chunks/ at Git revision 5c5dde830e4d1d12ff5f9bb42af1484f826b1e01. The corresponding manifest-chunk files under grid-retriage-int6/oracle-root/ identify the saved classes, dependencies and scratch definitions.

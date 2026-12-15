@@ -161,9 +161,27 @@ func (load pagePublication) publish(pages []Page, registration *project.Project)
 	}
 }
 
+type rejectedPageUpdate struct{ error }
+
+func (e rejectedPageUpdate) Unwrap() error { return e.error }
+
+type mismatchedEndTagError string
+
+func (e mismatchedEndTagError) Error() string { return string(e) }
+
+func isMismatchedEndTag(err error) bool {
+	var mismatch mismatchedEndTagError
+	return errors.As(err, &mismatch)
+}
+
+func pageSourceCanRetain(rejection error) bool {
+	var reference rejectedPageUpdate
+	return isProcessingInstructionError(rejection) || errors.As(rejection, &reference)
+}
+
 func previouslyAcceptedPage(p project.Project, page Page, rejection error) (Page, bool) {
 	var gate pageAPIFeatureError
-	if p.Root == "" || p.Inputs() != nil || !(errors.As(rejection, &gate) || isProcessingInstructionError(rejection)) {
+	if p.Root == "" || p.Inputs() != nil || !(errors.As(rejection, &gate) || pageSourceCanRetain(rejection)) {
 		return Page{}, false
 	}
 	pageRegistryMu.Lock()

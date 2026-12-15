@@ -1,0 +1,1 @@
+trigger GpLeadTrg on Lead (before insert) { for (Lead l : Trigger.new) { l.Description = 'BEF status=' + l.Status + ' rating=' + l.Rating + ' unread=' + l.IsUnreadByOwner + ' rt=' + (l.RecordTypeId == null ? 'null' : 'set') + ' src=' + l.LeadSource; } }

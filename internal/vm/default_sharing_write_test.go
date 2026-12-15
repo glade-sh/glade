@@ -16,6 +16,7 @@ func TestStandardObjectDefaultSharingWritePolicy(t *testing.T) {
 		write         bool
 	}{
 		{"Account", "", true}, {"Opportunity", "", true}, {"Case", "", true},
+		{"Case", "ReadWriteTransfer", true}, {"Case", "Read", false},
 		{"Contact", "", false}, {"Campaign", "", false}, {"OwnedEntry__c", "", false},
 		{"Account", "ReadWrite", true}, {"Account", "PublicReadWrite", true},
 		{"Account", "Private", false}, {"Account", "Read", false},
@@ -107,9 +108,10 @@ func defaultSharingWriteFixture(object, model string, person bool) (*VM, storage
 		Definition: storage.ObjectDefinition{APIName: object, SharingModel: model},
 		Records:    make(map[storage.ID]storage.Record),
 	}
+	boundaryProfiles(&org)
 	machine := New(nil)
 	machine.SetOrg(&org)
-	machine.SetCurrentUser(storage.Record{ID: "005000000000002", Object: "User"})
+	machine.SetCurrentUser(storage.Record{ID: "005000000000002", Object: "User", Fields: boundaryUserFields("", boundaryStandardProfile)})
 	record := storage.Record{
 		ID: "001000000000001", Object: object,
 		System: storage.SystemFields{OwnerID: "005000000000001"},

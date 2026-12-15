@@ -34,13 +34,13 @@ func apexDatetimeDisplayText(instant time.Time) string {
 	return utc.Format("2006-01-02 15:04:05")
 }
 
-// The EvtTest grid rows at source APIs 50–66 concatenate a single queried
+// The saved Apex captures at source APIs 50–68 concatenate a single queried
 // custom record as a typed list. Render its selected Datetime fields as Apex
 // scalar text while retaining the query's field order and the original row.
 func (vm *VM) queriedCustomDatetimeListForConcat(list Value) Value {
 	if len(list.List) != 1 || vm.testContext == nil || vm.currentTrigger ||
 		!methodHasModifier(vm.currentMethod.Modifiers, "IsTest") ||
-		!(apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentMethod.APIVersion) ||
+		!(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) ||
 		!list.Fields[soqlTypedInlineResultField].Bool {
 		return list
 	}
@@ -51,12 +51,19 @@ func (vm *VM) queriedCustomDatetimeListForConcat(list Value) Value {
 	}
 	var fields map[string]Value
 	for name, value := range row.Fields {
-		if value.Kind != ValueObject || !strings.EqualFold(value.Type, "Datetime") ||
+		if (value.Kind != ValueNull && (value.Kind != ValueObject || !strings.EqualFold(value.Type, "Datetime"))) ||
 			!isCustomSchemaName(name) || !vm.queriedSObjectFieldsIncludes(row, name) {
 			continue
 		}
 		_, definition, found := vm.sObjectFieldDefinition(row.Type, name)
-		if !found || definition.Type != storage.FieldDateTime {
+		if !found || (definition.Type != storage.FieldDateTime && value.Kind != ValueObject) {
+			continue
+		}
+		if value.Kind == ValueNull {
+			if fields == nil {
+				fields = maps.Clone(row.Fields)
+			}
+			delete(fields, name)
 			continue
 		}
 		instant, err := parsePlatformDatetime(value)
@@ -132,6 +139,9 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 	default:
 		return String(value.String()), nil
 	}
+	if name, ok := dataWeaveScriptHandleName(value); ok {
+		return String(name), nil
+	}
 	if value.Type == "Type" {
 		if text := typeValueText(value); text != "" {
 			if objectName, ok := vm.resolveObjectName(text); ok {
@@ -177,6 +187,12 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 	}
 	if strings.EqualFold(value.Type, "Schema.SObjectType") {
 		if objectName, ok := value.Fields["object"]; ok && objectName.Kind == ValueString {
+			if name, ok := value.measuredTokenSpelling(objectName.Text); ok {
+				return String(name), nil
+			}
+			if value.Fields[measuredGlobalInventoryField].Kind == ValueString {
+				return objectName, nil
+			}
 			return String(vm.sObjectTypeDisplayName(objectName.Text)), nil
 		}
 	}
@@ -224,6 +240,9 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 }
 
 func (vm *VM) defaultObjectDisplayString(value Value) string {
+	if text, ok := vm.saleResponseString(value); ok {
+		return text
+	}
 	// TestBroker's passive public display is independent of fields.
 	if value.Kind == ValueObject && !value.projectClass && strings.EqualFold(value.Type, "eventbus.TestBroker") {
 		return "TestBroker:[]"
@@ -560,12 +579,18 @@ func isInternalSObjectField(field string) bool {
 }
 
 func markLoadedSObjectDefault(value *Value, field string) {
+	markLoadedSObjectDefaultSource(value, field, Bool(true))
+}
+
+// Keep the existing true marker for schema-loaded values and tag values
+// supplied by the saved-test insert capture with their own source.
+func markLoadedSObjectDefaultSource(value *Value, field string, source Value) {
 	selected, ok := value.Fields[sobjectLoadedDefaultsField]
 	if !ok || selected.Kind != ValueMap {
 		selected = Map()
 	}
 	key := String(strings.ToLower(field))
-	selected.Map[mapKey(key)] = Bool(true)
+	selected.Map[mapKey(key)] = source
 	value.Fields[sobjectLoadedDefaultsField] = selected
 }
 
@@ -574,8 +599,13 @@ func isLoadedSObjectDefault(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	flag, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
-	return ok && flag.Kind == ValueBool && flag.Bool
+	_, loaded := selected.Map[mapKey(String(strings.ToLower(field)))]
+	return loaded
+}
+
+func isImplicitCapturedInsertDefault(record Value, field string) bool {
+	source := record.Fields[sobjectLoadedDefaultsField].Map[mapKey(String(strings.ToLower(field)))]
+	return source.Kind == ValueString && source.Text == capturedInsertDefaultSource && !isExplicitSObjectField(record, field)
 }
 
 func vmImplicitDMLField(field storage.Field) bool {
@@ -1979,7 +2009,7 @@ func (vm *VM) resolveSObjectFieldNameInNamespace(typeName, field, namespace stri
 			field = field[dot+1:]
 		}
 	}
-	if canonical, ok := storage.ResolveFieldName(definition, namespace, field); ok {
+	if _, canonical, ok := vm.resolveDynamicField(definition, namespace, field); ok {
 		return canonical
 	}
 	return storage.StripNamespaceToken(namespace, field)

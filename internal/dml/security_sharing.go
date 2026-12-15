@@ -1,11 +1,51 @@
 package dml
 
-import "github.com/glade-sh/glade/internal/storage"
+import (
+	"strings"
 
-// Custom managed shares have insertion constraints beyond ordinary references
-// and restricted picklists. Keep this on the shared DML path for every caller.
-func (e *Engine) validateManagedShareInsert(record storage.Record) error {
+	"github.com/glade-sh/glade/internal/storage"
+)
+
+// Share rows have insertion constraints beyond the ordinary field checks.
+func (e *Engine) validateShareInsert(record storage.Record) error {
 	if e.Org == nil {
+		return nil
+	}
+	if record.Object == "CaseShare" {
+		if !storage.IsManualShare(record) {
+			return nil
+		}
+		model := strings.TrimSpace(e.Org.Objects["Case"].Definition.SharingModel)
+		if model == "" {
+			model = storage.StandardObjectDefaultSharingModel("Case")
+		}
+		access, _ := record.GetField("CaseAccessLevel")
+		var defaultLevel string
+		switch strings.ToLower(model) {
+		case "read", "readonly", "publicreadonly", "publicread":
+			if access.String == "Read" {
+				defaultLevel = "Read"
+			}
+		case "readwrite", "publicreadwrite", "readwritetransfer":
+			if access.String == "Read" || access.String == "Edit" {
+				defaultLevel = "Edit"
+			}
+		}
+		if defaultLevel != "" {
+			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"CaseAccessLevel"},
+				"field integrity exception: CaseAccessLevel (trivial share level %s, for organization with default level %s)",
+				access.String, defaultLevel)
+		}
+		return nil
+	}
+	if record.Object == "AccountShare" {
+		reason, _ := record.GetField("RowCause")
+		if reason.Kind == storage.ValueString && strings.TrimSpace(reason.String) != "" {
+			if _, ok := storage.StandardPicklistValue(record.Object, "RowCause", reason.String); !ok {
+				// api68_native/sharing-on and sharing-off capture the same rejection.
+				return labeledRestrictedPicklistValueError("RowCause", storage.Field{Label: "Row Cause"}, reason.String)
+			}
+		}
 		return nil
 	}
 	definition := e.Org.Objects[record.Object].Definition

@@ -1,7 +1,6 @@
 package pluginhost
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -13,6 +12,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 )
 
 const DefaultRegistryURL = "https://plugins.glade.sh/index.json"
@@ -25,7 +25,9 @@ func RegistryURL() string {
 }
 
 func FetchRegistry(ctx context.Context, url string) (RegistryIndex, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	reqCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, url, nil)
 	if err != nil {
 		return RegistryIndex{}, err
 	}
@@ -40,12 +42,27 @@ func FetchRegistry(ctx context.Context, url string) (RegistryIndex, error) {
 	if resp.ContentLength > maxPluginRegistryBytes {
 		return RegistryIndex{}, fmt.Errorf("plugin registry exceeds %d bytes", maxPluginRegistryBytes)
 	}
-	var body bytes.Buffer
-	if _, err := copyWithByteLimit(&body, resp.Body, maxPluginRegistryBytes, "plugin registry"); err != nil {
-		return RegistryIndex{}, err
-	}
+	body := &io.LimitedReader{R: resp.Body, N: maxPluginRegistryBytes + 1}
 	var index RegistryIndex
-	if err := json.NewDecoder(&body).Decode(&index); err != nil {
+	err = json.NewDecoder(body).Decode(&index)
+	if err == nil && resp.ContentLength < 0 && body.N > 0 {
+		// Check trailing bytes on unframed responses, but a complete index
+		// does not require the peer to close the stream.
+		budget := 250 * time.Millisecond
+		if deadline, ok := ctx.Deadline(); ok {
+			// The caller may still need to download an asset from this index.
+			budget = min(budget, time.Until(deadline)/2)
+		}
+		timer := time.AfterFunc(budget, cancel)
+		// Count what arrives during the budget. A tail error does not
+		// invalidate the JSON value the decoder already returned.
+		_, _ = io.Copy(io.Discard, body)
+		timer.Stop()
+	}
+	if body.N == 0 {
+		return RegistryIndex{}, fmt.Errorf("plugin registry exceeds %d bytes", maxPluginRegistryBytes)
+	}
+	if err != nil {
 		return RegistryIndex{}, err
 	}
 	if index.Version == 0 {

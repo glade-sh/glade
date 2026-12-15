@@ -1,0 +1,31 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Named Apex tests in a Developer scratch org ran case0 in the start, execute,
+and finish callbacks and case1 in execute. API 62.0 source was versioned
+for the new APIs below 67.0. API 67.0 source was versioned for API 68.0.
+The deployment and test requests used API 68.0, while the Apex metadata
+pinned each source API. The organization ID is omitted from the table.
+
+Used one fresh Developer Edition scratch org, verified at 2026-12-02 02:35 UTC.
+Last observations for this file were recorded at 2026-12-02 02:58 UTC.
+The Dev Hub verified deletion after capture.
+Recaptured source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Added 68 native rows.
+Used Salesforce CLI metadata deployment and synchronous named Apex tests.
+
+The source templates are 62-start, 62-execute and 62-finish. Only the version
+in the class names, marker, API literal and class metadata changed. The 62
+execute witness includes QueueableJobs in case0. Its case1 measures the same
+four limits as the original API 67.0 case1. The original 67 execute witness
+omits QueueableJobs in case0.
+The classes were deployed together, and their ApiVersion values were verified
+through the Tooling API before execution. Each API ran start.case0,
+execute.case0, execute.case1 and finish.case0 in the named probe classes.
+Each CAPTURE payload had its organization ID checked for shape and removed.
+
+The 62-execute API 68.0 case0 observation is in execute-template62.tsv.
+The 67-execute API 68.0 case0 observation is in org.tsv.

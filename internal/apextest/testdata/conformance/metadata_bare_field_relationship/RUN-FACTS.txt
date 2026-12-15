@@ -1,0 +1,2 @@
+2026-12-06. Deployed the unchanged synthetic custom metadata and relationships. Ran observer.apex and the same five cases from versioned saved tests at all added APIs.
+At API 68.0, the initial capture without the fixture permission set returned no rows for bare-column and bare-entity, an empty map for bare-groups, and a null dereference for static-init on both routes. Assigning the deployed fixture permission set restored the captured controls. The API 68.0 org.tsv rows use that grant.

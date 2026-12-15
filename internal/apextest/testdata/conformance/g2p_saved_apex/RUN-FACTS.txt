@@ -1,0 +1,11 @@
+2026-12-02 UTC. One fresh Developer scratch org.
+Synthetic fixtures. No org-specific identifiers were recorded.
+Class, trigger and anonymous request API versions were set to each integer from 50.0 through 68.0.
+V060Rollback60 and V060Send60 use metadata API 60.0 throughout to distinguish rollback and send sites.
+At each API sf project deploy start successfully deployed the classes and triggers.
+sf apex run test --synchronous ran V060ProbeTest. Salesforce returned all 13 test results at each API.
+sf apex run executed anonymous.apex at the matching API. The transaction rolls back its inserts.
+Captured 247 saved and 57 anonymous observations.
+Assertion and debug markers carry the observed Apex values. The error rows preserve the full ApexTestResult.Message.
+The first pair of integers in an internal error message identifies an individual incident. Both following fingerprints are stable.
+The app and module describe results apply to this Developer configuration.

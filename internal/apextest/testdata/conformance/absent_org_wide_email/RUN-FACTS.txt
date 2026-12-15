@@ -13,3 +13,9 @@ The same scratch org was used for the four shapes in shapes.apex and Road548Shap
 The same org captured sends using a newly inserted active email template and current-user target in anonymous Apex and test methods at APIs 62.0 through 67.0. Queueable jobs at those APIs were enqueued from anonymous Apex and test methods; their results were observed on an owned Account after execution. The anonymous Account name included the API version; queue.apex contains the final run. The test assertions deliberately failed to expose results. Residue was not measured.
 
 A second temporary Developer Edition scratch org captured the trigger at APIs 64.0, 65.0, and 66.0, from anonymous Apex and test methods. It was deleted after the run. The test assertions deliberately failed to expose results. Residue was not measured.
+
+2026-12-06 follow-up: captured API 50.0 through 61.0 and 68.0 in temporary Developer Edition scratch orgs. Anonymous Apex, named Apex tests, queueable jobs, and the Account before-insert trigger used the original case sources. Named classes and triggers used the matching component API; the trigger ran in the second scratch org. The three recipient and future neighbor cases originally recorded at API 67.0 also ran at the added APIs. Residue was not measured.
+
+The first scratch org exhausted its email allowance after the preceding version runs. It produced the following alternate API 68.0 anonymous outcomes, shown with the corresponding fresh-org outcomes used in org.tsv.
+- lookup: reused org `success=false;error=SINGLE_EMAIL_LIMIT_EXCEEDED:Email limit exceeded.`. Fresh org `success=true`.
+- shape1: reused org `success=false;error=INVALID_CROSS_REFERENCE_KEY:invalid cross reference id/success=false;error=SINGLE_EMAIL_LIMIT_EXCEEDED:Email limit exceeded.`. Fresh org `success=false;error=INVALID_CROSS_REFERENCE_KEY:invalid cross reference id/success=true`.

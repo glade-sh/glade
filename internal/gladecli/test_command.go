@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"runtime/debug"
 	"runtime/pprof"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -205,6 +206,7 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 		String("parallelism", "").
 		String("test-timeout", "").
 		String("runtime-rest-api-version", "").
+		String("tooling-api-version", "").
 		Bool("gc-aggressive", "").
 		String("cpu-profile", "").
 		String("mem-profile", "").
@@ -270,6 +272,10 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 	if strings.TrimSpace(parsed.String("runtime-rest-api-version")) == "" {
 		// Preserve the optional wire field for clients that retain the default.
 		runtimeRESTAPIVersion = ""
+	}
+	toolingAPIVersion, err := storage.NormalizeTestToolingAPIVersion(parsed.String("tooling-api-version"))
+	if err != nil {
+		return testreport.Run{}, usageErrorf("--tooling-api-version: %v", err)
 	}
 	filter = parsed.String("filter")
 	className = strings.TrimSpace(parsed.String("class"))
@@ -775,6 +781,7 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 	}
 	testOpts := apextest.Options{
 		RuntimeRESTAPIVersion: runtimeRESTAPIVersion,
+		ToolingAPIVersion:     toolingAPIVersion,
 		Filter:                filter,
 		SelectedClasses:       selectedClasses,
 		SelectedMethod:        methodName,
@@ -1567,11 +1574,16 @@ func writeTestStoppedResult(w io.Writer, result testreport.Run, format, junitPat
 }
 
 func writeTestJSONEnvelopeWithStop(w io.Writer, result testreport.Run, junitPath, stopReason string) error {
+	result = result.MaskAssertionKeys()
 	return writeCLIJSONEnvelope(w, testJSONEnvelope(result, junitPath, stopReason))
 }
 
 func testJSONEnvelope(result testreport.Run, junitPath, stopReason string) cliJSONEnvelope {
-	summary := result.Summary()
+	named := result
+	if len(result.SetupResults) != 0 {
+		named.Suites = append(slices.Clip(result.Suites), testreport.Suite{Cases: result.SetupResults})
+	}
+	summary := named.Summary()
 	artifacts := []any{}
 	if strings.TrimSpace(junitPath) != "" {
 		artifacts = append(artifacts, map[string]string{"kind": "junit", "path": junitPath})
@@ -1581,7 +1593,7 @@ func testJSONEnvelope(result testreport.Run, junitPath, stopReason string) cliJS
 		Status:      testStatusForRun(summary, stopReason),
 		ExitCode:    testExitCode(result, summary, stopReason),
 		Summary:     summary,
-		Tests:       nativeTestResultRows(result),
+		Tests:       nativeTestResultRows(named),
 		Artifacts:   artifacts,
 		Suggestions: testreport.NextCommands(summary),
 		Data:        testreport.NativePerTestRows(result),

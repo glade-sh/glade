@@ -48,6 +48,7 @@ func TestProcessBuilderReviewFormatAnonymousNativeConformance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	loaded, err := project.Load(root)
 	if err != nil {
@@ -141,6 +142,7 @@ func TestProcessBuilderReviewFormatNamedNativeConformance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
@@ -177,7 +179,7 @@ func TestProcessBuilderReviewFormatNamedNativeConformance(t *testing.T) {
 
 		})
 	}
-	if count != 2 {
+	if count != 19 {
 		t.Fatalf("got %d rows", count)
 	}
 }

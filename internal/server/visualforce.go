@@ -82,7 +82,7 @@ func (s *Server) handleVisualforceRemoteObjects(w http.ResponseWriter, r *http.R
 		writeSalesforceError(w, errMalformedJSON, err.Error())
 		return
 	}
-	if err := s.verifyVisualforceRequestViewState(pageParts, request.ViewState, request.CSRF); err != nil {
+	if _, err := s.verifyVisualforceRequestViewState(pageParts, request.ViewState, request.CSRF); err != nil {
 		if writeVisualforceSecurityError(w, err) {
 			return
 		}
@@ -100,7 +100,19 @@ func (s *Server) handleVisualforceRemoteObjects(w http.ResponseWriter, r *http.R
 		})
 		return
 	}
-	writeJSON(w, http.StatusOK, visualforce.DispatchRemoteObjectCRUD(s.Org, descriptor, request))
+	org := s.Org
+	if s.Store != nil {
+		workingOrg := org.Clone()
+		org = &workingOrg
+	}
+	result := visualforce.DispatchRemoteObjectCRUD(org, descriptor, request)
+	if org != s.Org && result.Success && len(result.IDs) != 0 {
+		if err := s.commitApexCall(*org, s.persistApexCallOrg); err != nil {
+			writeSalesforceError(w, errStoreFailure, err.Error())
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, result)
 }
 
 func (s *Server) visualforceRemoteObjectsDescriptor(pageParts []string) (visualforce.RemoteObjectsDescriptor, error) {
@@ -179,22 +191,41 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusOK, visualforceRemotingFailures(requests, err.Error()))
 		return
 	}
-	machine, err := s.visualforceRuntime()
+	newMachine := func() (*vm.VM, error) {
+		org := s.Org
+		if s.Store != nil {
+			workingOrg := org.Clone()
+			org = &workingOrg
+		}
+		machine, err := s.visualforceRequestRuntimeForOrg(w, org)
+		if err != nil {
+			return nil, err
+		}
+		if s.LimitMode != "" {
+			machine.SetLimitMode(s.LimitMode)
+		}
+		if s.LimitCaps != (vm.LimitCaps{}) {
+			machine.SetLimitCaps(s.LimitCaps)
+		}
+		machine.SetCurrentUser(executionUser)
+		machine.SetServerBaseURL(requestBaseURL(r))
+		visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
+		return machine, nil
+	}
+	machine, err := newMachine()
 	if err != nil {
 		writeJSON(w, http.StatusOK, visualforceRemotingFailures(requests, err.Error()))
 		return
 	}
-	if s.LimitMode != "" {
-		machine.SetLimitMode(s.LimitMode)
-	}
-	if s.LimitCaps != (vm.LimitCaps{}) {
-		machine.SetLimitCaps(s.LimitCaps)
-	}
-	machine.SetCurrentUser(executionUser)
-	machine.SetServerBaseURL(requestBaseURL(r))
-	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
-	defer visualforce.ClearVMRenderEnvironment(machine)
+	defer func() { visualforce.ClearVMRenderEnvironment(machine) }()
 	responses := visualforce.DispatchRemotingRequests(metadata, requests, func(invocation visualforce.RemotingInvocation) (any, error) {
+		if machine == nil {
+			var err error
+			machine, err = newMachine()
+			if err != nil {
+				return nil, err
+			}
+		}
 		args, err := visualforceRemotingVMArgs(machine, invocation.Action.ClassName, invocation.Arguments, invocation.Action.ParameterTypes)
 		if err != nil {
 			return nil, err
@@ -207,16 +238,40 @@ func (s *Server) handleVisualforceRemoting(w http.ResponseWriter, r *http.Reques
 			}
 			return nil, err
 		}
-		// The result is built before queued work runs.
-		defer drainCommittedApexCallWork(machine)
+		// Apex getters can write records while projecting the result.
+		result, handled := machine.RemotingJSONResult(value)
+		if s.Store == nil {
+			defer drainCommittedApexCallWork(machine)
+		} else {
+			if err := s.commitApexCall(*machine.Org, s.persistApexCallOrgWithRetry); err != nil {
+				visualforce.ClearVMRenderEnvironment(machine)
+				machine = nil
+				return nil, err
+			}
+			defer func() {
+				if machine.HasPendingAsyncWork() {
+					s.drainAndPersistApexCallWork(machine)
+				} else {
+					*machine.Org = s.Org.Clone()
+				}
+			}()
+		}
 		if value.Kind == vm.ValueDecimal && math.IsNaN(value.Decimal) && (strings.EqualFold(value.Static, "Double") || strings.EqualFold(value.Runtime, "Double")) {
 			return "NaN", nil
 		}
-		if result, handled := machine.RemotingJSONResult(value); handled {
+		if handled {
 			return result, nil
 		}
 		return s.apexRestJSONValue(value), nil
 	})
+	if machine != nil && s.Store != nil {
+		// A trailing exception leaves writes the live org keeps, as an earlier
+		// failed invocation's writes are kept by its successful sibling's save.
+		// Save them too: later delta saves use the live org as their baseline,
+		// so unsaved live state would never reach SQLite. If the save fails,
+		// the live org stays on its saved state.
+		_ = s.commitApexCall(*machine.Org, s.persistApexCallOrgWithRetry)
+	}
 	writeJSON(w, http.StatusOK, responses)
 }
 
@@ -246,7 +301,7 @@ func (s *Server) verifyVisualforceRemotingViewState(pageParts []string, requests
 	for _, request := range requests {
 		viewState, _ := remotingCTXString(request.CTX, "viewState")
 		csrf, _ := remotingCTXString(request.CTX, "csrf")
-		if err := s.verifyVisualforceRequestViewState(pageParts, viewState, csrf); err != nil {
+		if _, err := s.verifyVisualforceRequestViewState(pageParts, viewState, csrf); err != nil {
 			return err
 		}
 	}
@@ -379,41 +434,22 @@ func (s *Server) handleVisualforcePageGet(w http.ResponseWriter, r *http.Request
 }
 
 func (s *Server) handleVisualforcePagePost(w http.ResponseWriter, r *http.Request, parts []string) {
+	if writeStagedRejection(w, r) {
+		if r.MultipartForm != nil {
+			_ = r.MultipartForm.RemoveAll()
+		}
+		return
+	}
 	formValues, err := s.visualforcePostFormValues(w, r, parts)
 	if err != nil {
 		writeSalesforceError(w, errMalformedJSON, "failed to parse Visualforce form: "+err.Error())
 		return
 	}
-	encoded := formValues[visualforce.ViewStateFormFieldName()]
-	var payload *visualforce.ViewStatePayload
-	pageName := strings.TrimSpace(strings.Join(parts, "/"))
-	if strings.TrimSpace(encoded) == "" {
-		writeSalesforceError(w, errUnsupportedFeature, "missing Visualforce view state")
-		return
-	}
-	secret, err := s.visualforceViewStateSecretBytes()
+	payload, err := s.verifyVisualforceRequestViewState(parts, formValues[visualforce.ViewStateFormFieldName()], formValues["__vf_csrf"])
 	if err != nil {
-		writeVisualforceSecurityError(w, err)
+		writeVisualforcePostViewStateError(w, err)
 		return
 	}
-	decoded, err := visualforce.DecodeViewState(encoded, secret)
-	if err != nil {
-		if errors.Is(err, visualforce.ErrViewStateTampered) || errors.Is(err, visualforce.ErrViewStateInvalid) || errors.Is(err, visualforce.ErrViewStateExpired) {
-			writeSalesforceError(w, errUnsupportedFeature, err.Error())
-			return
-		}
-		writeSalesforceError(w, errUnsupportedFeature, "failed to decode view state: "+err.Error())
-		return
-	}
-	if !strings.EqualFold(strings.TrimSpace(decoded.PageName), pageName) {
-		writeSalesforceError(w, errUnsupportedFeature, "view state page mismatch")
-		return
-	}
-	if err := visualforce.VerifyViewStateCSRF(decoded, formValues["__vf_csrf"]); err != nil {
-		writeSalesforceError(w, errUnsupportedFeature, err.Error())
-		return
-	}
-	payload = &decoded
 	ajaxPayload := visualforce.ParseAjaxPayload(formValues)
 	action := ajaxPayload.Action
 	if ajaxPayload.IsAjax {
@@ -423,28 +459,37 @@ func (s *Server) handleVisualforcePagePost(w http.ResponseWriter, r *http.Reques
 	s.renderVisualforceResponse(r.Context(), w, r.URL.RequestURI(), parts, payload, action, formValues, false, r.Header)
 }
 
-func (s *Server) verifyVisualforceRequestViewState(pageParts []string, encoded string, csrf string) error {
+func writeVisualforcePostViewStateError(w http.ResponseWriter, err error) {
+	if !writeVisualforceSecurityError(w, err) {
+		writeSalesforceError(w, errUnsupportedFeature, err.Error())
+	}
+}
+
+func (s *Server) verifyVisualforceRequestViewState(pageParts []string, encoded string, csrf string) (*visualforce.ViewStatePayload, error) {
 	pageName := strings.TrimSpace(strings.Join(pageParts, "/"))
 	if strings.TrimSpace(encoded) == "" {
-		return errors.New("missing Visualforce view state")
+		return nil, errors.New("missing Visualforce view state")
 	}
 	secret, err := s.visualforceViewStateSecretBytes()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	decoded, err := visualforce.DecodeViewState(encoded, secret)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if !strings.EqualFold(strings.TrimSpace(decoded.PageName), pageName) {
-		return errors.New("view state page mismatch")
+		return nil, errors.New("view state page mismatch")
 	}
-	return visualforce.VerifyViewStateCSRF(decoded, csrf)
+	if err := visualforce.VerifyViewStateCSRF(decoded, csrf); err != nil {
+		return nil, err
+	}
+	return &decoded, nil
 }
 
 func (s *Server) visualforcePostFormValues(w http.ResponseWriter, r *http.Request, parts []string) (map[string]string, error) {
 	if visualforceIsMultipartForm(r) {
-		return s.visualforceMultipartPostFormValues(w, r, parts)
+		return s.visualforceMultipartPostFormValues(w, r, parts, true)
 	}
 	if err := r.ParseForm(); err != nil {
 		return nil, err
@@ -463,13 +508,14 @@ func visualforceIsMultipartForm(r *http.Request) bool {
 	return strings.EqualFold(mediaType, "multipart/form-data")
 }
 
-func (s *Server) visualforceMultipartPostFormValues(w http.ResponseWriter, r *http.Request, parts []string) (map[string]string, error) {
+func (s *Server) visualforceMultipartPostFormValues(w http.ResponseWriter, r *http.Request, parts []string, cleanup bool) (map[string]string, error) {
 	r.Body = http.MaxBytesReader(w, r.Body, int64(visualforce.MaxVisualforceUploadBytes+visualforce.MaxVisualforceHeaderBytes))
-	if err := r.ParseMultipartForm(int64(visualforce.MaxVisualforceHeaderBytes)); err != nil {
-		return nil, err
-	}
-	if r.MultipartForm != nil {
+	err := r.ParseMultipartForm(int64(visualforce.MaxVisualforceHeaderBytes))
+	if cleanup && r.MultipartForm != nil {
 		defer r.MultipartForm.RemoveAll()
+	}
+	if err != nil {
+		return nil, err
 	}
 	formValues := latestFormValues(r.PostForm)
 	bindings, err := s.visualforceUploadBindings(parts)
@@ -552,7 +598,7 @@ func visualforceUploadAssignmentString(value any) string {
 func (s *Server) renderVisualforceResponse(ctx context.Context, w http.ResponseWriter, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, action string, formValues map[string]string, forcePDF bool, requestHeaders ...http.Header) {
 	w.Header().Del("Content-Type")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	result, err := s.renderVisualforceResult(ctx, pageURL, parts, viewState, action, formValues, false, requestHeaders...)
+	result, err := s.renderVisualforceResult(ctx, w, pageURL, parts, viewState, action, formValues, false, requestHeaders...)
 	if err != nil {
 		writeVisualforceRenderError(w, err, result)
 		return
@@ -681,7 +727,7 @@ func applyVisualforceRequestResponse(w http.ResponseWriter, result visualforce.P
 func (s *Server) renderVisualforceAjaxResponse(ctx context.Context, w http.ResponseWriter, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, payload visualforce.AjaxPayload, requestHeaders ...http.Header) {
 	w.Header().Del("Content-Type")
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	result, err := s.renderVisualforceResult(ctx, pageURL, parts, viewState, payload.Action, payload.SubmittedFields, true, requestHeaders...)
+	result, err := s.renderVisualforceResult(ctx, w, pageURL, parts, viewState, payload.Action, payload.SubmittedFields, true, requestHeaders...)
 	var response visualforce.PartialResponse
 	if err != nil {
 		var actionError *vm.UIActionError
@@ -722,7 +768,7 @@ func (s *Server) renderVisualforceAjaxResponse(ctx context.Context, w http.Respo
 
 var errVisualforceUnknownPage = errors.New("unknown Visualforce page")
 
-func (s *Server) renderVisualforceResult(ctx context.Context, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, action string, formValues map[string]string, htmlFragment bool, requestHeaders ...http.Header) (visualforce.PageRenderResult, error) {
+func (s *Server) renderVisualforceResult(ctx context.Context, w http.ResponseWriter, pageURL string, parts []string, viewState *visualforce.ViewStatePayload, action string, formValues map[string]string, htmlFragment bool, requestHeaders ...http.Header) (visualforce.PageRenderResult, error) {
 	pageName := strings.TrimSpace(strings.Join(parts, "/"))
 	page, ok, err := lookupPageForPreview(s.Source.Project, pageName)
 	if err != nil {
@@ -739,7 +785,12 @@ func (s *Server) renderVisualforceResult(ctx context.Context, pageURL string, pa
 		return visualforce.PageRenderResult{HTML: visualforceRenderErrorOverlay(diag), Error: diag}, nil
 	}
 
-	machine, setupErr := s.visualforceRuntime()
+	org := s.Org
+	if viewState != nil && s.Store != nil {
+		workingOrg := org.Clone()
+		org = &workingOrg
+	}
+	machine, setupErr := s.visualforceRequestRuntimeForOrg(w, org)
 	if setupErr != nil {
 		return visualforce.PageRenderResult{}, setupErr
 	}
@@ -758,7 +809,7 @@ func (s *Server) renderVisualforceResult(ctx context.Context, pageURL string, pa
 	req := visualforce.PageRenderRequest{
 		Project:         s.Source.Project,
 		VFIndex:         vfIndex,
-		Org:             s.Org,
+		Org:             machine.Org,
 		Machine:         machine,
 		PageName:        pageName,
 		PageURL:         strings.TrimSpace(pageURL),
@@ -786,6 +837,15 @@ func (s *Server) renderVisualforceResult(ctx context.Context, pageURL string, pa
 		req.LightningBootstrap = cfg
 	}
 	result, err := visualforce.RenderPage(req)
+	if machine.Org != s.Org {
+		// Failed renders and postbacks with undrained callbacks keep their
+		// writes live, so save them like a successful postback. Later delta
+		// saves use the live org as their baseline and would never write
+		// state that was published without a save.
+		if commitErr := s.commitApexCall(*machine.Org, s.persistApexCallOrg); commitErr != nil && err == nil {
+			return result, commitErr
+		}
+	}
 	if err != nil && result.Error != nil {
 		enrichVisualforceRenderError(result.Error, page)
 		if result.HTML != "" {
@@ -1135,6 +1195,10 @@ func htmlAttrEscape(raw string) string {
 }
 
 func (s *Server) visualforceRuntime() (*vm.VM, error) {
+	return s.visualforceRuntimeForOrg(s.Org)
+}
+
+func (s *Server) visualforceRuntimeForOrg(org *storage.OrgState) (*vm.VM, error) {
 	if s.runtimeErr != nil {
 		return nil, fmt.Errorf("Visualforce runtime setup failed: %w", s.runtimeErr)
 	}
@@ -1150,18 +1214,19 @@ func (s *Server) visualforceRuntime() (*vm.VM, error) {
 	} else {
 		machine = vm.New(nil)
 	}
-	if s.Org == nil {
+	if org == nil {
 		empty := storage.NewOrgState()
-		s.Org = &empty
+		org = &empty
+		s.Org = org
 	}
-	machine.SetOrg(s.Org)
+	machine.SetOrg(org)
 	namespace := ""
 	if s.Source.Project.Namespace != "" {
 		namespace = s.Source.Project.Namespace
 	} else if s.Index != nil {
 		namespace = s.Index.Project.Namespace
-	} else if s.Org != nil {
-		namespace = s.Org.Namespace
+	} else {
+		namespace = org.Namespace
 	}
 	if strings.TrimSpace(namespace) != "" {
 		machine.SetCurrentNamespace(namespace)

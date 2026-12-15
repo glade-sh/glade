@@ -17,4 +17,7 @@ source_sha256:api67/force-app/main/default/classes/MapleRouteProbeTest.cls-meta.
 source_sha256:api67/force-app/main/default/flows/MapleLeaf.flow-meta.xml=99e0da841382f3850279d9e3a3ca72914be0479b730b1aba5d996192fbcea3bf
 source_sha256:api67/force-app/main/default/flows/MapleParent.flow-meta.xml=9485237d5cc59c92fbc6dd801fe6e13f7207dfbf98148c71023c9aef7f3fca7c
 source_sha256:api67/sfdx-project.json=5b7b79fe9ddb6530eeadb5d1bbb09f96b0737b4785616bf2fd317262bcd69554
-org_tsv_sha256=7e6888ee700a68457b7756fb438a38238be626b3f78826b905e88c506edba4f9
+org_tsv_sha256=a01097515b5463f501f75a85b011896313d45652de1d110b8d00b4d45704d91b
+
+Batch cap50-096 reran the existing cases in one Developer scratch org.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.

@@ -17,6 +17,9 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
+// The Account and overflow cases cite account_overflow/org.tsv lines 5638–8449
+// for two fresh anonymous and @IsTest observations at every API from 50.0
+// through 68.0. See account_overflow/RUN-FACTS.txt for setup and controls.
 func TestDuplicateRuleEvaluationNativeRoutes(t *testing.T) {
 	t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", "on")
 	const dir = "testdata/conformance/duplicate_rule_evaluation"
@@ -29,6 +32,11 @@ func TestDuplicateRuleEvaluationNativeRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := map[string]string{}
+	apisByGroup := make(map[string][]string, len(groups))
+	for group := range groups {
+		apisByGroup[group] = []string{"62.0", "67.0"}
+	}
+	editAPIs := map[string]bool{"62.0": true, "67.0": true}
 	for _, area := range []string{"account_overflow", "person_rules", "edit_gate", "sharing"} {
 		body, err := os.ReadFile(filepath.Join(dir, area, "org.tsv"))
 		if err != nil {
@@ -56,11 +64,26 @@ func TestDuplicateRuleEvaluationNativeRoutes(t *testing.T) {
 				t.Fatalf("inconsistent repeat: %s", key)
 			}
 			rows[key] = f[5]
+			if !slices.Contains(apisByGroup[f[3]], f[0]) {
+				apisByGroup[f[3]] = append(apisByGroup[f[3]], f[0])
+			}
+			if area == "edit_gate" {
+				editAPIs[f[0]] = true
+			}
 		}
 	}
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
 		cases := groups[group]
-		for _, api := range []string{"62.0", "67.0"} {
+		apis := slices.Clone(apisByGroup[group])
+		if strings.HasPrefix(group, "edit") {
+			for api := range editAPIs {
+				if !slices.Contains(apis, api) {
+					apis = append(apis, api)
+				}
+			}
+		}
+		slices.Sort(apis)
+		for _, api := range apis {
 			runConformanceSubtestParallel(t, group+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
 				base := filepath.Join(root, "force-app/main/default")

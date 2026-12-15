@@ -142,3 +142,18 @@ which matches the same-currency rows and the ccy62x rows (both readings
 agree there) but not the ccy3 discriminating rows. The ccy3 rows are
 recorded in org.tsv and are deliberately not asserted by the consumer
 until the conversion comparison exists.
+
+## cap50-119 follow-up
+
+Captured APIs 50.0–61.0 and 63.0–68.0. The same scratch org supplied
+the single-USD shape first, then USD corporate with EUR active at 1.2.
+The saved test classes used explicit API metadata and the deployed
+versions were read back. The inline syntax was compiled separately.
+
+The signed Account query has no ORDER BY. With just the two documented
+Account records seeded, its ISO result at every captured API was
+`ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]`.
+A control with additional Account records outside the query predicate
+returned `ISO_ROWS=2[acct-usd-n110:USD:-110,acct-usd-n90:USD:-90]`
+on repeated runs, including at API 62.0. Both setups returned
+`BARE_ROWS=1[acct-usd-n110:USD:-110]`.

@@ -133,7 +133,7 @@ func TestStandardPolicyPicklistLightningNativeValues(t *testing.T) {
 			}
 		})
 	}
-	if count != 14 {
-		t.Fatalf("captured successful UI rows=%d want 14", count)
+	if count != 98 {
+		t.Fatalf("captured successful UI rows=%d want 98", count)
 	}
 }

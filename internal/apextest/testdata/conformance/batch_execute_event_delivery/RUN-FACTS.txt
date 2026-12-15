@@ -1,0 +1,27 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+For each source API the Developer scratch org deployed the fixture for both
+PublishImmediately and PublishAfterCommit. The Database.Batchable<Account>
+query-locator declaration was submitted first and its deployment diagnostic
+was recorded. The Database.Batchable<SObject> control then ran all five
+named ProbeDeliveryTest methods. The Metadata and Tooling requests used the
+same API as the source metadata.
+
+Used one fresh Developer Edition scratch org, verified at 2026-12-02 02:35 UTC.
+Last observations for this file were recorded at 2026-12-02 03:02 UTC.
+The Dev Hub verified deletion after capture.
+Recaptured source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.
+Added 192 native rows.
+Used Salesforce CLI metadata deployment and synchronous named Apex tests.
+
+Each API used PublishImmediately and PublishAfterCommit. In both configurations
+the full deployment with Database.Batchable<Account> supplied the diagnostic
+for accountQueryLocator. The control used Database.Batchable<SObject> and the
+same query locator and execution scope. Five ProbeDeliveryTest named methods
+supplied the PROBEROW assertion payloads. firstVisible is the first sampled
+phase with a marker. The package, class and trigger versions matched the API
+in each row.

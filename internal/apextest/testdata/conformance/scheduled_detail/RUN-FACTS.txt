@@ -1,2 +1,7 @@
 WillowDetailProbe.cls_source_sha256=8a8302b8e7bd41071d93212a44ade445f557850c0b0139de7f12cfa0a401e727
 WillowDetailProbeTest.cls_source_sha256=4a6ff246f7ccdb7a70c88558250138c4fc5d92f1678801a6bb4e1156db12cfae
+
+Salesforce Developer scratch org capture, 2026-12-07 UTC.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Routes: anonymous, istest
+Apex classes and triggers used the recorded source API versions. Execute anonymous used the recorded request API.

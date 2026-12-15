@@ -1,0 +1,6 @@
+Salesforce Developer scratch org. The retained OpportunityDescribeObservation source
+was deployed as a uniquely named Apex test class per source API. The source API
+was set in each class's ApexClass metadata. Salesforce ran chatter and picklist
+through @IsTest. The OBSERVED assertion payloads supply the observed column.
+
+This sweep captured 50.0 through 61.0, 63.0 through 66.0, and 68.0.

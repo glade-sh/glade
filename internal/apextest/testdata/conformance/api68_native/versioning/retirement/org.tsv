@@ -1,0 +1,14 @@
+deployment	class	api	route	status	position	message
+valid	Q2RetBase19	19.0	saved	warning	1:14	Apex API version 19.0 is scheduled for retirement. Update to the latest API version to avoid compilation errors.
+valid	Q2RetBase20	20.0	saved	compiled	-	-
+invalid	Q2RetPrivate19	19.0	saved	error	1:15	Top-level type must have public or global visibility
+valid	Q2RetMulti19	19.0	saved	warning	1:14	Apex API version 19.0 is scheduled for retirement. Update to the latest API version to avoid compilation errors.
+valid	Q2RetInt19	19.0	saved	warning	1:14	Apex API version 19.0 is scheduled for retirement. Update to the latest API version to avoid compilation errors.
+invalid	Q2RetBroken19	19.0	saved	error	2:33	Variable does not exist: notDeclared
+invalid	Q2RetMultiBroken19	19.0	saved	error	3:34	Variable does not exist: notDeclared
+mixed	Q2RetBase19	19.0	saved	compiled	-	-
+mixed	Q2RetPrivate19	19.0	saved	error	1:15	Top-level type must have public or global visibility
+mixed	Q2RetMulti19	19.0	saved	compiled	-	-
+mixed	Q2RetInt19	19.0	saved	compiled	-	-
+mixed	Q2RetBroken19	19.0	saved	error	2:33	Variable does not exist: notDeclared
+mixed	Q2RetMultiBroken19	19.0	saved	error	3:34	Variable does not exist: notDeclared

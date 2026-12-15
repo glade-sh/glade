@@ -13,7 +13,7 @@ import (
 // NATIVE one "Required field is missing: shortDescription" error per master label without it
 // custom_label_missing_short_description/org.tsv:2-13 deploy 54.0 59.0 62.0 68.0.
 func TestMissingCustomLabelDescriptionNativeConformance(t *testing.T) {
-	for _, api := range []string{"54.0", "59.0", "62.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) { testMissingCustomLabelDescriptionNativeConformance(t, api) })
 	}
 }

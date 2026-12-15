@@ -1,0 +1,14 @@
+{
+  "edition": "Developer",
+  "features": [
+    "OrderManagement",
+    "PaymentPlatform",
+    "Communities"
+  ],
+  "settings": {
+    "communitiesSettings": {
+      "enableNetworksEnabled": true,
+      "enableOotbProfExtUserOpsEnable": true
+    }
+  }
+}

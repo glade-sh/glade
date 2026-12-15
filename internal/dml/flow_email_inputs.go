@@ -77,6 +77,12 @@ func (e *Engine) flowEmailRelatedRecordFault() *flowElementFault {
 	return &flowElementFault{err: dmlErrorf(code, nil, "%s", detail), verb: flowEmailActionVerb, code: code, text: detail, inTest: e.flowFaultInTest()}
 }
 
+// Preserve the original trigger error across the activity transaction.
+type flowEmailTriggerFatal struct{ cause error }
+
+func (e *flowEmailTriggerFatal) Error() string { return e.cause.Error() }
+func (e *flowEmailTriggerFatal) Unwrap() error { return e.cause }
+
 // The same external-address Send Email action succeeds with available daily
 // capacity and rejects an after-create save with a depleted SingleEmail balance.
 // The org-wide sender diagnostic is evaluated first.

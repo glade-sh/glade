@@ -15,3 +15,10 @@ The fixture classes are reused from those captures.
   The table records the exception and message separately from the stack.
 
 The tier 2 audit reports the same exhaustion signatures across APIs 50–68.
+
+On 2026-12-06 UTC, one Developer Edition scratch org supplied the missing
+APIs 50.0–61.0, 63.0–66.0 and 68.0. The same governor edge, heap exhaustion
+and setup limit Apex classes ran synchronously. All ApexClass metadata and
+test submissions used the API in the row. A Tooling API query confirmed the
+saved class versions after each deployment. The heap messages match the
+990-byte startup baseline recorded in heap_throw_point/recapture.

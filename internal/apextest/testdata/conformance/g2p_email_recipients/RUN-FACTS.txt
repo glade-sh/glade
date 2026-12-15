@@ -1,0 +1,16 @@
+capture: g2p_email_recipients
+source: advisor/ops/v2/capture.sh (capture-v7), driven by synthetic cases written for ledger batch g2p-011; no corpus code
+shards: 18 capture runs, each on its own fresh disposable scratch org; every org was deleted and the deletion verified
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+script: capture-v7 (rename mode: every class ran as a per-version copy, 10 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org); capture-v7 (rename mode: every class ran as a per-version copy, 13 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org); capture-v7 (rename mode: every class ran as a per-version copy, 20 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org); capture-v7 (rename mode: every class ran as a per-version copy, 23 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+apis: 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: anonymous istest named
+shapes: aonnullto aonuser aonuserfalse ebadbcc ebadcc econtact eerrorsacross elead emultinull enullandbad enullbcc enullcc euser
+rows: 471
+residue: records created by the cases were found, deleted and verified after each run; async jobs, platform events, outbound mail, org settings and pre-existing records are not covered
+notes: id-bearing outputs are masked in the shape itself (the *m shapes replace the record id with a placeholder); outputs of the unmasked variants were discarded before commit
+
+Supplemental capture, 2026-12-03
+32 additional observations at API 50.0 cover 13 shapes in anonymous and ordinary named Apex, and six @IsTest methods. Total 503 rows.
+Salesforce CLI 2.159.7 deployed the versioned classes and the capture verified ApexClass.ApiVersion. Anonymous and ordinary named calls used Tooling executeAnonymous. Test methods ran through sf apex run test --synchronous. Each observation ends in an assertion and rolls back. The fresh Developer scratch org was deleted, and deletion was verified through both Dev Hub ActiveScratchOrg and the unique scratch alias.

@@ -1,0 +1,1 @@
+<apex:page controller="G2UraPrincipal50" showHeader="false" sidebar="false">G2URASTART<apex:outputText value="{!observation}"/>G2URAEND</apex:page>

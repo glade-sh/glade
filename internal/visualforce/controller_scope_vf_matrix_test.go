@@ -11,6 +11,7 @@ import (
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/visualforce"
 	"github.com/glade-sh/glade/internal/vm"
@@ -31,7 +32,7 @@ func runCapturedControllerScopeVisualforceMatrix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 32 || strings.Join(rows[0], "|") != "page_api|apex_api|case|route|outcome" {
+	if len(rows) != 317 || strings.Join(rows[0], "|") != "page_api|apex_api|case|route|outcome" {
 		t.Fatalf("incomplete native matrix: %d rows", len(rows))
 	}
 	type cell struct{ deploy, render string }
@@ -59,8 +60,12 @@ func runCapturedControllerScopeVisualforceMatrix(t *testing.T) {
 		cells[key] = value
 	}
 	names := []string{"modifier_good", "modifier_bad", "comparison_good", "comparison_bad", "override_private", "override_protected", "loop_after", "loop_before", "sibling_good", "sibling_bad"}
-	if len(cells) != 2*len(names) {
-		t.Fatalf("native cells = %d, want %d", len(cells), 2*len(names))
+	pairs := [][2]string{{"59.0", "62.0"}}
+	for _, api := range testutil.ApexCaptureAPIs() {
+		pairs = append(pairs, [2]string{api, api})
+	}
+	if len(cells) != len(pairs)*len(names) {
+		t.Fatalf("native cells = %d, want %d", len(cells), len(pairs)*len(names))
 	}
 	rejections := map[string]string{
 		"modifier_bad":     "Missing ';' at 'Integer'",
@@ -69,7 +74,7 @@ func runCapturedControllerScopeVisualforceMatrix(t *testing.T) {
 		"loop_before":      "Duplicate variable: i",
 		"sibling_bad":      "Illegal assignment from Integer to Map<String,Object>",
 	}
-	for _, pair := range [][2]string{{"59.0", "62.0"}, {"67.0", "67.0"}} {
+	for _, pair := range pairs {
 		for _, name := range names {
 			pageAPI, apexAPI := pair[0], pair[1]
 			key := pageAPI + "/" + apexAPI + "/" + name
@@ -77,7 +82,7 @@ func runCapturedControllerScopeVisualforceMatrix(t *testing.T) {
 			if !ok {
 				t.Fatalf("missing native case: %s", key)
 			}
-			reject := name == "modifier_bad" || name == "comparison_bad" || name == "loop_before" || name == "sibling_bad" || (name == "override_private" && apexAPI == "67.0")
+			reject := name == "modifier_bad" || name == "comparison_bad" || name == "loop_before" || name == "sibling_bad" || (name == "override_private" && apexAPI >= "65.0")
 			if reject {
 				if !strings.Contains(value.deploy, rejections[name]) || value.render != "" {
 					t.Fatalf("invalid native reject: %s: %+v", key, value)

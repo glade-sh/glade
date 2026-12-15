@@ -129,3 +129,6 @@ One fresh Developer edition scratch org using default settings. Both notificatio
 For each source API, both Apex classes were deployed with matching class metadata. The 84 named observations came from the OBS assertion in each test method. The 84 anonymous and four static cases ran as separate Execute Anonymous SOAP requests at the matching API. OPV anonymous cases rolled back before logging. Debug payloads were read from the SOAP response or, after the daily log-header allowance was exhausted, the newly generated ApexLog for the same request.
 bound_sha256:Case289ObservationTest.cls=0d18f3706c989e206624002059fe97fc6f74515c0c171b77b03a7c51ef4e14d0
 bound_sha256:cases.json=ca3f93ce02c8edb6d0c7402738feeb1fa730ef8befff4a000f2df42dac1013a2
+
+Coverage verified against cases.json. org.tsv contains all 3,268 distinct API, route, and case combinations for APIs 50.0 through 68.0, with 84 saved, 84 anonymous, and four static observations per API.
+The 2,924 recaptured observations match the decoded JSON in both capture commits, 5138bd1a1b227df43a6facd31a05b36c8971941b and 7bc91c621e66d541c7bb6690a3522564028a59cf, by API, route, and case.

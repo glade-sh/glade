@@ -42,8 +42,9 @@ func TestProfileAccessSubscriberQueryNativeConformance(t *testing.T) {
 	for _, row := range profileAccessSubscriberRows(t, "org.tsv") {
 		t.Run("inventory/"+row[1]+"/"+row[2], func(t *testing.T) {
 			var native struct {
-				Status string `json:"status"`
-				Debug  []struct {
+				Status      string                       `json:"status"`
+				FieldValues map[string]map[string]string `json:"field_values"`
+				Debug       []struct {
 					Kind        string   `json:"kind"`
 					Counters    []string `json:"counters"`
 					ListedCount int      `json:"listed_count"`
@@ -51,6 +52,13 @@ func TestProfileAccessSubscriberQueryNativeConformance(t *testing.T) {
 			}
 			if err := json.Unmarshal([]byte(row[5]), &native); err != nil || len(native.Debug) != 2 {
 				t.Fatalf("invalid native inventory row: %v", err)
+			}
+			expectedFields := nativeFields
+			if row[1] != "68.0" {
+				if len(native.FieldValues) != 2 || len(native.FieldValues["profile"]) == 0 || len(native.FieldValues["permset"]) == 0 {
+					t.Fatal("missing version-specific native inventory")
+				}
+				expectedFields = native.FieldValues
 			}
 			var debug []string
 			switch row[2] {
@@ -82,7 +90,7 @@ func TestProfileAccessSubscriberQueryNativeConformance(t *testing.T) {
 				t.Fatalf("unexpected native route %q", row[2])
 			}
 			for _, observation := range native.Debug {
-				expected := nativeFields[observation.Kind]
+				expected := expectedFields[observation.Kind]
 				prefix := "INV|" + observation.Kind + "|"
 				values := map[string]string{}
 				for _, line := range debug {
@@ -178,4 +186,19 @@ func prepareProfileAccessSubscriberProbe(t *testing.T, api string) string {
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
 	writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 	return root
+}
+
+func TestDeveloperPermissionFieldFlagsNativeConformance(t *testing.T) {
+	// P0/api67/default/apex-fields.tsv records false for both permission inventories.
+	const probe = `List<String> permissionable = new List<String>();
+for (String objectName : new List<String>{'Profile', 'PermissionSet'}) {
+    Map<String, Schema.SObjectField> fields = Schema.getGlobalDescribe().get(objectName).getDescribe().fields.getMap();
+    for (String key : fields.keySet()) {
+        if (key.startsWith('permissions') && fields.get(key).getDescribe().isPermissionable()) {
+            permissionable.add(objectName + '.' + key);
+        }
+    }
+}
+System.debug('OBS|' + JSON.serialize(permissionable));`
+	compareTier2DebugJSON(t, runEditionDescribeProbe(t, "67.0", "anonymous", "Developer", probe), "OBS|[]")
 }

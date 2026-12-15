@@ -1,0 +1,2 @@
+Observed 2026-12-06 UTC in a Developer scratch org.
+Deployed the fixture PslaRepeatTest as one named class per API, with the stored class API and the Apex test invocation set to the row API. Ran all seven test methods synchronously. Account/assignment rows record the setup-object boundaries checked by the passing assertions. The setup-only rows record the permission mismatch controls, which assert FIELD_INTEGRITY_EXCEPTION and exclude MIXED_DML_OPERATION.

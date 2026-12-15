@@ -84,3 +84,6 @@ testfor	istest	65.0	testfor-istest.cls
 testfor	istest	66.0	testfor-istest.cls
 testfor	istest	67.0	testfor-istest.cls
 testfor	istest	68.0	testfor-istest.cls
+scope-parameter	class	50.0	scope-parameter-class.cls
+scope-invalid	class	50.0	scope-invalid-class.cls
+cacheable-only	class	50.0	cacheable-only-class.cls

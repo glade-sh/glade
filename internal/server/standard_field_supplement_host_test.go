@@ -78,8 +78,8 @@ func TestStandardFieldSupplementLightningObjectInfoNative(t *testing.T) {
 			}
 		})
 	}
-	if count != 2 {
-		t.Fatalf("expected two native UI rows, got %d", count)
+	if count != 16 {
+		t.Fatalf("native UI routes = %d, want 16", count)
 	}
 }
 

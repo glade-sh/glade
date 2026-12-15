@@ -143,6 +143,9 @@ func TestRuntimePatchFingerprintBindsBehaviorAffectingPayload(t *testing.T) {
 			entry.Classes[0].APIVersion = "67.0"
 		}},
 		{"class saved API version", func(entry *runtimeCacheEntry) { entry.Classes[0].SavedAPIVersion = "20.0" }},
+		{"class saved heap line bytes", func(entry *runtimeCacheEntry) {
+			entry.Classes[0].SetSavedHeapLineBytes(1)
+		}},
 		{"method", func(entry *runtimeCacheEntry) {
 			method := entry.Methods["Example.run"]
 			method.Program.Source = "changed source"

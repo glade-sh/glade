@@ -1,0 +1,6 @@
+Capture date: 2026-12-07 UTC.
+APIs added: 50.0–61.0, 63.0–66.0, 68.0.
+The Developer scratch org had Person Accounts enabled. The existing synthetic
+fixture metadata retained Apex class and trigger API 62.0.
+With that metadata deployed, the administrator profile ran the anonymous case source. The named test class ran the administrator and person profile cases and transported the observations in assertion messages.
+The captured observations reproduced the API 62.0 rows.

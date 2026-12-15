@@ -94,6 +94,53 @@ func TestStrictHeapLimitThrowsForExplicitCaps(t *testing.T) {
 	}
 }
 
+func TestAnonymousEntryWithLocalHeapCap(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		cap        int
+		wantError  string
+	}{
+		{"below", "", 7, "8 out of 7"},
+		{"exact", "", 8, ""},
+		{"above", "", 64, ""},
+		{"while", "while (x < 0) {}", 8, ""},
+		{"for", "for (Integer i = 0; i < 1; i++) { x = i; }", 16, ""},
+		{"foreach", "for (Integer i : new List<Integer>{1}) { x = i; }", 16, ""},
+		{"sample", "Limits.getHeapSize();", 8, "12 out of 8"},
+		{"sample exact", "Limits.getHeapSize();", 12, ""},
+		{"saved", "", 64, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			program, err := CompileAnonymousWithOptions("Integer x = 1;"+tc.body, CompileOptions{APIVersion: "62.0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			caps := defaultLimitCaps()
+			caps.HeapSize = tc.cap
+			machine.SetLimitCaps(caps)
+			machine.SetLimitMode(LimitModeStrict)
+			if tc.name == "saved" {
+				class := Class{Name: "LocalCapTest", APIVersion: "62.0", IsTest: true}
+				class.SetSavedHeapLineBytes(1)
+				if err := machine.RegisterClass(class); err != nil {
+					t.Fatal(err)
+				}
+				_, err = machine.ExecuteTestInClass(program, class.Name)
+			} else {
+				_, err = machine.Execute(program)
+			}
+			if tc.wantError == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "Too many heapSize: "+tc.wantError) {
+				t.Fatalf("got %v, want %s", err, tc.wantError)
+			}
+		})
+	}
+}
+
 // Async entry keeps an explicit heap cap as configured: a Queueable, @future
 // or Scheduled job under an explicit 10000000 cap throws past it instead of
 // widening to the 25000000 async default.
@@ -150,6 +197,72 @@ for (Integer i = 0; i < 110; i++) { parts.add(chunk + i); }
 				if err == nil || !strings.Contains(err.Error(), "Too many heapSize") || !strings.Contains(err.Error(), "out of 10000000") {
 					t.Fatalf("explicit 10000000 cap: %v", err)
 				}
+			}
+		})
+	}
+}
+
+// NATIVE internal/apextest/testdata/conformance/heap_check_timing/org.tsv:236 istest 50.0
+// NATIVE internal/apextest/testdata/conformance/heap_check_timing/org.tsv:283 anonymous 50.0
+func TestStrictHeapLimitAbortsStaticReceiverInitialization(t *testing.T) {
+	const api = "50.0"
+	compile := func(source string) ir.Program {
+		t.Helper()
+		program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return program
+	}
+	initializer := compile(`
+System.debug(LoggingLevel.ERROR, 'initializing');
+List<String> values = new List<String>();
+String chunk = 'x'.repeat(500000);
+for (Integer i = 0; i < 110; i++) { values.add(chunk + i); }
+System.debug(LoggingLevel.ERROR, 'finished');
+`)
+	read := compile("System.assertEquals(0, HeapReceiver.entries.size());")
+	named := compile("HeapReceiverTest.read();")
+	for _, route := range []string{"anonymous", "istest"} {
+		t.Run(route, func(t *testing.T) {
+			machine := New(nil)
+			machine.SetLimitMode(LimitModeStrict)
+			if err := machine.RegisterClass(Class{
+				Name: "HeapReceiver", Access: "public", APIVersion: api,
+				StaticFields: map[string]Field{
+					"entries": {Name: "entries", Type: "List<String>", Access: "public", Static: true},
+				},
+				StaticInitializers: []Method{{
+					Name: "HeapReceiver.<static_init>", ClassName: "HeapReceiver", APIVersion: api, IsStatic: true, Program: initializer,
+				}},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			var markers []string
+			machine.SetDebugOutputSink(func(event DebugEvent) {
+				markers = append(markers, event.Message)
+			})
+			var err error
+			if route == "istest" {
+				machine.EnableTestContext()
+				if err := machine.RegisterClass(Class{
+					Name: "HeapReceiverTest", APIVersion: api,
+					Methods: map[string]Method{
+						"read": {Name: "HeapReceiverTest.read", ClassName: "HeapReceiverTest", APIVersion: api, ReturnType: "void", IsStatic: true, Program: read},
+					},
+				}); err != nil {
+					t.Fatal(err)
+				}
+				_, err = machine.ExecuteTestInClass(named, "HeapReceiverTest")
+			} else {
+				_, err = machine.Execute(read)
+			}
+			var fault *RuntimeError
+			if !errors.As(err, &fault) || fault.Type != "System.LimitException" || !strings.HasPrefix(fault.Message, "Apex heap size too large: ") {
+				t.Fatalf("heap exhaustion during receiver initialization: %v", err)
+			}
+			if len(markers) != 1 || markers[0] != "initializing" {
+				t.Fatalf("initializer markers = %q, want exactly one initialization attempt", markers)
 			}
 		})
 	}

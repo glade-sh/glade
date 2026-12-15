@@ -1,0 +1,305 @@
+ledger_row	case	route	api	outcome
+1597	triggerAccount	saved-test	50.0	account-helper|untouched
+1598	triggerContact	saved-test	50.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	50.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	50.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	50.0	Internal Salesforce Error: 1475727207-20994 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	50.0	Internal Salesforce Error: 1475727207-20995 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	50.0	Internal Salesforce Error: 1475727207-20996 (1451946182) (1451946182)
+1600	decimalControl	saved-test	50.0	old=2|new=3
+1601	siblingSend	saved-test	50.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	50.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	50.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	50.0	status=202
+1602	describe	saved-test	50.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	50.0	account-helper|untouched
+1598	triggerContact	anonymous	50.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	50.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	51.0	account-helper|untouched
+1598	triggerContact	saved-test	51.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	51.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	51.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	51.0	Internal Salesforce Error: 541629144-53582 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	51.0	Internal Salesforce Error: 541629144-53586 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	51.0	Internal Salesforce Error: 541629144-53589 (1451946182) (1451946182)
+1600	decimalControl	saved-test	51.0	old=2|new=3
+1601	siblingSend	saved-test	51.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	51.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	51.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	51.0	status=202
+1602	describe	saved-test	51.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	51.0	account-helper|untouched
+1598	triggerContact	anonymous	51.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	51.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	52.0	account-helper|untouched
+1598	triggerContact	saved-test	52.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	52.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	52.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	52.0	Internal Salesforce Error: 1206348736-163440 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	52.0	Internal Salesforce Error: 1206348736-163441 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	52.0	Internal Salesforce Error: 1206348736-163442 (1451946182) (1451946182)
+1600	decimalControl	saved-test	52.0	old=2|new=3
+1601	siblingSend	saved-test	52.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	52.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	52.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	52.0	status=202
+1602	describe	saved-test	52.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	52.0	account-helper|untouched
+1598	triggerContact	anonymous	52.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	52.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	53.0	account-helper|untouched
+1598	triggerContact	saved-test	53.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	53.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	53.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	53.0	Internal Salesforce Error: 217313090-6104 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	53.0	Internal Salesforce Error: 217313090-6105 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	53.0	Internal Salesforce Error: 217313090-6106 (1451946182) (1451946182)
+1600	decimalControl	saved-test	53.0	old=2|new=3
+1601	siblingSend	saved-test	53.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	53.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	53.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	53.0	status=202
+1602	describe	saved-test	53.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	53.0	account-helper|untouched
+1598	triggerContact	anonymous	53.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	53.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	54.0	account-helper|untouched
+1598	triggerContact	saved-test	54.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	54.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	54.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	54.0	Internal Salesforce Error: 1270387041-647117 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	54.0	Internal Salesforce Error: 1270387041-647118 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	54.0	Internal Salesforce Error: 1270387041-647119 (1451946182) (1451946182)
+1600	decimalControl	saved-test	54.0	old=2|new=3
+1601	siblingSend	saved-test	54.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	54.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	54.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	54.0	status=202
+1602	describe	saved-test	54.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	54.0	account-helper|untouched
+1598	triggerContact	anonymous	54.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	54.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	55.0	account-helper|untouched
+1598	triggerContact	saved-test	55.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	55.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	55.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	55.0	Internal Salesforce Error: 217313090-6122 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	55.0	Internal Salesforce Error: 217313090-6123 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	55.0	Internal Salesforce Error: 217313090-6124 (1451946182) (1451946182)
+1600	decimalControl	saved-test	55.0	old=2|new=3
+1601	siblingSend	saved-test	55.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	55.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	55.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	55.0	status=202
+1602	describe	saved-test	55.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	55.0	account-helper|untouched
+1598	triggerContact	anonymous	55.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	55.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	56.0	account-helper|untouched
+1598	triggerContact	saved-test	56.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	56.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	56.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	56.0	Internal Salesforce Error: 1030382153-596731 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	56.0	Internal Salesforce Error: 1030382153-596732 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	56.0	Internal Salesforce Error: 1030382153-596733 (1451946182) (1451946182)
+1600	decimalControl	saved-test	56.0	old=2|new=3
+1601	siblingSend	saved-test	56.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	56.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	56.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	56.0	status=202
+1602	describe	saved-test	56.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	56.0	account-helper|untouched
+1598	triggerContact	anonymous	56.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	56.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	57.0	account-helper|untouched
+1598	triggerContact	saved-test	57.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	57.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	57.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	57.0	Internal Salesforce Error: 1270387041-647202 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	57.0	Internal Salesforce Error: 1270387041-647203 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	57.0	Internal Salesforce Error: 1270387041-647204 (1451946182) (1451946182)
+1600	decimalControl	saved-test	57.0	old=2|new=3
+1601	siblingSend	saved-test	57.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	57.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	57.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	57.0	status=202
+1602	describe	saved-test	57.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	57.0	account-helper|untouched
+1598	triggerContact	anonymous	57.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	57.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	58.0	account-helper|untouched
+1598	triggerContact	saved-test	58.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	58.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	58.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	58.0	Internal Salesforce Error: 300089831-1647188 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	58.0	Internal Salesforce Error: 300089831-1647189 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	58.0	Internal Salesforce Error: 300089831-1647190 (1451946182) (1451946182)
+1600	decimalControl	saved-test	58.0	old=2|new=3
+1601	siblingSend	saved-test	58.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	58.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	58.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	58.0	status=202
+1602	describe	saved-test	58.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	58.0	account-helper|untouched
+1598	triggerContact	anonymous	58.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	58.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	59.0	account-helper|untouched
+1598	triggerContact	saved-test	59.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	59.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	59.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	59.0	Internal Salesforce Error: 470763305-612785 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	59.0	Internal Salesforce Error: 470763305-612786 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	59.0	Internal Salesforce Error: 470763305-612787 (1451946182) (1451946182)
+1600	decimalControl	saved-test	59.0	old=2|new=3
+1601	siblingSend	saved-test	59.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	mixedSend	saved-test	59.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	59.0	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1601	sendControl	saved-test	59.0	status=202
+1602	describe	saved-test	59.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	59.0	account-helper|untouched
+1598	triggerContact	anonymous	59.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	59.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	60.0	account-helper|untouched
+1598	triggerContact	saved-test	60.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	60.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	60.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	60.0	Internal Salesforce Error: 541629144-53908 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	60.0	Internal Salesforce Error: 541629144-53909 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	60.0	Internal Salesforce Error: 541629144-53910 (1451946182) (1451946182)
+1600	decimalControl	saved-test	60.0	old=2|new=3
+1601	siblingSend	saved-test	60.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	60.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	60.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	60.0	status=202
+1602	describe	saved-test	60.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	60.0	account-helper|untouched
+1598	triggerContact	anonymous	60.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	60.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	61.0	account-helper|untouched
+1598	triggerContact	saved-test	61.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	61.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	61.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	61.0	Internal Salesforce Error: 1030382153-597018 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	61.0	Internal Salesforce Error: 1030382153-597019 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	61.0	Internal Salesforce Error: 1030382153-597020 (1451946182) (1451946182)
+1600	decimalControl	saved-test	61.0	old=2|new=3
+1601	siblingSend	saved-test	61.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	61.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	61.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	61.0	status=202
+1602	describe	saved-test	61.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	61.0	account-helper|untouched
+1598	triggerContact	anonymous	61.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	61.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	62.0	account-helper|untouched
+1598	triggerContact	saved-test	62.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	62.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	62.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	62.0	Internal Salesforce Error: 1475727207-21229 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	62.0	Internal Salesforce Error: 1475727207-21230 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	62.0	Internal Salesforce Error: 1475727207-21231 (1451946182) (1451946182)
+1600	decimalControl	saved-test	62.0	old=2|new=3
+1601	siblingSend	saved-test	62.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	62.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	62.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	62.0	status=202
+1602	describe	saved-test	62.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	62.0	account-helper|untouched
+1598	triggerContact	anonymous	62.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	62.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	63.0	account-helper|untouched
+1598	triggerContact	saved-test	63.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	63.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	63.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	63.0	Internal Salesforce Error: 217313090-6233 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	63.0	Internal Salesforce Error: 217313090-6234 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	63.0	Internal Salesforce Error: 217313090-6235 (1451946182) (1451946182)
+1600	decimalControl	saved-test	63.0	old=2|new=3
+1601	siblingSend	saved-test	63.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	63.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	63.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	63.0	status=202
+1602	describe	saved-test	63.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	63.0	account-helper|untouched
+1598	triggerContact	anonymous	63.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	63.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	64.0	account-helper|untouched
+1598	triggerContact	saved-test	64.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	64.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	64.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	64.0	Internal Salesforce Error: 741868950-1214104 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	64.0	Internal Salesforce Error: 741868950-1214105 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	64.0	Internal Salesforce Error: 741868950-1214106 (1451946182) (1451946182)
+1600	decimalControl	saved-test	64.0	old=2|new=3
+1601	siblingSend	saved-test	64.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	64.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	64.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	64.0	status=202
+1602	describe	saved-test	64.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	64.0	account-helper|untouched
+1598	triggerContact	anonymous	64.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	64.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	65.0	account-helper|untouched
+1598	triggerContact	saved-test	65.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	65.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	65.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	65.0	Internal Salesforce Error: 636684944-738768 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	65.0	Internal Salesforce Error: 636684944-738769 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	65.0	Internal Salesforce Error: 636684944-738770 (1451946182) (1451946182)
+1600	decimalControl	saved-test	65.0	old=2|new=3
+1601	siblingSend	saved-test	65.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	65.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	65.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	65.0	status=202
+1602	describe	saved-test	65.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	65.0	account-helper|untouched
+1598	triggerContact	anonymous	65.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	65.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	66.0	account-helper|untouched
+1598	triggerContact	saved-test	66.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	66.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	66.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	66.0	Internal Salesforce Error: 217313090-6274 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	66.0	Internal Salesforce Error: 217313090-6275 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	66.0	Internal Salesforce Error: 217313090-6276 (1451946182) (1451946182)
+1600	decimalControl	saved-test	66.0	old=2|new=3
+1601	siblingSend	saved-test	66.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	66.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	66.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	66.0	status=202
+1602	describe	saved-test	66.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	66.0	account-helper|untouched
+1598	triggerContact	anonymous	66.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	66.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	67.0	account-helper|untouched
+1598	triggerContact	saved-test	67.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	67.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	67.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	67.0	Internal Salesforce Error: 1270387041-647404 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	67.0	Internal Salesforce Error: 1270387041-647405 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	67.0	Internal Salesforce Error: 1270387041-647406 (1451946182) (1451946182)
+1600	decimalControl	saved-test	67.0	old=2|new=3
+1601	siblingSend	saved-test	67.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	67.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	67.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	67.0	status=202
+1602	describe	saved-test	67.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	67.0	account-helper|untouched
+1598	triggerContact	anonymous	67.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	67.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1597	triggerAccount	saved-test	68.0	account-helper|untouched
+1598	triggerContact	saved-test	68.0	contact-helper|contact-helper|untouched
+1599	triggerDate	saved-test	68.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1599	queueableDate	saved-test	68.0	date=2022-06-16 00:00:00|control=2022-06-16 00:00:00
+1600	decimalArray	saved-test	68.0	Internal Salesforce Error: 470763305-612880 (1451946182) (1451946182)
+1600	decimalInitializer	saved-test	68.0	Internal Salesforce Error: 470763305-612881 (1451946182) (1451946182)
+1600	decimalReturn	saved-test	68.0	Internal Salesforce Error: 470763305-612882 (1451946182) (1451946182)
+1600	decimalControl	saved-test	68.0	old=2|new=3
+1601	siblingSend	saved-test	68.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedSend	saved-test	68.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	mixedRollback	saved-test	68.0	System.CalloutException|All active Savepoints must be released before making callouts.
+1601	sendControl	saved-test	68.0	status=202
+1602	describe	saved-test	68.0	System.SecurityException|System.SecurityException|System.SecurityException|true
+1598	triggerAccount	anonymous	68.0	account-helper|untouched
+1598	triggerContact	anonymous	68.0	contact-helper|contact-helper|untouched
+1602	describe	anonymous	68.0	System.SecurityException|System.SecurityException|System.SecurityException|true

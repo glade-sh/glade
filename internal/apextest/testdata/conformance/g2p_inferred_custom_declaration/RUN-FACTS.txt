@@ -1,0 +1,9 @@
+Captured on 2026-12-02 in one disposable Developer scratch org.
+
+Each .cls file in org.tsv contains the exact synthetic source sent to Salesforce. EmAbsent__c was absent. Account was the accept control. A separate construction in the same class gives Glade an independent source reference from which it can infer an open schema object.
+
+Named and @IsTest rows used Metadata SOAP deploy with NoTestRun. Good components were deployed. Bad components used checkOnly. The ApexClass metadata, package.xml, and service endpoint all used the API in the row. Successful rows record class compilation. Failed rows report the first component failure returned for that class, preserving its source line and column.
+
+The declaration contexts are a constructor body, an instance initializer, an @IsTest class helper, an initialized field, and a comma-separated field declaration. All source is synthetic.
+
+The capture finished on 2026-12-02 UTC. The Dev Hub reported Deleted for the owned scratch allocation and returned zero matching ActiveScratchOrg records.

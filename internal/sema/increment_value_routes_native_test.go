@@ -53,7 +53,7 @@ func runIncrementValueRoutesNativeSema(t *testing.T, comments bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 149 {
+	if len(rows) != 1407 {
 		t.Fatalf("native rows: %d", len(rows)-1)
 	}
 	for _, row := range rows[1:] {

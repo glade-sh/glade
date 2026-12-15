@@ -27,7 +27,7 @@ func TestStandardPolicyPicklistNamedApexNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			want := map[string]string{}
 			anonymousWant := map[string]string{}
@@ -52,14 +52,19 @@ func TestStandardPolicyPicklistNamedApexNativeRoutes(t *testing.T) {
 			}
 			root := t.TempDir()
 			base := filepath.Join(root, "force-app/main/default/classes")
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
 			name := "Case251PicklistProbe" + strings.TrimSuffix(api, ".0")
+			sourceName, sourceAPI := name, api
+			if api != "62.0" && api != "67.0" {
+				sourceName, sourceAPI = "Case251PicklistProbe62", "62.0"
+			}
 			for _, ext := range []string{".cls", ".cls-meta.xml"} {
-				body, err := os.ReadFile(filepath.Join(fixture, name+ext))
+				body, err := os.ReadFile(filepath.Join(fixture, sourceName+ext))
 				if err != nil {
 					t.Fatal(err)
 				}
-				writeFile(t, filepath.Join(base, name+ext), string(body))
+				writeFile(t, filepath.Join(base, name+ext), strings.NewReplacer(sourceName, name, "<apiVersion>"+sourceAPI, "<apiVersion>"+api).Replace(string(body)))
 			}
 			testName := "Case251PicklistRouteTest"
 			writeFile(t, filepath.Join(base, testName+".cls"), fmt.Sprintf(`@IsTest private class %s { @IsTest static void observed() { System.assert(false, 'CASE251TEST|' + new %s().getObserved()); } }`, testName, name))

@@ -28,18 +28,53 @@ func TestBeforeInsertTextWriteNativeConformance(t *testing.T) {
 
 func runDMLWriteEdgesNative(t *testing.T, family string) {
 	t.Helper()
-	rows := readDMLWriteEdgeRows(t, "org.tsv", 4)
-	cases := readDMLWriteEdgeRows(t, "cases.tsv", 5)
-	if len(rows) != len(cases) {
-		t.Fatalf("captured %d observations for %d cases", len(rows), len(cases))
+	rows := readDMLWriteEdgeRows(t, filepath.Join(dmlWriteEdgesFixture, "org.tsv"), 4)
+	cases := readDMLWriteEdgeRows(t, filepath.Join(dmlWriteEdgesFixture, "cases.tsv"), 5)
+	apis := nativeAPIs50Through68()
+	if want := len(cases) / 2 * len(apis); len(rows) != want {
+		t.Fatalf("captured %d observations, want %d", len(rows), want)
 	}
-	for i, row := range rows {
-		spec := cases[i]
+	for i, spec := range cases {
+		row := rows[i]
 		if row[0] != spec[0] || row[1] != spec[1] || row[2] != spec[2] || row[3] != spec[4] || spec[3] == "" {
 			t.Fatalf("case table does not match the capture for %s/%s/%s", row[0], row[1], row[2])
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	runDMLWriteEdgesVersions(t, family, filepath.Join(dmlWriteEdgesFixture, "org.tsv"), rows, apis)
+}
+
+func TestBeforeTriggerTextFlowAndTextarea(t *testing.T) {
+	versions := nativeAPIs50Through68()
+	runInnerTypeNativeRoutes(t, "g2p_text", "", []string{"anonymous"}, nil, versions...)
+}
+
+func TestDMLWriteEdgesAPIMatrix(t *testing.T) {
+	const oracle = "testdata/conformance/g2p_edges/org.tsv"
+	rows := readDMLWriteEdgeRows(t, oracle, 4)
+	versions := nativeAPIs50Through68()
+	if len(rows) != len(versions)*22*2 {
+		t.Fatalf("expected 22 cases on both routes at each API, got %d rows", len(rows))
+	}
+	for _, probe := range []struct{ family, class string }{
+		{"custom_lookup_missing_insert", "LookupFinchProbe"},
+		{"insert_trigger_text", "ZephyrTextProbeTest"},
+		{"external_id_upsert_length", "JuniperUpsertProbeTest"},
+	} {
+		t.Run(probe.family, func(t *testing.T) {
+			capture := filepath.Join("g2p_edges", probe.family)
+			runInnerTypeNativeMatrixReplay(t, (*testing.T).Run, probe.family, capture, probe.class, false, []string{"anonymous", "isTest"}, nil, nil, versions, nil)
+		})
+	}
+	for _, family := range []string{"lookup", "upsert", "text"} {
+		t.Run(family, func(t *testing.T) {
+			runDMLWriteEdgesVersions(t, family, oracle, rows, versions)
+		})
+	}
+}
+
+func runDMLWriteEdgesVersions(t *testing.T, family, oracle string, rows [][]string, versions []string) {
+	t.Helper()
+	for _, api := range versions {
 		t.Run(api, func(t *testing.T) {
 			root := dmlWriteEdgesProject(t, api)
 			index := loadTestIndex(t, root)
@@ -69,7 +104,7 @@ func runDMLWriteEdgesNative(t *testing.T, family string) {
 				if len(result.Debug) != 1 {
 					t.Fatalf("expected one observation, got %v", result.Debug)
 				}
-				checkDMLWriteEdges(t, rows, family, api, "anonymous", result.Debug[0])
+				checkDMLWriteEdges(t, oracle, rows, family, api, "anonymous", result.Debug[0])
 			})
 
 			t.Run("isTest", func(t *testing.T) {
@@ -94,7 +129,7 @@ func runDMLWriteEdgesNative(t *testing.T, family string) {
 				if !errors.As(err, &runtimeErr) || runtimeErr.Type != "System.AssertException" {
 					t.Fatalf("missing terminal assertion: %v", err)
 				}
-				checkDMLWriteEdges(t, rows, family, api, "isTest", runtimeErr.ExceptionMessage())
+				checkDMLWriteEdges(t, oracle, rows, family, api, "isTest", runtimeErr.ExceptionMessage())
 			})
 		})
 	}
@@ -125,7 +160,7 @@ func dmlWriteEdgesProject(t *testing.T, api string) string {
 
 func readDMLWriteEdgeRows(t *testing.T, file string, width int) [][]string {
 	t.Helper()
-	data, err := os.Open(filepath.Join(dmlWriteEdgesFixture, file))
+	data, err := os.Open(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +178,7 @@ func readDMLWriteEdgeRows(t *testing.T, file string, width int) [][]string {
 	return rows[1:]
 }
 
-func checkDMLWriteEdges(t *testing.T, rows [][]string, family, api, route, message string) {
+func checkDMLWriteEdges(t *testing.T, oracle string, rows [][]string, family, api, route, message string) {
 	t.Helper()
 	_, payload, found := strings.Cut(message, "R563")
 	if !found {
@@ -154,7 +189,7 @@ func checkDMLWriteEdges(t *testing.T, rows [][]string, family, api, route, messa
 		t.Fatal(err)
 	}
 	seen := make(map[string]bool)
-	for _, row := range rows {
+	for i, row := range rows {
 		name, version, context, want := row[0], row[1], row[2], row[3]
 		if version != api || context != route || !strings.HasPrefix(name, family+"_") {
 			continue
@@ -164,6 +199,7 @@ func checkDMLWriteEdges(t *testing.T, rows [][]string, family, api, route, messa
 		}
 		seen[name] = true
 		t.Run(strings.TrimPrefix(name, family+"_"), func(t *testing.T) {
+			t.Logf("NATIVE %s internal/apextest/%s:%d %s %s", name, oracle, i+2, route, api)
 			got, present := actual[name]
 			if !present {
 				t.Fatalf("missing observation %s", name)

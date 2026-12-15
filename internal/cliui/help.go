@@ -80,17 +80,23 @@ var commandReferences = []CommandHelp{
 	{
 		Name:        "toolchain",
 		Description: "Install or inspect local runtime toolchains.",
-		Usage:       []string{"glade toolchain install [--from <glade-checkout>]", "glade toolchain status [--json]"},
+		Usage: []string{
+			"glade toolchain install [--from <glade-checkout>]",
+			"glade toolchain status [--json]",
+			"glade toolchain install dataweave [--engine-from <executable-or-directory>] [--json]",
+			"glade toolchain status dataweave [--json]",
+		},
 		Subcommands: []SubcommandHelp{
-			{Name: "install", Description: "Install LWC assets."},
-			{Name: "status", Description: "Print LWC toolchain status."},
+			{Name: "install", Description: "Install LWC assets or the opt-in DataWeave toolchain."},
+			{Name: "status", Description: "Print LWC or DataWeave toolchain status."},
 		},
 		Flags: []FlagHelp{
 			{Name: "--from", Value: "<glade-checkout>", Description: "Install from a Glade checkout. Defaults to an auto-discovered checkout."},
-			{Name: "--json", Aliases: []string{"-j"}, Description: "Write toolchain status as JSON."},
+			{Name: "--engine-from", Value: "<executable-or-directory>", Description: "Install a trusted local DataWeave helper."},
+			{Name: "--json", Aliases: []string{"-j"}, Description: "Write toolchain status or DataWeave installation result as JSON."},
 		},
 		Notes: []string{
-			"DataWeave is unsupported in Glade.",
+			"The native DataWeave helper runs local Apex transformations after an explicit installation.",
 			"The toolchain installs to the Glade data directory, normally ~/.local/share/glade.",
 			"GLADE_HOME selects an active toolchain root; the shell installer also uses it as its destination.",
 			"Without --from, glade toolchain install searches the current directory and its ancestors for a checkout. Use --from <glade-checkout> to install from a checkout elsewhere.",
@@ -366,6 +372,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--cpu-risk", Description: "Print an advisory Salesforce CPU risk estimate to stderr; never changes results."},
 			{Name: "--cpu-risk-json", Value: "<path>", Description: "Write the advisory CPU risk report as JSON."},
 			{Name: "--runtime-rest-api-version", Value: "<version>", Description: "Test org REST context; does not change source API versions."},
+			{Name: "--tooling-api-version", Value: "<version>", Description: "Tooling API request version for named Apex tests (50.0 through 68.0)."},
 			{Name: "--trace", Value: "<path>", Description: "Write a Chrome trace JSON document for this run."},
 			{Name: "--services", Value: "<path>", Description: "Validate a services.yml virtualization config."},
 			{Name: "--progress", Description: "Show progress on stderr; uses a progress bar on TTY and line output when redirected."},
@@ -1263,6 +1270,8 @@ Common flags:
   --test-timeout <dur>      Per-test wall-clock cap; overrides GLADE_TEST_TIMEOUT (default 10m; 0 disables).
   --runtime-rest-api-version <version>
                            Test org REST context (default 68.0), independent of source API versions.
+  --tooling-api-version <version>
+                           Tooling API request version for named Apex tests (50.0 through 68.0).
   --gc-aggressive           Follow the soft memory limit instead of heap growth;
                            unlimited memory falls back to GOGC=50 (default limit 4 GiB).
   --limit-mode <mode>       Use strict or permissive governor limits (default strict).

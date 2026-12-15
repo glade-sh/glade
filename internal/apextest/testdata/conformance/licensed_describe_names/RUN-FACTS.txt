@@ -1,0 +1,6 @@
+Capture date: 2026-12-06
+Source APIs: 50.0-61.0, 63.0-66.0, 68.0
+Org: Developer scratch org shared by the batch, with Knowledge enabled. Rows use the developer-knowledge configuration label.
+Routes: Tooling executeAnonymous, standard REST sObject describe, and compile-only named and isTest class deployments. The source bodies and REST names match the existing plain Developer cohort. Class wrappers use metadata pinned to each source API, with Metadata API 68.0 for transport.
+All recorded observations matched the corresponding original plain Developer observations at API 62.0.
+The original DocGen-feature and Enterprise-trial cohorts require separate org configurations. Those cohorts retain their earlier captures.

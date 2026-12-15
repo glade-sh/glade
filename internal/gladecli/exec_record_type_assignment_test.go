@@ -2,6 +2,7 @@ package gladecli
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -34,6 +35,37 @@ func TestExecRecordTypeBeforeAndAfterPermissionSetAssignment(t *testing.T) {
 			runExecRecordTypeProbe(t, root, db, source)
 		})
 	}
+}
+
+func TestExecInstalledPermissionSetRecordTypeAssignment(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	t.Setenv("GLADE_ROOT", "")
+	base := t.TempDir()
+	root := filepath.Join(base, "consumer")
+	fixture := "../apextest/testdata/conformance/managed_installed_rt_contact"
+	if err := os.CopyFS(filepath.Join(base, "dep"), os.DirFS(filepath.Join(fixture, "dep"))); err != nil {
+		t.Fatal(err)
+	}
+	shape, err := os.ReadFile(filepath.Join(fixture, "project-scratch-def.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), string(shape))
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}`)
+	writeTestFile(t, filepath.Join(root, "glade.yml"), "project:\n  managedPackageDependencies: [\"gladens004:../dep\"]\n")
+
+	db := filepath.Join(base, "org.sqlite")
+	runExecRecordTypeProbe(t, root, db, `
+		PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'GladeRtGrant' AND NamespacePrefix = 'gladens004'];
+		insert new PermissionSetAssignment(AssigneeId = UserInfo.getUserId(), PermissionSetId = ps.Id);`)
+	runExecRecordTypeProbe(t, root, db, `
+		Map<String, Schema.RecordTypeInfo> infos = gladens004__GladeRtObj__c.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName();
+		System.assertEquals(true, infos.get('RtA').isAvailable());
+		System.assertEquals(false, infos.get('RtB').isAvailable());
+		System.assertEquals(true, infos.get('Master').isDefaultRecordTypeMapping());
+		gladens004__GladeRtObj__c row = new gladens004__GladeRtObj__c(Name = 'Probe');
+		insert row;
+		System.assertEquals('RtA', [SELECT RecordType.DeveloperName FROM gladens004__GladeRtObj__c WHERE Id = :row.Id].RecordType.DeveloperName);`)
 }
 
 func TestExecSavedQueryIgnoresLegacyUnassignedDefault(t *testing.T) {

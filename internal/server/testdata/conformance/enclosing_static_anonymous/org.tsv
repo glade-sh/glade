@@ -7,3 +7,71 @@ unknownreceiver	62.0	metadata-deploy	Variable does not exist: Probe.Missing
 unknownreceiver	67.0	metadata-deploy	Variable does not exist: Probe.Missing
 inherited_runtime	62.0	anonymous	passed
 inherited_runtime	67.0	anonymous	passed
+multiline	50.0	metadata-deploy	accepted
+inherited	50.0	metadata-deploy	accepted
+inherited_runtime	50.0	anonymous	passed
+multiline	51.0	metadata-deploy	accepted
+inherited	51.0	metadata-deploy	accepted
+inherited_runtime	51.0	anonymous	passed
+multiline	52.0	metadata-deploy	accepted
+inherited	52.0	metadata-deploy	accepted
+inherited_runtime	52.0	anonymous	passed
+multiline	53.0	metadata-deploy	accepted
+inherited	53.0	metadata-deploy	accepted
+inherited_runtime	53.0	anonymous	passed
+multiline	54.0	metadata-deploy	accepted
+inherited	54.0	metadata-deploy	accepted
+inherited_runtime	54.0	anonymous	passed
+multiline	55.0	metadata-deploy	accepted
+inherited	55.0	metadata-deploy	accepted
+inherited_runtime	55.0	anonymous	passed
+multiline	56.0	metadata-deploy	accepted
+inherited	56.0	metadata-deploy	accepted
+inherited_runtime	56.0	anonymous	passed
+multiline	57.0	metadata-deploy	accepted
+inherited	57.0	metadata-deploy	accepted
+inherited_runtime	57.0	anonymous	passed
+multiline	58.0	metadata-deploy	accepted
+inherited	58.0	metadata-deploy	accepted
+inherited_runtime	58.0	anonymous	passed
+multiline	59.0	metadata-deploy	accepted
+inherited	59.0	metadata-deploy	accepted
+inherited_runtime	59.0	anonymous	passed
+multiline	60.0	metadata-deploy	accepted
+inherited	60.0	metadata-deploy	accepted
+inherited_runtime	60.0	anonymous	passed
+multiline	61.0	metadata-deploy	accepted
+inherited	61.0	metadata-deploy	accepted
+inherited_runtime	61.0	anonymous	passed
+multiline	63.0	metadata-deploy	accepted
+inherited	63.0	metadata-deploy	accepted
+inherited_runtime	63.0	anonymous	passed
+multiline	64.0	metadata-deploy	accepted
+inherited	64.0	metadata-deploy	accepted
+inherited_runtime	64.0	anonymous	passed
+multiline	65.0	metadata-deploy	accepted
+inherited	65.0	metadata-deploy	accepted
+inherited_runtime	65.0	anonymous	passed
+multiline	66.0	metadata-deploy	accepted
+inherited	66.0	metadata-deploy	accepted
+inherited_runtime	66.0	anonymous	passed
+multiline	68.0	metadata-deploy	accepted
+inherited	68.0	metadata-deploy	accepted
+inherited_runtime	68.0	anonymous	passed
+unknownreceiver	50.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	51.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	52.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	53.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	54.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	55.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	56.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	57.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	58.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	59.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	60.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	61.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	63.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	64.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	65.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	66.0	metadata-deploy	Variable does not exist: Probe.Missing
+unknownreceiver	68.0	metadata-deploy	Variable does not exist: Probe.Missing

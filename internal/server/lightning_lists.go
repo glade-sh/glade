@@ -61,14 +61,22 @@ func (s *Server) handleLightningListDelete(w http.ResponseWriter, r *http.Reques
 	writeListReadResponse(w, nil, s.listDeleteData(config))
 }
 
-func (s *Server) listDeleteData(config map[string]any) *lwcbrowser.WireError {
-	objectName, _, ok := findOrgObject(s.Org, listConfigString(config, "objectApiName"))
+func (s *Server) listDeleteTarget(org *storage.OrgState, config map[string]any) (string, listViewMetadata, *lwcbrowser.WireError) {
+	objectName, _, ok := findOrgObject(org, listConfigString(config, "objectApiName"))
 	if !ok {
-		return &lwcbrowser.WireError{Type: "INSUFFICIENT_ACCESS", Status: 403, RecordErrorID: "777159533", Message: "You don't have access to this record. Ask your administrator for help or to request access."}
+		return "", listViewMetadata{}, &lwcbrowser.WireError{Type: "INSUFFICIENT_ACCESS", Status: 403, RecordErrorID: "777159533", Message: "You don't have access to this record. Ask your administrator for help or to request access."}
 	}
 	view, ok := s.findListView(objectName, listConfigString(config, "listViewApiName"))
 	if !ok {
-		return &lwcbrowser.WireError{Type: "NOT_FOUND", Status: 404, RecordErrorID: "732739174", Message: "The requested resource does not exist"}
+		return "", listViewMetadata{}, &lwcbrowser.WireError{Type: "NOT_FOUND", Status: 404, RecordErrorID: "732739174", Message: "The requested resource does not exist"}
+	}
+	return objectName, view, nil
+}
+
+func (s *Server) listDeleteData(config map[string]any) *lwcbrowser.WireError {
+	objectName, view, err := s.listDeleteTarget(s.Org, config)
+	if err != nil {
+		return err
 	}
 	if view.FileName != "" {
 		if err := os.Remove(view.FileName); err != nil && !os.IsNotExist(err) {
@@ -114,6 +122,12 @@ func (s *Server) handleLightningListWrite(w http.ResponseWriter, r *http.Request
 }
 
 func (s *Server) listWriteData(operation string, config map[string]any) (any, *lwcbrowser.WireError) {
+	return s.listWrite(operation, config, true)
+}
+
+// Admission uses the same validation as dispatch, stopping before the
+// preferences, metadata file or source index can change.
+func (s *Server) listWrite(operation string, config map[string]any, apply bool) (any, *lwcbrowser.WireError) {
 	objectName, object, ok := findOrgObject(s.Org, listConfigString(config, "objectApiName"))
 	if !ok {
 		id := "1356115655"
@@ -128,6 +142,9 @@ func (s *Server) listWriteData(operation string, config map[string]any) (any, *l
 		return nil, &lwcbrowser.WireError{Type: "NOT_FOUND", Status: 404, RecordErrorID: "-1892118122", Message: "The requested resource does not exist"}
 	}
 	if operation == "updateListPreferences" {
+		if !apply {
+			return nil, nil
+		}
 		preferences := listPreferencesData(view, canonicalListColumns(object.Definition, s.Org.Namespace, view.Columns))
 		for _, key := range []string{"columnWidths", "columnWrap", "orderedBy"} {
 			if value, present := config[key]; present {
@@ -207,6 +224,9 @@ func (s *Server) listWriteData(operation string, config map[string]any) (any, *l
 	}
 	if view.FileName == "" {
 		return nil, &lwcbrowser.WireError{Status: 400, Message: "list view has no source metadata"}
+	}
+	if !apply {
+		return nil, nil
 	}
 	if err := persistListView(view); err != nil {
 		return nil, &lwcbrowser.WireError{Status: 500, Message: "unable to save list view metadata"}

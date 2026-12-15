@@ -138,10 +138,9 @@ func indent(code string) string {
 	return strings.Join(lines, "\n")
 }
 
-// Slack and DataWeave stay outside the ConnectApi surface: these controls pin
-// Glade's existing local outcomes (not native rows) beside a ConnectApi class
-// that now compiles in the same project.
-func TestConnectApiSurfaceKeepsSlackAndDataWeaveExcluded(t *testing.T) {
+// Project resource references still require their own metadata when the
+// project uses ConnectApi.
+func TestConnectApiSurfaceDoesNotSupplyMissingSlackAndDataWeaveResources(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
 	classes := map[string]string{

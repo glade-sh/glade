@@ -12,16 +12,29 @@ func TestContactParentManualReadOrgConformance(t *testing.T) {
 	const family = "testdata/conformance/contact_parent_manual_read"
 	cases := readReleaseGateTSV(t, filepath.Join(family, "cases.tsv"), "contact_model,api,route")
 	rows := readReleaseGateTSV(t, filepath.Join(family, "org.tsv"), "contact_model,api,state,accounts,contacts,control,user_record_access")
-	if len(cases) != 6 || len(rows) != 2*len(cases) {
+	if len(cases) != 6 {
 		t.Fatal("incomplete Contact visibility capture")
+	}
+	captured := make(map[[2]string]bool)
+	for _, c := range cases {
+		captured[[2]string{c[0], c[1]}] = true
 	}
 	snapshots := make(map[[3]string]string)
 	for _, row := range rows {
+		pair := [2]string{row[0], row[1]}
+		if !captured[pair] {
+			cases = append(cases, []string{row[0], row[1], "ProbeVisibilityTest.observe"})
+			captured[pair] = true
+		}
 		key := [3]string{row[0], row[1], row[2]}
 		if _, exists := snapshots[key]; exists {
 			t.Fatalf("duplicate observation %v", key)
 		}
 		snapshots[key] = fmt.Sprintf("accounts=%s;contacts=%s;controls=%s;access=%s", row[3], row[4], row[5], row[6])
+	}
+
+	if len(rows) != 2*len(cases) {
+		t.Fatal("incomplete Contact visibility capture")
 	}
 
 	service := readTestFile(t, filepath.Join(family, "ProbeVisibility.cls"))

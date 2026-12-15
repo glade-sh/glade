@@ -1,0 +1,18 @@
+2026-12-03 UTC. Synchronous saved Apex, one disposable Developer scratch org.
+Deploy the six unchanged classes from ../soql_filter_order/project plus
+../g2p_heap_setup_stages/HeapSetupStages.cls. Set each class and the project
+to 62.0. Submit OrderFilterPrefixWindowTest by class name. Then submit
+OrderFilterOneTest three times and resubmit OrderFilterPrefixWindowTest.
+Repeat the three prior submissions with OrderFilterTwoTest, then submit
+OrderFilterPrefixWindowTest again. Use sf apex run test --synchronous
+--class-names CLASS --api-version API for each separate submission.
+Each completed prior class returned 18 ORDER_ROWS assertion payloads.
+The OUT assertion in each prefix run returned 30 sequences including both
+explicit controls. Repeat the deployment and submissions at 67.0 in the
+same org. At 67.0 an incomplete OrderFilterTwoTest result ended the run
+before the last prefix observation. The table contains five complete runs.
+
+The three-literal Account prefix matched explicit Id order for both windows
+in all five runs. The prior class launches did not reproduce the historical
+field-order results in ../soql_filter_order/org.tsv:1112,1115,1172,1175.
+The Dev Hub confirmed Deleted for the scratch org after cleanup.

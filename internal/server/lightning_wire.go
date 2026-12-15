@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -26,61 +27,96 @@ func (s *Server) handleLightningWire(w http.ResponseWriter, r *http.Request, par
 		writeMethodNotAllowed(w, http.MethodPost)
 		return
 	}
-	switch parts[0] {
-	case "apex":
-		s.handleLightningWireApex(w, r)
-	case "getRecord":
-		s.handleLightningWireGetRecord(w, r)
-	case "getRecords":
-		s.handleLightningWireGetRecords(w, r)
-	case "getRecordUi":
-		s.handleLightningWireGetRecordUI(w, r)
-	case "getObjectInfo":
-		s.handleLightningWireGetObjectInfo(w, r)
-	case "getObjectInfos":
-		s.handleLightningWireGetObjectInfos(w, r)
-	case "getRecordCreateDefaults":
-		s.handleLightningWireGetRecordCreateDefaults(w, r)
-	case "getLayout":
-		s.handleLightningWireGetLayout(w, r)
-	case "getPicklistValues":
-		s.handleLightningWireGetPicklistValues(w, r)
-	case "getPicklistValuesByRecordType":
-		s.handleLightningWireGetPicklistValuesByRecordType(w, r)
-	case "getRelatedListRecords":
-		s.handleLightningWireGetRelatedListRecords(w, r)
-	case "getRelatedListCount", "getRelatedListInfo", "getRelatedListsInfo", "getRelatedListRecordsBatch", "getRelatedListInfoBatch",
-		"getListInfoByName", "getListInfosByName", "getListInfosByObjectName", "getListRecordsByName", "getListPreferences", "getListUi":
-		s.handleLightningListRead(w, r, parts[0])
-	case "deleteListInfo":
-		s.handleLightningListDelete(w, r)
-	case "createListInfo", "updateListInfoByName", "updateListPreferences":
-		s.handleLightningListWrite(w, r, parts[0])
-	case "recordPickerSearch":
-		s.handleLightningWireRecordPickerSearch(w, r)
-	case "createRecord":
-		s.handleLightningWireCreateRecord(w, r)
-	case "updateRecord":
-		s.handleLightningWireUpdateRecord(w, r)
-	case "deleteRecord":
-		s.handleLightningWireDeleteRecord(w, r)
-	default:
-		writeSalesforceError(w, errUnknownEndpoint, "unknown lightning wire endpoint")
+	if writeStagedRejection(w, r) {
+		return
 	}
+	input, reject := decodeLightningWireDocument(parts[0], io.LimitReader(r.Body, 1<<20))
+	if reject != nil {
+		reject(w)
+		return
+	}
+	if req, ok := input.(*lwcbrowser.WireApexRequest); ok {
+		s.invokeLightningApex(w, r, req.ClassName, req.Method, req.Params, req.Cacheable)
+		return
+	}
+	if input != nil {
+		reply, _ := s.lightningRecordReply(input)
+		reply(w)
+		return
+	}
+	if action := lightningListWireHandler(parts[0]); action != nil {
+		action(s, w, r)
+		return
+	}
+	writeSalesforceError(w, errUnknownEndpoint, "unknown lightning wire endpoint")
 }
 
-func (s *Server) handleLightningWireApex(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+type lightningWireAction func(*Server, http.ResponseWriter, *http.Request)
+
+// Both admission and dispatch decode exactly the handler's wire document.
+func decodeLightningWireDocument(operation string, body io.Reader) (any, func(http.ResponseWriter)) {
+	var input any
+	message := "invalid " + operation + " wire request"
+	switch operation {
+	case "apex":
+		input = new(lwcbrowser.WireApexRequest)
+		message = "invalid wire apex request"
+	case "getRecord":
+		input = new(lwcbrowser.WireGetRecordRequest)
+	case "getRecords":
+		input = new(lwcbrowser.WireGetRecordsRequest)
+	case "getRecordUi":
+		input = new(lwcbrowser.WireGetRecordUIRequest)
+	case "getObjectInfo":
+		input = new(lwcbrowser.WireGetObjectInfoRequest)
+	case "getObjectInfos":
+		input = new(lwcbrowser.WireGetObjectInfosRequest)
+	case "getRecordCreateDefaults":
+		input = new(lwcbrowser.WireGetRecordCreateDefaultsRequest)
+	case "getLayout":
+		input = new(lwcbrowser.WireGetLayoutRequest)
+	case "getPicklistValues":
+		input = new(lwcbrowser.WireGetPicklistValuesRequest)
+	case "getPicklistValuesByRecordType":
+		input = new(lwcbrowser.WireGetPicklistValuesByRecordTypeRequest)
+	case "recordPickerSearch":
+		input = new(lwcbrowser.WireRecordPickerSearchRequest)
+		message = "invalid recordPickerSearch request"
+	case "createRecord":
+		input = new(lwcbrowser.WireCreateRecordRequest)
+		message = "invalid createRecord request"
+	case "updateRecord":
+		input = new(lwcbrowser.WireUpdateRecordRequest)
+		message = "invalid updateRecord request"
+	case "deleteRecord":
+		input = new(lwcbrowser.WireDeleteRecordRequest)
+		message = "invalid deleteRecord request"
+	default:
+		return nil, nil
+	}
+	data, err := io.ReadAll(body)
+	if err == nil && json.Unmarshal(data, input) != nil {
+		err = errors.New(message)
+	}
 	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
+		return nil, func(w http.ResponseWriter) {
+			writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
+		}
 	}
-	var req lwcbrowser.WireApexRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid wire apex request"}})
-		return
+	return input, nil
+}
+
+func lightningListWireHandler(operation string) lightningWireAction {
+	switch operation {
+	case "getRelatedListRecords", "getRelatedListCount", "getRelatedListInfo", "getRelatedListsInfo", "getRelatedListRecordsBatch", "getRelatedListInfoBatch",
+		"getListInfoByName", "getListInfosByName", "getListInfosByObjectName", "getListRecordsByName", "getListPreferences", "getListUi":
+		return func(s *Server, w http.ResponseWriter, r *http.Request) { s.handleLightningListRead(w, r, operation) }
+	case "deleteListInfo":
+		return (*Server).handleLightningListDelete
+	case "createListInfo", "updateListInfoByName", "updateListPreferences":
+		return func(s *Server, w http.ResponseWriter, r *http.Request) { s.handleLightningListWrite(w, r, operation) }
 	}
-	s.invokeLightningApex(w, r, req.ClassName, req.Method, req.Params, req.Cacheable)
+	return nil
 }
 
 func (s *Server) handleLightningApex(w http.ResponseWriter, r *http.Request, parts []string) {
@@ -88,33 +124,46 @@ func (s *Server) handleLightningApex(w http.ResponseWriter, r *http.Request, par
 		writeMethodNotAllowed(w, http.MethodPost)
 		return
 	}
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	if writeStagedRejection(w, r) {
+		return
+	}
+	raw, err := readLightningApexParams(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
 		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
 		return
 	}
+	s.invokeLightningApex(w, r, parts[0], parts[1], raw, false)
+}
+
+func readLightningApexParams(reader io.Reader) (any, error) {
+	body, err := io.ReadAll(reader)
+	if err != nil {
+		return nil, err
+	}
 	var raw any
-	if len(strings.TrimSpace(string(body))) > 0 {
-		if err := json.Unmarshal(body, &raw); err != nil {
-			writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid apex invocation request"}})
-			return
-		}
+	if len(bytes.TrimSpace(body)) != 0 && json.Unmarshal(body, &raw) != nil {
+		return nil, errors.New("invalid apex invocation request")
 	}
 	if envelope, ok := raw.(map[string]any); ok {
 		if params, exists := envelope["params"]; exists && len(envelope) == 1 {
 			raw = params
 		}
 	}
-	s.invokeLightningApex(w, r, parts[0], parts[1], raw, false)
+	return raw, nil
 }
 
 func (s *Server) invokeLightningApex(w http.ResponseWriter, r *http.Request, className, methodName string, rawParams any, cacheable bool) {
-	machine, err := s.visualforceRuntime()
+	writeWireJSON(w, s.lightningApexResult(w, r, className, methodName, rawParams, cacheable, false))
+}
+
+// lightningApexResult runs one LWC Apex action. w receives ConnectApi fixture
+// headers and is nil for validate-only admission checks.
+func (s *Server) lightningApexResult(w http.ResponseWriter, r *http.Request, className, methodName string, rawParams any, cacheable, validateOnly bool) lwcbrowser.WireResponse {
+	machine, err := s.visualforceRequestRuntime(w)
 	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{
+		return lwcbrowser.WireResponse{
 			Error: apexWireInvocationError("", "UnsupportedFeature", className, methodName, rawParams, err.Error(), http.StatusInternalServerError),
-		})
-		return
+		}
 	}
 	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
 	defer visualforce.ClearVMRenderEnvironment(machine)
@@ -122,9 +171,15 @@ func (s *Server) invokeLightningApex(w http.ResponseWriter, r *http.Request, cla
 	// isolated org and publish it only after the action succeeds and the
 	// backing store accepts the result. Using s.Org directly would leak DML
 	// from a later Apex exception and make persistence failures irreversible.
-	workingOrg := s.Org.Clone()
+	workingOrg := *s.Org
+	if !validateOnly {
+		workingOrg = s.Org.Clone()
+	}
 	machine.SetOrg(&workingOrg)
 	machine.SetSynchronousActionBoundary(true)
+	if !validateOnly && directLoopbackRequest(r) {
+		machine.ObserveLocalPlatformEvents(s.recordLocalPlatformEvent)
+	}
 	if s.LimitMode != "" {
 		machine.SetLimitMode(s.LimitMode)
 	}
@@ -139,22 +194,23 @@ func (s *Server) invokeLightningApex(w http.ResponseWriter, r *http.Request, cla
 	}
 	params, paramErr := apexWireParams(rawParams)
 	if paramErr != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{
+		return lwcbrowser.WireResponse{
 			Error: apexWireInvocationError("", "InvalidParameterValueException", className, methodName, rawParams, paramErr.Error(), http.StatusBadRequest),
-		})
-		return
+		}
 	}
 	if cacheable && !s.lightningApexCacheable(className, methodName) {
 		action := &vm.UIActionError{Type: "InvalidActionParameter", Message: "Apex methods that are to be cached must be marked as @AuraEnabled(cacheable=true)"}
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: apexWireActionError(action, className, methodName, rawParams)})
-		return
+		return lwcbrowser.WireResponse{Error: apexWireActionError(action, className, methodName, rawParams)}
 	}
-	result, err := machine.InvokeLWCMethod(strings.TrimSpace(className), strings.TrimSpace(methodName), params)
+	invoke := machine.InvokeLWCMethod
+	if validateOnly {
+		invoke = machine.ValidateLWCMethod
+	}
+	result, err := invoke(strings.TrimSpace(className), strings.TrimSpace(methodName), params)
 	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{
+		return lwcbrowser.WireResponse{
 			Error: apexWireInvocationError("", "RuntimeError", className, methodName, rawParams, err.Error(), http.StatusInternalServerError),
-		})
-		return
+		}
 	}
 	if !result.Success {
 		out := lwcbrowser.WireResponse{}
@@ -163,14 +219,15 @@ func (s *Server) invokeLightningApex(w http.ResponseWriter, r *http.Request, cla
 		} else {
 			out.Error = apexWireInvocationError("", "ApexException", className, methodName, rawParams, "apex wire call failed", http.StatusInternalServerError)
 		}
-		writeWireJSON(w, out)
-		return
+		return out
+	}
+	if validateOnly {
+		return lwcbrowser.WireResponse{}
 	}
 	if machine.HasRejectedAsyncAction() {
-		writeWireJSON(w, lwcbrowser.WireResponse{
+		return lwcbrowser.WireResponse{
 			Error: apexWireInvocationError("", "UnsupportedFeature", className, methodName, rawParams, "asynchronous Apex work cannot be committed by the local synchronous LWC action boundary", http.StatusNotImplemented),
-		})
-		return
+		}
 	}
 	// Async work enqueued by the action runs after the action's transaction
 	// commits (native rows: lightning_action_async_drain). It reuses the shared
@@ -179,29 +236,27 @@ func (s *Server) invokeLightningApex(w http.ResponseWriter, r *http.Request, cla
 	if machine.HasPendingAsyncWork() {
 		var drained vm.Result
 		if err := machine.DrainAsync(&drained); err != nil {
-			writeWireJSON(w, lwcbrowser.WireResponse{
+			return lwcbrowser.WireResponse{
 				Error: apexWireInvocationError("", "RuntimeError", className, methodName, rawParams, err.Error(), http.StatusInternalServerError),
-			})
-			return
+			}
 		}
 		// A drained job may itself try an uncaptured kind (executeBatch,
 		// System.schedule). Nothing is committed yet, so reject the action.
 		if machine.HasRejectedAsyncAction() {
-			writeWireJSON(w, lwcbrowser.WireResponse{
+			return lwcbrowser.WireResponse{
 				Error: apexWireInvocationError("", "UnsupportedFeature", className, methodName, rawParams, "asynchronous Apex work cannot be committed by the local synchronous LWC action boundary", http.StatusNotImplemented),
-			})
-			return
+			}
 		}
 	}
 	if !orgStateEqual(workingOrg, *s.Org) {
 		if err := s.commitOrg(workingOrg); err != nil {
-			writeWireJSON(w, lwcbrowser.WireResponse{
+			return lwcbrowser.WireResponse{
 				Error: apexWireInvocationError("", "StoreFailure", className, methodName, rawParams, err.Error(), http.StatusInternalServerError),
-			})
-			return
+			}
 		}
 	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: result.ReturnValue})
+	machine.DeliverCommittedLocalPlatformEvents()
+	return lwcbrowser.WireResponse{Data: result.ReturnValue}
 }
 
 func (s *Server) lightningApexCacheable(className, methodName string) bool {
@@ -383,312 +438,103 @@ func apexWireStackTrace(qualified, message string) string {
 	return strings.TrimSpace(qualified + "\n" + message)
 }
 
-func (s *Server) handleLightningWireGetRecord(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetRecordRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getRecord wire request"}})
-		return
-	}
+// lightningRecordReply resolves the adapter once against the supplied org.
+// Its second result identifies a rejected request, including failed batch rows.
+func (s *Server) lightningRecordReply(input any) (func(http.ResponseWriter), bool) {
 	if s.Org == nil {
 		org := storage.NewOrgState()
 		s.Org = &org
 	}
-	data, wireErr := getLDSRecordWireData(s.Org, req, s.Source)
-	writeLDSRecordResponse(w, data, wireErr)
-}
-
-func (s *Server) handleLightningWireGetRecords(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetRecordsRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getRecords wire request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: getRecordsWireData(s.Org, req)})
-}
-
-func (s *Server) handleLightningWireGetRecordUI(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetRecordUIRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getRecordUi wire request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := getRecordUIWireData(s.Org, req, s.Source)
-	if wireErr != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
-		return
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
-}
-
-func (s *Server) handleLightningWireGetObjectInfo(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetObjectInfoRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getObjectInfo wire request"}})
-		return
-	}
-	if strings.Contains(req.ObjectAPIName, ".") {
-		writeObjectMetadataWireError(w, http.StatusForbidden, "INSUFFICIENT_ACCESS", "391411223", "You don't have access to this record. Ask your administrator for help or to request access.")
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := getObjectInfoWireData(s.Org, req.ObjectAPIName)
-	if wireErr != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
-		return
-	}
-	// Unlike REST describe, this adapter requires the canonical API-name case.
-	// An empty envelope leaves both wire values undefined.
-	if data["apiName"] != req.ObjectAPIName {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(struct{}{})
-		return
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
-}
-
-func (s *Server) handleLightningWireGetObjectInfos(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetObjectInfosRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getObjectInfos wire request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: getObjectInfosWireData(s.Org, req)})
-}
-
-func (s *Server) handleLightningWireGetRecordCreateDefaults(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetRecordCreateDefaultsRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getRecordCreateDefaults wire request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := getRecordCreateDefaultsWireData(s.Org, req, s.Source)
-	if wireErr != nil {
-		if writeObjectMetadataDataError(w, capturedCreateDefaultsErrorEnvelope(req, wireErr.Code), wireErr.Code, wireErr.Message) {
-			return
+	var data map[string]any
+	var wireErr *lwcbrowser.WireError
+	lds := false
+	captured := false
+	switch req := input.(type) {
+	case *lwcbrowser.WireGetRecordRequest:
+		lds = true
+		data, wireErr = getLDSRecordWireData(s.Org, *req, s.Source)
+	case *lwcbrowser.WireGetRecordsRequest:
+		return batchWireReply(getRecordsWireData(s.Org, *req))
+	case *lwcbrowser.WireGetRecordUIRequest:
+		data, wireErr = getRecordUIWireData(s.Org, *req, s.Source)
+	case *lwcbrowser.WireGetObjectInfoRequest:
+		if strings.Contains(req.ObjectAPIName, ".") {
+			return func(w http.ResponseWriter) {
+				writeObjectMetadataWireError(w, http.StatusForbidden, "INSUFFICIENT_ACCESS", "391411223", "You don't have access to this record. Ask your administrator for help or to request access.")
+			}, true
 		}
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
-		return
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
-}
-
-func (s *Server) handleLightningWireGetLayout(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetLayoutRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getLayout wire request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := getLayoutWireData(s.Org, req, s.Source)
-	if wireErr != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
-		return
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
-}
-
-func (s *Server) handleLightningWireGetPicklistValues(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetPicklistValuesRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getPicklistValues wire request"}})
-		return
-	}
-	if req.ObjectAPIName == "" && !strings.Contains(req.FieldAPIName, ".") {
-		writeObjectMetadataWireError(w, http.StatusBadRequest, "MISSING_ARGUMENT", "16767885", "Parameter required: fieldApiName")
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := getPicklistValuesWireData(s.Org, req)
-	if wireErr != nil {
-		if writeObjectMetadataDataError(w, capturedPicklistErrorEnvelope(req, wireErr.Code), wireErr.Code, wireErr.Message) {
-			return
+		data, wireErr = getObjectInfoWireData(s.Org, req.ObjectAPIName)
+		if wireErr == nil && data["apiName"] != req.ObjectAPIName {
+			// LDS leaves both wire values undefined for noncanonical case.
+			return func(w http.ResponseWriter) {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(struct{}{})
+			}, false
 		}
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
-		return
+	case *lwcbrowser.WireGetObjectInfosRequest:
+		return batchWireReply(getObjectInfosWireData(s.Org, *req))
+	case *lwcbrowser.WireGetRecordCreateDefaultsRequest:
+		data, wireErr = getRecordCreateDefaultsWireData(s.Org, *req, s.Source)
+		if wireErr != nil {
+			captured = capturedCreateDefaultsErrorEnvelope(*req, wireErr.Code)
+		}
+	case *lwcbrowser.WireGetLayoutRequest:
+		data, wireErr = getLayoutWireData(s.Org, *req, s.Source)
+	case *lwcbrowser.WireGetPicklistValuesRequest:
+		if req.ObjectAPIName == "" && !strings.Contains(req.FieldAPIName, ".") {
+			return func(w http.ResponseWriter) {
+				writeObjectMetadataWireError(w, http.StatusBadRequest, "MISSING_ARGUMENT", "16767885", "Parameter required: fieldApiName")
+			}, true
+		}
+		data, wireErr = getPicklistValuesWireData(s.Org, *req)
+		if wireErr != nil {
+			captured = capturedPicklistErrorEnvelope(*req, wireErr.Code)
+		}
+	case *lwcbrowser.WireGetPicklistValuesByRecordTypeRequest:
+		data, wireErr = getPicklistValuesByRecordTypeWireData(s.Org, *req)
+	case *lwcbrowser.WireRecordPickerSearchRequest:
+		data, wireErr = recordPickerSearchWireData(s.Org, *req)
+	case *lwcbrowser.WireCreateRecordRequest:
+		lds = true
+		data, wireErr = createRecordWireData(s.Org, *req)
+		if wireErr == nil {
+			if _, hasLayout := sourceCreateLayout(s.Source, req.APIName); hasLayout {
+				data, wireErr = getLDSRecordWireData(s.Org, lwcbrowser.WireGetRecordRequest{
+					RecordID: fmt.Sprint(data["id"]), LayoutTypes: []string{"Full"}, Modes: []string{"View"},
+				}, s.Source)
+			}
+		}
+	case *lwcbrowser.WireUpdateRecordRequest:
+		lds = true
+		data, wireErr = updateRecordWireData(s.Org, *req)
+	case *lwcbrowser.WireDeleteRecordRequest:
+		lds = true
+		data, wireErr = deleteRecordWireData(s.Org, req.RecordID)
 	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
+	return func(w http.ResponseWriter) {
+		switch {
+		case lds:
+			writeLDSRecordResponse(w, data, wireErr)
+		case wireErr != nil:
+			if !writeObjectMetadataDataError(w, captured, wireErr.Code, wireErr.Message) {
+				writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
+			}
+		default:
+			writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
+		}
+	}, wireErr != nil
 }
 
-func (s *Server) handleLightningWireGetPicklistValuesByRecordType(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireGetPicklistValuesByRecordTypeRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid getPicklistValuesByRecordType wire request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := getPicklistValuesByRecordTypeWireData(s.Org, req)
-	if wireErr != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
-		return
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
-}
-
-func (s *Server) handleLightningWireGetRelatedListRecords(w http.ResponseWriter, r *http.Request) {
-	s.handleLightningListRead(w, r, "getRelatedListRecords")
-}
-
-func (s *Server) handleLightningWireRecordPickerSearch(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireRecordPickerSearchRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid recordPickerSearch request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := recordPickerSearchWireData(s.Org, req)
-	if wireErr != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: wireErr})
-		return
-	}
-	writeWireJSON(w, lwcbrowser.WireResponse{Data: data})
-}
-
-func (s *Server) handleLightningWireCreateRecord(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireCreateRecordRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid createRecord request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := createRecordWireData(s.Org, req)
-	// LDS creation provisions the Full layout, including its nullable fields
-	// and related identities. Keep the direct mutation helper independent of
-	// source metadata for its existing callers.
-	if wireErr == nil {
-		if _, hasLayout := sourceCreateLayout(s.Source, req.APIName); hasLayout {
-			data, wireErr = getLDSRecordWireData(s.Org, lwcbrowser.WireGetRecordRequest{
-				RecordID: fmt.Sprint(data["id"]), LayoutTypes: []string{"Full"}, Modes: []string{"View"},
-			}, s.Source)
+func batchWireReply(data map[string]any) (func(http.ResponseWriter), bool) {
+	rows := data["results"].([]map[string]any)
+	rejected := len(rows) > 0
+	for _, row := range rows {
+		if row["statusCode"] == http.StatusOK {
+			rejected = false
+			break
 		}
 	}
-	writeLDSRecordResponse(w, data, wireErr)
-}
-
-func (s *Server) handleLightningWireUpdateRecord(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireUpdateRecordRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid updateRecord request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := updateRecordWireData(s.Org, req)
-	writeLDSRecordResponse(w, data, wireErr)
-}
-
-func (s *Server) handleLightningWireDeleteRecord(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: err.Error()}})
-		return
-	}
-	var req lwcbrowser.WireDeleteRecordRequest
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeWireJSON(w, lwcbrowser.WireResponse{Error: &lwcbrowser.WireError{Message: "invalid deleteRecord request"}})
-		return
-	}
-	if s.Org == nil {
-		org := storage.NewOrgState()
-		s.Org = &org
-	}
-	data, wireErr := deleteRecordWireData(s.Org, req.RecordID)
-	writeLDSRecordResponse(w, data, wireErr)
+	return func(w http.ResponseWriter) { writeWireJSON(w, lwcbrowser.WireResponse{Data: data}) }, rejected
 }
 
 func getRecordWireData(org *storage.OrgState, recordID string, fields []string, optionalFields []string) (map[string]any, *lwcbrowser.WireError) {
@@ -874,9 +720,7 @@ func ldsRecordFieldPayload(field storage.Field, value any, zone *time.Location) 
 	return out
 }
 
-// UI API record values are JSON numbers, unlike the string decimal transport
-// used by the REST describe/query paths. Field metadata belongs to objectInfo,
-// not to each record's value/displayValue wrapper.
+// UI API record values encode decimals as JSON numbers.
 func recordWireValueJSON(value storage.Value) any {
 	if value.Kind == storage.ValueDecimal {
 		return json.Number(value.Decimal)
@@ -1087,6 +931,7 @@ func getObjectInfoWireData(org *storage.OrgState, objectAPIName string) (map[str
 		return nil, &lwcbrowser.WireError{Message: fmt.Sprintf("object not found: %s", objectAPIName)}
 	}
 	payload := describePayload(object.Definition, org)
+	applyChangeEventDescribeCapabilities(payload, object.Definition, false)
 	payload["apiName"] = objectName
 	fieldList, _ := payload["fields"].([]map[string]any)
 	fields := make(map[string]any, len(fieldList))

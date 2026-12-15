@@ -11,3 +11,48 @@ api	route	case	observation
 68.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
 68.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
 68.0	deploy	label_all_have_short_description	accepted
+50.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+50.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+50.0	deploy	label_all_have_short_description	accepted
+51.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+51.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+51.0	deploy	label_all_have_short_description	accepted
+52.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+52.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+52.0	deploy	label_all_have_short_description	accepted
+53.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+53.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+53.0	deploy	label_all_have_short_description	accepted
+55.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+55.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+55.0	deploy	label_all_have_short_description	accepted
+56.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+56.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+56.0	deploy	label_all_have_short_description	accepted
+57.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+57.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+57.0	deploy	label_all_have_short_description	accepted
+58.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+58.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+58.0	deploy	label_all_have_short_description	accepted
+60.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+60.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+60.0	deploy	label_all_have_short_description	accepted
+61.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+61.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+61.0	deploy	label_all_have_short_description	accepted
+63.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+63.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+63.0	deploy	label_all_have_short_description	accepted
+64.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+64.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+64.0	deploy	label_all_have_short_description	accepted
+65.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+65.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+65.0	deploy	label_all_have_short_description	accepted
+66.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+66.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+66.0	deploy	label_all_have_short_description	accepted
+67.0	deploy	label_one_missing_short_description	rejected: Required field is missing: shortDescription (1 error)
+67.0	deploy	label_two_missing_short_description	rejected: Required field is missing: shortDescription (2 errors, one per label)
+67.0	deploy	label_all_have_short_description	accepted

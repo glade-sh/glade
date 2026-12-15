@@ -12,6 +12,26 @@ type metadataLocalJob struct {
 	CheckOnly  bool
 	Multipart  bool
 	Components []metadataComponent
+	Failures   []metadataDeployFailure
+	Warnings   []metadataDeployFailure
+}
+
+type metadataDeployFailure struct {
+	ComponentType string `json:"componentType"`
+	FullName      string `json:"fullName"`
+	FileName      string `json:"fileName"`
+	Problem       string `json:"problem"`
+	ProblemType   string `json:"problemType,omitempty"`
+	LineNumber    int    `json:"lineNumber,omitempty"`
+	ColumnNumber  int    `json:"columnNumber,omitempty"`
+	Success       bool   `json:"success"`
+}
+
+func (job metadataLocalJob) status() string {
+	if len(job.Failures) > 0 {
+		return "Failed"
+	}
+	return "Succeeded"
 }
 
 func (s *Server) handleMetadataRESTWithJobs(w http.ResponseWriter, r *http.Request, version string, parts []string) {
@@ -146,6 +166,10 @@ func (s *Server) createMetadataJob(kind string, checkOnly bool) metadataLocalJob
 		Kind:       kind,
 		CheckOnly:  checkOnly,
 		Components: append([]metadataComponent(nil), s.Source.Components...),
+		Failures:   []metadataDeployFailure{},
+	}
+	if kind == "deploy" {
+		s.Source.selectDeployComponents(&job)
 	}
 	s.metadataJobs[id] = job
 	return job
@@ -163,11 +187,11 @@ func metadataJobPayload(job metadataLocalJob) map[string]any {
 	payload := map[string]any{
 		"id":                    job.ID,
 		"done":                  true,
-		"status":                "Succeeded",
-		"success":               true,
+		"status":                job.status(),
+		"success":               len(job.Failures) == 0,
 		"kind":                  job.Kind,
-		"numberComponentsTotal": len(job.Components),
-		"componentErrors":       []any{},
+		"numberComponentsTotal": len(job.Components) + len(job.Failures),
+		"componentErrors":       job.Failures,
 	}
 	if job.Kind == "deploy" {
 		payload["checkOnly"] = job.CheckOnly
@@ -194,10 +218,10 @@ func metadataDeployResultsPayload(job metadataLocalJob) map[string]any {
 	return map[string]any{
 		"id":                 job.ID,
 		"done":               true,
-		"status":             "Succeeded",
-		"success":            true,
+		"status":             job.status(),
+		"success":            len(job.Failures) == 0,
 		"componentSuccesses": metadataDeployComponentRows(job),
-		"componentFailures":  []any{},
+		"componentFailures":  append(job.Failures, job.Warnings...),
 		"checkOnly":          job.CheckOnly,
 	}
 }

@@ -1,0 +1,7 @@
+
+Follow-up capture on 2026-12-06 used one Salesforce scratch org.
+API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0.
+Routes: anonymous, isTest.
+Rows appended: 72.
+Saved Apex component versions and anonymous request versions matched each captured API.
+Salesforce Apex test result retrieval used API 68.0. Scratch edition: Enterprise.

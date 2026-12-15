@@ -1,2 +1,18 @@
 Source: origin/an archived campaign branch archived-advisor/oracle/families/abstract-override-redeclaration-version.
-Native org.tsv records anonymous execution at APIs 50, 58, 62, and 68. No native boundary was observed; intermediate versions are not native captures.
+The archived source records anonymous execution at APIs 50, 58, 62, and 68. No native boundary was observed in that sample.
+
+On 2026-12-06, both retained cases were rerun via anonymous Apex in one Developer Edition scratch org at APIs 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 67.0. Both reached the deliberate result exception at every tested API.
+
+
+exception-transport.tsv records both cases at each API from 50.0 through 68.0.
+The source for each row is <fixture>/anonymous.apex. The native exceptionMessage
+comes from a Tooling REST executeAnonymous GET at the indicated API version.
+sf_stdout_sha256 identifies the original stdout from sf api request rest --json.
+The Glade columns come from the same invocation of glade exec --project <project>
+--json --debug-log <log>, with sourceApiVersion set to the row's API version.
+The exec diagnostic and the raw FATAL_ERROR event are preserved independently.
+
+The historical grid extractor read the event payload directly into its exception
+field (archived-campaign-capture, archived-grid/tools/oracle-glade.py,
+lines 179-181). The raw fatal event escapes each vertical bar as &#124;. The
+structured Glade diagnostic preserves the vertical bars in the native message.

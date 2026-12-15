@@ -69,3 +69,598 @@ api	class	outcome	line	column	problem
 67.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
 67.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
 67.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+50.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+50.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+50.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+50.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+50.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+50.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+50.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+50.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+50.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+50.0	SnB13	accepted	-	-	-
+50.0	SnB2	accepted	-	-	-
+50.0	SnB3	accepted	-	-	-
+50.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+50.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+50.0	SnB6	accepted	-	-	-
+50.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+50.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+50.0	SnB9	accepted	-	-	-
+50.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+50.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+50.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+50.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+50.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+50.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+50.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+50.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+50.0	SnD4	rejected	3	55	Unexpected token ')'.
+50.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+50.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+50.0	SnD4	rejected	3	83	Extra ';', at ']'.
+50.0	SnD4	rejected	3	62	Variable does not exist: Account
+50.0	SnD4	rejected	3	79	Variable does not exist: Name
+50.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+50.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+50.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+51.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+51.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+51.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+51.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+51.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+51.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+51.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+51.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+51.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+51.0	SnB13	accepted	-	-	-
+51.0	SnB2	accepted	-	-	-
+51.0	SnB3	accepted	-	-	-
+51.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+51.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+51.0	SnB6	accepted	-	-	-
+51.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+51.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+51.0	SnB9	accepted	-	-	-
+51.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+51.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+51.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+51.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+51.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+51.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+51.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+51.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+51.0	SnD4	rejected	3	55	Unexpected token ')'.
+51.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+51.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+51.0	SnD4	rejected	3	83	Extra ';', at ']'.
+51.0	SnD4	rejected	3	62	Variable does not exist: Account
+51.0	SnD4	rejected	3	79	Variable does not exist: Name
+51.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+51.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+51.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+52.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+52.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+52.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+52.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+52.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+52.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+52.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+52.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+52.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+52.0	SnB13	accepted	-	-	-
+52.0	SnB2	accepted	-	-	-
+52.0	SnB3	accepted	-	-	-
+52.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+52.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+52.0	SnB6	accepted	-	-	-
+52.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+52.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+52.0	SnB9	accepted	-	-	-
+52.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+52.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+52.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+52.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+52.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+52.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+52.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+52.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+52.0	SnD4	rejected	3	55	Unexpected token ')'.
+52.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+52.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+52.0	SnD4	rejected	3	83	Extra ';', at ']'.
+52.0	SnD4	rejected	3	62	Variable does not exist: Account
+52.0	SnD4	rejected	3	79	Variable does not exist: Name
+52.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+52.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+52.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+53.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+53.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+53.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+53.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+53.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+53.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+53.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+53.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+53.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+53.0	SnB13	accepted	-	-	-
+53.0	SnB2	accepted	-	-	-
+53.0	SnB3	accepted	-	-	-
+53.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+53.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+53.0	SnB6	accepted	-	-	-
+53.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+53.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+53.0	SnB9	accepted	-	-	-
+53.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+53.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+53.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+53.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+53.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+53.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+53.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+53.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+53.0	SnD4	rejected	3	55	Unexpected token ')'.
+53.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+53.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+53.0	SnD4	rejected	3	83	Extra ';', at ']'.
+53.0	SnD4	rejected	3	62	Variable does not exist: Account
+53.0	SnD4	rejected	3	79	Variable does not exist: Name
+53.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+53.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+53.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+54.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+54.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+54.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+54.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+54.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+54.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+54.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+54.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+54.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+54.0	SnB13	accepted	-	-	-
+54.0	SnB2	accepted	-	-	-
+54.0	SnB3	accepted	-	-	-
+54.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+54.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+54.0	SnB6	accepted	-	-	-
+54.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+54.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+54.0	SnB9	accepted	-	-	-
+54.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+54.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+54.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+54.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+54.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+54.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+54.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+54.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+54.0	SnD4	rejected	3	55	Unexpected token ')'.
+54.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+54.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+54.0	SnD4	rejected	3	83	Extra ';', at ']'.
+54.0	SnD4	rejected	3	62	Variable does not exist: Account
+54.0	SnD4	rejected	3	79	Variable does not exist: Name
+54.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+54.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+54.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+55.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+55.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+55.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+55.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+55.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+55.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+55.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+55.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+55.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+55.0	SnB13	accepted	-	-	-
+55.0	SnB2	accepted	-	-	-
+55.0	SnB3	accepted	-	-	-
+55.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+55.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+55.0	SnB6	accepted	-	-	-
+55.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+55.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+55.0	SnB9	accepted	-	-	-
+55.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+55.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+55.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+55.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+55.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+55.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+55.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+55.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+55.0	SnD4	rejected	3	55	Unexpected token ')'.
+55.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+55.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+55.0	SnD4	rejected	3	83	Extra ';', at ']'.
+55.0	SnD4	rejected	3	62	Variable does not exist: Account
+55.0	SnD4	rejected	3	79	Variable does not exist: Name
+55.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+55.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+55.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+56.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+56.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+56.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+56.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+56.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+56.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+56.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+56.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+56.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+56.0	SnB13	accepted	-	-	-
+56.0	SnB2	accepted	-	-	-
+56.0	SnB3	accepted	-	-	-
+56.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+56.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+56.0	SnB6	accepted	-	-	-
+56.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+56.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+56.0	SnB9	accepted	-	-	-
+56.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+56.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+56.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+56.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+56.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+56.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+56.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+56.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+56.0	SnD4	rejected	3	55	Unexpected token ')'.
+56.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+56.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+56.0	SnD4	rejected	3	83	Extra ';', at ']'.
+56.0	SnD4	rejected	3	62	Variable does not exist: Account
+56.0	SnD4	rejected	3	79	Variable does not exist: Name
+56.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+56.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+56.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+57.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+57.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+57.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+57.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+57.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+57.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+57.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+57.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+57.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+57.0	SnB13	accepted	-	-	-
+57.0	SnB2	accepted	-	-	-
+57.0	SnB3	accepted	-	-	-
+57.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+57.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+57.0	SnB6	accepted	-	-	-
+57.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+57.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+57.0	SnB9	accepted	-	-	-
+57.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+57.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+57.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+57.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+57.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+57.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+57.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+57.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+57.0	SnD4	rejected	3	55	Unexpected token ')'.
+57.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+57.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+57.0	SnD4	rejected	3	83	Extra ';', at ']'.
+57.0	SnD4	rejected	3	62	Variable does not exist: Account
+57.0	SnD4	rejected	3	79	Variable does not exist: Name
+57.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+57.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+57.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+58.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+58.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+58.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+58.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+58.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+58.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+58.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+58.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+58.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+58.0	SnB13	accepted	-	-	-
+58.0	SnB2	accepted	-	-	-
+58.0	SnB3	accepted	-	-	-
+58.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+58.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+58.0	SnB6	accepted	-	-	-
+58.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+58.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+58.0	SnB9	accepted	-	-	-
+58.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+58.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+58.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+58.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+58.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+58.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+58.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+58.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+58.0	SnD4	rejected	3	55	Unexpected token ')'.
+58.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+58.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+58.0	SnD4	rejected	3	83	Extra ';', at ']'.
+58.0	SnD4	rejected	3	62	Variable does not exist: Account
+58.0	SnD4	rejected	3	79	Variable does not exist: Name
+58.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+58.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+58.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+59.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+59.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+59.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+59.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+59.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+59.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+59.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+59.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+59.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+59.0	SnB13	accepted	-	-	-
+59.0	SnB2	accepted	-	-	-
+59.0	SnB3	accepted	-	-	-
+59.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+59.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+59.0	SnB6	accepted	-	-	-
+59.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+59.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+59.0	SnB9	accepted	-	-	-
+59.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+59.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+59.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+59.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+59.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+59.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+59.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+59.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+59.0	SnD4	rejected	3	55	Unexpected token ')'.
+59.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+59.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+59.0	SnD4	rejected	3	83	Extra ';', at ']'.
+59.0	SnD4	rejected	3	62	Variable does not exist: Account
+59.0	SnD4	rejected	3	79	Variable does not exist: Name
+59.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+59.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+59.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+60.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+60.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+60.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+60.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+60.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+60.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+60.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+60.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+60.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+60.0	SnB13	accepted	-	-	-
+60.0	SnB2	accepted	-	-	-
+60.0	SnB3	accepted	-	-	-
+60.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+60.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+60.0	SnB6	accepted	-	-	-
+60.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+60.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+60.0	SnB9	accepted	-	-	-
+60.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+60.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+60.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+60.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+60.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+60.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+60.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+60.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+60.0	SnD4	rejected	3	55	Unexpected token ')'.
+60.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+60.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+60.0	SnD4	rejected	3	83	Extra ';', at ']'.
+60.0	SnD4	rejected	3	62	Variable does not exist: Account
+60.0	SnD4	rejected	3	79	Variable does not exist: Name
+60.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+60.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+60.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+61.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+61.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+61.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+61.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+61.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+61.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+61.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+61.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+61.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+61.0	SnB13	accepted	-	-	-
+61.0	SnB2	accepted	-	-	-
+61.0	SnB3	accepted	-	-	-
+61.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+61.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+61.0	SnB6	accepted	-	-	-
+61.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+61.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+61.0	SnB9	accepted	-	-	-
+61.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+61.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+61.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+61.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+61.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+61.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+61.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+61.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+61.0	SnD4	rejected	3	55	Unexpected token ')'.
+61.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+61.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+61.0	SnD4	rejected	3	83	Extra ';', at ']'.
+61.0	SnD4	rejected	3	62	Variable does not exist: Account
+61.0	SnD4	rejected	3	79	Variable does not exist: Name
+61.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+61.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+61.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+63.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+63.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+63.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+63.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+63.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+63.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+63.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+63.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+63.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+63.0	SnB13	accepted	-	-	-
+63.0	SnB2	accepted	-	-	-
+63.0	SnB3	accepted	-	-	-
+63.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+63.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+63.0	SnB6	accepted	-	-	-
+63.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+63.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+63.0	SnB9	accepted	-	-	-
+63.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+63.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+63.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+63.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+63.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+63.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+63.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+63.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+63.0	SnD4	rejected	3	55	Unexpected token ')'.
+63.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+63.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+63.0	SnD4	rejected	3	83	Extra ';', at ']'.
+63.0	SnD4	rejected	3	62	Variable does not exist: Account
+63.0	SnD4	rejected	3	79	Variable does not exist: Name
+63.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+63.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+63.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+64.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+64.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+64.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+64.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+64.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+64.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+64.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+64.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+64.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+64.0	SnB13	accepted	-	-	-
+64.0	SnB2	accepted	-	-	-
+64.0	SnB3	accepted	-	-	-
+64.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+64.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+64.0	SnB6	accepted	-	-	-
+64.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+64.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+64.0	SnB9	accepted	-	-	-
+64.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+64.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+64.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+64.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+64.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+64.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+64.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+64.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+64.0	SnD4	rejected	3	55	Unexpected token ')'.
+64.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+64.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+64.0	SnD4	rejected	3	83	Extra ';', at ']'.
+64.0	SnD4	rejected	3	62	Variable does not exist: Account
+64.0	SnD4	rejected	3	79	Variable does not exist: Name
+64.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+64.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+64.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+65.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+65.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+65.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+65.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+65.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+65.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+65.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+65.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+65.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+65.0	SnB13	accepted	-	-	-
+65.0	SnB2	accepted	-	-	-
+65.0	SnB3	accepted	-	-	-
+65.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+65.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+65.0	SnB6	accepted	-	-	-
+65.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+65.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+65.0	SnB9	accepted	-	-	-
+65.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+65.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+65.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+65.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+65.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+65.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+65.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+65.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+65.0	SnD4	rejected	3	55	Unexpected token ')'.
+65.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+65.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+65.0	SnD4	rejected	3	83	Extra ';', at ']'.
+65.0	SnD4	rejected	3	62	Variable does not exist: Account
+65.0	SnD4	rejected	3	79	Variable does not exist: Name
+65.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+65.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+65.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+66.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+66.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+66.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+66.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+66.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+66.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+66.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+66.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+66.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+66.0	SnB13	accepted	-	-	-
+66.0	SnB2	accepted	-	-	-
+66.0	SnB3	accepted	-	-	-
+66.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+66.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+66.0	SnB6	accepted	-	-	-
+66.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+66.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+66.0	SnB9	accepted	-	-	-
+66.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+66.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+66.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+66.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+66.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+66.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+66.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+66.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+66.0	SnD4	rejected	3	55	Unexpected token ')'.
+66.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+66.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+66.0	SnD4	rejected	3	83	Extra ';', at ']'.
+66.0	SnD4	rejected	3	62	Variable does not exist: Account
+66.0	SnD4	rejected	3	79	Variable does not exist: Name
+66.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+66.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+66.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+68.0	SnA1	rejected	3	21	Expression must be a list type: Integer
+68.0	SnA2	rejected	3	20	Expression must be a list type: Integer
+68.0	SnA3	rejected	3	16	Expression must be a list type: Integer
+68.0	SnA4	rejected	3	51	Method does not exist or incorrect signature: void size() from the type Integer
+68.0	SnA5	rejected	3	22	Expression must be a list type: Integer
+68.0	SnB1	rejected	3	16	Illegal assignment from Integer to String
+68.0	SnB10	rejected	3	25	Illegal assignment from Integer to AggregateResult
+68.0	SnB11	rejected	3	17	Illegal assignment from Integer to SObject
+68.0	SnB12	rejected	3	9	Illegal conversion from Integer to String
+68.0	SnB13	accepted	-	-	-
+68.0	SnB2	accepted	-	-	-
+68.0	SnB3	accepted	-	-	-
+68.0	SnB4	rejected	3	23	Illegal assignment from Integer to List<Account>
+68.0	SnB5	rejected	3	17	Illegal assignment from Integer to Account
+68.0	SnB6	accepted	-	-	-
+68.0	SnB7	rejected	3	31	Illegal assignment from Integer to List<AggregateResult>
+68.0	SnB8	rejected	3	17	Illegal assignment from Integer to Boolean
+68.0	SnB9	accepted	-	-	-
+68.0	SnC1	rejected	3	9	Loop must iterate over collection: Integer
+68.0	SnC2	rejected	3	9	Loop must iterate over collection: Integer
+68.0	SnC3	rejected	3	9	Loop must iterate over collection: Integer
+68.0	SnC4	rejected	3	9	Loop must iterate over collection: Integer
+68.0	SnC5	rejected	3	9	Loop must iterate over collection: Integer
+68.0	SnD1	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+68.0	SnD2	rejected	3	35	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+68.0	SnD3	rejected	3	34	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+68.0	SnD4	rejected	3	55	Unexpected token ')'.
+68.0	SnD4	rejected	3	70	Missing ';' at 'GROUP'
+68.0	SnD4	rejected	3	76	Unexpected token 'BY'.
+68.0	SnD4	rejected	3	83	Extra ';', at ']'.
+68.0	SnD4	rejected	3	62	Variable does not exist: Account
+68.0	SnD4	rejected	3	79	Variable does not exist: Name
+68.0	SnD5	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+68.0	SnD6	rejected	3	29	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead
+68.0	SnD7	rejected	3	21	COUNT() cannot be used with GROUP BY - use COUNT(Id) instead

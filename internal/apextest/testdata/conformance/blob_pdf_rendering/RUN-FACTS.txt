@@ -1,0 +1,2 @@
+Captured 2026-12-06 at source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0 in one Developer scratch org. The saved-class tests and anonymous calls used the same synthetic Apex and Visualforce fixture components. Per-API component names avoided collisions. PDF dates, document identifiers, and font subset prefixes were normalized.
+API 68.0 direct anonymous static calls reproduced byte-length differences between Salesforce and Glade. The API 68.0 grid is omitted pending matching rendering.

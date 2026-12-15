@@ -1,8 +1,216 @@
 {
   "version": 1,
   "package": "github.com/glade-sh/glade/internal/apextest",
-  "source": "e712d4c63; darwin/arm64 Go 1.26.10 GOMAXPROCS=2; complete registry in 85 bounded selections; process wall and CPU measured separately; merged maximum spans from separate selections; scheduling hints, not a matched full-package measurement; 2026-11-02 (34b21e602): 364 tests added from one laptop -test.v run of exactly those tests (darwin/arm64 Go 1.26.10 GOMAXPROCS=2 GOMEMLIMIT=3GiB; parallel parents weigh max(parent, sum of children)); stale entries pruned against -test.list; 2026-11-12: two tests added from one CI shard-11 run, where both had taken the median duration (the lazy-spread parity test alone ran 675 s; it is now ten tests of about 80 s; 2026-11-16: TestDescribeMapWriteIsolationProjectRoutes split into four API and namespace route tests, each a quarter of its weight; 2026-11-16: TestAssignmentSaveNativeConformanceAPIRoutes split into a 62.0 and a 67.0 test, each half of its weight); 2026-12-02: updated 18 native replay families and their shard groups using measured JSON run-to-pass spans on linux/amd64, Go 1.27.4, GOMAXPROCS=1 Four permission residual group weights use paired Go 1.27.4 runs with two processors after rebalancing the flow and access probes. The two ChangeEventGrid weights are medians of three profiled JSON run-to-pass spans per group on linux/amd64, Go 1.27.4, GOMAXPROCS=1.",
+  "source": "e712d4c63; darwin/arm64 Go 1.26.10 GOMAXPROCS=2; complete registry in 85 bounded selections; process wall and CPU measured separately; merged maximum spans from separate selections; scheduling hints, not a matched full-package measurement; 2026-11-02 (34b21e602): 364 tests added from one laptop -test.v run of exactly those tests (darwin/arm64 Go 1.26.10 GOMAXPROCS=2 GOMEMLIMIT=3GiB; parallel parents weigh max(parent, sum of children)); stale entries pruned against -test.list; 2026-11-12: two tests added from one CI shard-11 run, where both had taken the median duration (the lazy-spread parity test alone ran 675 s; it is now ten tests of about 80 s; 2026-11-16: TestDescribeMapWriteIsolationProjectRoutes split into four API and namespace route tests, each a quarter of its weight; 2026-11-16: TestAssignmentSaveNativeConformanceAPIRoutes split into a 62.0 and a 67.0 test, each half of its weight); 2026-12-02: updated 18 native replay families and their shard groups using measured JSON run-to-pass spans on linux/amd64, Go 1.27.4, GOMAXPROCS=1 Four permission residual group weights use paired Go 1.27.4 runs with two processors after rebalancing the flow and access probes. The two ChangeEventGrid weights are medians of three profiled JSON run-to-pass spans per group on linux/amd64, Go 1.27.4, GOMAXPROCS=1. Newly split tests use matching measurements from post-hostgate-split 71529bc3e where available. For merged test groups on rolling-043, weights sum the recorded durations of their retired splits. The API 62 and 67 assignment-save direct, cache and runner groups retain their recorded split durations.",
   "tests": [
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62CachePart1of4",
+      "durationMillis": 769675
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62CachePart2of4",
+      "durationMillis": 1146072
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62CachePart3of4",
+      "durationMillis": 625561
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62CachePart4of4",
+      "durationMillis": 1191864
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62Direct",
+      "durationMillis": 211561
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62RunnerParallel",
+      "durationMillis": 749636
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62RunnerSerialPart1of2",
+      "durationMillis": 482658
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes62RunnerSerialPart2of2",
+      "durationMillis": 307769
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67CachePart1of4",
+      "durationMillis": 924545
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67CachePart2of4",
+      "durationMillis": 1188013
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67CachePart3of4",
+      "durationMillis": 933335
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67CachePart4of4",
+      "durationMillis": 1738999
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67Direct",
+      "durationMillis": 247859
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67RunnerParallel",
+      "durationMillis": 370268
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67RunnerSerialPart1of2",
+      "durationMillis": 235745
+    },
+    {
+      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67RunnerSerialPart2of2",
+      "durationMillis": 171345
+    },
+    {
+      "name": "TestAssignmentSaveScalarAndFilteredNativeConformanceAPIRoutes",
+      "durationMillis": 204685
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes62CachePart1of2",
+      "durationMillis": 185127
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes62CachePart2of2",
+      "durationMillis": 154989
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes62Direct",
+      "durationMillis": 324265
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes62RunnerParallel",
+      "durationMillis": 291642
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes62RunnerSerial",
+      "durationMillis": 191338
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes67CachePart1of2",
+      "durationMillis": 151382
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes67CachePart2of2",
+      "durationMillis": 162182
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes67Direct",
+      "durationMillis": 129355
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes67RunnerParallel",
+      "durationMillis": 136252
+    },
+    {
+      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes67RunnerSerial",
+      "durationMillis": 448178
+    },
+    {
+      "name": "TestAsyncOrgConformanceAPI62",
+      "durationMillis": 361645
+    },
+    {
+      "name": "TestAsyncOrgConformanceAPI67",
+      "durationMillis": 588126
+    },
+    {
+      "name": "TestAsyncOrgConformanceAPI68",
+      "durationMillis": 447496
+    },
+    {
+      "name": "TestCaseAssignmentWithoutDefaultRule",
+      "durationMillis": 466634
+    },
+    {
+      "name": "TestChildSubqueryNonAdminNativeConformanceAPI55To59",
+      "durationMillis": 94524
+    },
+    {
+      "name": "TestChildSubqueryNonAdminNativeConformanceAPI60To64",
+      "durationMillis": 101402
+    },
+    {
+      "name": "TestChildSubqueryNonAdminNativeConformanceAPI65AndLater",
+      "durationMillis": 82883
+    },
+    {
+      "name": "TestChildSubqueryNonAdminNativeConformanceAPIThrough54",
+      "durationMillis": 100083
+    },
+    {
+      "name": "TestEntityDefinitionSoslNativeConformanceAPI62",
+      "durationMillis": 582627
+    },
+    {
+      "name": "TestEntityDefinitionSoslNativeConformanceAPI67",
+      "durationMillis": 381754
+    },
+    {
+      "name": "TestGlobalDescribeChangeEventFullNativeConformance",
+      "durationMillis": 441346
+    },
+    {
+      "name": "TestGlobalDescribeSubscriberBareAliasNativeConformanceAPI62",
+      "durationMillis": 106063
+    },
+    {
+      "name": "TestGlobalDescribeSubscriberBareAliasNativeConformanceAPI67",
+      "durationMillis": 90966
+    },
+    {
+      "name": "TestGridH3SavedOutcomeNativeConformanceAPI55To59",
+      "durationMillis": 35384
+    },
+    {
+      "name": "TestGridH3SavedOutcomeNativeConformanceAPI60To64",
+      "durationMillis": 28756
+    },
+    {
+      "name": "TestGridH3SavedOutcomeNativeConformanceAPI65AndLater",
+      "durationMillis": 16858
+    },
+    {
+      "name": "TestGridH3SavedOutcomeNativeConformanceAPIThrough54",
+      "durationMillis": 34396
+    },
+    {
+      "name": "TestListNeighborsNativeConformanceAPI52To56",
+      "durationMillis": 76842
+    },
+    {
+      "name": "TestListNeighborsNativeConformanceAPI57To62",
+      "durationMillis": 86484
+    },
+    {
+      "name": "TestListNeighborsNativeConformanceAPI63AndLater",
+      "durationMillis": 64487
+    },
+    {
+      "name": "TestListNeighborsNativeConformanceAPIThrough51",
+      "durationMillis": 73034
+    },
+    {
+      "name": "TestSignedIndexIncrementNativeConformanceAPI55To59",
+      "durationMillis": 213822
+    },
+    {
+      "name": "TestSignedIndexIncrementNativeConformanceAPI60To64",
+      "durationMillis": 212358
+    },
+    {
+      "name": "TestSignedIndexIncrementNativeConformanceAPI65AndLater",
+      "durationMillis": 138997
+    },
+    {
+      "name": "TestSignedIndexIncrementNativeConformanceAPIThrough54",
+      "durationMillis": 247847
+    },
     {
       "name": "TestAPIVersionDiagnosticNativeConformance",
       "durationMillis": 43
@@ -196,24 +404,8 @@
       "durationMillis": 10
     },
     {
-      "name": "TestAssignmentSaveNativeConformanceAPIRoutes",
-      "durationMillis": 198644
-    },
-    {
-      "name": "TestAssignmentSaveNativeConformanceAPIRoutes67",
-      "durationMillis": 198644
-    },
-    {
-      "name": "TestAssignmentSaveScalarAndFilteredNativeConformanceAPIRoutes",
-      "durationMillis": 63668
-    },
-    {
       "name": "TestAssignmentSaveStandardControllerNativeConformanceAPIRoutes",
       "durationMillis": 6707
-    },
-    {
-      "name": "TestAssignmentSaveUserModeNativeConformanceAPIRoutes",
-      "durationMillis": 153851
     },
     {
       "name": "TestAsyncAccessBoundariesAnonymousIsTestNamedVMNativeConformance",
@@ -254,10 +446,6 @@
     {
       "name": "TestAsyncLifecycleC14NativeConformance",
       "durationMillis": 11140
-    },
-    {
-      "name": "TestAsyncOrgConformance",
-      "durationMillis": 23636
     },
     {
       "name": "TestAsyncReturnIdentityAnonymousNamedAndTestRunnerNativeConformance",
@@ -2950,14 +3138,6 @@
     {
       "name": "TestInnerFluentArgumentNativeConformance",
       "durationMillis": 7600
-    },
-    {
-      "name": "TestInnerTypeReceiverNativeConformance",
-      "durationMillis": 29379
-    },
-    {
-      "name": "TestInnerTypeReceiverNativeConformance67",
-      "durationMillis": 24270
     },
     {
       "name": "TestInnerTypeScopeRestoredNativeConformance",
@@ -9098,10 +9278,6 @@
     {
       "name": "TestXMLOrgConformance",
       "durationMillis": 3585
-    },
-    {
-      "name": "TestEntityDefinitionSoslNativeConformance",
-      "durationMillis": 27136
     },
     {
       "name": "TestLazyStandardSpreadParityNoInputsDescribe0",

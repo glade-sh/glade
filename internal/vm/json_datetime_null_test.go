@@ -71,7 +71,7 @@ func TestJSONDatetimeNullKeepsUnobservedOrigins(t *testing.T) {
 	// The Date owner keeps its independent root conversion and version bounds.
 	machine := New(nil)
 	machine.currentMethod = Method{APIVersion: "67.0"}
-	if err := machine.jsonRootDatetimeNullError("Date", jsonTypedInput{root: true}); err != nil {
+	if err := machine.jsonRootTemporalNullError("Date", jsonTypedInput{root: true}); err != nil {
 		t.Fatalf("Date conversion intercepted: %v", err)
 	}
 }

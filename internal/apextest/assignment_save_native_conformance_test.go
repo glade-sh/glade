@@ -7,9 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -17,14 +19,20 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 const assignmentSaveFixture = "testdata/conformance/assignment_save_routes"
 
-func readAssignmentSaveNative(t *testing.T, fixture, api, route string) map[string]map[string]any {
+var assignmentSaveExceptionRecordID = regexp.MustCompile(`with id [A-Za-z0-9]{15}([A-Za-z0-9]{3})?;`)
+
+// A capture folder can append other APIs, each with its own facts block. A
+// block carries the digest of its own rows, unless the folder API's block
+// carries the digest of the complete table.
+func readAssignmentSaveNative(t *testing.T, fixture, folderAPI, api, route string) map[string]map[string]any {
 	t.Helper()
-	base := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"), route)
+	base := filepath.Join(fixture, "api"+strings.TrimSuffix(folderAPI, ".0"), route)
 	raw, err := os.ReadFile(filepath.Join(base, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
@@ -33,8 +41,80 @@ func readAssignmentSaveNative(t *testing.T, fixture, api, route string) map[stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, required := range []string{"api=" + api + "\n", "context=" + route + "\n", "native_complete=true\n", "deployment_success=true\n", fmt.Sprintf("org_tsv_sha256=%x\n", sha256.Sum256(raw))} {
-		if !strings.Contains(string(note), required) {
+	lines := strings.SplitAfter(string(raw), "\n")
+	rowsByAPI := map[string][]string{}
+	for _, line := range lines[1:] {
+		if line == "" {
+			continue
+		}
+		cells := strings.SplitN(line, "\t", 4)
+		if len(cells) != 4 || cells[2] != route {
+			t.Fatalf("invalid native row %q", line)
+		}
+		rowsByAPI[cells[1]] = append(rowsByAPI[cells[1]], line)
+	}
+	// The shared saved capture appends each API's source digests to one facts
+	// note; its folder block carries the digest of the complete table.
+	if filepath.Base(fixture) == "assignment_save_user_routes" && route == "istest" && folderAPI == "67.0" {
+		if len(rowsByAPI[api]) == 0 || !strings.Contains(string(note), fmt.Sprintf("org_tsv_sha256=%x\n", sha256.Sum256(raw))) {
+			t.Fatalf("incomplete shared native capture for %s", api)
+		}
+		return checkAssignmentSaveCapture(t, fixture, api, route, "", string(note), rowsByAPI[api], true)
+	}
+	// A single facts block can also cover the whole table, listing every
+	// captured API and the row count next to the complete-table digest.
+	if apis := slices.Sorted(maps.Keys(rowsByAPI)); len(apis) > 1 && strings.Contains(string(note), "\napis="+strings.Join(apis, ",")+"\n") {
+		for _, required := range []string{"api=" + folderAPI + "\n", fmt.Sprintf("rows=%d\n", assignmentSaveRowCount(rowsByAPI)), fmt.Sprintf("org_tsv_sha256=%x\n", sha256.Sum256(raw))} {
+			if len(rowsByAPI[api]) == 0 || !strings.Contains(string(note), required) {
+				t.Fatalf("incomplete shared native capture for %s: %s", api, required)
+			}
+		}
+		return checkAssignmentSaveCapture(t, fixture, api, route, "", strings.Replace(string(note), "api="+folderAPI+"\n", "api="+api+"\n", 1), rowsByAPI[api], true)
+	}
+	factsByAPI := map[string]string{}
+	sections := strings.Split(string(note), "\n\n")
+	for i, facts := range sections {
+		if i < len(sections)-1 {
+			facts += "\n"
+		}
+		apiLine, _, _ := strings.Cut(facts, "\n")
+		captureAPI, ok := strings.CutPrefix(apiLine, "api=")
+		if !ok || captureAPI == "" || factsByAPI[captureAPI] != "" {
+			t.Fatalf("invalid native capture API line %q", apiLine)
+		}
+		factsByAPI[captureAPI] = facts
+	}
+	if len(rowsByAPI) != len(factsByAPI) || len(rowsByAPI[api]) == 0 || factsByAPI[folderAPI] == "" {
+		t.Fatalf("native rows and run facts must cover the same APIs, including %s and %s", folderAPI, api)
+	}
+	completeTable := strings.Contains(factsByAPI[folderAPI], fmt.Sprintf("org_tsv_sha256=%x\n", sha256.Sum256(raw)))
+	var result map[string]map[string]any
+	for captureAPI, rows := range rowsByAPI {
+		table := lines[0] + strings.Join(rows, "")
+		captured := checkAssignmentSaveCapture(t, fixture, captureAPI, route, table, factsByAPI[captureAPI], rows, completeTable)
+		if captureAPI == api {
+			result = captured
+		}
+	}
+	return result
+}
+
+func assignmentSaveRowCount(rowsByAPI map[string][]string) int {
+	total := 0
+	for _, rows := range rowsByAPI {
+		total += len(rows)
+	}
+	return total
+}
+
+func checkAssignmentSaveCapture(t *testing.T, fixture, api, route, raw, note string, lines []string, completeTable bool) map[string]map[string]any {
+	t.Helper()
+	required := []string{"api=" + api + "\n", "context=" + route + "\n", "native_complete=true\n", "deployment_success=true\n"}
+	if !completeTable {
+		required = append(required, fmt.Sprintf("org_tsv_sha256=%x\n", sha256.Sum256([]byte(raw))))
+	}
+	for _, required := range required {
+		if !strings.Contains(note, required) {
 			t.Fatalf("incomplete native capture: %s", required)
 		}
 	}
@@ -51,7 +131,7 @@ func readAssignmentSaveNative(t *testing.T, fixture, api, route string) map[stri
 			return err
 		}
 		digest := sha256.Sum256([]byte(strings.ReplaceAll(string(raw), "62.0", api)))
-		if !strings.Contains(string(note), fmt.Sprintf("source_sha256:%s=%x\n", filepath.ToSlash(rel), digest)) {
+		if !strings.Contains(note, fmt.Sprintf("source_sha256:%s=%x\n", filepath.ToSlash(rel), digest)) {
 			t.Errorf("native source changed: %s", rel)
 		}
 		return nil
@@ -63,21 +143,28 @@ func readAssignmentSaveNative(t *testing.T, fixture, api, route string) map[stri
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(string(note), fmt.Sprintf("source_sha256:%s=%x\n", name, sha256.Sum256(source))) {
+		if !strings.Contains(note, fmt.Sprintf("source_sha256:%s=%x\n", name, sha256.Sum256(source))) {
 			t.Fatalf("native source changed: %s", name)
 		}
 	}
+	observationsPerCase := 1
+	if strings.Contains(note, "\nindependent_repeats=2\n") {
+		observationsPerCase = 3
+	}
 	rows := map[string]map[string]any{}
-	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+	observations := map[string]int{}
+	for _, line := range lines {
 		cells := strings.SplitN(line, "\t", 4)
-		if len(cells) != 4 || cells[1] != api || cells[2] != route || rows[cells[0]] != nil {
-			t.Fatalf("invalid native row %q", line)
-		}
+		id := cells[0]
 		var value map[string]any
-		if json.Unmarshal([]byte(cells[3]), &value) != nil {
-			t.Fatalf("invalid native payload %s", cells[0])
+		if json.Unmarshal([]byte(cells[3]), &value) != nil || value == nil {
+			t.Fatalf("invalid native payload %s", id)
 		}
-		rows[cells[0]] = value
+		if prior := rows[id]; prior != nil && !reflect.DeepEqual(prior, value) {
+			t.Fatalf("native observations disagree for %s at %s", id, api)
+		}
+		rows[id] = value
+		observations[id]++
 	}
 	table, err := os.ReadFile(filepath.Join(fixture, "cases.tsv"))
 	if err != nil {
@@ -89,8 +176,8 @@ func readAssignmentSaveNative(t *testing.T, fixture, api, route string) map[stri
 	}
 	for _, row := range cases {
 		id, _, _ := strings.Cut(row, "\t")
-		if rows[id] == nil {
-			t.Fatalf("missing native %s", id)
+		if count := observations[id]; count != observationsPerCase {
+			t.Fatalf("native observations for %s at %s = %d, want %d", id, api, count, observationsPerCase)
 		}
 	}
 	return rows
@@ -108,23 +195,53 @@ func assertAssignmentSavePayload(t *testing.T, id, message string, want map[stri
 	}
 }
 
-// Each API version is its own top-level test: both together ran 190-364 s in
-// one CI shard, which the scheduler could not balance as one test. The
-// original name keeps 62.0, so its duration history stays valid.
-func TestAssignmentSaveNativeConformanceAPIRoutes(t *testing.T) {
-	testAssignmentSaveNativeAPIs(t, assignmentSaveFixture, []string{"62.0"})
+// Native repeats across APIs 50.0–68.0 start at line 1218 of
+// testdata/conformance/assignment_save_routes/api62/anonymous/org.tsv.
+func TestAssignmentSaveAdditionalAnonymousAPIs(t *testing.T) {
+	testAssignmentSaveAdditionalAPIs(t, assignmentSaveFixture, "62.0", "anonymous")
 }
 
-func TestAssignmentSaveNativeConformanceAPIRoutes67(t *testing.T) {
-	testAssignmentSaveNativeAPIs(t, assignmentSaveFixture, []string{"67.0"})
+func TestAssignmentSaveNativeConformanceIsTestVersions(t *testing.T) {
+	testAssignmentSaveAdditionalAPIs(t, assignmentSaveFixture, "62.0", "named_istest")
+}
+
+func TestAssignmentSaveNativeConformanceAnonymousVersions(t *testing.T) {
+	testAssignmentSaveAdditionalAPIs(t, assignmentSaveFixture, "67.0", "anonymous")
+}
+
+func TestAssignmentSaveNamedNativeConformanceAdditionalAPIs(t *testing.T) {
+	testAssignmentSaveAdditionalAPIs(t, assignmentSaveFixture, "67.0", "named_istest")
 }
 
 func TestAssignmentSaveScalarAndFilteredNativeConformanceAPIRoutes(t *testing.T) {
 	testAssignmentSaveNativeAPIRoutes(t, "testdata/conformance/assignment_save_edge_routes")
 }
 
-func TestAssignmentSaveUserModeNativeConformanceAPIRoutes(t *testing.T) {
-	testAssignmentSaveNativeAPIRoutes(t, "testdata/conformance/assignment_save_user_routes")
+func TestAssignmentSaveScalarAndFilteredNativeAdditionalAnonymousAPIRoutes(t *testing.T) {
+	const fixture = "testdata/conformance/assignment_save_edge_routes"
+	testAssignmentSaveNativeAPIs(t, fixture, assignmentSaveAdditionalAPIs(t, fixture, "anonymous"), "", "anonymous")
+}
+
+// Native repeats across APIs 50.0–68.0 start at line 1256 of
+// testdata/conformance/assignment_save_edge_routes/api67/istest/org.tsv.
+func TestAssignmentSaveScalarAndFilteredAdditionalIsTestAPIs(t *testing.T) {
+	testAssignmentSaveAdditionalAPIs(t, "testdata/conformance/assignment_save_edge_routes", "67.0", "named_istest")
+}
+
+func TestAssignmentSaveScalarAndFilteredNativeIsTestAPI50(t *testing.T) {
+	const fixture = "testdata/conformance/assignment_save_edge_routes"
+	testAssignmentSaveNativeAPIs(t, fixture, []string{"50.0"}, "", "named_istest")
+}
+
+func TestAssignmentSaveUserModeAnonymousNativeConformanceAdditionalAPIs(t *testing.T) {
+	const fixture = "testdata/conformance/assignment_save_user_routes"
+	testAssignmentSaveAdditionalAPIs(t, fixture, "62.0", "anonymous")
+	testAssignmentSaveAdditionalAPIs(t, fixture, "67.0", "anonymous")
+}
+
+func TestAssignmentSaveUserModeNamedNativeConformanceAdditionalAPIs(t *testing.T) {
+	const fixture = "testdata/conformance/assignment_save_user_routes"
+	testAssignmentSaveAdditionalAPIs(t, fixture, "62.0", "named_istest")
 }
 
 func TestAssignmentSaveAlreadyOwnedNativeConformance(t *testing.T) {
@@ -265,26 +382,100 @@ func copyAssignmentSaveProject(t *testing.T, fixture, api string) string {
 
 func testAssignmentSaveNativeAPIRoutes(t *testing.T, fixture string, routes ...string) {
 	t.Helper()
-	testAssignmentSaveNativeAPIs(t, fixture, []string{"62.0", "67.0"}, routes...)
+	testAssignmentSaveNativeAPIs(t, fixture, []string{"62.0", "67.0"}, "", routes...)
 }
 
-func testAssignmentSaveNativeAPIs(t *testing.T, fixture string, apis []string, routes ...string) {
+func testAssignmentSaveAdditionalAPIs(t *testing.T, fixture, folderAPI, route string) {
+	t.Helper()
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		if api != folderAPI {
+			apis = append(apis, api)
+		}
+	}
+	testAssignmentSaveNativeAPIs(t, fixture, apis, folderAPI, route)
+}
+
+func assignmentSaveAdditionalAPIs(t *testing.T, fixture, route string) []string {
+	t.Helper()
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		if version == 62 || version == 67 {
+			continue
+		}
+		path := filepath.Join(fixture, fmt.Sprintf("api%d", version), route, "org.tsv")
+		if _, err := os.Stat(path); err == nil {
+			apis = append(apis, fmt.Sprintf("%d.0", version))
+		} else if !errors.Is(err, os.ErrNotExist) {
+			t.Fatal(err)
+		}
+	}
+	if len(apis) == 0 {
+		t.Fatal("no additional native captures")
+	}
+	return apis
+}
+
+const assignmentSaveUserFixture = "testdata/conformance/assignment_save_user_routes"
+
+type assignmentSaveRunnerRoute struct {
+	name     string
+	parallel int
+	cache    bool
+}
+
+var (
+	assignmentSaveDirectRoutes = []string{"anonymous", "named_istest"}
+	assignmentSaveSerialRun    = assignmentSaveRunnerRoute{"runner_serial", 1, false}
+	assignmentSaveParallelRun  = assignmentSaveRunnerRoute{"runner_parallel", 2, false}
+	assignmentSaveCacheRuns    = []assignmentSaveRunnerRoute{{"runner_cache_cold", 1, true}, {"runner_cache_restored", 1, true}, {"runner_cache_restored_parallel", 2, true}}
+	assignmentSaveAllRuns      = slices.Concat([]assignmentSaveRunnerRoute{assignmentSaveSerialRun, assignmentSaveParallelRun}, assignmentSaveCacheRuns)
+)
+
+func testAssignmentSaveNativeAPI(t *testing.T, fixture, api string, routes []string, runs ...assignmentSaveRunnerRoute) {
+	t.Helper()
+	testAssignmentSaveNativeAPIPart(t, fixture, api, routes, 0, 1, runs...)
+}
+
+func testAssignmentSaveNativeAPIs(t *testing.T, fixture string, apis []string, captureAPI string, routes ...string) {
 	t.Helper()
 	if len(routes) == 0 {
-		routes = []string{"anonymous", "named_istest"}
+		routes = assignmentSaveDirectRoutes
 	}
+	var runs []assignmentSaveRunnerRoute
+	if captureAPI == "" && slices.Contains(routes, "named_istest") {
+		runs = assignmentSaveAllRuns
+	}
+	testAssignmentSaveNativeSelection(t, fixture, apis, captureAPI, routes, 0, 1, runs)
+}
+
+func testAssignmentSaveNativeAPIPart(t *testing.T, fixture, api string, routes []string, part, parts int, runs ...assignmentSaveRunnerRoute) {
+	t.Helper()
+	testAssignmentSaveNativeSelection(t, fixture, []string{api}, "", routes, part, parts, runs)
+}
+
+func testAssignmentSaveNativeSelection(t *testing.T, fixture string, apis []string, captureAPI string, routes []string, part, parts int, runs []assignmentSaveRunnerRoute) {
+	t.Helper()
 	restoreDisk := EnableDiskCacheForTesting()
 	t.Cleanup(restoreDisk)
 	t.Cleanup(InvalidateRuntimeCaches)
 	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
+			folderAPI := api
+			if captureAPI != "" {
+				folderAPI = captureAPI
+			}
 			native := map[string]map[string]map[string]any{}
 			for _, route := range routes {
 				nativeRoute := route
 				if route == "named_istest" {
 					nativeRoute = "istest"
 				}
-				native[nativeRoute] = readAssignmentSaveNative(t, fixture, api, nativeRoute)
+				native[nativeRoute] = readAssignmentSaveNative(t, fixture, folderAPI, api, nativeRoute)
+			}
+			if len(runs) != 0 && native["istest"] == nil {
+				native["istest"] = readAssignmentSaveNative(t, fixture, folderAPI, api, "istest")
 			}
 			root := copyAssignmentSaveProject(t, fixture, api)
 			index := loadTestIndex(t, root)
@@ -292,62 +483,29 @@ func testAssignmentSaveNativeAPIs(t *testing.T, fixture string, apis []string, r
 			if index.HasErrors() || analysis.HasErrors() {
 				t.Fatalf("native project accepted; diagnostics=%v %v", index.Diagnostics, analysis.Diagnostics)
 			}
-			org := orgFromIndex(index)
-			org.APIVersion = api
-			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			triggers, triggerErrors := compileProjectTriggers(index)
-			if len(triggerErrors) != 0 {
-				t.Fatal(triggerErrors)
-			}
-			for _, trigger := range triggers {
-				if err := runner.base.RegisterTrigger(trigger); err != nil {
-					t.Fatal(err)
-				}
-			}
 			own := Discover(index, Options{SelectedClasses: []string{"AssignmentSaveObservationTest"}})
-			if len(own) != len(native["istest"]) {
-				t.Fatalf("discovered=%d; native=%d", len(own), len(native["istest"]))
-			}
-			methods, methodErrors := compileTestMethodsForIndex(&index, own)
-			programs, programErrors := compileTestInvokePrograms(own)
-			for _, row := range own {
-				for _, route := range routes {
-					t.Run(route+"/"+row.MethodName, func(t *testing.T) {
-						machine := runner.newMachine()
-						machine.SetCurrentUser(org.Objects["User"].Records[storage.DefaultUserID])
-						var err error
-						nativeRoute := "anonymous"
-						if route == "anonymous" {
-							program, compileErr := vm.CompileAnonymousWithOptions("System.assert(false, 'ASSIGN_SAVE|"+row.MethodName+"|' + AssignmentSaveProbe.run('"+row.MethodName+"'));", vm.CompileOptions{APIVersion: api})
-							if compileErr != nil {
-								t.Fatal(compileErr)
-							}
-							_, err = machine.Execute(program)
-						} else {
-							nativeRoute = "istest"
-							key := testCaseKey(row)
-							if methodErrors[key] != nil || programErrors[key] != nil {
-								t.Fatalf("compile: %v %v", methodErrors[key], programErrors[key])
-							}
-							machine.EnableTestContext()
-							if err := machine.RegisterMethod(methods[key]); err != nil {
-								t.Fatal(err)
-							}
-							_, err = machine.ExecuteTestInClass(programs[key], row.ClassName)
-						}
-						var fault *vm.RuntimeError
-						if !errors.As(err, &fault) || !strings.HasSuffix(fault.Type, "AssertException") {
-							t.Fatalf("native observation completed; project=%v", err)
-						}
-						assertAssignmentSavePayload(t, row.MethodName, fault.ExceptionMessage(), native[nativeRoute][row.MethodName])
-					})
+			for name, rows := range native {
+				if len(own) != len(rows) {
+					t.Fatalf("%s: discovered=%d; native=%d", name, len(own), len(rows))
 				}
 			}
-			for _, route := range []struct {
-				name     string
-				parallel int
-				cache    bool
-			}{{"runner_serial", 1, false}, {"runner_parallel", 2, false}, {"runner_cache_cold", 1, true}, {"runner_cache_restored", 1, true}, {"runner_cache_restored_parallel", 2, true}} {
+			if parts > 1 {
+				// Assign each captured method to one group and retain discovery order.
+				// Cache runs replay the same group for all three cache states.
+				names := slices.Sorted(maps.Keys(native["istest"]))
+				selected := names[part*len(names)/parts : (part+1)*len(names)/parts]
+				own = slices.DeleteFunc(own, func(c TestCase) bool {
+					_, keep := slices.BinarySearch(selected, c.MethodName)
+					return !keep
+				})
+				if len(own) != len(selected) {
+					t.Fatalf("discovered %d of %d captured methods for part %d of %d", len(own), len(selected), part+1, parts)
+				}
+			}
+			if len(routes) != 0 {
+				testAssignmentSaveDirectRoutes(t, api, index, own, native, routes)
+			}
+			for _, route := range runs {
 				t.Run(route.name, func(t *testing.T) {
 					InvalidateRuntimeCaches()
 					restored := strings.HasPrefix(route.name, "runner_cache_restored")
@@ -376,6 +534,74 @@ func testAssignmentSaveNativeAPIs(t *testing.T, fixture string, apis []string, r
 				})
 			}
 		})
+	}
+}
+
+func testAssignmentSaveDirectRoutes(t *testing.T, api string, index typesys.Index, own []TestCase, native map[string]map[string]map[string]any, routes []string) {
+	t.Helper()
+	org := orgFromIndex(index)
+	org.APIVersion = api
+	runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+	triggers, triggerErrors := compileProjectTriggers(index)
+	if len(triggerErrors) != 0 {
+		t.Fatal(triggerErrors)
+	}
+	for _, trigger := range triggers {
+		if err := runner.base.RegisterTrigger(trigger); err != nil {
+			t.Fatal(err)
+		}
+	}
+	methods, methodErrors := compileTestMethodsForIndex(&index, own)
+	programs, programErrors := compileTestInvokePrograms(own)
+	for _, row := range own {
+		for _, route := range routes {
+			t.Run(route+"/"+row.MethodName, func(t *testing.T) {
+				machine := runner.newMachine()
+				machine.SetCurrentUser(org.Objects["User"].Records[storage.DefaultUserID])
+				var err error
+				nativeRoute := "anonymous"
+				if route == "anonymous" {
+					program, compileErr := vm.CompileAnonymousWithOptions("System.assert(false, 'ASSIGN_SAVE|"+row.MethodName+"|' + AssignmentSaveProbe.run('"+row.MethodName+"'));", vm.CompileOptions{APIVersion: api})
+					if compileErr != nil {
+						t.Fatal(compileErr)
+					}
+					_, err = machine.Execute(program)
+				} else {
+					nativeRoute = "istest"
+					key := testCaseKey(row)
+					if methodErrors[key] != nil || programErrors[key] != nil {
+						t.Fatalf("compile: %v %v", methodErrors[key], programErrors[key])
+					}
+					machine.EnableTestContext()
+					if err := machine.RegisterMethod(methods[key]); err != nil {
+						t.Fatal(err)
+					}
+					_, err = machine.ExecuteTestInClass(programs[key], row.ClassName)
+				}
+				var fault *vm.RuntimeError
+				if !errors.As(err, &fault) {
+					t.Fatalf("native observation completed; project=%v", err)
+				}
+				want := native[nativeRoute][row.MethodName]
+				if want["exception"] == "System.SecurityException" {
+					message := assignmentSaveExceptionRecordID.ReplaceAllString(fault.ExceptionMessage(), "with id <id>;")
+					got := map[string]any{"exception": fault.Type, "message": message}
+					// Earlier captures write the masked record ID as [ID].
+					if text, ok := want["message"].(string); ok {
+						want = maps.Clone(want)
+						want["message"] = strings.ReplaceAll(text, "with id [ID];", "with id <id>;")
+					}
+					if !reflect.DeepEqual(got, want) {
+						t.Fatalf("native=%v; project=%v", want, got)
+					}
+					return
+				}
+				if !strings.HasSuffix(fault.Type, "AssertException") {
+					t.Fatalf("native observation completed; project=%v", err)
+				}
+				assertAssignmentSavePayload(t, row.MethodName, fault.ExceptionMessage(), want)
+			})
+		}
 	}
 }
 
@@ -486,5 +712,53 @@ func TestCaseAssignmentWithoutDefaultRule(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// TestAssignmentSaveUserModeAdditionalSavedAPIs replays the saved capture in
+// the same project at each additional source API.
+func TestAssignmentSaveUserModeAdditionalSavedAPIs(t *testing.T) {
+	const fixture = "testdata/conformance/assignment_save_user_routes"
+	const className = "AssignmentSaveObservationTest"
+	recordID := regexp.MustCompile(`\b(?:00Q|500)[a-zA-Z0-9]{12}(?:[a-zA-Z0-9]{3})?\b`)
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "68.0"}
+	for _, row := range readNativeTSV(t, filepath.Join(fixture, "api67", "istest", "org.tsv")) {
+		if row["api"] != "67.0" && !slices.Contains(apis, row["api"]) {
+			t.Fatalf("unexpected API in shared assignment capture: %q", row["api"])
+		}
+	}
+	for _, api := range apis {
+		runConformanceAPIVersion(t, api, func(t *testing.T) {
+			want := readAssignmentSaveNative(t, fixture, "67.0", api, "istest")
+			project := copyAssignmentSaveProject(t, fixture, api)
+			index := loadTestIndex(t, project)
+			analysis := sema.Analyze(index)
+			if index.HasErrors() || analysis.HasErrors() {
+				t.Fatalf("native project accepted; diagnostics=%v %v", index.Diagnostics, analysis.Diagnostics)
+			}
+			run := Run(index, Options{SelectedClasses: []string{className}, NoDiskCache: true, Parallelism: 2, ParallelMethods: true})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != len(want) {
+				t.Fatalf("expected %d native test results, got %+v", len(want), run.Summary())
+			}
+			for _, result := range run.Suites[0].Cases {
+				id := result.MethodName
+				t.Run(id, func(t *testing.T) {
+					if want[id] == nil || result.Problem == nil {
+						t.Fatalf("missing native observation: %+v", result.Problem)
+					}
+					if want[id]["exception"] == "System.SecurityException" {
+						got := recordID.ReplaceAllString(result.Problem.Message, "[ID]")
+						if strings.TrimPrefix(result.Problem.Type, "System.") != "SecurityException" || got != want[id]["message"] {
+							t.Fatalf("native=%v; Glade=%s: %s", want[id], result.Problem.Type, got)
+						}
+						return
+					}
+					if !strings.HasSuffix(result.Problem.Type, "AssertException") {
+						t.Fatalf("missing native assertion: %+v", result.Problem)
+					}
+					assertAssignmentSavePayload(t, id, result.Problem.Message, want[id])
+				})
+			}
+		})
 	}
 }

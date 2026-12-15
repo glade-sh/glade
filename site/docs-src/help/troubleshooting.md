@@ -116,7 +116,7 @@ route](/guide/security-trust#report-a-vulnerability).
 
 ## Test server refuses to connect after an upgrade
 
-The persistent test server uses daemon protocol **4**. Stop a server started by
+The persistent test server requires daemon protocol **5**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash

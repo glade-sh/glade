@@ -1,0 +1,17 @@
+case	api	repeat	utc	status	content_type	allow	body	count_before	count_after
+POST-no-accept	67.0	1	2026-12-03T04:56:22.743010+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	0	0
+GET-no-accept	67.0	1	2026-12-03T04:56:24.054220+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	0	1
+POST-json-accept	67.0	1	2026-12-03T04:56:24.934174+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	1	1
+GET-json-accept	67.0	1	2026-12-03T04:56:25.980342+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	1	2
+POST-no-accept	68.0	1	2026-12-03T04:56:26.876609+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	2	2
+GET-no-accept	68.0	1	2026-12-03T04:56:27.877968+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	2	3
+POST-json-accept	68.0	1	2026-12-03T04:56:29.487172+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	3	3
+GET-json-accept	68.0	1	2026-12-03T04:56:30.568441+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	3	4
+POST-no-accept	67.0	2	2026-12-03T04:56:31.407181+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	4	4
+GET-no-accept	67.0	2	2026-12-03T04:56:32.556720+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	4	5
+POST-json-accept	67.0	2	2026-12-03T04:56:33.836500+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	5	5
+GET-json-accept	67.0	2	2026-12-03T04:56:34.883459+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	5	6
+POST-no-accept	68.0	2	2026-12-03T04:56:36.024848+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	6	6
+GET-no-accept	68.0	2	2026-12-03T04:56:37.229878+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	6	7
+POST-json-accept	68.0	2	2026-12-03T04:56:38.365291+00:00	405	application/json;charset=UTF-8	HEAD,GET	[{"errorCode":"METHOD_NOT_ALLOWED","message":"HTTP Method 'POST' not allowed. Allowed are HEAD,GET"}]	7	7
+GET-json-accept	68.0	2	2026-12-03T04:56:39.436120+00:00	200	application/json;charset=UTF-8		{"line":-1,"column":-1,"compiled":true,"success":true,"compileProblem":null,"exceptionStackTrace":null,"exceptionMessage":null}	7	8

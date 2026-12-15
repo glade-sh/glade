@@ -30,7 +30,7 @@ func TestAdminFieldGrantSourcesNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 1+3*5 {
+	if err != nil || len(rows) != 1+len(conformanceAPIs50Through68())*5 {
 		t.Fatalf("native rows=%d err=%v", len(rows), err)
 	}
 	read := func(name string) string {

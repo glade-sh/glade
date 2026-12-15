@@ -101,6 +101,27 @@ At `7833cad40112af1b2cf04c2290571d655b2aa705`, all 38 Glade replays returned the
 
 Grouping the 40 fresh Salesforce captures by fixture, CPU milliseconds and heap bytes gives 31 groups and 31 distinct native digests. Every repeated group has one digest. For example, `IspInventoryTest62` used 75 ms and 60,724 bytes at APIs 54.0, 56.0 and 60.0 and returned the same digest each time. At APIs 61.0 and 67.0 the same fixture used 87 ms, recorded 60,724 and 60,729 heap bytes respectively, and returned two different digests. These controls explain why matching a CPU value alone cannot identify the original transaction. [Native measurements and verified digests](../../../internal/apextest/testdata/conformance/permission_set_inventory/saved-test-carriers/org.tsv)
 
+In all 38 comparisons, the first differing byte in the decoded JSON was at offset 11 or 12 (counting from zero), inside the value of `sha256`, the first field. Only the string values for `sha256`, `profileId`, `userId` and `organizationId` contained differing bytes. Both messages used canonical Base64 and had the same JSON field order and value boundaries. The identifier at the end of the decoded message was `organizationId`. [Archived assertion locations and replay digests](../../../internal/apextest/testdata/conformance/permission_set_inventory/saved-test-carriers/comparison.tsv)
+
+Counting from zero in the full 350-byte assertion message, the first difference was at offset 40 in four of the 14 assigned pairs and at offset 41 in the other ten. The last difference was at offset 345 in every assigned pair. To check the encoding, the replay replaced the four differing quoted values in the original Glade JSON with their archived native values and Base64-encoded those bytes. This reproduced the full native assertion byte for byte in all 38 comparisons across APIs 50.0 through 68.0.
+
+Both methods also ran with `--runtime-rest-api-version` set explicitly at each REST version supported by this build (60.0, 65.0, 66.0, 67.0 and 68.0). All ten assertion messages matched the corresponding default-REST replay byte for byte.
+
+## Glade checksum inputs
+
+At `e60f12eb6e03eecfab75187eb08be4f05a1b3a9e`, the saved-test debug sink returned 149 consecutively numbered `ISP_ROW` records for each of the 38 fixture and API pairs. SHA-256 over the decoded bytes joined with LF reproduced the digest from the unmodified CLI in every case. Appending a trailing LF changed every digest.
+
+For each fixture, rows 0 through 147 were byte-identical at every API. Row 148 recorded 4 ms of CPU time in every run. Its only varying field was `heapBytes`. Replacing that one integer in the API 50.0 payload reproduced the complete local payload byte for byte at all 19 APIs.
+
+| Request API | Glade heap bytes in row 148 |
+| --- | ---: |
+| 50.0–61.0 and 63.0–66.0 | 57,743 |
+| 62.0 | 57,896 |
+| 67.0 | 57,906 |
+| 68.0 | 57,753 |
+
+Of the 14 assigned pairs, only U0419 used a different local heap reading from API 50.0. The original native assertions retain the checksum but omit row 148. The later native repeats at APIs 50.0 and 68.0 show that the digest can change even with the same identifiers, records and heap reading. [Archived checksums](../../../internal/apextest/testdata/conformance/permission_set_inventory/saved-test-carriers/comparison.tsv) · [Native repeat measurements](../../../internal/apextest/testdata/conformance/permission_set_inventory/saved-test-carriers/org.tsv)
+
 ## Permission set inventory on the saved-test route
 
 On 2026-12-02 both capture_matrix methods ran in a fresh Developer scratch org at every class and request API from 50.0 through 68.0. The four classes from internal/apextest/testdata/conformance/permission_set_inventory/source were deployed as version-suffixed copies. The 62.0 and 67.0 constants inside the two helpers identify the fixture. Tooling ApexClass.ApiVersion confirmed the compilation version of every test class.

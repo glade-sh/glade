@@ -1,0 +1,4 @@
+The synthetic Visualforce page and inactive site were deployed before the three saved Prompt definitions.
+The SiteId prompt used the ID of the synthetic site in its deployment payload.
+The versioned REST query captured the saved shape of all three prompts and queried the null and named-site prompts with the six saved ORDER BY clauses.
+APIs 58.0 through 68.0 returned the same observations. Repeated API 62.0 and 67.0 controls matched the existing rows.

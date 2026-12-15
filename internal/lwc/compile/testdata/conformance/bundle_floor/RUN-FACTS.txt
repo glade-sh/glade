@@ -19,3 +19,8 @@ residue rows: 0=1
 
 Independent floor49 capture: 2026-11-24 UTC; source project API 68.0; fresh 30-day Developer scratch org from an environment Dev Hub; sf project deploy start on floor49; deploy status Succeeded, CLI status 0; scratch org deletion reported success.
 Verification capture: 2026-11-24 UTC; fresh 30-day Developer scratch org; project API 68.0; floor49 LightningComponentBundle component success, deploy Succeeded, zero component failures; retrieve returned one metadata file with apiVersion 49.0; delete succeeded and unique synthetic org name matched exactly one ScratchOrgInfo status Deleted.
+
+API coverage capture on 2026-12-06 UTC in a disposable Developer scratch org.
+Copied the floor50 ScreenAction bundle per API and changed only its bundle
+name and metadata apiVersion. A single Metadata API 68.0 deployment
+reported all 16 bundles successful, with zero component errors.

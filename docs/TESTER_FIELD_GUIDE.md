@@ -156,7 +156,7 @@ tests separately and retain their results with the report.
 
 ## Upgrading a test server
 
-The persistent test server uses daemon protocol **4**. Stop a server started by
+The persistent test server requires daemon protocol **5**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash

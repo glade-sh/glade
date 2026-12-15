@@ -55,7 +55,8 @@ func TestCrossNamespaceOwnerServerRoutes(t *testing.T) {
 					if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "INVALID_VERSION") {
 						t.Fatalf("SOAP boundary status=%d body=%s", rec.Code, rec.Body.String())
 					}
-					return
+					rec = httptest.NewRecorder()
+					handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/00DLOCAL000000001", strings.NewReader(nativeApexSOAPEnvelope("<apex:executeAnonymous><apex:String>"+source+"</apex:String></apex:executeAnonymous>"))))
 				}
 				result := decodeSOAPResult(t, rec.Body.String())
 				if rec.Code != http.StatusOK || result["compiled"] != "false" || !strings.Contains(result["compileProblem"], "Invalid type: "+wrong) {
@@ -107,7 +108,8 @@ func TestCrossNamespaceOwnerServerCast(t *testing.T) {
 					if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "INVALID_VERSION") {
 						t.Fatalf("SOAP boundary status=%d body=%s", rec.Code, rec.Body.String())
 					}
-					return
+					rec = httptest.NewRecorder()
+					handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/00DLOCAL000000001", strings.NewReader(nativeApexSOAPEnvelope("<apex:executeAnonymous><apex:String>"+source+"</apex:String></apex:executeAnonymous>"))))
 				}
 				result := decodeSOAPResult(t, rec.Body.String())
 				if rec.Code != http.StatusOK || result["compiled"] != "false" || !strings.Contains(result["compileProblem"], "Invalid type: "+wrong) {

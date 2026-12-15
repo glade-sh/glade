@@ -1,0 +1,84 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0
+Captured at: 2026-12-05T22:16:13Z
+Observed outcomes: org.tsv
+
+Developer Edition scratch org provisioned at 2026-12-05T22:09:15 UTC.
+Scratch org deleted. The Dev Hub verified ScratchOrgInfo status Deleted at 2026-12-05T22:17:10Z.
+
+Replay
+
+Deploy the four classes in classes/ with ApexClass metadata set to Active and
+apiVersion matching each row. No org features or custom schema are required.
+For istest, run the named HeapTimingTest method with Tooling REST
+runTestsSynchronous. For anonymous, send the adjacent script to Tooling REST
+executeAnonymous. Use the row API for the request as well as class metadata.
+Create a developer trace with ApexCode at ERROR to collect the HT markers.
+All writes are to synthetic Account data, rolled back in tests or deleted by
+the successful anonymous DML case. Each case runs in a fresh transaction.
+
+org.tsv contains 47 cases at each of two APIs on each route. samples preserves
+the marker sequence as name@debug-line=value. Heap samples are bytes. limit is
+Limits.getLimitHeapSize(), objects and entries are counts, and done marks
+normal completion of the case body. reported_location preserves Salesforce's
+exception response and stack locations. For some failures the stack points to
+the caller or says External entry point. The API can return line=-1 and
+column=-1 even when the stack supplies a caller line.
+
+Findings
+
+- Both routes reported a 10,000,000-byte limit at both APIs. Each accepted
+  next-statement clear after crossing 6 MB or 10 MB in a method, a static
+  initializer, a for-loop body, and a constructor. The sampled twins measured
+  about 6.25 MB and 10.25 MB while the list was live.
+- Around 52.10 MB, a live list survived a for-loop back-edge, SOQL, an Account
+  insert, method return, and the end of the enclosing transaction in their
+  respective cases. The return contrast also passed when cleared before
+  return. These checkpoints did not enforce the reported cap in this capture.
+- The over-hard controls raised System.LimitException as the list grew,
+  before the next clear, heap sample, or tested checkpoint. The immediate
+  method control last measured 51,501,154 to 51,501,886 bytes before the add.
+  The error reported 53,001,144 to 53,001,876 bytes there. The describe
+  rejection control last sampled about 52.32 to 52.34 MB and failed at about
+  52.82 to 52.84 MB. This brackets a hard check near 50 MiB for these
+  allocations. The responses do not locate a check within a library call.
+- In sampleNearHard, the reading immediately after the add was about 52.10 MB.
+  The reading immediately after clear was about 0.50 MB, including the
+  original 500,000-character chunk. The sample reflects current usage.
+- The schema initializer made 2,000 getDescribe() calls and stored 2,000
+  entries in each of two static maps. It cycled the sorted global-describe
+  names under distinct keys because 1,309 to 1,531 names were available.
+  Heap was about 31 to 38 kB after getGlobalDescribe(), 317 to 337 kB after
+  filling both maps, and 295 to 305 kB when the caller read them. The small
+  and full cases completed. The rejection twin built both maps successfully
+  and raised the heap exception while adding strings to the separate list.
+
+Follow-up on 2026-12-06 UTC
+
+Native coverage in the initial capture: 62.0, 67.0 (anonymous Apex and saved Apex tests).
+Capture gaps recorded on both routes: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0,
+59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+
+The Cloud workspace lacked the Salesforce CLI, the Cloud Salesforce setup
+script and configured Dev Hub access. No scratch org was created or deleted
+for this follow-up.
+
+Replay sources for the existing case table are in the anonymous/ and classes/
+subdirectories of this family at commit ecb767544f84ae3609d400874106f9b2f98a7038.
+
+API 50.0 follow-up on 2026-12-07 UTC
+
+The API 50.0 rows from the native sweep at commit
+e2f3c12a51cfb6e21b31bce24cbcef736227fc9f follow the original 188 rows in
+org.tsv. The sweep used a fresh Developer Edition scratch org. All four
+classes were deployed at API 50.0 and their saved versions verified.
+Each pass ran 47 saved tests through Tooling REST runTestsSynchronous and
+47 anonymous scripts through Tooling REST executeAnonymous, both at API
+50.0. Each route had 35 successes and 12 heap limit failures in each pass.
+The Dev Hub verified ScratchOrgInfo status Deleted at 2026-12-07T07:26:07Z.
+
+The describeHardControl initializer emitted its markers once before the
+heap limit failure on the saved-test route (rows 236 and 330) and the
+anonymous route (rows 283 and 377). The suite sources at commit
+ecb767544f84ae3609d400874106f9b2f98a7038 apply to both passes.

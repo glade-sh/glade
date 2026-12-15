@@ -1,0 +1,58 @@
+api	route	case	outcome
+50.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+50.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+50.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+51.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+51.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+51.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+52.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+52.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+52.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+53.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+53.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+53.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+54.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+54.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+54.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+55.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+55.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+55.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+56.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+56.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+56.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+57.0	istest	communityPlus	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+57.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+57.0	istest	standardUser	true/true/false hidden=security/Update failed. First exception on row 0 with id <case>; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: <case>: [],dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+58.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+58.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+58.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+59.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+59.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+59.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+60.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+60.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+60.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+61.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+61.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+61.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+62.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+62.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+62.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+63.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+63.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+63.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+64.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+64.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+64.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+65.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+65.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+65.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+66.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+66.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+66.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+67.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+67.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+67.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+68.0	istest	communityPlus	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=n/a,n/a
+68.0	istest	minimumUser	false/false/false hidden=security/Access to entity 'Case' denied,security/Access to entity 'Case' denied owned=n/a,n/a
+68.0	istest	standardUser	true/true/false hidden=dml/INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY owned=ok,dml/CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY

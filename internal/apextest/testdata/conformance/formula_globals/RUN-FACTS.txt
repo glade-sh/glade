@@ -7,3 +7,8 @@ org: a campaign dev org used read-only for check-only deploys; org ids, username
 baseline: each probe class carries a BASELINE|arithmetic assertEquals method that passed natively at both APIs
 glade replay: internal/apextest/formula_builder_conformance_test.go replays the istest route from these rows; the anonymous route was not captured natively and is replayed as the istest rows' route twin (both routes reach the same builder code)
 note: the empty-globals IllegalArgumentException at the configure stage already matched Glade before this family was added; its rows are kept as controls
+
+Capture date: 2026-12-06 UTC
+Saved @IsTest observations with an arithmetic control and terminal assertion transport.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 67.0, 68.0
+Disposable Developer scratch org.

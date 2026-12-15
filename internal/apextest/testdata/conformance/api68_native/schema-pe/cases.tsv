@@ -5,3 +5,9 @@ PE-SCHEMA-68	68.0	anonymous	case	v68	snippets/pe68.apex
 PE-SCHEMA-67	67.0	anonymous	case	v67	snippets/pe67.apex
 PE-DECLARE-68	68.0	deploy	case	vdecl68	-
 PE-DECLARE-67	67.0	deploy	case	vdecl67	-
+PE-DEPLOY-65	65.0	deploy	case	v65	-
+PE-SCHEMA-65	65.0	anonymous	case	v65	snippets/pe67.apex
+PE-DECLARE-65	65.0	deploy	case	vdecl65	-
+PE-DEPLOY-66	66.0	deploy	case	v66	-
+PE-SCHEMA-66	66.0	anonymous	case	v66	snippets/pe67.apex
+PE-DECLARE-66	66.0	deploy	case	vdecl66	-

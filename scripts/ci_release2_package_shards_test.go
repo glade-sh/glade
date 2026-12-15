@@ -59,7 +59,7 @@ func TestCIRelease2FourShardPackageRoutesAndHistory(t *testing.T) {
 }
 
 func TestCIRelease2VMHistoryRetainsValidatedDeferredOutcomes(t *testing.T) {
-	t.Setenv("GLADE_DATAWEAVE_APEX_TEST_HOME", "")
+	t.Setenv("GLADE_DATAWEAVE_TEST_EXECUTABLE", "")
 	t.Setenv("CI_VM_HISTORY_COMPLETE", "1")
 	tc := struct {
 		name        string
@@ -188,7 +188,7 @@ func release2PackagePassEvent(packageName, name string) string {
 }
 
 func release2PackageDeferredEvent(packageName, name string) string {
-	return `{"Action":"output","Package":"` + packageName + `","Test":"` + name + `","Output":"    deferred_test.go:1: requires explicitly installed DataWeave toolchain\n"}` + "\n" +
+	return `{"Action":"output","Package":"` + packageName + `","Test":"` + name + `","Output":"    deferred_test.go:1: set GLADE_DATAWEAVE_TEST_EXECUTABLE to the built glade-dataweave helper\n"}` + "\n" +
 		`{"Action":"skip","Package":"` + packageName + `","Test":"` + name + `","Elapsed":0}` + "\n" +
 		`{"Action":"pass","Package":"` + packageName + `","Elapsed":1}` + "\n"
 }

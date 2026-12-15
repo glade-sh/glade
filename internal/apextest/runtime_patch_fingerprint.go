@@ -369,6 +369,7 @@ func (writer *runtimePatchFingerprintWriter) class(class vm.Class) {
 	writer.boolean(0x13, class.Dependency)
 	writer.boolean(0x15, class.PlatformType)
 	writer.string(0x16, class.SourceUnit)
+	writer.integer(0x18, int64(class.SavedHeapLineBytes()))
 }
 
 func (writer *runtimePatchFingerprintWriter) methodSlice(tag byte, methods []vm.Method) {

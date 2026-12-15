@@ -7,6 +7,11 @@ import (
 	"strings"
 )
 
+// Salesforce system errors carry a fresh incident reference and repeat the stable fault code.
+func salesforceSystemErrorMessage(code int) string {
+	return fmt.Sprintf("Salesforce System Error: %d-%d (%d) (%d)", rand.Int32(), 1+rand.Int32N(999_999), code, code)
+}
+
 func managedFeatureValueKey(kind, apiName string) string {
 	return strings.ToLower(kind) + ":" + strings.ToLower(apiName)
 }
@@ -41,9 +46,9 @@ func (vm *VM) setManagedFeatureValue(kind string, args []Value) (Value, error) {
 		// Generate the incident reference locally. The fault code is repeated.
 		switch kind {
 		case "Integer":
-			message = fmt.Sprintf("Salesforce System Error: %d-%d (1388168446) (1388168446)", rand.Int32(), 1+rand.Int32N(999_999))
+			message = salesforceSystemErrorMessage(1388168446)
 		case "Boolean":
-			message = fmt.Sprintf("Salesforce System Error: %d-%d (1712325367) (1712325367)", rand.Int32(), 1+rand.Int32N(999_999))
+			message = salesforceSystemErrorMessage(1712325367)
 		}
 		return Null, &RuntimeError{Type: "System.UnexpectedException", Message: message}
 	}

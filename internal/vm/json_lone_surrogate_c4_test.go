@@ -3,6 +3,7 @@ package vm
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
@@ -10,7 +11,7 @@ import (
 )
 
 // The rows in ../apextest/testdata/conformance/json_lone_surrogate_c4
-// (captured 2026-11-07, anonymous Apex at API 62.0 and 67.0): probe.apex feeds
+// were captured with anonymous Apex at APIs 50.0 through 68.0. probe.apex feeds
 // escaped (\uD800, \uD83D, \uDC00, pairs, mixed) and raw lone surrogates to
 // JSON.deserialize (String and List<String>), JSON.deserializeUntyped and
 // JSONParser.getText, and re-serializes the result; literal.apex reads the
@@ -27,19 +28,18 @@ func TestJSONLoneSurrogateC4OrgRows(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 32 {
+	if err != nil || len(rows) != 1+19*15 {
 		t.Fatalf("rows=%d err=%v", len(rows), err)
 	}
 	observed := map[string]map[string]any{}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		observed[api] = map[string]any{}
 		type probeSource struct{ file, prefix, name string }
-		probes := []probeSource{{"id.apex", "CAP|json_id|", "id_serialize"}}
-		if api != "68.0" {
-			probes = append(probes,
-				probeSource{"probe.apex", "CAP|json|", ""},
-				probeSource{"literal.apex", "CAP|json_lit|", "literal_escape"},
-			)
+		probes := []probeSource{
+			{"id.apex", "CAP|json_id|", "id_serialize"},
+			{"probe.apex", "CAP|json|", ""},
+			{"literal.apex", "CAP|json_lit|", "literal_escape"},
 		}
 		for _, probe := range probes {
 			source, err := os.ReadFile(dir + probe.file)

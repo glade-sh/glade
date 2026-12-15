@@ -1,0 +1,12 @@
+        String whole = 'x'.repeat(4096);
+        Integer a = 0, b = 0, c = 0, d = 0;
+        Limits.getHeapSize();
+        a = Limits.getHeapSize();
+        String alias = whole;
+        b = Limits.getHeapSize();
+        String prefix = whole.substring(0, 1024);
+        c = Limits.getHeapSize();
+        String other = 'y'.repeat(1024);
+        d = Limits.getHeapSize();
+        System.assertEquals(10240, whole.length() + alias.length() + prefix.length() + other.length());
+        System.assert(false, 'HEAP|' + (b - a) + '|' + (c - b) + '|' + (d - c));

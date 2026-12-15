@@ -108,6 +108,7 @@ func TestSynthesizeReplayRejectsLogOnlyEntryPoint(t *testing.T) {
 func TestSynthesizeReplayUsesExecuteAnonymousSource(t *testing.T) {
 	index := mustLoadDebugIndex(t, filepath.Join("testdata", "project"))
 	log := mustReadApexLog(t, filepath.Join("..", "apexlog", "testdata", "anonymous.log"))
+	log.AnonymousApex = "\n\n" + log.AnonymousApex
 	annotated, err := Annotate(log, index, 5)
 	if err != nil {
 		t.Fatal(err)
@@ -116,6 +117,9 @@ func TestSynthesizeReplayUsesExecuteAnonymousSource(t *testing.T) {
 	plan, err := SynthesizeReplay(annotated, 0.5)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !strings.HasPrefix(plan.Source, log.AnonymousApex) {
+		t.Fatalf("captured source moved in replay:\n%s", plan.Source)
 	}
 	for _, want := range []string{
 		"System.debug(\n    TestProcessor.run()\n);",

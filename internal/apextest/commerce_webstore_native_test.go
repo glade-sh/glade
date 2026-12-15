@@ -46,6 +46,21 @@ System.assertEquals(false, nullBoundary.OptionsAutoFacetingEnabled, 'explicit nu
 			})
 		}
 	}
+	t.Run("configured-field", func(t *testing.T) {
+		const api = "56.0"
+		root := webStoreOptionsProject(t, api)
+		writeFile(t, filepath.Join(root, "force-app/main/default/objects/WebStore/fields/OptionsCartAsyncProcessingEnabled.field-meta.xml"), `
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OptionsCartAsyncProcessingEnabled</fullName>
+    <label>Owned async processing</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+</CustomField>`)
+		runStandardFieldEvidenceRoutes(t, root, api, `
+WebStore store = new WebStore(Name='Owned commerce store');
+store.put('OptionsCartAsyncProcessingEnabled', true);
+System.assertEquals(true, store.get('OptionsCartAsyncProcessingEnabled'));`)
+	})
 }
 
 // commerce_extension_shapes/org.tsv:50 observes this direct read at API62.

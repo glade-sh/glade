@@ -70,6 +70,73 @@ func TestObjectNameLookupNativeConformance(t *testing.T) {
 	}
 }
 
+// The individual flag values come from g2p_write_facets/org.tsv and
+// g2p_approval_write_facets/org.tsv. API 64 exercises the local
+// ApprovalSubmission fallback on both sides of a warm cache lookup.
+func TestDescribeWriteFacetsWarmSourceVersion(t *testing.T) {
+	type observation struct {
+		api   string
+		flags [3]bool
+	}
+	for _, tc := range []struct {
+		object   string
+		features []string
+		warmAPI  string
+		checks   []observation
+	}{
+		{
+			object:   "WebStoreNetwork",
+			features: []string{"B2BCommerce", "Communities", "NetworksEnabled", "CommerceEnabled"},
+			warmAPI:  "56.0",
+			checks: []observation{
+				{"57.0", [3]bool{true, true, true}},
+				{"56.0", [3]bool{false, false, false}},
+			},
+		},
+		{
+			object:   "ApprovalSubmission",
+			features: []string{project.StandardFieldEditionDeveloper},
+			warmAPI:  "64.0",
+			checks: []observation{
+				{"64.0", [3]bool{false, true, false}},
+				{"62.0", [3]bool{false, true, true}},
+			},
+		},
+		{
+			object:   "ApprovalSubmission",
+			features: []string{project.StandardFieldEditionDeveloper},
+			warmAPI:  "62.0",
+			checks: []observation{
+				{"62.0", [3]bool{false, true, true}},
+				{"64.0", [3]bool{false, true, false}},
+			},
+		},
+	} {
+		t.Run(tc.object+"/warm-"+tc.warmAPI, func(t *testing.T) {
+			org := storage.NewOrgState()
+			storage.ApplyProjectOrgShape(&org, tc.features)
+			storage.EnsureStandardObject(&org, tc.object)
+			machine := New(nil)
+			machine.SetOrg(&org)
+			describeAt := func(api string) [3]bool {
+				machine.currentMethod = Method{APIVersion: api, SourceContextBound: true}
+				name, definition, ok := machine.describeObjectDefinition(tc.object)
+				if !ok {
+					t.Fatalf("API %s: %s unavailable", api, tc.object)
+				}
+				fields := machine.describeSObjectValue(name, definition).Fields
+				return [3]bool{fields["createable"].Bool, fields["updateable"].Bool, fields["deletable"].Bool}
+			}
+			describeAt(tc.warmAPI)
+			for _, check := range tc.checks {
+				if got := describeAt(check.api); got != check.flags {
+					t.Errorf("API %s after warming at %s: write flags = %v, want %v", check.api, tc.warmAPI, got, check.flags)
+				}
+			}
+		})
+	}
+}
+
 func describeKeyMachine() *VM {
 	org := storage.NewOrgState()
 	machine := New(nil)
@@ -255,5 +322,20 @@ func BenchmarkDescribeFieldCacheLookup(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		machine.lookupFieldDescribeCache("account", "name")
+	}
+}
+
+func TestDescribeCacheKeySeparatesContactPreferenceGrantAPIs(t *testing.T) {
+	machine := describeKeyMachine()
+	storage.ApplyProjectOrgShape(machine.Org, []string{project.StandardFieldEditionDeveloper})
+	machine.currentMethod.APIVersion = "61.0"
+	legacy := machine.fieldDescribeCacheKey("Contact", "HasOptedOutOfEmail")
+	control := machine.fieldDescribeCacheKey("Contact", "Email")
+	machine.currentMethod.APIVersion = "62.0"
+	if current := machine.fieldDescribeCacheKey("Contact", "HasOptedOutOfEmail"); current == legacy {
+		t.Fatal("describe cache key crosses the field grant API boundary")
+	}
+	if current := machine.fieldDescribeCacheKey("Contact", "Email"); current != control {
+		t.Fatal("unrelated Contact field describe key changed")
 	}
 }

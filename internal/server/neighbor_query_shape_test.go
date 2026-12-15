@@ -382,7 +382,14 @@ func TestNeighborRESTQueryLocator(t *testing.T) {
 		})
 	}
 	current := getPage(t, "/services/data/v68.0/query?q="+url.QueryEscape("SELECT Name FROM Neighbor__c ORDER BY Name"))
+	unsupported := get(strings.Replace(current.NextRecordsURL, "/v68.0/", "/v69.0/", 1))
+	assertSalesforceError(t, unsupported, http.StatusNotFound, "NOT_FOUND", nativeRESTResourceNotFoundMessage)
+
 	if rec := get(strings.Replace(current.NextRecordsURL, "/v68.0/", "/v64.0/", 1)); rec.Code != http.StatusNotFound {
 		t.Fatalf("wrong-version locator returned status %d", rec.Code)
+	}
+	continued := getPage(t, current.NextRecordsURL)
+	if !continued.Done || continued.TotalSize != 2001 || len(continued.Records) != 1 || continued.Records[0].Name != "Record 2000" || continued.NextRecordsURL != "" {
+		t.Fatalf("final page after wrong-version request: %+v", continued)
 	}
 }

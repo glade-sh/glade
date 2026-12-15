@@ -1,0 +1,1 @@
+Object value = null; Object result = (SdPalette)value;

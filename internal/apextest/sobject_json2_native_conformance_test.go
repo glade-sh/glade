@@ -6,9 +6,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
@@ -42,14 +45,16 @@ func runSObjectJSON2NativeConformance(t *testing.T, fixture, probe, prefix, name
 
 func runSObjectJSON2NativeConformanceWithLanguage(t *testing.T, fixture, probe, prefix, namespace, shapes, language string, operations ...string) {
 	native, runtimeAPI := readSObjectJSON2NativeRows(t, fixture, shapes, operations...)
-	apis := []string{"62.0", "67.0"}
-	if fixture == "testdata/conformance/sobject_json2" || fixture == "testdata/conformance/sobject_json2_decoders" {
-		// API 68 matched API 67 on both routes; see this fixture's ORG-RUN.txt.
+	if fixture == "testdata/conformance/sobject_json2_decoders" && native["68.0"] == nil {
+		// The original decoder capture matched API 67 on both routes.
 		native["68.0"] = native["67.0"]
-		apis = append(apis, "68.0")
+	}
+	apis := sobjectJSONSortedKeys(native)
+	if fixture == "testdata/conformance/sobject_json2" && !slices.Equal(apis, conformanceAPIs50Through68()) {
+		t.Fatalf("incomplete sobject_json2 API matrix: %v", apis)
 	}
 	releaseRuntimeCachesAfterTest(t)
-	for _, api := range apis {
+	for _, api := range sobjectJSONSortedKeys(native) {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
@@ -192,6 +197,7 @@ func readSObjectJSON2NativeRows(t *testing.T, fixture, shapes string, operations
 	native := make(map[string]map[string]sobjectJSONNativeShapes)
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 4096), 1024*1024)
+	supportedAPIs := conformanceAPIs50Through68()
 	line := 0
 	for scanner.Scan() {
 		line++
@@ -202,8 +208,14 @@ func readSObjectJSON2NativeRows(t *testing.T, fixture, shapes string, operations
 			continue
 		}
 		row := strings.SplitN(scanner.Text(), "\t", 5)
-		if len(row) != 5 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") {
+		api, err := apexversion.PreserveSource(row[0])
+		if len(row) != 5 || err != nil || api != row[0] || !slices.Contains(supportedAPIs, row[0]) ||
+			(row[1] != "anonymous" && row[1] != "isTest") {
 			t.Fatalf("invalid org.tsv:%d", line)
+		}
+		major, err := strconv.Atoi(strings.TrimSuffix(row[0], ".0"))
+		if err != nil || major < 50 || major > 68 || row[0] != strconv.Itoa(major)+".0" {
+			t.Fatalf("invalid source API in org.tsv:%d", line)
 		}
 		var value string
 		if err := json.Unmarshal([]byte(row[4]), &value); err != nil {
@@ -228,6 +240,11 @@ func readSObjectJSON2NativeRows(t *testing.T, fixture, shapes string, operations
 		t.Fatal(err)
 	}
 	for _, api := range []string{"62.0", "67.0"} {
+		if native[api] == nil {
+			t.Fatalf("missing API %s from org.tsv", api)
+		}
+	}
+	for _, api := range sobjectJSONSortedKeys(native) {
 		for _, route := range []string{"anonymous", "isTest"} {
 			for _, shape := range strings.Fields(shapes) {
 				values := native[api][route][shape]

@@ -1,0 +1,35 @@
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Run API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-08T09:27:49.744909Z, 2026-12-08T09:28:12.314823Z, 2026-12-08T09:28:39.022804Z, 2026-12-08T09:29:07.580551Z, 2026-12-08T09:30:24.583624Z, 2026-12-08T09:30:50.079330Z, 2026-12-08T09:31:12.265638Z, 2026-12-08T09:31:35.474949Z, 2026-12-08T09:32:08.038947Z, 2026-12-08T09:32:24.723451Z, 2026-12-08T09:32:41.688761Z, 2026-12-08T09:32:57.318502Z
+Observed outcomes: org.tsv
+
+A fresh, unnamespaced Developer scratch org ran the synthetic scripts in cases.tsv.
+Metadata API 68.0 deployed each batch. Each resource and saved Apex class declared
+the tested API in its metadata. Queries verified the deployed versions and namespace.
+The capture retained the full diagnostic for each rejected resource.
+
+observe.apex records the string returned by execute().getValueAsString() or the
+exception type caught by Apex. Each anonymous caller used the matching API.
+The first API 50 debug-log capture yielded no usable markers. The retry used
+an assertion to return the observations. A saved @IsTest method per case then
+asserted the exact observation independently at the same caller API.
+
+The value column of org.tsv is a JSON string. A return of "null" is the four
+characters written by the JSON output format. The deploy rows identify resources
+absent from the captured org. Both Apex routes also observed the lookup result
+for each absent resource. The replay loads the accepted resource set. Glade
+reads local DWL at execution time and has no equivalent metadata compilation step.
+
+NEIGHBOR PROBES
+
+Identical overload signatures selected the first declaration. An Any parameter
+also matched in declaration order. A call with a defaulted parameter and a call
+requiring scalar coercion both succeeded. The statically invalid object call
+failed deployment. The dynamic object call raised System.DataWeaveScriptException.
+Numeric contains matched substrings after conversion to text. An expression
+reading an object at runtime took the orElse fallback. The temporal controls
+recorded a leap-year day, Sunday, fractional seconds, an offset and missing parts.
+
+The Dev Hub confirmed deletion of the scratch org.

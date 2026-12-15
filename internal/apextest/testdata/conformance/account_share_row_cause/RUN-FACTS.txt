@@ -1,0 +1,22 @@
+Salesforce native run
+
+Source API versions: 50.0
+Run API versions: 50.0
+Captured at: 2026-12-07T10:46:29.556808Z
+Observed outcomes: org.tsv
+
+The saved test ran in a fresh campaign Developer scratch org with private
+Account, Case and Opportunity sharing. The three results record a custom row
+cause, the explicit Manual control and the omitted RowCause control. The
+Dev Hub confirmed scratch-org deletion.
+
+Source and run API 62.0: 2026-12-07T10:51:29.262389Z.
+
+Source and run API 67.0: 2026-12-07T10:52:31.744805Z.
+
+Source and run API 68.0: 2026-12-07T10:52:42.725440Z.
+
+The higher-API controls used the same Apex source and sharing setup.
+Tooling verified each saved class source API. The API 67.0 and 68.0 capture
+succeeded after deploying the sharing metadata once, then advancing the
+saved class version. The scratch orgs were deleted.

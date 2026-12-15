@@ -13,9 +13,10 @@ const reviewDateWindowFixture = "testdata/conformance/flow_review_date_window"
 
 func TestFlowReviewDateWindowNative(t *testing.T) {
 	rows := readNativeTSV(t, filepath.Join(reviewDateWindowFixture, "org.tsv"))
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		statuses := []string{"Draft", "Active"}
-		if api == "67.0" {
+		switch api {
+		case "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "63.0", "64.0", "65.0", "66.0", "67.0":
 			statuses = append(statuses, "DecisionOnly")
 		}
 		for _, status := range statuses {
@@ -29,11 +30,18 @@ func TestFlowReviewDateWindowNative(t *testing.T) {
 }
 
 func TestFlowReviewDateWindowBlankCutoff(t *testing.T) {
-	const api = "67.0"
 	rows := readNativeTSV(t, filepath.Join(reviewDateWindowFixture, "org.tsv"))
-	runReviewDateWindow(t, api, "BlankCutoff", func(t *testing.T, logs []string, route string) {
-		checkReviewDateRows(t, rows, logs, api, "BlankCutoff", route)
-	})
+	check := func(t *testing.T, api string) {
+		runReviewDateWindow(t, api, "BlankCutoff", func(t *testing.T, logs []string, route string) {
+			checkReviewDateRows(t, rows, logs, api, "BlankCutoff", route)
+		})
+	}
+	check(t, "67.0")
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "63.0", "64.0", "65.0", "66.0"} {
+		t.Run(api, func(t *testing.T) {
+			check(t, api)
+		})
+	}
 }
 
 func TestFlowReviewDateWindowAssignedCutoff(t *testing.T) {
@@ -53,10 +61,23 @@ func runReviewDateWindow(t *testing.T, api, status string, check func(*testing.T
 	t.Helper()
 	root := t.TempDir()
 	copyTree(t, filepath.Join(reviewDateWindowFixture, "project"), root, api)
+	// Salesforce deployed the additional source versions under an API 68
+	// manifest even when the Flow and Apex test class targeted older APIs.
+	if api != "62.0" && api != "67.0" && api != "68.0" {
+		writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}`)
+	}
 	base := filepath.Join(root, "force-app/main/default")
 	flow := filepath.Join(base, "flows/Review_Window.flow-meta.xml")
 	if status == "DecisionOnly" || status == "BlankCutoff" {
-		writeFile(t, flow, readFixtureFile(t, filepath.Join(reviewDateWindowFixture, "DecisionOnly.flow-meta.xml")))
+		copyTree(t, filepath.Join(reviewDateWindowFixture, "DecisionOnly.flow-meta.xml"), flow, api)
+	}
+	if api == "50.0" || api == "51.0" || api == "52.0" {
+		class := filepath.Join(base, "classes/ReviewWindowTest.cls")
+		source := readFixtureFile(t, class)
+		// Before API 53, a failed update returns a SaveResult without an ID.
+		source = strings.ReplaceAll(source, "System.assertEquals(seed.Id, result.getId(), ",
+			"System.assertEquals(result.isSuccess() ? seed.Id : null, result.getId(), ")
+		writeFile(t, class, source)
 	}
 	method := "observe"
 	if status == "BlankCutoff" {

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -27,10 +28,11 @@ func TestHierarchyQueryOverloadsProjectNativeRouteTwins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 {
+	apis := testutil.ApexCaptureAPIs()
+	if len(rows) != 1+3*len(apis) {
 		t.Fatal("incomplete native overload matrix")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			copyDiskRuntimeScopeProject(t, filepath.Join(dir, "project"), root)

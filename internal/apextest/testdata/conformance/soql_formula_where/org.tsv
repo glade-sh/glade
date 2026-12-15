@@ -1,4 +1,484 @@
 source_api	route	case	observation
+50.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+50.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+50.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+50.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+50.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+50.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+50.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+50.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+51.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+51.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+51.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+51.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+51.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+51.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+51.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+51.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+52.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+52.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+52.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+52.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+52.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+52.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+52.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+52.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+53.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+53.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+53.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+53.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+53.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+53.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+53.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+53.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+54.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+54.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+54.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+54.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+54.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+54.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+54.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+54.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+55.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+55.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+55.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+55.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+55.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+55.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+55.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+55.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+56.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+56.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+56.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+56.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+56.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+56.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+56.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+56.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+57.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+57.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+57.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+57.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+57.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+57.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+57.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+57.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+58.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+58.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+58.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+58.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+58.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+58.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+58.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+58.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+59.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+59.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+59.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+59.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+59.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+59.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+59.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+59.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+60.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+60.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+60.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+60.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+60.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+60.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+60.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+60.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+61.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+61.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+61.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+61.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+61.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+61.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+61.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+61.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
 62.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
 62.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
 62.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
@@ -39,6 +519,166 @@ source_api	route	case	observation
 62.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
 62.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
 62.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+63.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+63.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+63.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+63.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+63.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+63.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+63.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+63.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+64.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+64.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+64.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+64.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+64.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+64.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+64.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+64.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+65.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+65.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+65.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+65.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+65.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+65.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+65.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+65.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+66.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	date_add_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	date_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	date_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	date_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	datetime_add_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	datetime_difference	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	datetime_difference_seconds	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	datetime_subtract_number	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	divide	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	empty	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	extra_argument	System.QueryException|unexpected token: ','
+66.0	anonymous	extra_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	field_comparison	System.QueryException|unexpected token: 'NumberOfEmployees'
+66.0	anonymous	function_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	having	System.QueryException|unexpected token: 'HAVING'
+66.0	anonymous	in	System.QueryException|unexpected token: 'IN'
+66.0	anonymous	less	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	less_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	like	System.QueryException|unexpected token: 'LIKE'
+66.0	anonymous	literal_operand	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	lower_case	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	mixed_date_datetime	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	multiple	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	multiply	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	not_equal	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	null_result	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	null_sum	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	number_minus_date	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	relationship	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	same_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	select	System.QueryException|unexpected token: 'FORMULA(''
+66.0	anonymous	string_comparison	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	string_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	subtract	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	unknown_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
+66.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
 67.0	anonymous	add	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
 67.0	anonymous	bare_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
 67.0	anonymous	boolean_field	System.QueryException|FORMULA() in a SOQL WHERE clause is a Beta feature available in Winter '27 and later, and only in Developer Edition, scratch, and sandbox orgs.
@@ -119,6 +759,486 @@ source_api	route	case	observation
 68.0	anonymous	subtract	OK|Arithmetic A
 68.0	anonymous	unknown_field	System.QueryException|Invalid formula: no such field: Missing__c
 68.0	anonymous	unquoted	System.QueryException|unexpected token: 'FORMULA(AnnualRevenue -'
+50.0	istest	add	System.QueryException
+50.0	istest	bare_field	System.QueryException
+50.0	istest	boolean_field	System.QueryException
+50.0	istest	date_add_date	System.QueryException
+50.0	istest	date_add_number	System.QueryException
+50.0	istest	date_difference	System.QueryException
+50.0	istest	date_subtract_number	System.QueryException
+50.0	istest	datetime_add_number	System.QueryException
+50.0	istest	datetime_difference	System.QueryException
+50.0	istest	datetime_difference_seconds	System.QueryException
+50.0	istest	datetime_subtract_number	System.QueryException
+50.0	istest	divide	System.QueryException
+50.0	istest	empty	System.QueryException
+50.0	istest	equal	System.QueryException
+50.0	istest	extra_argument	System.QueryException
+50.0	istest	extra_operand	System.QueryException
+50.0	istest	field_comparison	System.QueryException
+50.0	istest	function_operand	System.QueryException
+50.0	istest	having	System.QueryException
+50.0	istest	in	System.QueryException
+50.0	istest	less	System.QueryException
+50.0	istest	less_equal	System.QueryException
+50.0	istest	like	System.QueryException
+50.0	istest	literal_operand	System.QueryException
+50.0	istest	lower_case	System.QueryException
+50.0	istest	mixed_date_datetime	System.QueryException
+50.0	istest	multiple	System.QueryException
+50.0	istest	multiply	System.QueryException
+50.0	istest	not_equal	System.QueryException
+50.0	istest	null_result	System.QueryException
+50.0	istest	null_sum	System.QueryException
+50.0	istest	number_minus_date	System.QueryException
+50.0	istest	relationship	System.QueryException
+50.0	istest	same_field	System.QueryException
+50.0	istest	select	System.QueryException
+50.0	istest	string_comparison	System.QueryException
+50.0	istest	string_field	System.QueryException
+50.0	istest	subtract	System.QueryException
+50.0	istest	unknown_field	System.QueryException
+50.0	istest	unquoted	System.QueryException
+51.0	istest	add	System.QueryException
+51.0	istest	bare_field	System.QueryException
+51.0	istest	boolean_field	System.QueryException
+51.0	istest	date_add_date	System.QueryException
+51.0	istest	date_add_number	System.QueryException
+51.0	istest	date_difference	System.QueryException
+51.0	istest	date_subtract_number	System.QueryException
+51.0	istest	datetime_add_number	System.QueryException
+51.0	istest	datetime_difference	System.QueryException
+51.0	istest	datetime_difference_seconds	System.QueryException
+51.0	istest	datetime_subtract_number	System.QueryException
+51.0	istest	divide	System.QueryException
+51.0	istest	empty	System.QueryException
+51.0	istest	equal	System.QueryException
+51.0	istest	extra_argument	System.QueryException
+51.0	istest	extra_operand	System.QueryException
+51.0	istest	field_comparison	System.QueryException
+51.0	istest	function_operand	System.QueryException
+51.0	istest	having	System.QueryException
+51.0	istest	in	System.QueryException
+51.0	istest	less	System.QueryException
+51.0	istest	less_equal	System.QueryException
+51.0	istest	like	System.QueryException
+51.0	istest	literal_operand	System.QueryException
+51.0	istest	lower_case	System.QueryException
+51.0	istest	mixed_date_datetime	System.QueryException
+51.0	istest	multiple	System.QueryException
+51.0	istest	multiply	System.QueryException
+51.0	istest	not_equal	System.QueryException
+51.0	istest	null_result	System.QueryException
+51.0	istest	null_sum	System.QueryException
+51.0	istest	number_minus_date	System.QueryException
+51.0	istest	relationship	System.QueryException
+51.0	istest	same_field	System.QueryException
+51.0	istest	select	System.QueryException
+51.0	istest	string_comparison	System.QueryException
+51.0	istest	string_field	System.QueryException
+51.0	istest	subtract	System.QueryException
+51.0	istest	unknown_field	System.QueryException
+51.0	istest	unquoted	System.QueryException
+52.0	istest	add	System.QueryException
+52.0	istest	bare_field	System.QueryException
+52.0	istest	boolean_field	System.QueryException
+52.0	istest	date_add_date	System.QueryException
+52.0	istest	date_add_number	System.QueryException
+52.0	istest	date_difference	System.QueryException
+52.0	istest	date_subtract_number	System.QueryException
+52.0	istest	datetime_add_number	System.QueryException
+52.0	istest	datetime_difference	System.QueryException
+52.0	istest	datetime_difference_seconds	System.QueryException
+52.0	istest	datetime_subtract_number	System.QueryException
+52.0	istest	divide	System.QueryException
+52.0	istest	empty	System.QueryException
+52.0	istest	equal	System.QueryException
+52.0	istest	extra_argument	System.QueryException
+52.0	istest	extra_operand	System.QueryException
+52.0	istest	field_comparison	System.QueryException
+52.0	istest	function_operand	System.QueryException
+52.0	istest	having	System.QueryException
+52.0	istest	in	System.QueryException
+52.0	istest	less	System.QueryException
+52.0	istest	less_equal	System.QueryException
+52.0	istest	like	System.QueryException
+52.0	istest	literal_operand	System.QueryException
+52.0	istest	lower_case	System.QueryException
+52.0	istest	mixed_date_datetime	System.QueryException
+52.0	istest	multiple	System.QueryException
+52.0	istest	multiply	System.QueryException
+52.0	istest	not_equal	System.QueryException
+52.0	istest	null_result	System.QueryException
+52.0	istest	null_sum	System.QueryException
+52.0	istest	number_minus_date	System.QueryException
+52.0	istest	relationship	System.QueryException
+52.0	istest	same_field	System.QueryException
+52.0	istest	select	System.QueryException
+52.0	istest	string_comparison	System.QueryException
+52.0	istest	string_field	System.QueryException
+52.0	istest	subtract	System.QueryException
+52.0	istest	unknown_field	System.QueryException
+52.0	istest	unquoted	System.QueryException
+53.0	istest	add	System.QueryException
+53.0	istest	bare_field	System.QueryException
+53.0	istest	boolean_field	System.QueryException
+53.0	istest	date_add_date	System.QueryException
+53.0	istest	date_add_number	System.QueryException
+53.0	istest	date_difference	System.QueryException
+53.0	istest	date_subtract_number	System.QueryException
+53.0	istest	datetime_add_number	System.QueryException
+53.0	istest	datetime_difference	System.QueryException
+53.0	istest	datetime_difference_seconds	System.QueryException
+53.0	istest	datetime_subtract_number	System.QueryException
+53.0	istest	divide	System.QueryException
+53.0	istest	empty	System.QueryException
+53.0	istest	equal	System.QueryException
+53.0	istest	extra_argument	System.QueryException
+53.0	istest	extra_operand	System.QueryException
+53.0	istest	field_comparison	System.QueryException
+53.0	istest	function_operand	System.QueryException
+53.0	istest	having	System.QueryException
+53.0	istest	in	System.QueryException
+53.0	istest	less	System.QueryException
+53.0	istest	less_equal	System.QueryException
+53.0	istest	like	System.QueryException
+53.0	istest	literal_operand	System.QueryException
+53.0	istest	lower_case	System.QueryException
+53.0	istest	mixed_date_datetime	System.QueryException
+53.0	istest	multiple	System.QueryException
+53.0	istest	multiply	System.QueryException
+53.0	istest	not_equal	System.QueryException
+53.0	istest	null_result	System.QueryException
+53.0	istest	null_sum	System.QueryException
+53.0	istest	number_minus_date	System.QueryException
+53.0	istest	relationship	System.QueryException
+53.0	istest	same_field	System.QueryException
+53.0	istest	select	System.QueryException
+53.0	istest	string_comparison	System.QueryException
+53.0	istest	string_field	System.QueryException
+53.0	istest	subtract	System.QueryException
+53.0	istest	unknown_field	System.QueryException
+53.0	istest	unquoted	System.QueryException
+54.0	istest	add	System.QueryException
+54.0	istest	bare_field	System.QueryException
+54.0	istest	boolean_field	System.QueryException
+54.0	istest	date_add_date	System.QueryException
+54.0	istest	date_add_number	System.QueryException
+54.0	istest	date_difference	System.QueryException
+54.0	istest	date_subtract_number	System.QueryException
+54.0	istest	datetime_add_number	System.QueryException
+54.0	istest	datetime_difference	System.QueryException
+54.0	istest	datetime_difference_seconds	System.QueryException
+54.0	istest	datetime_subtract_number	System.QueryException
+54.0	istest	divide	System.QueryException
+54.0	istest	empty	System.QueryException
+54.0	istest	equal	System.QueryException
+54.0	istest	extra_argument	System.QueryException
+54.0	istest	extra_operand	System.QueryException
+54.0	istest	field_comparison	System.QueryException
+54.0	istest	function_operand	System.QueryException
+54.0	istest	having	System.QueryException
+54.0	istest	in	System.QueryException
+54.0	istest	less	System.QueryException
+54.0	istest	less_equal	System.QueryException
+54.0	istest	like	System.QueryException
+54.0	istest	literal_operand	System.QueryException
+54.0	istest	lower_case	System.QueryException
+54.0	istest	mixed_date_datetime	System.QueryException
+54.0	istest	multiple	System.QueryException
+54.0	istest	multiply	System.QueryException
+54.0	istest	not_equal	System.QueryException
+54.0	istest	null_result	System.QueryException
+54.0	istest	null_sum	System.QueryException
+54.0	istest	number_minus_date	System.QueryException
+54.0	istest	relationship	System.QueryException
+54.0	istest	same_field	System.QueryException
+54.0	istest	select	System.QueryException
+54.0	istest	string_comparison	System.QueryException
+54.0	istest	string_field	System.QueryException
+54.0	istest	subtract	System.QueryException
+54.0	istest	unknown_field	System.QueryException
+54.0	istest	unquoted	System.QueryException
+55.0	istest	add	System.QueryException
+55.0	istest	bare_field	System.QueryException
+55.0	istest	boolean_field	System.QueryException
+55.0	istest	date_add_date	System.QueryException
+55.0	istest	date_add_number	System.QueryException
+55.0	istest	date_difference	System.QueryException
+55.0	istest	date_subtract_number	System.QueryException
+55.0	istest	datetime_add_number	System.QueryException
+55.0	istest	datetime_difference	System.QueryException
+55.0	istest	datetime_difference_seconds	System.QueryException
+55.0	istest	datetime_subtract_number	System.QueryException
+55.0	istest	divide	System.QueryException
+55.0	istest	empty	System.QueryException
+55.0	istest	equal	System.QueryException
+55.0	istest	extra_argument	System.QueryException
+55.0	istest	extra_operand	System.QueryException
+55.0	istest	field_comparison	System.QueryException
+55.0	istest	function_operand	System.QueryException
+55.0	istest	having	System.QueryException
+55.0	istest	in	System.QueryException
+55.0	istest	less	System.QueryException
+55.0	istest	less_equal	System.QueryException
+55.0	istest	like	System.QueryException
+55.0	istest	literal_operand	System.QueryException
+55.0	istest	lower_case	System.QueryException
+55.0	istest	mixed_date_datetime	System.QueryException
+55.0	istest	multiple	System.QueryException
+55.0	istest	multiply	System.QueryException
+55.0	istest	not_equal	System.QueryException
+55.0	istest	null_result	System.QueryException
+55.0	istest	null_sum	System.QueryException
+55.0	istest	number_minus_date	System.QueryException
+55.0	istest	relationship	System.QueryException
+55.0	istest	same_field	System.QueryException
+55.0	istest	select	System.QueryException
+55.0	istest	string_comparison	System.QueryException
+55.0	istest	string_field	System.QueryException
+55.0	istest	subtract	System.QueryException
+55.0	istest	unknown_field	System.QueryException
+55.0	istest	unquoted	System.QueryException
+56.0	istest	add	System.QueryException
+56.0	istest	bare_field	System.QueryException
+56.0	istest	boolean_field	System.QueryException
+56.0	istest	date_add_date	System.QueryException
+56.0	istest	date_add_number	System.QueryException
+56.0	istest	date_difference	System.QueryException
+56.0	istest	date_subtract_number	System.QueryException
+56.0	istest	datetime_add_number	System.QueryException
+56.0	istest	datetime_difference	System.QueryException
+56.0	istest	datetime_difference_seconds	System.QueryException
+56.0	istest	datetime_subtract_number	System.QueryException
+56.0	istest	divide	System.QueryException
+56.0	istest	empty	System.QueryException
+56.0	istest	equal	System.QueryException
+56.0	istest	extra_argument	System.QueryException
+56.0	istest	extra_operand	System.QueryException
+56.0	istest	field_comparison	System.QueryException
+56.0	istest	function_operand	System.QueryException
+56.0	istest	having	System.QueryException
+56.0	istest	in	System.QueryException
+56.0	istest	less	System.QueryException
+56.0	istest	less_equal	System.QueryException
+56.0	istest	like	System.QueryException
+56.0	istest	literal_operand	System.QueryException
+56.0	istest	lower_case	System.QueryException
+56.0	istest	mixed_date_datetime	System.QueryException
+56.0	istest	multiple	System.QueryException
+56.0	istest	multiply	System.QueryException
+56.0	istest	not_equal	System.QueryException
+56.0	istest	null_result	System.QueryException
+56.0	istest	null_sum	System.QueryException
+56.0	istest	number_minus_date	System.QueryException
+56.0	istest	relationship	System.QueryException
+56.0	istest	same_field	System.QueryException
+56.0	istest	select	System.QueryException
+56.0	istest	string_comparison	System.QueryException
+56.0	istest	string_field	System.QueryException
+56.0	istest	subtract	System.QueryException
+56.0	istest	unknown_field	System.QueryException
+56.0	istest	unquoted	System.QueryException
+57.0	istest	add	System.QueryException
+57.0	istest	bare_field	System.QueryException
+57.0	istest	boolean_field	System.QueryException
+57.0	istest	date_add_date	System.QueryException
+57.0	istest	date_add_number	System.QueryException
+57.0	istest	date_difference	System.QueryException
+57.0	istest	date_subtract_number	System.QueryException
+57.0	istest	datetime_add_number	System.QueryException
+57.0	istest	datetime_difference	System.QueryException
+57.0	istest	datetime_difference_seconds	System.QueryException
+57.0	istest	datetime_subtract_number	System.QueryException
+57.0	istest	divide	System.QueryException
+57.0	istest	empty	System.QueryException
+57.0	istest	equal	System.QueryException
+57.0	istest	extra_argument	System.QueryException
+57.0	istest	extra_operand	System.QueryException
+57.0	istest	field_comparison	System.QueryException
+57.0	istest	function_operand	System.QueryException
+57.0	istest	having	System.QueryException
+57.0	istest	in	System.QueryException
+57.0	istest	less	System.QueryException
+57.0	istest	less_equal	System.QueryException
+57.0	istest	like	System.QueryException
+57.0	istest	literal_operand	System.QueryException
+57.0	istest	lower_case	System.QueryException
+57.0	istest	mixed_date_datetime	System.QueryException
+57.0	istest	multiple	System.QueryException
+57.0	istest	multiply	System.QueryException
+57.0	istest	not_equal	System.QueryException
+57.0	istest	null_result	System.QueryException
+57.0	istest	null_sum	System.QueryException
+57.0	istest	number_minus_date	System.QueryException
+57.0	istest	relationship	System.QueryException
+57.0	istest	same_field	System.QueryException
+57.0	istest	select	System.QueryException
+57.0	istest	string_comparison	System.QueryException
+57.0	istest	string_field	System.QueryException
+57.0	istest	subtract	System.QueryException
+57.0	istest	unknown_field	System.QueryException
+57.0	istest	unquoted	System.QueryException
+58.0	istest	add	System.QueryException
+58.0	istest	bare_field	System.QueryException
+58.0	istest	boolean_field	System.QueryException
+58.0	istest	date_add_date	System.QueryException
+58.0	istest	date_add_number	System.QueryException
+58.0	istest	date_difference	System.QueryException
+58.0	istest	date_subtract_number	System.QueryException
+58.0	istest	datetime_add_number	System.QueryException
+58.0	istest	datetime_difference	System.QueryException
+58.0	istest	datetime_difference_seconds	System.QueryException
+58.0	istest	datetime_subtract_number	System.QueryException
+58.0	istest	divide	System.QueryException
+58.0	istest	empty	System.QueryException
+58.0	istest	equal	System.QueryException
+58.0	istest	extra_argument	System.QueryException
+58.0	istest	extra_operand	System.QueryException
+58.0	istest	field_comparison	System.QueryException
+58.0	istest	function_operand	System.QueryException
+58.0	istest	having	System.QueryException
+58.0	istest	in	System.QueryException
+58.0	istest	less	System.QueryException
+58.0	istest	less_equal	System.QueryException
+58.0	istest	like	System.QueryException
+58.0	istest	literal_operand	System.QueryException
+58.0	istest	lower_case	System.QueryException
+58.0	istest	mixed_date_datetime	System.QueryException
+58.0	istest	multiple	System.QueryException
+58.0	istest	multiply	System.QueryException
+58.0	istest	not_equal	System.QueryException
+58.0	istest	null_result	System.QueryException
+58.0	istest	null_sum	System.QueryException
+58.0	istest	number_minus_date	System.QueryException
+58.0	istest	relationship	System.QueryException
+58.0	istest	same_field	System.QueryException
+58.0	istest	select	System.QueryException
+58.0	istest	string_comparison	System.QueryException
+58.0	istest	string_field	System.QueryException
+58.0	istest	subtract	System.QueryException
+58.0	istest	unknown_field	System.QueryException
+58.0	istest	unquoted	System.QueryException
+59.0	istest	add	System.QueryException
+59.0	istest	bare_field	System.QueryException
+59.0	istest	boolean_field	System.QueryException
+59.0	istest	date_add_date	System.QueryException
+59.0	istest	date_add_number	System.QueryException
+59.0	istest	date_difference	System.QueryException
+59.0	istest	date_subtract_number	System.QueryException
+59.0	istest	datetime_add_number	System.QueryException
+59.0	istest	datetime_difference	System.QueryException
+59.0	istest	datetime_difference_seconds	System.QueryException
+59.0	istest	datetime_subtract_number	System.QueryException
+59.0	istest	divide	System.QueryException
+59.0	istest	empty	System.QueryException
+59.0	istest	equal	System.QueryException
+59.0	istest	extra_argument	System.QueryException
+59.0	istest	extra_operand	System.QueryException
+59.0	istest	field_comparison	System.QueryException
+59.0	istest	function_operand	System.QueryException
+59.0	istest	having	System.QueryException
+59.0	istest	in	System.QueryException
+59.0	istest	less	System.QueryException
+59.0	istest	less_equal	System.QueryException
+59.0	istest	like	System.QueryException
+59.0	istest	literal_operand	System.QueryException
+59.0	istest	lower_case	System.QueryException
+59.0	istest	mixed_date_datetime	System.QueryException
+59.0	istest	multiple	System.QueryException
+59.0	istest	multiply	System.QueryException
+59.0	istest	not_equal	System.QueryException
+59.0	istest	null_result	System.QueryException
+59.0	istest	null_sum	System.QueryException
+59.0	istest	number_minus_date	System.QueryException
+59.0	istest	relationship	System.QueryException
+59.0	istest	same_field	System.QueryException
+59.0	istest	select	System.QueryException
+59.0	istest	string_comparison	System.QueryException
+59.0	istest	string_field	System.QueryException
+59.0	istest	subtract	System.QueryException
+59.0	istest	unknown_field	System.QueryException
+59.0	istest	unquoted	System.QueryException
+60.0	istest	add	System.QueryException
+60.0	istest	bare_field	System.QueryException
+60.0	istest	boolean_field	System.QueryException
+60.0	istest	date_add_date	System.QueryException
+60.0	istest	date_add_number	System.QueryException
+60.0	istest	date_difference	System.QueryException
+60.0	istest	date_subtract_number	System.QueryException
+60.0	istest	datetime_add_number	System.QueryException
+60.0	istest	datetime_difference	System.QueryException
+60.0	istest	datetime_difference_seconds	System.QueryException
+60.0	istest	datetime_subtract_number	System.QueryException
+60.0	istest	divide	System.QueryException
+60.0	istest	empty	System.QueryException
+60.0	istest	equal	System.QueryException
+60.0	istest	extra_argument	System.QueryException
+60.0	istest	extra_operand	System.QueryException
+60.0	istest	field_comparison	System.QueryException
+60.0	istest	function_operand	System.QueryException
+60.0	istest	having	System.QueryException
+60.0	istest	in	System.QueryException
+60.0	istest	less	System.QueryException
+60.0	istest	less_equal	System.QueryException
+60.0	istest	like	System.QueryException
+60.0	istest	literal_operand	System.QueryException
+60.0	istest	lower_case	System.QueryException
+60.0	istest	mixed_date_datetime	System.QueryException
+60.0	istest	multiple	System.QueryException
+60.0	istest	multiply	System.QueryException
+60.0	istest	not_equal	System.QueryException
+60.0	istest	null_result	System.QueryException
+60.0	istest	null_sum	System.QueryException
+60.0	istest	number_minus_date	System.QueryException
+60.0	istest	relationship	System.QueryException
+60.0	istest	same_field	System.QueryException
+60.0	istest	select	System.QueryException
+60.0	istest	string_comparison	System.QueryException
+60.0	istest	string_field	System.QueryException
+60.0	istest	subtract	System.QueryException
+60.0	istest	unknown_field	System.QueryException
+60.0	istest	unquoted	System.QueryException
+61.0	istest	add	System.QueryException
+61.0	istest	bare_field	System.QueryException
+61.0	istest	boolean_field	System.QueryException
+61.0	istest	date_add_date	System.QueryException
+61.0	istest	date_add_number	System.QueryException
+61.0	istest	date_difference	System.QueryException
+61.0	istest	date_subtract_number	System.QueryException
+61.0	istest	datetime_add_number	System.QueryException
+61.0	istest	datetime_difference	System.QueryException
+61.0	istest	datetime_difference_seconds	System.QueryException
+61.0	istest	datetime_subtract_number	System.QueryException
+61.0	istest	divide	System.QueryException
+61.0	istest	empty	System.QueryException
+61.0	istest	equal	System.QueryException
+61.0	istest	extra_argument	System.QueryException
+61.0	istest	extra_operand	System.QueryException
+61.0	istest	field_comparison	System.QueryException
+61.0	istest	function_operand	System.QueryException
+61.0	istest	having	System.QueryException
+61.0	istest	in	System.QueryException
+61.0	istest	less	System.QueryException
+61.0	istest	less_equal	System.QueryException
+61.0	istest	like	System.QueryException
+61.0	istest	literal_operand	System.QueryException
+61.0	istest	lower_case	System.QueryException
+61.0	istest	mixed_date_datetime	System.QueryException
+61.0	istest	multiple	System.QueryException
+61.0	istest	multiply	System.QueryException
+61.0	istest	not_equal	System.QueryException
+61.0	istest	null_result	System.QueryException
+61.0	istest	null_sum	System.QueryException
+61.0	istest	number_minus_date	System.QueryException
+61.0	istest	relationship	System.QueryException
+61.0	istest	same_field	System.QueryException
+61.0	istest	select	System.QueryException
+61.0	istest	string_comparison	System.QueryException
+61.0	istest	string_field	System.QueryException
+61.0	istest	subtract	System.QueryException
+61.0	istest	unknown_field	System.QueryException
+61.0	istest	unquoted	System.QueryException
 62.0	istest	add	System.QueryException
 62.0	istest	bare_field	System.QueryException
 62.0	istest	boolean_field	System.QueryException
@@ -159,6 +1279,166 @@ source_api	route	case	observation
 62.0	istest	subtract	System.QueryException
 62.0	istest	unknown_field	System.QueryException
 62.0	istest	unquoted	System.QueryException
+63.0	istest	add	System.QueryException
+63.0	istest	bare_field	System.QueryException
+63.0	istest	boolean_field	System.QueryException
+63.0	istest	date_add_date	System.QueryException
+63.0	istest	date_add_number	System.QueryException
+63.0	istest	date_difference	System.QueryException
+63.0	istest	date_subtract_number	System.QueryException
+63.0	istest	datetime_add_number	System.QueryException
+63.0	istest	datetime_difference	System.QueryException
+63.0	istest	datetime_difference_seconds	System.QueryException
+63.0	istest	datetime_subtract_number	System.QueryException
+63.0	istest	divide	System.QueryException
+63.0	istest	empty	System.QueryException
+63.0	istest	equal	System.QueryException
+63.0	istest	extra_argument	System.QueryException
+63.0	istest	extra_operand	System.QueryException
+63.0	istest	field_comparison	System.QueryException
+63.0	istest	function_operand	System.QueryException
+63.0	istest	having	System.QueryException
+63.0	istest	in	System.QueryException
+63.0	istest	less	System.QueryException
+63.0	istest	less_equal	System.QueryException
+63.0	istest	like	System.QueryException
+63.0	istest	literal_operand	System.QueryException
+63.0	istest	lower_case	System.QueryException
+63.0	istest	mixed_date_datetime	System.QueryException
+63.0	istest	multiple	System.QueryException
+63.0	istest	multiply	System.QueryException
+63.0	istest	not_equal	System.QueryException
+63.0	istest	null_result	System.QueryException
+63.0	istest	null_sum	System.QueryException
+63.0	istest	number_minus_date	System.QueryException
+63.0	istest	relationship	System.QueryException
+63.0	istest	same_field	System.QueryException
+63.0	istest	select	System.QueryException
+63.0	istest	string_comparison	System.QueryException
+63.0	istest	string_field	System.QueryException
+63.0	istest	subtract	System.QueryException
+63.0	istest	unknown_field	System.QueryException
+63.0	istest	unquoted	System.QueryException
+64.0	istest	add	System.QueryException
+64.0	istest	bare_field	System.QueryException
+64.0	istest	boolean_field	System.QueryException
+64.0	istest	date_add_date	System.QueryException
+64.0	istest	date_add_number	System.QueryException
+64.0	istest	date_difference	System.QueryException
+64.0	istest	date_subtract_number	System.QueryException
+64.0	istest	datetime_add_number	System.QueryException
+64.0	istest	datetime_difference	System.QueryException
+64.0	istest	datetime_difference_seconds	System.QueryException
+64.0	istest	datetime_subtract_number	System.QueryException
+64.0	istest	divide	System.QueryException
+64.0	istest	empty	System.QueryException
+64.0	istest	equal	System.QueryException
+64.0	istest	extra_argument	System.QueryException
+64.0	istest	extra_operand	System.QueryException
+64.0	istest	field_comparison	System.QueryException
+64.0	istest	function_operand	System.QueryException
+64.0	istest	having	System.QueryException
+64.0	istest	in	System.QueryException
+64.0	istest	less	System.QueryException
+64.0	istest	less_equal	System.QueryException
+64.0	istest	like	System.QueryException
+64.0	istest	literal_operand	System.QueryException
+64.0	istest	lower_case	System.QueryException
+64.0	istest	mixed_date_datetime	System.QueryException
+64.0	istest	multiple	System.QueryException
+64.0	istest	multiply	System.QueryException
+64.0	istest	not_equal	System.QueryException
+64.0	istest	null_result	System.QueryException
+64.0	istest	null_sum	System.QueryException
+64.0	istest	number_minus_date	System.QueryException
+64.0	istest	relationship	System.QueryException
+64.0	istest	same_field	System.QueryException
+64.0	istest	select	System.QueryException
+64.0	istest	string_comparison	System.QueryException
+64.0	istest	string_field	System.QueryException
+64.0	istest	subtract	System.QueryException
+64.0	istest	unknown_field	System.QueryException
+64.0	istest	unquoted	System.QueryException
+65.0	istest	add	System.QueryException
+65.0	istest	bare_field	System.QueryException
+65.0	istest	boolean_field	System.QueryException
+65.0	istest	date_add_date	System.QueryException
+65.0	istest	date_add_number	System.QueryException
+65.0	istest	date_difference	System.QueryException
+65.0	istest	date_subtract_number	System.QueryException
+65.0	istest	datetime_add_number	System.QueryException
+65.0	istest	datetime_difference	System.QueryException
+65.0	istest	datetime_difference_seconds	System.QueryException
+65.0	istest	datetime_subtract_number	System.QueryException
+65.0	istest	divide	System.QueryException
+65.0	istest	empty	System.QueryException
+65.0	istest	equal	System.QueryException
+65.0	istest	extra_argument	System.QueryException
+65.0	istest	extra_operand	System.QueryException
+65.0	istest	field_comparison	System.QueryException
+65.0	istest	function_operand	System.QueryException
+65.0	istest	having	System.QueryException
+65.0	istest	in	System.QueryException
+65.0	istest	less	System.QueryException
+65.0	istest	less_equal	System.QueryException
+65.0	istest	like	System.QueryException
+65.0	istest	literal_operand	System.QueryException
+65.0	istest	lower_case	System.QueryException
+65.0	istest	mixed_date_datetime	System.QueryException
+65.0	istest	multiple	System.QueryException
+65.0	istest	multiply	System.QueryException
+65.0	istest	not_equal	System.QueryException
+65.0	istest	null_result	System.QueryException
+65.0	istest	null_sum	System.QueryException
+65.0	istest	number_minus_date	System.QueryException
+65.0	istest	relationship	System.QueryException
+65.0	istest	same_field	System.QueryException
+65.0	istest	select	System.QueryException
+65.0	istest	string_comparison	System.QueryException
+65.0	istest	string_field	System.QueryException
+65.0	istest	subtract	System.QueryException
+65.0	istest	unknown_field	System.QueryException
+65.0	istest	unquoted	System.QueryException
+66.0	istest	add	System.QueryException
+66.0	istest	bare_field	System.QueryException
+66.0	istest	boolean_field	System.QueryException
+66.0	istest	date_add_date	System.QueryException
+66.0	istest	date_add_number	System.QueryException
+66.0	istest	date_difference	System.QueryException
+66.0	istest	date_subtract_number	System.QueryException
+66.0	istest	datetime_add_number	System.QueryException
+66.0	istest	datetime_difference	System.QueryException
+66.0	istest	datetime_difference_seconds	System.QueryException
+66.0	istest	datetime_subtract_number	System.QueryException
+66.0	istest	divide	System.QueryException
+66.0	istest	empty	System.QueryException
+66.0	istest	equal	System.QueryException
+66.0	istest	extra_argument	System.QueryException
+66.0	istest	extra_operand	System.QueryException
+66.0	istest	field_comparison	System.QueryException
+66.0	istest	function_operand	System.QueryException
+66.0	istest	having	System.QueryException
+66.0	istest	in	System.QueryException
+66.0	istest	less	System.QueryException
+66.0	istest	less_equal	System.QueryException
+66.0	istest	like	System.QueryException
+66.0	istest	literal_operand	System.QueryException
+66.0	istest	lower_case	System.QueryException
+66.0	istest	mixed_date_datetime	System.QueryException
+66.0	istest	multiple	System.QueryException
+66.0	istest	multiply	System.QueryException
+66.0	istest	not_equal	System.QueryException
+66.0	istest	null_result	System.QueryException
+66.0	istest	null_sum	System.QueryException
+66.0	istest	number_minus_date	System.QueryException
+66.0	istest	relationship	System.QueryException
+66.0	istest	same_field	System.QueryException
+66.0	istest	select	System.QueryException
+66.0	istest	string_comparison	System.QueryException
+66.0	istest	string_field	System.QueryException
+66.0	istest	subtract	System.QueryException
+66.0	istest	unknown_field	System.QueryException
+66.0	istest	unquoted	System.QueryException
 67.0	istest	add	System.QueryException
 67.0	istest	bare_field	System.QueryException
 67.0	istest	boolean_field	System.QueryException

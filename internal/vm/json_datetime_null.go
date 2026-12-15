@@ -2,16 +2,21 @@ package vm
 
 import "github.com/glade-sh/glade/internal/apexversion"
 
-// Owned API62/63/67 N1-N4/N14 reject JSON null and the exact string "null"
-// at genuine scalar Datetime roots. Recursive nulls keep their separate path.
-func (vm *VM) jsonRootDatetimeNullError(typeName string, input jsonTypedInput) error {
-	if !input.root || canonicalJSONScalarType(typeName) != "Datetime" {
+// Root document deserialization rejects quoted "null" for both temporal types.
+// The Datetime null token and parser conversions have separate native coverage.
+func (vm *VM) jsonRootTemporalNullError(typeName string, input jsonTypedInput) error {
+	if !input.root || (input.value != nil && input.value != "null") {
 		return nil
 	}
-	if input.value != nil {
-		if text, ok := input.value.(string); !ok || text != "null" {
+	documentString := input.value == "null" && input.source != ""
+	switch canonicalJSONScalarType(typeName) {
+	case "Datetime":
+	case "Time":
+		if !documentString {
 			return nil
 		}
+	default:
+		return nil
 	}
 	if vm.Org != nil && vm.Org.Namespace != "" {
 		return nil
@@ -23,7 +28,10 @@ func (vm *VM) jsonRootDatetimeNullError(typeName string, input jsonTypedInput) e
 		return nil
 	}
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
-	if !known || (major != 62 && major != 63 && major != 67) {
+	if !known || major < 50 || major > 68 {
+		return nil
+	}
+	if !documentString && major != 62 && major != 63 && major != 67 {
 		return nil
 	}
 	return jsonDeserializeException("Invalid format: \"null\"")

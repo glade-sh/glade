@@ -1,0 +1,24 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Saved @IsTest(SeeAllData=true) OutboundProbe with B2C Loyalty Management provisioned.
+
+API 50.0–56.0 use default system-mode DML syntax from those releases.
+
+The API 50.0–61.0 availability replay used default scratch-admin permissions. The retained API 67.0 success capture used additional Loyalty permission sets. At API 67.0 the default-permission replay reproduced the Promotion insert rejection from the outbound boundary fixture.
+
+On 2026-12-07 the saved probe ran twice at each source API from 50.0 through
+68.0 in a fresh Developer scratch org with B2C Loyalty Management. The org
+also had LiveAgent and LiveMessage for the MessagingSession capture.
+The replay rows follow the retained observations in two API-ascending blocks
+of 19.
+
+The successful probe used the retained LoyaltyAdmin, ManageLoyaltyPrograms
+and LoyaltyProgramConfigurationUser permission sets. The target lookup was
+absent at APIs 50.0–62.0. APIs 63.0–68.0 saved one null and two distinct
+Promotion references and returned all six orderings.
+
+Dev Hub verification confirmed the scratch org was deleted.

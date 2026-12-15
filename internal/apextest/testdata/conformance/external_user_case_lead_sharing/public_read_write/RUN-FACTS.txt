@@ -7,3 +7,8 @@ cases: 5
 sf: @salesforce/cli/2.157.8
 cases.tsv sha256: 2d8d854fb7b8a3fa
 mode: live
+
+Additional Salesforce capture, 2026-12-06, batch cap50-095
+APIs: 68.0
+New native rows: 5
+Replayed the retained cases in a disposable scratch org. Saved Apex used the recorded API versions.

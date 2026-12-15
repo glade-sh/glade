@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/vm"
@@ -221,6 +222,40 @@ func TestPagePDFExternalCommandFromUserEnvironment(t *testing.T) {
 				t.Fatal("configured command was not used")
 			}
 		})
+	}
+}
+
+func TestPDFCommandReturnsCompleteOutputWhenHelperHoldsStderr(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("external renderer fixture requires a POSIX executable script")
+	}
+	root := t.TempDir()
+	const html = "<p>Invoice</p>"
+	want := renderBasicPDF(html, "")
+	if err := os.WriteFile(filepath.Join(root, "invoice.pdf"), want, 0600); err != nil {
+		t.Fatal(err)
+	}
+	command := filepath.Join(root, "render-pdf")
+	// The helper inherits stderr only and outlives the renderer's pipe wait.
+	script := `#!/bin/sh
+set -e
+cat invoice.pdf
+sleep 5 </dev/null >/dev/null &
+`
+	if err := os.WriteFile(command, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+
+	start := time.Now()
+	out, err := runPDFCommand(t.Context(), command, html, "/apex/Invoice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(out, want) {
+		t.Fatal("renderer did not return the complete PDF")
+	}
+	if elapsed := time.Since(start); elapsed >= 5*time.Second {
+		t.Fatalf("renderer took %v to return while helper held stderr", elapsed)
 	}
 }
 

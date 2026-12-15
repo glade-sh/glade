@@ -61,17 +61,13 @@ func TestImpactJSONProjectNamedTestRunnerRoutes(t *testing.T) {
 				args := []string{"test", "--project", root, "--json", "--no-progress", "--no-serve", "--no-cache", "--read-only", "--parallelism", parallelism}
 				code, stdout, stderr := runPerfCLI(t, context.Background(), args...)
 				identity := perfTestResultIdentity(t, stdout)
-				if len(identity) != 3 {
-					t.Fatalf("baseline test count: %s", stdout)
-				}
+				outcomes := map[any]any{}
 				for _, row := range identity {
-					want := "pass"
-					if row["methodName"] == "rejection" {
-						want = "fail"
-					}
-					if row["status"] != want {
-						t.Fatalf("baseline route did not execute: %s", stdout)
-					}
+					outcomes[row["name"]] = row["status"]
+				}
+				want := map[any]any{"ImpactTests.seed": "pass", "ImpactTests.viaHelper": "pass", "ImpactTests.viaTrigger": "pass", "ImpactTests.rejection": "fail"}
+				if len(identity) != len(want) || !reflect.DeepEqual(outcomes, want) {
+					t.Fatalf("named outcomes = %v, want %v", identity, want)
 				}
 				path := filepath.Join(t.TempDir(), "artifact", "impact.json")
 				tracedCode, tracedOut, tracedErr := runPerfCLI(t, context.Background(), append(args, "--impact-json", path)...)
@@ -89,7 +85,8 @@ func TestImpactJSONProjectNamedTestRunnerRoutes(t *testing.T) {
 				if err := json.Unmarshal(data, &artifact); err != nil {
 					t.Fatal(err)
 				}
-				if artifact.Version != 1 || len(artifact.Tests) != 3 {
+				wantMethods := []string{"rejection", "viaHelper", "viaTrigger"}
+				if artifact.Version != 1 || len(artifact.Tests) != len(wantMethods) {
 					t.Fatalf("artifact = %s", data)
 				}
 				assertPathPermissions(t, filepath.Dir(path), 0o700)
@@ -102,7 +99,10 @@ func TestImpactJSONProjectNamedTestRunnerRoutes(t *testing.T) {
 						t.Errorf("shared inputs omit %s: %v", file, artifact.SharedInputs)
 					}
 				}
-				for _, row := range artifact.Tests {
+				for i, row := range artifact.Tests {
+					if row.ClassName != "ImpactTests" || row.MethodName != wantMethods[i] {
+						t.Errorf("impact row %d = %s.%s, want ImpactTests.%s", i, row.ClassName, row.MethodName, wantMethods[i])
+					}
 					for _, values := range [][]string{row.SourceFiles, row.Classes, row.Methods, row.Operations} {
 						if !sort.StringsAreSorted(values) {
 							t.Errorf("unstable set order: %v", values)

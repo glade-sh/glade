@@ -43,7 +43,7 @@ func TestQ3CustomWrapperTimeNativeConformance(t *testing.T) {
 			helper := "Q3WrapperProbe" + version
 			for _, name := range []string{testClass, helper} {
 				for _, ext := range []string{".cls", ".cls-meta.xml"} {
-					b, err := os.ReadFile(filepath.Join(fixture, "wrapperclasses", name+ext))
+					b, err := readVersionedQ3Source(filepath.Join(fixture, "wrapperclasses", name+ext), api)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -68,7 +68,7 @@ func TestQ3CustomWrapperTimeNativeConformance(t *testing.T) {
 			if route != "anonymous" {
 				t.Fatalf("unknown route %s", route)
 			}
-			b, err := os.ReadFile(filepath.Join(fixture, "wrapperclasses", "anonymous"+version+".apex"))
+			b, err := readVersionedQ3Source(filepath.Join(fixture, "wrapperclasses", "anonymous"+version+".apex"), api)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -84,7 +84,7 @@ func TestQ3CustomWrapperTimeNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 4 {
+	if len(seen) != 2*19 {
 		t.Fatalf("missing native rows: %v", seen)
 	}
 }

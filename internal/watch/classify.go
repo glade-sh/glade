@@ -10,11 +10,14 @@ type FileKind string
 const (
 	FileKindIgnored               FileKind = "ignored"
 	FileKindTopology              FileKind = "topology"
+	FileKindApexMetadata          FileKind = "apex_metadata"
 	FileKindApexClass             FileKind = "apex_class"
 	FileKindApexTrigger           FileKind = "apex_trigger"
 	FileKindObjectMeta            FileKind = "object_metadata"
 	FileKindNetworkMeta           FileKind = "network_metadata"
 	FileKindSiteMeta              FileKind = "site_metadata"
+	FileKindDataWeaveResource     FileKind = "dataweave_resource"
+	FileKindSlackMeta             FileKind = "slack_metadata"
 	FileKindFieldMeta             FileKind = "field_metadata"
 	FileKindLightningWebComponent FileKind = "lwc_bundle"
 	FileKindAuraBundle            FileKind = "aura_bundle"
@@ -37,6 +40,7 @@ func ClassifyPath(path string) FileClassification {
 	base := filepath.Base(clean)
 	lowerBase := strings.ToLower(base)
 	lowerSlash := strings.ToLower(slash)
+	folder := filepath.Base(filepath.Dir(lowerSlash))
 
 	switch {
 	case lowerBase == "sfdx-project.json" || lowerBase == "glade.yml" || lowerBase == ".forceignore":
@@ -82,6 +86,20 @@ func ClassifyPath(path string) FileClassification {
 			Path:      clean,
 			Kind:      FileKindSiteMeta,
 			Name:      trimSuffixFold(base, suffix),
+			Watchable: true,
+		}
+	case strings.HasSuffix(lowerBase, ".dwl"), strings.HasSuffix(lowerBase, ".dwl-meta.xml"):
+		return FileClassification{
+			Path:      clean,
+			Kind:      FileKindDataWeaveResource,
+			Name:      trimSuffixFold(trimSuffixFold(base, "-meta.xml"), ".dwl"),
+			Watchable: true,
+		}
+	case folder == "slackapps" && (strings.HasSuffix(lowerBase, ".slackapp") || strings.HasSuffix(lowerBase, ".slackapp-meta.xml")),
+		folder == "viewdefinitions" && (strings.HasSuffix(lowerBase, ".view") || strings.HasSuffix(lowerBase, ".view-meta.xml")):
+		return FileClassification{
+			Path:      clean,
+			Kind:      FileKindSlackMeta,
 			Watchable: true,
 		}
 	case strings.HasSuffix(lowerBase, ".object-meta.xml"):
@@ -155,6 +173,17 @@ func ClassifyPath(path string) FileClassification {
 			Name:      resourceName,
 			Watchable: true,
 		}
+	}
+
+	if strings.HasSuffix(lowerBase, ".object") && strings.Contains("/"+lowerSlash, "/objects/") {
+		name := trimSuffixFold(base, ".object")
+		return FileClassification{
+			Path: clean, Kind: FileKindObjectMeta, Name: name, ObjectName: name, Watchable: true,
+		}
+	}
+
+	if strings.HasSuffix(lowerBase, ".cls-meta.xml") || strings.HasSuffix(lowerBase, ".trigger-meta.xml") {
+		return FileClassification{Path: clean, Kind: FileKindApexMetadata, Name: trimSuffixFold(base, "-meta.xml"), Watchable: true}
 	}
 
 	return FileClassification{

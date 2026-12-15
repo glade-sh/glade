@@ -1821,6 +1821,37 @@ System.assertEquals(true, (Boolean)rows[0].get('Paid__c'));
 	}
 }
 
+func TestExecMetadataDeployCustomObjectsPreservesCreationOrder(t *testing.T) {
+	program, err := CompileAnonymous(`
+List<String> deployments = new List<String>{'ZebraReview__c', 'AlphaReview__c', 'ZebraReview__c'};
+for (String name : deployments) {
+	Metadata.CustomObject objectDef = new Metadata.CustomObject();
+	objectDef.fullName = name;
+	Metadata.DeployContainer container = new Metadata.DeployContainer();
+	container.addMetadata(objectDef);
+	Id deploymentId = Metadata.Operations.enqueueDeployment(container, null);
+	System.assert(Metadata.Operations.checkDeployStatus(deploymentId, true).success);
+}
+
+List<String> deployedKeys = new List<String>();
+for (String key : Schema.getGlobalDescribe().keySet()) {
+	if (key == 'zebrareview__c' || key == 'alphareview__c') {
+		deployedKeys.add(key);
+	}
+}
+System.assertEquals(new List<String>{'zebrareview__c', 'alphareview__c'}, deployedKeys);
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := New(nil)
+	org := storage.NewOrgState()
+	machine.SetOrg(&org)
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestExecMetadataDTOConstructorsDefaultsAndMaps(t *testing.T) {
 	program, err := CompileAnonymous(`
 Metadata.DeployContainer container = new Metadata.DeployContainer();
@@ -2939,6 +2970,64 @@ System.assertEquals(1, tasks.size());
 	}
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestExecRejectedStandardEventDoesNotQueueCallback(t *testing.T) {
+	for _, eventType := range []string{"AccountChangeEvent", "FileEvent"} {
+		for _, callback := range []struct {
+			method, result, iface string
+		}{
+			{"onFailure", "eventbus.FailureResult", "EventBus.EventPublishFailureCallback"},
+			{"onSuccess", "eventbus.SuccessResult", "EventBus.EventPublishSuccessCallback"},
+		} {
+			t.Run(eventType+"/"+callback.method, func(t *testing.T) {
+				body, err := CompileAnonymous(`
+Test.startTest();
+List<Database.SaveResult> sent = EventBus.publish(new List<` + eventType + `>{new ` + eventType + `()}, new PublishCallback());
+System.assertEquals(1, sent.size());
+System.assertEquals(false, sent[0].isSuccess());
+System.assertEquals('CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY', String.valueOf(sent[0].getErrors()[0].getStatusCode()));
+Test.stopTest();
+`)
+				if err != nil {
+					t.Fatal(err)
+				}
+				callbackBody, err := CompileAnonymous(`System.assert(false, 'callback dispatched for a rejected event');`)
+				if err != nil {
+					t.Fatal(err)
+				}
+				call, err := CompileAnonymous(`PublishProbe.run();`)
+				if err != nil {
+					t.Fatal(err)
+				}
+				machine := New(nil)
+				machine.EnableTestContext()
+				org := testDataOrg()
+				machine.SetOrg(&org)
+				if err := machine.RegisterMethod(Method{
+					Name: "PublishProbe.run", ClassName: "PublishProbe", ReturnType: "void",
+					IsStatic: true, APIVersion: "67.0", Program: body,
+				}); err != nil {
+					t.Fatal(err)
+				}
+				if err := machine.RegisterClass(Class{
+					Name: "PublishCallback", Interfaces: []string{callback.iface},
+					Methods: map[string]Method{
+						callback.method: {
+							Name: "PublishCallback." + callback.method, ClassName: "PublishCallback",
+							ReturnType: "void", Params: []Param{{Name: "result", Type: callback.result}},
+							Program: callbackBody,
+						},
+					},
+				}); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := machine.Execute(call); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
 	}
 }
 
@@ -8415,6 +8504,28 @@ List<Messaging.SendEmailResult> results = Messaging.sendEmail(new List<Messaging
 System.assertEquals(1, Limits.getEmailInvocations());
 System.assertEquals(false, results[0].isSuccess());
 System.assertEquals(1, results[0].getErrors().size());
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := New(nil).Execute(program); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestExecEmailExceptionSeparatesFieldNamesFromTokens(t *testing.T) {
+	program, err := CompileAnonymous(`
+Messaging.SingleEmailMessage invalid = new Messaging.SingleEmailMessage();
+invalid.setToAddresses(new List<String>{null});
+invalid.setPlainTextBody('Body');
+try {
+	Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{invalid});
+	System.assert(false, 'Expected EmailException');
+} catch (System.EmailException e) {
+	System.assertEquals(1, e.getNumDml());
+	System.assertEquals(new List<String>{'toAddresses', null}, e.getDmlFieldNames(0));
+	System.assertEquals(null, e.getDmlFields(0));
+}
 `)
 	if err != nil {
 		t.Fatal(err)

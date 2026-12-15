@@ -82,7 +82,7 @@ On each run whose effective policy allows restored-runtime disk reuse (unless
 `--no-cache` or a running test server handles the request), Glade reads
 `startup.meta.json` and checks **freshness**:
 
-- Cache format version matches (currently **19**), along with manifest schema,
+- Cache format version matches (currently **24**), along with manifest schema,
   platform ABI, and test-runtime ABI.
 - Project root and the canonical project digest match. The digest covers API
   version, namespace and remaps, package directories, managed dependencies,
@@ -157,7 +157,7 @@ and serve/watch behavior.
 
 ## Upgrading a test server
 
-The persistent test server uses daemon protocol **4**. Stop a server started by
+The persistent test server requires daemon protocol **5**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash

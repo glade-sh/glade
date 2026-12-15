@@ -20,17 +20,16 @@ func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx 
 			continue
 		}
 		childrenByParent := e.referenceIndexForRelation(relation, ctx)
-		for _, childID := range childrenByParent[id] {
+		for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
 			childObject := e.Org.Objects[relation.childObject]
 			childRecord, ok := childObject.Records[childID]
 			if !ok || childRecord.System.IsDeleted {
 				continue
 			}
-			value, ok := childRecord.Fields[relation.field]
 			if account && accountDeleteCascades(relation.childObject, relation.field, childRecord) {
 				continue
 			}
-			if ok && idFromStorageValue(value) == id {
+			if e.ownsDeleteReference(objectName, id, childRecord, relation.field) {
 				return dmlErrorf("DELETE_FAILED", []string{relation.field}, "dml: cannot delete %s %s because %s records reference it", objectName, id, relation.childObject)
 			}
 		}
@@ -38,18 +37,33 @@ func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx 
 	return nil
 }
 
+// A logged EmailMessage owns its Task through the ActivityId on the message.
+func (e *Engine) linkedEmailTask(message storage.Record) storage.ID {
+	if message.Object != "EmailMessage" {
+		return ""
+	}
+	tasks := e.Org.Objects["Task"]
+	if hasActiveBeforeDeleteFlow(tasks.Definition) {
+		return ""
+	}
+	id, task, found := storage.LookupRecordByID(tasks.Records, idFromStorageValue(message.Fields["ActivityId"]))
+	if !found || task.System.IsDeleted || task.Fields["TaskSubtype"].String != "Email" {
+		return ""
+	}
+	return id
+}
+
 func (e *Engine) cascadeDeleteChildren(objectName string, id storage.ID, seen map[string]bool, ctx *deleteContext) error {
 	relations := e.cascadeDeleteRelations(objectName, ctx)
 	for _, relation := range relations {
 		childrenByParent := e.referenceIndexForRelation(relation, ctx)
-		for _, childID := range childrenByParent[id] {
+		for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
 			childObject := e.Org.Objects[relation.childObject]
 			childRecord, ok := childObject.Records[childID]
 			if !ok || childRecord.System.IsDeleted {
 				continue
 			}
-			value, ok := childRecord.Fields[relation.field]
-			if ok && idFromStorageValue(value) == id {
+			if e.ownsDeleteReference(objectName, id, childRecord, relation.field) {
 				if err := e.deleteRecord(relation.childObject, childID, seen, ctx, &cascadeDeleteParent{object: objectName, id: id}); err != nil {
 					return err
 				}
@@ -65,16 +79,34 @@ func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID,
 		return
 	}
 	seen[key] = true
-	for _, relation := range e.cascadeDeleteRelations(objectName, nil) {
+	relations := e.cascadeDeleteRelations(objectName, nil)
+	emailActivity := deleteRelation{childObject: "Task"}
+	if objectName == "EmailMessage" {
+		relations = append(relations, emailActivity)
+	}
+	for _, relation := range relations {
 		childObject := e.Org.Objects[relation.childObject]
+		candidates := childObject.Records
+		linkedActivity := objectName == "EmailMessage" && relation == emailActivity
+		if linkedActivity {
+			// ActivityId is on the parent. Only its linked Task is a candidate.
+			activity := idFromStorageValue(e.Org.Objects[objectName].Records[id].Fields["ActivityId"])
+			taskID, task, ok := storage.LookupRecordByID(candidates, activity)
+			if !ok || task.System.CascadeDeletedByID != id {
+				continue
+			}
+			candidates = map[storage.ID]storage.Record{taskID: task}
+		}
 		changed := false
-		for childID, child := range childObject.Records {
+		for childID, child := range candidates {
 			if !child.System.IsDeleted || child.System.RecycleBinEmptied || !strings.EqualFold(child.System.CascadeDeletedByObject, objectName) || !storage.IDsEqual(child.System.CascadeDeletedByID, id) {
 				continue
 			}
-			value, ok := child.GetField(relation.field)
-			if !ok || !storage.IDsEqual(idFromStorageValue(value), id) {
-				continue
+			if !linkedActivity {
+				value, ok := child.GetField(relation.field)
+				if !ok || !storage.IDsEqual(idFromStorageValue(value), id) {
+					continue
+				}
 			}
 			if e.childHasDeletedCascadeMaster(childObject, child) {
 				continue
@@ -228,12 +260,31 @@ func (e *Engine) referenceIndexForRelation(relation deleteRelation, ctx *deleteC
 		if parentID == "" {
 			continue
 		}
-		if relation.setNull {
-			parentID = deleteReferenceID(parentID)
-		}
-		index[parentID] = append(index[parentID], childID)
+		key := deleteRelationIndexKey(relation, parentID)
+		index[key] = append(index[key], childID)
 	}
 	return index
+}
+
+func deleteRelationIndexKey(relation deleteRelation, id storage.ID) storage.ID {
+	if relation.setNull {
+		return deleteReferenceID(id)
+	}
+	return storage.ID(storage.ID18(string(id)))
+}
+
+func (e *Engine) ownsDeleteReference(objectName string, parentID storage.ID, child storage.Record, field string) bool {
+	value, _ := child.GetField(field)
+	referenceID := idFromStorageValue(value)
+	if referenceID == parentID {
+		return true
+	}
+	if storage.ID18(string(referenceID)) != storage.ID18(string(parentID)) {
+		return false
+	}
+	// An existing exact key names its own imported parent.
+	_, exact := e.Org.Objects[objectName].Records[referenceID]
+	return !exact
 }
 
 func (e *Engine) applyBeforeDeleteFlowsWithReferences(objectName string, record storage.Record, ctx *deleteContext) error {

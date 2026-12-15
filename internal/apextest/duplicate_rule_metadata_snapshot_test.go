@@ -95,7 +95,7 @@ func copyDuplicateRuleProject(t *testing.T, api string) string {
 }
 
 func TestDuplicateRuleMetadataRuntimeAnonymousAndIsTestAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		for _, mode := range []string{"live", "captured"} {
 			for _, route := range []string{"anonymous", "istest"} {
 				t.Run(api+"/"+mode+"/"+route, func(t *testing.T) {

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -32,15 +33,24 @@ func TestRecordTypeVisibilityNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 17 || lines[0] != "source_api\tphase\troute\tobservation" {
+	if lines[0] != "source_api\tphase\troute\tobservation" {
 		t.Fatal("incomplete native record type visibility observations")
 	}
+	rowsByAPI := map[string]map[string]bool{}
 	for _, line := range lines[1:] {
 		row := strings.SplitN(line, "\t", 4)
-		if len(row) != 4 || (row[0] != "62.0" && row[0] != "67.0") {
+		if len(row) != 4 || !slices.Contains(nativeAPIs50Through68(), row[0]) {
 			t.Fatalf("invalid row %q", line)
 		}
 		api, phase, route := row[0], row[1], row[2]
+		key := phase + "/" + route
+		if rowsByAPI[api] == nil {
+			rowsByAPI[api] = map[string]bool{}
+		}
+		if rowsByAPI[api][key] {
+			t.Fatalf("repeated observation %s/%s", api, key)
+		}
+		rowsByAPI[api][key] = true
 		overlays, ok := recordTypeVisibilityPhases[phase]
 		if !ok {
 			t.Fatalf("unknown phase %s", phase)
@@ -69,6 +79,12 @@ func TestRecordTypeVisibilityNativeConformance(t *testing.T) {
 						return err
 					}
 					writeFile(t, filepath.Join(root, name), string(body))
+					if api != "62.0" && api != "67.0" && strings.HasPrefix(filepath.Base(name), "RtVisProbe62") {
+						matched := "RtVisProbe" + strings.TrimSuffix(api, ".0")
+						versioned := strings.ReplaceAll(name, "RtVisProbe62", matched)
+						text := strings.NewReplacer("RtVisProbe62", matched, "62.0", api).Replace(string(body))
+						writeFile(t, filepath.Join(root, versioned), text)
+					}
 					return nil
 				})
 				if err != nil {
@@ -143,5 +159,14 @@ func TestRecordTypeVisibilityNativeConformance(t *testing.T) {
 				t.Errorf("observation keys: native %d; Glade %d", len(want), len(got))
 			}
 		})
+	}
+	cases := rowsByAPI["62.0"]
+	if len(cases) != 8 || len(rowsByAPI["67.0"]) != 8 {
+		t.Fatal("incomplete historical record type visibility observations")
+	}
+	for api, observed := range rowsByAPI {
+		if !reflect.DeepEqual(observed, cases) {
+			t.Fatalf("incomplete record type visibility observations at API %s", api)
+		}
 	}
 }

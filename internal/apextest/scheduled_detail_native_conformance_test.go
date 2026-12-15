@@ -4,11 +4,11 @@ import (
 	"crypto/sha256"
 	"encoding/csv"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -41,12 +41,12 @@ func TestScheduledDetailAbortNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 || strings.Join(rows[0], ",") != "source_api,route,case,observation" {
+	if len(rows) != 115 || strings.Join(rows[0], ",") != "source_api,route,case,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 4 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "istest") {
+		if len(row) != 4 || !slices.Contains(nativeAPIs50Through68(), row[0]) || (row[1] != "anonymous" && row[1] != "istest") {
 			t.Fatalf("invalid native row %v", row)
 		}
 		key := strings.Join(row[:3], "/")
@@ -55,7 +55,7 @@ func TestScheduledDetailAbortNativeConformance(t *testing.T) {
 		}
 		seen[key] = true
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		counts := newConformanceCountLog(t, "ScheduledDetailAbort", api)
 		index := nativeBoundaryIndex(t, api, classes, nil)
 		if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
@@ -66,12 +66,11 @@ func TestScheduledDetailAbortNativeConformance(t *testing.T) {
 				continue
 			}
 			t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
-				kind := "exact"
 				route := row[1]
 				if route == "istest" {
 					route = "isTest"
 				}
-				defer func() { counts.record(route, kind, 1, !t.Failed()) }()
+				defer func() { counts.record(route, "exact", 1, !t.Failed()) }()
 				var want map[string]any
 				if err := json.Unmarshal([]byte(row[3]), &want); err != nil || len(want) != 22 {
 					t.Fatalf("invalid native observation: %v", err)
@@ -87,19 +86,6 @@ func TestScheduledDetailAbortNativeConformance(t *testing.T) {
 					org.APIVersion = api
 					runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 					result, err := runner.execute(program)
-					var fault *vm.RuntimeError
-					if errors.As(err, &fault) {
-						if row[2] == "queuedSchedule" && fault.Type == "UnsupportedFeature" && fault.Message == `unsupported call "System.abortJob local async scheduling surface"` {
-							kind = "carried"
-							t.Logf("CARRIED scheduled Apex abort outside test context remains unsupported; native row=%s/org.tsv %s; native=%s; local=%v", fixture, strings.Join(row[:3], "/"), row[3], err)
-							return
-						}
-						if row[2] == "queuedBatch" && fault.Type == "System.StringException" && fault.ExceptionMessage() == "Job does not exist or is already aborted." {
-							kind = "carried"
-							t.Logf("CARRIED scheduled batch abort outside test context has no AsyncApexJob record; native row=%s/org.tsv %s; native=%s; local=%v", fixture, strings.Join(row[:3], "/"), row[3], err)
-							return
-						}
-					}
 					if err != nil || len(result.Debug) != 1 {
 						t.Fatalf("missing anonymous observation: %v %v", err, result.Debug)
 					}

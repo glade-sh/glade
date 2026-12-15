@@ -11,7 +11,8 @@ type cpuTimeWriter func([]byte) (int, error)
 func (w cpuTimeWriter) Write(p []byte) (int, error) { return w(p) }
 
 // CPU time excludes waits, including time when unrelated work runs in the same
-// process. Native wait rows: testdata/conformance/cpu_time/native/api{62,67}/org.tsv.
+// process. The wait rows are in cpu_time/native/versioned/api{50..68}/org.tsv
+// and the archived cpu_time/native/api{62,67}/org.tsv tables.
 func TestCPUTimeStableUnderConcurrentLoad(t *testing.T) {
 	program, err := CompileAnonymous(`Integer before = Limits.getCpuTime(); System.debug('pause'); Integer after = Limits.getCpuTime(); System.assertEquals(10000, Limits.getLimitCpuTime());`)
 	if err != nil {

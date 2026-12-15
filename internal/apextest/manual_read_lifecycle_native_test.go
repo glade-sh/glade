@@ -11,7 +11,7 @@ import (
 func TestManualReadLifecycleNativeConformance(t *testing.T) {
 	const base = "testdata/conformance/manual_read_lifecycle"
 	rows := readNativeTSV(t, filepath.Join(base, "org.tsv"))
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)

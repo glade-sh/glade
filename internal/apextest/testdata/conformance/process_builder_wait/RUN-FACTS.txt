@@ -1,0 +1,9 @@
+API 50.0 through 68.0 recapture
+One disposable Developer scratch org with Person Accounts and active flow deployment enabled.
+Scratch org ready 2026-12-02 00:15 UTC. Last observation saved 2026-12-02 01:05 UTC.
+APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+New rows: 51
+The versioned probe class and test used the recorded source API. Synchronous tests returned their assertion messages. Anonymous Apex ran at each versioned endpoint. The unchanged anonymous.apex calls CedarPb67. At API 50.0 the helper failed deployment because FlowInterview.InterviewStatus was unavailable. Both named methods require this class. Every anonymous replay began and ended with zero existing interviews.
+Deletion verified against the owned ActiveScratchOrg record in the Dev Hub.
+
+On 2026-12-02 the anonymous case was repeated at all 17 additional endpoints on a Developer scratch org with Person Accounts. The setup checked that every pre-existing interview was an error from the shapes fixture's Fern_Sub2_Flow, removed those interviews inside the probe transaction, and asserted a zero starting count. The unchanged anonymous.apex sentinel rolled back both setup and case. All 17 strings matched org.tsv and the set of pre-existing interview records was restored. The Dev Hub subsequently reported the scratch org Deleted with no active scratch record.

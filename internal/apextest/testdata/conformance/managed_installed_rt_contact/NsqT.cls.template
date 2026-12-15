@@ -1,0 +1,127 @@
+@IsTest
+private class NsqT__API__ {
+    static User mk(){
+        Profile p=[SELECT Id FROM Profile WHERE Name='Standard User' LIMIT 1];
+        String u='nsq'+System.currentTimeMillis()+Math.round(Math.random()*1000000)+'@example.com';
+        User x=new User(Alias='nsq',Email=u,EmailEncodingKey='UTF-8',LastName='Nsq',LanguageLocaleKey='en_US',LocaleSidKey='en_US',ProfileId=p.Id,TimeZoneSidKey='America/Los_Angeles',Username=u);
+        insert x;return x;
+    }
+    static void grant(User x){
+        PermissionSet ps=[SELECT Id FROM PermissionSet WHERE Name='GladeRtGrant' AND NamespacePrefix='gladens004' LIMIT 1];
+        insert new PermissionSetAssignment(AssigneeId=x.Id,PermissionSetId=ps.Id);
+    }
+    static String rt_describe(){String r;
+Map<String,Schema.RecordTypeInfo> m=Schema.SObjectType.gladens004__GladeRtObj__c.getRecordTypeInfosByDeveloperName();
+List<String> k=new List<String>(m.keySet()); k.sort();
+List<String> o=new List<String>();
+for(String n:k){Schema.RecordTypeInfo i=m.get(n);o.add(n+'=avail:'+i.isAvailable()+':def:'+i.isDefaultRecordTypeMapping());}
+r=String.join(o,',');
+ return r;}
+    static String rt_insert(){String r;
+try{gladens004__GladeRtObj__c x=new gladens004__GladeRtObj__c(Name='n1');insert x;
+x=[SELECT RecordType.DeveloperName FROM gladens004__GladeRtObj__c WHERE Id=:x.Id];r='ok:'+x.RecordType.DeveloperName;}
+catch(Exception e){r=e.getTypeName()+':'+e.getMessage();}
+ return r;}
+    static String contact_describe(){String r;
+Schema.SObjectField f=Schema.SObjectType.Contact.fields.getMap().get('gladens004__UngrantedNote__c');
+if(f==null){r='absent';}else{Schema.DescribeFieldResult d=f.getDescribe();r='acc:'+d.isAccessible()+':cre:'+d.isCreateable()+':upd:'+d.isUpdateable()+':type:'+d.getType()+':len:'+d.getLength();}
+ return r;}
+    static String contact_insert(){String r;
+try{Contact c=new Contact(LastName='nsq',gladens004__UngrantedNote__c='v');insert c;r='ok';}
+catch(Exception e){r=e.getTypeName()+':'+e.getMessage();}
+ return r;}
+    static String contact_partial(){String r;
+Contact c=new Contact(LastName='nsq',gladens004__UngrantedNote__c='v');
+Database.SaveResult s=Database.insert(c,false);
+List<String> o=new List<String>();
+for(Database.Error e:s.getErrors()){o.add(String.valueOf(e.getStatusCode())+':'+e.getMessage()+':'+e.getFields());}
+r='success:'+s.isSuccess()+':'+String.join(o,'|');
+ return r;}
+    static String contact_query(){String r;
+try{List<SObject> l=Database.query('SELECT gladens004__UngrantedNote__c FROM Contact WITH USER_MODE LIMIT 1');r='ok:'+l.size();}
+catch(Exception e){r=e.getTypeName()+':'+e.getMessage();}
+ return r;}
+    static String contact_strip(){String r;
+Contact c=new Contact(LastName='nsq',gladens004__UngrantedNote__c='v');
+SObjectAccessDecision d=Security.stripInaccessible(AccessType.CREATABLE,new List<Contact>{c});
+List<String> k=new List<String>(); for(String s:d.getRemovedFields().get('Contact')==null?new Set<String>():d.getRemovedFields().get('Contact')){k.add(s);} k.sort();
+r='removed:'+String.join(k,',');
+ return r;}
+    @IsTest static void rt_describe_admin(){
+        System.assert(false,'OBS|rt_describe_admin|'+rt_describe());
+    }
+    @IsTest static void rt_describe_std(){
+        User u=mk();
+        String r;
+        System.runAs(u){r=rt_describe();}
+        System.assert(false,'OBS|rt_describe_std|'+r);
+    }
+    @IsTest static void rt_describe_stdgrant(){
+        User u=mk();
+        grant(u);
+        String r;
+        System.runAs(u){r=rt_describe();}
+        System.assert(false,'OBS|rt_describe_stdgrant|'+r);
+    }
+    @IsTest static void rt_insert_admin(){
+        System.assert(false,'OBS|rt_insert_admin|'+rt_insert());
+    }
+    @IsTest static void rt_insert_std(){
+        User u=mk();
+        String r;
+        System.runAs(u){r=rt_insert();}
+        System.assert(false,'OBS|rt_insert_std|'+r);
+    }
+    @IsTest static void rt_insert_stdgrant(){
+        User u=mk();
+        grant(u);
+        String r;
+        System.runAs(u){r=rt_insert();}
+        System.assert(false,'OBS|rt_insert_stdgrant|'+r);
+    }
+    @IsTest static void contact_describe_admin(){
+        System.assert(false,'OBS|contact_describe_admin|'+contact_describe());
+    }
+    @IsTest static void contact_describe_std(){
+        User u=mk();
+        String r;
+        System.runAs(u){r=contact_describe();}
+        System.assert(false,'OBS|contact_describe_std|'+r);
+    }
+    @IsTest static void contact_insert_admin(){
+        System.assert(false,'OBS|contact_insert_admin|'+contact_insert());
+    }
+    @IsTest static void contact_insert_std(){
+        User u=mk();
+        String r;
+        System.runAs(u){r=contact_insert();}
+        System.assert(false,'OBS|contact_insert_std|'+r);
+    }
+    @IsTest static void contact_partial_admin(){
+        System.assert(false,'OBS|contact_partial_admin|'+contact_partial());
+    }
+    @IsTest static void contact_partial_std(){
+        User u=mk();
+        String r;
+        System.runAs(u){r=contact_partial();}
+        System.assert(false,'OBS|contact_partial_std|'+r);
+    }
+    @IsTest static void contact_query_admin(){
+        System.assert(false,'OBS|contact_query_admin|'+contact_query());
+    }
+    @IsTest static void contact_query_std(){
+        User u=mk();
+        String r;
+        System.runAs(u){r=contact_query();}
+        System.assert(false,'OBS|contact_query_std|'+r);
+    }
+    @IsTest static void contact_strip_admin(){
+        System.assert(false,'OBS|contact_strip_admin|'+contact_strip());
+    }
+    @IsTest static void contact_strip_std(){
+        User u=mk();
+        String r;
+        System.runAs(u){r=contact_strip();}
+        System.assert(false,'OBS|contact_strip_std|'+r);
+    }
+}

@@ -12,7 +12,7 @@ import (
 
 // rejectionRecord holds the files left out by PageNamesWithDiagnostics for
 // one project root when the result is independent of retained definitions.
-// It is reused while the source API version and input file stamps match.
+// It is reused while the source API version, declared namespaces and file stamps match.
 //
 // The signature excludes Apex files, so it cannot order two loads. The
 // publication that produced the record does: a deferred write from an older
@@ -30,7 +30,7 @@ func pageInputsSignature(p project.Project) string {
 		return ""
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "%q#", p.SourceAPIVersion)
+	fmt.Fprintf(&b, "%q#%q#", p.SourceAPIVersion, pageQualifierNamespaces(p))
 	addFile := func(path string) {
 		info, err := os.Stat(path)
 		if err != nil {

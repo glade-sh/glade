@@ -1,0 +1,6 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Ran the original URL-addressable collision probe at each missing API.
+Both the Apex controller and LWC bundle used the listed API version.
+Observed the data-capture attribute in Chromium. Separately deployed
+the versioned missing-method declarations and recorded their component
+diagnostic.

@@ -23,8 +23,10 @@ func TestAuthFlowDefaultBoundQueryCallerNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 73 {
-		t.Fatalf("native observations=%d, want 72", len(rows)-1)
+	apis := conformanceAPIs50Through68()
+	wantRows := 12 * len(apis)
+	if len(rows) != 1+wantRows {
+		t.Fatalf("native observations=%d, want %d", len(rows)-1, wantRows)
 	}
 	observed := make(map[string]string, len(rows)-1)
 	for _, row := range rows[1:] {
@@ -43,7 +45,7 @@ func TestAuthFlowDefaultBoundQueryCallerNativeRoutes(t *testing.T) {
 			return ""
 		}
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range apis {
 		for _, field := range []string{"FlowDefaultAccountId", "FlowDefaultProfileId"} {
 			for _, route := range []string{"query", "locator", "count"} {
 				key := field + "/" + route

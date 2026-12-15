@@ -1,0 +1,4 @@
+source_api	case	document_bytes	before_moddate_sha256
+50.0	one_mb_paras	147764	ed13facb29098660c7c86db40652cc5201e99faa7c4fcb7bd6423d366aa0ae8a
+62.0	one_mb_paras	147764	ed13facb29098660c7c86db40652cc5201e99faa7c4fcb7bd6423d366aa0ae8a
+68.0	one_mb_paras	147764	ed13facb29098660c7c86db40652cc5201e99faa7c4fcb7bd6423d366aa0ae8a

@@ -1,0 +1,7 @@
+Captured 2026-12-02 UTC in a disposable Developer Edition scratch org with Communities, NetworksEnabled and Quotes enabled. Probe__c had the label Probe Item. The multi-group positive control returned a seeded Account named Sample Account for Entitlements.
+
+Every source API from 50.0 through 68.0 ran the 86 cases in cases.tsv. Each body assigns r to its observation and preserves native group boundaries and order. The route column distinguishes inline SOSL, Search.find and Search.query. The 75 baseline cases used the familyprobe versioned executeAnonymous exception transport, with its debug-log transport for singleton retries. EXC records a caught Apex exception. UNHANDLED records the uncaught platform exception message from Tooling.
+
+A second native transaction reproduced each of the 1,425 baseline observations byte for byte. The 11 supplementary projections and predicate controls used the familyprobe versioned Apex debug-log transport. Each of those transactions verified that the additional matching custom labels were absent. LIMIT 100 exhausted the standard rows and matching custom entity for each of the five captured prefixes.
+
+The disposable scratch org used for the independent 2026-12-02 capture was deleted. The Dev Hub returned zero matching ActiveScratchOrg records after deletion.

@@ -19,3 +19,8 @@ residue rows: 0=9
 
 Named-class rows: a separate deployment on a fresh 30-day scratch org reported the same first diagnostic for three versioned test-class copies. The capture wrapper stopped on a subsequent empty deployment and did not query deployed class versions. The rejected classes used the API versions in their deployment metadata. The org was deleted and deletion verified.
 Additional captures: named missing-object deployment rejects at APIs 63-66; present-object anonymous and named controls pass at APIs 62, 67 and 68. Two additional fresh 30-day scratch orgs were deleted and deletion verified. Named rejection rows record deployment-metadata versions; wrapper retries failed after the expected rejection.
+
+Follow-up capture: 2026-12-06 UTC.
+APIs: 50.0–61.0 and 63.0–66.0. The check-only rows at 63.0–66.0 were already present.
+Routes: Tooling REST executeAnonymous, check-only Apex class deployment, and saved Apex tests. Deployed PresentObjectControlTest copies were verified through Tooling API. Check-only class API versions came from their deployment metadata.
+Setup: the batch scratch org held the fixture’s PresentBuoy__c object. The anonymous probes do not write records.

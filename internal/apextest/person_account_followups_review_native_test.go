@@ -31,7 +31,8 @@ func TestPersonAccountFollowupsReviewNativeConformance(t *testing.T) {
 		key := row[0] + "/" + row[1]
 		want[key] = append(want[key], row[2]+"|"+row[3])
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(fixture, func(path string, entry os.DirEntry, err error) error {
@@ -58,7 +59,7 @@ func TestPersonAccountFollowupsReviewNativeConformance(t *testing.T) {
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 			index := loadTestIndex(t, root)
-			compare := func(route, payload string) {
+			compare := func(t *testing.T, route, payload string) {
 				t.Helper()
 				got := strings.Split(payload, "~")
 				expected := want[api+"/"+route]
@@ -85,7 +86,7 @@ func TestPersonAccountFollowupsReviewNativeConformance(t *testing.T) {
 				}
 				for _, line := range result.Debug {
 					if strings.HasPrefix(line, "REVIEW|") {
-						compare("anon", strings.TrimPrefix(line, "REVIEW|"))
+						compare(t, "anon", strings.TrimPrefix(line, "REVIEW|"))
 						return
 					}
 				}
@@ -112,7 +113,7 @@ func TestPersonAccountFollowupsReviewNativeConformance(t *testing.T) {
 							if !ok {
 								t.Fatalf("unexpected failure: %s", c.Problem.Message)
 							}
-							compare("test", payload)
+							compare(t, "test", payload)
 							return
 						}
 					}

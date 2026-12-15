@@ -30,6 +30,23 @@ String extra = 'y'.repeat(600);`
 			}
 		}
 	}
+	t.Run("initialized samples", func(t *testing.T) {
+		program, err := CompileAnonymousWithOptions(source+`
+Integer first = 0, second = 0;
+first = Limits.getHeapSize();
+second = Limits.getHeapSize();
+System.assertEquals(0, second - first, 'overwriting a heap sample adds no bytes');
+`, CompileOptions{APIVersion: "62.0"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		machine := New(nil)
+		machine.SetLimitMode(LimitModeStrict)
+		if _, err := machine.Execute(program); err != nil {
+			t.Fatal(err)
+		}
+	})
+
 	big := strings.Repeat("x", 4096)
 	roots := map[string]Value{"big": String(big), "head": String(big[:1024]), "again": String(big), "l": List(String(big[:1024]), String(big))}
 	const want = 4096 + 1024 + heapHandleSize + 2*heapSlotSize
@@ -41,6 +58,10 @@ String extra = 'y'.repeat(600);`
 		}
 		if got := machine.currentHeapSizeFullWalk(); got != want {
 			t.Fatalf("run %d: full walk = %d, want %d", run, got, want)
+		}
+		// An explicit sample shares its own visitation state across roots.
+		if got, ok := machine.limitValue("getHeapSize"); !ok || got.Kind != ValueInt || got.Int != want {
+			t.Fatalf("run %d: getHeapSize() = %v, want %d", run, got, want)
 		}
 	}
 }
@@ -84,8 +105,10 @@ for (Integer i = 0; i < 2500; i++) { items.add(i); }`, nil, 4096 + heapHandleSiz
 			if out.err != "" || off.err != "" {
 				t.Fatalf("errors %q, %q", out.err, off.err)
 			}
-			if out.heap != out.fullWalk || out.heap != off.heap {
-				t.Fatalf("heap %d, full walk %d, plans off %d", out.heap, out.fullWalk, off.heap)
+			// The last statement check includes the for loop's slot. The full
+			// walk runs after Execute returns and releases that frame.
+			if out.heap != out.fullWalk+heapSlotSize || out.heap != off.heap || out.fullWalk != off.fullWalk {
+				t.Fatalf("last check %d, after return %d, plans off %d and %d", out.heap, out.fullWalk, off.heap, off.fullWalk)
 			}
 			if out.heap != short.heap+tc.extra {
 				t.Fatalf("heap %d, want %d", out.heap, short.heap+tc.extra)

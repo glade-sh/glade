@@ -48,7 +48,7 @@ func TestOrgObjectAvailabilityNativeProjectRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
+	if len(rows) != 81 {
 		t.Fatalf("native row count = %d", len(rows)-1)
 	}
 	for _, api := range []string{"62.0", "67.0"} {

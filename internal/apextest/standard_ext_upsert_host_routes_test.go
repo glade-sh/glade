@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -49,6 +51,11 @@ func TestStandardExtUpsertVisualforceAndLightningRoutes(t *testing.T) {
 		}
 	}
 	for _, api := range []string{"62.0", "67.0"} {
+		if len(rows[api]) != 48 {
+			t.Fatalf("native rows at API %s: %d; want 48", api, len(rows[api]))
+		}
+	}
+	for _, api := range slices.Sorted(maps.Keys(rows)) {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {

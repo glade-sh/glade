@@ -6,7 +6,6 @@ import (
 	"errors"
 	"os"
 	"reflect"
-	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -271,14 +270,25 @@ func runSourceBoundaryNativeConformance(t *testing.T, group string, count int) {
 				if _, payload, found := strings.Cut(s, "OBS|"); found {
 					return payload
 				}
-				if group == "heap" {
-					return regexp.MustCompile(`Apex heap size too large: [0-9]+`).ReplaceAllString(s, "Apex heap size too large: <bytes>")
-				}
 				return s
 			}
 			// The VM exposes qualified exception types; the test report may omit System.
 			got = strings.TrimPrefix(got, "System.")
 			want = strings.TrimPrefix(want, "System.")
+			if group == "heap" && (row.API == "62.0" || row.API == "67.0" || row.API == "68.0") {
+				name, route, method := row.ID, "saved", "observe"
+				if name == "growth" {
+					name = "growth-1"
+				}
+				if row.Route == "anonymous" {
+					route, method = "anonymous", ""
+				}
+				capture := heapCaptureConditions(t)[[4]string{row.API, name, route, method}]
+				if "System."+got != capture["low"] || "System."+want != capture["high"] {
+					t.Errorf("heap at throw %q, archive %q, native low %q and high %q", got, want, capture["low"], capture["high"])
+				}
+				return
+			}
 			observed, expected := normalize(got), normalize(want)
 			var observedJSON, expectedJSON any
 			if json.Unmarshal([]byte(observed), &observedJSON) == nil && json.Unmarshal([]byte(expected), &expectedJSON) == nil {

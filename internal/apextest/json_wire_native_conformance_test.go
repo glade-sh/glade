@@ -37,16 +37,21 @@ func TestJSONWireNativeConformance(t *testing.T) {
 		sources[row[0]] = read(row[2])
 	}
 	rows := strings.Split(strings.TrimSpace(read("org.tsv")), "\n")
-	if len(rows) != 17 || rows[0] != "case\tapi\troute\toutcome" {
+	if len(rows) != 1+8*19 || rows[0] != "case\tapi\troute\toutcome" {
 		t.Fatal("incomplete JSON wire observations")
 	}
 	seen := make(map[string]bool, len(rows)-1)
 	for _, line := range rows[1:] {
 		row := strings.SplitN(line, "\t", 4)
-		if len(row) != 4 || row[2] != "anonymous" || sources[row[0]] == "" || (row[1] != "62.0" && row[1] != "67.0") {
+		if len(row) != 4 || row[2] != "anonymous" || sources[row[0]] == "" {
 			t.Fatal("invalid native row")
 		}
 		id, api := row[0], row[1]
+		majorText, wholeVersion := strings.CutSuffix(api, ".0")
+		major, err := strconv.Atoi(majorText)
+		if !wholeVersion || err != nil || major < 50 || major > 68 || strconv.Itoa(major) != majorText {
+			t.Fatalf("invalid native API version %q", api)
+		}
 		key := api + "/" + id
 		if seen[key] {
 			t.Fatalf("duplicate native row %s", key)

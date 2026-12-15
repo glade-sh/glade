@@ -12,7 +12,7 @@ import (
 )
 
 func TestLazyCollectionPropertyAcrossSourceUnits(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		for _, units := range []int{1, 2} {
 			for _, access := range []struct {
 				name, self, result string
@@ -22,7 +22,7 @@ func TestLazyCollectionPropertyAcrossSourceUnits(t *testing.T) {
 				{"explicit", "this.", "this.entries", false},
 				{"alias", "alias.", "alias.entries", false},
 				// Native: conformance/lazy_getter_helper_routes/org.tsv (all four
-				// cases, 62.0 and 67.0): a getter that returns a helper reading the
+				// cases, 50.0 through 68.0): a getter that returns a helper reading the
 				// same property recurses to the stack limit, even after a lazy
 				// null check and assignment in the getter.
 				{"helper", "this.", "this.readBacking()", true},

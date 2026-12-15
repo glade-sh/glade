@@ -2,6 +2,7 @@ package vm_test
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -31,7 +32,8 @@ func TestSchemaFieldMapClearAliasConformance(t *testing.T) {
 	for _, row := range rows[1:] {
 		observed[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			for _, route := range []string{"anonymous", "isTest"} {
 				for _, id := range []string{"A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08"} {

@@ -30,7 +30,7 @@ func TestFlowActionOutputNative(t *testing.T) {
 		}
 		rows[cells[0]][cells[2]] = value
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range conformanceAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			if len(rows[api]) != 3 {
 				t.Fatalf("missing native observations for %s", api)

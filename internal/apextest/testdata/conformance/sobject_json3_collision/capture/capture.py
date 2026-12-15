@@ -14,9 +14,10 @@ test=project/'classes/SObjectJSON3CollisionCaptureTest.cls'
 meta=project/'classes/SObjectJSON3CollisionCaptureTest.cls-meta.xml'
 probe=project/'classes/SObjectJSON3CollisionProbe.cls-meta.xml'
 test.write_text('@IsTest private class SObjectJSON3CollisionCaptureTest {\n'+''.join("@IsTest static void row%d() { System.assert(false,'SOBJECT_COLLISION|%s|'+JSON.serialize(SObjectJSON3CollisionProbe.observe().get('%s'))); }\n"%(i,s,s) for i,s in enumerate(shapes))+'}\n')
+apis=['62.0','67.0']
 allrows=[]
 try:
- for api in ['62.0','67.0']:
+ for api in apis:
   xml='<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>'+api+'</apiVersion><status>Active</status></ApexClass>\n'
   probe.write_text(xml); meta.write_text(xml)
   sf(['project','deploy','start','-o',org,'-d','classes/SObjectJSON3CollisionProbe.cls','-d',str(test),'--api-version',api,'-w','10'])
@@ -37,7 +38,13 @@ try:
   if set(found)!=set(shapes): raise RuntimeError('named incomplete '+str(found))
   for s in shapes: allrows.append((api,'isTest',s,'value',found[s]))
   print(api,'captured',len(found),'named and anonymous shapes',flush=True)
- (base/'org.tsv').write_text('api\troute\tshape\toperation\tvalue\n'+''.join('\t'.join(row[:4])+'\t'+json.dumps(row[4],ensure_ascii=False)+'\n' for row in allrows))
+ output=base/'org.tsv'
+ rows=''.join('\t'.join(row[:4])+'\t'+json.dumps(row[4],ensure_ascii=False)+'\n' for row in allrows)
+ if output.exists():
+  with output.open(newline='') as previous:
+   next(previous, None)
+   rows+=''.join(line for line in previous if line.partition('\t')[0] not in apis)
+ output.write_text('api\troute\tshape\toperation\tvalue\n'+rows)
 finally:
  test.unlink(missing_ok=True); meta.unlink(missing_ok=True)
  probe.write_text('<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>\n')

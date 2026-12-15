@@ -11,6 +11,16 @@ func (vm *VM) callConnectAPILocalStatic(callee string, args []Value) (Value, boo
 		return Null, false, nil
 	}
 	switch {
+	case strings.EqualFold(className, "ConnectApi.ChatterFeeds") && strings.EqualFold(methodName, "getFeedElement") &&
+		len(args) == 2 && connectAPIInternalFeedCommunity(args[0]):
+		return vm.readConnectAPIRecordFeedElement(args[1])
+	case strings.EqualFold(className, "ConnectApi.ChatterFeeds") && strings.EqualFold(methodName, "getFeedElementsFromFeed"):
+		return vm.readConnectAPIRecordFeed(args)
+	case strings.EqualFold(className, "ConnectApi.ChatterFeeds") && strings.EqualFold(methodName, "getComment") &&
+		len(args) == 2 && connectAPIInternalFeedCommunity(args[0]):
+		return vm.readConnectAPIRecordFeedComment(args[1])
+	case strings.EqualFold(className, "ConnectApi.ChatterFeeds") && strings.EqualFold(methodName, "getCommentsForFeedElement"):
+		return vm.readConnectAPIRecordFeedComments(args)
 	case strings.EqualFold(className, "ConnectApi.ChatterUsers") && strings.EqualFold(methodName, "getFollowings"):
 		value, err := vm.connectAPIChatterUsersGetFollowings(args)
 		return value, true, err

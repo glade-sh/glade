@@ -99,11 +99,8 @@ func (vm *VM) callMatcherMemberWithRuntimePolicy(receiver Value, method string, 
 		midpoint:  apexversion.AtLeast(api, 50) && !apexversion.AtLeast(api, 69),
 		assertion: directReplacementAssertionRestart,
 	}
-	switch api {
-	case "60.0", "64.0", "68.0":
-		if vm.inTopLevelAnonymousSource() {
-			restart.assertion = matcherReplacementAssertionRestart
-		}
+	if restart.midpoint && vm.inTopLevelAnonymousSource() {
+		restart.assertion = matcherReplacementAssertionRestart
 	}
 	return callMatcherMemberWithPolicies(receiver, method, args, &vm.matcherInputCache, vm.regexDateCapturedAPI(), restart)
 }

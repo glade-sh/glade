@@ -24,8 +24,9 @@ func TestStaticRecordAliasValueMutationNativeTwins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 25 {
-		t.Fatalf("native rows=%d, want 24 plus header", len(rows)-1)
+	const expectedRows = 19 * 12
+	if len(rows) != expectedRows+1 {
+		t.Fatalf("native rows=%d, want %d plus header", len(rows)-1, expectedRows)
 	}
 	for line, row := range rows[1:] {
 		t.Run(row[0]+"/"+row[1]+"/"+row[2], func(t *testing.T) {

@@ -1,0 +1,17 @@
+probe	api	route	observation
+root	62.0	anonymous	GLADESITE|1|true|1|18|15|true|https|false
+root	62.0	istest	GLADESITE|1|true|1|18|15|true|https|false
+root	67.0	anonymous	GLADESITE|1|true|1|18|15|true|https|false
+root	67.0	istest	GLADESITE|1|true|1|18|15|true|https|false
+keys	62.0	anonymous	GLADEKEY|1|1|0
+keys	62.0	istest	GLADEKEY|1|1|0
+keys	67.0	anonymous	GLADEKEY|1|1|0
+keys	67.0	istest	GLADEKEY|1|1|0
+prefixed	62.0	anonymous	GLADEPREFIX|true|path
+prefixed	62.0	istest	GLADEPREFIX|true|path
+prefixed	67.0	anonymous	GLADEPREFIX|true|path
+prefixed	67.0	istest	GLADEPREFIX|true|path
+filter	62.0	anonymous	GLADEFILTER|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|1|1|1
+filter	62.0	istest	GLADEFILTER|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|1|1|1
+filter	67.0	anonymous	GLADEFILTER|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|1|1|1
+filter	67.0	istest	GLADEFILTER|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|MALFORMED QUERY: SiteDetail: a filter on a reified column is required|1|1|1

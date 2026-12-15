@@ -378,10 +378,10 @@ func TestNoCacheRoutingContract(t *testing.T) {
 		writeDaemonEquivalenceFile(t, filepath.Join(fixture.projectRoot, "force-app/main/default/classes/FreshLocalTest.cls"),
 			`@isTest private class FreshLocalTest { @isTest static void passes() { System.assert(true); } }`)
 
-		local := runNoCacheRoutingInvocation(t, fixture.projectRoot, "--no-cache")
+		local := runNoCacheRoutingInvocation(t, fixture.projectRoot, 2, "--no-cache")
 		assertNoCacheRoutingResult(t, local, 2, "CachedTest.passes", "FreshLocalTest.passes")
 
-		connected := runNoCacheRoutingInvocation(t, fixture.projectRoot, "--connect", "--no-cache")
+		connected := runNoCacheRoutingInvocation(t, fixture.projectRoot, 1, "--connect", "--no-cache")
 		assertNoCacheRoutingResult(t, connected, 1, "CachedTest.passes")
 	})
 
@@ -428,7 +428,7 @@ func TestConnectedRunUsesPublishedTestSelection(t *testing.T) {
 	stopServer := startDaemonEquivalenceServer(t, fixture.projectRoot)
 	defer stopServer()
 	addDaemonEquivalenceUnpublishedTest(t, fixture.projectRoot)
-	connected := runNoCacheRoutingInvocation(t, fixture.projectRoot, "--connect", "--no-cache")
+	connected := runNoCacheRoutingInvocation(t, fixture.projectRoot, 1, "--connect", "--no-cache")
 	assertNoCacheRoutingResult(t, connected, 1, "PublishedTest.passes")
 	var stdout, stderr bytes.Buffer
 	exit := Run(context.Background(), []string{"test", "--project", fixture.projectRoot, "--json", "--no-progress", "--no-serve", "--no-cache"}, &stdout, &stderr)
@@ -443,7 +443,7 @@ func TestConnectedRunUsesPublishedTestSelection(t *testing.T) {
 	}
 }
 
-func runNoCacheRoutingInvocation(t *testing.T, root string, extraArgs ...string) testreport.Run {
+func runNoCacheRoutingInvocation(t *testing.T, root string, wantNamedPasses int, extraArgs ...string) testreport.Run {
 	t.Helper()
 	args := []string{"test", "--project", root, "--json", "--no-progress"}
 	args = append(args, extraArgs...)
@@ -461,8 +461,9 @@ func runNoCacheRoutingInvocation(t *testing.T, root string, extraArgs ...string)
 	if exit != 0 || envelope.ExitCode != exit || envelope.Status != "passed" {
 		t.Fatalf("no-cache exit/status = %d/%d/%q; stdout=%s stderr=%s", exit, envelope.ExitCode, envelope.Status, stdout.String(), stderr.String())
 	}
-	if summary := envelope.Data.Summary(); !reflect.DeepEqual(envelope.Summary, summary) {
-		t.Fatalf("no-cache envelope summary = %#v, data summary = %#v", envelope.Summary, summary)
+	want := testreport.Summary{Total: wantNamedPasses, Passed: wantNamedPasses, DurationMS: envelope.Data.Summary().DurationMS}
+	if envelope.Summary != want {
+		t.Fatalf("no-cache envelope summary = %+v, want %+v", envelope.Summary, want)
 	}
 	return envelope.Data
 }

@@ -1,0 +1,9 @@
+Scratch Developer edition. ActivityEmailTrue is the API 62.0 Flow in
+internal/apextest/testdata/conformance/email_activity_routes/project.
+For each Apex API 50.0 through 68.0 deploy ObserveLoggedTask at that version.
+Run observe(248) and observe(249) from executeAnonymous at the same endpoint,
+inside a savepoint rolled back after both calls. Run each separately from
+a saved @IsTest method at the same API and transport its return value in
+System.assert(false, 'OBSERVED|' + result). Each input is repeated U+00E9.
+Task was queried by WhatId and EmailMessage by RelatedToId for the new Account.
+The prefix, repeat count and suffix columns losslessly encode Task.Subject.

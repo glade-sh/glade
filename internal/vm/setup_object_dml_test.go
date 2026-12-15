@@ -125,7 +125,7 @@ func TestSetupInsertRowRefusalClassification(t *testing.T) {
 				}
 				return
 			}
-			failures, err := machine.setupObjectDMLRefusal(tc.op, tc.records, tc.allOrNone, false)
+			failures, err := machine.setupObjectDMLRefusal(tc.op, tc.records, tc.allOrNone, false, machine.defaultAccessLevelMode())
 			message := ""
 			partialRow := len(failures) > 0
 			if err != nil {

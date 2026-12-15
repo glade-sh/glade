@@ -1,0 +1,22 @@
+APIs 50.0–68.0 use the existing Developer scratch-org routes. This run used the same two saved lookup cases plus anonymous and saved mixed partial inserts.
+ChatterExtension API 53.0: EXC System.TypeException: DML not allowed on ChatterExtension. The other observation was no two parents. The sequential rerun reached the DML case. The initial test stopped while creating lookup parents.
+ChatterExtension API 55.0: EXC System.TypeException: DML not allowed on ChatterExtension. The other observation was no two parents. The sequential rerun reached the DML case. The initial test stopped while creating lookup parents.
+ChatterExtension API 57.0: EXC System.TypeException: DML not allowed on ChatterExtension. The other observation was no two parents. The sequential rerun reached the DML case. The initial test stopped while creating lookup parents.
+ChatterExtension API 63.0: EXC System.TypeException: DML not allowed on ChatterExtension. The other observation was no two parents. The sequential rerun reached the DML case. The initial test stopped while creating lookup parents.
+ChatterExtension API 64.0: EXC System.TypeException: DML not allowed on ChatterExtension. The other observation was no two parents. The sequential rerun reached the DML case. The initial test stopped while creating lookup parents.
+ChatterExtension API 66.0: EXC System.TypeException: DML not allowed on ChatterExtension. The other observation was no two parents. The sequential rerun reached the DML case. The initial test stopped while creating lookup parents.
+
+Salesforce native run
+
+Source API versions: 50.0, 58.0, 62.0, 68.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+
+The mixed partial-insert follow-up used Developer scratch orgs for Execute
+Anonymous and deployed @IsTest methods at each listed API. The saved class
+API was verified through Tooling. Each case called Database.insert(records,
+false) with a Campaign and one of ChatterExtension, EmailServicesFunction,
+or Prompt, in both orders. Each anonymous case used a distinct Campaign name
+for its count query. The observations include ordered SaveResults, the Campaign
+count, and the DML statement and row deltas. Both scratch org deletions were
+confirmed.

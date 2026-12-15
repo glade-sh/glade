@@ -1,0 +1,17 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Execute Anonymous called a saved with-sharing capture class at the same API
+version. Tooling API confirmed the saved class versions. The scratch org ran
+as its administrator, with the three junction fixture objects and the existing
+system-mode seeder deployed. No field grant was assigned for IspJ__c.Value__c.
+
+The historical native class was reconstructed from the original 84 rows and
+the checked-in fixture. An API 62.0 control matched the historical case payloads
+after normalizing identities and disregarding order within query results,
+exception stack locations, and governor counters. The new captures retain
+observed row order, exception stacks, and governor counters. Each mutation
+rolled back before the next, and each run rolled back its seed records.

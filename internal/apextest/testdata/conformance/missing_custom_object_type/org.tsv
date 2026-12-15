@@ -21,3 +21,95 @@ present_custom	68.0	anonymous	True	True	ok	n/a	n/a	0
 present_test	62.0	istest	true	Passed	presentTypesCompile=Pass	62.0	n/a	n/a
 present_test	67.0	istest	true	Passed	presentTypesCompile=Pass	67.0	n/a	n/a
 present_test	68.0	istest	true	Passed	presentTypesCompile=Pass	68.0	n/a	n/a
+missing_object	50.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	50.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	50.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	50.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	51.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	51.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	51.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	51.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	52.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	52.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	52.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	52.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	53.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	53.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	53.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	53.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	54.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	54.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	54.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	54.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	55.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	55.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	55.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	55.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	56.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	56.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	56.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	56.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	57.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	57.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	57.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	57.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	58.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	58.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	58.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	58.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	59.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	59.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	59.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	59.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	60.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	60.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	60.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	60.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	61.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	61.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	61.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	61.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	63.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	63.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	63.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	63.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	64.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	64.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	64.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	64.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	65.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	65.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	65.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	65.0	anonymous	True	True	ok	n/a	n/a	0
+missing_object	66.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+missing_generic	66.0	anonymous	False	False	Invalid type: AbsentBuoy__c	n/a	n/a	0
+standard_control	66.0	anonymous	True	True	ok	n/a	n/a	0
+present_custom	66.0	anonymous	True	True	ok	n/a	n/a	0
+missing_test	61.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	61.0 (deployment metadata)	n/a	n/a
+missing_test	60.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	60.0 (deployment metadata)	n/a	n/a
+missing_test	59.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	59.0 (deployment metadata)	n/a	n/a
+missing_test	58.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	58.0 (deployment metadata)	n/a	n/a
+missing_test	57.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	57.0 (deployment metadata)	n/a	n/a
+missing_test	56.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	56.0 (deployment metadata)	n/a	n/a
+missing_test	55.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	55.0 (deployment metadata)	n/a	n/a
+missing_test	54.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	54.0 (deployment metadata)	n/a	n/a
+missing_test	53.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	53.0 (deployment metadata)	n/a	n/a
+missing_test	52.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	52.0 (deployment metadata)	n/a	n/a
+missing_test	51.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	51.0 (deployment metadata)	n/a	n/a
+missing_test	50.0	istest-checkonly	False	False	Invalid type: AbsentBuoy__c	50.0 (deployment metadata)	n/a	n/a
+present_test	53.0	istest	true	Passed	presentTypesCompile=Pass	53.0	n/a	n/a
+present_test	63.0	istest	true	Passed	presentTypesCompile=Pass	63.0	n/a	n/a
+present_test	61.0	istest	true	Passed	presentTypesCompile=Pass	61.0	n/a	n/a
+present_test	51.0	istest	true	Passed	presentTypesCompile=Pass	51.0	n/a	n/a
+present_test	65.0	istest	true	Passed	presentTypesCompile=Pass	65.0	n/a	n/a
+present_test	56.0	istest	true	Passed	presentTypesCompile=Pass	56.0	n/a	n/a
+present_test	50.0	istest	true	Passed	presentTypesCompile=Pass	50.0	n/a	n/a
+present_test	52.0	istest	true	Passed	presentTypesCompile=Pass	52.0	n/a	n/a
+present_test	57.0	istest	true	Passed	presentTypesCompile=Pass	57.0	n/a	n/a
+present_test	60.0	istest	true	Passed	presentTypesCompile=Pass	60.0	n/a	n/a
+present_test	54.0	istest	true	Passed	presentTypesCompile=Pass	54.0	n/a	n/a
+present_test	64.0	istest	true	Passed	presentTypesCompile=Pass	64.0	n/a	n/a
+present_test	66.0	istest	true	Passed	presentTypesCompile=Pass	66.0	n/a	n/a
+present_test	58.0	istest	true	Passed	presentTypesCompile=Pass	58.0	n/a	n/a
+present_test	55.0	istest	true	Passed	presentTypesCompile=Pass	55.0	n/a	n/a
+present_test	59.0	istest	true	Passed	presentTypesCompile=Pass	59.0	n/a	n/a

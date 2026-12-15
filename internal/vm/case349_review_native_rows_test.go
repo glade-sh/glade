@@ -39,7 +39,7 @@ func TestCase349DecimalScaleNativeRows(t *testing.T) {
 		}
 		count++
 	}
-	if count != 6 {
-		t.Fatalf("decimal native rows: got %d, want 6", count)
+	if count != 19*3 {
+		t.Fatalf("decimal native rows: got %d, want %d", count, 19*3)
 	}
 }

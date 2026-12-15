@@ -32,3 +32,7 @@ subquery order.
 
 On the pinned build the API 67.0 named childDml method produced 25 rows.
 Salesforce produced 20. The first difference was insert.parent.
+
+Follow-up capture 2026-12-06
+
+Replayed all three probe methods at source APIs 50.0–61.0 and 63.0–66.0 in the original Developer scratch-org shape. Each anonymous transaction ran at the matching API and rolled back after the operation markers. Synchronous tests at the same source APIs asserted every marker and value in order.

@@ -25,9 +25,10 @@ const (
 )
 
 type evalOptions struct {
-	convertPaymentRequest bool
-	mapEntryOwner         *heapMapLiteral
-	incrementResult       incrementResultMode
+	paymentContextOp ir.Op
+	mapEntryOwner    *heapMapLiteral
+	heapOperandBytes int
+	incrementResult  incrementResultMode
 }
 
 func (vm *VM) eval(expr ir.Expr, result *Result) (Value, error) {
@@ -35,8 +36,12 @@ func (vm *VM) eval(expr ir.Expr, result *Result) (Value, error) {
 }
 
 func (vm *VM) evalExpression(expr ir.Expr, opts evalOptions, result *Result) (Value, error) {
+	if opts.heapOperandBytes != 0 {
+		vm.heapSampleOperandBytes += opts.heapOperandBytes
+		defer func() { vm.heapSampleOperandBytes -= opts.heapOperandBytes }()
+	}
 	vm.heapEvalSeq++
-	if (vm.heapAccount != nil || vm.limits.heapProbed && vm.heapWindow) && (expr.Kind == ir.ExprSOQL || expr.Kind == ir.ExprCall &&
+	if (vm.heapAccount != nil || vm.limits.heapSampleCount != 0 && vm.heapWindow) && (expr.Kind == ir.ExprSOQL || expr.Kind == ir.ExprCall &&
 		strings.HasPrefix(expr.Callee, "__") && !vm.heapIncrementExpr(expr)) {
 		defer vm.suspendHeapAccount()()
 	}
@@ -116,7 +121,13 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		if vm.coverage != nil && expr.Right.StartPos > 0 {
 			vm.coverOperand(expr.Right.StartPos)
 		}
-		right, err := vm.eval(*expr.Right, result)
+		// Short-circuit operators consume their left operand before the right
+		// side executes. Eager operators still hold it when the right side samples.
+		var pending int
+		if expr.Operator != "&&" && expr.Operator != "||" && expr.Right.Kind != ir.ExprLiteral {
+			pending = vm.savedHelperOperandBytes(left)
+		}
+		right, err := vm.evalExpression(*expr.Right, evalOptions{heapOperandBytes: pending}, result)
 		if err != nil {
 			return Null, err
 		}
@@ -400,21 +411,29 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		args := make([]Value, 0, len(expr.Args))
 		var literal *heapMapLiteral
 		if len(expr.Args) != 0 && expr.Args[0].Callee == "__mapEntry" && strings.HasPrefix(callee, "newlit:") &&
-			isMapType(strings.TrimPrefix(callee, "newlit:")) && vm.hasNativeMapLiteralHeapSizes() {
+			isMapType(strings.TrimPrefix(callee, "newlit:")) && vm.hasNativeSavedHostedHeapSizes() {
 			literal = &heapMapLiteral{outer: vm.heapMapLiteral}
 			vm.heapMapLiteral = literal
 			defer func() { vm.heapMapLiteral = literal.outer }()
 		}
+		var pending int
 		for i, arg := range expr.Args {
 			value := String(arg.Value)
 			var err error
-			if !inlineQueryLocator || i != 0 {
-				value, err = vm.evalExpression(arg, evalOptions{mapEntryOwner: literal}, result)
+			if arg.Callee == "__postfix:++" && strings.HasPrefix(callee, "newlit:") && collectionBase(callee[len("newlit:"):]) == "List" {
+				element, _ := collectionElementType(strings.TrimPrefix(callee, "newlit:"))
+				value, err = vm.evalForType(arg, element, "", result)
+			} else if !inlineQueryLocator || i != 0 {
+				value, err = vm.evalExpression(arg, evalOptions{mapEntryOwner: literal, heapOperandBytes: pending}, result)
 			}
 			if err != nil {
 				return Null, err
 			}
 			args = append(args, plainNull(value))
+			// Collection literal elements are accounted for by the literal itself.
+			if i+1 < len(expr.Args) && opts.mapEntryOwner == nil && !strings.HasPrefix(callee, "newlit:") {
+				pending += vm.savedHelperOperandBytes(value)
+			}
 			if literal != nil {
 				literal.entries = args
 			}
@@ -434,7 +453,7 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 		}
 		// Evaluate arguments (including heap samples) in the caller's window.
 		// Opaque host dispatch can mutate backing storage without slot writes.
-		if (vm.heapAccount != nil || vm.limits.heapProbed && vm.heapWindow) && !vm.heapObservedCall(callee, receiver, args) {
+		if (vm.heapAccount != nil || vm.limits.heapSampleCount != 0 && vm.heapWindow) && !vm.heapObservedCall(callee, receiver, args) {
 			defer vm.suspendHeapAccount()()
 		}
 		if end := vm.heapOpaqueCall(callee, receiver, hasReceiver, args); end != nil {
@@ -482,8 +501,8 @@ func (vm *VM) evalExpr(expr ir.Expr, opts evalOptions, result *Result) (Value, e
 			if err := vm.paymentConstructorOutsideTestError(expr, args); err != nil {
 				return Null, err
 			}
-			if opts.convertPaymentRequest {
-				vm.convertPaymentFlowContextRequest(args)
+			if opts.paymentContextOp != "" {
+				vm.convertPaymentFlowContextRequest(opts.paymentContextOp, expr, args)
 			}
 			return vm.callConstructorWithNamedArgOrder(callee, args, namedArgs, namedArgOrder, result)
 		}
@@ -663,7 +682,7 @@ func (vm *VM) hasRuntimeReceiver(name string) bool {
 	return false
 }
 
-func (vm *VM) evalForType(expr ir.Expr, typeName string, convertPaymentRequest bool, result *Result) (Value, error) {
+func (vm *VM) evalForType(expr ir.Expr, typeName string, op ir.Op, result *Result) (Value, error) {
 	if expr.Kind == ir.ExprSOQL && typeName != "" {
 		defer vm.suspendHeapAccount()()
 		return vm.executeSOQLForType(expr.Value, typeName, result)
@@ -672,18 +691,31 @@ func (vm *VM) evalForType(expr ir.Expr, typeName string, convertPaymentRequest b
 		canonicalApexScalarType(typeName) == "Decimal" && vm.testContext != nil && vm.currentClassIsTest() {
 		return vm.evalIndexedIncrementExpression(expr, incrementResultDecimal, result)
 	}
-	return vm.evalExpression(expr, evalOptions{convertPaymentRequest: convertPaymentRequest}, result)
+	if (op == ir.OpDeclare || op == ir.OpAssign) && paymentFlowContextInitializer(typeName, expr) {
+		return vm.evalExpression(expr, evalOptions{paymentContextOp: op}, result)
+	}
+	return vm.eval(expr, result)
 }
 
 func (vm *VM) evalForAssignment(name string, expr ir.Expr, result *Result) (Value, error) {
 	if expr.Kind == ir.ExprSOQL || strings.EqualFold(expr.Callee, "new:commercepayments.PaymentGatewayContext") {
 		typeName := vm.assignmentTargetType(name)
-		return vm.evalForType(expr, typeName, paymentFlowContextInitializer(typeName, expr), result)
+		return vm.evalForType(expr, typeName, ir.OpAssign, result)
 	}
 	return vm.eval(expr, result)
 }
 
 func (vm *VM) evalBinary(op string, left, right Value, result *Result) (Value, error) {
+	// A consumed final-map increment can leave its receiver in a Long local.
+	// A numeric consumer faults when it attempts to use that receiver as a number.
+	// NATIVE g2p_final_map_consumers/org.tsv:21 named 50.0 (addition),
+	// :59 (ordered comparison) and :97 (equality).
+	if objectHeldAsLong(left) && isNumeric(right) {
+		switch op {
+		case "+", ">", "==":
+			return Null, NewUncatchablePlatformFault("Internal Salesforce.com Error")
+		}
+	}
 	switch op {
 	case "+":
 		if value, ok, err := platformDateArithmetic("+", left, right); ok || err != nil {
@@ -703,7 +735,11 @@ func (vm *VM) evalBinary(op string, left, right Value, result *Result) (Value, e
 				return Null, err
 			}
 			rightText = concatStringText(right, rightText)
-			return concatApexStrings(leftText, rightText)
+			value, err := concatApexStrings(leftText, rightText)
+			if err == nil && leftText != "" && rightText != "" {
+				err = vm.checkHeapStringAllocation(len(value.Text))
+			}
+			return value, err
 		}
 		return evalBinary(op, left, right)
 	case "-":
@@ -946,6 +982,40 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 		}
 		return next, nil
 	}
+	if target != nil && target.Left != nil && target.Left.Kind == ir.ExprCall && target.Operator == "[]" && len(target.Args) == 1 {
+		// A list reached through a call (Map.get) is a shared reference: the
+		// element updates in place.
+		// NATIVE index -1 reaches ListException g2p_final_collection_increment/org.tsv:402 anonymous 62.0
+		receiver, err := vm.eval(*target.Left, result)
+		if err != nil {
+			return Null, err
+		}
+		index, err := vm.eval(target.Args[0], result)
+		if err != nil {
+			return Null, err
+		}
+		if receiver.Kind != ValueList || index.Kind != ValueInt {
+			return Null, fmt.Errorf("%s requires List integer index target", expr.Callee)
+		}
+		i := int(index.Int)
+		if i < 0 || i >= len(receiver.List) {
+			return Null, listIndexException(i)
+		}
+		current := receiver.List[i]
+		operator := "+"
+		if strings.HasSuffix(expr.Callee, "--") {
+			operator = "-"
+		}
+		next, err := evalBinary(operator, current, Int(1))
+		if err != nil {
+			return Null, err
+		}
+		vm.setListElement(receiver, i, next)
+		if strings.HasPrefix(expr.Callee, "__postfix:") {
+			return current, nil
+		}
+		return next, nil
+	}
 	if target == nil || target.Left == nil || target.Left.Kind != ir.ExprVariable || len(target.Args) != 1 {
 		return Null, fmt.Errorf("%s requires assignable variable target", expr.Callee)
 	}
@@ -979,7 +1049,9 @@ func (vm *VM) evalIndexedIncrementExpression(expr ir.Expr, mode incrementResultM
 	if mode == incrementResultDecimal {
 		element, _ := collectionElementType(receiver.Type)
 		if canonicalApexScalarType(element) == "Decimal" {
-			return Null, NewUncatchablePlatformFault("Internal Salesforce Error")
+			category := "Internal Salesforce Error"
+			message := fmt.Sprintf("%s: %d-%d (1451946182) (1451946182)", category, rand.Int32(), 1+rand.Int32N(9_999_999))
+			return Null, &RuntimeError{Type: "RuntimeError", Message: message, exceptionMessage: &category, PlatformFault: true}
 		}
 	}
 	// Consuming the result of an Integer list element increment faults before

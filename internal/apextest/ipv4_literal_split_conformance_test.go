@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -26,8 +27,8 @@ func TestLiteralSplitNativeStringAndPatternAnonymousAndIsTestRoutes(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatalf("native row count=%d want 4 plus header", len(rows)-1)
+	if len(rows) != 1+19*2 {
+		t.Fatalf("native row count=%d want 38 plus header", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
@@ -110,7 +111,8 @@ func TestLiteralSplitNativeStringAndPatternAnonymousAndIsTestRoutes(t *testing.T
 			}
 		})
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, context := range []string{"anonymous", "isTest"} {
 			if !seen[api+"/"+context] {
 				t.Fatal("missing native cell")

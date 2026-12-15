@@ -10,11 +10,14 @@ import (
 )
 
 func TestApplicationMenuVisibilityNativeConformance(t *testing.T) {
-	runApplicationMenuConformance(t, "application_menu_visibility", "MenuInventoryProbe", "InventoryObservationException", 10, []string{"all_rows", "narrow_rows", "filtered_rows"})
+	runApplicationMenuConformance(t, "application_menu_visibility", "MenuInventoryProbe", "InventoryObservationException", 10, []string{"all_rows", "narrow_rows", "filtered_rows"}, []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0",
+		"60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0",
+	})
 }
 
 func TestApplicationMenuSharingNativeConformance(t *testing.T) {
-	runApplicationMenuConformance(t, "application_menu_sharing", "MenuInventorySharingProbe", "InventorySharingObservationException", 2, []string{"list_size", "count"})
+	runApplicationMenuConformance(t, "application_menu_sharing", "MenuInventorySharingProbe", "InventorySharingObservationException", 2, []string{"list_size", "count"}, []string{"62.0", "67.0", "68.0"})
 }
 
 func TestApplicationMenuMemoryCacheRefreshesMetadata(t *testing.T) {
@@ -128,7 +131,7 @@ private class UnrelatedTest {
 	}
 }
 
-func runApplicationMenuConformance(t *testing.T, family, className, exceptionName string, caseCount int, columns []string) {
+func runApplicationMenuConformance(t *testing.T, family, className, exceptionName string, caseCount int, columns, apis []string) {
 	t.Helper()
 	const metadata = "testdata/conformance/application_menu_visibility"
 	fixture := filepath.Join("testdata/conformance", family)
@@ -137,8 +140,27 @@ func runApplicationMenuConformance(t *testing.T, family, className, exceptionNam
 		cases[c["case"]] = c
 	}
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
-	if len(cases) != caseCount || len(rows) != 3*len(cases) {
-		t.Fatalf("incomplete capture: %d cases, %d rows", len(cases), len(rows))
+	if len(cases) != caseCount {
+		t.Fatalf("incomplete capture: %d cases, want %d", len(cases), caseCount)
+	}
+	rowsByAPI := make(map[string]map[string]bool, len(apis))
+	for _, api := range apis {
+		rowsByAPI[api] = map[string]bool{}
+	}
+	for _, row := range rows {
+		api, name := row["api"], row["case"]
+		if rowsByAPI[api] == nil || cases[name] == nil {
+			t.Fatalf("invalid native row %v", row)
+		}
+		if rowsByAPI[api][name] {
+			t.Fatalf("duplicate case %s at API %s", name, api)
+		}
+		rowsByAPI[api][name] = true
+	}
+	for api, observed := range rowsByAPI {
+		if len(observed) != caseCount {
+			t.Fatalf("incomplete capture at %s: %d rows, want %d", api, len(observed), caseCount)
+		}
 	}
 	for _, row := range rows {
 		t.Run(row["case"]+"/"+row["api"], func(t *testing.T) {

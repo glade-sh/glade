@@ -1,0 +1,2 @@
+Follow-up capture: 2026-12-07 UTC in a Developer scratch org.
+Added APIs 50.0–61.0 and 63.0–66.0. At each of S0, S1, and S2, ran context, fields, and objects on the existing anonymous and named routes. The new rows inline each debug carrier’s decoded observation in outcome_or_value. Verified the native manifest and SHA-256 before removing identifiers, transport attributes, and the unredacted assertion carrier. The inline digest covers the scrubbed observation.

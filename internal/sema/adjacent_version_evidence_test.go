@@ -1,9 +1,14 @@
 package sema
 
 import (
+	"encoding/csv"
 	"fmt"
+	"os"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
 func TestAdjacentVersionEvidenceDiagnosticFallback(t *testing.T) {
@@ -46,6 +51,60 @@ func TestAdjacentVersionEvidenceDiagnosticFallback(t *testing.T) {
 			}
 			if found != tc.want {
 				t.Fatalf("native message present = %v, want %v; diagnostics=%#v", found, tc.want, result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestSavedClassIterableInstanceofNativeConformance(t *testing.T) {
+	const path = "testdata/conformance/iterable-instanceof-diagnostic/saved-class-60-61/org.tsv"
+	f, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	reader := csv.NewReader(f)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 15 || len(rows[0]) != 8 {
+		t.Fatalf("expected fourteen native results, got %v", rows)
+	}
+	for _, row := range rows[1:] {
+		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+			want := row[5]
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": row[7]}, row[1])
+			saved, err := strconv.ParseBool(row[2])
+			if err != nil || saved == result.HasErrors() {
+				t.Fatalf("native saved=%s, local diagnostics=%+v", row[2], result.Diagnostics)
+			}
+			count := 0
+			other := ""
+			for _, d := range result.Diagnostics {
+				if d.Severity != diagnostic.Error {
+					continue
+				}
+				if !strings.Contains(d.NativeMessage, "Operation instanceof is always true") &&
+					!strings.Contains(d.Message, "instanceof comparison") {
+					if other != "" || d.NativeMessage == "" {
+						t.Fatalf("unexpected diagnostic: %+v", d)
+					}
+					other = d.NativeMessage
+					continue
+				}
+				count++
+				if d.NativeMessage != want || d.Range == nil ||
+					strconv.Itoa(d.Range.Start.Line) != row[3] || strconv.Itoa(d.Range.Start.Column) != row[4] {
+					t.Fatalf("Iterable diagnostic = %+v, want %q at %s:%s", d, want, row[3], row[4])
+				}
+			}
+			if other != row[6] {
+				t.Fatalf("other diagnostic = %q, want %q", other, row[6])
+			}
+			if want != "" && count != 1 {
+				t.Fatalf("expected one matching Iterable diagnostic, got %d; diagnostics=%+v", count, result.Diagnostics)
 			}
 		})
 	}

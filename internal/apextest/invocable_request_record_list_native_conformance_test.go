@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -20,7 +21,8 @@ func TestInvocableRequestRecordListNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(rows) != 13 || rows[0] != "api\troute\tprobe\tobservation" {
+	apis := nativeAPIs50Through68()
+	if len(rows) != len(apis)*4+1 || rows[0] != "api\troute\tprobe\tobservation" {
 		t.Fatal("incomplete native record-list capture")
 	}
 	seen := map[string]bool{}
@@ -31,7 +33,7 @@ func TestInvocableRequestRecordListNativeConformance(t *testing.T) {
 		}
 		api, route, probe := columns[0], columns[1], columns[2]
 		key := api + "/" + route + "/" + probe
-		if seen[key] || (api != "62.0" && api != "67.0" && api != "68.0") || (route != "anonymous" && route != "istest") || (probe != "records" && probe != "defaults") {
+		if seen[key] || !slices.Contains(apis, api) || (route != "anonymous" && route != "istest") || (probe != "records" && probe != "defaults") {
 			t.Fatalf("unexpected capture %s", key)
 		}
 		seen[key] = true

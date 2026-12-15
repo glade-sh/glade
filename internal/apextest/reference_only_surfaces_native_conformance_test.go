@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -25,9 +26,9 @@ func TestReferenceOnlySurfacesNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/reference_only_surfaces"
 	cases := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "cases.tsv"), 2)
 	rows := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "org.tsv"), 5)
-	// The 2026-11-05 Winter '27 org agrees with org.tsv on every isTest row at
-	// API 62 through 67 and adds API 68, which equals API 67.
-	rows = append(rows, referenceOnlySurfacesAPI68Rows(t, fixture, rows)...)
+	// The 2026-11-05 capture supplies the API 68 isTest rows until both
+	// routes are recaptured in org.tsv.
+	archived68 := referenceOnlySurfacesAPI68Rows(t, fixture, rows)
 	bodies := make(map[string]string)
 	for _, row := range cases[1:] {
 		if _, dup := bodies[row[0]]; dup {
@@ -36,10 +37,11 @@ func TestReferenceOnlySurfacesNativeConformance(t *testing.T) {
 		bodies[row[0]] = row[1]
 	}
 	byAPI := make(map[string][][]string)
-	seen := make(map[string]bool)
+	seen := make(map[string][]string)
+	supported := nativeAPIs50Through68()
 	for _, row := range rows[1:] {
 		key := strings.Join(row[:3], "/")
-		if seen[key] || bodies[row[2]] == "" || row[1] != "anonymous" && row[1] != "isTest" {
+		if seen[key] != nil || !slices.Contains(supported, row[0]) || bodies[row[2]] == "" || row[1] != "anonymous" && row[1] != "isTest" {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		switch row[3] {
@@ -51,17 +53,34 @@ func TestReferenceOnlySurfacesNativeConformance(t *testing.T) {
 		default:
 			t.Fatalf("unknown native outcome: %v", row)
 		}
-		seen[key] = true
+		seen[key] = row
 		byAPI[row[0]] = append(byAPI[row[0]], row)
+	}
+	for _, row := range archived68 {
+		observed := seen[strings.Join(row[:3], "/")]
+		if observed == nil {
+			byAPI["68.0"] = append(byAPI["68.0"], row)
+		} else if !slices.Equal(observed, row) {
+			t.Fatalf("API 68 recapture %v; 2026-11-05 capture %v", observed, row)
+		}
+	}
+	for _, api := range supported[12:] {
+		if len(byAPI[api]) == 0 {
+			t.Fatalf("missing historical API %s", api)
+		}
+	}
+	for api, captured := range byAPI {
+		if api < "62.0" || api == "68.0" && len(captured) > len(archived68) {
+			if want := 2 * len(bodies); len(captured) != want {
+				t.Fatalf("API %s has %d native rows, want %d", api, len(captured), want)
+			}
+		}
 	}
 	apis := make([]string, 0, len(byAPI))
 	for api := range byAPI {
 		apis = append(apis, api)
 	}
 	sort.Strings(apis)
-	if len(apis) != 7 {
-		t.Fatalf("native APIs=%v", apis)
-	}
 	compileMatches := func(t *testing.T, analysis sema.Result, row []string) bool {
 		t.Helper()
 		if row[3] != "COMPILE_ERROR" {

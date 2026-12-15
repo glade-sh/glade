@@ -1,0 +1,7 @@
+Owned synthetic named-test fixtures deployed to a fresh Developer scratch org.
+Each Apex test class had a distinct API-number suffix and a matching component API. The regression expands the two source templates into the same versioned classes.
+The Metadata deployment used API 68.0. No field permission was granted on GdRecord__c.Gate__c.
+The native command was sf apex run test --class-names <class> --synchronous --api-version <class API> --result-format json --json.
+The CLI command and its TestRunService.runTestCommand implementation used the same synchronous named-class flags and JSON reporter. API 50.0 returned byte-identical named result rows through both.
+The final columns preserve the exact Outcome and JSON-encoded Message from each named result.
+The default and explicit classes use field-free insert controls. Every method runs in its own test transaction.

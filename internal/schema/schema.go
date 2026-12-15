@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/project"
 )
@@ -26,9 +27,22 @@ type Schema struct {
 type Object struct {
 	Name    string `json:"name"`
 	Partial bool   `json:"partial,omitempty"`
+	// DeploymentOrdinal preserves local object source order through schema
+	// sorting. Zero means no deployment order was supplied.
+	DeploymentOrdinal int `json:"deploymentOrdinal,omitempty"`
 	// FieldsComplete is an explicit snapshot assertion that the object's
 	// field list is complete. Omission keeps unknown fields open.
 	FieldsComplete bool `json:"fieldsComplete,omitempty"`
+	// FieldsWithheld marks an analysis copy whose fields were removed because
+	// the running user cannot see them. Its empty field list is a complete
+	// answer, not missing metadata to infer from references.
+	FieldsWithheld bool `json:"-"`
+	// WithheldFields names the platform-provided fields of this object the
+	// running user cannot see in an analysis copy. They resolve as unknown.
+	WithheldFields []string `json:"-"`
+	// WithheldFieldsOnly marks an analysis entry added to carry field visibility
+	// for a standard object that has no project schema entry.
+	WithheldFieldsOnly bool `json:"-"`
 	// CompleteSnapshot binds a verified assertion to this schema generation.
 	// Both flags are required so older inferred markers remain open.
 	CompleteSnapshot       bool              `json:"completeSnapshot,omitempty"`
@@ -131,7 +145,9 @@ type NameField struct {
 type Field struct {
 	Name string `json:"name"`
 	// File is the declaring metadata source, retained through schema projections.
-	File                          string             `json:"-"`
+	File       string              `json:"-"`
+	FieldStart diagnostic.Position `json:"-"`
+
 	GeneratedRecentAccess         bool               `json:"generatedRecentAccess,omitempty"`
 	Label                         string             `json:"label,omitempty"`
 	InlineHelpText                string             `json:"inlineHelpText,omitempty"`
@@ -323,7 +339,17 @@ type nameFieldXML struct {
 	Length        int    `xml:"length"`
 }
 
+// Metadata API reports the position immediately after the opening <fields>
+// tag in a CustomObject. The standalone CustomField opening is its source equivalent.
+func (field *customFieldXML) UnmarshalXML(dec *xml.Decoder, start xml.StartElement) error {
+	line, column := dec.InputPos()
+	field.start = diagnostic.Position{Line: line, Column: column, Offset: int(dec.InputOffset())}
+	type plainField customFieldXML
+	return dec.DecodeElement((*plainField)(field), &start)
+}
+
 type customFieldXML struct {
+	start                    diagnostic.Position
 	FullName                 string             `xml:"fullName"`
 	Label                    string             `xml:"label"`
 	InlineHelpText           string             `xml:"inlineHelpText"`
@@ -462,6 +488,12 @@ func (o Object) HasCompleteFieldSnapshot() bool {
 	return !o.Partial && o.FieldsComplete && o.CompleteSnapshot
 }
 
+// TracksCustomObjectDeploymentOrder identifies the unnamespaced custom
+// objects and settings ordered by deployment in global describe.
+func TracksCustomObjectDeploymentOrder(name string) bool {
+	return strings.Count(name, "__") == 1 && strings.HasSuffix(strings.ToLower(name), "__c")
+}
+
 func LoadProject(p project.Project) (Schema, error) {
 	byName := make(map[string]*Object)
 	indexes := make(map[*Object]*memberIndexes)
@@ -476,12 +508,18 @@ func LoadProject(p project.Project) (Schema, error) {
 		return Schema{}, err
 	}
 
-	for _, path := range p.ObjectFiles {
+	for i, path := range p.ObjectFiles {
 		object, err := loadObject(path, p)
 		if err != nil {
 			return Schema{}, err
 		}
+		if TracksCustomObjectDeploymentOrder(object.Name) {
+			object.DeploymentOrdinal = p.ObjectFileDeploymentOrdinal(i)
+		}
 		if existing, ok := byName[object.Name]; ok {
+			if ordinal := object.DeploymentOrdinal; ordinal != 0 && (existing.DeploymentOrdinal == 0 || ordinal < existing.DeploymentOrdinal) {
+				existing.DeploymentOrdinal = ordinal
+			}
 			mergeObjectMetadataIndexed(existing, object, indexesFor(existing))
 		} else {
 			byName[object.Name] = &object
@@ -613,7 +651,15 @@ func LoadProject(p project.Project) (Schema, error) {
 	}
 	addCustomAddressComponentFields(byName)
 	addPersonContactAliases(byName, project.OrgShapeFeatures(p.Root))
-	addScratchDefaultRecordTypes(byName, project.ScratchObjectDefaultRecordTypes(p.Root))
+	recordTypes, caseModel := project.ScratchObjectDefaults(p.Inputs(), p.Root)
+	addScratchDefaultRecordTypes(byName, recordTypes)
+	if !p.DependencyView && strings.EqualFold(caseModel, "Read") {
+		if cases := byName["Case"]; cases == nil {
+			byName["Case"] = &Object{Name: "Case", SharingModel: "Read", Partial: true}
+		} else if cases.SharingModel == "" {
+			cases.SharingModel = "Read"
+		}
+	}
 	addReferencedCustomObjects(byName)
 
 	records := make([]CustomMetadataRecord, 0, len(p.CustomMetadataFiles))
@@ -945,7 +991,8 @@ func loadObject(path string, p project.Project) (Object, error) {
 		return Object{}, err
 	}
 	var raw customObjectXML
-	if err := xml.Unmarshal(escapeBareAmpersands(data), &raw); err != nil {
+	escaped, expansions := escapeMetadataXML(data)
+	if err := xml.Unmarshal(escaped, &raw); err != nil {
 		return Object{}, err
 	}
 	object := Object{
@@ -969,6 +1016,7 @@ func loadObject(path string, p project.Project) (Object, error) {
 	object.ExternalSharingModel = strings.TrimSpace(raw.ExternalSharing)
 	object.SharingReasons, object.SharingReasonLabels = loadSharingReasons(path, p)
 	for _, rawField := range raw.Fields {
+		rawField.start = expansions.sourcePosition(rawField.start)
 		field := fieldFromXML(rawField, "")
 		field.File = path
 		if field.Name != "" {
@@ -1043,9 +1091,11 @@ func loadField(read func(string) ([]byte, error), path string) (Field, error) {
 		return Field{}, err
 	}
 	var raw customFieldXML
-	if err := xml.Unmarshal(escapeBareAmpersands(data), &raw); err != nil {
+	escaped, expansions := escapeMetadataXML(data)
+	if err := xml.Unmarshal(escaped, &raw); err != nil {
 		return Field{}, err
 	}
+	raw.start = expansions.sourcePosition(raw.start)
 	field := fieldFromXML(raw, trimMetadataSuffix(filepath.Base(path), ".field-meta.xml"))
 	field.File = path
 	return field, nil
@@ -1087,6 +1137,7 @@ func fieldFromXML(raw customFieldXML, fallback string) Field {
 	}
 	return Field{
 		Name:                          name,
+		FieldStart:                    raw.start,
 		Label:                         raw.Label,
 		InlineHelpText:                strings.TrimSpace(raw.InlineHelpText),
 		Type:                          fieldType,
@@ -1542,11 +1593,33 @@ func objectNameFromValidationRulePath(path string) string {
 var validEntityRE = regexp.MustCompile(`^(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);`)
 
 func escapeBareAmpersands(data []byte) []byte {
+	escaped, _ := escapeMetadataXML(data)
+	return escaped
+}
+
+// Offsets immediately after each bare ampersand expanded into "&amp;".
+type ampersandExpansions []int
+
+func (expanded ampersandExpansions) sourcePosition(pos diagnostic.Position) diagnostic.Position {
+	if len(expanded) == 0 {
+		return pos
+	}
+	lineStart := pos.Offset - pos.Column + 1
+	beforeLine := sort.SearchInts(expanded, lineStart)
+	beforeCaret := sort.SearchInts(expanded, pos.Offset+1)
+	const extra = len("&amp;") - len("&")
+	pos.Column -= extra * (beforeCaret - beforeLine)
+	pos.Offset -= extra * beforeCaret
+	return pos
+}
+
+func escapeMetadataXML(data []byte) ([]byte, ampersandExpansions) {
 	if bytes.IndexByte(data, '&') < 0 {
-		return data
+		return data, nil
 	}
 	s := string(data)
 	var out strings.Builder
+	var expansions ampersandExpansions
 	for {
 		idx := strings.Index(s, "&")
 		if idx == -1 {
@@ -1559,9 +1632,10 @@ func escapeBareAmpersands(data []byte) []byte {
 			out.WriteString("&")
 		} else {
 			out.WriteString("&amp;")
+			expansions = append(expansions, out.Len())
 		}
 	}
-	return []byte(out.String())
+	return []byte(out.String()), expansions
 }
 
 func metadataScale(scale *int) int {

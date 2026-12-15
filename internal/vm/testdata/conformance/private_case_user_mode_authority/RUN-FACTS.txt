@@ -1,0 +1,13 @@
+December 7, 2026. A Developer scratch org with both Case sharing models
+set to Private ran both existing Apex bodies at APIs 50.0–62.0.
+@IsTest classes used System.runAs with Standard Users. Execute Anonymous
+authenticated as the Standard User actor. An administrator seeded the
+three Cases and the actor’s Manual Edit share. The anonymous share
+target was a public group. The transfer case preserved a pre-existing
+Read share held by that group in anonymous Apex and a second Standard
+User in saved Apex. The scratch org had two active Salesforce licenses.
+
+For APIs 50.0–57.0, the user-mode statement in each body raised an
+uncaught System.SecurityException. The observations retain its type
+and row status. At APIs 58.0–62.0 both bodies completed. The new 62.0
+observations matched the retained rows on both routes.

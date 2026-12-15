@@ -2,3 +2,4 @@ Captured 2026-11-22 in a fresh 30-day Developer scratch org; deleted and deletio
 Lead internal sharing model Read; no external model. The Lead belongs to the scratch administrator.
 A scratch Standard User was created and authenticated using the Salesforce CLI. A permission set granted API Enabled, Author Apex, View Setup, Modify Metadata and View Roles so that user could execute anonymous Apex.
 The same user ran the observation at APIs 62.0 and 67.0 in separate requests. Both caught the exception shown in org.tsv.
+2026-12-06. Ran the unchanged observer as a separate Standard User with the same permission grants after Lead sharing recalculation. Each added API reported the update exception.

@@ -1,0 +1,8 @@
+@IsTest
+private class FlowForm_a {
+    @IsTest
+    static void run() {
+        Type t = Flow.Interview.ExistingFlow.class;
+        System.debug(t);
+    }
+}

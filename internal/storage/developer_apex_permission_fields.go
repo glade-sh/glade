@@ -53,3 +53,56 @@ func developerApexPermissionField(object, name string) Field {
 func DeveloperApexPermissionFields(object string, api int) map[string]Field {
 	return developerApexPermissionFields()[api][strings.ToLower(object)]
 }
+
+// DeveloperPermissionToken describes the two versioned direct-token families
+// in g2p_permission_tokens. Early Apex exposes them as inaccessible Boolean
+// tokens even though neither is a member of the describe map.
+func DeveloperPermissionToken(object, name string, api int) (field Field, present, observed bool) {
+	if api < 50 || api > 68 || (!strings.EqualFold(object, "Profile") && !strings.EqualFold(object, "PermissionSet")) {
+		return Field{}, false, false
+	}
+	var canonical string
+	var first int
+	switch strings.ToLower(name) {
+	case "permissionsacceptinboundbundling":
+		canonical, first = "PermissionsAcceptInboundBundling", 67
+	case "permissionsheadlessplatforminteractions":
+		canonical, first = "PermissionsHeadlessPlatformInteractions", 68
+	default:
+		return Field{}, false, false
+	}
+	if api >= 56 && api < first {
+		return Field{}, false, true
+	}
+	field = developerApexPermissionField(object, canonical)
+	field.Type, field.DisplayType = FieldBoolean, "BOOLEAN"
+	field.Nillable = BoolFlag(false)
+	accessible := api >= first
+	field.Accessible, field.Createable, field.Updateable = BoolFlag(accessible), BoolFlag(accessible), BoolFlag(accessible)
+	return field, true, true
+}
+
+// DeveloperPermissionNameKnown checks the standard catalog and captured Apex
+// inventories before rejecting an otherwise unresolved direct permission token.
+func DeveloperPermissionNameKnown(object, name string) bool {
+	if _, ok := standardDescribeFieldForName(object, name); ok {
+		return true
+	}
+	key := strings.ToLower(name)
+	for _, inventory := range developerApexPermissionFields() {
+		if _, ok := inventory[strings.ToLower(object)][key]; ok {
+			return true
+		}
+	}
+	for field := range StandardAPI68DescribeFields("P0", object, true) {
+		if strings.EqualFold(name, field) {
+			return true
+		}
+	}
+	for field := range developerAPI68PermissionFieldDefinitions()[strings.ToLower(object)] {
+		if strings.EqualFold(name, field) {
+			return true
+		}
+	}
+	return false
+}

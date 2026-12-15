@@ -4,3 +4,4 @@ merge_primitives_capture=2026-12-01
 merge_primitives_routes=anonymous getContentAsPDF on an HTML page, anonymous getContent on a renderAs=pdf page, and matching IsTest calls
 merge_primitives_versions=Apex 62.0 and 67.0; Visualforce 59.0 and 67.0 respectively
 merge_primitives_observer=pdftotext extracts visible lines; Apex test assertions report exception type and message
+2026-12-06 capture: all nine shapes ran through anonymous Apex and named tests at each newly added API in one Developer scratch org. The deployed Apex and Visualforce sources were both pinned to the added API. The page and class names were suffixed per API so the copies could coexist.

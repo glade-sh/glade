@@ -54,6 +54,12 @@ func ID18(text string) string {
 	return string(out)
 }
 
+// HasInvalidChecksum reports whether an 18-character ID has a suffix that
+// disagrees with its case-sensitive first 15 characters.
+func (id ID) HasInvalidChecksum() bool {
+	return len(id) == 18 && ID18(string(id[:15])) != string(id)
+}
+
 // IDIdentityKey preserves the case-sensitive record identity used by IDsEqual.
 func IDIdentityKey(id ID) ID {
 	if len(id) >= 15 {

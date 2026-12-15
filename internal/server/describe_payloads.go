@@ -91,6 +91,13 @@ func describePayload(def storage.ObjectDefinition, org *storage.OrgState) map[st
 	}
 }
 
+func applyChangeEventDescribeCapabilities(payload map[string]any, def storage.ObjectDefinition, createable bool) {
+	if storage.IsChangeEventObject(def) || (strings.HasSuffix(def.APIName, "ChangeEvent") && storage.IsKnownStandardObject(def.APIName)) {
+		payload["queryable"], payload["createable"] = false, createable
+		payload["updateable"], payload["deletable"] = false, false
+	}
+}
+
 func describeFieldPayload(field storage.Field) map[string]any {
 	createable := field.Type != storage.FieldID && field.Type != storage.FieldCalculated
 	if field.Createable != nil {
@@ -265,6 +272,39 @@ func describeFieldLength(field storage.Field) int {
 		return 0
 	default:
 		return 0
+	}
+}
+
+func applyRESTIndependentPicklistFacets(payload map[string]any, definition storage.ObjectDefinition, field storage.Field, profile string) {
+	if field.PicklistController != "" {
+		return
+	}
+	entries, _ := payload["picklistValues"].([]map[string]any)
+	if len(entries) == 0 {
+		return
+	}
+	nameType := definition.APIName == "Name" && field.APIName == "Type"
+	if profile != "P0" && profile != "P1" && !(profile == "PU" && nameType) {
+		return
+	}
+
+	var nullLabels map[string]bool
+	if profile == "P0" && nameType && !field.PicklistValuesConfigured {
+		nullLabels = make(map[string]bool)
+		// A value is unlabeled only when no saved entry for it has a label.
+		for _, value := range field.PicklistValues {
+			if value.Label != "" {
+				nullLabels[value.Value] = false
+			} else if _, seen := nullLabels[value.Value]; !seen {
+				nullLabels[value.Value] = true
+			}
+		}
+	}
+	for _, entry := range entries {
+		entry["validFor"] = nil
+		if value, _ := entry["value"].(string); nullLabels[value] {
+			entry["label"] = nil
+		}
 	}
 }
 
@@ -847,11 +887,13 @@ func recordPayloadWithProjection(record storage.Record, version string, objectNa
 			if name == "Id" {
 				continue
 			}
-			if value, ok := record.Fields[name]; ok {
+			if system := restSystemField(record.System, name); system != "" {
+				out[name] = system
+			} else if value, ok := record.Fields[name]; ok {
 				out[name] = storageValueJSON(value)
-				continue
+			} else {
+				out[name] = nil
 			}
-			out[name] = nil
 		}
 		return out
 	}

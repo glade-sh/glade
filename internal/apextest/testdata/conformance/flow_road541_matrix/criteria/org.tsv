@@ -31,3 +31,243 @@ eb_test	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Fai
 ec_test	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	67.0	n/a	n/a
 rv_anonymous	63.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	63.0	n/a	0
 rv_test	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	63.0	n/a	n/a
+pl_anonymous	50.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	50.0	n/a	0
+rv_anonymous	50.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	50.0	n/a	0
+mv_anonymous	50.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	50.0	n/a	0
+pb_anonymous	50.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	50.0	n/a	0
+ea_anonymous	50.0	anonymous	False	False	Deploy error: CritEA: Property 'flowTransactionModel' not valid in version 50.0	50.0	n/a	n/a
+eb_anonymous	50.0	anonymous	False	False	Deploy error: CritEB: Property 'flowTransactionModel' not valid in version 50.0	50.0	n/a	n/a
+ec_anonymous	50.0	anonymous	False	False	Deploy error: CritEC: Property 'flowTransactionModel' not valid in version 50.0	50.0	n/a	n/a
+pl_test	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	50.0	n/a	n/a
+rv_test	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	50.0	n/a	n/a
+mv_test	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	50.0	n/a	n/a
+pb_test	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	50.0	n/a	n/a
+pbcustom_test	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	50.0	n/a	n/a
+ea_test	50.0	istest	false	Failed	Deploy error: CritEA: Property 'flowTransactionModel' not valid in version 50.0	50.0	n/a	n/a
+eb_test	50.0	istest	false	Failed	Deploy error: CritEB: Property 'flowTransactionModel' not valid in version 50.0	50.0	n/a	n/a
+ec_test	50.0	istest	false	Failed	Deploy error: CritEC: Property 'flowTransactionModel' not valid in version 50.0	50.0	n/a	n/a
+pl_anonymous	51.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	51.0	n/a	0
+rv_anonymous	51.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	51.0	n/a	0
+mv_anonymous	51.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	51.0	n/a	0
+pb_anonymous	51.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	51.0	n/a	0
+ea_anonymous	51.0	anonymous	False	False	Deploy error: CritEA: Property 'nameSegment' not valid in version 51.0	51.0	n/a	n/a
+eb_anonymous	51.0	anonymous	False	False	Deploy error: CritEB: Property 'nameSegment' not valid in version 51.0	51.0	n/a	n/a
+ec_anonymous	51.0	anonymous	False	False	Deploy error: CritEC: Property 'nameSegment' not valid in version 51.0	51.0	n/a	n/a
+pl_test	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	51.0	n/a	n/a
+rv_test	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	51.0	n/a	n/a
+mv_test	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	51.0	n/a	n/a
+pb_test	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	51.0	n/a	n/a
+pbcustom_test	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	51.0	n/a	n/a
+ea_test	51.0	istest	false	Failed	Deploy error: CritEA: Property 'nameSegment' not valid in version 51.0	51.0	n/a	n/a
+eb_test	51.0	istest	false	Failed	Deploy error: CritEB: Property 'nameSegment' not valid in version 51.0	51.0	n/a	n/a
+ec_test	51.0	istest	false	Failed	Deploy error: CritEC: Property 'nameSegment' not valid in version 51.0	51.0	n/a	n/a
+pl_anonymous	52.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	52.0	n/a	0
+rv_anonymous	52.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	52.0	n/a	0
+mv_anonymous	52.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	52.0	n/a	0
+pb_anonymous	52.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	52.0	n/a	0
+ea_anonymous	52.0	anonymous	False	False	Deploy error: CritEA: Property 'nameSegment' not valid in version 52.0	52.0	n/a	n/a
+eb_anonymous	52.0	anonymous	False	False	Deploy error: CritEB: Property 'nameSegment' not valid in version 52.0	52.0	n/a	n/a
+ec_anonymous	52.0	anonymous	False	False	Deploy error: CritEC: Property 'nameSegment' not valid in version 52.0	52.0	n/a	n/a
+pl_test	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	52.0	n/a	n/a
+rv_test	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	52.0	n/a	n/a
+mv_test	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	52.0	n/a	n/a
+pb_test	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	52.0	n/a	n/a
+pbcustom_test	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	52.0	n/a	n/a
+ea_test	52.0	istest	false	Failed	Deploy error: CritEA: Property 'nameSegment' not valid in version 52.0	52.0	n/a	n/a
+eb_test	52.0	istest	false	Failed	Deploy error: CritEB: Property 'nameSegment' not valid in version 52.0	52.0	n/a	n/a
+ec_test	52.0	istest	false	Failed	Deploy error: CritEC: Property 'nameSegment' not valid in version 52.0	52.0	n/a	n/a
+pl_anonymous	53.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	53.0	n/a	0
+rv_anonymous	53.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	53.0	n/a	0
+mv_anonymous	53.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	53.0	n/a	0
+pb_anonymous	53.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	53.0	n/a	0
+ea_anonymous	53.0	anonymous	False	False	Deploy error: CritEA: Property 'nameSegment' not valid in version 53.0	53.0	n/a	n/a
+eb_anonymous	53.0	anonymous	False	False	Deploy error: CritEB: Property 'nameSegment' not valid in version 53.0	53.0	n/a	n/a
+ec_anonymous	53.0	anonymous	False	False	Deploy error: CritEC: Property 'nameSegment' not valid in version 53.0	53.0	n/a	n/a
+pl_test	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	53.0	n/a	n/a
+rv_test	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	53.0	n/a	n/a
+mv_test	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	53.0	n/a	n/a
+pb_test	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	53.0	n/a	n/a
+pbcustom_test	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	53.0	n/a	n/a
+ea_test	53.0	istest	false	Failed	Deploy error: CritEA: Property 'nameSegment' not valid in version 53.0	53.0	n/a	n/a
+eb_test	53.0	istest	false	Failed	Deploy error: CritEB: Property 'nameSegment' not valid in version 53.0	53.0	n/a	n/a
+ec_test	53.0	istest	false	Failed	Deploy error: CritEC: Property 'nameSegment' not valid in version 53.0	53.0	n/a	n/a
+pl_anonymous	54.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	54.0	n/a	0
+rv_anonymous	54.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	54.0	n/a	0
+mv_anonymous	54.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	54.0	n/a	0
+pb_anonymous	54.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	54.0	n/a	0
+ea_anonymous	54.0	anonymous	False	False	Deploy error: CritEA: Property 'nameSegment' not valid in version 54.0	54.0	n/a	n/a
+eb_anonymous	54.0	anonymous	False	False	Deploy error: CritEB: Property 'nameSegment' not valid in version 54.0	54.0	n/a	n/a
+ec_anonymous	54.0	anonymous	False	False	Deploy error: CritEC: Property 'nameSegment' not valid in version 54.0	54.0	n/a	n/a
+pl_test	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	54.0	n/a	n/a
+rv_test	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	54.0	n/a	n/a
+mv_test	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	54.0	n/a	n/a
+pb_test	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	54.0	n/a	n/a
+pbcustom_test	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	54.0	n/a	n/a
+ea_test	54.0	istest	false	Failed	Deploy error: CritEA: Property 'nameSegment' not valid in version 54.0	54.0	n/a	n/a
+eb_test	54.0	istest	false	Failed	Deploy error: CritEB: Property 'nameSegment' not valid in version 54.0	54.0	n/a	n/a
+ec_test	54.0	istest	false	Failed	Deploy error: CritEC: Property 'nameSegment' not valid in version 54.0	54.0	n/a	n/a
+pl_anonymous	55.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	55.0	n/a	0
+rv_anonymous	55.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	55.0	n/a	0
+mv_anonymous	55.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	55.0	n/a	0
+pb_anonymous	55.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	55.0	n/a	0
+ea_anonymous	55.0	anonymous	False	False	Deploy error: CritEA: Property 'nameSegment' not valid in version 55.0	55.0	n/a	n/a
+eb_anonymous	55.0	anonymous	False	False	Deploy error: CritEB: Property 'nameSegment' not valid in version 55.0	55.0	n/a	n/a
+ec_anonymous	55.0	anonymous	False	False	Deploy error: CritEC: Property 'nameSegment' not valid in version 55.0	55.0	n/a	n/a
+pl_test	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	55.0	n/a	n/a
+rv_test	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	55.0	n/a	n/a
+mv_test	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	55.0	n/a	n/a
+pb_test	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	55.0	n/a	n/a
+pbcustom_test	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	55.0	n/a	n/a
+ea_test	55.0	istest	false	Failed	Deploy error: CritEA: Property 'nameSegment' not valid in version 55.0	55.0	n/a	n/a
+eb_test	55.0	istest	false	Failed	Deploy error: CritEB: Property 'nameSegment' not valid in version 55.0	55.0	n/a	n/a
+ec_test	55.0	istest	false	Failed	Deploy error: CritEC: Property 'nameSegment' not valid in version 55.0	55.0	n/a	n/a
+pl_anonymous	56.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	56.0	n/a	0
+rv_anonymous	56.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	56.0	n/a	0
+mv_anonymous	56.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	56.0	n/a	0
+pb_anonymous	56.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	56.0	n/a	0
+ea_anonymous	56.0	anonymous	False	False	Deploy error: CritEA: Property 'nameSegment' not valid in version 56.0	56.0	n/a	n/a
+eb_anonymous	56.0	anonymous	False	False	Deploy error: CritEB: Property 'nameSegment' not valid in version 56.0	56.0	n/a	n/a
+ec_anonymous	56.0	anonymous	False	False	Deploy error: CritEC: Property 'nameSegment' not valid in version 56.0	56.0	n/a	n/a
+pl_test	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	56.0	n/a	n/a
+rv_test	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	56.0	n/a	n/a
+mv_test	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	56.0	n/a	n/a
+pb_test	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	56.0	n/a	n/a
+pbcustom_test	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	56.0	n/a	n/a
+ea_test	56.0	istest	false	Failed	Deploy error: CritEA: Property 'nameSegment' not valid in version 56.0	56.0	n/a	n/a
+eb_test	56.0	istest	false	Failed	Deploy error: CritEB: Property 'nameSegment' not valid in version 56.0	56.0	n/a	n/a
+ec_test	56.0	istest	false	Failed	Deploy error: CritEC: Property 'nameSegment' not valid in version 56.0	56.0	n/a	n/a
+pl_anonymous	57.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	57.0	n/a	0
+rv_anonymous	57.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	57.0	n/a	0
+mv_anonymous	57.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	57.0	n/a	0
+pb_anonymous	57.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	57.0	n/a	0
+ea_anonymous	57.0	anonymous	False	False	Deploy error: CritEA: Property 'nameSegment' not valid in version 57.0	57.0	n/a	n/a
+eb_anonymous	57.0	anonymous	False	False	Deploy error: CritEB: Property 'nameSegment' not valid in version 57.0	57.0	n/a	n/a
+ec_anonymous	57.0	anonymous	False	False	Deploy error: CritEC: Property 'nameSegment' not valid in version 57.0	57.0	n/a	n/a
+pl_test	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	57.0	n/a	n/a
+rv_test	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	57.0	n/a	n/a
+mv_test	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	57.0	n/a	n/a
+pb_test	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	57.0	n/a	n/a
+pbcustom_test	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	57.0	n/a	n/a
+ea_test	57.0	istest	false	Failed	Deploy error: CritEA: Property 'nameSegment' not valid in version 57.0	57.0	n/a	n/a
+eb_test	57.0	istest	false	Failed	Deploy error: CritEB: Property 'nameSegment' not valid in version 57.0	57.0	n/a	n/a
+ec_test	57.0	istest	false	Failed	Deploy error: CritEC: Property 'nameSegment' not valid in version 57.0	57.0	n/a	n/a
+pl_anonymous	58.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	58.0	n/a	0
+rv_anonymous	58.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	58.0	n/a	0
+mv_anonymous	58.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	58.0	n/a	0
+pb_anonymous	58.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	58.0	n/a	0
+ea_anonymous	58.0	anonymous	False	False	Deploy error: CritEA: Property 'offset' not valid in version 58.0	58.0	n/a	n/a
+eb_anonymous	58.0	anonymous	False	False	Deploy error: CritEB: Property 'offset' not valid in version 58.0	58.0	n/a	n/a
+ec_anonymous	58.0	anonymous	False	False	Deploy error: CritEC: Property 'offset' not valid in version 58.0	58.0	n/a	n/a
+pl_test	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	58.0	n/a	n/a
+rv_test	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	58.0	n/a	n/a
+mv_test	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	58.0	n/a	n/a
+pb_test	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	58.0	n/a	n/a
+pbcustom_test	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	58.0	n/a	n/a
+ea_test	58.0	istest	false	Failed	Deploy error: CritEA: Property 'offset' not valid in version 58.0	58.0	n/a	n/a
+eb_test	58.0	istest	false	Failed	Deploy error: CritEB: Property 'offset' not valid in version 58.0	58.0	n/a	n/a
+ec_test	58.0	istest	false	Failed	Deploy error: CritEC: Property 'offset' not valid in version 58.0	58.0	n/a	n/a
+pl_anonymous	59.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	59.0	n/a	0
+rv_anonymous	59.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	59.0	n/a	0
+mv_anonymous	59.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	59.0	n/a	0
+pb_anonymous	59.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	59.0	n/a	0
+ea_anonymous	59.0	anonymous	False	False	Deploy error: CritEA: Property 'offset' not valid in version 59.0	59.0	n/a	n/a
+eb_anonymous	59.0	anonymous	False	False	Deploy error: CritEB: Property 'offset' not valid in version 59.0	59.0	n/a	n/a
+ec_anonymous	59.0	anonymous	False	False	Deploy error: CritEC: Property 'offset' not valid in version 59.0	59.0	n/a	n/a
+pl_test	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	59.0	n/a	n/a
+rv_test	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	59.0	n/a	n/a
+mv_test	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	59.0	n/a	n/a
+pb_test	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	59.0	n/a	n/a
+pbcustom_test	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	59.0	n/a	n/a
+ea_test	59.0	istest	false	Failed	Deploy error: CritEA: Property 'offset' not valid in version 59.0	59.0	n/a	n/a
+eb_test	59.0	istest	false	Failed	Deploy error: CritEB: Property 'offset' not valid in version 59.0	59.0	n/a	n/a
+ec_test	59.0	istest	false	Failed	Deploy error: CritEC: Property 'offset' not valid in version 59.0	59.0	n/a	n/a
+pl_anonymous	60.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	60.0	n/a	0
+rv_anonymous	60.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	60.0	n/a	0
+mv_anonymous	60.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	60.0	n/a	0
+pb_anonymous	60.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	60.0	n/a	0
+ea_anonymous	60.0	anonymous	False	False	Deploy error: CritEA: Property 'offset' not valid in version 60.0	60.0	n/a	n/a
+eb_anonymous	60.0	anonymous	False	False	Deploy error: CritEB: Property 'offset' not valid in version 60.0	60.0	n/a	n/a
+ec_anonymous	60.0	anonymous	False	False	Deploy error: CritEC: Property 'offset' not valid in version 60.0	60.0	n/a	n/a
+pl_test	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	60.0	n/a	n/a
+rv_test	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	60.0	n/a	n/a
+mv_test	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	60.0	n/a	n/a
+pb_test	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	60.0	n/a	n/a
+pbcustom_test	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	60.0	n/a	n/a
+ea_test	60.0	istest	false	Failed	Deploy error: CritEA: Property 'offset' not valid in version 60.0	60.0	n/a	n/a
+eb_test	60.0	istest	false	Failed	Deploy error: CritEB: Property 'offset' not valid in version 60.0	60.0	n/a	n/a
+ec_test	60.0	istest	false	Failed	Deploy error: CritEC: Property 'offset' not valid in version 60.0	60.0	n/a	n/a
+pl_anonymous	61.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	61.0	n/a	0
+rv_anonymous	61.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	61.0	n/a	0
+mv_anonymous	61.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	61.0	n/a	0
+pb_anonymous	61.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	61.0	n/a	0
+ea_anonymous	61.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	61.0	n/a	0
+eb_anonymous	61.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	61.0	n/a	0
+ec_anonymous	61.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	61.0	n/a	0
+pl_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	61.0	n/a	n/a
+rv_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	61.0	n/a	n/a
+mv_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	61.0	n/a	n/a
+pb_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	61.0	n/a	n/a
+pbcustom_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	61.0	n/a	n/a
+ea_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	61.0	n/a	n/a
+eb_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	61.0	n/a	n/a
+ec_test	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	61.0	n/a	n/a
+pl_anonymous	64.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	64.0	n/a	0
+rv_anonymous	64.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	64.0	n/a	0
+mv_anonymous	64.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	64.0	n/a	0
+pb_anonymous	64.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	64.0	n/a	0
+ea_anonymous	64.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	64.0	n/a	0
+eb_anonymous	64.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	64.0	n/a	0
+ec_anonymous	64.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	64.0	n/a	0
+pl_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	64.0	n/a	n/a
+rv_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	64.0	n/a	n/a
+mv_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	64.0	n/a	n/a
+pb_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	64.0	n/a	n/a
+pbcustom_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	64.0	n/a	n/a
+ea_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	64.0	n/a	n/a
+eb_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	64.0	n/a	n/a
+ec_test	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	64.0	n/a	n/a
+pl_anonymous	65.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	65.0	n/a	0
+rv_anonymous	65.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	65.0	n/a	0
+mv_anonymous	65.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	65.0	n/a	0
+pb_anonymous	65.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	65.0	n/a	0
+ea_anonymous	65.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	65.0	n/a	0
+eb_anonymous	65.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	65.0	n/a	0
+ec_anonymous	65.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	65.0	n/a	0
+pl_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	65.0	n/a	n/a
+rv_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	65.0	n/a	n/a
+mv_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	65.0	n/a	n/a
+pb_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	65.0	n/a	n/a
+pbcustom_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	65.0	n/a	n/a
+ea_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	65.0	n/a	n/a
+eb_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	65.0	n/a	n/a
+ec_test	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	65.0	n/a	n/a
+pl_anonymous	66.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	66.0	n/a	0
+rv_anonymous	66.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	66.0	n/a	0
+mv_anonymous	66.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	66.0	n/a	0
+pb_anonymous	66.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	66.0	n/a	0
+ea_anonymous	66.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	66.0	n/a	0
+eb_anonymous	66.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	66.0	n/a	0
+ec_anonymous	66.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	66.0	n/a	0
+pl_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	66.0	n/a	n/a
+rv_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	66.0	n/a	n/a
+mv_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	66.0	n/a	n/a
+pb_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the SOAP API Developer Guide.	66.0	n/a	n/a
+pbcustom_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the SOAP API Developer Guide.	66.0	n/a	n/a
+ea_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	66.0	n/a	n/a
+eb_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	66.0	n/a	n/a
+ec_test	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	66.0	n/a	n/a
+pl_anonymous	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	68.0	n/a	0
+rv_anonymous	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	68.0	n/a	0
+mv_anonymous	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	68.0	n/a	0
+pb_anonymous	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,entries=1,std=true	68.0	n/a	0
+ea_anonymous	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	68.0	n/a	0
+eb_anonymous	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	68.0	n/a	0
+ec_anonymous	68.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	68.0	n/a	0
+pl_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=eq,n,n,n|eq,n,n,y|eq,n,n,y	68.0	n/a	n/a
+rv_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=Acme RV,none|none,none|none,found	68.0	n/a	n/a
+mv_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=T-Alpha|T-Beta||	68.0	n/a	n/a
+pb_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:REQUIRED_FIELD_MISSING:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: REQUIRED_FIELD_MISSING: Required fields are missing: [Pricebook2Id]. You can look up ExceptionCode values in the <a href='<org-url> API Developer Guide</a>.	68.0	n/a	n/a
+pbcustom_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:STANDARD_PRICE_NOT_DEFINED:We can't save this record because the “CritPB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: STANDARD_PRICE_NOT_DEFINED: Before creating a custom price, create a standard price.. You can look up ExceptionCode values in the <a href='<org-url> API Developer Guide</a>.	68.0	n/a	n/a
+ea_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ERR:INVALID_ARGUMENT_TYPE:We can't save this record because the “CritEA” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Org-Wide Email provided is not valid. Please fix and try again.,emails=0	68.0	n/a	n/a
+eb_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	68.0	n/a	n/a
+ec_test	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS=ok,sent,emails=0	68.0	n/a	n/a

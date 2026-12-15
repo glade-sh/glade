@@ -1,5 +1,5 @@
 native_complete=true
-source_apis=62.0,67.0
+source_apis=51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 routes=anonymous,istest
 capture_date=2026-11-12
 org=one scratch Developer Edition org, deployed per API with the metadata of project/, deleted after the run
@@ -10,3 +10,9 @@ setup=permission set ResidualFields assigned to the capture user; Parcel__c acce
 duplicate_rules=Standard_Lead_Duplicate_Rule deactivated; two custom Lead rules: Email exact with Block, Phone exact with Allow and Alert
 criteria=method criteria runs 80 Lead inserts against one assignment rule with one entry per case; 1 means the record went to the queue
 M5_multipicklist_contains=deploy rejected: This type of field (Picklist (Multi-Select)) cannot use the selected operator.
+followup_capture_date=2026-12-06
+followup_source_apis=51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+followup_setup=same routes and repeated cases in one Developer scratch org
+api_50_deploy=Salesforce rejects flowTransactionModel and scheduledPaths in the fixture metadata
+followup_repeat_variants=cdcMerge
+followup_merge_recheck_apis=56.0,64.0

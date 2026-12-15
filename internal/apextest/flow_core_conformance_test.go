@@ -124,7 +124,11 @@ func runFlowCoreConformance(t *testing.T, cluster string, shapes, cells, carried
 	}
 	if cluster == "entry-condition-neighbours" {
 		data.APIVersions = conformanceAPIs50Through68()
-		loadFlowNeighbourObservations(t, data.Rows, data.APIVersions)
+		loadFlowCoreObservations(t, "testdata/conformance/flow_core_entry_neighbours/org.tsv", data.Rows, data.APIVersions)
+	}
+	if cluster == "followups" {
+		data.APIVersions = conformanceAPIs50Through68()
+		loadFlowCoreObservations(t, "testdata/conformance/flow_core/followups/org.tsv", data.Rows, data.APIVersions)
 	}
 	bases := newConformanceSchemaCache(t)
 	for _, api := range data.APIVersions {
@@ -225,13 +229,16 @@ func runFlowCoreConformance(t *testing.T, cluster string, shapes, cells, carried
 
 // The two original APIs have source digests and observations in the JSON
 // fixture. The recapture deploys those same sources at each target API.
-func loadFlowNeighbourObservations(t *testing.T, rows []flowCoreRow, apis []string) {
+func loadFlowCoreObservations(t *testing.T, path string, rows []flowCoreRow, apis []string) {
 	t.Helper()
-	const path = "testdata/conformance/flow_core_entry_neighbours/org.tsv"
+	header, apiCol, caseCol, payloadCol := "source_api,case_id,route,observation", 0, 1, 3
+	if strings.HasSuffix(path, "/followups/org.tsv") {
+		header, apiCol, caseCol, payloadCol = "row,api,route,case,native_outcome", 1, 0, 4
+	}
 	observations := make(map[[3]string]json.RawMessage)
-	for _, cols := range readReleaseGateTSV(t, path, "source_api,case_id,route,observation") {
-		key := [3]string{cols[0], cols[1], cols[2]}
-		payload := json.RawMessage(cols[3])
+	for _, cols := range readReleaseGateTSV(t, path, header) {
+		key := [3]string{cols[apiCol], cols[caseCol], cols[2]}
+		payload := json.RawMessage(cols[payloadCol])
 		if _, duplicate := observations[key]; duplicate || !json.Valid(payload) {
 			t.Fatalf("%s: duplicate or invalid observation %v", path, key)
 		}

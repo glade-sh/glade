@@ -4,9 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -18,12 +21,27 @@ import (
 // These VM unit routes execute the same owned Apex bodies as the native
 // assignment_save_routes captures, with methods, metadata and triggers
 // registered directly. Project loading and test-runner twins live in apextest.
-func TestAssignmentSaveVMAnonymousAndIsTestAPIRoutes(t *testing.T) {
-	testAssignmentSaveVMAPIRoutes(t, "assignment_save_routes")
+var assignmentSaveVMExceptionRecordID = regexp.MustCompile(`with id [A-Za-z0-9]{15}([A-Za-z0-9]{3})?;`)
+
+func TestAssignmentSaveVMAnonymousAPIRoutes(t *testing.T) {
+	testAssignmentSaveVMAPIRoutes(t, "assignment_save_routes", "anonymous")
+}
+
+func TestAssignmentSaveVMIsTestAPIRoutes(t *testing.T) {
+	testAssignmentSaveVMAPIRoutes(t, "assignment_save_routes", "istest")
 }
 
 func TestAssignmentSaveVMScalarAndFilteredAnonymousAndIsTestAPIRoutes(t *testing.T) {
 	testAssignmentSaveVMAPIRoutes(t, "assignment_save_edge_routes")
+}
+
+func TestAssignmentSaveVMScalarAndFilteredAdditionalAnonymousAPIRoutes(t *testing.T) {
+	const fixture = "assignment_save_edge_routes"
+	testAssignmentSaveVMAPIVersions(t, fixture, assignmentSaveVMAdditionalAPIs(t, fixture, "anonymous"), "anonymous")
+}
+
+func TestAssignmentSaveVMScalarAndFilteredIsTestAPI50(t *testing.T) {
+	testAssignmentSaveVMAPIVersions(t, "assignment_save_edge_routes", []string{"50.0"}, "istest")
 }
 
 func TestAssignmentSaveVMUserModeAnonymousAndIsTestAPIRoutes(t *testing.T) {
@@ -31,6 +49,31 @@ func TestAssignmentSaveVMUserModeAnonymousAndIsTestAPIRoutes(t *testing.T) {
 }
 
 func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...string) {
+	t.Helper()
+	testAssignmentSaveVMAPIVersions(t, fixture, []string{"62.0", "67.0"}, routes...)
+}
+
+func assignmentSaveVMAdditionalAPIs(t *testing.T, fixture, route string) []string {
+	t.Helper()
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		if version == 62 || version == 67 {
+			continue
+		}
+		path := filepath.Join("..", "apextest", "testdata", "conformance", fixture, fmt.Sprintf("api%d", version), route, "org.tsv")
+		if _, err := os.Stat(path); err == nil {
+			apis = append(apis, fmt.Sprintf("%d.0", version))
+		} else if !errors.Is(err, os.ErrNotExist) {
+			t.Fatal(err)
+		}
+	}
+	if len(apis) == 0 {
+		t.Fatal("no additional native captures")
+	}
+	return apis
+}
+
+func testAssignmentSaveVMAPIVersions(t *testing.T, fixture string, apis []string, routes ...string) {
 	t.Helper()
 	if len(routes) == 0 {
 		routes = []string{"anonymous", "istest"}
@@ -40,6 +83,11 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 	if err != nil {
 		t.Fatal(err)
 	}
+	caseTable, err := os.ReadFile(filepath.Join(root, "cases.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	caseCount := strings.Count(strings.TrimSpace(string(caseTable)), "\n")
 	source := string(raw)
 	_, observe, ok := strings.Cut(source, "public static void observe(List<SObject> rows, Map<Id,SObject> oldRows, Boolean beforeEvent) {")
 	if !ok {
@@ -60,7 +108,8 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 	if strings.Contains(string(triggerSource), "before insert") {
 		operations = append(operations, "insert")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	rowsByAPI := assignmentSaveVMNativeRows(t, root, apis, routes, caseCount)
+	for _, api := range slices.Sorted(maps.Keys(rowsByAPI)) {
 		compile := func(body string) ir.Program {
 			t.Helper()
 			program, err := CompileAnonymousWithOptions(body, CompileOptions{APIVersion: api})
@@ -75,17 +124,8 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 			return assignmentSaveOrgSeed(api)
 		})
 		for _, route := range routes {
-			path := filepath.Join(root, "api"+strings.TrimSuffix(api, ".0"), route, "org.tsv")
-			raw, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for line, row := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
-				cells := strings.SplitN(row, "\t", 4)
-				if len(cells) != 4 {
-					t.Fatalf("invalid native row %q", row)
-				}
-				id := cells[0]
+			for _, row := range rowsByAPI[api][route] {
+				id := row.id
 				t.Run(api+"/"+route+"/"+id, func(t *testing.T) {
 					t.Parallel()
 					compile := func(body string) ir.Program {
@@ -133,16 +173,30 @@ func testAssignmentSaveVMAPIRoutes(t *testing.T, fixture string, routes ...strin
 						_, err = machine.Execute(program)
 					}
 					var fault *RuntimeError
-					if !errors.As(err, &fault) || !strings.HasSuffix(fault.Type, "AssertException") {
+					if !errors.As(err, &fault) {
 						t.Fatalf("native observation completed; VM=%v", err)
 					}
-					_, payload, ok := strings.Cut(fault.ExceptionMessage(), "ASSIGN_SAVE|"+id+"|")
 					var got, want map[string]any
-					if !ok || json.Unmarshal([]byte(payload), &got) != nil || json.Unmarshal([]byte(cells[3]), &want) != nil {
-						t.Fatalf("invalid observation: %v", err)
+					if err := json.Unmarshal([]byte(row.value), &want); err != nil {
+						t.Fatalf("invalid native observation: %v", err)
+					}
+					if want["exception"] == "System.SecurityException" {
+						message := assignmentSaveVMExceptionRecordID.ReplaceAllString(fault.ExceptionMessage(), "with id <id>;")
+						got = map[string]any{"exception": fault.Type, "message": message}
+						if text, ok := want["message"].(string); ok {
+							want["message"] = assignmentSaveVMMaskedID(text)
+						}
+					} else {
+						if !strings.HasSuffix(fault.Type, "AssertException") {
+							t.Fatalf("native observation completed; VM=%v", err)
+						}
+						_, payload, ok := strings.Cut(fault.ExceptionMessage(), "ASSIGN_SAVE|"+id+"|")
+						if !ok || json.Unmarshal([]byte(payload), &got) != nil {
+							t.Fatalf("invalid observation: %v", err)
+						}
 					}
 					if !reflect.DeepEqual(got, want) {
-						t.Fatalf("native %s:%d=%v; VM=%v", path, line+2, want, got)
+						t.Fatalf("native %s:%d=%v; VM=%v", row.path, row.line, want, got)
 					}
 				})
 			}
@@ -178,4 +232,92 @@ func assignmentSaveOrgSeed(api string) (storage.OrgState, error) {
 	group.Records[queue] = storage.Record{Object: "Group", ID: queue, Fields: map[string]storage.Value{"Type": storage.StringValue("Queue"), "DeveloperName": storage.StringValue("AssignmentSaveQueue")}}
 	org.Objects["Group"] = group
 	return org, nil
+}
+
+type assignmentSaveVMNativeRow struct {
+	id, value, path string
+	line            int
+}
+
+// assignmentSaveVMNativeRows reads the native rows of each capture directory.
+// A capture directory can hold rows for several APIs; group them by the API
+// each row records.
+func assignmentSaveVMNativeRows(t *testing.T, root string, apis, routes []string, caseCount int) map[string]map[string][]assignmentSaveVMNativeRow {
+	t.Helper()
+	rowsByAPI := map[string]map[string][]assignmentSaveVMNativeRow{}
+	seen := map[string]assignmentSaveVMNativeRow{}
+	for _, captureAPI := range apis {
+		for _, route := range routes {
+			path := filepath.Join(root, "api"+strings.TrimSuffix(captureAPI, ".0"), route, "org.tsv")
+			raw, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			caseIDs := map[string]struct{}{}
+			for line, row := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+				cells := strings.SplitN(row, "\t", 4)
+				if len(cells) != 4 || cells[2] != route {
+					t.Fatalf("invalid native row %q", row)
+				}
+				api := cells[1]
+				if api == captureAPI {
+					caseIDs[cells[0]] = struct{}{}
+				}
+				if rowsByAPI[api] == nil {
+					rowsByAPI[api] = map[string][]assignmentSaveVMNativeRow{}
+				}
+				nativeRow := assignmentSaveVMNativeRow{id: cells[0], value: cells[3], path: path, line: line + 2}
+				key := api + "\x00" + route + "\x00" + nativeRow.id
+				if first, ok := seen[key]; ok {
+					// Several capture directories record the same API; their
+					// observations must agree, and the case runs once.
+					if assignmentSaveVMMaskedID(first.value) != assignmentSaveVMMaskedID(nativeRow.value) {
+						t.Fatalf("native %s:%d=%s disagrees with %s:%d=%s", nativeRow.path, nativeRow.line, nativeRow.value, first.path, first.line, first.value)
+					}
+					continue
+				}
+				seen[key] = nativeRow
+				rowsByAPI[api][route] = append(rowsByAPI[api][route], nativeRow)
+			}
+			if len(caseIDs) != caseCount {
+				t.Fatalf("%s: native cases for API %s = %d; cases = %d", path, captureAPI, len(caseIDs), caseCount)
+			}
+		}
+	}
+	return rowsByAPI
+}
+
+// Earlier captures write the masked record ID as [ID].
+func assignmentSaveVMMaskedID(value string) string {
+	return strings.ReplaceAll(value, "with id [ID];", "with id <id>;")
+}
+
+// The API 62 and 67 capture directories both hold rows for every API from 50
+// to 68. Each native row runs once per API and route; reading both directories
+// must not schedule the same case twice.
+func TestAssignmentSaveVMNativeRowsRunOncePerAPIRoute(t *testing.T) {
+	for _, fixture := range []string{"assignment_save_routes", "assignment_save_edge_routes", "assignment_save_user_routes"} {
+		root := filepath.Join("..", "apextest", "testdata", "conformance", fixture)
+		caseTable, err := os.ReadFile(filepath.Join(root, "cases.tsv"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		caseCount := strings.Count(strings.TrimSpace(string(caseTable)), "\n")
+		rowsByAPI := assignmentSaveVMNativeRows(t, root, []string{"62.0", "67.0"}, []string{"anonymous", "istest"}, caseCount)
+		for api, byRoute := range rowsByAPI {
+			for route, rows := range byRoute {
+				seen := map[string]string{}
+				for _, row := range rows {
+					if first, ok := seen[row.id]; ok {
+						t.Errorf("%s API %s %s: case %s scheduled again from %s:%d (first %s)", fixture, api, route, row.id, row.path, row.line, first)
+						continue
+					}
+					seen[row.id] = fmt.Sprintf("%s:%d", row.path, row.line)
+				}
+				if len(seen) != caseCount {
+					t.Errorf("%s API %s %s: %d distinct cases; want %d", fixture, api, route, len(seen), caseCount)
+				}
+			}
+		}
+	}
 }

@@ -17,8 +17,8 @@ func TestSOQLFieldsVersionNativeConformance(t *testing.T) {
 	rows = slices.DeleteFunc(rows, func(row []string) bool {
 		return row[0] != "fields_all" && row[0] != "fields_custom" && row[0] != "fields_std"
 	})
-	if len(rows) != 6 {
-		t.Fatalf("want six rows, got %d", len(rows))
+	if want := 3 * len(conformanceAPIs50Through68()); len(rows) != want {
+		t.Fatalf("want %d rows, got %d", want, len(rows))
 	}
 	for _, row := range rows {
 		id, api, route, compiled, outcome := row[0], row[1], row[2], row[3], row[5]

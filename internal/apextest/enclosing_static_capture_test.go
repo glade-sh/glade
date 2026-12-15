@@ -72,7 +72,7 @@ func TestCapturedInheritedEnclosingStaticAnonymous(t *testing.T) {
 			}
 		})
 	}
-	if !seen["62.0"] || !seen["67.0"] || len(seen) != 2 {
+	if !seen["62.0"] || !seen["67.0"] || len(seen) != 19 {
 		t.Fatalf("incomplete native API matrix: %v", seen)
 	}
 }
@@ -130,7 +130,7 @@ func TestCapturedInheritedEnclosingStaticTestRunner(t *testing.T) {
 			}
 		})
 	}
-	if !seen["62.0"] || !seen["67.0"] || len(seen) != 2 {
+	if !seen["62.0"] || !seen["67.0"] || len(seen) != 19 {
 		t.Fatalf("incomplete native API matrix: %v", seen)
 	}
 }
@@ -150,7 +150,7 @@ func TestCapturedLocalFormsTestRunner(t *testing.T) {
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 4 || (row[1] != "modifierCase" && row[1] != "comparisonInitializer") {
+		if len(row) != 4 || (row[1] != "idHeader" && row[1] != "modifierCase" && row[1] != "comparisonInitializer") {
 			continue
 		}
 		if row[2] != "IsTest" || row[3] != "Pass" {
@@ -165,13 +165,17 @@ func TestCapturedLocalFormsTestRunner(t *testing.T) {
 		t.Run(key, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
-			className := "Pr163ApexCapture" + strings.TrimSuffix(api, ".0")
+			className := "Pr163ApexCapture62"
+			fixtureAPI := "62.0"
+			if api == "67.0" {
+				className, fixtureAPI = "Pr163ApexCapture67", "67.0"
+			}
 			for _, ext := range []string{".cls", ".cls-meta.xml"} {
 				body, err := os.ReadFile(filepath.Join(fixture, "project/classes", className+ext))
 				if err != nil {
 					t.Fatal(err)
 				}
-				writeFile(t, filepath.Join(root, "force-app/main/default/classes", className+ext), string(body))
+				writeFile(t, filepath.Join(root, "force-app/main/default/classes", className+ext), strings.ReplaceAll(string(body), "<apiVersion>"+fixtureAPI+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>"))
 			}
 			index := loadTestIndex(t, root)
 			opts := Options{SelectedClasses: []string{className}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1, PerfCounters: true}
@@ -191,7 +195,7 @@ func TestCapturedLocalFormsTestRunner(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 4 {
+	if len(seen) != 19*3 {
 		t.Fatalf("incomplete native API matrix: %v", seen)
 	}
 }

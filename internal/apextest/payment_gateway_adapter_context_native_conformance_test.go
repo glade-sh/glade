@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,12 +30,12 @@ func TestPaymentGatewayAdapterContextNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatalf("expected four native rows, got %d", len(rows)-1)
+	if len(rows) != 1+2*len(paymentCaptureAPIs) {
+		t.Fatalf("expected two native rows per source API, got %d", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 9 || (row[1] != "62.0" && row[1] != "67.0") {
+		if len(row) != 9 || !slices.Contains(paymentCaptureAPIs, row[1]) {
 			t.Fatalf("unexpected native row %v", row)
 		}
 		key := row[0] + "/" + row[1]

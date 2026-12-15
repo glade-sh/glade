@@ -1,0 +1,5 @@
+source_api	batch	subscriber	status	marker_seen	position_matches_peer	position_advanced	tip_available	completed_utc
+61.0	1	flow	Running	true	true	unrecorded	false	2026-12-02T20:35:09.833280+00:00
+61.0	1	trigger	Running	true	true	unrecorded	false	2026-12-02T20:35:09.833280+00:00
+61.0	2	flow	Running	true	true	true	false	2026-12-02T20:35:29.620627+00:00
+61.0	2	trigger	Running	true	true	true	false	2026-12-02T20:35:29.620627+00:00

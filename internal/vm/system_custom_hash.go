@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -14,10 +15,12 @@ func (vm *VM) systemCustomHashCode(value Value, result *Result) (Value, error) {
 	if version == "" && vm.Org != nil {
 		version = vm.Org.APIVersion
 	}
+	// Both saved and anonymous API 50–61 runs in cleared_record_hash/org.tsv
+	// observe the same hash for the captured field projections.
 	legacyRecords := (value.Kind == ValueObject || value.Kind == ValueList) &&
-		(apexversion.Range{Since: 50, Until: 62}).Allows(vm.currentMethod.APIVersion) &&
-		vm.currentMethod.ClassName != "" && vm.currentAsyncKind == "" &&
-		vm.defaultDeveloperFieldTest() && !vm.testContext.Draining && vm.Org.Namespace == ""
+		(apexversion.Range{Since: 50, Until: 62}).Allows(version) &&
+		vm.currentAsyncKind == "" && vm.Org != nil && vm.Org.Namespace == "" &&
+		(vm.testContext == nil || !vm.testContext.Draining)
 	if hash, ok := vm.capturedDirectRecordHash(value, version, legacyRecords); ok {
 		return Int(int64(hash)), nil
 	}
@@ -90,6 +93,27 @@ func (vm *VM) collectionHashCode(value Value, result *Result) (int32, error) {
 	}
 	vm.collectionHashDepth++
 	defer func() { vm.collectionHashDepth-- }()
+	// Track List and Map visits on the captured anonymous hash routes.
+	// Direct Tooling hashes report the cycle length. A saved method called
+	// by an anonymous block reports one past the native Apex frame count.
+	ref := value.Ref
+	api := vm.currentMethod.APIVersion
+	direct := vm.toolingExecuteAnonymous && vm.inTopLevelAnonymousSource() && len(vm.callStack) == 0
+	saved := len(vm.callStack) > 0 && (api == "62.0" || api == "67.0")
+	if ref != 0 && (value.Kind == ValueList || value.Kind == ValueMap) && vm.anonymousEntry && vm.currentAsyncKind == "" && (direct || saved) {
+		if previousDepth, active := vm.collectionHashActive[ref]; active {
+			depth := len(vm.callStack) + 2
+			if direct {
+				depth = vm.collectionHashDepth - previousDepth
+			}
+			return 0, &RuntimeError{Type: "System.LimitException", Message: "Maximum stack depth reached: " + strconv.Itoa(depth), Stack: vm.stackFrames(), callStackLimit: true}
+		}
+		if vm.collectionHashActive == nil {
+			vm.collectionHashActive = make(map[uint64]int)
+		}
+		vm.collectionHashActive[ref] = vm.collectionHashDepth
+		defer delete(vm.collectionHashActive, ref)
+	}
 	value = value.currentMapKeySet()
 	switch value.Kind {
 	case ValueList:

@@ -59,8 +59,8 @@ func TestLegacyQueueableCalloutReleaseNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 11 {
-		t.Fatalf("got %d native rows, want 10", len(rows)-1)
+	if len(rows) != 20 {
+		t.Fatalf("got %d native rows, want 19", len(rows)-1)
 	}
 	const testClass = "QueueableRollbackReleaseTest"
 	sources := map[string]string{

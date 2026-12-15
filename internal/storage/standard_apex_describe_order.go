@@ -9,6 +9,9 @@ import (
 	"io"
 	"strings"
 	"sync"
+
+	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/project"
 )
 
 // Generated with the feature describe sidecar by
@@ -81,6 +84,9 @@ type ApexDescribeFieldMap struct {
 	CatalogOrder []string
 	Order        []ApexDescribeOrder
 	Presence     map[string]bool
+	// TokenDescribe records whether a newer field token can be described when
+	// the consumer cannot look up the field in its own map.
+	TokenDescribe map[string]bool
 }
 
 func (m ApexDescribeFieldMap) HasObservations() bool {
@@ -92,7 +98,58 @@ func CapturedApexDescribeOrder(object, api string) ApexDescribeFieldMap {
 	if api == "" {
 		return ApexDescribeFieldMap{}
 	}
+	// Developer Commerce exposed these options in the field map gradually.
+	if strings.EqualFold(object, "WebStore") && (apexversion.Range{Since: 50, Until: 60}).Allows(api) {
+		version, _ := apexversion.Major(api)
+		presence := map[string]bool{}
+		for _, field := range standardFieldPolicyFor(object).CapturedFields {
+			introduced := webStoreOptionDescribeVersion(field)
+			presence[strings.ToLower(field)] = introduced != 0 && version >= introduced
+		}
+		return ApexDescribeFieldMap{Presence: presence}
+	}
 	return loadStandardFeatureDescribes().ApexDescribeFieldMaps[strings.ToLower(object)][api]
+}
+
+func webStoreOptionDescribeVersion(field string) int {
+	switch strings.ToLower(field) {
+	case "optionscommerceeinsteinactivitiestracked", "optionscommerceeinsteindeployed", "optionsguestbrowsingenabled":
+		return 51
+	case "optionsskipadditionalentitlementcheckforsearch":
+		return 52
+	case "optionsautofacetingenabled":
+		return 53
+	case "optionscarttoorderautocustomfieldmapping":
+		return 57
+	case "optionsguestcartenabled", "optionsguestcheckoutenabled":
+		return 58
+	case "optionscartasyncprocessingenabled", "optionscartcalculateenabled", "optionsduplicatecartitemsenabled", "optionsskudetectionenabled":
+		return 59
+	case "optionspreserveguestcartenabled", "optionssplitshipmentenabled":
+		return 60
+	default:
+		return 0
+	}
+}
+
+// StandardWebStoreOptionUnavailable applies the Developer Commerce capture at
+// APIs 56–59 (standard_webstore_options and standard_webstore_preserve_null).
+// Column lookup follows the field map in this band. The saved typed probes
+// reject OptionsSplitShipmentEnabled.
+func StandardWebStoreOptionUnavailable(object, field string, api int, features []string, column bool) bool {
+	if api < 56 || api > 59 || !strings.EqualFold(object, "WebStore") {
+		return false
+	}
+	if column {
+		if api >= webStoreOptionDescribeVersion(field) {
+			return false
+		}
+	} else if !strings.EqualFold(field, "OptionsSplitShipmentEnabled") {
+		return false
+	}
+	return hasCanonicalFeature(features, project.StandardFieldEditionDeveloper) &&
+		hasCanonicalFeature(features, "B2BCommerce") && hasCanonicalFeature(features, "Communities") &&
+		hasCanonicalFeature(features, "CommerceEnabled") && hasCanonicalFeature(features, "NetworksEnabled")
 }
 
 // CapturedApexDescribeField resolves an observed field from the same catalog

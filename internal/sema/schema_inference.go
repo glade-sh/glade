@@ -21,8 +21,11 @@ func enrichIndexWithProjectReferencedSchemaFieldsWithSources(index typesys.Index
 		index.Objects = semaAlignEquivalentSchemaMetadata(index.Objects)
 		return index
 	}
-	index.Objects = semaMergeEquivalentSchemaObjects(index.Objects)
-	ctx := newSemaProjectReferencedSchemaContext(index.Objects, index.Project.Namespace)
+	// A visibility-only entry describes permissions on a catalog object.
+	// Infer schema from the project's declarations and sources first.
+	objects := semaMergeEquivalentSchemaObjects(index.Objects)
+	objects = slices.DeleteFunc(objects, func(object schema.Object) bool { return object.WithheldFieldsOnly })
+	ctx := newSemaProjectReferencedSchemaContext(objects, index.Project.Namespace)
 	ctx.orgShapeFeatures = index.OrgShapeFeatures
 	seenSources := make(map[string]bool)
 	for _, typ := range index.Types {
@@ -39,6 +42,16 @@ func enrichIndexWithProjectReferencedSchemaFieldsWithSources(index typesys.Index
 			continue
 		}
 		semaProjectReferencedSchemaFieldsFromFacts(ctx, facts)
+	}
+	for _, mask := range index.Objects {
+		if !mask.WithheldFieldsOnly {
+			continue
+		}
+		if idx, ok := ctx.exactObjectIndexes[semaProjectReferencedSchemaNameKey(mask.Name)]; ok {
+			ctx.objects[idx].WithheldFields = mask.WithheldFields
+		} else {
+			ctx.objects = append(ctx.objects, mask)
+		}
 	}
 	index.Objects = ctx.objects
 	return index
@@ -263,7 +276,7 @@ func newSemaProjectReferencedSchemaContext(objects []schema.Object, namespace st
 	}
 	for i := range objects {
 		ctx.indexObject(i)
-		if len(objects[i].Fields) == 0 || objects[i].Partial {
+		if len(objects[i].Fields) == 0 && !objects[i].FieldsWithheld || objects[i].Partial {
 			ctx.markObjectInferenceAllowed(objects[i].Name)
 		}
 	}

@@ -2,3 +2,6 @@ context=anonymous
 source_api=62.0
 case_count=15
 all_results_saved=true
+capture_api_range=50.0-68.0
+capture_route=Salesforce CLI Apex Execute Anonymous
+capture_metadata=OwnedSafeNavigationBindHolder (API 62.0)

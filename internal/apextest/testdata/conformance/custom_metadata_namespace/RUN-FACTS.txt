@@ -1,0 +1,35 @@
+{
+  "source": "Developer scratch org with the managed package installed",
+  "apis": [
+    "50.0",
+    "51.0",
+    "52.0",
+    "53.0",
+    "54.0",
+    "55.0",
+    "56.0",
+    "57.0",
+    "58.0",
+    "59.0",
+    "60.0",
+    "61.0",
+    "62.0",
+    "63.0",
+    "64.0",
+    "65.0",
+    "66.0",
+    "67.0",
+    "68.0"
+  ],
+  "route": "anonymous Apex",
+  "cases_per_api": 29,
+  "synchronous_cases": 27,
+  "enqueue_cases": 2,
+  "async_observation": "Committed enqueue, terminal Metadata API deployment result and subscriber record readback at the captured API.",
+  "capture_window_utc": [
+    "2026-12-02T19:36:32+00:00",
+    "2026-12-02T20:35:17+00:00"
+  ],
+  "rows": 551,
+  "sha256": "784584365687f6266b39cf118d5507bdadf7dee688c7202675cb932474c3c199"
+}

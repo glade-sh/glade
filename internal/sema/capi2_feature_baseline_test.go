@@ -75,6 +75,13 @@ func TestCapi2FeatureBaselineRows(t *testing.T) {
 	}
 }
 
+func TestCapi2PrefixProbeAvailability(t *testing.T) {
+	files := map[string]string{"Probe.cls": compileRuleMethod("ConnectApi.Payments.reverseAuthorization(new ConnectApi.AuthorizationReversalRequest(), 'x');")}
+	checkCompileRule(t, analyzeDeclarationProjectWithAPIVersion(t, files, "50.0"), "GLADESEMA028",
+		"Method not added until version 51.0: void ConnectApi.AuthorizationReversalRequest.<init>()")
+	checkCompileRule(t, analyzeDeclarationProjectWithAPIVersion(t, files, "51.0"), "", "")
+}
+
 func TestConnectAPIConstructorDiagnosticsOnSameLine(t *testing.T) {
 	const first = "ConnectApi.DatamapperCacheInputParamRepresentation"
 	const second = "ConnectApi.IntegrationProcedureCacheInputRepresentation"

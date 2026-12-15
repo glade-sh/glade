@@ -1,0 +1,1 @@
+Matching anonymous transport, test submission, and probe source APIs 50.0–61.0, 63.0–66.0, and 68.0 reproduced the eight name and ID component observations in a Developer scratch org with Person Accounts. The retained Account observer and control used source API 67.0. All versioned named tests passed.

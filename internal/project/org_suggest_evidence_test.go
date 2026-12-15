@@ -11,6 +11,7 @@ import (
 
 func TestSuggestOrgSetupNativeEvidenceRoutes(t *testing.T) {
 	const dir = "testdata/conformance/org_setup_evidence"
+	const firstAPI, lastAPI = 50, 68
 	read := func(name string) [][]string {
 		t.Helper()
 		f, err := os.Open(filepath.Join(dir, name))
@@ -33,7 +34,7 @@ func TestSuggestOrgSetupNativeEvidenceRoutes(t *testing.T) {
 		"DYNAMIC_FIELD": "System.SObjectException", "ALIASED_RECORD_TYPE": "0",
 		"DIRECT_WITH_RELATIONSHIP": "0",
 	}
-	if len(cases) != 8 || len(native) != 1+19*(len(cases)-1) {
+	if len(cases) != 8 || len(native) != 1+len(wantNative)*(lastAPI-firstAPI+1) {
 		t.Fatalf("incomplete matrix: %d cases, %d rows", len(cases)-1, len(native)-1)
 	}
 	observed := map[string]bool{}
@@ -44,7 +45,7 @@ func TestSuggestOrgSetupNativeEvidenceRoutes(t *testing.T) {
 		}
 		observed[key] = true
 	}
-	for version := 50; version <= 68; version++ {
+	for version := firstAPI; version <= lastAPI; version++ {
 		api := fmt.Sprintf("%d.0", version)
 		for _, row := range cases[1:] {
 			t.Run("SuggestOrgSetup/"+api+"/"+row[0], func(t *testing.T) {

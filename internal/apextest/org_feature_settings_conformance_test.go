@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,14 +16,31 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
+var orgFeatureSweepAPIs = strings.Fields("50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0")
+
+type orgFeatureSweep struct {
+	phase string
+	apis  []string
+}
+
 func TestScratchCurrencySettingsNativeConformance(t *testing.T) {
 	runOrgFeatureObservations(t, "org_feature_settings", "FeatureSettings", 8, []string{"multiCurrency", "Account.CurrencyIsoCode", "Opportunity.CurrencyIsoCode"})
 }
 
-// The native TSV pins both source versions and both entry routes. Each phase
-// retains its scratch definition; CI only replays the owned source locally.
-func runOrgFeatureObservations(t *testing.T, family, class string, count int, facets []string) {
+// Each phase retains its scratch definition. Sweeps require an additional
+// anonymous and saved-test observation for every named source API and phase.
+func runOrgFeatureObservations(t *testing.T, family, class string, count int, facets []string, sweeps ...orgFeatureSweep) {
 	t.Helper()
+	runOrgFeatureObservationsAt(t, family, class, count, facets, nil, sweeps...)
+}
+
+// runOrgFeatureObservationsAt pins the native TSV to the given source APIs,
+// 62.0 and 67.0 by default, plus any sweep observations.
+func runOrgFeatureObservationsAt(t *testing.T, family, class string, count int, facets []string, apis []string, sweeps ...orgFeatureSweep) {
+	t.Helper()
+	if len(apis) == 0 {
+		apis = []string{"62.0", "67.0"}
+	}
 	dir := filepath.Join("testdata", "conformance", family)
 	input, err := os.Open(filepath.Join(dir, "org.tsv"))
 	if err != nil {
@@ -36,7 +54,14 @@ func runOrgFeatureObservations(t *testing.T, family, class string, count int, fa
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != count+1 || strings.Join(rows[0], ",") != "source_api,phase,route,observation" {
+	additional := map[string]bool{}
+	for _, sweep := range sweeps {
+		for _, api := range sweep.apis {
+			additional[api+"/"+sweep.phase+"/anonymous"] = true
+			additional[api+"/"+sweep.phase+"/isTest"] = true
+		}
+	}
+	if len(rows) != count+len(additional)+1 || strings.Join(rows[0], ",") != "source_api,phase,route,observation" {
 		t.Fatal("incomplete native feature observations")
 	}
 	seen := map[string]bool{}
@@ -45,7 +70,7 @@ func runOrgFeatureObservations(t *testing.T, family, class string, count int, fa
 			t.Fatal("invalid native row")
 		}
 		name := strings.Join(row[:3], "/")
-		if seen[name] || (row[0] != "62.0" && row[0] != "67.0") || (row[2] != "anonymous" && row[2] != "isTest") {
+		if seen[name] || (!slices.Contains(apis, row[0]) && !additional[name]) || (row[2] != "anonymous" && row[2] != "isTest") {
 			t.Fatalf("invalid observation: %s", name)
 		}
 		seen[name] = true
@@ -134,9 +159,15 @@ func runOrgFeatureObservations(t *testing.T, family, class string, count int, fa
 					t.Errorf("%s: native=%v; Glade=%v (payload %s)", facet, expected, actual, payload)
 				}
 			}
-			if len(facets) == 0 && !reflect.DeepEqual(got, want) {
+			if (len(facets) == 0 || additional[name]) && !reflect.DeepEqual(got, want) {
 				t.Fatal(fmt.Sprintf("native=%s; Glade=%s", row[3], payload))
 			}
 		})
+	}
+
+	for name := range additional {
+		if !seen[name] {
+			t.Errorf("missing native observation: %s", name)
+		}
 	}
 }

@@ -2,6 +2,7 @@ package gladecli
 
 import (
 	"context"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -240,5 +241,73 @@ func TestOrgTokenAndStatusFollowSameOriginRedirect(t *testing.T) {
 	}
 	if status := checkOrgStatus(t.Context(), cfg); status.Status != "running" {
 		t.Error("status request did not succeed through the redirect")
+	}
+}
+
+func TestCredentialFreeOrgRedirects(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
+	for _, location := range []string{"https://alias.example:9443/ready", "http://localhost:9876/ready", "https://canonical.example/ready"} {
+		for _, status := range []int{http.StatusTemporaryRedirect, http.StatusPermanentRedirect} {
+			t.Run(location+"/"+http.StatusText(status), func(t *testing.T) {
+				origin := "http://alias.example:8081"
+				if strings.Contains(location, "localhost") {
+					origin = "http://localhost:8081"
+				}
+				previous := http.DefaultTransport
+				t.Cleanup(func() { http.DefaultTransport = previous })
+				var post, get int
+				http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
+					rec := httptest.NewRecorder()
+					if r.URL.Path != "/ready" {
+						http.Redirect(rec, r, location, status)
+						return rec.Result(), nil
+					}
+					if r.URL.String() != location || r.Header.Get("X-Glade-Capability") != "" {
+						t.Error("unexpected redirect destination or credential")
+					}
+					switch r.Method {
+					case http.MethodPost:
+						post++
+						if r.PostFormValue("grant_type") != "password" {
+							t.Error("redirect lost POST body")
+						}
+						io.WriteString(rec, `{"access_token":"fixture"}`)
+					case http.MethodGet:
+						get++
+					}
+					return rec.Result(), nil
+				})
+				cfg := orgConfig{InstanceURL: origin}
+				if token, err := requestOrgAccessToken(t.Context(), cfg, ""); err != nil || token != "fixture" || post != 1 {
+					t.Error("token request did not replay its POST")
+				}
+				if status := checkOrgStatus(t.Context(), cfg); status.Status != "running" || get != 1 {
+					t.Error("health request did not follow the alias")
+				}
+			})
+		}
+	}
+}
+
+func TestOrgRequestsKeepURLCredentialsOnOriginalOrigin(t *testing.T) {
+	t.Setenv("GLADE_SERVER_CAPABILITY", "")
+	var hits int
+	other := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits++ }))
+	defer other.Close()
+	first := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, other.URL+r.URL.Path, http.StatusTemporaryRedirect)
+	}))
+	defer first.Close()
+	origin, err := url.Parse(first.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	origin.User = url.UserPassword("test", "example")
+	status := checkOrgStatus(context.Background(), orgConfig{InstanceURL: origin.String()})
+	if status.Status == "running" || hits != 0 {
+		t.Fatalf("status followed redirect: %+v hits=%d", status, hits)
+	}
+	if _, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: origin.String(), UserID: "u"}, ""); err == nil || hits != 0 {
+		t.Fatalf("token request followed redirect: err=%v hits=%d", err, hits)
 	}
 }

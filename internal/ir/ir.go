@@ -101,6 +101,7 @@ type Expr struct {
 
 	// Pos locates a call name, constructor new token, field access, or final
 	// identifier of a qualified or saved variable read. Class literals omit it.
+	// Stack frames use the call site.
 	Pos int `json:"pos,omitempty"`
 
 	// NamePos locates the first identifier of a parsed name for source diagnostics.

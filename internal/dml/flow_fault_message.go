@@ -42,25 +42,14 @@ func flowRecordsFaultText(verb string, ids []storage.ID, code, text string) stri
 	return "The flow tried to " + verb + " these records: " + strings.Join(parts, ", ") + ". This error occurred: " + code + ": " + text + ". " + flowFaultReferenceLink
 }
 
-// flowCreateError reports a Create Records element that the save rejected.
 // flowFaultCurrentAPI reports API 67.0 or later for the running flow.
 func (e *Engine) flowFaultCurrentAPI() bool {
 	if e == nil || e.Org == nil {
 		return false
 	}
-	raw := e.Org.APIVersion
-	for _, rule := range e.Org.Metadata.Flows {
-		if strings.EqualFold(rule.Name, e.activeFlowName) && strings.TrimSpace(rule.APIVersion) != "" {
-			raw = rule.APIVersion
-			break
-		}
-	}
-	for _, object := range e.Org.Objects {
-		for _, rule := range object.Definition.FlowRules {
-			if strings.EqualFold(rule.Name, e.activeFlowName) && strings.TrimSpace(rule.APIVersion) != "" {
-				raw = rule.APIVersion
-			}
-		}
+	raw := strings.TrimSpace(e.activeFlowAPIVersion)
+	if raw == "" {
+		raw = e.Org.APIVersion
 	}
 	version, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
 	return err == nil && version >= 67
@@ -70,7 +59,16 @@ func (e *Engine) flowFaultInTest() bool {
 	return e != nil && e.FlowFaultInTest != nil && e.FlowFaultInTest()
 }
 
+// flowCreateError reports a Create Records element that the save rejected.
 func (e *Engine) flowCreateError(failure, cause error) error {
+	var inserted *invocableFlowActionInsertError
+	if errors.As(cause, &inserted) && inserted.triggerException {
+		// NATIVE nested-flow-partial/org.tsv:18-21 anonymous 50.0 62.0 67.0
+		// 68.0: the created record's trigger threw. The element fails with the
+		// trigger's row error.
+		code, text := inserted.cause.code, inserted.cause.message
+		return &flowElementFault{err: failure, message: flowCreateFaultText(code, text), verb: "create", code: code, text: text, inTest: e.flowFaultInTest(), current: e.flowFaultCurrentAPI(), triggerException: true}
+	}
 	var rejected dmlError
 	if !errors.As(cause, &rejected) || !flowFaultCreateCodes[rejected.code] {
 		return &flowElementFault{err: failure}
@@ -135,12 +133,12 @@ func (e *Engine) restrictedDeleteText(objectName string, id storage.ID) (string,
 	label := ""
 	for _, relation := range e.restrictedDeleteRelations(objectName, nil) {
 		childObject := e.Org.Objects[relation.childObject]
-		for _, childID := range e.referenceIndexForRelation(relation, nil)[id] {
+		for _, childID := range e.referenceIndexForRelation(relation, nil)[deleteRelationIndexKey(relation, id)] {
 			child, found := childObject.Records[childID]
 			if !found || child.System.IsDeleted {
 				continue
 			}
-			if value, set := child.Fields[relation.field]; !set || idFromStorageValue(value) != id {
+			if !e.ownsDeleteReference(objectName, id, child, relation.field) {
 				continue
 			}
 			item := ""
@@ -236,7 +234,7 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		return nil, false
 	}
 	errorID := ""
-	if !fault.inTest && (fault.verb == "delete" || fault.verb == "look up" || unavailableCreateField || fault.code == "DUPLICATES_DETECTED") {
+	if !fault.inTest && (fault.verb == "delete" || fault.verb == "look up" || unavailableCreateField || fault.code == "DUPLICATES_DETECTED") || fault.triggerException {
 		errorID = " Error ID: 0-0 (0)"
 	}
 	if fault.verb == flowApexActionVerb || fault.verb == flowEmailActionVerb {
@@ -244,11 +242,12 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 			errorID = " Error ID: 0-0 (0)"
 		}
 		detail := fault.text
-		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" || fault.verb != flowEmailActionVerb {
+		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" || (fault.verb != flowEmailActionVerb && fault.verb != flowApexActionVerb) {
 			detail = "CANNOT_EXECUTE_FLOW_TRIGGER: " + detail
 		}
 		message := processFailureMessage(rule, detail+"\n"+errorID)
-		return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: true}, true
+		cause := dmlErrorf(fault.code, nil, "%s", message)
+		return &flowCoreRecordCreateFailure{cause: cause, saved: true}, true
 	}
 	if fault.verb == "look up" || unavailableCreateField {
 		message := processFailureMessage(rule, "<b>An unhandled fault has occurred in this flow</b><br>"+flowUnhandledGeneric+errorID)
@@ -256,11 +255,13 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 	}
 	detail := "This error occurred when the flow tried to " + fault.verb + " records: " + fault.code + ": " + fault.text +
 		". You can look up ExceptionCode values in the SOAP API Developer Guide."
-	if fault.current {
+	// A trigger exception keeps the plain link text at every API
+	// (nested-flow-partial/org.tsv:18-21, 50.0 to 68.0).
+	if fault.current && !fault.triggerException {
 		detail = fault.message
 	}
 	message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+detail+errorID)
-	return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: fault.savedRowFailure()}, true
+	return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: fault.savedRowFailure(), triggerException: fault.triggerException}, true
 }
 
 // FlowUnhandledDetail is the FlowException message that Flow.Interview.start
@@ -315,5 +316,5 @@ func (f *flowElementFault) unhandledCaptured() bool {
 	if f.verb == flowApexActionVerb || f.verb == flowEmailActionVerb {
 		return true
 	}
-	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == "DUPLICATES_DETECTED" || f.testRequiredFieldCreate()
+	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == "DUPLICATES_DETECTED" || f.triggerException || f.testRequiredFieldCreate()
 }

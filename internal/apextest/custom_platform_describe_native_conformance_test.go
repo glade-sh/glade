@@ -28,7 +28,7 @@ func TestCustomPlatformDescribeNativeConformanceRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 337 {
+	if len(rows) != 3001 {
 		t.Fatal("incomplete native matrix")
 	}
 	read := func(name string) string {
@@ -39,7 +39,15 @@ func TestCustomPlatformDescribeNativeConformanceRoutes(t *testing.T) {
 		}
 		return string(body)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		wantPerCell := 28
+		switch {
+		case version < 54:
+			wantPerCell = 24
+		case version < 62:
+			wantPerCell = 26
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
@@ -78,8 +86,8 @@ func TestCustomPlatformDescribeNativeConformanceRoutes(t *testing.T) {
 								want = append(want, row[3]+"|"+row[9])
 							}
 						}
-						if len(want) != 28 {
-							t.Fatal("incomplete native route cell")
+						if len(want) != wantPerCell {
+							t.Fatalf("incomplete native route cell: got %d rows, want %d", len(want), wantPerCell)
 						}
 						sort.Strings(want)
 						matchKind := "exact"
@@ -139,5 +147,68 @@ func TestCustomPlatformDescribeNativeConformanceRoutes(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestCustomPlatformChildQuerySavedSourceVersions(t *testing.T) {
+	const fixture = "testdata/conformance/custom_platform_describe"
+	const helper = "CustomPlatformDescribeProbe"
+	const method = "queryRows"
+	observations := map[string]string{}
+	for _, row := range readNativeTSV(t, filepath.Join(fixture, "source_versions", "org.tsv")) {
+		if row["method"] == method {
+			api := row["api"]
+			if _, duplicate := observations[api]; duplicate {
+				t.Fatalf("duplicate native query observation at API %s", api)
+			}
+			observations[api] = row["observation"]
+		}
+	}
+	if len(observations) != 19 {
+		t.Fatalf("got %d native query observations, want all 19 source versions", len(observations))
+	}
+
+	// Salesforce deployed all helper/test pairs at once using Metadata API 68.0.
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"68.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	dest := filepath.Join(root, "force-app/main/default")
+	copyTreePlain(t, filepath.Join(fixture, "LinkProbe__c.object-meta.xml"), filepath.Join(dest, "objects/LinkProbe__c/LinkProbe__c.object-meta.xml"))
+	var classes []string
+	want := map[string]string{}
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		observation, ok := observations[api]
+		if !ok {
+			t.Fatalf("missing native query observation at API %s", api)
+		}
+		versionedHelper := fmt.Sprintf("%s%d", helper, version)
+		for _, name := range []string{helper, helper + "Test"} {
+			body, err := os.ReadFile(filepath.Join(fixture, name+".cls"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(dest, "classes", strings.ReplaceAll(name, helper, versionedHelper)+".cls")
+			writeFile(t, path, strings.ReplaceAll(string(body), helper, versionedHelper))
+			writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+		}
+		class := versionedHelper + "Test"
+		classes = append(classes, class)
+		want[class] = "Assertion Failed: " + observation
+	}
+
+	index := loadTestIndex(t, root)
+	report := Run(index, Options{SelectedClasses: classes, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
+	for _, suite := range report.Suites {
+		for _, result := range suite.Cases {
+			expected, ok := want[result.ClassName]
+			if !ok || result.MethodName != method || result.Status != "fail" || result.Problem == nil ||
+				result.Problem.Type != "System.AssertException" || result.Problem.Message != expected {
+				t.Errorf("%s.%s: status %s, problem %+v, want System.AssertException %q", result.ClassName, result.MethodName, result.Status, result.Problem, expected)
+			}
+			delete(want, result.ClassName)
+		}
+	}
+	if len(want) != 0 {
+		t.Fatalf("%d saved query tests missing from the report", len(want))
 	}
 }

@@ -21,6 +21,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/redact"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/watch"
 )
@@ -165,7 +166,7 @@ func (s *Server) startWarm(log io.Writer) {
 	if log != nil {
 		fmt.Fprintln(log, "glade test serve: warming test runtime...")
 	}
-	go func() {
+	go runWorker(func() {
 		defer s.endActivity()
 		warmErr := s.daemon.Warm()
 		s.warmMu.Lock()
@@ -175,13 +176,13 @@ func (s *Server) startWarm(log io.Writer) {
 		s.warmMu.Unlock()
 		if log != nil {
 			if warmErr != nil {
-				fmt.Fprintf(log, "glade test serve: warm failed: %v\n", warmErr)
+				fmt.Fprintf(log, "glade test serve: warm failed: %s\n", redact.New().DiagnosticText(warmErr.Error()))
 			} else {
 				fmt.Fprintln(log, "glade test serve: runtime ready")
 			}
 		}
 		close(s.warmDone)
-	}()
+	})
 }
 
 func (s *Server) waitReady(ctx context.Context) error {
@@ -218,10 +219,10 @@ func (s *Server) ListenAndServe(ctx context.Context, log io.Writer) error {
 		if !s.beginActivity() {
 			return net.ErrClosed
 		}
-		go func() {
+		go runWorker(func() {
 			defer s.endActivity()
 			s.watchLoop(serveCtx, s.daemon.Root())
-		}()
+		})
 	}
 	if !s.ready && !s.warming {
 		s.startWarm(log)
@@ -250,7 +251,7 @@ func (s *Server) ListenAndServe(ctx context.Context, log io.Writer) error {
 		return fmt.Errorf("publish test server PID: %w", err)
 	}
 	if log != nil {
-		fmt.Fprintf(log, "glade test serve: listening on %s\n", s.socket)
+		fmt.Fprintf(log, "glade test serve: listening on %s\n", redact.New().DiagnosticText(s.socket))
 	}
 
 	sigCh := make(chan os.Signal, 1)
@@ -261,7 +262,7 @@ func (s *Server) ListenAndServe(ctx context.Context, log io.Writer) error {
 	if !s.beginActivity() {
 		return net.ErrClosed
 	}
-	go func() {
+	go runWorker(func() {
 		defer s.endActivity()
 		for {
 			conn, err := listener.Accept()
@@ -277,14 +278,14 @@ func (s *Server) ListenAndServe(ctx context.Context, log io.Writer) error {
 				_ = conn.Close()
 				continue
 			}
-			go func() {
+			go runWorker(func() {
 				defer s.endActivity()
 				if err := s.serveConn(serveCtx, conn); err != nil && log != nil {
-					fmt.Fprintf(log, "glade test serve: connection error: %v\n", err)
+					fmt.Fprintf(log, "glade test serve: connection error: %s\n", redact.New().DiagnosticText(err.Error()))
 				}
-			}()
+			})
 		}
-	}()
+	})
 
 	select {
 	case <-serveCtx.Done():
@@ -297,6 +298,18 @@ func (s *Server) ListenAndServe(ctx context.Context, log io.Writer) error {
 		return nil
 	case <-sigCh:
 		return nil
+	}
+}
+
+// A panic in a worker terminates the daemon just as a panic in the CLI
+// terminates the command. Use the same traceback and masking policy.
+func runWorker(run func()) {
+	code := redact.RunWithCrashReport(os.Stderr, func() int {
+		run()
+		return 0
+	})
+	if code != 0 {
+		os.Exit(code)
 	}
 }
 
@@ -381,7 +394,7 @@ func (s *Server) serveConn(ctx context.Context, conn net.Conn) error {
 func monitorRunConnectionV1(conn net.Conn, reader *bufio.Reader, cancel context.CancelFunc) func() error {
 	stop := make(chan struct{})
 	done := make(chan struct{})
-	go func() {
+	go runWorker(func() {
 		defer close(done)
 		_, _ = reader.ReadByte()
 		select {
@@ -390,7 +403,7 @@ func monitorRunConnectionV1(conn net.Conn, reader *bufio.Reader, cancel context.
 		default:
 			cancel()
 		}
-	}()
+	})
 	return func() error {
 		close(stop)
 		if err := conn.SetReadDeadline(time.Now()); err != nil {
@@ -405,6 +418,14 @@ func monitorRunConnectionV1(conn net.Conn, reader *bufio.Reader, cancel context.
 }
 
 func writeServerResponseV1(conn net.Conn, response ResponseV1) error {
+	if response.Run != nil {
+		run := response.Run.MaskAssertionKeys()
+		response.Run = &run
+	}
+	isStop := response.Op == OpError && response.Run != nil && (response.Error == context.Canceled.Error() || response.Error == context.DeadlineExceeded.Error())
+	if response.Error != "" && !isStop {
+		response.Error = redact.New().DiagnosticText(response.Error)
+	}
 	var frame bytes.Buffer
 	if err := EncodeResponseV1(&frame, response); err != nil {
 		frame.Reset()
@@ -413,7 +434,7 @@ func writeServerResponseV1(conn net.Conn, response ResponseV1) error {
 			Op:      OpError,
 			ID:      response.ID,
 			OK:      false,
-			Error:   fmt.Sprintf("test daemon response could not be encoded within the maximum protocol frame size: %v", err),
+			Error:   fmt.Sprintf("test daemon response could not be encoded within the maximum protocol frame size: %s", redact.New().DiagnosticText(err.Error())),
 		}
 		if fallbackErr := EncodeResponseV1(&frame, fallback); fallbackErr != nil {
 			return fmt.Errorf("encode compact test daemon response error: %w", fallbackErr)

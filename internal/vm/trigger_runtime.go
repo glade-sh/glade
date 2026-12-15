@@ -161,6 +161,7 @@ func (vm *VM) triggerDMLFailure(op string, allOrNone bool, records []storage.Rec
 	failures := make([]dml.Result, len(records))
 	for i, record := range records {
 		failures[i] = dmlFailure(record.ID, failure.detail, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil)
+		failures[i].TriggerException = true
 	}
 	if hasDMLFailures(prior) {
 		failures = mergeDMLResults(prior, failures)
@@ -852,13 +853,13 @@ func (vm *VM) normalizeBeforeInsertTriggerText(records []storage.Record, externa
 		}
 	}
 	for i := range records {
-		dml.NormalizeTriggerTextWrites(definition, vm.Org.Namespace, &records[i], matchField)
+		dml.NormalizeTriggerTextWrites(definition, vm.Org.Namespace, &records[i], matchField, nil)
 	}
 }
 
 // Normalize supplied update values before hydrating Trigger.new so fields
 // omitted from the DML input retain their stored values.
-func (vm *VM) normalizeBeforeUpdateTriggerText(records []storage.Record) {
+func (vm *VM) normalizeBeforeUpdateTriggerText(records []storage.Record, targets []*Value) {
 	if len(vm.Triggers) == 0 {
 		return
 	}
@@ -871,7 +872,10 @@ func (vm *VM) normalizeBeforeUpdateTriggerText(records []storage.Record) {
 		if !ok {
 			continue
 		}
-		dml.NormalizeTriggerTextWrites(vm.Org.Objects[objectName].Definition, vm.Org.Namespace, record, "")
+		caller := *targets[i]
+		dml.NormalizeTriggerTextWrites(vm.Org.Objects[objectName].Definition, vm.Org.Namespace, record, "", func(field string) bool {
+			return dmlAccessibleSObject(caller) || !vm.queriedSObjectFieldsIncludes(caller, field) || isUserSetSObjectField(caller, field)
+		})
 	}
 }
 
@@ -927,6 +931,25 @@ func (vm *VM) SetTriggerSourceErrors(errorsByFile map[string]error) {
 	vm.triggerSourceErrors = maps.Clone(errorsByFile)
 }
 
+func (vm *VM) logTriggerID(trigger Trigger) storage.ID {
+	if strings.EqualFold(vm.logToolingOrg.Namespace, trigger.Namespace) {
+		for _, record := range vm.logToolingOrg.Objects["ApexTrigger"].Records {
+			if strings.EqualFold(record.Fields["Name"].String, trigger.Name) {
+				return record.ID
+			}
+		}
+	}
+	if vm.Org != nil {
+		for _, record := range vm.Org.Objects["ApexTrigger"].Records {
+			if strings.EqualFold(record.Fields["Name"].String, trigger.Name) &&
+				strings.EqualFold(record.Fields["NamespacePrefix"].String, trigger.Namespace) {
+				return record.ID
+			}
+		}
+	}
+	return ""
+}
+
 func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, result *Result, observers ...triggerWriteObserver) ([]dml.Result, error) {
 	if vm.triggerSourceErrors != nil {
 		if err := vm.triggerSourceErrors[filepath.Clean(trigger.File)]; err != nil {
@@ -937,6 +960,13 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		return nil, err
 	}
 	vm.work.triggerRuns++
+	if vm.logToolingOrg != nil {
+		event := triggerEventName(trigger.Timing, trigger.Operation)
+		object := strings.TrimSuffix(trigger.Object, "__c")
+		unit := trigger.Name + " on " + object + " trigger event " + event + "|__sfdc_trigger/" + trigger.Name
+		finish := vm.beginLogCodeUnit(result, unit, vm.logTriggerID(trigger), true)
+		defer finish()
+	}
 	appendTraceLazy(result, "apex.trigger."+trigger.Name, "apex.trigger", func() map[string]any {
 		return vm.traceTriggerArgs(trigger, len(records))
 	})
@@ -947,7 +977,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	callerTypes := vm.VarTypes
 	callerFinals := vm.finalLocals
 	callerClosedLocals, callerBindRoute, callerBindFrame := vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame
-	callerHeapForIntegers := vm.heapForIntegers
+	callerHeapLoops := vm.heapLoops
 	callerClass := vm.currentClass
 	callerNamespace := vm.currentNamespace
 	callerMethod := vm.currentMethod
@@ -968,7 +998,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	vm.VarTypes = make(map[string]string)
 	vm.finalLocals = nil
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
-	vm.heapForIntegers = nil
+	vm.heapLoops = heapLoopFrame{}
 	vm.triggerGlobals = frame
 	vm.currentClass = trigger.Name
 	vm.currentNamespace = strings.TrimSpace(trigger.Namespace)
@@ -1014,7 +1044,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		vm.VarTypes = callerTypes
 		vm.finalLocals = callerFinals
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
-		vm.heapForIntegers = callerHeapForIntegers
+		vm.restoreHeapLoops(callerHeapLoops)
 		vm.triggerGlobals = callerTriggerGlobals
 		vm.activeTriggerNamespaces = callerTriggerNamespaces
 		vm.currentClass = callerClass
@@ -1028,6 +1058,9 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		vm.hasStatement = callerHasStatement
 	}()
 	out, err := vm.executeProgram(trigger.Program, result)
+	appendTraceLazy(result, "apex.trigger."+trigger.Name+".finished", "apex.trigger.finished", func() map[string]any {
+		return vm.traceTriggerArgs(trigger, len(records))
+	})
 	updated := frame["Trigger.new"]
 	if trigger.Operation == "delete" {
 		updated = frame["Trigger.old"]
@@ -1323,7 +1356,7 @@ func (vm *VM) recordsFromTriggerRetryInput(value Value) ([]storage.Record, []*Va
 		// This private snapshot predates
 		// the rolled-back insert. Merging live aliases would resurrect its
 		// transient Id and reject a survivor as an existing insert input.
-		record, err := vm.recordFromValue(&value.List[i])
+		record, err := vm.convertSObjectRecord(&value.List[i], true)
 		if err != nil {
 			return nil, nil, err
 		}

@@ -2298,14 +2298,14 @@ func formulaFieldValueForDefinition(record storage.Record, field string, fieldDe
 }
 
 func formulaRecordField(record storage.Record, field string) (storage.Value, bool) {
+	if value, ok := record.GetField(field); ok {
+		return value, true
+	}
 	stripped := storage.StripAnyNamespaceToken(field)
 	if stripped != field {
 		if value, ok := record.GetField(stripped); ok {
 			return value, true
 		}
-	}
-	if value, ok := record.GetField(field); ok {
-		return value, true
 	}
 	for candidate, value := range record.Fields {
 		if strings.EqualFold(storage.StripAnyNamespaceToken(candidate), stripped) {

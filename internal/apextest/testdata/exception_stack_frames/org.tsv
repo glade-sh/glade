@@ -45,3 +45,87 @@ x-new-npe	67.0	anonymous	System.NullPointerException	5	2	extra-type-split	Class.
 x-throw-dml	67.0	anonymous	System.DmlException	2	2	extra-type-split	Class.XLeaf67.x_throw_dml: line 2, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1	
 x-throw-npe	67.0	anonymous	System.NullPointerException	3	2	extra-type-split	Class.XLeaf67.x_throw_npe: line 3, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1	
 x2-throw-dml	67.0	anonymous	System.DmlException	2	2	extra-type-split	Class.XLeaf67.x_throw_dml: line 2, column 1\nClass.XTop67.x2_throw_dml: line 1, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1	
+arg-split	63.0	anonymous	System.NullPointerException	17	2		Class.FrameLeaf63.boom: line 17, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+chain-recv	63.0	anonymous	COMPILE				compileProblem: Variable does not exist: FrameTop63
+chain-split	63.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf63.fail: line 18, column 1\nClass.FrameTop63.captureI: line 5, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+ctor-split	63.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf63.fail: line 18, column 1\nClass.FrameTop63.<init>: line 3, column 1\nAnonymousBlock: line 4, column 1\nAnonymousBlock: line 4, column 1
+d1-anon-npe	63.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf63.npe: line 8, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d1-anon-throw	63.0	anonymous	FrameCustomException	9	1		Class.FrameLeaf63.throwCustom: line 9, column 1\nAnonymousBlock: line 3, column 1
+d1-new	63.0	anonymous	System.DmlException	12	2		Class.FrameLeaf63.newDml: line 12, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-new-custom	63.0	anonymous	FrameCustomException	15	1		Class.FrameLeaf63.newCustom: line 15, column 1\nAnonymousBlock: line 1, column 1
+d1-same-npe	63.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf63.sameNpe: line 6, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-same-throw	63.0	anonymous	System.IllegalArgumentException	3	1		Class.FrameLeaf63.sameThrow: line 3, column 1\nAnonymousBlock: line 1, column 1
+d2-anon-npe	63.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf63.npe: line 8, column 1\nClass.FrameTop63.npeUp: line 15, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d2-caller-throw	63.0	anonymous	System.IllegalArgumentException	10	1		Class.FrameLeaf63.throwIAE: line 10, column 1\nClass.FrameTop63.callThrow: line 12, column 1\nAnonymousBlock: line 1, column 1
+d2-same-npe	63.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf63.sameNpe: line 6, column 1\nClass.FrameTop63.sameNpeD2: line 14, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-caller-npe	63.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf63.npe: line 8, column 1\nClass.FrameMid63.npeThrough: line 2, column 1\nClass.FrameTop63.d3Top: line 17, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-mid-npe	63.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf63.npe: line 8, column 1\nClass.FrameMid63.midNpe: line 4, column 1\nClass.FrameTop63.d3Mid: line 19, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+arg-split	63.0	istest	System.NullPointerException	17	0		Class.FrameLeaf63.boom: line 17, column 1\nClass.FrameLineTest63.argSplit: line 16, column 1	Class.FrameLineTest63.argSplit: line 18, column 1
+chain-split	63.0	istest	System.NullPointerException	18	0		Class.FrameLeaf63.fail: line 18, column 1\nClass.FrameTop63.captureI: line 5, column 1\nClass.FrameLineTest63.chainSplit: line 7, column 1	Class.FrameLineTest63.chainSplit: line 9, column 1
+ctor-split	63.0	istest	System.NullPointerException	18	0		Class.FrameLeaf63.fail: line 18, column 1\nClass.FrameTop63.<init>: line 3, column 1\nClass.FrameLineTest63.ctorSplit: line 24, column 1	Class.FrameLineTest63.ctorSplit: line 27, column 1
+XLeaf63	63.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XLeaf63	63.0	metadata-deploy	COMPILE	5		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XTop63	63.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Dependent class is invalid and needs recompilation:\n Class XLeaf63 : Constructor not defined: [System.NullPointerException].<Constructor>(String)
+arg-split	64.0	anonymous	System.NullPointerException	17	2		Class.FrameLeaf64.boom: line 17, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+chain-recv	64.0	anonymous	COMPILE				compileProblem: Variable does not exist: FrameTop64
+chain-split	64.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf64.fail: line 18, column 1\nClass.FrameTop64.captureI: line 5, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+ctor-split	64.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf64.fail: line 18, column 1\nClass.FrameTop64.<init>: line 3, column 1\nAnonymousBlock: line 4, column 1\nAnonymousBlock: line 4, column 1
+d1-anon-npe	64.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf64.npe: line 8, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d1-anon-throw	64.0	anonymous	FrameCustomException	9	1		Class.FrameLeaf64.throwCustom: line 9, column 1\nAnonymousBlock: line 3, column 1
+d1-new	64.0	anonymous	System.DmlException	12	2		Class.FrameLeaf64.newDml: line 12, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-new-custom	64.0	anonymous	FrameCustomException	15	1		Class.FrameLeaf64.newCustom: line 15, column 1\nAnonymousBlock: line 1, column 1
+d1-same-npe	64.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf64.sameNpe: line 6, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-same-throw	64.0	anonymous	System.IllegalArgumentException	3	1		Class.FrameLeaf64.sameThrow: line 3, column 1\nAnonymousBlock: line 1, column 1
+d2-anon-npe	64.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf64.npe: line 8, column 1\nClass.FrameTop64.npeUp: line 15, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d2-caller-throw	64.0	anonymous	System.IllegalArgumentException	10	1		Class.FrameLeaf64.throwIAE: line 10, column 1\nClass.FrameTop64.callThrow: line 12, column 1\nAnonymousBlock: line 1, column 1
+d2-same-npe	64.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf64.sameNpe: line 6, column 1\nClass.FrameTop64.sameNpeD2: line 14, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-caller-npe	64.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf64.npe: line 8, column 1\nClass.FrameMid64.npeThrough: line 2, column 1\nClass.FrameTop64.d3Top: line 17, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-mid-npe	64.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf64.npe: line 8, column 1\nClass.FrameMid64.midNpe: line 4, column 1\nClass.FrameTop64.d3Mid: line 19, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+arg-split	64.0	istest	System.NullPointerException	17	0		Class.FrameLeaf64.boom: line 17, column 1\nClass.FrameLineTest64.argSplit: line 16, column 1	Class.FrameLineTest64.argSplit: line 18, column 1
+chain-split	64.0	istest	System.NullPointerException	18	0		Class.FrameLeaf64.fail: line 18, column 1\nClass.FrameTop64.captureI: line 5, column 1\nClass.FrameLineTest64.chainSplit: line 7, column 1	Class.FrameLineTest64.chainSplit: line 9, column 1
+ctor-split	64.0	istest	System.NullPointerException	18	0		Class.FrameLeaf64.fail: line 18, column 1\nClass.FrameTop64.<init>: line 3, column 1\nClass.FrameLineTest64.ctorSplit: line 24, column 1	Class.FrameLineTest64.ctorSplit: line 27, column 1
+XLeaf64	64.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XLeaf64	64.0	metadata-deploy	COMPILE	5		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XTop64	64.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Dependent class is invalid and needs recompilation:\n Class XLeaf64 : Constructor not defined: [System.NullPointerException].<Constructor>(String)
+arg-split	65.0	anonymous	System.NullPointerException	17	2		Class.FrameLeaf65.boom: line 17, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+chain-recv	65.0	anonymous	COMPILE				compileProblem: Variable does not exist: FrameTop65
+chain-split	65.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf65.fail: line 18, column 1\nClass.FrameTop65.captureI: line 5, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+ctor-split	65.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf65.fail: line 18, column 1\nClass.FrameTop65.<init>: line 3, column 1\nAnonymousBlock: line 4, column 1\nAnonymousBlock: line 4, column 1
+d1-anon-npe	65.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf65.npe: line 8, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d1-anon-throw	65.0	anonymous	FrameCustomException	9	1		Class.FrameLeaf65.throwCustom: line 9, column 1\nAnonymousBlock: line 3, column 1
+d1-new	65.0	anonymous	System.DmlException	12	2		Class.FrameLeaf65.newDml: line 12, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-new-custom	65.0	anonymous	FrameCustomException	15	1		Class.FrameLeaf65.newCustom: line 15, column 1\nAnonymousBlock: line 1, column 1
+d1-same-npe	65.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf65.sameNpe: line 6, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-same-throw	65.0	anonymous	System.IllegalArgumentException	3	1		Class.FrameLeaf65.sameThrow: line 3, column 1\nAnonymousBlock: line 1, column 1
+d2-anon-npe	65.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf65.npe: line 8, column 1\nClass.FrameTop65.npeUp: line 15, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d2-caller-throw	65.0	anonymous	System.IllegalArgumentException	10	1		Class.FrameLeaf65.throwIAE: line 10, column 1\nClass.FrameTop65.callThrow: line 12, column 1\nAnonymousBlock: line 1, column 1
+d2-same-npe	65.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf65.sameNpe: line 6, column 1\nClass.FrameTop65.sameNpeD2: line 14, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-caller-npe	65.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf65.npe: line 8, column 1\nClass.FrameMid65.npeThrough: line 2, column 1\nClass.FrameTop65.d3Top: line 17, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-mid-npe	65.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf65.npe: line 8, column 1\nClass.FrameMid65.midNpe: line 4, column 1\nClass.FrameTop65.d3Mid: line 19, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+arg-split	65.0	istest	System.NullPointerException	17	0		Class.FrameLeaf65.boom: line 17, column 1\nClass.FrameLineTest65.argSplit: line 16, column 1	Class.FrameLineTest65.argSplit: line 18, column 1
+chain-split	65.0	istest	System.NullPointerException	18	0		Class.FrameLeaf65.fail: line 18, column 1\nClass.FrameTop65.captureI: line 5, column 1\nClass.FrameLineTest65.chainSplit: line 7, column 1	Class.FrameLineTest65.chainSplit: line 9, column 1
+ctor-split	65.0	istest	System.NullPointerException	18	0		Class.FrameLeaf65.fail: line 18, column 1\nClass.FrameTop65.<init>: line 3, column 1\nClass.FrameLineTest65.ctorSplit: line 24, column 1	Class.FrameLineTest65.ctorSplit: line 27, column 1
+XLeaf65	65.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XLeaf65	65.0	metadata-deploy	COMPILE	5		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XTop65	65.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Dependent class is invalid and needs recompilation:\n Class XLeaf65 : Constructor not defined: [System.NullPointerException].<Constructor>(String)
+arg-split	66.0	anonymous	System.NullPointerException	17	2		Class.FrameLeaf66.boom: line 17, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+chain-recv	66.0	anonymous	COMPILE				compileProblem: Variable does not exist: FrameTop66
+chain-split	66.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf66.fail: line 18, column 1\nClass.FrameTop66.captureI: line 5, column 1\nAnonymousBlock: line 5, column 1\nAnonymousBlock: line 5, column 1
+ctor-split	66.0	anonymous	System.NullPointerException	18	2		Class.FrameLeaf66.fail: line 18, column 1\nClass.FrameTop66.<init>: line 3, column 1\nAnonymousBlock: line 4, column 1\nAnonymousBlock: line 4, column 1
+d1-anon-npe	66.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf66.npe: line 8, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d1-anon-throw	66.0	anonymous	FrameCustomException	9	1		Class.FrameLeaf66.throwCustom: line 9, column 1\nAnonymousBlock: line 3, column 1
+d1-new	66.0	anonymous	System.DmlException	12	2		Class.FrameLeaf66.newDml: line 12, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-new-custom	66.0	anonymous	FrameCustomException	15	1		Class.FrameLeaf66.newCustom: line 15, column 1\nAnonymousBlock: line 1, column 1
+d1-same-npe	66.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf66.sameNpe: line 6, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d1-same-throw	66.0	anonymous	System.IllegalArgumentException	3	1		Class.FrameLeaf66.sameThrow: line 3, column 1\nAnonymousBlock: line 1, column 1
+d2-anon-npe	66.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf66.npe: line 8, column 1\nClass.FrameTop66.npeUp: line 15, column 1\nAnonymousBlock: line 3, column 1\nAnonymousBlock: line 3, column 1
+d2-caller-throw	66.0	anonymous	System.IllegalArgumentException	10	1		Class.FrameLeaf66.throwIAE: line 10, column 1\nClass.FrameTop66.callThrow: line 12, column 1\nAnonymousBlock: line 1, column 1
+d2-same-npe	66.0	anonymous	System.NullPointerException	6	2		Class.FrameLeaf66.sameNpe: line 6, column 1\nClass.FrameTop66.sameNpeD2: line 14, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-caller-npe	66.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf66.npe: line 8, column 1\nClass.FrameMid66.npeThrough: line 2, column 1\nClass.FrameTop66.d3Top: line 17, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+d3-mid-npe	66.0	anonymous	System.NullPointerException	8	2		Class.FrameLeaf66.npe: line 8, column 1\nClass.FrameMid66.midNpe: line 4, column 1\nClass.FrameTop66.d3Mid: line 19, column 1\nAnonymousBlock: line 1, column 1\nAnonymousBlock: line 1, column 1
+arg-split	66.0	istest	System.NullPointerException	17	0		Class.FrameLeaf66.boom: line 17, column 1\nClass.FrameLineTest66.argSplit: line 16, column 1	Class.FrameLineTest66.argSplit: line 18, column 1
+chain-split	66.0	istest	System.NullPointerException	18	0		Class.FrameLeaf66.fail: line 18, column 1\nClass.FrameTop66.captureI: line 5, column 1\nClass.FrameLineTest66.chainSplit: line 7, column 1	Class.FrameLineTest66.chainSplit: line 9, column 1
+ctor-split	66.0	istest	System.NullPointerException	18	0		Class.FrameLeaf66.fail: line 18, column 1\nClass.FrameTop66.<init>: line 3, column 1\nClass.FrameLineTest66.ctorSplit: line 24, column 1	Class.FrameLineTest66.ctorSplit: line 27, column 1
+XLeaf66	66.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XLeaf66	66.0	metadata-deploy	COMPILE	5		extra-type-split	compileProblem: Constructor not defined: [System.NullPointerException].<Constructor>(String)
+XTop66	66.0	metadata-deploy	COMPILE	3		extra-type-split	compileProblem: Dependent class is invalid and needs recompilation:\n Class XLeaf66 : Constructor not defined: [System.NullPointerException].<Constructor>(String)

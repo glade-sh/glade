@@ -1,0 +1,4 @@
+{
+ "name": "FlowDefaultWhere",
+ "class": "public class FlowDefaultWhere {\n    public static void observe() {\n        List<AuthProvider> rows = [\n            SELECT Id\n            FROM AuthProvider\n            WHERE FlowDefaultProfileId = null\n            LIMIT 1\n        ];\n    }\n}\n"
+}

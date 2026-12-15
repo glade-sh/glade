@@ -7,5 +7,5 @@ func TestOrgAccountContactAvailabilityNativeConformance(t *testing.T) {
 		"AccountContactRelation.describe", "AccountContactRelation.type", "AccountContactRelation.query",
 		"Account.describe", "Account.type", "Account.query",
 		"AbsentObject__c.describe", "AbsentObject__c.type", "AbsentObject__c.query",
-	})
+	}, orgFeatureSweep{phase: "plain", apis: orgFeatureSweepAPIs})
 }

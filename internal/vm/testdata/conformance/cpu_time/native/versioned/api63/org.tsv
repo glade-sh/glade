@@ -1,0 +1,7 @@
+api	id	route	result	value1	value2	value3
+63.0	nonnegative	anonymous	PASS	0	59	10000
+63.0	work	anonymous	PASS	0	59	10000
+63.0	wait	anonymous	PASS	2214	9	200
+63.0	reset	IsTest	PASS	fresh<=after	parent>=after	10000
+63.0	async	IsTest/Queueable	PASS	nonnegative	60000	PASS
+63.0	exhaustion	anonymous	System.LimitException	Apex CPU time limit exceeded	uncatchable	10000

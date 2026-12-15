@@ -1,0 +1,5 @@
+API: 62.0, 67.0
+Route: Metadata API dry-run validation and named Apex tests.
+Capture date: 2026-11-09
+Outcome: At both API versions, the valid case compiled and its named test passed. Its metadata validation failed with a coverage warning. The missing-member case was rejected during validation.
+Case count: 2 per API version (4 case and API combinations, 12 captured rows).

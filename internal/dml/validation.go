@@ -582,7 +582,7 @@ func InvalidEmailValue(value storage.Value) bool {
 	return at <= 0 || at == len(text)-1 || !strings.Contains(text[at+1:], ".")
 }
 
-func (e Engine) applyStringLengthRules(definition storage.ObjectDefinition, record *storage.Record) error {
+func (e Engine) applyStringLengthRules(definition storage.ObjectDefinition, record *storage.Record, utf16ExternalID, raw bool) error {
 	if record == nil {
 		return nil
 	}
@@ -606,10 +606,25 @@ func (e Engine) applyStringLengthRules(definition storage.ObjectDefinition, reco
 		if field.Length <= 0 || (!isSingleLineTextField(field) && !textArea) {
 			continue
 		}
-		if utf8.RuneCountInString(value.String) <= field.Length {
+		// Keep the base width for ill-formed UTF-8. The selector, unique
+		// index and persistence paths do not preserve lone surrogate units.
+		if utf16ExternalID && field.ExternalID && isPlainTextWriteField(field) && utf8.ValidString(value.String) {
+			// Only the pricebook precheck receives an unnormalized value.
+			if raw {
+				if !record.KeepsDefaultedLineBreak(canonical) || !strings.ContainsAny(value.String, "\r\n") {
+					value = normalizeStoredFieldValue(field, value)
+				}
+				value.String = strings.Trim(value.String, textWriteTrimSet)
+			}
+			if prefix := apexTextPrefix(value.String, field.Length); prefix == value.String {
+				continue
+			} else if e.Options.AllowFieldTruncation {
+				record.Fields[fieldName] = storage.StringValue(prefix)
+				continue
+			}
+		} else if utf8.RuneCountInString(value.String) <= field.Length {
 			continue
-		}
-		if e.Options.AllowFieldTruncation {
+		} else if e.Options.AllowFieldTruncation {
 			value.String = truncateRunes(value.String, field.Length)
 			record.Fields[fieldName] = value
 			continue
@@ -621,6 +636,23 @@ func (e Engine) applyStringLengthRules(definition storage.ObjectDefinition, reco
 		return dmlErrorf("STRING_TOO_LONG", []string{canonical}, "%s: data value too large: %s (max length=%d)", label, value.String, field.Length)
 	}
 	return nil
+}
+
+// apexTextPrefix clips valid UTF-8 at its UTF-16 width and replaces a split pair.
+func apexTextPrefix(text string, units int) string {
+	for i, r := range text {
+		if units == 0 {
+			return text[:i]
+		}
+		if r > 0xffff {
+			if units == 1 {
+				return text[:i] + "\uFFFD"
+			}
+			units--
+		}
+		units--
+	}
+	return text
 }
 
 func truncateRunes(value string, length int) string {
@@ -648,9 +680,16 @@ func validateFieldWriteability(definition storage.ObjectDefinition, namespace st
 	return nil
 }
 
-func stripImplicitReadOnlyDefaultFields(definition storage.ObjectDefinition, namespace string, record *storage.Record, create bool) {
-	if record == nil {
-		return
+func prepareFieldWriteabilityCheck(definition storage.ObjectDefinition, namespace string, record *storage.Record, supplied map[string]storage.Value, create bool) error {
+	// A direct assignment derives its active state after validation. Its
+	// describe default is false, which is also a possible explicit input.
+	if definition.APIName == "PermissionSetAssignment" {
+		input := storage.Record{Fields: supplied}
+		if _, explicit := input.GetField("IsActive"); explicit || record.HasExplicitNull("IsActive") {
+			if err := validateFieldWriteabilityName(definition, namespace, record.Object, "IsActive", create); err != nil {
+				return err
+			}
+		}
 	}
 	for field, value := range record.Fields {
 		canonical, ok := storage.ResolveFieldName(definition, namespace, field)
@@ -667,6 +706,7 @@ func stripImplicitReadOnlyDefaultFields(definition storage.ObjectDefinition, nam
 		}
 		delete(record.Fields, field)
 	}
+	return nil
 }
 
 func storageFieldValueLooksImplicit(field storage.Field, value storage.Value) bool {
@@ -885,10 +925,22 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 			return missingStandardInsertFields(record, "Body")
 		}
 	}
+	// A missing time slot still reports an invalid topic choice before
+	// required fields. Valid work type groups use the normal required checks.
+	if materializedDMLObject(definition.APIName) == appointmentTopicTimeSlotObject && missingInsertField(record, "TimeSlotId") {
+		if err := e.validateFieldServiceRules(record, fieldServiceRules[appointmentTopicTimeSlotObject]); err != nil {
+			return err
+		}
+	}
 	// Service appointments require their parent independently of the
 	// scheduling window. The dates may be omitted or explicitly null.
 	if strings.EqualFold(definition.APIName, "ServiceAppointment") && missingInsertField(record, "ParentRecordId") {
 		return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"ParentRecordId"}, "Required fields are missing: [ParentRecordId]")
+	}
+	if strings.EqualFold(definition.APIName, "WorkOrderLineItem") && e.SavedApexTest && !e.Options.ApexUserMode &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(e.ApexSourceVersion) &&
+		e.Org.HasFeature(project.PlainDeveloperObjectShape) && missingInsertField(record, "WorkOrderId") {
+		return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id")
 	}
 	if strings.EqualFold(definition.APIName, "ReturnOrderLineItem") {
 		if missingInsertField(record, "ReturnOrderId") {
@@ -1004,7 +1056,7 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 	}
 	if strings.EqualFold(definition.APIName, "MessagingChannel") && !e.Org.HasFeature("LiveMessageEnabled") {
 		version, _ := apexversion.Major(e.Org.APIVersion)
-		if version >= 62 && version <= 68 {
+		if version >= apexversion.MinSourceMajor && version <= 68 {
 			return validateDisabledMessagingChannelInsert(definition, record)
 		}
 		return dmlErrorf("UNKNOWN_EXCEPTION", []string{"MessageType"}, "MessagingDisabled")
@@ -1012,14 +1064,34 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 	if err := e.validateRequiredPaymentFields(definition, record); err != nil {
 		return err
 	}
+	// Saved Apex tests report the missing coverage or target before a missing
+	// warranty term or product service campaign.
+	if e.SavedApexTest {
+		switch materializedDMLObject(definition.APIName) {
+		case productWarrantyTermObject:
+			if missingInsertField(record, "WarrantyTermId") && warrantyTermHasNoCoverage(e, record) {
+				return missingWarrantyCoverageErrors()
+			}
+		case "ProductServiceCampaignItem":
+			if err := e.validateCampaignItemTarget(record); err != nil {
+				return err
+			}
+		}
+	}
 	if err := validateRequiredWithInsertDefaults(definition, record, e.Org, e.Options.ApexMultirowInput); err != nil {
 		return err
 	}
 	if definition.APIName == "WorkPlan" {
 		return e.validateWorkPlanParent(record)
 	}
-	if definition.APIName == "ProductServiceCampaignItem" &&
-		idFromStorageValue(record.Fields["AssetId"]) == "" &&
+	if !e.SavedApexTest && materializedDMLObject(definition.APIName) == "ProductServiceCampaignItem" {
+		return e.validateCampaignItemTarget(record)
+	}
+	return nil
+}
+
+func (e *Engine) validateCampaignItemTarget(record storage.Record) error {
+	if idFromStorageValue(record.Fields["AssetId"]) == "" &&
 		idFromStorageValue(record.Fields["SerializedProductId"]) == "" &&
 		idFromStorageValue(record.Fields["Product2Id"]) == "" {
 		message := "Select an Asset, Serialized Product, or Product."
@@ -1881,6 +1953,15 @@ func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefin
 				return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id: %s", id[:15])
 			}
 			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{name}, "Payment Gateway Provider ID: id value of incorrect type: %s", storage.ID18(string(id)))
+		}
+		if !found && !update && definition.APIName == "WorkPlan" && (name == "ParentRecordId" || name == "WorkOrderId") &&
+			strings.HasPrefix(string(id), storage.StandardKeyPrefix("WorkOrder")) && storage.ValidateID(id) == nil {
+			// Either lookup can be visited first when both name the same missing order.
+			parent := idFromStorageValue(record.Fields["ParentRecordId"])
+			order := idFromStorageValue(record.Fields["WorkOrderId"])
+			if order == "" || canonicalWorkOrderID(order) == canonicalWorkOrderID(parent) {
+				return inaccessibleLookupIDError(id)
+			}
 		}
 		if !found && allowMissingLocalReference(definition, name, id) {
 			continue

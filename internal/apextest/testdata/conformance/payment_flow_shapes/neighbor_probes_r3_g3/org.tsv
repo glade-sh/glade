@@ -5,3 +5,54 @@ R3G3-30_capture_istest	62.0	istest	false	Fail	compile 4:51 Constructor not defin
 R3G3-30_capture_istest	67.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	67.0	n/a	n/a
 R3G3-30_refund_istest	62.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	62.0	n/a	n/a
 R3G3-30_refund_istest	67.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	67.0	n/a	n/a
+R3G3-30_authorization_istest	50.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	50.0	n/a	n/a
+R3G3-30_authorization_istest	51.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	51.0	n/a	n/a
+R3G3-30_authorization_istest	52.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	52.0	n/a	n/a
+R3G3-30_authorization_istest	53.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	53.0	n/a	n/a
+R3G3-30_authorization_istest	54.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	54.0	n/a	n/a
+R3G3-30_authorization_istest	55.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	55.0	n/a	n/a
+R3G3-30_authorization_istest	56.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	56.0	n/a	n/a
+R3G3-30_authorization_istest	57.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	57.0	n/a	n/a
+R3G3-30_authorization_istest	58.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	58.0	n/a	n/a
+R3G3-30_authorization_istest	59.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	59.0	n/a	n/a
+R3G3-30_authorization_istest	60.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	60.0	n/a	n/a
+R3G3-30_authorization_istest	61.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	61.0	n/a	n/a
+R3G3-30_authorization_istest	63.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	63.0	n/a	n/a
+R3G3-30_authorization_istest	64.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	64.0	n/a	n/a
+R3G3-30_authorization_istest	65.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	65.0	n/a	n/a
+R3G3-30_authorization_istest	66.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	66.0	n/a	n/a
+R3G3-30_authorization_istest	68.0	istest	false	Fail	compile 4:57 Constructor not defined: [commercepayments.AuthorizationRequest].<Constructor>(Decimal)	68.0	n/a	n/a
+R3G3-30_capture_istest	50.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	50.0	n/a	n/a
+R3G3-30_capture_istest	51.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	51.0	n/a	n/a
+R3G3-30_capture_istest	52.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	52.0	n/a	n/a
+R3G3-30_capture_istest	53.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	53.0	n/a	n/a
+R3G3-30_capture_istest	54.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	54.0	n/a	n/a
+R3G3-30_capture_istest	55.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	55.0	n/a	n/a
+R3G3-30_capture_istest	56.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	56.0	n/a	n/a
+R3G3-30_capture_istest	57.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	57.0	n/a	n/a
+R3G3-30_capture_istest	58.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	58.0	n/a	n/a
+R3G3-30_capture_istest	59.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	59.0	n/a	n/a
+R3G3-30_capture_istest	60.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	60.0	n/a	n/a
+R3G3-30_capture_istest	61.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	61.0	n/a	n/a
+R3G3-30_capture_istest	63.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	63.0	n/a	n/a
+R3G3-30_capture_istest	64.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	64.0	n/a	n/a
+R3G3-30_capture_istest	65.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	65.0	n/a	n/a
+R3G3-30_capture_istest	66.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	66.0	n/a	n/a
+R3G3-30_capture_istest	68.0	istest	false	Fail	compile 4:51 Constructor not defined: [commercepayments.CaptureRequest].<Constructor>(Decimal, String)	68.0	n/a	n/a
+R3G3-30_refund_istest	50.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	50.0	n/a	n/a
+R3G3-30_refund_istest	51.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	51.0	n/a	n/a
+R3G3-30_refund_istest	52.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	52.0	n/a	n/a
+R3G3-30_refund_istest	53.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	53.0	n/a	n/a
+R3G3-30_refund_istest	54.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	54.0	n/a	n/a
+R3G3-30_refund_istest	55.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	55.0	n/a	n/a
+R3G3-30_refund_istest	56.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	56.0	n/a	n/a
+R3G3-30_refund_istest	57.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	57.0	n/a	n/a
+R3G3-30_refund_istest	58.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	58.0	n/a	n/a
+R3G3-30_refund_istest	59.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	59.0	n/a	n/a
+R3G3-30_refund_istest	60.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	60.0	n/a	n/a
+R3G3-30_refund_istest	61.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	61.0	n/a	n/a
+R3G3-30_refund_istest	63.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	63.0	n/a	n/a
+R3G3-30_refund_istest	64.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	64.0	n/a	n/a
+R3G3-30_refund_istest	65.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	65.0	n/a	n/a
+R3G3-30_refund_istest	66.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	66.0	n/a	n/a
+R3G3-30_refund_istest	68.0	istest	false	Fail	compile 4:60 Constructor not defined: [commercepayments.ReferencedRefundRequest].<Constructor>(Decimal, String)	68.0	n/a	n/a

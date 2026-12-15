@@ -31,3 +31,275 @@ dynamicAggregateAliases	67.0	anonymous	OBSERVED	0/0
 dynamicAggregateAliases	67.0	isTest	OBSERVED	0/0
 fieldMetadata	67.0	anonymous	OBSERVED	false/false
 fieldMetadata	67.0	isTest	OBSERVED	false/false
+siteLiteral	50.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	50.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	50.0	anonymous	OBSERVED	comment
+siteComment	50.0	isTest	OBSERVED	comment
+communityQueryLiteral	50.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	50.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	50.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	50.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	50.0	anonymous	OBSERVED	comment
+queryComment	50.0	isTest	OBSERVED	comment
+staticAggregateAliases	50.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	50.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	50.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	50.0	isTest	OBSERVED	0/0
+fieldMetadata	50.0	anonymous	OBSERVED	false/false
+fieldMetadata	50.0	isTest	OBSERVED	false/false
+siteLiteral	51.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	51.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	51.0	anonymous	OBSERVED	comment
+siteComment	51.0	isTest	OBSERVED	comment
+communityQueryLiteral	51.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	51.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	51.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	51.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	51.0	anonymous	OBSERVED	comment
+queryComment	51.0	isTest	OBSERVED	comment
+staticAggregateAliases	51.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	51.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	51.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	51.0	isTest	OBSERVED	0/0
+fieldMetadata	51.0	anonymous	OBSERVED	false/false
+fieldMetadata	51.0	isTest	OBSERVED	false/false
+siteLiteral	52.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	52.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	52.0	anonymous	OBSERVED	comment
+siteComment	52.0	isTest	OBSERVED	comment
+communityQueryLiteral	52.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	52.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	52.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	52.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	52.0	anonymous	OBSERVED	comment
+queryComment	52.0	isTest	OBSERVED	comment
+staticAggregateAliases	52.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	52.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	52.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	52.0	isTest	OBSERVED	0/0
+fieldMetadata	52.0	anonymous	OBSERVED	false/false
+fieldMetadata	52.0	isTest	OBSERVED	false/false
+siteLiteral	53.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	53.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	53.0	anonymous	OBSERVED	comment
+siteComment	53.0	isTest	OBSERVED	comment
+communityQueryLiteral	53.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	53.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	53.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	53.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	53.0	anonymous	OBSERVED	comment
+queryComment	53.0	isTest	OBSERVED	comment
+staticAggregateAliases	53.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	53.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	53.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	53.0	isTest	OBSERVED	0/0
+fieldMetadata	53.0	anonymous	OBSERVED	false/false
+fieldMetadata	53.0	isTest	OBSERVED	false/false
+siteLiteral	54.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	54.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	54.0	anonymous	OBSERVED	comment
+siteComment	54.0	isTest	OBSERVED	comment
+communityQueryLiteral	54.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	54.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	54.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	54.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	54.0	anonymous	OBSERVED	comment
+queryComment	54.0	isTest	OBSERVED	comment
+staticAggregateAliases	54.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	54.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	54.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	54.0	isTest	OBSERVED	0/0
+fieldMetadata	54.0	anonymous	OBSERVED	false/false
+fieldMetadata	54.0	isTest	OBSERVED	false/false
+siteLiteral	55.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	55.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	55.0	anonymous	OBSERVED	comment
+siteComment	55.0	isTest	OBSERVED	comment
+communityQueryLiteral	55.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	55.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	55.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	55.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	55.0	anonymous	OBSERVED	comment
+queryComment	55.0	isTest	OBSERVED	comment
+staticAggregateAliases	55.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	55.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	55.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	55.0	isTest	OBSERVED	0/0
+fieldMetadata	55.0	anonymous	OBSERVED	false/false
+fieldMetadata	55.0	isTest	OBSERVED	false/false
+siteLiteral	56.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	56.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	56.0	anonymous	OBSERVED	comment
+siteComment	56.0	isTest	OBSERVED	comment
+communityQueryLiteral	56.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	56.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	56.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	56.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	56.0	anonymous	OBSERVED	comment
+queryComment	56.0	isTest	OBSERVED	comment
+staticAggregateAliases	56.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	56.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	56.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	56.0	isTest	OBSERVED	0/0
+fieldMetadata	56.0	anonymous	OBSERVED	false/false
+fieldMetadata	56.0	isTest	OBSERVED	false/false
+siteLiteral	57.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	57.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	57.0	anonymous	OBSERVED	comment
+siteComment	57.0	isTest	OBSERVED	comment
+communityQueryLiteral	57.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	57.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	57.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	57.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	57.0	anonymous	OBSERVED	comment
+queryComment	57.0	isTest	OBSERVED	comment
+staticAggregateAliases	57.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	57.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	57.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	57.0	isTest	OBSERVED	0/0
+fieldMetadata	57.0	anonymous	OBSERVED	false/false
+fieldMetadata	57.0	isTest	OBSERVED	false/false
+siteLiteral	58.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	58.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	58.0	anonymous	OBSERVED	comment
+siteComment	58.0	isTest	OBSERVED	comment
+communityQueryLiteral	58.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	58.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	58.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	58.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	58.0	anonymous	OBSERVED	comment
+queryComment	58.0	isTest	OBSERVED	comment
+staticAggregateAliases	58.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	58.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	58.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	58.0	isTest	OBSERVED	0/0
+fieldMetadata	58.0	anonymous	OBSERVED	false/false
+fieldMetadata	58.0	isTest	OBSERVED	false/false
+siteLiteral	59.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	59.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	59.0	anonymous	OBSERVED	comment
+siteComment	59.0	isTest	OBSERVED	comment
+communityQueryLiteral	59.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	59.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	59.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	59.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	59.0	anonymous	OBSERVED	comment
+queryComment	59.0	isTest	OBSERVED	comment
+staticAggregateAliases	59.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	59.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	59.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	59.0	isTest	OBSERVED	0/0
+fieldMetadata	59.0	anonymous	OBSERVED	false/false
+fieldMetadata	59.0	isTest	OBSERVED	false/false
+siteLiteral	60.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	60.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	60.0	anonymous	OBSERVED	comment
+siteComment	60.0	isTest	OBSERVED	comment
+communityQueryLiteral	60.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	60.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	60.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	60.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	60.0	anonymous	OBSERVED	comment
+queryComment	60.0	isTest	OBSERVED	comment
+staticAggregateAliases	60.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	60.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	60.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	60.0	isTest	OBSERVED	0/0
+fieldMetadata	60.0	anonymous	OBSERVED	false/false
+fieldMetadata	60.0	isTest	OBSERVED	false/false
+siteLiteral	61.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	61.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	61.0	anonymous	OBSERVED	comment
+siteComment	61.0	isTest	OBSERVED	comment
+communityQueryLiteral	61.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	61.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	61.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	61.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	61.0	anonymous	OBSERVED	comment
+queryComment	61.0	isTest	OBSERVED	comment
+staticAggregateAliases	61.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	61.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	61.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	61.0	isTest	OBSERVED	0/0
+fieldMetadata	61.0	anonymous	OBSERVED	false/false
+fieldMetadata	61.0	isTest	OBSERVED	false/false
+siteLiteral	63.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	63.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	63.0	anonymous	OBSERVED	comment
+siteComment	63.0	isTest	OBSERVED	comment
+communityQueryLiteral	63.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	63.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	63.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	63.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	63.0	anonymous	OBSERVED	comment
+queryComment	63.0	isTest	OBSERVED	comment
+staticAggregateAliases	63.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	63.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	63.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	63.0	isTest	OBSERVED	0/0
+fieldMetadata	63.0	anonymous	OBSERVED	false/false
+fieldMetadata	63.0	isTest	OBSERVED	false/false
+siteLiteral	64.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	64.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	64.0	anonymous	OBSERVED	comment
+siteComment	64.0	isTest	OBSERVED	comment
+communityQueryLiteral	64.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	64.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	64.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	64.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	64.0	anonymous	OBSERVED	comment
+queryComment	64.0	isTest	OBSERVED	comment
+staticAggregateAliases	64.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	64.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	64.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	64.0	isTest	OBSERVED	0/0
+fieldMetadata	64.0	anonymous	OBSERVED	false/false
+fieldMetadata	64.0	isTest	OBSERVED	false/false
+siteLiteral	65.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	65.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	65.0	anonymous	OBSERVED	comment
+siteComment	65.0	isTest	OBSERVED	comment
+communityQueryLiteral	65.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	65.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	65.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	65.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	65.0	anonymous	OBSERVED	comment
+queryComment	65.0	isTest	OBSERVED	comment
+staticAggregateAliases	65.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	65.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	65.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	65.0	isTest	OBSERVED	0/0
+fieldMetadata	65.0	anonymous	OBSERVED	false/false
+fieldMetadata	65.0	isTest	OBSERVED	false/false
+siteLiteral	66.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	66.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	66.0	anonymous	OBSERVED	comment
+siteComment	66.0	isTest	OBSERVED	comment
+communityQueryLiteral	66.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	66.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	66.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	66.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	66.0	anonymous	OBSERVED	comment
+queryComment	66.0	isTest	OBSERVED	comment
+staticAggregateAliases	66.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	66.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	66.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	66.0	isTest	OBSERVED	0/0
+fieldMetadata	66.0	anonymous	OBSERVED	false/false
+fieldMetadata	66.0	isTest	OBSERVED	false/false
+siteLiteral	68.0	anonymous	OBSERVED	Site.getSiteId()
+siteLiteral	68.0	isTest	OBSERVED	Site.getSiteId()
+siteComment	68.0	anonymous	OBSERVED	comment
+siteComment	68.0	isTest	OBSERVED	comment
+communityQueryLiteral	68.0	anonymous	OBSERVED	SELECT IsPortalEnabled FROM User
+communityQueryLiteral	68.0	isTest	OBSERVED	SELECT IsPortalEnabled FROM User
+territoryQueryLiteral	68.0	anonymous	OBSERVED	SELECT Id FROM Territory2
+territoryQueryLiteral	68.0	isTest	OBSERVED	SELECT Id FROM Territory2
+queryComment	68.0	anonymous	OBSERVED	comment
+queryComment	68.0	isTest	OBSERVED	comment
+staticAggregateAliases	68.0	anonymous	OBSERVED	0/0
+staticAggregateAliases	68.0	isTest	OBSERVED	0/0
+dynamicAggregateAliases	68.0	anonymous	OBSERVED	0/0
+dynamicAggregateAliases	68.0	isTest	OBSERVED	0/0
+fieldMetadata	68.0	anonymous	OBSERVED	false/false
+fieldMetadata	68.0	isTest	OBSERVED	false/false

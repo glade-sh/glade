@@ -1,0 +1,28 @@
+api	route	component	observation
+1.0	metadataDeploy	G2P580HelperV1	Invalid api version:1.0
+1.0	metadataDeploy	G2P593HelperV1	Invalid api version:1.0
+1.0	metadataDeploy	G2PVersionV1	Invalid api version:1.0
+2.0	metadataDeploy	G2P580HelperV2	Invalid api version:2.0
+2.0	metadataDeploy	G2P593HelperV2	Invalid api version:2.0
+2.0	metadataDeploy	G2PVersionV2	Invalid api version:2.0
+3.0	metadataDeploy	G2P580HelperV3	Invalid api version:3.0
+3.0	metadataDeploy	G2P593HelperV3	Invalid api version:3.0
+3.0	metadataDeploy	G2PVersionV3	Invalid api version:3.0
+4.0	metadataDeploy	G2P580HelperV4	Invalid api version:4.0
+4.0	metadataDeploy	G2P593HelperV4	Invalid api version:4.0
+4.0	metadataDeploy	G2PVersionV4	Invalid api version:4.0
+5.0	metadataDeploy	G2P580HelperV5	Invalid api version:5.0
+5.0	metadataDeploy	G2P593HelperV5	Invalid api version:5.0
+5.0	metadataDeploy	G2PVersionV5	Invalid api version:5.0
+6.0	metadataDeploy	G2P580HelperV6	Invalid api version:6.0
+6.0	metadataDeploy	G2P593HelperV6	Invalid api version:6.0
+6.0	metadataDeploy	G2PVersionV6	Invalid api version:6.0
+7.0	metadataDeploy	G2P580HelperV7	Invalid api version:7.0
+7.0	metadataDeploy	G2P593HelperV7	Invalid api version:7.0
+7.0	metadataDeploy	G2PVersionV7	Invalid api version:7.0
+8.0	metadataDeploy	G2P580HelperV8	Invalid api version:8.0
+8.0	metadataDeploy	G2P593HelperV8	Invalid api version:8.0
+8.0	metadataDeploy	G2PVersionV8	Invalid api version:8.0
+9.0	metadataDeploy	G2P580HelperV9	compiled
+9.0	metadataDeploy	G2P593HelperV9	compiled
+9.0	metadataDeploy	G2PVersionV9	compiled

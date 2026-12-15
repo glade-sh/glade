@@ -17,6 +17,7 @@ type heapAccount struct {
 	statics          map[heapStaticBinding]heapRootPart
 	epoch, search    uint64
 	staticsDirty     bool
+	entryRecords     bool
 	checked, sampled int
 }
 
@@ -153,7 +154,8 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		return true
 	}
 	if p.kind != "" && (p.ref == 0 || v.fieldsShared || v.mapEntriesShared || v.mapBackingShared || v.mapKeySetSource != nil ||
-		v.Type == "JSONParser" && v.Fields["tokens"].Type == jsonParserPackedType) {
+		v.Type == "JSONParser" && v.Fields["tokens"].Type == jsonParserPackedType ||
+		a.entryRecords && v.Kind == ValueObject && !v.classInstance && heapConstructedRecord(v)) {
 		return false
 	}
 	n := a.nodes[p]
@@ -503,11 +505,13 @@ func dropDepartedHeapRoots[K comparable](a *heapAccount, roots map[K]heapRootPar
 }
 
 func (vm *VM) accountedHeap() (*heapAccount, bool) {
-	if !vm.heapWindow || heapStatementPlansOff {
+	// The visitor knows which Queueable context references are already priced.
+	if !vm.heapWindow || heapStatementPlansOff || vm.heapQueueableRoots.context != 0 {
 		return nil, false
 	}
 	a := vm.heapAccount
-	fresh := a == nil || !sameScope(a.scope, vm.Globals)
+	entryRecords := vm.inHeapSampleEntry()
+	fresh := a == nil || !sameScope(a.scope, vm.Globals) || a.entryRecords != entryRecords
 	if fresh {
 		if a != nil {
 			vm.heapAccountDiscarded()
@@ -529,6 +533,7 @@ func (vm *VM) accountedHeap() (*heapAccount, bool) {
 			locals:       make(map[string]heapRootPart),
 			statics:      make(map[heapStaticBinding]heapRootPart),
 			staticsDirty: true,
+			entryRecords: entryRecords,
 		}
 		vm.heapAccount = a
 	} else {
@@ -583,6 +588,17 @@ func (vm *VM) heapObservedCall(callee string, receiver Value, args []Value) bool
 		method = callee[dot+1:]
 		receiver = vm.Globals[root]
 		if receiver.Kind == "" {
+			// A qualified call on a stored String field has the same heap
+			// effects as a call on a String local. Keep the observed writes
+			// live through the call so a row update can charge its own delta.
+			if owner, field, dotted := strings.Cut(root, "."); dotted &&
+				len(vm.currentMethod.triggerLocalMethods) == 0 &&
+				!strings.EqualFold(field, "class") && vm.heapRecordFieldKind(root) == ValueString &&
+				!vm.shouldUseBuiltinStaticPrecedence(callee, normalizeStaticCallCasing(callee)) {
+				if _, static := builtinStaticField(owner, field); !static {
+					return true
+				}
+			}
 			if strings.EqualFold(root, "Limits") || strings.EqualFold(root, "System.Limits") || heapPureStaticCalls[strings.ToLower(callee)] {
 				return true
 			}

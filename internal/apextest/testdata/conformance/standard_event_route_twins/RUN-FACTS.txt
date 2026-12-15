@@ -1,0 +1,4 @@
+API 50.0 through 61.0, 63.0 through 66.0, and 68.0
+Salesforce Developer Edition scratch org. Deployed the helper and its @IsTest caller at matching API versions with version-specific names.
+Ran anonymous.apex and named_anonymous.apex through execute anonymous with the matching helper. Ran the saved test through the Apex test runner.
+The saved test observations agree with the independently captured named grid.

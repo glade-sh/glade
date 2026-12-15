@@ -27,13 +27,16 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 	}
 
 	for name, mutate := range map[string]func(*Value){
+		"complete field inventory":   func(value *Value) { value.sobjectFieldMapPolicy |= completeFieldInventory },
 		"shared map backing":         func(value *Value) { value.mapBackingShared = true },
 		"canonical describe entries": func(value *Value) { value.globalDescribeEntriesCanonical = true },
+		"CMS topic fixture object":   func(value *Value) { value.cmsTopicFixtureObject = true },
 		"shared entries across VMs":  func(value *Value) { value.mapEntriesShared = true },
 		"shared fields across VMs":   func(value *Value) { value.fieldsShared = true },
 		"type":                       func(value *Value) { value.Type = "Contact" },
 		"text":                       func(value *Value) { value.Text = "changed" },
 		"native pagination cursor":   func(value *Value) { value.nativePaginationCursor = true },
+		"measured token spelling":    func(value *Value) { value.inventoryDisplayName = 1 },
 		"hidden flag":                func(value *Value) { value.schemaIDConstructor = true },
 		"blank schema constructor":   func(value *Value) { value.schemaBlankConstructor = true },
 		"clone of identified record": func(value *Value) { value.sobjectClonedFromIdentifiedRecord = true },
@@ -48,7 +51,7 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 		"datetime week term":         func(value *Value) { value.datetimeWeekTerm = 18 },
 		"describe key-set text":      func(value *Value) { value.describeKeySetText = true },
 		"describe key-set read-only": func(value *Value) { value.describeKeySetReadOnly = true },
-		"omit SystemModstamp":        func(value *Value) { value.omitMetadataSystemModstamp = true },
+		"omit SystemModstamp":        func(value *Value) { value.sobjectFieldMapPolicy |= omitMetadataSystemModstamp },
 		"empty currency display":     func(value *Value) { value.soqlEmptyCurrencyDisplay = true },
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -69,7 +72,7 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 }
 
 func TestValueSameHeaderAndBackingGuardsValueFieldCount(t *testing.T) {
-	if got, want := reflect.TypeOf(Value{}).NumField(), 53; got != want {
+	if got, want := reflect.TypeOf(Value{}).NumField(), 55; got != want {
 		t.Fatalf("valueSameHeaderAndBacking must be updated for Value fields: got %d, want %d", got, want)
 	}
 }

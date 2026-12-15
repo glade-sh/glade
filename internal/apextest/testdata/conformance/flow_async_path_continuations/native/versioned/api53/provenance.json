@@ -1,0 +1,140 @@
+{
+  "answer_source": "Salesforce scratch org",
+  "api": "53.0",
+  "captured_utc": "2026-12-02T20:00:22.198661+00:00",
+  "committed_transport": "Tooling executeAnonymous",
+  "fixture_reset_verified": true,
+  "input_sha256": {
+    "execute.apex": "d2213830a15de27a677c3e8e810572f9a3d609ef8153e5696757bde640820bdd",
+    "readback.apex": "4dc7e5ab419b1999ba90e5541f03ba17f2ff20f42751e978795b4093eb8fb0fd",
+    "rollback.apex": "6c20bbe26abfe44e88b808ecfde82da38837e52555d98a1d134e0ac67f521f7c",
+    "seed.apex": "533599978d9d2e7ceb3da921bac893fd4a94a050763fafff9dbc208789e04b87"
+  },
+  "metadata_sha256": {
+    "classes/AsyncContinuationProbeTest.cls": "c374774d0db992f4a76bfa5a49a0e3c8ce51f4051249d28c2a8d586fe3dcd594",
+    "classes/AsyncContinuationProbeTest.cls-meta.xml": "bd8633840779272a55ba982695d2cccf79d2027a385029473abbf69cac5120cd",
+    "classes/AsyncPathProbe.cls": "fb5d3dffaff35009d397a6e154e145b2577a91d02123dba266f37d6c38809d07",
+    "classes/AsyncPathProbe.cls-meta.xml": "bd8633840779272a55ba982695d2cccf79d2027a385029473abbf69cac5120cd",
+    "classes/AsyncPathProbeTest.cls": "5bc1177d084e72198a8aabf91d60c50e4d388812ea356558a5cdf3f4aa3eb0d2",
+    "classes/AsyncPathProbeTest.cls-meta.xml": "bd8633840779272a55ba982695d2cccf79d2027a385029473abbf69cac5120cd",
+    "flows/ParcelAsync.flow-meta.xml": "cfb69937642ec82cb8feaca0c6a163ca2bb576a7dc3927fa2d73b6abec442d40",
+    "flows/ParcelAsyncFault.flow-meta.xml": "fb348d69798f287531ca13b059b6d85a74d08b20cacfd82425c025d9dea825ff",
+    "flows/ParcelAsyncUpdate.flow-meta.xml": "cd61bd8ee1f41188eeb5e44c8d2f44c814fdf4441b3ac1fe05c2cc328a86292e",
+    "flows/ParcelContinuation.flow-meta.xml": "28f87b60a4b3300bb7f1ad8184250e40518064eb271b7cb99705df6dacc18c74",
+    "objects/AsyncParcel__c/AsyncParcel__c.object-meta.xml": "793946cefffc8e418bd2e4304d170006a15d8ec7ddad32a99e3e58539f08abb8",
+    "objects/AsyncParcel__c/fields/Copied__c.field-meta.xml": "64d49be5153517b38b35916a74d6f2a302e20c108a6ec1b874647e3dc5b09535",
+    "objects/AsyncParcel__c/fields/Delayed__c.field-meta.xml": "3022def9c5820c06a1c3ca1f6fce780f8bda389800afe940b71db528f4757bc3",
+    "objects/AsyncParcel__c/fields/Immediate__c.field-meta.xml": "ea3f7455335e775d447f9bba4aed9a94b8c2189674fb4df7c6a3315b3405655f",
+    "objects/AsyncParcel__c/fields/Source__c.field-meta.xml": "9dbafa99aead5854c54d7a6c23211dca016cfb4621a50453c405d38f0532ff31",
+    "permissionsets/AsyncPathFixture.permissionset-meta.xml": "76f21f1a96de5e97200d826366ced48ddcef0f1dec2def2386d986de458dd98c",
+    "triggers/AsyncContinuation.trigger": "4cc4ce07ebf86d81145080532366f9a5c0d25016fe82dc27a4eb297d3733c2f6",
+    "triggers/AsyncContinuation.trigger-meta.xml": "4098c01b9ea5585babf5f12c73ebb106a1772e24a207d81314fdd1e406c5adfd"
+  },
+  "named_transport": "Tooling runTestsSynchronous",
+  "output_sha256": {
+    "committed_anonymous": "ed7a2847f2e06c5d3dcdae5e58c9fbb7c1d422e8cd21f254bb966d313c247afc",
+    "istest": "c8599e367714e46c3a2e40724d641438e5d7ef51610e06d83e97b627be7fd4b2"
+  },
+  "polls": {
+    "EXECUTE": [
+      {
+        "seconds": 0.2,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 3.23,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      },
+      {
+        "seconds": 6.04,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      },
+      {
+        "seconds": 8.34,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      },
+      {
+        "seconds": 12.23,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      }
+    ],
+    "ROLLBACK": [
+      {
+        "seconds": 0.3,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 2.99,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 5.93,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 8.48,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 11.5,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 14.08,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 16.46,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      }
+    ]
+  }
+}

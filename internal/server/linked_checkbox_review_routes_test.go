@@ -4,10 +4,12 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -44,6 +46,11 @@ func TestLinkedCheckboxReviewServerHostRoutes(t *testing.T) {
 		}
 	}
 	for _, api := range []string{"62.0", "67.0"} {
+		if _, ok := want[api]; !ok {
+			t.Fatalf("missing native rows for %s", api)
+		}
+	}
+	for _, api := range slices.Sorted(maps.Keys(want)) {
 		t.Run(api, func(t *testing.T) {
 			expected, ok := want[api]
 			if !ok {

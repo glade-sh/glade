@@ -125,3 +125,115 @@ api	method	observation
 67.0	anonymous:u7_static_user	compiled
 68.0	anonymous:u7_static_se	compile 1:19 WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.
 68.0	anonymous:u7_static_user	compiled
+51.0	anonymous:u7_static_se	compiled
+51.0	anonymous:u7_static_user	compiled
+51.0	d5_01_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+51.0	d5_02_upd_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+51.0	d5_03_dbins_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+51.0	d5_04_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);
+51.0	d5_04b_dbins_f_mixed	ok;FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);ok; saved=2 denied=0
+51.0	d5_05_account_no_name	EX System.SecurityException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name]
+51.0	d5_05b_account_no_name_def	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+51.0	d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	d5_08_ins_def	ok
+51.0	d5_09_ups_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+51.0	d5_10_list_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+51.0	d5_11_ins_user_open	ok
+51.0	d5_12_ins_user_outside	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+52.0	anonymous:u7_static_se	compiled
+52.0	anonymous:u7_static_user	compiled
+52.0	d5_01_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+52.0	d5_02_upd_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+52.0	d5_03_dbins_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+52.0	d5_04_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);
+52.0	d5_04b_dbins_f_mixed	ok;FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);ok; saved=2 denied=0
+52.0	d5_05_account_no_name	EX System.SecurityException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name]
+52.0	d5_05b_account_no_name_def	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+52.0	d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	d5_08_ins_def	ok
+52.0	d5_09_ups_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+52.0	d5_10_list_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+52.0	d5_11_ins_user_open	ok
+52.0	d5_12_ins_user_outside	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+53.0	anonymous:u7_static_se	compiled
+53.0	anonymous:u7_static_user	compiled
+53.0	d5_01_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+53.0	d5_02_upd_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+53.0	d5_03_dbins_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+53.0	d5_04_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);
+53.0	d5_04b_dbins_f_mixed	ok;FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);ok; saved=2 denied=0
+53.0	d5_05_account_no_name	EX System.SecurityException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name]
+53.0	d5_05b_account_no_name_def	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+53.0	d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	d5_08_ins_def	ok
+53.0	d5_09_ups_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+53.0	d5_10_list_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+53.0	d5_11_ins_user_open	ok
+53.0	d5_12_ins_user_outside	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	anonymous:u7_static_se	compiled
+54.0	anonymous:u7_static_user	compiled
+54.0	d5_01_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	d5_02_upd_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	d5_03_dbins_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	d5_04_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);
+54.0	d5_04b_dbins_f_mixed	ok;FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);ok; saved=2 denied=0
+54.0	d5_05_account_no_name	EX System.SecurityException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name]
+54.0	d5_05b_account_no_name_def	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+54.0	d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	d5_08_ins_def	ok
+54.0	d5_09_ups_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	d5_10_list_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+54.0	d5_11_ins_user_open	ok
+54.0	d5_12_ins_user_outside	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+63.0	anonymous:u7_static_se	compiled
+63.0	anonymous:u7_static_user	compiled
+63.0	d5_01_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+63.0	d5_02_upd_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+63.0	d5_03_dbins_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+63.0	d5_04_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);
+63.0	d5_04b_dbins_f_mixed	ok;FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);ok; saved=2 denied=0
+63.0	d5_05_account_no_name	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+63.0	d5_05b_account_no_name_def	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+63.0	d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	d5_08_ins_def	ok
+63.0	d5_09_ups_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+63.0	d5_10_list_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+63.0	d5_11_ins_user_open	ok
+63.0	d5_12_ins_user_outside	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+64.0	anonymous:u7_static_se	compiled
+64.0	anonymous:u7_static_user	compiled
+64.0	d5_01_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+64.0	d5_02_upd_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+64.0	d5_03_dbins_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+64.0	d5_04_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);
+64.0	d5_04b_dbins_f_mixed	ok;FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);ok; saved=2 denied=0
+64.0	d5_05_account_no_name	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+64.0	d5_05b_account_no_name_def	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+64.0	d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	d5_08_ins_def	ok
+64.0	d5_09_ups_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+64.0	d5_10_list_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+64.0	d5_11_ins_user_open	ok
+64.0	d5_12_ins_user_outside	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+65.0	anonymous:u7_static_se	compiled
+65.0	anonymous:u7_static_user	compiled
+65.0	d5_01_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+65.0	d5_02_upd_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+65.0	d5_03_dbins_t	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+65.0	d5_04_dbins_f	FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);
+65.0	d5_04b_dbins_f_mixed	ok;FAIL CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  fieldNames: Secret__c:(Secret__c);ok; saved=2 denied=0
+65.0	d5_05_account_no_name	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+65.0	d5_05b_account_no_name_def	EX System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Name]: [Name] | n=1 st=REQUIRED_FIELD_MISSING f=(Name)
+65.0	d5_06_query_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	d5_07_dynquery_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	d5_08_ins_def	ok
+65.0	d5_09_ups_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+65.0	d5_10_list_ins_user	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)
+65.0	d5_11_ins_user_open	ok
+65.0	d5_12_ins_user_outside	EX System.DmlException: Operation failed due to fields being inaccessible on Sobject Sam_Obj__c, check errors on Exception or Result!  | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=(Secret__c)

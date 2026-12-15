@@ -9,3 +9,88 @@ message	62.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessa
 message	67.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
 throw	62.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
 throw	67.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	50.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	51.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	52.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	53.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	54.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	55.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	56.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	57.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	58.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	59.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	60.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	61.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	63.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	64.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	65.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	66.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+assign	68.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+catch_base	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+catch_exact	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}
+message	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: MESSAGE|sample"}
+throw	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.UnexpectedException: sample"}

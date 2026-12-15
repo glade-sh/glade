@@ -1,0 +1,12 @@
+capture: 2026-12-03
+input: <table border="1"> with 40 <tr><td>x</td></tr> rows and no surrounding content
+anonymous: APIs 50.0, 62.0, 67.0, 68.0, with PDF page streams inspected
+istest: APIs 50.0 through 68.0, with identical length, page count, and SHA-256 of the PDF prefix through the information dictionary before /ModDate
+
+Follow-up cases use the same bordered single-column table. plain39 has 39 rows.
+heading40 and paragraph40 prepend <h1>before</h1> and <p>before</p> to plain40.
+Three direct calls at APIs 50.0, 62.0, 67.0 and 68.0 returned their PDF sizes
+and compressed page streams in execute-anonymous logs. Saved @IsTest classes at
+each source API from 50.0 through 68.0 returned the same fields in assertion
+messages. SHA-256 hashes describe the inflated page streams in page order. A
+dash marks the older plain40 capture, which recorded only size and row counts.

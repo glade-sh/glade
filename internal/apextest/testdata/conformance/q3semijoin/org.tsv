@@ -31,3 +31,275 @@ source_api	route	case	result
 67.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
 62.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
 67.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+50.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+50.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+50.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+50.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+50.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+50.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+50.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+50.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+50.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+50.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+50.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+50.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+50.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+50.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+51.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+51.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+51.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+51.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+51.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+51.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+51.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+51.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+51.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+51.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+51.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+51.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+51.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+51.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+51.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+51.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+52.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+52.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+52.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+52.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+52.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+52.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+52.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+52.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+52.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+52.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+52.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+52.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+52.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+52.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+52.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+52.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+53.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+53.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+53.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+53.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+53.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+53.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+53.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+53.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+53.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+53.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+53.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+53.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+53.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+53.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+53.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+53.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+54.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+54.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+54.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+54.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+54.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+54.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+54.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+54.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+54.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+54.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+54.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+54.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+54.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+54.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+54.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+54.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+55.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+55.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+55.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+55.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+55.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+55.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+55.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+55.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+55.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+55.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+55.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+55.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+55.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+55.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+55.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+55.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+56.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+56.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+56.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+56.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+56.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+56.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+56.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+56.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+56.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+56.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+56.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+56.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+56.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+56.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+56.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+56.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+57.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+57.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+57.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+57.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+57.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+57.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+57.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+57.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+57.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+57.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+57.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+57.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+57.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+57.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+57.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+57.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+58.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+58.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+58.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+58.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+58.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+58.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+58.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+58.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+58.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+58.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+58.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+58.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+58.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+58.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+58.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+58.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+59.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+59.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+59.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+59.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+59.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+59.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+59.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+59.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+59.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+59.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+59.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+59.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+59.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+59.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+59.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+59.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+60.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+60.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+60.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+60.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+60.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+60.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+60.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+60.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+60.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+60.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+60.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+60.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+60.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+60.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+60.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+60.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+61.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+61.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+61.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+61.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+61.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+61.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+61.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+61.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+61.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+61.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+61.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+61.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+61.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+61.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+61.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+61.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+63.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+63.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+63.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+63.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+63.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+63.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+63.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+63.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+63.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+63.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+63.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+63.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+63.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+63.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+63.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+63.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+64.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+64.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+64.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+64.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+64.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+64.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+64.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+64.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+64.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+64.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+64.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+64.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+64.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+64.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+64.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+64.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+65.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+65.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+65.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+65.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+65.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+65.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+65.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+65.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+65.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+65.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+65.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+65.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+65.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+65.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+65.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+65.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+66.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+66.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+66.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+66.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+66.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+66.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+66.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+66.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+66.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+66.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+66.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+66.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+66.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+66.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+66.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+66.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'
+68.0	anonymous	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+68.0	anonymous	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	anonymous	adjacent_opportunity_join	compiled and passed: one matching opportunity with two selected fields
+68.0	anonymous	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+68.0	anonymous	nested_child_rejection	Nesting of semi join sub-selects is not supported
+68.0	anonymous	interface_sort	passed: interface-typed Comparable list sorted user objects
+68.0	anonymous	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+68.0	anonymous	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+68.0	istest	seeded_child_in_and_not_in	compiled and passed: one matching and one nonmatching contact
+68.0	istest	bundle	Comparable sort, wrapped Event.StartDateTime.getTime, lowercase page URL, and Account.Name field describe assertions passed
+68.0	istest	interface_sort	passed: interface-typed Comparable list sorted user objects
+68.0	istest	custom_wrapper_time	passed: wrapper custom Datetime field getTime returned expected milliseconds
+68.0	istest	dynamic_sort	passed: dynamically instantiated Comparable objects sorted
+68.0	class_compile	child_join_or_rejection	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	class_compile	nested_child_rejection	Nesting of semi join sub-selects is not supported
+68.0	class_compile	child_limit_rejection	Missing ')' at 'LIMIT'

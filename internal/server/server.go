@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -40,6 +41,7 @@ type Server struct {
 	// values fail closed, and Visualforce request headers cannot select the user.
 	VisualforceHTMLUserID storage.ID
 	Index                 *typesys.Index
+	savedClassValidity    apextest.SavedClassValidity
 	runtime               *vm.VM
 	runtimeErr            error
 	toolingSourceDir      string
@@ -59,6 +61,8 @@ type Server struct {
 	bulkV1Jobs             map[string]bulkV1Job
 	nextBulkV1JobID        int
 	lightning              lightningState
+	slackSessions          map[slackSessionKey]slackSessionEntry
+	localPlatformEvents    localPlatformEventJournal
 	devRunEvents           []DevRunEvent
 	nextDevRunSeq          int
 	metadataJobs           map[string]metadataLocalJob
@@ -79,20 +83,29 @@ type queryLocatorState struct {
 	batchSize      int
 	version        string
 	nextPath       string
+	terminalOffset int // Nonzero for an empty parent page following a split child result.
 	modeledTooling bool
 	completed      bool
+	// historical marks a standard data cursor opened before API 56. It has
+	// no deadline and does not use the URL batchSize slots.
+	historical bool
 }
 
 type queryLocatorOrder struct {
-	expiries  queryExpiryHeap
-	active    []string
-	completed []string
+	expiries   queryExpiryHeap
+	active     []string
+	historical []string
+	completed  []string
 }
 
 const (
 	minQueryHeaderBatchSize = 200
 	maxQueryBatchSize       = 2000
 	maxQueryLocators        = 32
+	// Native API 50.0 data opens kept 34 distinct cursors and the oldest
+	// still continued (g2p_cursor_url_options/org.tsv large_header,
+	// empty_header and the other 50.0 rows). No capture bounds it higher.
+	maxHistoricalQueryLocators = 34
 )
 
 const maxLocalRequestBodyBytes = 4 * 1000 * 1000
@@ -200,12 +213,24 @@ func NewWithStoreAndSource(org *storage.OrgState, store interface{ Save(storage.
 	return s
 }
 
-func (s *Server) SetProjectIndex(index typesys.Index) {
+// SetProjectIndex reports source drift to callers that can reload the project.
+// Keep serving an existing generation while the replacement is retried.
+func (s *Server) SetProjectIndex(index typesys.Index) error {
 	if s.installSavedToolingRuntime(index) {
-		return
+		return nil
 	}
-	machine, err := apextest.NewProjectRuntimeForRequest(index)
+	machine, index, err := apextest.NewProjectRuntimeWithSourceSnapshot(index)
+	var bodyDrift *apextest.SourceSnapshotMismatchError
+	var metadataDrift *typesys.SourceSnapshotMismatchError
+	if errors.As(err, &bodyDrift) || errors.As(err, &metadataDrift) {
+		if s.runtime != nil && s.runtimeErr == nil {
+			return err
+		}
+		// On first installation there is no previous runtime to serve.
+		machine, err = apextest.NewProjectRuntimeForRequest(index)
+	}
 	s.setProjectRuntime(index, machine, err)
+	return nil
 }
 
 // SetProjectRuntime installs a request runtime template for Apex REST dispatch.
@@ -219,19 +244,22 @@ func (s *Server) SetProjectRuntime(index typesys.Index, runtime *vm.VM, runtimeE
 
 func (s *Server) setProjectRuntime(index typesys.Index, runtime *vm.VM, runtimeErr error) {
 	s.Index = &index
+	s.savedClassValidity = apextest.UpdateSavedClassValidity(s.Index, s.savedClassValidity)
+	s.Source.applyApexClassValidity(s.savedClassValidity.Invalidations)
 	s.runtime = runtime
 	s.runtimeErr = runtimeErr
 }
 
-func (s *Server) ReloadProjectState(source SourceMetadata, index typesys.Index, runtime *vm.VM, runtimeErr error) {
+// ReloadProjectState returns any validation error that prevents publication.
+func (s *Server) ReloadProjectState(source SourceMetadata, index typesys.Index, runtime *vm.VM, runtimeErr error) error {
 	if s == nil {
-		return
+		return nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := resource.ApplyProjectEventSubscribers(s.Org, index, nil); err != nil {
 		log.Printf("project reload failed: %v", err)
-		return
+		return err
 	}
 	resource.ApplyHierarchyAccessObjects(s.Org, source.Project.HierarchyAccessObjects)
 	ownerErr := resource.RefreshProjectOwnerSharingRules(s.Org, source.Project)
@@ -246,6 +274,14 @@ func (s *Server) ReloadProjectState(source SourceMetadata, index typesys.Index, 
 		s.runtimeErr = ownerErr
 	}
 	s.resetLightningCacheLocked()
+	s.clearPreviewState()
+	return nil
+}
+
+func (s *Server) clearPreviewState() {
+	s.slackSessions = nil
+	// Existing subscribers can keep using their last replay ID after a reset.
+	s.localPlatformEvents.entries = nil
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -261,8 +297,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer release()
 	readOnly := canServeWithReadLock(r, parts)
 	if readOnly {
-		s.mu.RLock()
-		defer s.mu.RUnlock()
+		unlock := s.lockReadRequest(parts)
+		defer unlock()
 	} else {
 		s.mu.Lock()
 		defer s.mu.Unlock()
@@ -302,6 +338,21 @@ func (s *Server) issuedUserStillExists(r *http.Request) bool {
 	}
 	user, exists := userRecord(s.Org.Objects["User"], storage.ID(userID))
 	return exists && !user.System.IsDeleted
+}
+
+// A request for a cold sObject can install its schema. It must exclude
+// handlers that read or iterate the object map directly.
+func (s *Server) lockReadRequest(parts []string) func() {
+	s.mu.RLock()
+	if len(parts) >= 5 && parts[0] == "services" && parts[1] == "data" && parts[3] == "sobjects" && s.Org.StandardSpreadSourceBacked() {
+		if _, cold := storage.LazyStandardObjectName(s.Org, parts[4]); cold {
+			s.mu.RUnlock()
+			s.mu.Lock()
+			// The route rechecks the current org under the write lock.
+			return s.mu.Unlock
+		}
+	}
+	return s.mu.RUnlock
 }
 
 func canServeWithReadLock(r *http.Request, parts []string) bool {
@@ -391,6 +442,10 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		s.handleLWCShell(w, r, parts[1:])
 		return
 	}
+	if len(parts) >= 1 && parts[0] == "slack" {
+		s.handleSlackPreview(w, r, parts[1:])
+		return
+	}
 	if len(parts) >= 1 && parts[0] == "db" {
 		s.handleDBManagerShell(w, r, parts[1:])
 		return
@@ -459,6 +514,11 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 			parts[2] = "v" + storage.DefaultRESTAPIVersion
 		}
 	}
+	if len(parts) == 4 && parts[0] == "services" && parts[1] == "Soap" && parts[2] == "m" &&
+		r.Method == http.MethodPost && !strings.HasPrefix(parts[3], "v") && capturedRESTMajor(parts[3]) != 0 &&
+		s.serveMetadataDescribe(w, r, parts[3]) {
+		return
+	}
 	if requested, ok := requestAPIVersion(parts); ok {
 		if len(parts) == 4 && parts[1] == "data" && parts[3] == "query" &&
 			s.serveCapturedInvalidFromRelationship(w, r, requested) {
@@ -480,15 +540,25 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		}
 		if err != nil && isRESTSourceVersionRoute(r, parts) {
 			// Direct SOQL and its record links use the source API range.
-			if queryVersion, queryErr := apexversion.ResolveSource(requested); queryErr == nil {
-				version, err = queryVersion, nil
+			version, err = apexversion.ResolveSource(requested)
+			if err != nil && historicalRESTQueryVersion(requested) && parts[3] == "sobjects" &&
+				parts[4] == "Account" && bodylessGET(r) && r.URL.RawQuery == "" && !r.URL.ForceQuery &&
+				r.URL.EscapedPath() == "/"+strings.Join(parts, "/") {
+				// Account query pages link back to the API that issued them.
+				version, err = strings.TrimPrefix(requested, "v"), nil
 			}
 		}
-		if err != nil && r.Method == http.MethodPost && len(parts) == 5 && parts[1] == "Soap" && parts[2] == "s" && nativeExecuteAnonymousVersion(requested) {
-			// The Apex WSDL has its own version window. Older local SOAP
-			// dialects retain the version policy of their endpoint.
-			s.serveSOAPExecuteAnonymous(w, r, requested, true)
-			return
+		if err != nil && r.Method == http.MethodPost && parts[1] == "Soap" && isApexSOAPPath(parts[2:]) {
+			switch {
+			case requested == "69.0":
+				writeSOAPFault(w, http.StatusInternalServerError, "sf:UNSUPPORTED_API_VERSION", "UNSUPPORTED_API_VERSION: Invalid Api version specified on URL")
+				return
+			case nativeExecuteAnonymousVersion(requested):
+				// The Apex WSDL has its own version window. Older local SOAP
+				// dialects retain the version policy of their endpoint.
+				s.serveSOAPExecuteAnonymous(w, r, requested, true)
+				return
+			}
 		}
 		if err != nil {
 			message := "unsupported API version " + requested
@@ -498,7 +568,7 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 			case parts[1] == "data" && restVersionUnservedNatively(requested) == restVersionRetired:
 				writeJSON(w, http.StatusGone, []salesforceError{{ErrorCode: "GONE", Message: nativeRetiredRESTVersionMessage}})
 			case parts[1] == "data" && (restVersionUnservedNatively(requested) == restVersionAbsent || capturedRESTMissingResource(r, parts)):
-				writeSalesforceError(w, errUnknownEndpoint, nativeUnservedRESTVersionMessage)
+				writeSalesforceError(w, errUnknownEndpoint, nativeRESTResourceNotFoundMessage)
 			default:
 				writeSalesforceError(w, errUnknownEndpoint, message)
 			}
@@ -547,14 +617,12 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		s.handleSObjects(w, r, parts[2])
 	case len(rest) >= 2 && rest[0] == "sobjects":
 		s.handleObjectBreadth(w, r, parts[2], rest[1:])
-	case len(rest) == 1 && rest[0] == "query":
-		s.handleQuery(w, r, parts[2], "query", false)
-	case len(rest) == 2 && rest[0] == "query":
-		s.handleQueryMore(w, r, rest[1], parts[2])
-	case len(rest) == 1 && rest[0] == "queryAll":
-		s.handleQuery(w, r, parts[2], "query", true)
-	case len(rest) == 2 && rest[0] == "queryAll" && supportsRESTQueryAllLocator(parts[2], r.Method):
-		s.handleRESTQueryAllLocator(w, r, rest[1], parts[2])
+	case isRESTDataQueryResource(rest):
+		if len(rest) == 2 && rest[0] == "queryAll" && r.Method == http.MethodGet && !supportsRESTQueryAllLocator(parts[2], r.Method) {
+			writeSalesforceError(w, errUnknownEndpoint)
+			return
+		}
+		s.handleRESTDataQuery(w, r, parts[2], rest)
 	case len(rest) == 1 && rest[0] == "recent":
 		s.handleRecent(w, r, parts[2])
 	case len(rest) == 1 && rest[0] == "search":
@@ -618,20 +686,18 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 // Requests inside that range but outside the local route's version window
 // keep the explicit unsupported-version message.
 const (
-	oldestPlatformRESTAPIVersion     = 31
-	nativeRetiredRESTVersionMessage  = "The requested resource no longer exists."
-	nativeUnservedRESTVersionMessage = "The requested resource does not exist"
+	oldestPlatformRESTAPIVersion      = 31
+	nativeRetiredRESTVersionMessage   = "The requested resource no longer exists."
+	nativeRESTResourceNotFoundMessage = "The requested resource does not exist"
 )
 
 // These GET resources were absent at the captured API versions even
 // though Salesforce serves those versions for other resources.
 func capturedRESTMissingResource(r *http.Request, parts []string) bool {
-	if r.Method != http.MethodGet || r.URL.RawQuery != "" || r.URL.ForceQuery ||
-		r.URL.EscapedPath() != "/"+strings.Join(parts, "/") {
-		return false
-	}
-	return len(parts) == 4 && parts[2] == "v31.0" && parts[3] == "composite" ||
+	captured := len(parts) == 4 && parts[2] == "v31.0" && parts[3] == "composite" ||
 		len(parts) == 6 && parts[2] == "v59.0" && parts[3] == "ui-api" && parts[4] == "list-info"
+	return captured && r.Method == http.MethodGet && r.URL.RawQuery == "" && !r.URL.ForceQuery &&
+		r.URL.EscapedPath() == "/"+strings.Join(parts, "/")
 }
 
 func historicalRecordWriteRoute(r *http.Request, parts []string, version string) bool {

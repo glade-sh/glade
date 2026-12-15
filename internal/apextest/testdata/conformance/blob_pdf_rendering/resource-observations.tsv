@@ -1,0 +1,8 @@
+source_api	route	case	input_or_fixture_line	pdf_bytes	objects	image_dimensions	image_object_body_sha256	base_fonts	has_font_file_2	has_to_unicode
+62.0	executeAnonymous	img_data_uri	project/main/default/classes/PdfProbe.cls:12	2496	7	48x48	f51253f8f44916fa307bc6dd908dd499d188121f5f75c62e5e24dab5f6bb61fd	Times-Roman	false	false
+62.0	executeAnonymous	img_external	project/main/default/classes/PdfProbe.cls:13	2496	7	48x48	f51253f8f44916fa307bc6dd908dd499d188121f5f75c62e5e24dab5f6bb61fd	Times-Roman	false	false
+62.0	executeAnonymous	img_relative	project/main/default/classes/PdfProbe.cls:14	16610	8	360x150,360x150	b17b20b1f9af85085dc2b3b0986f5fb2cfac791b1697c6f0e141668c07a4e522,13da70d766e2c1678ec77df1ec3bde15d640be3b062c44bcff77370acbd875ef	Times-Roman	false	false
+62.0	executeAnonymous	relative_missing	<html><body><p>before</p><img src="/img/missingOwnedFixture.png"/><p>after</p></body></html>	2496	7	48x48	f51253f8f44916fa307bc6dd908dd499d188121f5f75c62e5e24dab5f6bb61fd	Times-Roman	false	false
+62.0	executeAnonymous	without_image	<html><body><p>before</p><p>after</p></body></html>	975	6	-	-	Times-Roman	false	false
+62.0	executeAnonymous	unicode_font	project/main/default/classes/PdfProbe.cls:22	66560	10	-	-	QWTAKD+ArialUnicodeMS,QWTAKD+ArialUnicodeMS	true	true
+62.0	executeAnonymous	unicode_latin	<html><body style="font-family:Arial Unicode MS,sans-serif"><p>Hello</p></body></html>	63311	10	-	-	ZFHGEC+ArialUnicodeMS,ZFHGEC+ArialUnicodeMS	true	true

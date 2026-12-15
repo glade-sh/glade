@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -70,8 +71,13 @@ func TestEnhancedCommerceOrdersCompileNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := readEnhancedOrdersRows(t, "org.tsv")
-	for _, api := range []string{"62.0", "67.0"} {
-		for _, variant := range []string{"feature-only", "setting-only", "feature-and-setting", "capitalized-settings"} {
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		variants := []string{"setting-only", "capitalized-settings"}
+		if major == 62 || major == 67 {
+			variants = append(variants, "feature-only", "feature-and-setting")
+		}
+		for _, variant := range variants {
 			t.Run(api+"/"+variant, func(t *testing.T) {
 				root := enhancedOrdersProject(t, api, variant)
 				for _, probe := range probes {
@@ -130,8 +136,13 @@ func TestEnhancedCommerceOrdersRuntimeNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := readEnhancedOrdersRows(t, "org.tsv")
-	for _, api := range []string{"62.0", "67.0"} {
-		for _, variant := range []string{"setting-only", "feature-and-setting"} {
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		variants := []string{"setting-only"}
+		if major == 62 || major == 67 {
+			variants = append(variants, "feature-and-setting")
+		}
+		for _, variant := range variants {
 			t.Run(api+"/"+variant, func(t *testing.T) {
 				root := enhancedOrdersProject(t, api, variant)
 				writeEnhancedOrdersClass(t, root, api, "RtOrd", string(source))

@@ -6,9 +6,9 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, input, prior storage.Record) {
+func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, input, prior storage.Record) (derivedField string, bothPricesChanged bool) {
 	if e == nil || e.Org == nil || record == nil || !strings.EqualFold(record.Object, "OpportunityLineItem") {
-		return
+		return "", false
 	}
 	unit, unitPresent := input.GetField("UnitPrice")
 	total, totalPresent := input.GetField("TotalPrice")
@@ -17,17 +17,20 @@ func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, i
 	definition := e.Org.Objects["OpportunityLineItem"].Definition
 	if unitPresent && totalPresent {
 		if prior.ID == "" {
-			return
+			return "", false
 		}
 		priorUnit, _ := prior.GetField("UnitPrice")
 		priorTotal, _ := prior.GetField("TotalPrice")
 		unitChanged := !opportunityLineItemPricesEqual(definition.Fields["UnitPrice"], unit, priorUnit)
 		totalChanged := !opportunityLineItemPricesEqual(definition.Fields["TotalPrice"], total, priorTotal)
-		if unitChanged == totalChanged {
+		if unitChanged && totalChanged {
+			return "", true
+		}
+		if !unitChanged && !totalChanged {
 			quantity, quantityPresent := input.GetField("Quantity")
 			priorQuantity, _ := prior.GetField("Quantity")
-			if unitChanged || !quantityPresent || storageValuesEqual(definition.Fields["Quantity"], quantity, priorQuantity) {
-				return
+			if !quantityPresent || opportunityLineItemPricesEqual(definition.Fields["Quantity"], quantity, priorQuantity) {
+				return "", false
 			}
 			totalPresent = true
 		} else {
@@ -36,11 +39,11 @@ func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, i
 	} else if !unitPresent && !totalPresent {
 		quantity, quantityPresent := input.GetField("Quantity")
 		if !quantityPresent || quantity.Kind == storage.ValueNull {
-			return
+			return "", false
 		}
 		total, totalPresent = record.GetField("TotalPrice")
 		if !totalPresent || total.Kind == storage.ValueNull {
-			return
+			return "", false
 		}
 	}
 	name, formula := "TotalPrice", "Quantity * UnitPrice"
@@ -53,7 +56,9 @@ func (e *Engine) applyOpportunityLineItemDerivedFields(record *storage.Record, i
 			record.Fields = make(map[string]storage.Value)
 		}
 		record.Fields[name] = value
+		return name, false
 	}
+	return "", false
 }
 
 // A queried currency value can have more trailing zeros than the stored value.

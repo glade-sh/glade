@@ -1,0 +1,3 @@
+Capture batch cap50-119. Execute Anonymous, APIs 50.0–68.0 where absent.
+The three expressions in cases.json ran in one transaction per API.
+The deliberate assertion returned all three native outcomes.

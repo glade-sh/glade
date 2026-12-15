@@ -1,0 +1,11 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    }
+  ],
+  "name": "chatter-record-feed",
+  "namespace": "",
+  "sourceApiVersion": "67.0"
+}

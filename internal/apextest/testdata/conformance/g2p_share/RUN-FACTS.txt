@@ -1,0 +1,30 @@
+capture: g2p_share (post-launch recapture, cap-pl-share-rolehier-read-owd)
+part 1 started: 2026-12-09T15:08:28Z
+part 1 finished: 2026-12-09T15:26:15Z
+part 1 apis: 50.0 51.0 52.0 53.0 54.0
+part 2 started: 2026-12-09T15:08:33Z
+part 2 finished: 2026-12-09T15:26:36Z
+part 2 apis: 55.0 56.0 57.0 58.0 59.0
+part 3 started: 2026-12-09T15:08:38Z
+part 3 finished: 2026-12-09T15:26:58Z
+part 3 apis: 60.0 61.0 62.0 63.0 64.0
+part 4 started: 2026-12-09T15:08:43Z
+part 4 finished: 2026-12-09T15:24:00Z
+part 4 apis: 65.0 66.0 67.0 68.0
+routes: istest 
+cases: 32
+sf: @salesforce/cli/2.160.6
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): Account, Gp_Log__c, Gp_RO__c, Gp_RW__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: n/a=160
+parts: four fresh Developer scratch orgs ran the same request, one per API range (50-54, 55-59, 60-64, 65-68), each deleted and verified gone; org.tsv merges them in cases.tsv order, then API
+run mode: phase at every API (the original classes deployed per API; class_api equals api in every row)
+owd: Case and Lead org-wide defaults set at org creation by the scratch definition (project-scratch-def.json: objectSettings case and lead sharingModel Read). source/objects/Case and Lead (Read) record that model and were NOT deployed: deploying them during the creation-time sharing recalculation failed. Gp_RO__c (Read) and Gp_RW__c deployed as source.
+owd wait: before the first deploy each part polled SELECT DefaultCaseAccess, DefaultLeadAccess FROM Organization until both read Read (2 checks, 30 s apart; the first read ReadEditTransfer). GpSOwd rows confirm case=Read lead=Read at every API.
+roles: source/roles deploys GpMdTop and child GpMdLow. GpSCaseQm, GpSLeadQm and GpSROQm repeat the Qh probes with users created in those deployed roles (the Qh probes insert their own roles in the test).

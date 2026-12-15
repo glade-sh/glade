@@ -12,5 +12,5 @@ func TestOrgObjectAvailabilityNativeConformance(t *testing.T) {
 		"Network.describe", "Network.type", "Network.query",
 		"Account.describe", "Account.type", "Account.query",
 		"AbsentObject__c.describe", "AbsentObject__c.type", "AbsentObject__c.query",
-	})
+	}, orgFeatureSweep{phase: "plain", apis: orgFeatureSweepAPIs}, orgFeatureSweep{phase: "quotes_on", apis: orgFeatureSweepAPIs})
 }

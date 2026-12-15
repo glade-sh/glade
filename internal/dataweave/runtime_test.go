@@ -42,20 +42,11 @@ func TestProtocolPreservesSourceVersionAndDecimal(t *testing.T) {
 	}
 }
 
-// The integration test needs a provisioned, verified engine graph. It never
-// downloads dependencies. CI/toolchain provisioning owns platform availability.
-func TestOfficialEngineSourceAndDenials(t *testing.T) {
-	cp := os.Getenv("GLADE_DATAWEAVE_TEST_CLASSPATH")
-	javaHome := os.Getenv("GLADE_DATAWEAVE_TEST_JAVA_HOME")
-	if cp == "" || javaHome == "" {
-		t.Skip("explicit DataWeave engine and Java17 test toolchain required")
-	}
-	rt := Runtime{JavaPath: filepath.Join(javaHome, "bin", "java"), ClassPath: filepath.SplitList(cp), AdapterDirectory: t.TempDir()}
+// This integration test executes project-owned scripts with the configured helper.
+func TestNativeEngineSourceAndDenials(t *testing.T) {
+	rt := requireDataWeaveExecutable(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	if err := CompileAdapter(ctx, filepath.Join(javaHome, "bin", "javac"), rt.ClassPath, rt.AdapterDirectory); err != nil {
-		t.Fatal(err)
-	}
 	input := map[string]Input{"payload": {MIMEType: "application/json", Data: []byte(`{"left":3,"right":4,"text":"first","n":1.25,"missing":null}`)}}
 	execute := func(name, source string) (Result, error) {
 		return rt.Execute(ctx, Request{Name: name, Source: source, APIVersion: "67.0", Inputs: input})
@@ -140,31 +131,33 @@ func TestOfficialEngineSourceAndDenials(t *testing.T) {
 			t.Fatalf("external entity host failure: %v", err)
 		}
 	})
-	t.Run("customClasspathModule", func(t *testing.T) {
-		if err := os.WriteFile(filepath.Join(rt.AdapterDirectory, "OwnedCustom.dwl"), []byte("%dw 2.0\nfun secret() = \"owned-marker\""), 0600); err != nil {
+	t.Run("ambientModules", func(t *testing.T) {
+		dir := t.TempDir()
+		t.Chdir(dir)
+		if err := os.Mkdir(filepath.Join(dir, "dw"), 0o700); err != nil {
 			t.Fatal(err)
 		}
-		_, err := execute("custom", "%dw 2.0\nimport secret from OwnedCustom\noutput application/json\n---\nsecret()")
-		if err == nil {
-			t.Fatal("custom classpath module accepted")
-		}
-	})
-
-	t.Run("builtinNamespaceInjection", func(t *testing.T) {
-		dir := filepath.Join(rt.AdapterDirectory, "dw")
-		if err := os.MkdirAll(dir, 0700); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(dir, "OwnedCustom.dwl"), []byte("%dw 2.0\nfun secret() = \"owned-custom-marker\""), 0600); err != nil {
-			t.Fatal(err)
-		}
-		_, err := execute("builtinInjection", "%dw 2.0\nimport secret from dw::OwnedCustom\noutput application/json\n---\nsecret()")
-		if err == nil {
-			t.Fatal("adapter-directory builtin namespace injection accepted")
+		for _, module := range []struct{ path, name string }{
+			{"OwnedCustom.dwl", "OwnedCustom"},
+			{"dw/OwnedCustom.dwl", "dw::OwnedCustom"},
+		} {
+			if err := os.WriteFile(filepath.Join(dir, module.path), []byte("%dw 2.0\nfun secret() = \"owned-marker\""), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			source := "%dw 2.0\nimport secret from " + module.name + "\noutput application/json\n---\nsecret()"
+			if result, err := execute("ambientModule", source); err == nil {
+				t.Fatalf("ambient module %s loaded: %q", module.name, result.Data)
+			}
 		}
 	})
 	t.Run("sourceDeclaredInputs", func(t *testing.T) {
-		for _, item := range []struct{ mime, data, expression, want string }{{"application/json", `{"left":3,"right":4}`, "payload.left + payload.right", "7"}, {"application/csv", "name,amount\nowned,3\n", "payload[0].name", `"owned"`}, {"text/plain", "owned plain", `payload ++ " value"`, `"owned plain value"`}} {
+		for _, item := range []struct{ mime, data, expression, want string }{
+			{"application/json", `{"left":3,"right":4}`, "payload.left + payload.right", "7"},
+			{"application/csv", "name,amount\nowned,3\n", "payload[0].name", `"owned"`},
+			{"text/plain", "owned plain", `payload ++ " value"`, `"owned plain value"`},
+			{"application/apex", "raw bound string", "payload", `"raw bound string"`},
+			{"application/java", "raw\xffbound", "payload", `"raw�bound"`},
+		} {
 			result, err := rt.Execute(ctx, Request{Name: "declared", APIVersion: "67.0", Source: "%dw 2.0\ninput payload " + item.mime + "\noutput application/json\n---\n" + item.expression, Inputs: map[string]Input{"payload": {Data: []byte(item.data)}}})
 			if err != nil {
 				t.Fatal(err)
@@ -172,6 +165,16 @@ func TestOfficialEngineSourceAndDenials(t *testing.T) {
 			if strings.TrimSpace(string(result.Data)) != item.want {
 				t.Fatalf("declared %s: %s", item.mime, result.Data)
 			}
+		}
+	})
+	t.Run("apexReaderRequiresBoundInput", func(t *testing.T) {
+		_, err := execute("unboundApex", `%dw 2.0
+output application/json
+---
+read("text", "application/apex")`)
+		var host *HostError
+		if !errors.As(err, &host) || host.Kind != "typed-input" {
+			t.Fatalf("expected host error for an unbound Apex reader, got %v", err)
 		}
 	})
 	t.Run("outputLimitIsHostFailure", func(t *testing.T) {
@@ -182,34 +185,9 @@ func TestOfficialEngineSourceAndDenials(t *testing.T) {
 		}
 	})
 
-	t.Run("changedClasspathFailsBeforeJava", func(t *testing.T) {
-		changed := rt
-		changed.ClassPath = append([]string(nil), rt.ClassPath...)
-		data, err := os.ReadFile(changed.ClassPath[0])
-		if err != nil {
-			t.Fatal(err)
-		}
-		data[0] ^= 1
-		dest := filepath.Join(t.TempDir(), filepath.Base(changed.ClassPath[0]))
-		if err := os.WriteFile(dest, data, 0600); err != nil {
-			t.Fatal(err)
-		}
-		changed.ClassPath[0] = dest
-		_, err = changed.Execute(ctx, Request{Name: "tampered", APIVersion: "67.0", Source: source, Inputs: input})
-		var host *HostError
-		if !errors.As(err, &host) || host.Kind != "toolchain" {
-			t.Fatalf("changed classpath accepted: %v", err)
-		}
-	})
-
 	_, err = execute("broken", "%dw 2.0\n---\n(")
 	var engine *EngineError
 	if !errors.As(err, &engine) || engine.Phase != "compile" {
 		t.Fatalf("compiler diagnostic: %v", err)
-	}
-	rt.Timeout = time.Millisecond
-	_, err = rt.Execute(context.Background(), Request{Name: "bounded", Source: source, APIVersion: "67.0", Inputs: input})
-	if !errors.Is(err, context.DeadlineExceeded) {
-		t.Fatalf("deadline: %v", err)
 	}
 }

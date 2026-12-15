@@ -102,6 +102,7 @@ Supported keys:
 | `test.user.defaultCurrencyIsoCode` | Default running test user's currency code. |
 | `test.heapBaselineBytes` | Startup heap in bytes for saved Apex test methods at APIs 50–68. Omitted or zero uses 174. See [Calibrating the saved test heap](#calibrating-the-saved-test-heap) for an org-specific value. |
 | `test.clock.start` | Deterministic test clock start as an RFC3339 timestamp. |
+| `test.eventSubscribers` | Ordered `Topic/Flow` and `Topic/ApexTrigger` pairs from the org's EventBusSubscriber query. Used for synchronous test delivery on topics with one subscriber of each kind. |
 
 When `config/project-scratch-def.json` names a `country` of `NO`, `DE` or `GB` and
 `test.user.locale` or `test.user.timeZone` is unset, the running test user takes the
@@ -781,14 +782,35 @@ persisted local database or anonymous execution.
 
 ## PDF rendering
 
-Blob.toPdf, PageReference.getContent and getContentAsPDF render locally with a text-only PDF writer that follows the layout of Salesforce's renderer (PDF-1.4, Letter, Times-Roman, Flate streams). It is not Salesforce's Flying Saucer/iText engine: CSS, tables, images and embedded fonts are not rendered, and output is deterministic where Salesforce's is not. Set `GLADE_PDF_COMMAND` in the Glade user's environment to an external HTML-to-PDF program for real rendering. Project `glade.yml` files cannot select native executables.
+Glade's built-in renderer writes PDF 1.4 with Letter pages, 36 pt margins,
+and 12 pt Times-Roman by default. It supports selected CSS controls, including
+`@page { size: A4 }`, `@page { size: landscape }`, page margins,
+`page-break-before: always`, and built-in font families.
 
-PageReference.getContent returns HTML for pages without renderAs="pdf". The `GLADE_PDF_COMMAND` setting applies to Visualforce page rendering; Blob.toPdf uses the local writer.
+Saved static helpers in tests use the rich `Blob.toPdf` layout at APIs 50.0–68.0.
+Direct anonymous and named-test calls fall back to the ordinary writer.
+Anonymous calls through saved helpers use the rich layout at
+APIs 50.0 through 67.0. The rich layout supports paragraph styling, simple
+bordered tables, image resources, and an embedded Unicode font for
+`Arial Unicode MS` requests. Linked
+`PageReference.getContentAsPDF` and PDF-page `getContent` support paragraph
+styling and simple tables. Direct Tooling Execute Anonymous and named Apex
+tests with a Tooling request version use the captured Tooling layout, including
+the built-in `/img/logo190.png` with its original transparency. Unresolved
+image sources draw an indexed placeholder whose artwork affects the PDF byte size.
+The other built-in routes use the basic text layout.
 
-The page-size and page-break controls `@page { size: A4 }`,
-`@page { size: landscape }`, and `page-break-before: always` are supported.
-Other layout is approximate. Default local output uses 36 pt margins and
-12 pt Times-Roman with WinAnsi text; unsupported glyphs are omitted.
+On the captured page-layout routes, static `Blob.toPdf` terminates Apex execution if the final page margin leaves
+a nonpositive page width or height. For positive page boxes, the built-in
+renderer skips margin declarations that leave too little room for default
+text and uses the last usable margin, falling back to 36 pt. Linked Visualforce
+PDFs paint oversized headings across pages inside that margin.
+
+Outside Apex tests, `PageReference.getContent` returns HTML for pages without
+`renderAs="pdf"`. In Apex tests, both `getContent` and `getContentAsPDF` raise
+`VisualforceException` for HTML and PDF pages.
+Set `GLADE_PDF_COMMAND` in the Glade user environment to use an external HTML-to-PDF program for Visualforce. Project `glade.yml` files cannot select native executables.
+`Blob.toPdf` always uses the built-in renderer.
 
 ```sh
 GLADE_PDF_COMMAND=/absolute/path/to/html-to-pdf glade server

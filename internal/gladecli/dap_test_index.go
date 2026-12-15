@@ -1,7 +1,10 @@
 package gladecli
 
 import (
+	"encoding/hex"
 	"fmt"
+	"path/filepath"
+	"strings"
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -9,6 +12,7 @@ import (
 	"github.com/glade-sh/glade/internal/inputview"
 	"github.com/glade-sh/glade/internal/project"
 	gladeschema "github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/startupcache"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -30,20 +34,18 @@ func loadDAPTestIndexWithBuilder(root string, view *inputview.View, builder func
 	}
 	build := func() (typesys.Index, typesys.BuildArtifacts) { return builder(p, s) }
 	if apextest.ResolveDiskRuntimeCachePolicy(apextest.Options{}).Enabled {
-		return frontendcache.LoadOrBuild(p, s, build).Index, nil
+		result := frontendcache.LoadOrBuild(p, s, build)
+		return sema.HistoricalPaymentLaunchIndex(result.Index, &result.Artifacts), nil
 	}
-	index, _ := build()
-	return index, nil
+	index, artifacts := build()
+	return sema.HistoricalPaymentLaunchIndex(index, &artifacts), nil
 }
 
-// loadDAPWarmTestIndex returns an index only when the cached runtime observed
-// every input the index used, including source discovery and absent sidecars.
-func loadDAPWarmTestIndex(root string, runtime *startupcache.Entry) (*typesys.Index, error) {
-	view := inputview.New()
-	defer view.Close()
-	index, err := dapTestIndexLoader(root, view)
+// dapWarmIndexMatches verifies that the cached runtime observed every input
+// the launch index used, including source discovery and absent sidecars.
+func dapWarmIndexMatches(root string, runtime *startupcache.Entry, view *inputview.View, index typesys.Index) bool {
 	if view.Err() != nil {
-		return nil, nil
+		return false
 	}
 	observed := make(map[inputview.Observation]bool, len(runtime.Inputs))
 	for _, input := range runtime.Inputs {
@@ -59,11 +61,19 @@ func loadDAPWarmTestIndex(root string, runtime *startupcache.Entry) (*typesys.In
 			continue
 		}
 		if input.Kind != "file" || !input.Exists || input.Err != "" || files[input.Path] != input.SHA256 {
-			return nil, nil
+			return false
 		}
 	}
-	if err != nil {
-		return nil, err
+	// A frontend build may read Apex outside the shared input view. Compare
+	// the captured bytes even when another declaration in the index is invalid.
+	for path, hash := range files {
+		switch strings.ToLower(filepath.Ext(path)) {
+		case ".cls", ".trigger":
+			digest, captured := index.SourceDigest(path)
+			if !captured || hex.EncodeToString(digest[:]) != hash {
+				return false
+			}
+		}
 	}
-	return &index, nil
+	return true
 }

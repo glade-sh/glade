@@ -1,0 +1,4 @@
+Captured December 3, 2026, at API 62.0 on a disposable Developer scratch org.
+Add a custom Text(5) external ID Token__c on WorkOrderLineItem and grant the runner read and edit access.
+Run probe.apex anonymously. For the saved test, wrap the body in an @IsTest method at API 62.0, get the standard pricebook ID from Test.getStandardPricebookId(), and assert the recorded result codes and queried count.
+The second trial uses the same parents as the first trial. The first trial leaves no lines. The scratch org was deleted after both captures.

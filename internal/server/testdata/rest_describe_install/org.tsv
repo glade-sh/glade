@@ -1,0 +1,5 @@
+api	object	field	facet	observed
+62.0	WorkType	ShouldAutoCreateSvcAppt	groupable	true
+62.0	Organization	FiscalYearStartMonth	type	int
+67.0	WorkType	ShouldAutoCreateSvcAppt	groupable	true
+67.0	Organization	FiscalYearStartMonth	type	int

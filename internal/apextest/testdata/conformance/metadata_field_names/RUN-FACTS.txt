@@ -1,0 +1,4 @@
+Capture: 2026-12-06 UTC
+APIs: 50.0–61.0 and 63.0–66.0.
+Routes: Execute Anonymous via observer.apex and Apex tests via MeadowNativeTest. The fixture project supplied the custom object, custom metadata types and records, and Apex classes. Each capture used versioned copies of MeadowProbe and MeadowNativeTest. Deployed class versions were verified through Tooling API. All four saved assertions passed at every listed API.
+Setup: One non-namespaced Developer scratch org shared by the batch.

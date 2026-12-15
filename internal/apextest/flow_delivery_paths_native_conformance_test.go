@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -40,13 +41,14 @@ func TestFlowDeliveryPathsNativeConformanceIsTestProjectAPIRoutes(t *testing.T) 
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(rows) != 1+2*len(cases) || rows[0] != "source_api\troute\tcase\tobservation" {
-		t.Fatal("expected every case at both native APIs")
+	apis := conformanceAPIs50Through68()
+	if len(rows) != 1+len(apis)*len(cases) || rows[0] != "source_api\troute\tcase\tobservation" {
+		t.Fatal("expected every case at each native API")
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		cells := strings.SplitN(row, "\t", 4)
-		if len(cells) != 4 || (cells[0] != "62.0" && cells[0] != "67.0") || cells[1] != "istest" || cases[cells[2]] == "" {
+		if len(cells) != 4 || !slices.Contains(apis, cells[0]) || cells[1] != "istest" || cases[cells[2]] == "" {
 			t.Fatalf("invalid observation: %s", row)
 		}
 		api, method := cells[0], cells[2]
@@ -61,7 +63,11 @@ func TestFlowDeliveryPathsNativeConformanceIsTestProjectAPIRoutes(t *testing.T) 
 				t.Fatalf("invalid observation: %s", cells[3])
 			}
 			root := t.TempDir()
-			projectDirectory := filepath.Join(directory, "api"+strings.TrimSuffix(api, ".0"))
+			sourceAPI := api
+			if api != "62.0" && api != "67.0" {
+				sourceAPI = "62.0"
+			}
+			projectDirectory := filepath.Join(directory, "api"+strings.TrimSuffix(sourceAPI, ".0"))
 			err := filepath.WalkDir(projectDirectory, func(path string, entry fs.DirEntry, err error) error {
 				if err == nil && entry.IsDir() && strings.HasPrefix(entry.Name(), ".") {
 					return filepath.SkipDir
@@ -77,7 +83,7 @@ func TestFlowDeliveryPathsNativeConformanceIsTestProjectAPIRoutes(t *testing.T) 
 				if err != nil {
 					return err
 				}
-				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(name), sha256.Sum256(body))) {
+				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", sourceAPI, filepath.ToSlash(name), sha256.Sum256(body))) {
 					t.Fatalf("native source mismatch: %s", name)
 				}
 				// Each local slice retains the subscriber for its captured start shape.
@@ -97,7 +103,7 @@ func TestFlowDeliveryPathsNativeConformanceIsTestProjectAPIRoutes(t *testing.T) 
 						return nil
 					}
 				}
-				writeFile(t, filepath.Join(root, name), string(body))
+				writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), sourceAPI, api))
 				return nil
 			})
 			if err != nil {

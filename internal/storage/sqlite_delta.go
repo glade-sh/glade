@@ -2,6 +2,7 @@ package storage
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -9,6 +10,7 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
+	"slices"
 	"strings"
 
 	"modernc.org/sqlite"
@@ -43,6 +45,13 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 		return err
 	}
 	defer tx.Rollback()
+	commit := func() error {
+		err := tx.Commit()
+		if err != nil && s.sqliteDeltaCommitted(before, after, beforeMeta, afterMeta) {
+			return nil
+		}
+		return err
+	}
 	// Acquire the writer lock before reading. Both the merge and the save
 	// must use the same SQLite generation.
 	if _, err := tx.Exec(`update id_sequences set sequence = sequence where 0`); err != nil {
@@ -63,6 +72,9 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 	); err != nil {
 		return err
 	}
+	if err := matchSQLiteSeedBefore(tx, &before, &after, meta); err != nil {
+		return err
+	}
 	hasTriggers, err := sqliteHasSaveTriggers(tx)
 	if err != nil {
 		return err
@@ -73,7 +85,7 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 		if err := saveSQLiteMergedSnapshot(tx, before, after, mergedMeta); err != nil {
 			return err
 		}
-		return tx.Commit()
+		return commit()
 	}
 	fullSave, err := sqliteForeignKeysRequireFullSave(tx)
 	if err != nil {
@@ -85,7 +97,7 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 			return err
 		}
 		if saved {
-			return tx.Commit()
+			return commit()
 		}
 	}
 	for key := range beforeMeta {
@@ -108,7 +120,8 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 			return err
 		}
 	}
-	if err := saveSQLiteObjectDelta(tx, before.Objects, after.Objects); err != nil {
+	developerGrants := beforeMeta[metaOrgFeatures] == meta[metaOrgFeatures] && sqlitePersonAccountAdministratorGrants(before.Features)
+	if err := saveSQLiteObjectDelta(tx, before.Objects, after.Objects, developerGrants); err != nil {
 		return err
 	}
 	if err := advanceSQLiteSequences(tx, before.IDSequences, after.IDSequences); err != nil {
@@ -117,7 +130,98 @@ func (s *SQLiteStore) SaveDelta(before, after OrgState) error {
 	if err := updateSQLiteReaderVersion(tx); err != nil {
 		return err
 	}
-	return tx.Commit()
+	return commit()
+}
+
+// Check the postimage only after an ambiguous commit. Ordinary conflicts
+// still fail even if a competing writer produced the same row.
+func (s *SQLiteStore) sqliteDeltaCommitted(before, after OrgState, beforeMeta, afterMeta map[string]string) bool {
+	tx, err := s.db.BeginTx(context.Background(), &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return false
+	}
+	defer tx.Rollback()
+	meta, err := sqliteMetadata(tx)
+	if err != nil {
+		return false
+	}
+	if err := mergeSQLiteMap("org metadata", meta, afterMeta, beforeMeta,
+		func(a, b string) bool { return a == b }, func(string, string) {}, func(string) {}); err != nil {
+		return false
+	}
+	live, err := loadSQLiteOrg(tx, nil)
+	if err != nil {
+		return false
+	}
+	for name, sequence := range after.IDSequences {
+		if sequence > before.IDSequences[name] && sequence > live.IDSequences[name] {
+			return false
+		}
+	}
+	// The inverse merge checks the touched rows while allowing unrelated writes.
+	return mergeSQLiteObjects(live.Objects, after.Objects, before.Objects) == nil
+}
+
+// A fixture saved before edition reconciliation can have a different generated
+// default on disk. Match the raw row only if loading it yields the exact before
+// snapshot, including its default provenance and every other field.
+func matchSQLiteSeedBefore(tx *sql.Tx, before, after *OrgState, meta map[string]string) error {
+	old, next := before.Objects["Organization"], after.Objects["Organization"]
+	if old.sharesRecordsWith(next) || before.OrgID != meta[metaOrgID] {
+		return nil
+	}
+	seedID := ID(cmp.Or(strings.TrimSpace(before.OrgID), DefaultOrgID))
+	id, seed, found := LookupRecordByID(old.Records, seedID)
+	if !found || sqliteRecordEqual(seed, next.Records[id]) {
+		return nil
+	}
+	raw, found, err := sqliteDeltaRecord(tx, "Organization", id)
+	if err != nil || !found || sqliteRecordEqual(raw, seed) {
+		return err
+	}
+	// Load the feature profile that produced the row's current edition.
+	current := OrgState{OrgID: before.OrgID, Objects: map[string]ObjectState{"Organization": {Records: map[ID]Record{id: raw}}}}
+	if value, ok := meta[metaOrgFeatures]; ok {
+		if err := json.Unmarshal([]byte(value), &current.Features); err != nil {
+			return fmt.Errorf("storage: decode org features: %w", err)
+		}
+	}
+	if current.Features == nil {
+		// Legacy profiles depend on the current schema overlays and Organization
+		// flags. Recover them from the same generation as the raw row.
+		current, err = loadSQLiteOrg(tx, nil)
+		if err != nil {
+			return err
+		}
+		current.ensureFeatureProfile()
+	}
+	reconcileSeedOrganizationEdition(&current, false)
+	if !sqliteRecordEqual(current.Objects["Organization"].Records[id], seed) {
+		return nil
+	}
+	replace := func(org *OrgState, object ObjectState, record Record) {
+		org.Objects = maps.Clone(org.Objects)
+		object.adoptRecords(cloneRecordMap(object.Records))
+		object.PutRecord(id, record)
+		org.Objects["Organization"] = object
+	}
+	// Loading a legacy profile consumes the retired feature flags in memory.
+	// Keep their on-disk values when editing the seed under that same profile.
+	flags := maps.Clone(raw.Fields)
+	for field := range seed.Fields {
+		delete(flags, field)
+	}
+	if len(flags) != 0 {
+		record, kept := next.Records[id]
+		if !kept || !slices.Equal(current.Features, before.Features) {
+			return sqliteWriteConflict("Organization/" + string(id))
+		}
+		maps.Copy(flags, record.Fields)
+		record.Fields = flags
+		replace(after, next, record)
+	}
+	replace(before, old, raw)
+	return nil
 }
 
 // Check new lookup edges to pre-existing rows under the writer lock. A parent
@@ -459,7 +563,7 @@ func saveSQLiteMergedSnapshot(tx *sql.Tx, before, after OrgState, meta map[strin
 	return saveSQLiteOrg(tx, current, meta)
 }
 
-func saveSQLiteObjectDelta(tx *sql.Tx, before, after map[string]ObjectState) error {
+func saveSQLiteObjectDelta(tx *sql.Tx, before, after map[string]ObjectState, developerGrants bool) error {
 	if sameMapInstance(before, after) {
 		return nil
 	}
@@ -479,6 +583,13 @@ func saveSQLiteObjectDelta(tx *sql.Tx, before, after map[string]ObjectState) err
 		records, err := sqliteDeltaObjectRecords(tx, name)
 		if err != nil {
 			return err
+		}
+		if developerGrants {
+			for id, record := range records {
+				if record.Object == name && record.ID == id && restoreAdministratorGrants(&record) {
+					records[id] = record
+				}
+			}
 		}
 		if !maps.EqualFunc(records, old.Records, sqliteRecordEqual) {
 			return sqliteWriteConflict(name)
@@ -530,7 +641,7 @@ func saveSQLiteObjectDelta(tx *sql.Tx, before, after map[string]ObjectState) err
 				return err
 			}
 		}
-		if err := saveSQLiteRecordDelta(batch, name, old, next); err != nil {
+		if err := saveSQLiteRecordDelta(batch, name, old, next, developerGrants); err != nil {
 			return err
 		}
 	}
@@ -551,6 +662,7 @@ func sqliteDeltaDefinition(tx *sql.Tx, name string) (ObjectDefinition, bool, err
 	if err := json.Unmarshal(raw, &definition); err != nil {
 		return definition, false, fmt.Errorf("storage: decode object definition %s: %w", name, err)
 	}
+	refreshAssignmentStateFields(&definition)
 	return definition, true, nil
 }
 
@@ -577,7 +689,28 @@ func sqliteDeltaObjectRecords(tx *sql.Tx, name string) (map[ID]Record, error) {
 	return records, rows.Err()
 }
 
-func saveSQLiteRecordDelta(batch *sqliteRecordBatch, name string, before, after ObjectState) error {
+// An insert may collide with a peer that committed the other Salesforce ID
+// spelling after the snapshot. A spelling already in the snapshot belongs
+// to the caller's input, including an explicit change of the stored key.
+func (before ObjectState) sqliteInsertPeerID(id ID) ID {
+	alternate := id
+	if ValidateID(id) == nil {
+		switch len(id) {
+		case 15:
+			alternate = ID(ID18(string(id)))
+		case 18:
+			if ID18(string(id[:15])) == string(id) {
+				alternate = id[:15]
+			}
+		}
+	}
+	if _, known := before.Records[alternate]; known {
+		return id
+	}
+	return alternate
+}
+
+func saveSQLiteRecordDelta(batch *sqliteRecordBatch, name string, before, after ObjectState, developerGrants bool) error {
 	if before.sharesRecordsWith(after) {
 		return nil
 	}
@@ -589,6 +722,9 @@ func saveSQLiteRecordDelta(batch *sqliteRecordBatch, name string, before, after 
 		live, present, err := sqliteDeltaRecord(batch.tx, name, id)
 		if err != nil {
 			return err
+		}
+		if developerGrants && present && live.Object == name && live.ID == id {
+			restoreAdministratorGrants(&live)
 		}
 		if !present || !sqliteRecordEqual(live, old) {
 			return sqliteWriteConflict(fmt.Sprintf("%s/%s", name, id))
@@ -608,7 +744,12 @@ func saveSQLiteRecordDelta(batch *sqliteRecordBatch, name string, before, after 
 		if _, existed := before.Records[id]; existed {
 			continue
 		}
-		_, present, err := sqliteDeltaRecord(batch.tx, name, id)
+		alternate := before.sqliteInsertPeerID(id)
+		var present bool
+		err := batch.tx.QueryRow(`select exists(select 1 from records
+			where object_name in (?1, cast(?1 as blob))
+			and id in (?2, cast(?2 as blob), ?3, cast(?3 as blob)))`,
+			name, string(id), string(alternate)).Scan(&present)
 		if err != nil {
 			return err
 		}
@@ -693,6 +834,14 @@ func mergeSQLiteObjects(current, before, after map[string]ObjectState) error {
 			live.Definition = next.Definition
 		}
 		if !old.sharesRecordsWith(next) {
+			for id := range next.Records {
+				if _, existed := old.Records[id]; existed {
+					continue
+				}
+				if _, occupied := live.Records[old.sqliteInsertPeerID(id)]; occupied {
+					return sqliteWriteConflict(fmt.Sprintf("%s/%s", name, id))
+				}
+			}
 			if err := live.mergeSQLiteRecords(name, old, next); err != nil {
 				return err
 			}

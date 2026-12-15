@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -30,18 +31,29 @@ func TestToolingAnonymousGroupedStandardFields(t *testing.T) {
 		}
 		cases[probe] = source
 	}
-	rows := read("org.tsv")
-	if len(cases) != 4 || len(rows) != 7*len(cases) {
-		t.Fatalf("loaded %d probes and %d native answers", len(cases), len(rows))
+	file, err := os.Open("testdata/grouped_standard_fields/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) != 4 || len(rows) != 1+(68-50+1)*len(cases) {
+		t.Fatalf("loaded %d probes and %d native answers", len(cases), len(rows)-1)
 	}
 	org := storage.NewOrgState()
 	storage.EnsureStandardObject(&org, "Account")
 	handler := New(&org)
 	seen := make(map[string]bool)
-	for i, row := range rows {
-		cell := strings.Split(row, "\t")
-		if len(cell) != 8 || cases[cell[0]] == "" || capturedRESTMajor(cell[1]) < 62 || capturedRESTMajor(cell[1]) > 68 ||
-			cell[2] != "Tooling GET executeAnonymous" || cell[3] != "true" || cell[4] != "false" {
+	for i, cell := range rows[1:] {
+		wantCompiled := cell[0] != "inline" || cell[1] != "50.0"
+		if len(cell) != 8 || cases[cell[0]] == "" || capturedRESTMajor(cell[1]) == 0 ||
+			cell[2] != "Tooling GET executeAnonymous" || (cell[3] == "true") != wantCompiled ||
+			(cell[3] != "true" && cell[3] != "false") || cell[4] != "false" {
 			t.Fatalf("invalid native row or probe at row %d", i+2)
 		}
 		name := cell[1] + "/" + cell[0]
@@ -61,9 +73,15 @@ func TestToolingAnonymousGroupedStandardFields(t *testing.T) {
 			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 				t.Fatal(err)
 			}
-			if rec.Code != http.StatusOK || got.Compiled == nil || !*got.Compiled || got.Success == nil || *got.Success ||
-				got.CompileProblem != nil || got.ExceptionMessage == nil || *got.ExceptionMessage != cell[5] {
-				t.Fatalf("HTTP %d %s, want compiled runtime failure %q", rec.Code, rec.Body, cell[5])
+			if rec.Code != http.StatusOK || got.Compiled == nil || *got.Compiled != wantCompiled || got.Success == nil || *got.Success {
+				t.Fatalf("HTTP %d %s, want compiled=%t and success=false", rec.Code, rec.Body, wantCompiled)
+			}
+			message, absent := got.ExceptionMessage, got.CompileProblem
+			if !wantCompiled {
+				message, absent = got.CompileProblem, got.ExceptionMessage
+			}
+			if absent != nil || message == nil || *message != cell[5] {
+				t.Fatalf("HTTP %d %s, want diagnostic %q", rec.Code, rec.Body, cell[5])
 			}
 		})
 	}

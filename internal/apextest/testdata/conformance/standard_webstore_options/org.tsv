@@ -97,3 +97,816 @@ api	route	case	outcome	observation
 67.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
 67.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
 67.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+60.0	deploy-compile	webstore_options_ctor	accepted	-
+60.0	deploy-compile	webstore_options_read	accepted	-
+60.0	deploy-compile	webstore_options_assign	accepted	-
+60.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+60.0	deploy-compile	webstore_soql_options	accepted	-
+60.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,true,false,false,false
+60.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+60.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+60.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+60.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	members:OptionsSplitShipmentEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+60.0	test-runner	names_only:insert_name_only	observed	OK
+60.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+60.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert true,update_false false
+60.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert true,update_false false
+60.0	test-runner	preserve:preserve_false_guestfalse	observed	insert true,update_false false
+60.0	test-runner	preserve:preserve_false_guesttrue	observed	insert true,update_false false
+60.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+60.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+60.0	test-runner	ce_chain:store_group_link	observed	true,true
+60.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+60.0	test-runner	ce_chain:policy_product	observed	true,true
+60.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+60.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+60.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+60.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+60.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+60.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+60.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+60.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+60.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+60.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+60.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+60.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+60.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+60.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+60.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+61.0	deploy-compile	webstore_options_ctor	accepted	-
+61.0	deploy-compile	webstore_options_read	accepted	-
+61.0	deploy-compile	webstore_options_assign	accepted	-
+61.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+61.0	deploy-compile	webstore_soql_options	accepted	-
+61.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,true,false,false,false
+61.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+61.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+61.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+61.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	members:OptionsSplitShipmentEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+61.0	test-runner	names_only:insert_name_only	observed	OK
+61.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+61.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert true,update_false false
+61.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert true,update_false false
+61.0	test-runner	preserve:preserve_false_guestfalse	observed	insert true,update_false false
+61.0	test-runner	preserve:preserve_false_guesttrue	observed	insert true,update_false false
+61.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+61.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+61.0	test-runner	ce_chain:store_group_link	observed	true,true
+61.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+61.0	test-runner	ce_chain:policy_product	observed	true,true
+61.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+61.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+61.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+61.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+61.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+61.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+61.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+61.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+61.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+61.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+61.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+61.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+61.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+61.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+61.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+63.0	deploy-compile	webstore_options_ctor	accepted	-
+63.0	deploy-compile	webstore_options_read	accepted	-
+63.0	deploy-compile	webstore_options_assign	accepted	-
+63.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+63.0	deploy-compile	webstore_soql_options	accepted	-
+63.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,true,false,false,false
+63.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+63.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+63.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+63.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	members:OptionsSplitShipmentEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+63.0	test-runner	names_only:insert_name_only	observed	OK
+63.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+63.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert true,update_false false
+63.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert true,update_false false
+63.0	test-runner	preserve:preserve_false_guestfalse	observed	insert true,update_false false
+63.0	test-runner	preserve:preserve_false_guesttrue	observed	insert true,update_false false
+63.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+63.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+63.0	test-runner	ce_chain:store_group_link	observed	true,true
+63.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+63.0	test-runner	ce_chain:policy_product	observed	true,true
+63.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+63.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+63.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+63.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+63.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+63.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+63.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+63.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+63.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+63.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+63.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+63.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+63.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+63.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+63.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+64.0	deploy-compile	webstore_options_ctor	accepted	-
+64.0	deploy-compile	webstore_options_read	accepted	-
+64.0	deploy-compile	webstore_options_assign	accepted	-
+64.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+64.0	deploy-compile	webstore_soql_options	accepted	-
+64.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,true,false,false,false
+64.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+64.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+64.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+64.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	members:OptionsSplitShipmentEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+64.0	test-runner	names_only:insert_name_only	observed	OK
+64.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+64.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert true,update_false false
+64.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert true,update_false false
+64.0	test-runner	preserve:preserve_false_guestfalse	observed	insert true,update_false false
+64.0	test-runner	preserve:preserve_false_guesttrue	observed	insert true,update_false false
+64.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+64.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+64.0	test-runner	ce_chain:store_group_link	observed	true,true
+64.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+64.0	test-runner	ce_chain:policy_product	observed	true,true
+64.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+64.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+64.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+64.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+64.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+64.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+64.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+64.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+64.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+64.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+64.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+64.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+64.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+64.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+64.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+65.0	deploy-compile	webstore_options_ctor	accepted	-
+65.0	deploy-compile	webstore_options_read	accepted	-
+65.0	deploy-compile	webstore_options_assign	accepted	-
+65.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+65.0	deploy-compile	webstore_soql_options	accepted	-
+65.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,true,false,false,false
+65.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+65.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+65.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+65.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	members:OptionsSplitShipmentEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+65.0	test-runner	names_only:insert_name_only	observed	OK
+65.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+65.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert true,update_false false
+65.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert true,update_false false
+65.0	test-runner	preserve:preserve_false_guestfalse	observed	insert true,update_false false
+65.0	test-runner	preserve:preserve_false_guesttrue	observed	insert true,update_false false
+65.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+65.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+65.0	test-runner	ce_chain:store_group_link	observed	true,true
+65.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+65.0	test-runner	ce_chain:policy_product	observed	true,true
+65.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+65.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+65.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+65.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+65.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+65.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+65.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+65.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+65.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+65.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+65.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+65.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+65.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+65.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+65.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+66.0	deploy-compile	webstore_options_ctor	accepted	-
+66.0	deploy-compile	webstore_options_read	accepted	-
+66.0	deploy-compile	webstore_options_assign	accepted	-
+66.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+66.0	deploy-compile	webstore_soql_options	accepted	-
+66.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,true,false,false,false
+66.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+66.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+66.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+66.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	members:OptionsSplitShipmentEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+66.0	test-runner	names_only:insert_name_only	observed	OK
+66.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+66.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert true,update_false false
+66.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert true,update_false false
+66.0	test-runner	preserve:preserve_false_guestfalse	observed	insert true,update_false false
+66.0	test-runner	preserve:preserve_false_guesttrue	observed	insert true,update_false false
+66.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+66.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+66.0	test-runner	ce_chain:store_group_link	observed	true,true
+66.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+66.0	test-runner	ce_chain:policy_product	observed	true,true
+66.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+66.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+66.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+66.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+66.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+66.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+66.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+66.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+66.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+66.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+66.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+66.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+66.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+66.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+66.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+68.0	deploy-compile	webstore_options_ctor	accepted	-
+68.0	deploy-compile	webstore_options_read	accepted	-
+68.0	deploy-compile	webstore_options_assign	accepted	-
+68.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+68.0	deploy-compile	webstore_soql_options	accepted	-
+68.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,true,false,false,false
+68.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+68.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+68.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+68.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	members:OptionsSplitShipmentEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+68.0	test-runner	names_only:insert_name_only	observed	OK
+68.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+68.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert true,update_false false
+68.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert true,update_false false
+68.0	test-runner	preserve:preserve_false_guestfalse	observed	insert true,update_false false
+68.0	test-runner	preserve:preserve_false_guesttrue	observed	insert true,update_false false
+68.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+68.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+68.0	test-runner	ce_chain:store_group_link	observed	true,true
+68.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+68.0	test-runner	ce_chain:policy_product	observed	true,true
+68.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+68.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+68.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+68.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+68.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+68.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+68.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+68.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+68.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+68.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+68.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+68.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+68.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+68.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+68.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+50.0	deploy-compile	webstore_options_ctor	accepted	-
+50.0	deploy-compile	webstore_options_read	accepted	-
+50.0	deploy-compile	webstore_options_assign	accepted	-
+50.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+50.0	deploy-compile	webstore_soql_options	accepted	-
+50.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,false,false,false,false
+50.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+50.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+50.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+50.0	test-runner	members:OptionsAutoFacetingEnabled	observed	MISSING
+50.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+50.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+50.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	MISSING
+50.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	MISSING
+50.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	MISSING
+50.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+50.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	MISSING
+50.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+50.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+50.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+50.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	MISSING
+50.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+50.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+50.0	test-runner	names_only:insert_name_only	observed	OK
+50.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+50.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert false,update_false false
+50.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert false,update_false false
+50.0	test-runner	preserve:preserve_false_guestfalse	observed	insert false,update_false false
+50.0	test-runner	preserve:preserve_false_guesttrue	observed	insert false,update_false false
+50.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+50.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+50.0	test-runner	ce_chain:store_group_link	observed	true,true
+50.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+50.0	test-runner	ce_chain:policy_product	observed	true,true
+50.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+50.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+50.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+50.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+50.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+50.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+50.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+50.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+50.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+50.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+50.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+50.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+50.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+50.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+50.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+51.0	deploy-compile	webstore_options_ctor	accepted	-
+51.0	deploy-compile	webstore_options_read	accepted	-
+51.0	deploy-compile	webstore_options_assign	accepted	-
+51.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+51.0	deploy-compile	webstore_soql_options	accepted	-
+51.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,false,false,false,false
+51.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+51.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+51.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+51.0	test-runner	members:OptionsAutoFacetingEnabled	observed	MISSING
+51.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+51.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+51.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	MISSING
+51.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+51.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+51.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+51.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+51.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+51.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+51.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+51.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	MISSING
+51.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+51.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+51.0	test-runner	names_only:insert_name_only	observed	OK
+51.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+51.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert false,update_false false
+51.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert false,update_false false
+51.0	test-runner	preserve:preserve_false_guestfalse	observed	insert false,update_false false
+51.0	test-runner	preserve:preserve_false_guesttrue	observed	insert false,update_false false
+51.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+51.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+51.0	test-runner	ce_chain:store_group_link	observed	true,true
+51.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+51.0	test-runner	ce_chain:policy_product	observed	true,true
+51.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+51.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+51.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+51.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+51.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+51.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+51.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+51.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+51.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+51.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+51.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+51.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+51.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+51.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+51.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+52.0	deploy-compile	webstore_options_ctor	accepted	-
+52.0	deploy-compile	webstore_options_read	accepted	-
+52.0	deploy-compile	webstore_options_assign	accepted	-
+52.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+52.0	deploy-compile	webstore_soql_options	accepted	-
+52.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,false,false,false,false
+52.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+52.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+52.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+52.0	test-runner	members:OptionsAutoFacetingEnabled	observed	MISSING
+52.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+52.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+52.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	MISSING
+52.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+52.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+52.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+52.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+52.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+52.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+52.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+52.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+52.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+52.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+52.0	test-runner	names_only:insert_name_only	observed	OK
+52.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+52.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert false,update_false false
+52.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert false,update_false false
+52.0	test-runner	preserve:preserve_false_guestfalse	observed	insert false,update_false false
+52.0	test-runner	preserve:preserve_false_guesttrue	observed	insert false,update_false false
+52.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+52.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+52.0	test-runner	ce_chain:store_group_link	observed	true,true
+52.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+52.0	test-runner	ce_chain:policy_product	observed	true,true
+52.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+52.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+52.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+52.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+52.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+52.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+52.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+52.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+52.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+52.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+52.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+52.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+52.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+52.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+52.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+53.0	deploy-compile	webstore_options_ctor	accepted	-
+53.0	deploy-compile	webstore_options_read	accepted	-
+53.0	deploy-compile	webstore_options_assign	accepted	-
+53.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+53.0	deploy-compile	webstore_soql_options	accepted	-
+53.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,false,false,false,false
+53.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+53.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+53.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+53.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+53.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+53.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+53.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	MISSING
+53.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+53.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+53.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+53.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+53.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+53.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+53.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+53.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+53.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+53.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+53.0	test-runner	names_only:insert_name_only	observed	OK
+53.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+53.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert false,update_false false
+53.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert false,update_false false
+53.0	test-runner	preserve:preserve_false_guestfalse	observed	insert false,update_false false
+53.0	test-runner	preserve:preserve_false_guesttrue	observed	insert false,update_false false
+53.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+53.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+53.0	test-runner	ce_chain:store_group_link	observed	true,true
+53.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+53.0	test-runner	ce_chain:policy_product	observed	true,true
+53.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+53.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+53.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+53.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+53.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+53.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+53.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+53.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+53.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+53.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+53.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+53.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+53.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+53.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+53.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+54.0	deploy-compile	webstore_options_ctor	accepted	-
+54.0	deploy-compile	webstore_options_read	accepted	-
+54.0	deploy-compile	webstore_options_assign	accepted	-
+54.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+54.0	deploy-compile	webstore_soql_options	accepted	-
+54.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,false,false,false,false
+54.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+54.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+54.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+54.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+54.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+54.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+54.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	MISSING
+54.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+54.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+54.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+54.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+54.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+54.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+54.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+54.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+54.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+54.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+54.0	test-runner	names_only:insert_name_only	observed	OK
+54.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+54.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert false,update_false false
+54.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert false,update_false false
+54.0	test-runner	preserve:preserve_false_guestfalse	observed	insert false,update_false false
+54.0	test-runner	preserve:preserve_false_guesttrue	observed	insert false,update_false false
+54.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+54.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+54.0	test-runner	ce_chain:store_group_link	observed	true,true
+54.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+54.0	test-runner	ce_chain:policy_product	observed	true,true
+54.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+54.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+54.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+54.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+54.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+54.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+54.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+54.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+54.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+54.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+54.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+54.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+54.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+54.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+54.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+55.0	deploy-compile	webstore_options_ctor	accepted	-
+55.0	deploy-compile	webstore_options_read	accepted	-
+55.0	deploy-compile	webstore_options_assign	accepted	-
+55.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+55.0	deploy-compile	webstore_soql_options	accepted	-
+55.0	test-runner	dyn_put_all_false:insert_all_false	observed	OK false,false,false,false,false,false,false,false,false,false,false,false,false,false
+55.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	OK
+55.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	OK
+55.0	test-runner	dyn_put_mixed:insert_mixed	observed	OK true,false,true,false,true,false,true,false,true,false,true,false,true,false
+55.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+55.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+55.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+55.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	MISSING
+55.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+55.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+55.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+55.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+55.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+55.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+55.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+55.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+55.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+55.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+55.0	test-runner	names_only:insert_name_only	observed	OK
+55.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+55.0	test-runner	preserve:preserve_unset_guestfalse	observed	insert false,update_false false
+55.0	test-runner	preserve:preserve_unset_guesttrue	observed	insert false,update_false false
+55.0	test-runner	preserve:preserve_false_guestfalse	observed	insert false,update_false false
+55.0	test-runner	preserve:preserve_false_guesttrue	observed	insert false,update_false false
+55.0	test-runner	preserve:preserve_true_guestfalse	observed	insert true,update_false false
+55.0	test-runner	preserve:preserve_true_guesttrue	observed	insert true,update_false false
+55.0	test-runner	ce_chain:store_group_link	observed	true,true
+55.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+55.0	test-runner	ce_chain:policy_product	observed	true,true
+55.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+55.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+55.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+55.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+55.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+55.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+55.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+55.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+55.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+55.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+55.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+55.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+55.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+55.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+55.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+56.0	deploy-compile	webstore_options_assign	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+56.0	deploy-compile	webstore_options_ctor	rejected	Field does not exist: OptionsSplitShipmentEnabled on WebStore
+56.0	deploy-compile	webstore_options_read	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+56.0	deploy-compile	webstore_soql_options	rejected	Id, OptionsAutoFacetingEnabled, OptionsCartAsyncProcessingEnabled                                 ^ ERROR at Row:1:Column:40 No such column 'OptionsCartAsyncProcessingEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+56.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+56.0	test-deploy	RtWs2	rejected	SELECT OptionsPreserveGuestCartEnabled        ^ ERROR at Row:1:Column:8 No such column 'OptionsPreserveGuestCartEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+56.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+56.0	test-runner	ce_chain:policy_product	observed	true,true
+56.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+56.0	test-runner	ce_chain:store_group_link	observed	true,true
+56.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+56.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+56.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+56.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+56.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+56.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+56.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+56.0	test-runner	dyn_put_all_false:insert_all_false	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+56.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+56.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+56.0	test-runner	dyn_put_mixed:insert_mixed	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+56.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+56.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+56.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+56.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	MISSING
+56.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+56.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+56.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+56.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+56.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+56.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+56.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+56.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+56.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+56.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+56.0	test-runner	names_only:insert_name_only	observed	OK
+56.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+57.0	deploy-compile	webstore_options_assign	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+57.0	deploy-compile	webstore_options_ctor	rejected	Field does not exist: OptionsSplitShipmentEnabled on WebStore
+57.0	deploy-compile	webstore_options_read	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+57.0	deploy-compile	webstore_soql_options	rejected	Id, OptionsAutoFacetingEnabled, OptionsCartAsyncProcessingEnabled                                 ^ ERROR at Row:1:Column:40 No such column 'OptionsCartAsyncProcessingEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+57.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+57.0	test-deploy	RtWs2	rejected	SELECT OptionsPreserveGuestCartEnabled        ^ ERROR at Row:1:Column:8 No such column 'OptionsPreserveGuestCartEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+57.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+57.0	test-runner	ce_chain:policy_product	observed	true,true
+57.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+57.0	test-runner	ce_chain:store_group_link	observed	true,true
+57.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+57.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+57.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+57.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+57.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+57.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+57.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+57.0	test-runner	dyn_put_all_false:insert_all_false	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+57.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+57.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+57.0	test-runner	dyn_put_mixed:insert_mixed	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+57.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+57.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+57.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+57.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+57.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+57.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+57.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+57.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+57.0	test-runner	members:OptionsGuestCartEnabled	observed	MISSING
+57.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	MISSING
+57.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+57.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+57.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+57.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+57.0	test-runner	names_only:insert_name_only	observed	OK
+57.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+58.0	deploy-compile	webstore_options_assign	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+58.0	deploy-compile	webstore_options_ctor	rejected	Field does not exist: OptionsSplitShipmentEnabled on WebStore
+58.0	deploy-compile	webstore_options_read	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+58.0	deploy-compile	webstore_soql_options	rejected	Id, OptionsAutoFacetingEnabled, OptionsCartAsyncProcessingEnabled                                 ^ ERROR at Row:1:Column:40 No such column 'OptionsCartAsyncProcessingEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+58.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+58.0	test-deploy	RtWs2	rejected	SELECT OptionsPreserveGuestCartEnabled        ^ ERROR at Row:1:Column:8 No such column 'OptionsPreserveGuestCartEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+58.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+58.0	test-runner	ce_chain:policy_product	observed	true,true
+58.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+58.0	test-runner	ce_chain:store_group_link	observed	true,true
+58.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+58.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+58.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+58.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+58.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+58.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+58.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+58.0	test-runner	dyn_put_all_false:insert_all_false	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+58.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+58.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+58.0	test-runner	dyn_put_mixed:insert_mixed	observed	EXC System.SObjectException: Invalid field OptionsCartAsyncProcessingEnabled for WebStore
+58.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	MISSING
+58.0	test-runner	members:OptionsCartCalculateEnabled	observed	MISSING
+58.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	MISSING
+58.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+58.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+58.0	test-runner	members:OptionsSkuDetectionEnabled	observed	MISSING
+58.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+58.0	test-runner	names_only:insert_name_only	observed	OK
+58.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore
+59.0	deploy-compile	webstore_options_assign	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+59.0	deploy-compile	webstore_options_ctor	rejected	Field does not exist: OptionsSplitShipmentEnabled on WebStore
+59.0	deploy-compile	webstore_options_read	rejected	Variable does not exist: OptionsSplitShipmentEnabled
+59.0	deploy-compile	webstore_soql_options	rejected	OptionsGuestCheckoutEnabled, OptionsPreserveGuestCartEnabled                               ^ ERROR at Row:1:Column:338 No such column 'OptionsPreserveGuestCartEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+59.0	deploy-compile	webstore_unknown_ctor_control	rejected	Field does not exist: OptionsNoSuchField on WebStore
+59.0	test-deploy	RtWs2	rejected	SELECT OptionsPreserveGuestCartEnabled        ^ ERROR at Row:1:Column:8 No such column 'OptionsPreserveGuestCartEnabled' on entity 'WebStore'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+59.0	test-runner	ce_chain:policy_buyergroup	observed	true,true
+59.0	test-runner	ce_chain:policy_product	observed	true,true
+59.0	test-runner	ce_chain:policy_values	observed	p1,true,false,false
+59.0	test-runner	ce_chain:store_group_link	observed	true,true
+59.0	test-runner	ce_members:BuyerGroup.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+59.0	test-runner	ce_members:BuyerGroup.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementBuyerGroup.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewPrice	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementPolicy.CanViewProduct	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementPolicy.Description	observed	STRING|ctrue|utrue|ntrue|atrue
+59.0	test-runner	ce_members:CommerceEntitlementPolicy.IsActive	observed	BOOLEAN|ctrue|utrue|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementPolicy.Name	observed	STRING|ctrue|utrue|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementProduct.PolicyId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+59.0	test-runner	ce_members:CommerceEntitlementProduct.ProductId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+59.0	test-runner	ce_members:WebStoreBuyerGroup.BuyerGroupId	observed	REFERENCE|ctrue|utrue|nfalse|atrue
+59.0	test-runner	ce_members:WebStoreBuyerGroup.WebStoreId	observed	REFERENCE|ctrue|ufalse|nfalse|atrue
+59.0	test-runner	ce_policy_name_only:policy_name_only	observed	OK false,false,false
+59.0	test-runner	dyn_put_all_false:insert_all_false	observed	EXC System.SObjectException: Invalid field OptionsPreserveGuestCartEnabled for WebStore
+59.0	test-runner	dyn_put_missing_one:insert_missing_OptionsAutoFacetingEnabled	observed	EXC System.SObjectException: Invalid field OptionsPreserveGuestCartEnabled for WebStore
+59.0	test-runner	dyn_put_missing_one:insert_missing_OptionsGuestCartEnabled	observed	EXC System.SObjectException: Invalid field OptionsPreserveGuestCartEnabled for WebStore
+59.0	test-runner	dyn_put_mixed:insert_mixed	observed	EXC System.SObjectException: Invalid field OptionsPreserveGuestCartEnabled for WebStore
+59.0	test-runner	members:OptionsAutoFacetingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsCartAsyncProcessingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsCartCalculateEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsCartToOrderAutoCustomFieldMapping	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsCommerceEinsteinActivitiesTracked	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsCommerceEinsteinDeployed	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsDuplicateCartItemsEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsGuestBrowsingEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsGuestCartEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsGuestCheckoutEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsPreserveGuestCartEnabled	observed	MISSING
+59.0	test-runner	members:OptionsSkipAdditionalEntitlementCheckForSearch	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsSkuDetectionEnabled	observed	BOOLEAN|ctrue|utrue|nfalse|dfltfalse|atrue
+59.0	test-runner	members:OptionsSplitShipmentEnabled	observed	MISSING
+59.0	test-runner	names_only:insert_name_only	observed	OK
+59.0	test-runner	put_unknown:put_unknown	observed	EXC System.SObjectException: Invalid field OptionsNoSuchField for WebStore

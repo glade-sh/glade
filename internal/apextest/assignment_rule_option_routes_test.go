@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -32,7 +33,7 @@ func TestAssignmentRuleCaseLeadInsertUpdateOptionRoutes(t *testing.T) {
 	if len(expressions) != 24 {
 		t.Fatal("incomplete assignment case table")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.Walk(filepath.Join(fixture, "project"), func(path string, info os.FileInfo, err error) error {
@@ -80,14 +81,20 @@ func TestAssignmentRuleCaseLeadInsertUpdateOptionRoutes(t *testing.T) {
 			native := map[string]map[string]string{}
 			for _, route := range []string{"anonymous", "istest"} {
 				dir := "native/api" + strings.TrimSuffix(api, ".0") + "/" + route + "/"
-				facts := read(dir + "RUN-FACTS.txt")
-				for _, fact := range []string{"api=" + api, "context=" + route, "native_complete=true", "deployment_success=true"} {
-					if !strings.Contains("\n"+facts, "\n"+fact+"\n") {
-						t.Fatalf("missing native fact %s", fact)
+				if api == "62.0" || api == "67.0" {
+					facts := read(dir + "RUN-FACTS.txt")
+					for _, fact := range []string{"api=" + api, "context=" + route, "native_complete=true", "deployment_success=true"} {
+						if !strings.Contains("\n"+facts, "\n"+fact+"\n") {
+							t.Fatalf("missing native fact %s", fact)
+						}
 					}
 				}
 				native[route] = map[string]string{}
-				for _, line := range strings.Split(strings.TrimSpace(read(dir+"org.tsv")), "\n")[1:] {
+				raw, err := testutil.ReadVersionedNativeTable(filepath.Join(fixture, "native"), api, route, "case\tvalue", "istest")
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
 					key, value, ok := strings.Cut(line, "\t")
 					if ok && expressions[key] != "" {
 						native[route][key] = value

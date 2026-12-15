@@ -48,13 +48,13 @@ func TestToolingIterableTypeSpellingNativeConformance(t *testing.T) {
 	handler := New(&org)
 	handler.SetProjectIndex(index)
 	for _, row := range rows[1:] {
-		// API 60 is outside Glade Tooling's source window.
-		if row[2] == "anonymous" || row[1] == "60.0" {
+		if row[2] == "anonymous" {
 			continue
 		}
 		t.Run(row[0], func(t *testing.T) {
 			rec := httptest.NewRecorder()
 			var got string
+			wantCompiled, wantSuccess := row[3] == "true", row[4] == "true"
 			switch row[2] {
 			case "tooling-rest":
 				target := "/services/data/v" + row[1] + "/tooling/executeAnonymous?anonymousBody=" + url.QueryEscape(string(source))
@@ -65,21 +65,24 @@ func TestToolingIterableTypeSpellingNativeConformance(t *testing.T) {
 					Line, Column   int
 					CompileProblem string
 				}
-				if err := json.Unmarshal(rec.Body.Bytes(), &result); err != nil || result.Compiled || result.Success {
-					t.Fatalf("expected compile failure at HTTP %d: %v", rec.Code, err)
+				if err := json.Unmarshal(rec.Body.Bytes(), &result); err != nil || result.Compiled != wantCompiled || result.Success != wantSuccess {
+					t.Fatalf("HTTP %d compiled=%t success=%t, want %t and %t: %v", rec.Code, result.Compiled, result.Success, wantCompiled, wantSuccess, err)
 				}
 				got = fmt.Sprintf("compile error: %d:%d %s", result.Line, result.Column, result.CompileProblem)
 			case "tooling-soap":
-				target := strings.Replace(soapApexTestPath, "65.0", row[1], 1)
-				body := soapEnvelope("<apex:executeAnonymous><apex:String>" + escaped.String() + "</apex:String></apex:executeAnonymous>")
+				target := "/services/Soap/s/" + row[1] + "/local"
+				body := soapEnvelope(`<executeAnonymous xmlns="` + apexSOAPNamespace + `"><String>` + escaped.String() + `</String></executeAnonymous>`)
 				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, target, strings.NewReader(body)))
 				result := decodeSOAPResult(t, rec.Body.String())
-				if result["compiled"] != "false" || result["success"] != "false" {
-					t.Fatalf("expected SOAP compile failure at HTTP %d", rec.Code)
+				if result["compiled"] != row[3] || result["success"] != row[4] {
+					t.Fatalf("HTTP %d SOAP compiled=%s success=%s, want %s and %s", rec.Code, result["compiled"], result["success"], row[3], row[4])
 				}
 				got = fmt.Sprintf("compile error: %s:%s %s", result["line"], result["column"], result["compileProblem"])
 			default:
 				t.Fatalf("unrecognized capture route %q", row[2])
+			}
+			if wantCompiled && wantSuccess {
+				got = "ok"
 			}
 			if rec.Code != http.StatusOK || got != row[5] {
 				t.Fatalf("HTTP %d got %q, want %q", rec.Code, got, row[5])

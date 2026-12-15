@@ -94,3 +94,33 @@ System.assertEquals(null, [SELECT AccountId FROM Opportunity WHERE Id=:child.Id]
 		})
 	}
 }
+
+func TestSavedOpportunityLookupQueryScope(t *testing.T) {
+	const query = "SELECT Id, (SELECT Id FROM Opportunities) FROM Account USING SCOPE Everything WHERE Id = :parentId"
+	for _, api := range []string{"67.0", "68.0"} {
+		for _, tc := range []struct{ route, expression, want string }{
+			{"inline", "[" + query + "]", "invalid use of query scope/Destination"},
+			{"dynamic", "Database.query('" + query + "')", "1/Parent"},
+		} {
+			t.Run(api+"/"+tc.route, func(t *testing.T) {
+				err := runChildLookupProbe(t, api, "istest", fmt.Sprintf(`
+List<Account> rows;
+String outcome;
+try { rows = %s; outcome = String.valueOf(rows.size()); }
+catch (QueryException e) { outcome = e.getMessage(); }
+update new Opportunity(Id=deal.Id, AccountId=destination.Id);
+System.assertEquals(destination.Id, [SELECT AccountId FROM Opportunity WHERE Id=:deal.Id].AccountId);
+if (rows != null && !rows.isEmpty()) {
+    Opportunity child = rows[0].Opportunities[0];
+    child.Name = 'Saved';
+    update child;
+}
+System.assertEquals('%s', outcome + '/' + [SELECT Account.Name FROM Opportunity WHERE Id=:deal.Id].Account.Name);
+`, tc.expression, tc.want))
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}

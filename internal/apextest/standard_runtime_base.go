@@ -143,20 +143,8 @@ func prepareProjectClassRuntime(index typesys.Index, methods map[string]vm.Metho
 // Keep the same name exclusions and symbol-view order as the cached path, but
 // do not publish or clone templates that a one-project process cannot reuse.
 func (work *runtimeBuildWork) ownedPassiveStandardRuntimeClasses(indexTypes []typesys.TypeSymbol, existing []vm.Class) []vm.Class {
-	seen := make(map[string]bool, len(indexTypes)+len(existing))
-	for _, typ := range indexTypes {
-		seen[strings.ToLower(typeSymbolRuntimeName(typ))] = true
-	}
-	for _, class := range existing {
-		seen[strings.ToLower(class.Name)] = true
-	}
-	var out []vm.Class
-	for _, template := range work.buildPassiveStandardRuntimeClassTemplates(typesys.StandardPlatformSymbolView()) {
-		if !seen[template.key] {
-			out = append(out, template.class)
-		}
-	}
-	return out
+	templates := work.buildPassiveStandardRuntimeClassTemplates(typesys.StandardPlatformSymbolView())
+	return work.selectPassiveClasses(templates, indexTypes, existing, false)
 }
 
 // PersistableClasses returns classes in the form a startup cache stores: every

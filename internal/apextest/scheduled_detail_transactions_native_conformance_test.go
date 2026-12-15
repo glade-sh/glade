@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -40,12 +41,12 @@ func TestScheduledDetailTransactionNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9 || strings.Join(rows[0], ",") != "source_api,route,case,observation" {
+	if len(rows) != 77 || strings.Join(rows[0], ",") != "source_api,route,case,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 4 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "istest") || (row[2] != "schedule" && row[2] != "scheduleBatch") {
+		if len(row) != 4 || !slices.Contains(nativeAPIs50Through68(), row[0]) || (row[1] != "anonymous" && row[1] != "istest") || (row[2] != "schedule" && row[2] != "scheduleBatch") {
 			t.Fatalf("invalid row %v", row)
 		}
 		key := strings.Join(row[:3], "/")
@@ -54,7 +55,7 @@ func TestScheduledDetailTransactionNativeConformance(t *testing.T) {
 		}
 		seen[key] = true
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		index := nativeBoundaryIndex(t, api, classes, nil)
 		if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 			t.Fatalf("synthetic project compilation: %v %v", index.Diagnostics, analysis.Diagnostics)

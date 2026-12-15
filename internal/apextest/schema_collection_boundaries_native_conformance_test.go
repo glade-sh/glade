@@ -25,5 +25,5 @@ func TestSchemaCollectionBoundariesNativeConformance(t *testing.T) {
 				}
 			})
 		}
-	})
+	}, nativeAPIs50Through68()...)
 }

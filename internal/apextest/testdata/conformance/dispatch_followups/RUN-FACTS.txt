@@ -1,0 +1,2 @@
+Captured 2026-12-06 in a Developer scratch org at APIs 50.0–61.0, 63.0–66.0 and 68.0.
+The four probe classes and named test methods were versioned per API. Anonymous observations matched the separately isolated named cases.

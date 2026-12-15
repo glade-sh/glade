@@ -3,6 +3,7 @@ package project
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,7 +42,7 @@ func TestSetupSuggestionSyntaxNativeRoutes(t *testing.T) {
 		}
 		observed[key] = row[4]
 	}
-	if len(observed) != len(cases)*4 {
+	if len(observed) != len(cases)*19*2 {
 		t.Fatalf("incomplete native route matrix: %d", len(observed))
 	}
 	for _, tc := range cases {
@@ -57,7 +58,8 @@ func TestSetupSuggestionSyntaxNativeRoutes(t *testing.T) {
 				}
 			}
 		})
-		for _, api := range []string{"62.0", "67.0"} {
+		for major := 50; major <= 68; major++ {
+			api := fmt.Sprintf("%d.0", major)
 			for _, route := range []string{"anonymous", "isTest"} {
 				if got := observed[tc.Route+"/"+api+"/"+route]; got != tc.Want {
 					t.Fatalf("native %s/%s/%s=%q, want %q", tc.Route, api, route, got, tc.Want)

@@ -1,0 +1,13 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Route: istest
+Setup: One Developer Edition scratch org without a namespace or managed packages.
+Probe: The existing probe.cls and all 301 names from cases.json, in batches of
+16. Each saved test class used the source API version recorded in org.tsv.
+The deployed API versions were verified before running the tests. Rows were
+extracted from the intentional ROW assertion messages, including exception names.
+Control: The API 62.0 replay matched all 301 previously captured rows.

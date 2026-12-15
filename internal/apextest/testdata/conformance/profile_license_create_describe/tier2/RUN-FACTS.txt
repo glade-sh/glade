@@ -1,0 +1,2 @@
+Follow-up capture: 2026-12-07 UTC, Developer scratch org.
+Added APIs 51.0–68.0 using the retained named test and helper at each source API. The selected test passed and its debug log supplied the observation.

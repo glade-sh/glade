@@ -18,6 +18,11 @@ type standardInputRequirement struct {
 }
 
 var standardInputRequirements = map[string]standardInputRequirement{
+	"MobileSettingsAssignment": {
+		anyOf: []string{"ProfileId"}, code: "FIELD_INTEGRITY_EXCEPTION",
+		message: "No user profile specified. Select a profile to assign the settings to.: Profile ID",
+		fields:  []string{"ProfileId"},
+	},
 	"ContentWorkspaceMember": {
 		anyOf: []string{"ContentWorkspacePermissionId"}, onClear: true,
 		code: "REQUIRED_FIELD_MISSING", message: "Required fields are missing: [ContentWorkspacePermissionId]", fields: []string{"ContentWorkspacePermissionId"},
@@ -105,8 +110,33 @@ func (e *Engine) validateContentWorkspaceMemberInsert(record storage.Record) err
 }
 
 func (e *Engine) validateStandardInsertInputs(record storage.Record, duplicateReportSet bool) error {
+	if materializedDMLObject(record.Object) == "AssetAttribute" && e.SavedApexTest {
+		noDefinitionOrValue := missingInsertField(record, "AttributeDefinitionId") && missingInsertField(record, "AttributeValue") && missingInsertField(record, "AttributePicklistValueId")
+		noAsset := missingInsertField(record, "AssetId")
+		switch {
+		case noDefinitionOrValue && noAsset:
+			return dmlErrorf("INVALID_API_INPUT", nil, "Enter an attribute definition, asset, and attribute value.")
+		case noDefinitionOrValue:
+			return dmlErrorf("INVALID_API_INPUT", nil, "Enter an attribute definition and attribute value.")
+		case noAsset:
+			return dmlErrorf("INVALID_API_INPUT", nil, "Enter an asset.")
+		}
+	}
 	if record.Object == "ContentWorkspaceMember" {
 		return e.validateContentWorkspaceMemberInsert(record)
+	}
+	if record.Object == "ContentVersion" {
+		document, _ := record.GetField("ContentDocumentId")
+		id := idFromStorageValue(document)
+		if storage.ValidateID(id) == nil && !strings.HasPrefix(id.String(), storage.StandardKeyPrefix("ContentDocument")) &&
+			storage.StandardKeyPrefixOwner(id.String()[:3]) != "" {
+			// A resolved import keeps its stored identity. An ID for another known
+			// object fails before the ContentVersion source-field requirement.
+			if _, _, found := storage.LookupRecordByID(e.Org.Objects["ContentDocument"].Records, id); !found {
+				return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"ContentDocumentId"},
+					"Content Document ID: id value of incorrect type: %s", storage.ID18(id.String()))
+			}
+		}
 	}
 	if err := validateStandardInputRequirement(record.Object, record, nil); err != nil && !(duplicateReportSet && record.Object == "DuplicateRecordSet") {
 		if record.Object == "OpportunityLineItem" {
@@ -115,6 +145,9 @@ func (e *Engine) validateStandardInsertInputs(record storage.Record, duplicateRe
 			totalPrice, hasTotalPrice := record.GetField("TotalPrice")
 			if (!hasUnitPrice || unitPrice.Kind == storage.ValueNull) && (!hasTotalPrice || totalPrice.Kind == storage.ValueNull) {
 				return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"TotalPrice"}, "field integrity exception: TotalPrice (total price must be specified)")
+			}
+			if err := missingStandardInsertFields(record, "OpportunityId"); err != nil {
+				return err
 			}
 			// R5G2-16: multirow Apex saves report an explicit null as "unknown".
 			if e.Options.ApexMultirowInput && record.HasExplicitNull("PricebookEntryId") {
@@ -139,6 +172,9 @@ func (e *Engine) validateStandardInsertInputs(record storage.Record, duplicateRe
 		attachmentType, _ := record.GetField("Type")
 		recordID, _ := record.GetField("RecordId")
 		if attachmentType.String == "Content" && idFromStorageValue(recordID) == "" {
+			if err := missingStandardInsertFields(record, "FeedEntityId"); err != nil {
+				return err
+			}
 			return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"RecordId"}, "Required fields are missing: [RecordId]")
 		}
 	case "User":

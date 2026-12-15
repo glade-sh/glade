@@ -6043,6 +6043,31 @@ func TestFlowAssignmentFormulaUsesInterviewFrameValues(t *testing.T) {
 	}
 }
 
+// The process_builder_wait capture reports one Paused interview at both APIs.
+func TestWaitDurationMaterializesFlowInterview(t *testing.T) {
+	for _, api := range []string{"62.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			org := storage.NewOrgState()
+			org.APIVersion = api
+			engine := NewEngine(&org)
+			rule := storage.FlowRule{Name: "Cedar_Wait_Flow", APIVersion: api, Steps: []storage.FlowStep{{Kind: "wait", VisitKey: "WaitFuture", Target: "Cedar Wait Flow {!$Flow.CurrentDateTime}"}}}
+			if err := engine.RunAutolaunchedFlow(rule, FlowInterviewInput{}); err != nil {
+				t.Fatal(err)
+			}
+			rows := org.Objects["FlowInterview"].Records
+			if len(rows) != 1 {
+				t.Fatalf("got %d paused interviews, want 1", len(rows))
+			}
+			for _, row := range rows {
+				label := row.Fields["InterviewLabel"].String
+				if row.ID == "" || row.Fields["InterviewStatus"].String != "Paused" || row.Fields["PauseLabel"].Kind != storage.ValueNull || !strings.HasPrefix(label, "Cedar Wait Flow ") {
+					t.Fatalf("unexpected paused interview: %+v", row.Fields)
+				}
+			}
+		})
+	}
+}
+
 func TestRunAutolaunchedFlowTextTemplateAssignment(t *testing.T) {
 	org := testOrg()
 	engine := NewEngine(&org)
@@ -7969,5 +7994,30 @@ func TestFlowActionOutputClearedWhenActionRunsAgain(t *testing.T) {
 	want := org.Objects["Widget__c"].Records[base[0].ID].Fields["Second"]
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("second assignment = %#v, want no-output result %#v (first run's output must not be reused)", got, want)
+	}
+}
+
+func TestMergeRejectsAlternateSpellingOfStoredMaster(t *testing.T) {
+	org := testOrg()
+	engine := NewEngine(&org)
+	inserted := engine.Insert([]storage.Record{{Object: "Account", Fields: map[string]storage.Value{
+		"Name": storage.StringValue("Merge master"),
+	}}})[0]
+	if !inserted.Success {
+		t.Fatal(inserted)
+	}
+	storedID := inserted.ID
+	alternate := storage.ID(storage.ID18(string(storedID)))
+	if storedID == alternate {
+		t.Fatal("expected alternate-width merge input")
+	}
+	master := storage.Record{Object: "Account", ID: storedID}
+	duplicate := storage.Record{Object: "Account", ID: alternate}
+	result := engine.Merge(master, []storage.Record{duplicate})[0]
+	if result.Success || result.StatusCode != "INVALID_ID_FIELD" {
+		t.Fatalf("merge of the same stored record: %+v", result)
+	}
+	if org.Objects["Account"].Records[storedID].System.IsDeleted {
+		t.Fatal("merge deleted its master")
 	}
 }

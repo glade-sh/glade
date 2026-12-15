@@ -1,0 +1,26 @@
+{
+  "objects": [
+    {
+      "name": "Site",
+      "records": [{
+        "id": "0DM000000000002GAA",
+        "fields": {
+          "Name": {"kind": "string", "string": "SyntheticRoot"},
+          "MasterLabel": {"kind": "string", "string": "Synthetic Root"},
+          "SiteType": {"kind": "string", "string": "Visualforce"},
+          "IsActive": {"kind": "boolean", "boolean": false}
+        },
+        "explicitNulls": ["UrlPathPrefix"]
+      }]
+    },
+    {
+      "name": "SiteDetail",
+      "records": [{
+        "fields": {
+          "DurableId": {"kind": "string", "string": "0DM000000000002"},
+          "SecureUrl": {"kind": "string", "string": "https://synthetic.example.invalid/"}
+        }
+      }]
+    }
+  ]
+}

@@ -56,7 +56,9 @@ func CountMetadataFiles(p project.Project) int {
 	return len(p.ObjectFiles) + len(p.FieldFiles) + len(p.FieldSetFiles) + len(p.FeatureParameterFiles) +
 		len(p.RecordTypeFiles) + len(p.ValidationRuleFiles) + len(p.LabelFiles) +
 		len(p.TranslationFiles) + len(p.StaticResourceFiles) + len(p.StaticResourceMetas) +
-		len(p.DataWeaveFiles) + len(p.DataWeaveMetas) + len(p.ContentAssetFiles) +
+		len(p.DataWeaveFiles) + len(p.DataWeaveMetas) +
+		len(p.SlackAppFiles) + len(p.SlackAppMetas) + len(p.SlackViewFiles) + len(p.SlackViewMetas) +
+		len(p.ContentAssetFiles) +
 		len(p.ContentAssetMetas) + len(p.EmailTemplateFiles) + len(p.FolderFiles) + len(p.ReportFiles) + len(p.DashboardFiles) +
 		len(p.PaymentGatewayProviderFiles) + len(p.NamedCredentialFiles) + len(p.RemoteSiteFiles) + len(p.CustomMetadataFiles) +
 		len(p.WorkflowFiles) + len(p.FlowFiles) + len(p.ProfileFiles) +

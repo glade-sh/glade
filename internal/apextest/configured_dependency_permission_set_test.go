@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -34,6 +35,13 @@ func TestConfiguredTestPermissionSetsAssignDependencySets(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			dep := filepath.Join(root, "base/force-app/main/default")
+			path := filepath.Join(dep, "permissionsets/Pkg_User.permissionset-meta.xml")
+			body := readTestFile(t, path)
+			writeFile(t, path, strings.Replace(body, "</PermissionSet>",
+				"<fieldPermissions><field>Contact.GrantedNote__c</field><readable>true</readable><editable>true</editable></fieldPermissions></PermissionSet>", 1))
+			writeFile(t, filepath.Join(dep, "objects/Contact/fields/GrantedNote__c.field-meta.xml"),
+				"<CustomField><fullName>GrantedNote__c</fullName><label>Granted Note</label><type>Text</type><length>255</length></CustomField>")
 			sub := filepath.Join(root, "sub")
 			writeFile(t, filepath.Join(sub, "glade.yml"), "project:\n  managedPackageDependencies: [\"basens:../base\"]\ntest:\n  permissionSets: ["+setName+"]\n")
 			writeFile(t, filepath.Join(sub, "force-app/main/default/classes/PsTest.cls"), `@IsTest
@@ -41,6 +49,8 @@ private class PsTest {
     @IsTest static void t() {
         System.assertEquals(1, [SELECT Id FROM PermissionSetAssignment WHERE PermissionSet.Name = 'Pkg_User' AND AssigneeId = :UserInfo.getUserId()].size(), 'assigned');
         System.assertEquals(true, FeatureManagement.checkPermission('Pkg_Run'), 'granted');
+        Id setId = [SELECT Id FROM PermissionSet WHERE Name = 'Pkg_User' AND NamespacePrefix = 'basens'].Id;
+        System.assertEquals(1, [SELECT COUNT() FROM FieldPermissions WHERE ParentId = :setId AND SobjectType = 'Contact' AND Field = 'Contact.basens__GrantedNote__c' AND PermissionsRead = true AND PermissionsEdit = true], 'installed field grant');
     }
 }
 `)
@@ -60,6 +70,11 @@ private class PsTest {
 			}
 			if count != 1 {
 				t.Fatalf("cases=%d", count)
+			}
+			key := runtimeKey(index)
+			writeFile(t, path, body)
+			if runtimeKey(loadTestIndex(t, sub)) == key {
+				t.Fatal("removing an installed field grant reused the runtime key")
 			}
 		})
 	}

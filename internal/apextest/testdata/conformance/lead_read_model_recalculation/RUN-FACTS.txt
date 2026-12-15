@@ -7,3 +7,4 @@ cases: 2
 sf: @salesforce/cli/2.157.8
 cases.tsv sha256: 3e87b155268c18cb
 mode: live
+2026-12-06. Ran the first saved-test batch immediately after deploying the original Case and Lead Read metadata, and repeated after sharing recalculation. The first batch straddled the Lead transition. The later batch showed Read access on both records and rejection of both updates. The shortened record identifiers are replaced by [ID].

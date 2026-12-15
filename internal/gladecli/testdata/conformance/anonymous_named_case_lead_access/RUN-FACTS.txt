@@ -16,3 +16,12 @@ API 68.0 and the projection with an added HasDeleteAccess field keep their
 prior missing rows. Private Case still has no anonymous named Community row.
 Anonymous execution as the external actor is a different
 route. The existing IsTest fixtures cover System.runAs and describe.
+
+The API 50.0–67.0 follow-up ran the same anonymous projection with Communities
+readers and the synthetic site guest. The ReadWrite replay ran after
+EntityDefinition confirmed the new internal model and Private external
+sharing for both objects.
+
+The repeat at API 68.0 returned 00|00|00 for the Community reader and
+11|11|11 for the Standard reader under both confirmed models. The earlier
+control had no rows. No API 68.0 assertion was added.

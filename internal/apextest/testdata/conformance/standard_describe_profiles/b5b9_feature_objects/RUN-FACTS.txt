@@ -24,3 +24,41 @@ Replaying every case requires several Developer scratch orgs in addition
 to the Enterprise org. The permitted single org and different-edition
 exception cannot reproduce these inputs. No scratch org was created,
 no native probe ran, and no rows were added for the requested versions.
+
+Follow-up capture at API 50.0 through 61.0 and 68.0
+One Developer Edition scratch org with default features. Deployed OwnedQueue and the OwnedFlag custom metadata.
+Replayed Developer, disabled Fundraising reference, and AuthProvider cases using execute anonymous, saved-class compile, and the Apex test runner.
+The builder signature uses a redacted fixed synthetic record ID.
+In the replacement Developer scratch org, deployed OwnedPartition and observed it through execute anonymous and the versioned @IsTest class.
+Remaining rows require separate DocGen, Public Sector, or Fundraising scratch profiles and entitlement states.
+
+API 50.0 feature-profile retry, 2026-12-07
+
+Provisioned fresh scratch orgs from docgen.json, docgen-minimal.json,
+npc.json, npc-minimal.json, npc-enabled.json and publicsector.json.
+The default campaign Dev Hub reached its daily signup limit. Other
+campaign Dev Hubs supplied the remaining scratch profiles.
+
+Anonymous Apex used Tooling API 50.0. The saved test and compile captures
+used API 50.0 source sidecars. Tooling verified the versions of deployed
+test classes. Anonymous API 62.0 was a control on the same scratch orgs.
+All six scratch orgs were deleted and their removal was verified.
+
+At API 50.0, the five captured DocGen objects and five captured
+Fundraising objects were absent from both describe routes. The API 62.0
+anonymous controls found those objects with their features enabled.
+Enterprise Fundraising and isolated Public Sector both exposed
+RegulatoryCode.IsActive at API 50.0. The isolated Public Sector field
+inventories matched at 18 fields on both routes. The unchanged API 62.0
+full-shape test expected 19 and failed at API 50.0. The captured difference
+was ExternalUrl. The API 62.0 targeted RegulatoryCode membership test
+and the license-only Fundraising reference test passed at API 50.0.
+The unchanged enabled Fundraising and DocGen membership tests failed on
+the absent objects. The new rows record presence, the exact RegulatoryCode
+inventory, and the three static references with verified compile errors.
+
+Salesforce native run
+
+Source API versions: 50.0, 62.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv

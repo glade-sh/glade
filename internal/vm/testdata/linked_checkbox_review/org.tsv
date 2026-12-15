@@ -21,3 +21,190 @@ api	route	case	dotted_or_status	dynamic
 67.0	anonymous	clone	false	null
 67.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
 67.0	istest	project-observe	Pass
+50.0	anonymous	custom-null-true	false	null
+50.0	anonymous	custom-null-false	false	null
+50.0	anonymous	contact-custom-null	false	null
+50.0	anonymous	contact-standard-null	false	null
+50.0	anonymous	webstore-null	null
+50.0	anonymous	caller-omitted	false	null
+50.0	anonymous	id-only	false	null
+50.0	anonymous	queried	true	true
+50.0	anonymous	clone	false	null
+50.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+50.0	istest	project-observe	Pass
+51.0	anonymous	custom-null-true	false	null
+51.0	anonymous	custom-null-false	false	null
+51.0	anonymous	contact-custom-null	false	null
+51.0	anonymous	contact-standard-null	false	null
+51.0	anonymous	webstore-null	null
+51.0	anonymous	caller-omitted	false	null
+51.0	anonymous	id-only	false	null
+51.0	anonymous	queried	true	true
+51.0	anonymous	clone	false	null
+51.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+51.0	istest	project-observe	Pass
+52.0	anonymous	custom-null-true	false	null
+52.0	anonymous	custom-null-false	false	null
+52.0	anonymous	contact-custom-null	false	null
+52.0	anonymous	contact-standard-null	false	null
+52.0	anonymous	webstore-null	null
+52.0	anonymous	caller-omitted	false	null
+52.0	anonymous	id-only	false	null
+52.0	anonymous	queried	true	true
+52.0	anonymous	clone	false	null
+52.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+52.0	istest	project-observe	Pass
+53.0	anonymous	custom-null-true	false	null
+53.0	anonymous	custom-null-false	false	null
+53.0	anonymous	contact-custom-null	false	null
+53.0	anonymous	contact-standard-null	false	null
+53.0	anonymous	webstore-null	null
+53.0	anonymous	caller-omitted	false	null
+53.0	anonymous	id-only	false	null
+53.0	anonymous	queried	true	true
+53.0	anonymous	clone	false	null
+53.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+53.0	istest	project-observe	Pass
+54.0	anonymous	custom-null-true	false	null
+54.0	anonymous	custom-null-false	false	null
+54.0	anonymous	contact-custom-null	false	null
+54.0	anonymous	contact-standard-null	false	null
+54.0	anonymous	webstore-null	null
+54.0	anonymous	caller-omitted	false	null
+54.0	anonymous	id-only	false	null
+54.0	anonymous	queried	true	true
+54.0	anonymous	clone	false	null
+54.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+54.0	istest	project-observe	Pass
+55.0	anonymous	custom-null-true	false	null
+55.0	anonymous	custom-null-false	false	null
+55.0	anonymous	contact-custom-null	false	null
+55.0	anonymous	contact-standard-null	false	null
+55.0	anonymous	webstore-null	null
+55.0	anonymous	caller-omitted	false	null
+55.0	anonymous	id-only	false	null
+55.0	anonymous	queried	true	true
+55.0	anonymous	clone	false	null
+55.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+55.0	istest	project-observe	Pass
+56.0	anonymous	custom-null-true	false	null
+56.0	anonymous	custom-null-false	false	null
+56.0	anonymous	contact-custom-null	false	null
+56.0	anonymous	contact-standard-null	false	null
+56.0	anonymous	webstore-null	null
+56.0	anonymous	caller-omitted	false	null
+56.0	anonymous	id-only	false	null
+56.0	anonymous	queried	true	true
+56.0	anonymous	clone	false	null
+56.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+56.0	istest	project-observe	Pass
+57.0	anonymous	custom-null-true	false	null
+57.0	anonymous	custom-null-false	false	null
+57.0	anonymous	contact-custom-null	false	null
+57.0	anonymous	contact-standard-null	false	null
+57.0	anonymous	webstore-null	null
+57.0	anonymous	caller-omitted	false	null
+57.0	anonymous	id-only	false	null
+57.0	anonymous	queried	true	true
+57.0	anonymous	clone	false	null
+57.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+57.0	istest	project-observe	Pass
+58.0	anonymous	custom-null-true	false	null
+58.0	anonymous	custom-null-false	false	null
+58.0	anonymous	contact-custom-null	false	null
+58.0	anonymous	contact-standard-null	false	null
+58.0	anonymous	webstore-null	null
+58.0	anonymous	caller-omitted	false	null
+58.0	anonymous	id-only	false	null
+58.0	anonymous	queried	true	true
+58.0	anonymous	clone	false	null
+58.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+58.0	istest	project-observe	Pass
+59.0	anonymous	custom-null-true	false	null
+59.0	anonymous	custom-null-false	false	null
+59.0	anonymous	contact-custom-null	false	null
+59.0	anonymous	contact-standard-null	false	null
+59.0	anonymous	webstore-null	null
+59.0	anonymous	caller-omitted	false	null
+59.0	anonymous	id-only	false	null
+59.0	anonymous	queried	true	true
+59.0	anonymous	clone	false	null
+59.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+59.0	istest	project-observe	Pass
+60.0	anonymous	custom-null-true	false	null
+60.0	anonymous	custom-null-false	false	null
+60.0	anonymous	contact-custom-null	false	null
+60.0	anonymous	contact-standard-null	false	null
+60.0	anonymous	webstore-null	null
+60.0	anonymous	caller-omitted	false	null
+60.0	anonymous	id-only	false	null
+60.0	anonymous	queried	true	true
+60.0	anonymous	clone	false	null
+60.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+60.0	istest	project-observe	Pass
+61.0	anonymous	custom-null-true	false	null
+61.0	anonymous	custom-null-false	false	null
+61.0	anonymous	contact-custom-null	false	null
+61.0	anonymous	contact-standard-null	false	null
+61.0	anonymous	webstore-null	null
+61.0	anonymous	caller-omitted	false	null
+61.0	anonymous	id-only	false	null
+61.0	anonymous	queried	true	true
+61.0	anonymous	clone	false	null
+61.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+61.0	istest	project-observe	Pass
+63.0	anonymous	custom-null-true	false	null
+63.0	anonymous	custom-null-false	false	null
+63.0	anonymous	contact-custom-null	false	null
+63.0	anonymous	contact-standard-null	false	null
+63.0	anonymous	webstore-null	null
+63.0	anonymous	caller-omitted	false	null
+63.0	anonymous	id-only	false	null
+63.0	anonymous	queried	true	true
+63.0	anonymous	clone	false	null
+63.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+63.0	istest	project-observe	Pass
+64.0	anonymous	custom-null-true	false	null
+64.0	anonymous	custom-null-false	false	null
+64.0	anonymous	contact-custom-null	false	null
+64.0	anonymous	contact-standard-null	false	null
+64.0	anonymous	webstore-null	null
+64.0	anonymous	caller-omitted	false	null
+64.0	anonymous	id-only	false	null
+64.0	anonymous	queried	true	true
+64.0	anonymous	clone	false	null
+64.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+64.0	istest	project-observe	Pass
+65.0	anonymous	custom-null-true	false	null
+65.0	anonymous	custom-null-false	false	null
+65.0	anonymous	contact-custom-null	false	null
+65.0	anonymous	contact-standard-null	false	null
+65.0	anonymous	webstore-null	null
+65.0	anonymous	caller-omitted	false	null
+65.0	anonymous	id-only	false	null
+65.0	anonymous	queried	true	true
+65.0	anonymous	clone	false	null
+65.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+65.0	istest	project-observe	Pass
+66.0	anonymous	custom-null-true	false	null
+66.0	anonymous	custom-null-false	false	null
+66.0	anonymous	contact-custom-null	false	null
+66.0	anonymous	contact-standard-null	false	null
+66.0	anonymous	webstore-null	null
+66.0	anonymous	caller-omitted	false	null
+66.0	anonymous	id-only	false	null
+66.0	anonymous	queried	true	true
+66.0	anonymous	clone	false	null
+66.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+66.0	istest	project-observe	Pass
+68.0	anonymous	custom-null-true	false	null
+68.0	anonymous	custom-null-false	false	null
+68.0	anonymous	contact-custom-null	false	null
+68.0	anonymous	contact-standard-null	false	null
+68.0	anonymous	webstore-null	null
+68.0	anonymous	caller-omitted	false	null
+68.0	anonymous	id-only	false	null
+68.0	anonymous	queried	true	true
+68.0	anonymous	clone	false	null
+68.0	anonymous	null-insert	INVALID_TYPE_ON_FIELD_IN_RECORD
+68.0	istest	project-observe	Pass

@@ -9,11 +9,12 @@ import (
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/gladecli"
+	"github.com/glade-sh/glade/internal/redact"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 func main() {
-	os.Exit(run())
+	os.Exit(redact.RunWithCrashReport(os.Stderr, run))
 }
 
 func run() int {

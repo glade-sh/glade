@@ -343,8 +343,12 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 		if len(args) != 1 || args[0].Kind != ValueMap || len(namedArgs) != 0 {
 			return Null, fmt.Errorf("%s constructor expects input variable map", typeName)
 		}
+		name := typeName[len("Flow.Interview."):]
+		if _, registered := vm.classEntry(typeName); !registered && !vm.hasFlowInterview(name) {
+			return Null, newExceptionError("System.TypeException", "Invalid type: "+typeName)
+		}
 		interview := Object(typeName)
-		interview.Fields["flowName"] = String(typeName[len("Flow.Interview."):])
+		interview.Fields["flowName"] = String(name)
 		interview.Fields["variables"] = args[0]
 		return interview, nil
 	}
@@ -1911,11 +1915,12 @@ func isCustomExceptionWithoutExplicitMessage(value Value) bool {
 	return !ok || explicit.Kind != ValueBool || !explicit.Bool
 }
 
-func typeNewInstanceAllowsDottedBuiltin(typeName string) bool {
+func (vm *VM) typeNewInstanceAllowsDottedBuiltin(typeName string) bool {
 	return isExceptionType(typeName) ||
 		connectAPIObjectType(typeName) ||
 		strings.HasPrefix(typeName, "Schema.") ||
 		typeName == "ApexPages.Message" ||
+		(strings.EqualFold(typeName, "commercepayments.SaleResponse") && vm.paymentFlowCapturedInterface(typeName) != "") ||
 		typeNewInstanceAllowsDottedCollection(typeName)
 }
 
@@ -4316,14 +4321,12 @@ func annotateExceptionContext(value Value, stack []callFrame) Value {
 		}
 		if !triggerBoundary {
 			caller := stack[0]
-			// NATIVE apextest/testdata/trigger_assert_wrap/org.tsv:554-555.
-			// Caught DML errors retain the anonymous caller at matching APIs 50–68.
-			if caller.hasAnonymousFaultCapture() || exceptionTypeName(value.Type) == "DmlException" {
-				value.exceptionAnonymousCallerLine = caller.anonymousCallerLine
-			} else if exceptionTypeName(value.Type) == "IllegalArgumentException" {
-				// NATIVE apextest/testdata/conformance/source_boundary/observations/org.tsv
-				// anonymous/trace at APIs 50.0–68.0 (rows 3, 10, …, 129).
-				value.exceptionAnonymousCallerLine = caller.anonymousCallerLine
+			// Matching source APIs 50–68 retain the caller in caught
+			// exception traces. The trace formatter selects the frame count.
+			value.exceptionAnonymousCallerLine = int32(caller.anonymousCallerLine)
+			if exceptionTypeName(value.Type) == "IllegalArgumentException" && !caller.hasAnonymousFaultCapture() {
+				// The source-boundary captures observed this exception's
+				// own stack separately from its appearances as a cause.
 				value.exceptionFlags |= exceptionOwnTraceCaller
 			}
 		}
@@ -4668,6 +4671,19 @@ func (vm *VM) evalInstanceOf(value Value, target string) Value {
 			return Bool(true)
 		}
 		return Bool(false)
+	}
+	// instanceof_iterable_erasure/org.tsv: the platform Iterable's type
+	// argument is erased when lists, sets and implementations are tested
+	// through Object. Their stored element types remain unchanged.
+	if strings.EqualFold(value.Static, "Object") && (apexversion.Range{Since: 60, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+		if base, _, ok := vm.genericInterfaceCastParts(target); ok && base == "iterable" {
+			if value.Kind == ValueList || value.Kind == ValueSet {
+				return Bool(true)
+			}
+			if _, found := vm.genericInterfaceClass(value, base, ""); found {
+				return Bool(true)
+			}
+		}
 	}
 	if strings.EqualFold(target, "Id") && value.Kind == ValueString {
 		return Bool(validateApexIDShape(value.Text) == nil)

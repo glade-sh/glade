@@ -1,0 +1,17 @@
+Original capture
+
+Fresh Developer edition scratch org, capture date 2026-11-09. Each case was
+deployed separately with all supplied Apex classes at the row's source API
+version. Accepted cases were executed as a synchronous named Apex test; rejected
+controls and failed deployments were not run. The scratch org was deleted
+successfully and a subsequent lookup failed. No Glade project-runner execution
+is represented by these Salesforce rows.
+
+2026-12-02 recapture
+Added 148 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 66.0, 68.0.
+Six independent Apex source bundles from cases.tsv were deployed at each listed API on the shared Developer org. Successful bundles with a test class ran its named check synchronously at the same API. The private override was accepted at 63.0 and rejected at 66.0 and 68.0. The existing 64.0 and 65.0 rows pin the boundary.
+The Dev Hub confirmed ScratchOrgInfo.Status = Deleted for the shared Developer scratch org.
+
+2026-12-02 independent recapture
+Deployed the unchanged Apex classes from each case separately with the requested source API. Ran the named test synchronously after an accepted deployment. APIs 64.0 and 65.0 retain their original partial case sets.
+The independent run matched all 148 observations from the previously missing APIs. The table retains the existing rows and their ordering. The Dev Hub confirmed deletion of this run's Developer scratch org.

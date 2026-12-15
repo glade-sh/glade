@@ -1,0 +1,20 @@
+{
+  "CartDeclControl": "public class {CLASS} {\npublic static void probe() {\nAccount value;\n}\n}\n",
+  "CartDeclReject": "public class {CLASS} {\npublic static void probe() {\nG244Absent__c value;\n}\n}\n",
+  "CartDeclTarget": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis value;\n}\n}\n",
+  "CartDmlControl": "public class {CLASS} {\npublic static void probe() {\nList<Account> values;\nupdate values;\n}\n}\n",
+  "CartDmlReject": "public class {CLASS} {\npublic static void probe() {\nList<String> values;\nupdate values;\n}\n}\n",
+  "CartListDelete": "public class {CLASS} {\npublic static void probe() {\nList<WebCartAdjustmentBasis> values;\ndelete values;\n}\n}\n",
+  "CartListInsert": "public class {CLASS} {\npublic static void probe() {\nList<WebCartAdjustmentBasis> values;\ninsert values;\n}\n}\n",
+  "CartListMerge": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis master;\nList<WebCartAdjustmentBasis> duplicates;\nmerge master duplicates;\n}\n}\n",
+  "CartListUndelete": "public class {CLASS} {\npublic static void probe() {\nList<WebCartAdjustmentBasis> values;\nundelete values;\n}\n}\n",
+  "CartListUpdate": "public class {CLASS} {\npublic static void probe() {\nList<WebCartAdjustmentBasis> values;\nupdate values;\n}\n}\n",
+  "CartListUpsert": "public class {CLASS} {\npublic static void probe() {\nList<WebCartAdjustmentBasis> values;\nupsert values;\n}\n}\n",
+  "CartMergeControl": "public class {CLASS} {\npublic static void probe() {\nAccount master;\nList<Account> duplicates;\nmerge master duplicates;\n}\n}\n",
+  "CartScalarDelete": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis value;\ndelete value;\n}\n}\n",
+  "CartScalarInsert": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis value;\ninsert value;\n}\n}\n",
+  "CartScalarMerge": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis master;\nWebCartAdjustmentBasis duplicates;\nmerge master duplicates;\n}\n}\n",
+  "CartScalarUndelete": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis value;\nundelete value;\n}\n}\n",
+  "CartScalarUpdate": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis value;\nupdate value;\n}\n}\n",
+  "CartScalarUpsert": "public class {CLASS} {\npublic static void probe() {\nWebCartAdjustmentBasis value;\nupsert value;\n}\n}\n"
+}

@@ -1,8 +1,10 @@
 package soql
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -92,5 +94,89 @@ func TestBareIDLiteralListWithSharedAmountStaysLinear(t *testing.T) {
 	}
 	if len(guarded.Values) != len(tokens) {
 		t.Fatalf("guarded list holds %d values for %d distinct spellings", len(guarded.Values), len(tokens))
+	}
+}
+
+func TestBareIDLiteralListUsesReplacementOperands(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Account")
+	object := org.Objects["Account"]
+	const original, replacement = storage.ID("USD100000000000"), storage.ID("001000000000002")
+	for _, id := range []storage.ID{original, replacement} {
+		object.Records[id] = storage.Record{ID: id, Object: "Account"}
+	}
+	org.Objects["Account"] = object
+
+	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	for _, op := range []string{"IN", "NOT IN"} {
+		want, originalWant := replacement, original
+		if op == "NOT IN" {
+			want, originalWant = original, replacement
+		}
+		for _, suffix := range []string{"", " AND Id != null", " OR Id = null"} {
+			t.Run(op+suffix, func(t *testing.T) {
+				raw := "SELECT Id FROM Account WHERE Id " + op + " (USD100000000000)" + suffix
+				parse := func() Query {
+					t.Helper()
+					query, err := ParseAt(raw, now)
+					if err != nil {
+						t.Fatal(err)
+					}
+					return query
+				}
+				check := func(query Query, want storage.ID) {
+					t.Helper()
+					result, err := Execute(org, query)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if len(result.Records) != 1 || result.Records[0].ID != want {
+						t.Errorf("matched %v, want [%s]", result.Records, want)
+					}
+				}
+				check(parse(), originalWant)
+				query := parse()
+				predicate := query.Where
+				if len(predicate.And) != 0 {
+					predicate = &predicate.And[0]
+				} else if len(predicate.Or) != 0 {
+					predicate = &predicate.Or[0]
+				}
+				predicate.Values = []storage.Value{storage.IDValue(replacement)}
+				check(query, want)
+				check(parse(), originalWant)
+			})
+		}
+	}
+}
+
+func TestBareIDLengthCurrencyLiteralInSemiAndAntiJoin(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Account")
+	storage.EnsureStandardObject(&org, "Contact")
+	storage.ApplyOrgShape(&org, []string{"MultiCurrency"})
+	accounts, contacts := org.Objects["Account"], org.Objects["Contact"]
+	for i, revenue := range []string{"100000000001", "99999999999"} {
+		accountID, contactID := storage.ID(fmt.Sprintf("001%012d", i+1)), storage.ID(fmt.Sprintf("003%012d", i+1))
+		accounts.PutRecord(accountID, storage.Record{ID: accountID, Object: "Account", Fields: map[string]storage.Value{
+			"AnnualRevenue": storage.DecimalValue(revenue),
+		}})
+		contacts.PutRecord(contactID, storage.Record{ID: contactID, Object: "Contact", Fields: map[string]storage.Value{
+			"AccountId": storage.IDValue(accountID),
+		}})
+	}
+	org.Objects["Account"], org.Objects["Contact"] = accounts, contacts
+	for i, op := range []string{"IN", "NOT IN"} {
+		t.Run(op, func(t *testing.T) {
+			query := "SELECT Id FROM Contact WHERE AccountId " + op + " (SELECT Id FROM Account WHERE AnnualRevenue >= USD100000000000)"
+			result, err := ParseAndExecute(org, query)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := storage.ID(fmt.Sprintf("003%012d", i+1))
+			if result.Rows != 1 || result.Records[0].ID != want {
+				t.Fatalf("got %v, want contact %s", result.Records, want)
+			}
+		})
 	}
 }

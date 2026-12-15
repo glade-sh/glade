@@ -7,3 +7,4 @@
 Added 60 rows at APIs 50.0, 51.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 63.0, 65.0, 66.0, 68.0.
 
 The saved sibling used sibling.cls as Probe.cls. The cross-scope deployment used Parent.cls and Probe.cls, followed by synchronous execution of Probe.probe. The top-level child used Parent.cls and TopChild.cls. The anonymous sibling and cross-scope cases executed the adjacent .apex sources, with the saved parent at the same API for cross-scope execution. The rows retain native compiler messages.
+2026-12-06. Replayed both anonymous probes and deployed the sibling, cross-scope, and top-level child probes at the added APIs. Each saved parent was deployed at the corresponding child API. Ran the accepted cross-scope test. Distinct synthetic class names let the versions coexist. Restored the fixture class name in compiler diagnostics.

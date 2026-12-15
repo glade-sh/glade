@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -22,13 +23,13 @@ func TestFixtureBoundaryNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 7 || strings.Join(rows[0], ",") != "api,case,route,result" {
+	if err != nil || len(rows) != 1+3*len(nativeAPIs50Through68()) || strings.Join(rows[0], ",") != "api,case,route,result" {
 		t.Fatalf("incomplete native boundary observations: %v", err)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		key := row[0] + "/" + row[1]
-		if (row[0] != "62.0" && row[0] != "67.0") || seen[key] {
+		if !slices.Contains(nativeAPIs50Through68(), row[0]) || seen[key] {
 			t.Fatal("invalid or duplicate native row")
 		}
 		seen[key] = true

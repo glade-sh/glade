@@ -93,3 +93,802 @@ reversal	62.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationE
 constructsRequest	62.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
 reversal	67.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
 constructsRequest	67.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal67.cls
+authorize	50.0	istest	both	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	RoadPay62.cls
+authorize	50.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	50.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	50.0	istest	both	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	RoadPay62.cls
+capture	50.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	50.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	50.0	istest	both	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	RoadPay62.cls
+sale	50.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	50.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	50.0	istest	both	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	RoadPay62.cls
+refund	50.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	50.0	anonymous	response	true	Pass		refund-response-62.apex
+void	50.0	istest	both	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	RoadPay62.cls
+void	50.0	anonymous	request	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	void-request-62.apex
+void	50.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	50.0	istest	integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Probe62.cls
+authorize	50.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	50.0	istest	integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Probe62.cls
+capture	50.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	50.0	istest	integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Probe62.cls
+sale	50.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	50.0	istest	integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Probe62.cls
+refund	50.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	50.0	istest	integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Probe62.cls
+void	50.0	anonymous	integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	integer-void-62.apex
+sale	50.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	50.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	50.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	50.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	50.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	50.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	50.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	50.0	istest	context-literal-integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Literal62.cls
+sale	50.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	50.0	istest	context-literal-double	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Literal62.cls
+void	50.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	50.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	50.0	anonymous	context-literal-integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	void-context-literal-integer-62.apex
+reversalInteger	50.0	istest	context-literal-integer	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Literal62.cls
+void	50.0	anonymous	context-literal-double	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	void-context-literal-double-62.apex
+reversalDouble	50.0	istest	context-literal-double	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	Road544Literal62.cls
+capture	50.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	50.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	50.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	50.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	50.0	anonymous	id-reference	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	reversal-id-reference.apex
+constructsRequest	50.0	istest	reversal-id-reference	false	CompileError	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)	PaymentIdReversal62.cls
+authorize	51.0	istest	both	true	Pass		RoadPay62.cls
+authorize	51.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	51.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	51.0	istest	both	true	Pass		RoadPay62.cls
+capture	51.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	51.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	51.0	istest	both	true	Pass		RoadPay62.cls
+sale	51.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	51.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	51.0	istest	both	true	Pass		RoadPay62.cls
+refund	51.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	51.0	anonymous	response	true	Pass		refund-response-62.apex
+void	51.0	istest	both	true	Pass		RoadPay62.cls
+void	51.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	51.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	51.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	51.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	51.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	51.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	51.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	51.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	51.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	51.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	51.0	istest	integer	true	Pass		Road544Probe62.cls
+void	51.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	51.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	51.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	51.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	51.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	51.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	51.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	51.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	51.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	51.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	51.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	51.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	51.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	51.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	51.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	51.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	51.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	51.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	51.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	51.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	51.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	51.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	51.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	52.0	istest	both	true	Pass		RoadPay62.cls
+authorize	52.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	52.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	52.0	istest	both	true	Pass		RoadPay62.cls
+capture	52.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	52.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	52.0	istest	both	true	Pass		RoadPay62.cls
+sale	52.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	52.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	52.0	istest	both	true	Pass		RoadPay62.cls
+refund	52.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	52.0	anonymous	response	true	Pass		refund-response-62.apex
+void	52.0	istest	both	true	Pass		RoadPay62.cls
+void	52.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	52.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	52.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	52.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	52.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	52.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	52.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	52.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	52.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	52.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	52.0	istest	integer	true	Pass		Road544Probe62.cls
+void	52.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	52.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	52.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	52.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	52.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	52.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	52.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	52.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	52.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	52.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	52.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	52.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	52.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	52.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	52.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	52.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	52.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	52.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	52.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	52.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	52.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	52.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	52.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	53.0	istest	both	true	Pass		RoadPay62.cls
+authorize	53.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	53.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	53.0	istest	both	true	Pass		RoadPay62.cls
+capture	53.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	53.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	53.0	istest	both	true	Pass		RoadPay62.cls
+sale	53.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	53.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	53.0	istest	both	true	Pass		RoadPay62.cls
+refund	53.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	53.0	anonymous	response	true	Pass		refund-response-62.apex
+void	53.0	istest	both	true	Pass		RoadPay62.cls
+void	53.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	53.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	53.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	53.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	53.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	53.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	53.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	53.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	53.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	53.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	53.0	istest	integer	true	Pass		Road544Probe62.cls
+void	53.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	53.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	53.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	53.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	53.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	53.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	53.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	53.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	53.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	53.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	53.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	53.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	53.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	53.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	53.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	53.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	53.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	53.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	53.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	53.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	53.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	53.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	53.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	54.0	istest	both	true	Pass		RoadPay62.cls
+authorize	54.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	54.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	54.0	istest	both	true	Pass		RoadPay62.cls
+capture	54.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	54.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	54.0	istest	both	true	Pass		RoadPay62.cls
+sale	54.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	54.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	54.0	istest	both	true	Pass		RoadPay62.cls
+refund	54.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	54.0	anonymous	response	true	Pass		refund-response-62.apex
+void	54.0	istest	both	true	Pass		RoadPay62.cls
+void	54.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	54.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	54.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	54.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	54.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	54.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	54.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	54.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	54.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	54.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	54.0	istest	integer	true	Pass		Road544Probe62.cls
+void	54.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	54.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	54.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	54.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	54.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	54.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	54.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	54.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	54.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	54.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	54.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	54.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	54.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	54.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	54.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	54.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	54.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	54.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	54.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	54.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	54.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	54.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	54.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	55.0	istest	both	true	Pass		RoadPay62.cls
+authorize	55.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	55.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	55.0	istest	both	true	Pass		RoadPay62.cls
+capture	55.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	55.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	55.0	istest	both	true	Pass		RoadPay62.cls
+sale	55.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	55.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	55.0	istest	both	true	Pass		RoadPay62.cls
+refund	55.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	55.0	anonymous	response	true	Pass		refund-response-62.apex
+void	55.0	istest	both	true	Pass		RoadPay62.cls
+void	55.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	55.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	55.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	55.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	55.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	55.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	55.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	55.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	55.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	55.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	55.0	istest	integer	true	Pass		Road544Probe62.cls
+void	55.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	55.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	55.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	55.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	55.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	55.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	55.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	55.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	55.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	55.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	55.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	55.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	55.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	55.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	55.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	55.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	55.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	55.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	55.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	55.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	55.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	55.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	55.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	56.0	istest	both	true	Pass		RoadPay62.cls
+authorize	56.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	56.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	56.0	istest	both	true	Pass		RoadPay62.cls
+capture	56.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	56.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	56.0	istest	both	true	Pass		RoadPay62.cls
+sale	56.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	56.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	56.0	istest	both	true	Pass		RoadPay62.cls
+refund	56.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	56.0	anonymous	response	true	Pass		refund-response-62.apex
+void	56.0	istest	both	true	Pass		RoadPay62.cls
+void	56.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	56.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	56.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	56.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	56.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	56.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	56.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	56.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	56.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	56.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	56.0	istest	integer	true	Pass		Road544Probe62.cls
+void	56.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	56.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	56.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	56.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	56.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	56.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	56.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	56.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	56.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	56.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	56.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	56.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	56.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	56.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	56.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	56.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	56.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	56.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	56.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	56.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	56.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	56.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	56.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	57.0	istest	both	true	Pass		RoadPay62.cls
+authorize	57.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	57.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	57.0	istest	both	true	Pass		RoadPay62.cls
+capture	57.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	57.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	57.0	istest	both	true	Pass		RoadPay62.cls
+sale	57.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	57.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	57.0	istest	both	true	Pass		RoadPay62.cls
+refund	57.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	57.0	anonymous	response	true	Pass		refund-response-62.apex
+void	57.0	istest	both	true	Pass		RoadPay62.cls
+void	57.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	57.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	57.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	57.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	57.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	57.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	57.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	57.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	57.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	57.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	57.0	istest	integer	true	Pass		Road544Probe62.cls
+void	57.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	57.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	57.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	57.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	57.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	57.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	57.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	57.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	57.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	57.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	57.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	57.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	57.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	57.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	57.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	57.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	57.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	57.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	57.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	57.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	57.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	57.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	57.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	58.0	istest	both	true	Pass		RoadPay62.cls
+authorize	58.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	58.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	58.0	istest	both	true	Pass		RoadPay62.cls
+capture	58.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	58.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	58.0	istest	both	true	Pass		RoadPay62.cls
+sale	58.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	58.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	58.0	istest	both	true	Pass		RoadPay62.cls
+refund	58.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	58.0	anonymous	response	true	Pass		refund-response-62.apex
+void	58.0	istest	both	true	Pass		RoadPay62.cls
+void	58.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	58.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	58.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	58.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	58.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	58.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	58.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	58.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	58.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	58.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	58.0	istest	integer	true	Pass		Road544Probe62.cls
+void	58.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	58.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	58.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	58.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	58.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	58.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	58.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	58.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	58.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	58.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	58.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	58.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	58.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	58.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	58.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	58.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	58.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	58.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	58.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	58.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	58.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	58.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	58.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	59.0	istest	both	true	Pass		RoadPay62.cls
+authorize	59.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	59.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	59.0	istest	both	true	Pass		RoadPay62.cls
+capture	59.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	59.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	59.0	istest	both	true	Pass		RoadPay62.cls
+sale	59.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	59.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	59.0	istest	both	true	Pass		RoadPay62.cls
+refund	59.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	59.0	anonymous	response	true	Pass		refund-response-62.apex
+void	59.0	istest	both	true	Pass		RoadPay62.cls
+void	59.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	59.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	59.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	59.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	59.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	59.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	59.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	59.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	59.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	59.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	59.0	istest	integer	true	Pass		Road544Probe62.cls
+void	59.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	59.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	59.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	59.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	59.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	59.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	59.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	59.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	59.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	59.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	59.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	59.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	59.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	59.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	59.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	59.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	59.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	59.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	59.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	59.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	59.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	59.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	59.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	60.0	istest	both	true	Pass		RoadPay62.cls
+authorize	60.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	60.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	60.0	istest	both	true	Pass		RoadPay62.cls
+capture	60.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	60.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	60.0	istest	both	true	Pass		RoadPay62.cls
+sale	60.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	60.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	60.0	istest	both	true	Pass		RoadPay62.cls
+refund	60.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	60.0	anonymous	response	true	Pass		refund-response-62.apex
+void	60.0	istest	both	true	Pass		RoadPay62.cls
+void	60.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	60.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	60.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	60.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	60.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	60.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	60.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	60.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	60.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	60.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	60.0	istest	integer	true	Pass		Road544Probe62.cls
+void	60.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	60.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	60.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	60.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	60.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	60.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	60.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	60.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	60.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	60.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	60.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	60.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	60.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	60.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	60.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	60.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	60.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	60.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	60.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	60.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	60.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	60.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	60.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	61.0	istest	both	true	Pass		RoadPay62.cls
+authorize	61.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	61.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	61.0	istest	both	true	Pass		RoadPay62.cls
+capture	61.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	61.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	61.0	istest	both	true	Pass		RoadPay62.cls
+sale	61.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	61.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	61.0	istest	both	true	Pass		RoadPay62.cls
+refund	61.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	61.0	anonymous	response	true	Pass		refund-response-62.apex
+void	61.0	istest	both	true	Pass		RoadPay62.cls
+void	61.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	61.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	61.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	61.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	61.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	61.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	61.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	61.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	61.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	61.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	61.0	istest	integer	true	Pass		Road544Probe62.cls
+void	61.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	61.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	61.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	61.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	61.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	61.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	61.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	61.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	61.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	61.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	61.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	61.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	61.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	61.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	61.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	61.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	61.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	61.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	61.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	61.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	61.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	61.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	61.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	63.0	istest	both	true	Pass		RoadPay62.cls
+authorize	63.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	63.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	63.0	istest	both	true	Pass		RoadPay62.cls
+capture	63.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	63.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	63.0	istest	both	true	Pass		RoadPay62.cls
+sale	63.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	63.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	63.0	istest	both	true	Pass		RoadPay62.cls
+refund	63.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	63.0	anonymous	response	true	Pass		refund-response-62.apex
+void	63.0	istest	both	true	Pass		RoadPay62.cls
+void	63.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	63.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	63.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	63.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	63.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	63.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	63.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	63.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	63.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	63.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	63.0	istest	integer	true	Pass		Road544Probe62.cls
+void	63.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	63.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	63.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	63.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	63.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	63.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	63.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	63.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	63.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	63.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	63.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	63.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	63.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	63.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	63.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	63.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	63.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	63.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	63.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	63.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	63.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	63.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	63.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	64.0	istest	both	true	Pass		RoadPay62.cls
+authorize	64.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	64.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	64.0	istest	both	true	Pass		RoadPay62.cls
+capture	64.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	64.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	64.0	istest	both	true	Pass		RoadPay62.cls
+sale	64.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	64.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	64.0	istest	both	true	Pass		RoadPay62.cls
+refund	64.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	64.0	anonymous	response	true	Pass		refund-response-62.apex
+void	64.0	istest	both	true	Pass		RoadPay62.cls
+void	64.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	64.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	64.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	64.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	64.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	64.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	64.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	64.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	64.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	64.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	64.0	istest	integer	true	Pass		Road544Probe62.cls
+void	64.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	64.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	64.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	64.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	64.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	64.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	64.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	64.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	64.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	64.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	64.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	64.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	64.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	64.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	64.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	64.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	64.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	64.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	64.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	64.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	64.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	64.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	64.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	65.0	istest	both	true	Pass		RoadPay62.cls
+authorize	65.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	65.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	65.0	istest	both	true	Pass		RoadPay62.cls
+capture	65.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	65.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	65.0	istest	both	true	Pass		RoadPay62.cls
+sale	65.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	65.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	65.0	istest	both	true	Pass		RoadPay62.cls
+refund	65.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	65.0	anonymous	response	true	Pass		refund-response-62.apex
+void	65.0	istest	both	true	Pass		RoadPay62.cls
+void	65.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	65.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	65.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	65.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	65.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	65.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	65.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	65.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	65.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	65.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	65.0	istest	integer	true	Pass		Road544Probe62.cls
+void	65.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	65.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	65.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	65.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	65.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	65.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	65.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	65.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	65.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	65.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	65.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	65.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	65.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	65.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	65.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	65.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	65.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	65.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	65.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	65.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	65.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	65.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	65.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	66.0	istest	both	true	Pass		RoadPay62.cls
+authorize	66.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	66.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	66.0	istest	both	true	Pass		RoadPay62.cls
+capture	66.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	66.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	66.0	istest	both	true	Pass		RoadPay62.cls
+sale	66.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	66.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	66.0	istest	both	true	Pass		RoadPay62.cls
+refund	66.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	66.0	anonymous	response	true	Pass		refund-response-62.apex
+void	66.0	istest	both	true	Pass		RoadPay62.cls
+void	66.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	66.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	66.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	66.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	66.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	66.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	66.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	66.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	66.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	66.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	66.0	istest	integer	true	Pass		Road544Probe62.cls
+void	66.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	66.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	66.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	66.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	66.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	66.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	66.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	66.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	66.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	66.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	66.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	66.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	66.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	66.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	66.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	66.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	66.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	66.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	66.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	66.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	66.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	66.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	66.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls
+authorize	68.0	istest	both	true	Pass		RoadPay62.cls
+authorize	68.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	authorize-request-62.apex
+authorize	68.0	anonymous	response	true	Pass		authorize-response-62.apex
+capture	68.0	istest	both	true	Pass		RoadPay62.cls
+capture	68.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-request-62.apex
+capture	68.0	anonymous	response	true	Pass		capture-response-62.apex
+sale	68.0	istest	both	true	Pass		RoadPay62.cls
+sale	68.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-request-62.apex
+sale	68.0	anonymous	response	true	Pass		sale-response-62.apex
+refund	68.0	istest	both	true	Pass		RoadPay62.cls
+refund	68.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-request-62.apex
+refund	68.0	anonymous	response	true	Pass		refund-response-62.apex
+void	68.0	istest	both	true	Pass		RoadPay62.cls
+void	68.0	anonymous	request	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-request-62.apex
+void	68.0	anonymous	response	true	Pass		void-response-62.apex
+IntegerAuthorizationRequest	68.0	istest	integer	true	Pass		Road544Probe62.cls
+authorize	68.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	integer-authorize-62.apex
+IntegerCaptureRequest	68.0	istest	integer	true	Pass		Road544Probe62.cls
+capture	68.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	integer-capture-62.apex
+IntegerSaleRequest	68.0	istest	integer	true	Pass		Road544Probe62.cls
+sale	68.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	integer-sale-62.apex
+IntegerReferencedRefundRequest	68.0	istest	integer	true	Pass		Road544Probe62.cls
+refund	68.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	integer-refund-62.apex
+IntegerAuthorizationReversalRequest	68.0	istest	integer	true	Pass		Road544Probe62.cls
+void	68.0	anonymous	integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	integer-void-62.apex
+sale	68.0	anonymous	local-response	true	Pass		sale-local-response-62.apex
+saleResponse	68.0	istest	response-identity	true	Pass		Road544Response62.cls
+void	68.0	anonymous	local-response	true	Pass		void-local-response-62.apex
+reversalResponse	68.0	istest	response-identity	true	Pass		Road544Response62.cls
+sale	68.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	sale-context-literal-decimal-62.apex
+probe	68.0	istest	sale-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.SaleRequest].<Constructor>(Decimal)	Road544SaleDecimal62.cls
+sale	68.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-integer-62.apex
+saleInteger	68.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+sale	68.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.SaleRequest cannot be constructed directly outside of a test	sale-context-literal-double-62.apex
+saleDouble	68.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+void	68.0	anonymous	context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	void-context-literal-decimal-62.apex
+probe	68.0	istest	void-context-literal-decimal	false	CompileError	Constructor not defined: [commercepayments.AuthorizationReversalRequest].<Constructor>(Decimal, String)	Road544ReversalDecimal62.cls
+void	68.0	anonymous	context-literal-integer	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-integer-62.apex
+reversalInteger	68.0	istest	context-literal-integer	true	Pass		Road544Literal62.cls
+void	68.0	anonymous	context-literal-double	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	void-context-literal-double-62.apex
+reversalDouble	68.0	istest	context-literal-double	true	Pass		Road544Literal62.cls
+capture	68.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.CaptureRequest cannot be constructed directly outside of a test	capture-id-reference.apex
+constructsRequest	68.0	istest	capture-id-reference	true	Pass		PaymentIdCapture62.cls
+refund	68.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.ReferencedRefundRequest cannot be constructed directly outside of a test	refund-id-reference.apex
+constructsRequest	68.0	istest	refund-id-reference	true	Pass		PaymentIdRefund62.cls
+reversal	68.0	anonymous	id-reference	true	Exception	System.UnsupportedOperationException: commercepayments.AuthorizationReversalRequest cannot be constructed directly outside of a test	reversal-id-reference.apex
+constructsRequest	68.0	istest	reversal-id-reference	true	Pass		PaymentIdReversal62.cls

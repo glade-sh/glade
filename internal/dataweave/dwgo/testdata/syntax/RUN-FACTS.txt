@@ -1,0 +1,30 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-08
+Observed outcomes: org.tsv
+
+A fresh Salesforce Developer scratch org ran the 26 cases twice at each API
+from 50.0 through 68.0, producing 988 observations. Each deployment used
+Metadata API 68.0. Each non-global DataWeave resource used the case source
+and the API in its row.
+A DataWeaveResource query verified DeveloperName, ApiVersion and the empty
+namespace before execution.
+
+Anonymous Apex ran at the same API as the resource. For each case it called
+DataWeave.Script.createScript('syn' + id).execute(new Map<String,Object>{
+'payload' => payload}).getValueAsString() with the payload string in cases.tsv.
+The caller recorded either the returned string or the exception's getTypeName()
+and getMessage(). The source, result and message columns contain JSON-encoded
+strings to preserve line breaks and whitespace.
+
+The two passes agreed on every case at every version. Each pass returned
+21 JSON values and five exceptions per API. Salesforce returned JSON for
+aliasType, aliasUnion, regexIntersection and regexUngreedy, and raised
+System.DataWeaveScriptException for structuralType. Glade requires an
+unsupported-feature error with empty output for these five cases. For
+genericCollection and the three unmatched patterns, the replay checks the
+local execution phase, diagnostic detail and empty output.
+
+The Dev Hub confirmed deletion of the scratch org and removal of its
+active scratch record.

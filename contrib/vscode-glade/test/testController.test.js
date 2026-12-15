@@ -16,7 +16,7 @@ class Item {
 }
 const events = [];
 const controller = { items: new Collection(), createRunProfile() {}, createTestRun() { return { started() {}, appendOutput: text => events.push(['output', text]), passed: item => events.push(['passed', item.id]), failed: (item, msg) => events.push(['failed', item.id, msg.message]), errored: (item, msg) => events.push(['errored', item.id, msg.message]), end() {} }; } };
-const vscode = { CancellationTokenSource: class { constructor() { this.token = { isCancellationRequested: false }; } dispose() {} }, TestRunRequest: class { constructor(include) { this.include = include; } }, tests: { createTestController: () => controller }, TestRunProfileKind: { Run: 1, Debug: 2 }, TestMessage: class { constructor(message) { this.message = message; } }, workspace: {}, window: {} };
+const vscode = { CancellationTokenSource: class { constructor() { this.token = { isCancellationRequested: false }; } dispose() {} }, TestRunRequest: class { constructor(include) { this.include = include; } }, tests: { createTestController: () => controller }, TestRunProfileKind: { Run: 1, Debug: 2 }, TestMessage: class { constructor(message) { this.message = message; } }, workspace: { getConfiguration: () => ({ get: () => undefined }) }, window: {} };
 vscode.Uri = { file: fsPath => ({ fsPath }) };
 vscode.Location = class {};
 vscode.Position = class {};
@@ -27,9 +27,9 @@ const { GladeTestController } = require('../out/tests/controller');
 const runApexTest = runner.runApexTest;
 const cli = require('../out/gladeCli');
 const failedCounts = [];
-const instance = new GladeTestController({ subscriptions: [] }, undefined, undefined, count => failedCounts.push(count));
+const logLines = [];
+const instance = new GladeTestController({ subscriptions: [] }, { appendLine: line => logLines.push(line) }, undefined, count => failedCounts.push(count));
 instance.project = { projectRoot: '/repo' };
-instance.logCommand = () => {};
 const cls = new Item('Example');
 const a = new Item('Example.a'); const b = new Item('Example.b');
 a.parent = cls; b.parent = cls; cls.children.add(a); cls.children.add(b); controller.items.add(cls);
@@ -157,6 +157,7 @@ async function testCapturedRuns() {
 (async () => {
   report = makeReport([{ name: 'test selector', cases: [{ name: 'selector', status: 'runtime_error', problem: { type: 'Selector', message: 'no test method matched', detail: 'check the selector' } }] }]);
   await run([a]); assert(events.some(e => e[0] !== 'passed' && e[1] === a.id && e[2].includes('Selector') && e[2].includes('no test method matched') && e[2].includes('check the selector')));
+  assert.deepStrictEqual(logLines, ['$ glade test']);
   report = makeReport(suite([row('b', 'pass')]));
   await run([a]); assert(!events.some(e => e[0] === 'passed' && e[1] === a.id));
   report = makeReport(suite([row('a', 'fail', 'assertion failed')]));

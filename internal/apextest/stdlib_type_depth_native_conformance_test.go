@@ -16,37 +16,37 @@ import (
 // NATIVE type argument: testdata/conformance/stdlib_type_depth/org.tsv:5 istest 67.0
 // NATIVE method depth: testdata/conformance/stdlib_type_depth/org.tsv:6-13 anonymous and istest 62.0 and 67.0
 func TestStdlibTypeDepthNativeConformance(t *testing.T) {
-	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_type_depth", 12)
+	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_type_depth", 114)
 }
 
 // NATIVE variable receiver and depth boundary: testdata/conformance/stdlib_type_depth_neighbors/org.tsv:2-11
 func TestStdlibTypeDepthNeighborsNativeConformance(t *testing.T) {
-	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_type_depth_neighbors", 10)
+	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_type_depth_neighbors", 95)
 }
 
 // NATIVE anonymous depth boundary and test control: testdata/conformance/stdlib_method_depth_boundary/org.tsv:2-15
 func TestStdlibMethodDepthBoundaryNativeConformance(t *testing.T) {
-	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_method_depth_boundary", 14)
+	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_method_depth_boundary", 133)
 }
 
 // NATIVE test depth boundary: testdata/conformance/stdlib_method_depth_test_boundary/org.tsv:2-9
 func TestStdlibMethodDepthTestBoundaryNativeConformance(t *testing.T) {
-	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_method_depth_test_boundary", 8)
+	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_method_depth_test_boundary", 76)
 }
 
 // NATIVE test depth limit: testdata/conformance/stdlib_method_depth_test_limit/org.tsv:2-5
 func TestStdlibMethodDepthTestLimitNativeConformance(t *testing.T) {
-	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_method_depth_test_limit", 4)
+	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_method_depth_test_limit", 38)
 }
 
 // NATIVE Comparable interface controls: testdata/conformance/stdlib_comparable_interface/org.tsv:2-13
 func TestStdlibComparableInterfaceNativeConformance(t *testing.T) {
-	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_comparable_interface", 12)
+	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_comparable_interface", 114)
 }
 
 // NATIVE Comparable inheritance controls: testdata/conformance/stdlib_comparable_inheritance/org.tsv:2-17
 func TestStdlibComparableInheritanceNativeConformance(t *testing.T) {
-	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_comparable_inheritance", 16)
+	runStdlibTypeDepthNativeConformance(t, "testdata/conformance/stdlib_comparable_inheritance", 152)
 }
 
 func runStdlibTypeDepthNativeConformance(t *testing.T, fixture string, expectedRows int) {

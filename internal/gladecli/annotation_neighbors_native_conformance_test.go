@@ -19,7 +19,7 @@ func TestAnnotationNeighborsNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/annotation-neighbors"
 	cases := readSemaNativeTSV(t, dir, "cases.tsv")
 	rows := readSemaNativeTSV(t, dir, "org.tsv")
-	const observations = 85
+	const observations = 88
 	if len(cases) != observations+1 || strings.Join(cases[0], "\t") != "shape\troute\tapi\tsource" {
 		t.Fatal("unexpected case matrix")
 	}

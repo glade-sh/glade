@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -27,11 +28,13 @@ func TestSetupQueryPrerequisitesNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 || strings.Join(rows[0], ",") != "source_api,route,method,observation" {
+	const observationsPerAPI = 6
+	apis := nativeAPIs50Through68()
+	if len(rows) != 1+len(apis)*observationsPerAPI || strings.Join(rows[0], ",") != "source_api,route,method,observation" {
 		t.Fatal("incomplete native observations")
 	}
 	seen := map[string]bool{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
@@ -103,6 +106,22 @@ func TestSetupQueryPrerequisitesNativeConformance(t *testing.T) {
 					if !found || json.Unmarshal([]byte(payload), &got) != nil || json.Unmarshal([]byte(row[3]), &want) != nil {
 						t.Fatalf("invalid observation: %s", message)
 					}
+					// Raw anonymous captures preserve wire order at the two
+					// anchor APIs. All saved APIs have exact-message replays.
+					if row[2] == "packageLicenses" && (api == "62.0" || api == "67.0") {
+						raw, err := os.ReadFile(filepath.Join(fixture, "native", "api"+api+"-anonymous-packageLicenses.json"))
+						if err != nil {
+							t.Fatal(err)
+						}
+						var capture struct{ ExceptionMessage string }
+						if err := json.Unmarshal(raw, &capture); err != nil {
+							t.Fatal(err)
+						}
+						_, nativePayload, ok := strings.Cut(capture.ExceptionMessage, "OBSERVED|packageLicenses|")
+						if !ok || payload != nativePayload {
+							t.Fatalf("native serialized licenses %q; Glade %q", nativePayload, payload)
+						}
+					}
 					if !reflect.DeepEqual(got, want) {
 						t.Fatalf("native=%s; Glade=%s", row[3], payload)
 					}
@@ -110,7 +129,40 @@ func TestSetupQueryPrerequisitesNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 12 {
-		t.Fatalf("observations=%d; want 12", len(seen))
+	if len(seen) != len(apis)*observationsPerAPI {
+		t.Fatalf("observations=%d; want %d", len(seen), len(apis)*observationsPerAPI)
+	}
+}
+
+func TestPackageLicenseQueryOrderNativeConformance(t *testing.T) {
+	replaySavedObservationMessages(t, "setup_query_prerequisites", "package-licenses.tsv", "SetupQueryPrerequisitesTest", 19)
+}
+
+func TestPackageLicenseDirectQueryNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/setup_query_prerequisites"
+	const query = "SELECT Id,DeveloperName,MasterLabel,Status,TotalLicenses FROM PermissionSetLicense " +
+		"WHERE DeveloperName IN ('SalesforceCPQ_CPQStandardPerm','SalesforceCPQ_CPQAAPerm')"
+	rows := readReleaseGateTSV(t, filepath.Join(fixture, "package-license-row-order.tsv"),
+		"api,route,query_developer_names,order_by_id_asc_developer_names")
+	if len(rows) != 2 {
+		t.Fatalf("direct query observations = %d, want 2", len(rows))
+	}
+	for _, row := range rows {
+		api, route := row[0], row[1]
+		t.Run(api+"/"+route, func(t *testing.T) {
+			root := copyNativeBehaviorProject(t, filepath.Join(fixture, "project"), api)
+			org := orgFromIndex(loadTestIndex(t, root))
+			result, err := soql.ParseAndExecute(org, query)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var names []string
+			for _, record := range result.Records {
+				names = append(names, record.Fields["DeveloperName"].String)
+			}
+			if got := strings.Join(names, ","); got != row[2] {
+				t.Fatalf("direct query order = %s, native = %s", got, row[2])
+			}
+		})
 	}
 }

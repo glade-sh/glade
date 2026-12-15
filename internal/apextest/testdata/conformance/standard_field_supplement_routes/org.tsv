@@ -31,3 +31,64 @@ api	route	observation
 67.0	istest-direct-helper	order=missing-column | where=missing-column
 68.0	anonymous-direct-helper	order=missing-column | where=missing-column
 68.0	istest-direct-helper	order=missing-column | where=missing-column
+50.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+50.0	istest	query=true|boundary=true|rejection=true|type=DATE
+50.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+50.0	ui-rejection	false
+51.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+51.0	istest	query=true|boundary=true|rejection=true|type=DATE
+51.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+51.0	ui-rejection	false
+52.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+52.0	istest	query=true|boundary=true|rejection=true|type=DATE
+52.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+52.0	ui-rejection	false
+53.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+53.0	istest	query=true|boundary=true|rejection=true|type=DATE
+53.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+53.0	ui-rejection	false
+54.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+54.0	istest	query=true|boundary=true|rejection=true|type=DATE
+54.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+54.0	ui-rejection	false
+55.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+55.0	istest	query=true|boundary=true|rejection=true|type=DATE
+55.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+55.0	ui-rejection	false
+56.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+56.0	istest	query=true|boundary=true|rejection=true|type=DATE
+56.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+56.0	ui-rejection	false
+57.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+57.0	istest	query=true|boundary=true|rejection=true|type=DATE
+57.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+57.0	ui-rejection	false
+58.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+58.0	istest	query=true|boundary=true|rejection=true|type=DATE
+58.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+58.0	ui-rejection	false
+60.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+60.0	istest	query=true|boundary=true|rejection=true|type=DATE
+60.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+60.0	ui-rejection	false
+61.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+61.0	istest	query=true|boundary=true|rejection=true|type=DATE
+61.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+61.0	ui-rejection	false
+63.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+63.0	istest	query=true|boundary=true|rejection=true|type=DATE
+63.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+63.0	ui-rejection	false
+64.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+64.0	istest	query=true|boundary=true|rejection=true|type=DATE
+64.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+64.0	ui-rejection	false
+65.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
+65.0	istest	query=true|boundary=true|rejection=true|type=DATE
+65.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
+65.0	ui-rejection	false
+60.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+61.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+63.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+64.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+65.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251

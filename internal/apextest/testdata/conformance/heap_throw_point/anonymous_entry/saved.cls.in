@@ -1,0 +1,1 @@
+@IsTest private class @CLASS@ {@IsTest static void sample(){@BODY@}}

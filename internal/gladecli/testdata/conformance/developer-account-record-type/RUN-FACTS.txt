@@ -1,0 +1,12 @@
+Salesforce native run
+
+Source API versions: 50.0, 67.0
+Captured at: 2026-12-07T10:46:36Z, 2026-12-07T10:46:38Z
+Observed outcomes: org.tsv
+
+Use a plain Developer scratch org with only the LgAcct Account record type
+deployed from internal/apextest/testdata/conformance/record_type_shape/phases/account_rt.
+Deploy via Metadata API 67.0 with no profile grants or scratch object settings.
+Execute probe.apex directly through Tooling executeAnonymous at each row API.
+The final assertion emits the observation and rolls back the synthetic inserts.
+The Developer scratch org was deleted after capture.

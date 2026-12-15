@@ -21,8 +21,12 @@ type sqliteRecordMatch struct {
 	digest sqliteRecordDigest
 }
 
+func (stamp *sqliteRecordStamp) readDataVersion(tx *sql.Tx) error {
+	return tx.QueryRow(`pragma main.data_version`).Scan(&stamp.data)
+}
+
 func (stamp *sqliteRecordStamp) read(tx *sql.Tx) error {
-	if err := tx.QueryRow(`pragma main.data_version`).Scan(&stamp.data); err != nil {
+	if err := stamp.readDataVersion(tx); err != nil {
 		return err
 	}
 	if err := tx.QueryRow(`pragma main.schema_version`).Scan(&stamp.schema); err != nil {
@@ -32,6 +36,21 @@ func (stamp *sqliteRecordStamp) read(tx *sql.Tx) error {
 }
 
 func (s *SQLiteStore) beginRecordSnapshot(opts *sql.TxOptions) (*sql.Conn, *sql.Tx, sqliteRecordStamp, error) {
+	conn, tx, stamp, err := s.beginSQLiteSnapshot(opts)
+	if err != nil {
+		return nil, nil, stamp, err
+	}
+	if stamp.connection != nil {
+		if err := stamp.read(tx); err != nil {
+			tx.Rollback()
+			conn.Close()
+			return nil, nil, stamp, err
+		}
+	}
+	return conn, tx, stamp, nil
+}
+
+func (s *SQLiteStore) beginSQLiteSnapshot(opts *sql.TxOptions) (*sql.Conn, *sql.Tx, sqliteRecordStamp, error) {
 	ctx := context.Background()
 	conn, err := s.db.Conn(ctx)
 	if err != nil {
@@ -53,13 +72,6 @@ func (s *SQLiteStore) beginRecordSnapshot(opts *sql.TxOptions) (*sql.Conn, *sql.
 	if err != nil {
 		conn.Close()
 		return nil, nil, stamp, err
-	}
-	if stamp.connection != nil {
-		if err := stamp.read(tx); err != nil {
-			tx.Rollback()
-			conn.Close()
-			return nil, nil, stamp, err
-		}
 	}
 	return conn, tx, stamp, nil
 }
@@ -111,12 +123,21 @@ func (hasher *sqliteRecordHasher) record(record Record, depth int) uint64 {
 	children := func(records []Record) uint64 { return hasher.children(records, depth+1) }
 	system := record.System
 	system.HiddenFromSOQL = false
+	var bodySegments uint64
+	if len(record.FeedItemBodySegments) != 0 {
+		var hash maphash.Hash
+		hash.SetSeed(seed)
+		for _, segment := range record.FeedItemBodySegments {
+			maphash.WriteComparable(&hash, segment)
+		}
+		bodySegments = hash.Sum64()
+	}
 	return maphash.Comparable(seed, struct {
 		id, object, source                string
 		test, sharing, hierarchy          bool
 		system                            SystemFields
 		fields, children, nulls, defaults uint64
-		cleared                           uint64
+		cleared, bodySegments             uint64
 	}{
 		string(record.ID), record.Object, record.MetadataSourceUnit,
 		record.TestAssigned, record.CriteriaSharingOwned, record.HierarchyNameUsesRecordID,
@@ -126,6 +147,7 @@ func (hasher *sqliteRecordHasher) record(record Record, depth int) uint64 {
 		hashSQLiteMap(seed, record.ExplicitNulls, func(value bool) uint64 { return maphash.Comparable(seed, value) }),
 		hashSQLiteMap(seed, record.InsertDefaults, fields),
 		hashSQLiteMap(seed, record.ClearedReferences, func(value ClearedReference) uint64 { return maphash.Comparable(seed, value) }),
+		bodySegments,
 	})
 }
 

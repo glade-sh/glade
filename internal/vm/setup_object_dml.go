@@ -9,6 +9,8 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+const userDeleteDMLMessage = "DML operation DELETE not allowed on User"
+
 const businessHoursInsertDMLMessage = "DML not allowed on BusinessHours"
 
 // setupObjectDMLMessage returns the native System.TypeException text for DML
@@ -16,6 +18,10 @@ const businessHoursInsertDMLMessage = "DML not allowed on BusinessHours"
 func (vm *VM) setupObjectDMLMessage(objectName, op string) (string, bool) {
 	name := strings.ToLower(strings.TrimSpace(objectName))
 	switch name {
+	case "user":
+		if op == "delete" {
+			return userDeleteDMLMessage, true
+		}
 	case "userlicense":
 		switch op {
 		case "insert", "upsert":
@@ -96,10 +102,10 @@ var nativeApexInsertDeniedObjects = map[string]string{
 }
 
 // setupObjectDMLRefusal handles Apex object write restrictions before DML
-// validation. Partial list inserts produce failed result rows. The original
-// setup object captures also return failed rows for partial single-record
-// calls and partial deletes by Id from API 67.
-func (vm *VM) setupObjectDMLRefusal(op string, records Value, allOrNone, idListInput bool) ([]dml.Result, error) {
+// validation. Partial list inserts produce failed result rows. Partial scalar
+// inserts return a failed row under user access for insert-only refusals.
+// Legacy setup restrictions retain their own API boundaries.
+func (vm *VM) setupObjectDMLRefusal(op string, records Value, allOrNone, idListInput bool, mode string) ([]dml.Result, error) {
 	if vm == nil {
 		return nil, nil
 	}
@@ -111,6 +117,14 @@ func (vm *VM) setupObjectDMLRefusal(op string, records Value, allOrNone, idListI
 			continue
 		}
 		objectName := vm.canonicalSObjectValueType(record)
+		if records.Kind == ValueObject && op == "insert" && !allOrNone && mode == "USER_MODE" && vm.explicitRunAsDMLContext() &&
+			(strings.EqualFold(objectName, "BusinessHours") || strings.EqualFold(objectName, "ContentDocument")) &&
+			!vm.currentUserObjectPermission(objectName, "isCreateable") {
+			if err := vm.chargeDMLStatement(len(input)); err != nil {
+				return nil, err
+			}
+			return []dml.Result{{StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", Error: "DML operation INSERT not allowed on " + objectName}}, nil
+		}
 		message, legacySetupRule := vm.setupObjectDMLMessage(objectName, op)
 		if !legacySetupRule && op == "insert" {
 			message, _ = vm.setupObjectInsertDMLMessage(objectName)
@@ -118,17 +132,26 @@ func (vm *VM) setupObjectDMLRefusal(op string, records Value, allOrNone, idListI
 		if message == "" {
 			continue
 		}
-		privacyInsert := op == "insert" && strings.EqualFold(objectName, "PrivacyPolicyDefinition")
-		if privacyInsert {
-			if err := vm.chargeDMLStatement(len(input)); err != nil {
-				return nil, err
+		if op == "delete" && strings.EqualFold(objectName, "User") {
+			if listRows && !allOrNone {
+				// Partial SObject lists go through access checks and record preparation.
+				continue
 			}
+			return nil, newExceptionError("System.TypeException", message)
 		}
-		partialScalar := legacySetupRule || op == "insert" && strings.EqualFold(objectName, "AuthProvider") ||
-			privacyInsert && vm.currentMethod.ClassName != "" && vm.testContext != nil
-		partialLegacyRow := partialScalar && !strings.EqualFold(objectName, "BusinessHours") &&
+		partialScalar := legacySetupRule && !strings.EqualFold(objectName, "BusinessHours") &&
 			apexversion.AtLeast(vm.currentMethod.APIVersion, 67)
-		if allOrNone || !(listRows || partialLegacyRow) {
+		if !legacySetupRule && op == "insert" {
+			// A scalar refusal consumes the statement and row. The privacy
+			// policy refusal also charges an all-or-none list at this stage.
+			if records.Kind == ValueObject || strings.EqualFold(objectName, "PrivacyPolicyDefinition") {
+				if err := vm.chargeDMLStatement(len(input)); err != nil {
+					return nil, err
+				}
+			}
+			partialScalar = mode == "USER_MODE"
+		}
+		if allOrNone || !(listRows || partialScalar) {
 			return nil, newExceptionError("System.TypeException", message)
 		}
 		if failures == nil {
@@ -161,12 +184,46 @@ func (vm *VM) setupObjectInsertDMLMessage(objectName string) (string, bool) {
 	return "", false
 }
 
-// PIUserW-istest names the operation in user-mode Profile insert errors at APIs 50–52.
+// Under user access an inaccessible setup object reports the operation denial
+// in its SaveResult. Writable objects in the same list keep their own outcome.
 func (vm *VM) setupInsertRowDMLMessage(objectName, mode string) (string, bool) {
-	if mode == "USER_MODE" && strings.EqualFold(objectName, "Profile") && (apexversion.Range{Since: 50, Until: 53}).Allows(vm.currentMethod.APIVersion) {
+	// Anonymous and USER_MODE Profile insert rows name the operation at APIs 50–52.
+	if strings.EqualFold(objectName, "Profile") && (mode == "USER_MODE" || vm.inTopLevelAnonymousSource()) &&
+		(apexversion.Range{Since: 50, Until: 53}).Allows(vm.currentMethod.APIVersion) {
 		return "DML operation INSERT not allowed on Profile", true
 	}
-	return vm.setupObjectInsertDMLMessage(objectName)
+	message, denied := vm.setupObjectInsertDMLMessage(objectName)
+	if denied && mode == "USER_MODE" && vm.explicitRunAsDMLContext() &&
+		!vm.currentUserObjectPermission(objectName, "isAccessible") {
+		return "DML operation INSERT not allowed on " + objectName, true
+	}
+	return message, denied
+}
+
+// The anonymous delete-overloads capture at APIs 50–68 used a persisted
+// inactive principal. An unsaved User still goes through ordinary access checks.
+func (vm *VM) inactiveUserDeleteFailures(value Value) []dml.Result {
+	if value.Kind != ValueList || !vm.inTopLevelAnonymousSource() ||
+		!(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+		return nil
+	}
+	var failures []dml.Result
+	for i, row := range value.List {
+		if !strings.EqualFold(vm.canonicalSObjectValueType(row), "User") {
+			continue
+		}
+		stored, found := vm.findOrgRecord("User", sObjectIDFromFields(row.Fields))
+		active, _ := stored.GetField("IsActive")
+		if !found || stored.System.IsDeleted || active.Kind != storage.ValueBoolean || active.Boolean ||
+			!vm.currentUserObjectPermission("User", "isAccessible") || !vm.currentUserBypassesRecordSharingWithPermissions("PermissionsManageUsers") {
+			continue
+		}
+		if failures == nil {
+			failures = make([]dml.Result, len(value.List))
+		}
+		failures[i] = dml.Result{StatusCode: "DELETE_FAILED", Error: userDeleteDMLMessage}
+	}
+	return failures
 }
 
 // setupInsertRowRefusals returns the failed rows of a partial list insert, in

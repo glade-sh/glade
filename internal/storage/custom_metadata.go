@@ -9,6 +9,15 @@ import (
 	"github.com/glade-sh/glade/internal/schema"
 )
 
+// CustomMetadataRecordError identifies the rejected occurrence in the input batch.
+type CustomMetadataRecordError struct {
+	Index int
+	Err   error
+}
+
+func (e CustomMetadataRecordError) Error() string { return e.Err.Error() }
+func (e CustomMetadataRecordError) Unwrap() error { return e.Err }
+
 type UnsupportedMetadataError struct {
 	File    string
 	Feature string
@@ -29,49 +38,111 @@ func (e UnsupportedMetadataError) Error() string {
 	return "metadata: " + message
 }
 
-func ApplyCustomMetadataRecords(org *OrgState, records []schema.CustomMetadataRecord) error {
+// ResolveCustomMetadataType resolves a record's type within its explicit
+// namespace. A declared package without source has an unknown type inventory.
+func ResolveCustomMetadataType(org OrgState, name string, declaredNamespaces []string) (string, bool) {
+	namespace := customMetadataObjectNamespace(name)
+	if namespace == "" {
+		return ResolveObjectName(org, name)
+	}
+	// A local alias can have the same spelling as the stripped package name.
+	// Prefer the full type, including case variants, before resolving aliases.
+	if _, ok := org.Objects[name]; ok {
+		return name, true
+	}
+	if full, ok := firstObjectNameFolding(org, objectNameIndexFor(org), name); ok {
+		return full, true
+	}
+	resolved, ok := ResolveObjectName(org, name)
+	if ok && strings.EqualFold(NamespaceTokenName(org.Namespace, resolved), name) {
+		return resolved, true
+	}
+	for _, declared := range declaredNamespaces {
+		if strings.EqualFold(declared, namespace) {
+			return name, true
+		}
+	}
+	return "", false
+}
+
+func ApplyCustomMetadataRecords(org *OrgState, records []schema.CustomMetadataRecord, declaredNamespaces ...string) error {
 	if org == nil || len(records) == 0 {
 		return nil
 	}
-	if org.Objects == nil {
-		org.Objects = make(map[string]ObjectState)
+	// Resolve the batch against a staging view so failures leave the source
+	// org untouched and a best-effort retry sees only previously loaded rows.
+	staged := org.CloneObjectsShallow(len(records))
+	order := make([]int, len(records))
+	for i := range order {
+		order[i] = i
 	}
-	if org.IDSequences == nil {
-		org.IDSequences = make(map[string]uint64)
-	}
-	ordered := append([]schema.CustomMetadataRecord(nil), records...)
-	sort.Slice(ordered, func(i, j int) bool {
-		if ordered[i].ObjectName != ordered[j].ObjectName {
-			return ordered[i].ObjectName < ordered[j].ObjectName
+	sort.Slice(order, func(i, j int) bool {
+		a, b := records[order[i]], records[order[j]]
+		if a.ObjectName != b.ObjectName {
+			return a.ObjectName < b.ObjectName
 		}
-		if ordered[i].DeveloperName != ordered[j].DeveloperName {
-			return ordered[i].DeveloperName < ordered[j].DeveloperName
+		if a.DeveloperName != b.DeveloperName {
+			return a.DeveloperName < b.DeveloperName
 		}
-		return ordered[i].File < ordered[j].File
+		return a.File < b.File
 	})
-	ensureCustomMetadataPrefixes(org, ordered)
+	// Resolve against the original schema before prefix allocation can create
+	// placeholders. Group case variants of types introduced by this batch too.
+	canonicalNames := make(map[string]string)
+	ordered := make([]schema.CustomMetadataRecord, len(records))
+	for i, index := range order {
+		source := records[index]
+		name, ok := ResolveCustomMetadataType(staged, source.ObjectName, declaredNamespaces)
+		if !ok {
+			if customMetadataObjectNamespace(source.ObjectName) != "" {
+				err := UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: fmt.Sprintf("Custom metadata type %s is not available in this organization.", source.ObjectName)}
+				return CustomMetadataRecordError{index, err}
+			}
+			name = source.ObjectName
+		}
+		key := strings.ToLower(name)
+		if canonical, exists := canonicalNames[key]; exists {
+			name = canonical
+		} else {
+			canonicalNames[key] = name
+		}
+		source.ObjectName = name
+		ordered[i] = source
+	}
+	ensureCustomMetadataPrefixes(&staged, ordered)
 	// Source-backed custom metadata IDs must not overlap the low deterministic
 	// IDs used by Apex test helpers such as fflib_IDGenerator. Salesforce's
 	// installed metadata records are not allocated from that test sequence.
-	generator := NewRuntimeIDGenerator(prefixesForOrg(*org))
-	generator.Sequences = copySequences(org.IDSequences)
+	generator := NewRuntimeIDGenerator(prefixesForOrg(staged))
+	if staged.IDSequences != nil {
+		generator.Sequences = copySequences(staged.IDSequences)
+	}
 	pending := make([]customMetadataPendingRecord, 0, len(ordered))
 	affectedObjects := make(map[string]bool)
-	for _, source := range ordered {
-		objectName, state, err := customMetadataState(org, source)
-		if err != nil {
-			return err
+	for i, source := range ordered {
+		objectName := source.ObjectName
+		state := staged.Objects[objectName]
+		if !affectedObjects[objectName] {
+			prepared, err := prepareCustomMetadataState(state, source)
+			if err != nil {
+				return CustomMetadataRecordError{order[i], err}
+			}
+			staged.Objects[objectName] = prepared
+			EnsureMutableObjectRecords(&staged, objectName)
+			state = staged.Objects[objectName]
+			affectedObjects[objectName] = true
 		}
-		affectedObjects[objectName] = true
 		id, err := generator.Next(objectName)
 		if err != nil {
-			return UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: err.Error()}
+			unsupported := UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: err.Error()}
+			return CustomMetadataRecordError{order[i], unsupported}
 		}
-		fields, refs, err := customMetadataFields(*org, state.Definition, source)
+		fields, refs, err := customMetadataFields(staged, state.Definition, source)
 		if err != nil {
-			return err
+			return CustomMetadataRecordError{order[i], err}
 		}
 		pending = append(pending, customMetadataPendingRecord{
+			inputIndex: order[i],
 			id:         id,
 			objectName: objectName,
 			source:     source,
@@ -80,10 +151,7 @@ func ApplyCustomMetadataRecords(org *OrgState, records []schema.CustomMetadataRe
 		})
 	}
 	for _, pendingRecord := range pending {
-		state := org.Objects[pendingRecord.objectName]
-		if state.Records == nil {
-			state.SetRecords(make(map[ID]Record))
-		}
+		state := staged.Objects[pendingRecord.objectName]
 		state.PutRecord(pendingRecord.id, Record{
 			MetadataSourceUnit: pendingRecord.source.SourceUnit,
 			ID:                 pendingRecord.id,
@@ -91,36 +159,38 @@ func ApplyCustomMetadataRecords(org *OrgState, records []schema.CustomMetadataRe
 			Fields:             cloneValues(pendingRecord.fields),
 			System:             SystemFields{SystemModstamp: deterministicSeedSystemTimestamp},
 		})
-		org.Objects[pendingRecord.objectName] = state
+		staged.Objects[pendingRecord.objectName] = state
 	}
 	for _, pendingRecord := range pending {
 		if len(pendingRecord.refs) == 0 {
 			continue
 		}
-		state := org.Objects[pendingRecord.objectName]
+		state := staged.Objects[pendingRecord.objectName]
 		record := state.Records[pendingRecord.id]
 		for field, ref := range pendingRecord.refs {
-			id, ok := resolveCustomMetadataRecordID(*org, ref.raw, ref.targets)
+			id, ok := resolveCustomMetadataRecordID(staged, ref.raw, ref.targets)
 			if !ok {
-				return UnsupportedMetadataError{
+				err := UnsupportedMetadataError{
 					File:    pendingRecord.source.File,
 					Feature: "custom metadata relationship",
 					Message: fmt.Sprintf("cannot resolve %s value %q", field, ref.raw),
 				}
+				return CustomMetadataRecordError{pendingRecord.inputIndex, err}
 			}
 			record.Fields[field] = IDValue(id)
 		}
 		state.PutRecord(pendingRecord.id, record)
-		org.Objects[pendingRecord.objectName] = state
+		staged.Objects[pendingRecord.objectName] = state
 	}
-	for object, sequence := range generator.Sequences {
-		if sequence > org.IDSequences[object] {
-			org.IDSequences[object] = sequence
-		}
-	}
+	staged.IDSequences = generator.Sequences
 	for objectName := range affectedObjects {
-		RebuildObjectIndexes(org, objectName)
+		RebuildObjectIndexes(&staged, objectName)
+		state := staged.Objects[objectName]
+		state.IndexesShared = false
+		staged.Objects[objectName] = state
 	}
+	staged.ClearRuntimeSchemaStamp()
+	*org = staged
 	return nil
 }
 
@@ -140,9 +210,6 @@ func ensureCustomMetadataPrefixes(org *OrgState, records []schema.CustomMetadata
 	}
 	for _, record := range records {
 		objectName := record.ObjectName
-		if canonical, ok := ResolveObjectName(*org, objectName); ok {
-			objectName = canonical
-		}
 		if objectName == "" || seen[objectName] {
 			continue
 		}
@@ -160,6 +227,7 @@ func ensureCustomMetadataPrefixes(org *OrgState, records []schema.CustomMetadata
 }
 
 type customMetadataPendingRecord struct {
+	inputIndex int
 	id         ID
 	objectName string
 	source     schema.CustomMetadataRecord
@@ -172,22 +240,19 @@ type customMetadataReference struct {
 	targets []string
 }
 
-func customMetadataState(org *OrgState, source schema.CustomMetadataRecord) (string, ObjectState, error) {
+func prepareCustomMetadataState(state ObjectState, source schema.CustomMetadataRecord) (ObjectState, error) {
 	if source.ObjectName == "" {
-		return "", ObjectState{}, UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: "record filename must be Type.Record.md or Type.Record.md-meta.xml"}
+		return ObjectState{}, UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: "record filename must be Type.Record.md or Type.Record.md-meta.xml"}
 	}
-	objectName, ok := ResolveObjectName(*org, source.ObjectName)
-	if !ok {
-		objectName = source.ObjectName
-	}
-	state := org.Objects[objectName]
+	objectName := source.ObjectName
+	state.Definition = state.Definition.Clone()
 	if state.Definition.APIName == "" {
 		state.Definition.APIName = objectName
 	}
 	if state.Definition.Metadata == nil {
 		state.Definition.Metadata = map[string]string{"kind": "customMetadata"}
 	} else if !IsCustomMetadataDefinition(state.Definition) {
-		return "", ObjectState{}, UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: objectName + " is not a custom metadata type"}
+		return ObjectState{}, UnsupportedMetadataError{File: source.File, Feature: "custom metadata record", Message: objectName + " is not a custom metadata type"}
 	}
 	if state.Definition.KeyPrefix == "" {
 		state.Definition.KeyPrefix = AssignDeterministicPrefixes([]string{objectName}, nil)[objectName]
@@ -196,11 +261,7 @@ func customMetadataState(org *OrgState, source schema.CustomMetadataRecord) (str
 		state.Definition.Fields = make(map[string]Field)
 	}
 	EnsureStandardObjectFields(&state.Definition)
-	if state.Records == nil {
-		state.SetRecords(make(map[ID]Record))
-	}
-	org.Objects[objectName] = state
-	return objectName, state, nil
+	return state, nil
 }
 
 func customMetadataFields(org OrgState, definition ObjectDefinition, source schema.CustomMetadataRecord) (map[string]Value, map[string]customMetadataReference, error) {
@@ -443,10 +504,13 @@ func customMetadataObjectMatchesTarget(org OrgState, objectName string, definiti
 		if target == "" {
 			continue
 		}
-		if resolved, ok := ResolveObjectName(org, target); ok {
+		if resolved, ok := ResolveCustomMetadataType(org, target, nil); ok {
 			if strings.EqualFold(resolved, objectName) || strings.EqualFold(resolved, definition.APIName) {
 				return true
 			}
+		}
+		if customMetadataObjectNamespace(target) != "" {
+			continue
 		}
 		if strings.EqualFold(target, objectName) || strings.EqualFold(target, definition.APIName) {
 			return true

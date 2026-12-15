@@ -32,12 +32,17 @@ func TestCommunityCasePageNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 3 {
+	if len(rows) != 19 {
 		t.Fatalf("rows=%d", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		row := row
-		for _, variant := range []string{"native", "uncaptured-no-api", "uncaptured-api68", "uncaptured-direct"} {
+		variants := []string{"native"}
+		original := row[1] == "62.0" || row[1] == "67.0"
+		if original {
+			variants = append(variants, "uncaptured-no-api", "uncaptured-api68", "uncaptured-direct")
+		}
+		for _, variant := range variants {
 			variant := variant
 			t.Run(row[1]+"/"+variant, func(t *testing.T) {
 				root := t.TempDir()
@@ -69,6 +74,11 @@ func TestCommunityCasePageNativeConformance(t *testing.T) {
 						return err
 					}
 					write(filepath.Join("force-app/main/default", rel), data)
+					if !original && strings.Contains(rel, "RouteCasePage62.") {
+						name := "RouteCasePage" + strings.TrimSuffix(row[1], ".0")
+						versioned := strings.NewReplacer("RouteCasePage62", name, "<apiVersion>62.0", "<apiVersion>"+row[1])
+						write(filepath.Join("force-app/main/default", versioned.Replace(rel)), []byte(versioned.Replace(string(data))))
+					}
 					return nil
 				}); err != nil {
 					t.Fatal(err)

@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Native UW09 and UW11 (callout_uncommitted_work/native/api{62,67}/{anonymous,istest}/org.tsv
+// Native UW09 and UW11 (callout_uncommitted_work/native/{anonymous,istest}-versioned.tsv
 // lines 10 and 12) capture only System.enqueueJob(job) and the one-argument
 // Messaging.sendEmail(List<SingleEmailMessage>). The overloads below have no
 // native row, so they keep the base callout eligibility until one is captured.

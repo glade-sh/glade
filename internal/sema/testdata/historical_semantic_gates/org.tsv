@@ -18,3 +18,88 @@ control	48.0	istest	true	Failed	run=Fail System.AssertException: Assertion Faile
 control	49.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	49.0	n/a	n/a
 control	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	50.0	n/a	n/a
 control	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	67.0	n/a	n/a
+interface	51.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	51.0	n/a	n/a
+readonly	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	51.0	n/a	n/a
+getter	51.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	51.0	n/a	n/a
+privateoverride	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	51.0	n/a	n/a
+control	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	51.0	n/a	n/a
+interface	52.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	52.0	n/a	n/a
+readonly	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	52.0	n/a	n/a
+getter	52.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	52.0	n/a	n/a
+privateoverride	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	52.0	n/a	n/a
+control	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	52.0	n/a	n/a
+interface	53.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	53.0	n/a	n/a
+readonly	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	53.0	n/a	n/a
+getter	53.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	53.0	n/a	n/a
+privateoverride	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	53.0	n/a	n/a
+control	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	53.0	n/a	n/a
+interface	54.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	54.0	n/a	n/a
+readonly	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	54.0	n/a	n/a
+getter	54.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	54.0	n/a	n/a
+privateoverride	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	54.0	n/a	n/a
+control	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	54.0	n/a	n/a
+interface	55.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	55.0	n/a	n/a
+readonly	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	55.0	n/a	n/a
+getter	55.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	55.0	n/a	n/a
+privateoverride	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	55.0	n/a	n/a
+control	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	55.0	n/a	n/a
+interface	56.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	56.0	n/a	n/a
+readonly	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	56.0	n/a	n/a
+getter	56.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	56.0	n/a	n/a
+privateoverride	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	56.0	n/a	n/a
+control	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	56.0	n/a	n/a
+interface	57.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	57.0	n/a	n/a
+readonly	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	57.0	n/a	n/a
+getter	57.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	57.0	n/a	n/a
+privateoverride	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	57.0	n/a	n/a
+control	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	57.0	n/a	n/a
+interface	58.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	58.0	n/a	n/a
+readonly	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	58.0	n/a	n/a
+getter	58.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	58.0	n/a	n/a
+privateoverride	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	58.0	n/a	n/a
+control	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	58.0	n/a	n/a
+interface	59.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	59.0	n/a	n/a
+readonly	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	59.0	n/a	n/a
+getter	59.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	59.0	n/a	n/a
+privateoverride	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	59.0	n/a	n/a
+control	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	59.0	n/a	n/a
+interface	60.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	60.0	n/a	n/a
+readonly	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	60.0	n/a	n/a
+getter	60.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	60.0	n/a	n/a
+privateoverride	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	60.0	n/a	n/a
+control	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	60.0	n/a	n/a
+interface	61.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	61.0	n/a	n/a
+readonly	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	61.0	n/a	n/a
+getter	61.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	61.0	n/a	n/a
+privateoverride	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	61.0	n/a	n/a
+control	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	61.0	n/a	n/a
+interface	62.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	62.0	n/a	n/a
+readonly	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	62.0	n/a	n/a
+getter	62.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	62.0	n/a	n/a
+privateoverride	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	62.0	n/a	n/a
+control	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	62.0	n/a	n/a
+interface	63.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	63.0	n/a	n/a
+readonly	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	63.0	n/a	n/a
+getter	63.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	63.0	n/a	n/a
+privateoverride	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	63.0	n/a	n/a
+control	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	63.0	n/a	n/a
+interface	64.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	64.0	n/a	n/a
+readonly	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	64.0	n/a	n/a
+getter	64.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	64.0	n/a	n/a
+privateoverride	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	64.0	n/a	n/a
+control	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	64.0	n/a	n/a
+interface	65.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	65.0	n/a	n/a
+readonly	65.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	65.0	n/a	n/a
+getter	65.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	65.0	n/a	n/a
+privateoverride	65.0	istest	false	false	HistScope: override methods require at least one of the following global, public, protected	65.0	n/a	n/a
+control	65.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	65.0	n/a	n/a
+interface	66.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	66.0	n/a	n/a
+readonly	66.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	66.0	n/a	n/a
+getter	66.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	66.0	n/a	n/a
+privateoverride	66.0	istest	false	false	HistScope: override methods require at least one of the following global, public, protected	66.0	n/a	n/a
+control	66.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	66.0	n/a	n/a
+interface	68.0	istest	false	false	HistInterface: Expecting '}' but was: '@'	68.0	n/a	n/a
+readonly	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	68.0	n/a	n/a
+getter	68.0	istest	false	false	HistGetter: Variable is not visible: HistGetter.value	68.0	n/a	n/a
+privateoverride	68.0	istest	false	false	HistScope: override methods require at least one of the following global, public, protected	68.0	n/a	n/a
+control	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CONTROL_RAN	68.0	n/a	n/a

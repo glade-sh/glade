@@ -1,0 +1,25 @@
+2026-12-07 UTC. Salesforce Developer scratch org with Person Accounts.
+Captured 5,508 rows at APIs 50.0–61.0, 63.0–66.0, and 68.0.
+Each API has 54 cases for each of the three modes on each of two routes.
+The existing API 62.0 and 67.0 rows bring the total to 6,156.
+
+Deployed the Account and PersonAccount record types and administrator
+profile from person_account_followups. The profile supplies Business_Default
+as the implicit business record type and makes Patient available for
+explicit person records. An API 62.0 before-insert and before-update
+observer recorded IsPersonAccount and the record type relation to those
+two types. The API 62.0 calibration matched the original observations.
+
+Ran executeAnonymous at the row API. Ran named @IsTest methods with
+their saved classes compiled at the row API, verified through the
+Tooling API. Anonymous execution emitted observations in debug output.
+Named tests returned observations in assertion messages after rollback.
+Each route replayed insert, sparse update, and ID upsert for the original
+field and input matrix. Rollback was checked for records with an ID.
+Failed inserts without an ID retain TERMINAL_ROLLBACK_UNVERIFIABLE.
+
+Both routes agreed at all 17 added APIs. Evidence digests identify
+the serialized observations and source digests identify the submitted
+anonymous source or saved test class.
+
+The Dev Hub confirmed deletion of both scratch orgs at 2026-12-07T02:23:13Z.

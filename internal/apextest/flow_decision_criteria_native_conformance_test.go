@@ -53,7 +53,7 @@ func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
 	native := map[string]map[string]string{}
 	for _, row := range strings.Split(strings.TrimSpace(string(nativeRaw)), "\n")[1:] {
 		columns := strings.SplitN(row, "\t", 4)
-		if len(columns) != 4 || (columns[0] != "62.0" && columns[0] != "67.0") || columns[1] != "istest" {
+		if len(columns) != 4 || columns[1] != "istest" {
 			t.Fatalf("invalid native row %q", row)
 		}
 		if want[columns[2]] != columns[3] {
@@ -64,8 +64,13 @@ func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
 		}
 		native[columns[0]][columns[2]] = columns[3]
 	}
-	if len(want) != 41 || len(native["62.0"]) != len(want) || len(native["67.0"]) != len(want) {
-		t.Fatalf("expected 41 native observations at each API; cases=%d api62=%d api67=%d", len(want), len(native["62.0"]), len(native["67.0"]))
+	if len(want) != 41 || len(native) != 19 {
+		t.Fatalf("incomplete native matrix: %d cases, %d APIs", len(want), len(native))
+	}
+	for _, api := range conformanceAPIs50Through68() {
+		if len(native[api]) != len(want) {
+			t.Fatalf("expected %d native observations at API %s, got %d", len(want), api, len(native[api]))
+		}
 	}
 
 	// All 19 cited native executions returned the same named-test outcome.
@@ -121,7 +126,7 @@ func TestFlowDecisionCriteriaNativeConformance(t *testing.T) {
 				// RUN-FACTS verifies materialized source at 62 and 67. Other
 				// versions use the same checked-in API 67 source template.
 				sourceAPI, source := api, text
-				if native[api] == nil {
+				if api != "62.0" && api != "67.0" {
 					sourceAPI, source = "67.0", string(body)
 				}
 				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", sourceAPI, filepath.ToSlash(name), sha256.Sum256([]byte(source)))) {

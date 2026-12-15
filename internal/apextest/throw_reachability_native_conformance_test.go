@@ -34,12 +34,12 @@ func TestThrowReachabilityNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) == 0 || len(rows) != 1+2*len(cases) || strings.Join(rows[0], ",") != "id,api,route,message,line" {
+	if len(cases) == 0 || len(rows) != 1+19*len(cases) || strings.Join(rows[0], ",") != "id,api,route,message,line" {
 		t.Fatal("incomplete native reachability matrix")
 	}
 	seen := make(map[string]bool)
 	for _, row := range rows[1:] {
-		if len(row) != 5 || (row[1] != "62.0" && row[1] != "67.0") || row[2] != "class" {
+		if len(row) != 5 || row[2] != "class" {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		key := row[1] + "/" + row[0]
@@ -87,7 +87,8 @@ func TestThrowReachabilityNativeConformance(t *testing.T) {
 		})
 	}
 	for _, c := range cases {
-		for _, api := range []string{"62.0", "67.0"} {
+		for version := 50; version <= 68; version++ {
+			api := strconv.Itoa(version) + ".0"
 			if !seen[api+"/"+c.ID] {
 				t.Errorf("missing native row: %s/%s", api, c.ID)
 			}

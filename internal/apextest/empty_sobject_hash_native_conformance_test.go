@@ -15,5 +15,5 @@ func TestEmptySObjectHashNativeConformance(t *testing.T) {
 		if !gok || !wok || len(gs) != 2 || len(ws) != 2 || gs[0] != ws[0] || gs[1] != ws[1] {
 			t.Fatalf("empty Account/Contact hashes = %v; native = %v", gm["H02"], wm["H02"])
 		}
-	}, "62.0", "67.0")
+	}, conformanceAPIs50Through68()...)
 }

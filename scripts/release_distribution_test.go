@@ -185,6 +185,25 @@ func TestReleaseWorkflowMatchesCIToolchain(t *testing.T) {
 	}
 }
 
+func TestReleaseWorkflowCarriesDataWeaveAssets(t *testing.T) {
+	document, _ := readReleaseWorkflowDocument(t)
+	for _, check := range []struct{ job, step, want string }{
+		{"build", "Upload platform workflow artifacts", "dist/glade-dataweave_*"},
+		{"attest-and-upload", "Upload platform release assets", "dist/glade-dataweave_${{ github.ref_name }}_${{ matrix.archive }}"},
+		{"publish", "Download platform release assets", "--pattern 'glade-dataweave_*'"},
+		{"publish", "Verify complete release asset set", "glade-dataweave_${GITHUB_REF_NAME}_darwin_amd64"},
+		{"publish", "Verify complete release asset set", "glade-dataweave_${GITHUB_REF_NAME}_darwin_arm64"},
+		{"publish", "Verify complete release asset set", "glade-dataweave_${GITHUB_REF_NAME}_linux_amd64"},
+		{"publish", "Verify complete release asset set", "glade-dataweave_${GITHUB_REF_NAME}_linux_arm64"},
+	} {
+		job := document.Jobs[check.job]
+		step := job.Steps[releaseWorkflowStepIndex(t, job, check.step)]
+		if !strings.Contains(step.Run+step.With["path"], check.want) {
+			t.Errorf("%s / %s is missing %q", check.job, check.step, check.want)
+		}
+	}
+}
+
 func TestReleaseWorkflowRequiresSalesforceAuthorityBeforePrepare(t *testing.T) {
 	workflow := string(mustReadFile(t, filepath.Join("..", ".github", "workflows", "release.yml")))
 	for _, want := range []string{
@@ -292,6 +311,7 @@ func TestReleaseWorkflowDoesNotOverwritePublishedAssets(t *testing.T) {
 		"dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz",
 		"dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sha256",
 		"dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sbom.json",
+		"dist/glade-dataweave_${{ github.ref_name }}_${{ matrix.archive }}",
 		"dist/release-manifest-${{ matrix.artifact }}.json",
 	} {
 		if !strings.Contains(attest, want) {
@@ -317,6 +337,7 @@ func TestReleaseWorkflowDoesNotOverwritePublishedAssets(t *testing.T) {
 		"dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz",
 		"dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sha256",
 		"dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sbom.json",
+		"dist/glade-dataweave_${{ github.ref_name }}_${{ matrix.archive }}",
 		"dist/release-manifest-${{ matrix.artifact }}.json",
 		"dist/SHA256SUMS.txt",
 		"dist/index.json",
@@ -394,6 +415,7 @@ func releaseWorkflowUploadAssets(command string) []string {
 	for _, line := range strings.Split(command, "\n") {
 		asset := strings.TrimSpace(line)
 		asset = strings.TrimSpace(strings.TrimSuffix(asset, "\\"))
+		asset = strings.Trim(asset, `"`)
 		if strings.HasPrefix(asset, "dist/") {
 			assets = append(assets, asset)
 		}
@@ -720,6 +742,61 @@ func TestReleaseBuildChecksumsSupportBuildLabels(t *testing.T) {
 					t.Fatalf("checksum manifest in %s is missing %s", dir, archive)
 				}
 				runCommandOutput(t, dir, "shasum", "-a", "256", "-c", "SHA256SUMS.txt")
+			}
+		})
+	}
+}
+
+func TestReleaseBuildDataWeaveExecutable(t *testing.T) {
+	root, npmLog := makeReleaseBuildFixture(t)
+	script := filepath.Join(root, "scripts", "release-build.sh")
+	sharedDist := filepath.Join(root, "shared-dist")
+	runReleaseBuildFixture(t, root, script, npmLog, sharedDist, "shared-payload", false, nil)
+	for _, target := range []struct{ os, arch, exe, archive string }{
+		{"linux", "arm64", "", ".tar.gz"},
+		{"windows", "amd64", ".exe", ".zip"},
+	} {
+		t.Run(target.os, func(t *testing.T) {
+			dist := filepath.Join(root, target.os+"-dist")
+			runReleaseBuildFixture(t, root, script, npmLog, dist, "platform", true, map[string]string{
+				"GOOS": target.os, "GOARCH": target.arch,
+				"RELEASE_SHARED_PAYLOAD_ARCHIVE": filepath.Join(sharedDist, "glade-shared-payload.tar.gz"),
+				"RELEASE_SHARED_PAYLOAD_SHA256":  filepath.Join(sharedDist, "glade-shared-payload.tar.gz.sha256"),
+			})
+			name := "glade-dataweave_vtest_" + target.os + "_" + target.arch + target.exe
+			contents := mustReadFile(t, filepath.Join(dist, name))
+			digest := fmt.Sprintf("%x", sha256.Sum256(contents))
+			for _, dir := range []string{dist, filepath.Join(dist, "vtest")} {
+				checksums := mustReadFile(t, filepath.Join(dir, "SHA256SUMS.txt"))
+				if !strings.Contains(string(checksums), digest+"  ./"+name+"\n") {
+					t.Errorf("checksums in %s are missing %s", dir, name)
+				}
+				runCommandOutput(t, dir, "shasum", "-a", "256", "-c", "SHA256SUMS.txt")
+			}
+			builds := string(mustReadFile(t, filepath.Join(root, "go-build.log")))
+			helperBuild := "0 " + target.os + " " + target.arch + " ./cmd/glade-dataweave\n"
+			baseBuild := "1 " + target.os + " " + target.arch + " ./cmd/glade\n"
+			_, afterHelper, helperBuilt := strings.Cut(builds, helperBuild)
+			_, afterBase, baseBuilt := strings.Cut(afterHelper, baseBuild)
+			baseFlags, _, _ := strings.Cut(afterBase, "\n")
+			if !helperBuilt || !baseBuilt {
+				t.Fatalf("expected a pure-Go helper build before the CGO CLI build:\n%s", builds)
+			}
+			url := "https://github.com/glade-sh/glade/releases/download/vtest/" + name
+			for _, want := range []string{"ReleaseURL=" + url, "ReleaseSHA256=" + digest} {
+				if !strings.Contains(baseFlags, "-X github.com/glade-sh/glade/internal/dataweave."+want) {
+					t.Errorf("base linker flags missing %q: %s", want, baseFlags)
+				}
+			}
+			archive := filepath.Join(dist, "glade_vtest_"+target.os+"_"+target.arch+target.archive)
+			var listing string
+			if target.os == "windows" {
+				listing = runCommandOutput(t, root, "unzip", "-Z1", archive)
+			} else {
+				listing = runCommandOutput(t, root, "tar", "-tzf", archive)
+			}
+			if strings.Contains(listing, "glade-dataweave") {
+				t.Errorf("base archive contains the optional executable:\n%s", listing)
 			}
 		})
 	}
@@ -1065,7 +1142,7 @@ esac
 	writeExecutable(t, filepath.Join(binDir, "go"), `#!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "env" ]]; then
-  case "${2:-}" in GOOS) echo linux ;; GOARCH) echo amd64 ;; GOMODCACHE) echo "${FAKE_GO_MOD_CACHE}" ;; GOROOT) echo "${FAKE_GO_ROOT}" ;; *) exit 2 ;; esac
+  case "${2:-}" in GOOS) echo "${GOOS:-linux}" ;; GOARCH) echo "${GOARCH:-amd64}" ;; GOMODCACHE) echo "${FAKE_GO_MOD_CACHE}" ;; GOROOT) echo "${FAKE_GO_ROOT}" ;; *) exit 2 ;; esac
   exit 0
 fi
 if [[ "${1:-}" == "version" && "${2:-}" == "-m" ]]; then
@@ -1083,12 +1160,22 @@ if [[ "${1:-}" == "mod" && "${2:-}" == "edit" && "${3:-}" == "-json" && -f "${4:
 fi
 if [[ "${1:-}" == "build" ]]; then
   out=""
+  target="${@: -1}"
+  log="${FAKE_NPM_LOG%/*}/go-build.log"
+  printf '%s %s %s %s\n' "${CGO_ENABLED:-}" "${GOOS:-}" "${GOARCH:-}" "$target" >> "$log"
   shift
   while (($#)); do
-    if [[ "$1" == "-o" ]]; then out="$2"; shift 2; continue; fi
-    shift
+    case "$1" in
+      -o) out="$2"; shift 2 ;;
+      -ldflags) printf '%s\n' "$2" >> "$log"; shift 2 ;;
+      *) shift ;;
+    esac
   done
-  cp "${FAKE_GLADE_BINARY}" "$out"
+  case "$target" in
+    ./cmd/glade) cp "${FAKE_GLADE_BINARY}" "$out" ;;
+    ./cmd/glade-dataweave) printf 'fixture helper for %s/%s\n' "$GOOS" "$GOARCH" > "$out" ;;
+    *) exit 2 ;;
+  esac
   chmod +x "$out"
   exit 0
 fi

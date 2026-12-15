@@ -27,8 +27,9 @@ func TestAbstractRedeclarationVersionNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(records) != 9 {
-		t.Fatalf("expected eight native rows, got %d", len(records)-1)
+	const expectedRows = 2 * 19
+	if len(records)-1 != expectedRows {
+		t.Fatalf("expected %d native rows, got %d", expectedRows, len(records)-1)
 	}
 	for _, row := range records[1:] {
 		row := row

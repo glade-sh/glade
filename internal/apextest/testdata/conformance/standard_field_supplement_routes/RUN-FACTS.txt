@@ -4,3 +4,6 @@ Case251Query67.cls e7b373a145ffd3445810b1cdfe127e002dcfaa1589c70dfa89461a121cedd
 Case251Page59.page 2b7b6b23d446ed395d2f78ca280f58b9be51142a4e3491d6365564f06d70bd7b
 Case251Page67.page 2b7b6b23d446ed395d2f78ca280f58b9be51142a4e3491d6365564f06d70bd7b
 Case251Access.permissionset-meta.xml b1f1705ac05352f15e684e04bc5eec06e19f83f15b3b1fb8d7510183972e704d
+
+Captured 2026-12-06 UTC. Apex anonymous and saved @IsTest routes and authenticated Lead object-info at APIs 50.0–58.0, 60.0–61.0, and 63.0–65.0. The saved Apex source uses the same cases as Case251Query62.cls and the class API matches each row. Case251Access was assigned for the object-info route.
+The same Visualforce source was also deployed and rendered at 60.0, 61.0, and 63.0–65.0.

@@ -21,3 +21,12 @@ At 68.0 the restricted actor's Asset and Contract inserts threw
 System.DmlException. The probe queried only records that existed.
 Total = 924 historical rows plus 4,632 new rows, excluding the header
 Cleanup = scratch org deleted and absence verified in the creating Dev Hub
+
+Verification run (UTC) = 2026-12-06
+The assigned base already contained native captures for every API from
+50.0 through 68.0. A second scratch-org run verified all 56 deployed class
+versions and repeated the 518 test methods and 112 anonymous projections
+at APIs 50.0 through 61.0, 63.0, and 68.0. All 4,632 observations matched
+org.tsv, including the restricted Asset and Contract insert rejections
+at API 68.0. The verification scratch org was deleted and its absence
+was confirmed in the creating Dev Hub.

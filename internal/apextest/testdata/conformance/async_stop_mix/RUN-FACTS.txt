@@ -48,3 +48,10 @@ in-job sequence record execution order. The 48 observations are in
 `org.tsv`; record and org identifiers are omitted. The synthetic Apex and
 metadata are in `project/`; source hashes and the repeat control are in
 `RUN-FACTS.txt`. These are single observations per case and API.
+
+Follow-up capture on 2026-12-06 used one Salesforce scratch org.
+API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Routes: istest.
+Rows appended: 408.
+Saved Apex component versions and anonymous request versions matched each captured API.
+Salesforce Apex test result retrieval used API 68.0. Scratch edition: Enterprise.

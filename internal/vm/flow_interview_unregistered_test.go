@@ -1,6 +1,9 @@
 package vm
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -66,5 +69,41 @@ System.assertEquals('leaf',interview.getVariableValue('result'));
 	}
 	if _, err = machine.Execute(program); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestStaticInterviewMissingNative(t *testing.T) {
+	root := filepath.Join("..", "typesys", "testdata", "case255_flow")
+	rows, err := os.ReadFile(filepath.Join(root, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n") {
+		row := strings.Split(line, "\t")
+		if len(row) != 5 || row[3] != "missing" {
+			continue
+		}
+		t.Run(row[0], func(t *testing.T) {
+			version := strings.TrimSuffix(row[1], ".0")
+			fixtureVersion := version
+			if version != "62" && version != "67" {
+				fixtureVersion = "67"
+			}
+			source, err := os.ReadFile(filepath.Join(root, fixtureVersion, "missing.apex"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			source = []byte(strings.ReplaceAll(string(source), "RoadMissing"+fixtureVersion, "RoadMissing"+version))
+			program, err := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: row[1]})
+			if err != nil {
+				t.Fatal(err)
+			}
+			org := storage.NewOrgState()
+			machine := New(nil)
+			machine.SetOrg(&org)
+			if _, err := machine.Execute(program); err == nil || !strings.Contains(err.Error(), row[4]) {
+				t.Fatalf("expected %q, got %v", row[4], err)
+			}
+		})
 	}
 }

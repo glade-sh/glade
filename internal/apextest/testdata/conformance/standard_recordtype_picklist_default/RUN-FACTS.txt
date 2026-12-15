@@ -17,3 +17,17 @@ residue: every check queries ALL ROWS (records in the recycle bin count); after 
 residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
 residue rows: cleaned=12
 permission sets assigned: RTP 
+
+capture: cap50-130
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0
+routes: anonymous
+cases: 6
+cases.tsv sha256: b31c40beb96db4418ef96d337d272d341e095f3f607f7bdb186deb5d3c2b9825
+scratch org shape: Enterprise with PublicSectorAccess
+api selection: Salesforce SOAP Execute Anonymous at the listed request version
+metadata: the fixture project objects and RTP permission set
+permissions: RTP deployed and assigned once to the running user
+API 62.0 control: matched the existing rows before the missing-version sweep
+residue: compare same-object ALL ROWS snapshots, delete captured records, purge and verify the recycle bin, then verify no captured records remain live
+captured rows: 102
+rows differing from the API 62.0 control: 0

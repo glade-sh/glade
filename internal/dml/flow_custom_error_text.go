@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -43,7 +44,7 @@ func (e *Engine) renderFlowCustomErrorMessage(message string, frame *flowFrame, 
 
 // flowMergeUnhandledFault reports a merge field whose native flow run fails
 // with an unhandled fault instead of rendering text (flow_record_merge: a
-// DateTime or Time record field at API 62.0).
+// Time at APIs 50–51, or populated DateTime or Time at APIs 52–63).
 type flowMergeUnhandledFault struct{}
 
 func (flowMergeUnhandledFault) Error() string {
@@ -54,6 +55,7 @@ func (e *Engine) renderFlowCustomErrorMessageForAPI(message string, frame *flowF
 	if frame == nil || !strings.Contains(message, "{!") {
 		return message, false
 	}
+	version, _ := apexversion.Major(apiVersion)
 	fault := false
 	capturedFormula := flowCapturedCustomErrorFormula(message, formulas, frame) ||
 		(frame.capturedAfterCreate && flowCustomErrorReferencesStringVariable(message, formulas, frame))
@@ -74,25 +76,29 @@ func (e *Engine) renderFlowCustomErrorMessageForAPI(message string, frame *flowF
 			}
 			return storage.Value{}, false
 		}
+		recordField, kind := e.flowRecordMergeField(reference, frame)
+		// At APIs 50 and 51, a Time field reference faults even when it is null.
+		if recordField && kind == storage.FieldTime && version >= 50 && version < 52 {
+			fault = true
+			return storage.Value{}, false
+		}
 		value, found := e.flowFrameReferenceValue(reference, frame)
-		if recordField, kind := e.flowRecordMergeField(reference, frame); recordField && found && (apiVersion == "62.0" || apiVersion == "67.0") {
+		if recordField && found && version >= 50 && version <= 68 {
 			switch kind {
 			case storage.FieldDecimal:
-				if value.Kind == storage.ValueDecimal || value.Kind == storage.ValueInteger {
+				if version >= 52 && (value.Kind == storage.ValueDecimal || value.Kind == storage.ValueInteger) {
 					return storage.StringValue(flowRecordMergeNumber(value)), true
 				}
 			case storage.FieldDateTime, storage.FieldTime:
 				if value.Kind == storage.ValueNull {
 					return storage.StringValue(""), true
 				}
-				switch apiVersion {
-				case "62.0":
+				if version >= 52 && version < 64 {
 					fault = true
 					return storage.Value{}, false
-				case "67.0":
-					if text, ok := e.flowRecordMergeTemporal(kind, value); ok {
-						return storage.StringValue(text), true
-					}
+				}
+				if text, ok := e.flowRecordMergeTemporal(kind, value); ok {
+					return storage.StringValue(text), true
 				}
 			}
 		}

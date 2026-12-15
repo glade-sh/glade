@@ -47,3 +47,259 @@ api	route	case	outcome	diagnostic	runtime_error
 68.0	istest	one_branch_falls_through	accepted	-	-
 68.0	anonymous	caught_throw_falls_through	accepted	-	-
 68.0	istest	caught_throw_falls_through	accepted	-	-
+50.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+50.0	istest	direct_throw	rejected	Unreachable statement	-
+50.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+50.0	istest	if_else_throw	rejected	Unreachable statement	-
+50.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+50.0	istest	nested_if_throw	rejected	Unreachable statement	-
+50.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+50.0	istest	try_catch_throw	rejected	Unreachable statement	-
+50.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+50.0	istest	try_finally_throw	rejected	Unreachable statement	-
+50.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+50.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+50.0	anonymous	one_branch_falls_through	accepted	-	-
+50.0	istest	one_branch_falls_through	accepted	-	-
+50.0	anonymous	caught_throw_falls_through	accepted	-	-
+50.0	istest	caught_throw_falls_through	accepted	-	-
+51.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+51.0	istest	direct_throw	rejected	Unreachable statement	-
+51.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+51.0	istest	if_else_throw	rejected	Unreachable statement	-
+51.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+51.0	istest	nested_if_throw	rejected	Unreachable statement	-
+51.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+51.0	istest	try_catch_throw	rejected	Unreachable statement	-
+51.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+51.0	istest	try_finally_throw	rejected	Unreachable statement	-
+51.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+51.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+51.0	anonymous	one_branch_falls_through	accepted	-	-
+51.0	istest	one_branch_falls_through	accepted	-	-
+51.0	anonymous	caught_throw_falls_through	accepted	-	-
+51.0	istest	caught_throw_falls_through	accepted	-	-
+52.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+52.0	istest	direct_throw	rejected	Unreachable statement	-
+52.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+52.0	istest	if_else_throw	rejected	Unreachable statement	-
+52.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+52.0	istest	nested_if_throw	rejected	Unreachable statement	-
+52.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+52.0	istest	try_catch_throw	rejected	Unreachable statement	-
+52.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+52.0	istest	try_finally_throw	rejected	Unreachable statement	-
+52.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+52.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+52.0	anonymous	one_branch_falls_through	accepted	-	-
+52.0	istest	one_branch_falls_through	accepted	-	-
+52.0	anonymous	caught_throw_falls_through	accepted	-	-
+52.0	istest	caught_throw_falls_through	accepted	-	-
+53.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+53.0	istest	direct_throw	rejected	Unreachable statement	-
+53.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+53.0	istest	if_else_throw	rejected	Unreachable statement	-
+53.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+53.0	istest	nested_if_throw	rejected	Unreachable statement	-
+53.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+53.0	istest	try_catch_throw	rejected	Unreachable statement	-
+53.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+53.0	istest	try_finally_throw	rejected	Unreachable statement	-
+53.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+53.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+53.0	anonymous	one_branch_falls_through	accepted	-	-
+53.0	istest	one_branch_falls_through	accepted	-	-
+53.0	anonymous	caught_throw_falls_through	accepted	-	-
+53.0	istest	caught_throw_falls_through	accepted	-	-
+54.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+54.0	istest	direct_throw	rejected	Unreachable statement	-
+54.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+54.0	istest	if_else_throw	rejected	Unreachable statement	-
+54.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+54.0	istest	nested_if_throw	rejected	Unreachable statement	-
+54.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+54.0	istest	try_catch_throw	rejected	Unreachable statement	-
+54.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+54.0	istest	try_finally_throw	rejected	Unreachable statement	-
+54.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+54.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+54.0	anonymous	one_branch_falls_through	accepted	-	-
+54.0	istest	one_branch_falls_through	accepted	-	-
+54.0	anonymous	caught_throw_falls_through	accepted	-	-
+54.0	istest	caught_throw_falls_through	accepted	-	-
+55.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+55.0	istest	direct_throw	rejected	Unreachable statement	-
+55.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+55.0	istest	if_else_throw	rejected	Unreachable statement	-
+55.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+55.0	istest	nested_if_throw	rejected	Unreachable statement	-
+55.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+55.0	istest	try_catch_throw	rejected	Unreachable statement	-
+55.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+55.0	istest	try_finally_throw	rejected	Unreachable statement	-
+55.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+55.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+55.0	anonymous	one_branch_falls_through	accepted	-	-
+55.0	istest	one_branch_falls_through	accepted	-	-
+55.0	anonymous	caught_throw_falls_through	accepted	-	-
+55.0	istest	caught_throw_falls_through	accepted	-	-
+56.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+56.0	istest	direct_throw	rejected	Unreachable statement	-
+56.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+56.0	istest	if_else_throw	rejected	Unreachable statement	-
+56.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+56.0	istest	nested_if_throw	rejected	Unreachable statement	-
+56.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+56.0	istest	try_catch_throw	rejected	Unreachable statement	-
+56.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+56.0	istest	try_finally_throw	rejected	Unreachable statement	-
+56.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+56.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+56.0	anonymous	one_branch_falls_through	accepted	-	-
+56.0	istest	one_branch_falls_through	accepted	-	-
+56.0	anonymous	caught_throw_falls_through	accepted	-	-
+56.0	istest	caught_throw_falls_through	accepted	-	-
+57.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+57.0	istest	direct_throw	rejected	Unreachable statement	-
+57.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+57.0	istest	if_else_throw	rejected	Unreachable statement	-
+57.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+57.0	istest	nested_if_throw	rejected	Unreachable statement	-
+57.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+57.0	istest	try_catch_throw	rejected	Unreachable statement	-
+57.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+57.0	istest	try_finally_throw	rejected	Unreachable statement	-
+57.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+57.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+57.0	anonymous	one_branch_falls_through	accepted	-	-
+57.0	istest	one_branch_falls_through	accepted	-	-
+57.0	anonymous	caught_throw_falls_through	accepted	-	-
+57.0	istest	caught_throw_falls_through	accepted	-	-
+58.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+58.0	istest	direct_throw	rejected	Unreachable statement	-
+58.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+58.0	istest	if_else_throw	rejected	Unreachable statement	-
+58.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+58.0	istest	nested_if_throw	rejected	Unreachable statement	-
+58.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+58.0	istest	try_catch_throw	rejected	Unreachable statement	-
+58.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+58.0	istest	try_finally_throw	rejected	Unreachable statement	-
+58.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+58.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+58.0	anonymous	one_branch_falls_through	accepted	-	-
+58.0	istest	one_branch_falls_through	accepted	-	-
+58.0	anonymous	caught_throw_falls_through	accepted	-	-
+58.0	istest	caught_throw_falls_through	accepted	-	-
+59.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+59.0	istest	direct_throw	rejected	Unreachable statement	-
+59.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+59.0	istest	if_else_throw	rejected	Unreachable statement	-
+59.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+59.0	istest	nested_if_throw	rejected	Unreachable statement	-
+59.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+59.0	istest	try_catch_throw	rejected	Unreachable statement	-
+59.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+59.0	istest	try_finally_throw	rejected	Unreachable statement	-
+59.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+59.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+59.0	anonymous	one_branch_falls_through	accepted	-	-
+59.0	istest	one_branch_falls_through	accepted	-	-
+59.0	anonymous	caught_throw_falls_through	accepted	-	-
+59.0	istest	caught_throw_falls_through	accepted	-	-
+60.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+60.0	istest	direct_throw	rejected	Unreachable statement	-
+60.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+60.0	istest	if_else_throw	rejected	Unreachable statement	-
+60.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+60.0	istest	nested_if_throw	rejected	Unreachable statement	-
+60.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+60.0	istest	try_catch_throw	rejected	Unreachable statement	-
+60.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+60.0	istest	try_finally_throw	rejected	Unreachable statement	-
+60.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+60.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+60.0	anonymous	one_branch_falls_through	accepted	-	-
+60.0	istest	one_branch_falls_through	accepted	-	-
+60.0	anonymous	caught_throw_falls_through	accepted	-	-
+60.0	istest	caught_throw_falls_through	accepted	-	-
+61.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+61.0	istest	direct_throw	rejected	Unreachable statement	-
+61.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+61.0	istest	if_else_throw	rejected	Unreachable statement	-
+61.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+61.0	istest	nested_if_throw	rejected	Unreachable statement	-
+61.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+61.0	istest	try_catch_throw	rejected	Unreachable statement	-
+61.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+61.0	istest	try_finally_throw	rejected	Unreachable statement	-
+61.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+61.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+61.0	anonymous	one_branch_falls_through	accepted	-	-
+61.0	istest	one_branch_falls_through	accepted	-	-
+61.0	anonymous	caught_throw_falls_through	accepted	-	-
+61.0	istest	caught_throw_falls_through	accepted	-	-
+63.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+63.0	istest	direct_throw	rejected	Unreachable statement	-
+63.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+63.0	istest	if_else_throw	rejected	Unreachable statement	-
+63.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+63.0	istest	nested_if_throw	rejected	Unreachable statement	-
+63.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+63.0	istest	try_catch_throw	rejected	Unreachable statement	-
+63.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+63.0	istest	try_finally_throw	rejected	Unreachable statement	-
+63.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+63.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+63.0	anonymous	one_branch_falls_through	accepted	-	-
+63.0	istest	one_branch_falls_through	accepted	-	-
+63.0	anonymous	caught_throw_falls_through	accepted	-	-
+63.0	istest	caught_throw_falls_through	accepted	-	-
+64.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+64.0	istest	direct_throw	rejected	Unreachable statement	-
+64.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+64.0	istest	if_else_throw	rejected	Unreachable statement	-
+64.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+64.0	istest	nested_if_throw	rejected	Unreachable statement	-
+64.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+64.0	istest	try_catch_throw	rejected	Unreachable statement	-
+64.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+64.0	istest	try_finally_throw	rejected	Unreachable statement	-
+64.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+64.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+64.0	anonymous	one_branch_falls_through	accepted	-	-
+64.0	istest	one_branch_falls_through	accepted	-	-
+64.0	anonymous	caught_throw_falls_through	accepted	-	-
+64.0	istest	caught_throw_falls_through	accepted	-	-
+65.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+65.0	istest	direct_throw	rejected	Unreachable statement	-
+65.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+65.0	istest	if_else_throw	rejected	Unreachable statement	-
+65.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+65.0	istest	nested_if_throw	rejected	Unreachable statement	-
+65.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+65.0	istest	try_catch_throw	rejected	Unreachable statement	-
+65.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+65.0	istest	try_finally_throw	rejected	Unreachable statement	-
+65.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+65.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+65.0	anonymous	one_branch_falls_through	accepted	-	-
+65.0	istest	one_branch_falls_through	accepted	-	-
+65.0	anonymous	caught_throw_falls_through	accepted	-	-
+65.0	istest	caught_throw_falls_through	accepted	-	-
+66.0	anonymous	direct_throw	accepted	-	System.IllegalArgumentException: branch
+66.0	istest	direct_throw	rejected	Unreachable statement	-
+66.0	anonymous	if_else_throw	accepted	-	System.IllegalArgumentException: branch
+66.0	istest	if_else_throw	rejected	Unreachable statement	-
+66.0	anonymous	nested_if_throw	accepted	-	System.IllegalArgumentException: branch
+66.0	istest	nested_if_throw	rejected	Unreachable statement	-
+66.0	anonymous	try_catch_throw	accepted	-	System.IllegalArgumentException: branch
+66.0	istest	try_catch_throw	rejected	Unreachable statement	-
+66.0	anonymous	try_finally_throw	accepted	-	System.IllegalArgumentException: branch
+66.0	istest	try_finally_throw	rejected	Unreachable statement	-
+66.0	anonymous	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+66.0	istest	finally_only_throw	accepted	-	System.IllegalArgumentException: branch
+66.0	anonymous	one_branch_falls_through	accepted	-	-
+66.0	istest	one_branch_falls_through	accepted	-	-
+66.0	anonymous	caught_throw_falls_through	accepted	-	-
+66.0	istest	caught_throw_falls_through	accepted	-	-

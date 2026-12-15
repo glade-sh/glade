@@ -3,6 +3,7 @@ package apexlog
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -387,4 +388,32 @@ func limitByName(log Log, name string) LimitUsage {
 		}
 	}
 	return LimitUsage{}
+}
+
+func TestParseExceptionContinuationAllocation(t *testing.T) {
+	continuations := strings.Repeat(strings.Repeat("a", 63)+"\n", 1024)
+	want := "first line\n" + strings.TrimSuffix(continuations, "\n")
+	for _, tc := range []struct{ name, suffix string }{
+		{"native", ""},
+		{"escaped", exceptionEscapeHeaderSuffix + debugEscapeHeaderSuffix},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := "67.0 APEX_CODE,DEBUG;SYSTEM,DEBUG" + tc.suffix + "\n" +
+				"00:00:00.001 (1)|EXCEPTION_THROWN|[1]|ProbeException: first line\n" + continuations
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			log, err := Parse(strings.NewReader(input))
+			runtime.ReadMemStats(&after)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := findEntry(log, EntryExceptionThrown).Data.ExceptionText; got != want {
+				t.Errorf("parsed continuation differs from input (got %d bytes, want %d)", len(got), len(want))
+			}
+			// Allow space for line reads, tokenization and message assembly.
+			if allocated := after.TotalAlloc - before.TotalAlloc; allocated > uint64(len(input))*32 {
+				t.Errorf("allocated %d bytes parsing a %d-byte multiline exception", allocated, len(input))
+			}
+		})
+	}
 }

@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"context"
 	"crypto/x509"
+	"encoding/json"
+	"encoding/pem"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -163,5 +166,61 @@ func TestOrgManagementNegotiatesHTTP2(t *testing.T) {
 	}
 	if status := checkOrgStatus(t.Context(), cfg); status.Status != "running" {
 		t.Error("management status request failed")
+	}
+}
+
+func TestOrgCapabilityClientNegotiatesHTTP2(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	const addr = "127.0.0.1:1789"
+	const origin = "http://" + addr
+	owner, err := newListenerOwner(addr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(owner.close)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /services/oauth2/token", func(w http.ResponseWriter, r *http.Request) {
+		if r.TLS == nil || r.TLS.NegotiatedProtocol != "h2" || r.ProtoMajor != 2 {
+			t.Errorf("capability request used %s, want HTTP/2 over TLS", r.Proto)
+		}
+		if r.Header.Get("X-Glade-Capability") != owner.options.OwnerCapability {
+			t.Error("capability request did not carry the enrolled credential")
+		}
+		_, _ = io.WriteString(w, `{"access_token":"fixture"}`)
+	})
+	srv := httptest.NewUnstartedServer(mux)
+	srv.EnableHTTP2 = true
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+
+	credential, err := json.Marshal(listenerCredential{
+		Origin:     origin,
+		Capability: owner.options.OwnerCapability,
+		Management: &orgManagementAddress{
+			Address:     srv.Listener.Addr().String(),
+			Certificate: string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw})),
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(owner.file, credential, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	key := orgListenerKey{project: t.TempDir(), alias: "preview"}
+	name, err := key.recordName()
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := filepath.Join(filepath.Dir(owner.file), name)
+	if err := os.WriteFile(record, []byte(filepath.Base(owner.file)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Remove(record) })
+
+	cfg := orgConfig{InstanceURL: origin, ownerKey: &key}
+	if token, err := requestOrgAccessToken(t.Context(), cfg, origin); err != nil || token != "fixture" {
+		t.Errorf("management token request did not return the fixture response: %v", err)
 	}
 }

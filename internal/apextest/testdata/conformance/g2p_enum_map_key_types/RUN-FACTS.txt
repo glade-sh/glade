@@ -1,0 +1,9 @@
+Captured on 2026-12-02 in one disposable Developer scratch org.
+
+Each .apex or .cls file in org.tsv contains the exact synthetic source sent to Salesforce. EmPalette.cls declares both enum key types and was deployed at each requested API version before the anonymous calls. The ApexClass metadata, package.xml, and service endpoint all used the API in the row.
+
+Anonymous rows used Tooling REST executeAnonymous. Named and @IsTest rows used Metadata SOAP deploy with NoTestRun. Good components were deployed. Bad components used checkOnly. A named or @IsTest success records successful class compilation. For a failed component the table records the first component failure in the response. For anonymous compilation it records compileProblem, line, and column. Successful responses provide no diagnostic location.
+
+The matching Hue key is the accept control for both the String and Shade key rejections. All source is synthetic.
+
+The capture finished on 2026-12-02 UTC. The Dev Hub reported Deleted for the owned scratch allocation and returned zero matching ActiveScratchOrg records.

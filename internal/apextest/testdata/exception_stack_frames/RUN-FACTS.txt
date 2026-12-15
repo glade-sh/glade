@@ -6,3 +6,12 @@ Deviation: plan chain-split (receiver on its own line before ".capture(") does n
 Anonymous line caveat: anonymous file lines are as written; named twin lines are class-file lines.
 Three campaign Dev Hubs were used; the first deploy attempts failed on helper source errors. Three compile/deploy failures on my own helper source were fixed and rerun; no rows kept from failed deploys.
 
+
+Batch cap50-035 repeated the main anonymous and named-test probes in a single
+Developer scratch org. The historical extra-type probes now fail metadata
+validation because the one-argument NullPointerException constructors are
+rejected. The deployment diagnostics at APIs 63.0 through 66.0 appear as
+COMPILE rows. The original API 62.0 and 67.0 runtime rows remain historical.
+The metadata-only recheck of those two original APIs also rejected the
+constructors. The scratch org was deleted and the authorization lookup
+verified its absence.

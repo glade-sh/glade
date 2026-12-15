@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -59,6 +60,18 @@ func TestBatchFaultNativeConformance(t *testing.T) {
 		t.Logf("carried %s/%s/%s: %s", carry.API, carry.Route, carry.ID, carry.Reason)
 	}
 	idWidths := readBatchFaultIDWidths(t)
+	widthOnlyAPIs := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "63.0", "64.0", "65.0", "66.0"}
+	for _, api := range widthOnlyAPIs {
+		for _, cell := range data.Cells {
+			if cell.API != "62.0" || cell.Route != "istest" {
+				continue
+			}
+			if _, ok := idWidths[api+"/"+cell.Route+"/"+cell.ID]; ok {
+				cell.API = api
+				data.Cells = append(data.Cells, cell)
+			}
+		}
+	}
 	seen := map[string]bool{}
 	for _, cell := range data.Cells {
 		key := cell.API + "/" + cell.Route + "/" + cell.ID
@@ -68,7 +81,11 @@ func TestBatchFaultNativeConformance(t *testing.T) {
 		seen[key] = true
 		t.Run(key, func(t *testing.T) {
 			checkHash(cell.Source, cell.SourceSHA256)
+			widthOnly := slices.Contains(widthOnlyAPIs, cell.API)
 			fixture := data.Fixtures[cell.API]
+			if widthOnly {
+				fixture = data.Fixtures["62.0"]
+			}
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, cell.API))
 			for _, group := range []struct {
@@ -166,6 +183,9 @@ func TestBatchFaultNativeConformance(t *testing.T) {
 			}
 			widths, captured := idWidths[key]
 			projectBatchFaultJobIDs(t, got, widths, captured)
+			if widthOnly {
+				return
+			}
 			// The desk derives effectProof from the returned stop exception; it
 			// is not an Apex measurement field. Assert that proof before comparison.
 			if proof, exists := want["effectProof"]; exists {
@@ -198,7 +218,7 @@ func readBatchFaultIDWidths(t *testing.T) map[string][3]int {
 	reader.Comma = '\t'
 	reader.FieldsPerRecord = 6
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 10 {
+	if err != nil || len(rows) != 58 {
 		t.Fatalf("missing batch fault ID width observations: %v", err)
 	}
 	widths := make(map[string][3]int, len(rows)-1)

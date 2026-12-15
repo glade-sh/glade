@@ -15,3 +15,9 @@ follow-up: this packet records the full OrgLimits map that round 2's
   org-limits-concurrent capture counted (75 keys at 62.0/63.0) without
   listing. One fresh org, one anonymous case per API; the three rows are
   byte-identical, so the map is org shape, not API version state.
+
+follow-up capture (2026-12-07 UTC): APIs 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0
+routes: anonymous
+org: shared Developer edition scratch org for the batch
+API 56.0 and 57.0 anonymous control: OrgLimits.getAll and getMap both returned a PermissionSets cap of 1000 and 1500 respectively.
+Quota control: DailyAsyncApexTests was 1420 with the earlier probes and 2100 with the full set deployed. Removing the temporary Apex classes restored the original cap of 500 for the exported rows.

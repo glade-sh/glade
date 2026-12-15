@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -19,26 +20,39 @@ import (
 )
 
 // The native anonymous, named test and Apex REST controls agree on the same
-// defaults and strip result at APIs 62 and 67 (default_host_routes/org.tsv).
+// defaults and strip result at APIs 50–68 (default_host_routes/org.tsv).
 func TestLoadedDefaultsHostRoutesNative(t *testing.T) {
 	fixture := filepath.Join("..", "apextest", "testdata", "conformance", "default_host_routes")
 	body, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	observations := make(map[string]map[string]string)
+	for _, line := range strings.Split(strings.TrimSpace(string(body)), "\n")[1:] {
+		row := strings.SplitN(line, "\t", 3)
+		if len(row) != 3 {
+			t.Fatalf("invalid native row %q", line)
+		}
+		api, route := row[0], row[1]
+		if observations[api] == nil {
+			observations[api] = make(map[string]string)
+		}
+		var value string
+		if err := json.Unmarshal([]byte(row[2]), &value); err != nil {
+			t.Fatal(err)
+		}
+		if _, exists := observations[api][route]; exists {
+			t.Fatalf("duplicate native row %s/%s", api, route)
+		}
+		observations[api][route] = value
+	}
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
-			var want string
-			for _, line := range strings.Split(strings.TrimSpace(string(body)), "\n")[1:] {
-				row := strings.SplitN(line, "\t", 3)
-				if len(row) == 3 && row[0] == api && row[1] == "rest" {
-					if err := json.Unmarshal([]byte(row[2]), &want); err != nil {
-						t.Fatal(err)
-					}
-				}
-			}
-			if want == "" {
-				t.Fatal("missing native REST observation")
+			native := observations[api]
+			want := native["rest"]
+			if len(native) != 3 || want == "" || native["anonymous"] != want || native["isTest"] != want {
+				t.Fatalf("expected matching native observations on all three routes: %v", native)
 			}
 			root := t.TempDir()
 			src := filepath.Join(fixture, "project")
@@ -58,6 +72,27 @@ func TestLoadedDefaultsHostRoutesNative(t *testing.T) {
 				return nil
 			}); err != nil {
 				t.Fatal(err)
+			}
+			if api != "62.0" && api != "67.0" {
+				version := strings.TrimSuffix(api, ".0")
+				files := []string{
+					"classes/DefaultHostV67.cls", "classes/DefaultHostV67.cls-meta.xml",
+					"classes/DefaultHostRestV67.cls", "classes/DefaultHostRestV67.cls-meta.xml",
+					"classes/DefaultHostTestV67.cls", "classes/DefaultHostTestV67.cls-meta.xml",
+					"pages/DefaultHostPageV67.page", "pages/DefaultHostPageV67.page-meta.xml",
+				}
+				for _, rel := range files {
+					folder := filepath.Join(root, "force-app/main/default")
+					data, err := os.ReadFile(filepath.Join(folder, rel))
+					if err != nil {
+						t.Fatal(err)
+					}
+					source := strings.NewReplacer("V67", "V"+version, "default-host-67", "default-host-"+version).Replace(string(data))
+					if strings.HasSuffix(rel, ".cls-meta.xml") {
+						source = strings.Replace(source, "<apiVersion>67.0", "<apiVersion>"+api, 1)
+					}
+					writeServerTestFile(t, filepath.Join(folder, strings.Replace(rel, "V67", "V"+version, 1)), source)
+				}
 			}
 			writeServerTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 			p, err := project.Load(root)

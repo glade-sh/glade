@@ -16,8 +16,8 @@ func TestOwnerTransferShareRowsNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/owner_transfer_share_rows"
 	const shareCapture = "testdata/conformance/api68_native/sharing-off/src"
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
-	if len(rows) != 24 {
-		t.Fatalf("expected 24 owner-transfer observations, got %d", len(rows))
+	if len(rows) != 152 {
+		t.Fatalf("expected 152 owner-transfer observations, got %d", len(rows))
 	}
 	seen := make(map[string]bool)
 	for _, row := range rows {

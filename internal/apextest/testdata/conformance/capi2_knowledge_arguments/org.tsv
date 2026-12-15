@@ -1,4 +1,352 @@
 api	route	case	result
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+50.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+50.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+50.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+50.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+50.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+50.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+50.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+50.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+51.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+51.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+51.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+51.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+51.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+51.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+51.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+51.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+52.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+52.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+52.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+52.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+52.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+52.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+52.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+52.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+53.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+53.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+53.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+53.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+53.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+53.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+53.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+53.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+54.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+54.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+54.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+54.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+54.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+54.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+54.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+54.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+55.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+55.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+55.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+55.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+55.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+55.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+55.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+55.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+56.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+56.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+56.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+56.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+56.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+56.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+56.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+56.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+57.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+57.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+57.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+57.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+57.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+57.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+57.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+57.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+58.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+58.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+58.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+58.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+58.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+58.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+58.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+58.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+59.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+59.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+59.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+59.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+59.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+59.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+59.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+59.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+60.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+60.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+60.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+60.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+60.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+60.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+60.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+60.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+61.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+61.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+61.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+61.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+61.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+61.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+61.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+61.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
 62.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
 62.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
 62.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
@@ -28,6 +376,122 @@ api	route	case	result
 62.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
 62.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
 62.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+63.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+63.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+63.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+63.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+63.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+63.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+63.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+63.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+64.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+64.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+64.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+64.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+64.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+64.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+64.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+64.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+65.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+65.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+65.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+65.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+65.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+65.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+65.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+65.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=topic	EX|System.UnsupportedOperationException|ConnectApi methods are not supported in data siloed tests. Please use @IsTest(SeeAllData=true).
+66.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
+66.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId prefixes	
+66.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+66.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+66.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=null	No matching test result found for Knowledge.getTrendingArticles(String communityId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticles(String communityId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+66.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+66.0	istest	all.Knowledge.getTrendingArticles(String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=topic	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0TO000000000001
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|communityId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId prefixes	0TO
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': abc
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': me
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=null	EX|ConnectApi.ConnectApiException|Parameter required: topicId
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=topic	No matching test result found for Knowledge.getTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults). Before calling this, call Knowledge.setTestGetTrendingArticlesForTopic(String communityId, String topicId, Integer maxResults, ConnectApi.KnowledgeArticleVersionCollection result) to set the expected test result.
+66.0	istest	all.Knowledge.getTrendingArticlesForTopic(String,String,Integer)|topicId=user	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'topicId': {userId}
 67.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId prefixes	
 67.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=bad	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': abc
 67.0	istest	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)|communityId=me	EX|ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me

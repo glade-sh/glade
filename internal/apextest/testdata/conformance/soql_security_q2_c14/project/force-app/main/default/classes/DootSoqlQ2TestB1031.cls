@@ -60,4 +60,31 @@ private without sharing class DootSoqlQ2TestB1031 {
   catch(Exception e){o.put('status',stage=='fixture'?'inconclusive_fixture':'operation_exception');o.put('stage',stage);o.put('exception',failure(stage,e));}
   emit('Q2.unwindowed',o);
  }
+
+ @IsTest static void visibleNulls() {
+  User r = reader();
+  List<DootSecQ2B1031__c> seed = new List<DootSecQ2B1031__c>{
+   new DootSecQ2B1031__c(Name='A-hidden',Allowed__c=null),
+   new DootSecQ2B1031__c(Name='B-visible-explicit',OwnerId=r.Id,Allowed__c=null),
+   new DootSecQ2B1031__c(Name='C-visible-omitted',OwnerId=r.Id),
+   new DootSecQ2B1031__c(Name='D-visible-nonnull',OwnerId=r.Id,Allowed__c='value')};
+  insert seed;
+  verifySeeds(seed);
+  Set<Id> ids = new Map<Id,DootSecQ2B1031__c>(seed).keySet();
+  List<String> grouped = new List<String>();
+  List<String> window = new List<String>();
+  System.runAs(r) {
+   accessGate();
+   System.assertEquals(3,[SELECT COUNT() FROM DootSecQ2B1031__c WHERE Id IN :ids WITH USER_MODE],'fixture direct visible count');
+   for (AggregateResult a : [SELECT Name,COUNT(Id) n FROM DootSecQ2B1031__c
+    WHERE Id IN :ids AND Allowed__c = NULL WITH USER_MODE GROUP BY Name ORDER BY Name]) {
+    grouped.add((String)a.get('Name') + ':' + a.get('n'));
+   }
+   for (DootSecQ2B1031__c a : [SELECT Name FROM DootSecQ2B1031__c
+    WHERE Id IN :ids AND Allowed__c = NULL WITH USER_MODE ORDER BY Name LIMIT 1]) {
+    window.add(a.Name);
+   }
+  }
+  emit('Q2.visibleNulls',new Map<String,Object>{'stage'=>'query','status'=>'observed','grouped'=>grouped,'window'=>window});
+ }
 }

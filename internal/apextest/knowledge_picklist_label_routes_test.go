@@ -7,10 +7,17 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// NATIVE internal/storage/testdata/knowledge_picklist_test_route/org.tsv:2-4
-// The same assertions ran in Salesforce @IsTest at API 62, 67 and 68.
+// The same assertions ran in Salesforce @IsTest at each captured API.
 func TestKnowledgePicklistLabelProjectRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	const dir = "../storage/testdata/knowledge_picklist_test_route"
+	rows := readVMCoreNativeTSV(t, dir, "org.tsv")
+	seen := make(map[string]bool)
+	for _, row := range rows[1:] {
+		api := row[1]
+		if row[0] != "knowledge" || row[2] != "istest" || row[3] != "true" || row[4] != "true" || row[5] != "assertions_passed" || seen[api] {
+			t.Fatalf("invalid Knowledge native row %q", row)
+		}
+		seen[api] = true
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -28,6 +35,9 @@ for (Schema.PicklistEntry e : Schema.SObjectType.ObjectPermissions.fields.getMap
 System.assertEquals(4, seen);`
 			runKnowledgePicklistCapturedRoutes(t, root, api, body)
 		})
+	}
+	if len(seen) != 19 || !seen["62.0"] || !seen["67.0"] || !seen["68.0"] {
+		t.Fatalf("incomplete Knowledge native API coverage: %v", seen)
 	}
 }
 

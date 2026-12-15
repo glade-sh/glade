@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <label>Child Probe</label>
+    <pluralLabel>Child Probes</pluralLabel>
+    <nameField>
+        <label>Child Name</label>
+        <type>Text</type>
+    </nameField>
+    <sharingModel>ControlledByParent</sharingModel>
+    <fields>
+        <fullName>Amount__c</fullName>
+        <formula>IF($Setup.GfPrefs__c.Flag__c, 1, 2)</formula>
+        <label>Amount</label>
+        <precision>10</precision>
+        <scale>0</scale>
+        <type>Number</type>
+    </fields>
+    <fields>
+        <fullName>Parent__c</fullName>
+        <label>Parent</label>
+        <referenceTo>GfParent__c</referenceTo>
+        <relationshipLabel>Child Probes</relationshipLabel>
+        <relationshipName>GfChilds</relationshipName>
+        <type>MasterDetail</type>
+        <writeRequiresMasterRead>false</writeRequiresMasterRead>
+    </fields>
+</CustomObject>

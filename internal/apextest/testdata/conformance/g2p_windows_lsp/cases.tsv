@@ -1,0 +1,9 @@
+ledger_row	route	process_cwd	drive_c_cwd	input	reference	distinct_file
+1179	open URI	C:\gate	C:\gate	file://LOCALHOST/C:/src/Apex.cls	file:///C:/src/Apex.cls	file:///C:/src/Other.cls
+1180	open URI	C:\gate	C:\gate	file:/C:/src/Apex.cls	file:///C:/src/Apex.cls	file:///C:/src/Other.cls
+1181	open URI	C:\gate	C:\gate	file:///C%3A/src/Apex.cls	file:///C:/src/Apex.cls	file:///C:/src/Other.cls
+1182	open URI	C:\gate	C:\gate	file:///C:%5Csrc/Apex.cls	file:///C:/src/Apex.cls	file:///C:/src/Other.cls
+1183	open path	C:\gate	C:\gate	C:/src\Apex.cls	C:\src\Apex.cls	C:\gate\src\Apex.cls
+1184	open path	D:\session	C:\gate	C:src\Apex.cls	C:\gate\src\Apex.cls	C:\src\Apex.cls
+1185	open path	C:\gate	C:\gate	src\Apex.cls	C:\gate\src\Apex.cls	C:\src\Apex.cls
+1185	open path	C:\gate	C:\gate	\src\Apex.cls	C:\src\Apex.cls	C:\gate\src\Apex.cls

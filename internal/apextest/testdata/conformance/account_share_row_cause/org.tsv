@@ -1,0 +1,5 @@
+case	api	route	result
+accountRowCauses	50.0	istest	"[""System.DmlException: Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Row Cause: bad value for restricted picklist field: Capture__c: [RowCause]"",""Manual"",""Manual""]"
+accountRowCauses	62.0	istest	"[""System.DmlException: Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Row Cause: bad value for restricted picklist field: Capture__c: [RowCause]"",""Manual"",""Manual""]"
+accountRowCauses	67.0	istest	"[""System.DmlException: Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Row Cause: bad value for restricted picklist field: Capture__c: [RowCause]"",""Manual"",""Manual""]"
+accountRowCauses	68.0	istest	"[""System.DmlException: Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Row Cause: bad value for restricted picklist field: Capture__c: [RowCause]"",""Manual"",""Manual""]"

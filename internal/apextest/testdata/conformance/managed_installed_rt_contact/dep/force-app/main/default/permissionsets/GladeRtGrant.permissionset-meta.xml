@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Glade Rt Grant</label>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <object>GladeRtObj__c</object>
+    </objectPermissions>
+    <recordTypeVisibilities>
+        <recordType>GladeRtObj__c.RtA</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>GladeRtObj__c.RtB</recordType>
+        <visible>false</visible>
+    </recordTypeVisibilities>
+</PermissionSet>

@@ -38,6 +38,10 @@ func TestExtraMetadataDirsWalkIsBounded(t *testing.T) {
 			for _, n := range []string{"a", "b", "c", "d"} {
 				write(filepath.Join(root, "extra", n+".txt"))
 			}
+		case "hidden":
+			for _, n := range []string{".a", ".b", ".c", ".d", "a", "b", "c"} {
+				write(filepath.Join(root, "extra", "nested", n+".txt"))
+			}
 		case "depth":
 			write(filepath.Join(root, "extra", "a", "b", "c", "f.txt"))
 		case "node_modules", "__tests__":
@@ -65,6 +69,21 @@ func TestExtraMetadataDirsWalkIsBounded(t *testing.T) {
 	if err := load("files"); err == nil || !strings.Contains(err.Error(), "maximum of 3 files") {
 		t.Fatalf("file bound: %v", err)
 	}
+	t.Run("hidden files", func(t *testing.T) {
+		if err := load("hidden"); err != nil {
+			t.Fatalf("hidden files must not count toward the file limit: %v", err)
+		}
+	})
+	t.Run("elapsed time", func(t *testing.T) {
+		old := maxExtraMetadataWalkTime
+		t.Cleanup(func() { maxExtraMetadataWalkTime = old })
+		maxExtraMetadataWalkTime = 0
+		err := load("ok")
+		if err == nil || !strings.Contains(err.Error(), "project.extraMetadataDirs: entry 1:") ||
+			!strings.Contains(err.Error(), "exceeds the maximum walk time of 0s; narrow the directory") {
+			t.Fatalf("elapsed-time bound: %v", err)
+		}
+	})
 	if err := load("depth"); err == nil || !strings.Contains(err.Error(), "maximum directory depth") {
 		t.Fatalf("depth bound: %v", err)
 	}

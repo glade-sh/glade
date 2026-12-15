@@ -11,17 +11,15 @@ import (
 	"github.com/glade-sh/glade/internal/automation"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestPlatformEventFlowElementsEngineNativeRows(t *testing.T) {
 	const fixture = "../apextest/testdata/conformance/platform_event_flow_elements"
-	for _, api := range []string{"62.0", "67.0"} {
-		raw, err := os.ReadFile(filepath.Join(fixture, "native", "api"+strings.TrimSuffix(api, ".0"), "org.tsv"))
-		if err != nil {
-			t.Fatal(err)
-		}
+	for _, api := range testutil.NativeCaptureAPIs() {
+		raw := testutil.VersionedTSV(t, filepath.Join(fixture, "native/all-versioned.tsv"), api)
 		rows := map[string]map[string]float64{}
-		for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+		for _, line := range strings.Split(strings.TrimSpace(raw), "\n")[1:] {
 			cells := strings.SplitN(line, "\t", 3)
 			if len(cells) != 3 || cells[1] != "deliver" {
 				continue
@@ -42,6 +40,7 @@ func TestPlatformEventFlowElementsEngineNativeRows(t *testing.T) {
 		for _, cell := range []struct{ id, operation string }{{"PE01", "create"}, {"PE02", "reject"}, {"PE03", "update"}, {"PE04", "delete"}, {"PE05", "loop"}, {"PE10", "batch"}, {"PE11", "user"}, {"PE12", "chatter"}} {
 			t.Run(api+"/engine_delivery/"+cell.id, func(t *testing.T) {
 				org := testOrg()
+				org.APIVersion = api
 				account := org.Objects["Account"]
 				account.Definition.Fields["Phone"] = storage.Field{APIName: "Phone", Type: storage.FieldString}
 				org.Objects["Account"] = account
@@ -59,8 +58,13 @@ func TestPlatformEventFlowElementsEngineNativeRows(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				flow := strings.ReplaceAll(string(source), "62.0", api)
+				if api == "50.0" {
+					// The API 50 recapture used implicit action transactions.
+					flow = strings.ReplaceAll(flow, "<flowTransactionModel>CurrentTransaction</flowTransactionModel>", "")
+				}
 				path := filepath.Join(t.TempDir(), "ElementSubscriber.flow-meta.xml")
-				if err := os.WriteFile(path, []byte(strings.ReplaceAll(string(source), "62.0", api)), 0600); err != nil {
+				if err := os.WriteFile(path, []byte(flow), 0600); err != nil {
 					t.Fatal(err)
 				}
 				index, err := automation.LoadProject(project.Project{Root: filepath.Dir(path), SourceAPIVersion: api, FlowFiles: []string{path}})

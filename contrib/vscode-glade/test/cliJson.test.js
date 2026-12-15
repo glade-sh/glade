@@ -76,7 +76,7 @@ async function checkTestCommands(project) {
   const home = "glade.runLocalProof";
   const lens = "glade.runLocalTestFromCodeLens";
   const commands = registeredCommands([home, lens], vscode, services, [
-    "./output", "./localOrg", "./localOrgModel", "./tests/runner", "./startHereState",
+    "./gladeCli", "./output", "./localOrg", "./localOrgModel", "./tests/runner", "./startHereState",
     "./plugins/controller", "./plugins/model", "./views/startHereView", "./views/runsView", "./views/localOrgView",
     "./views/debugView", "./views/pluginsView",
   ]);

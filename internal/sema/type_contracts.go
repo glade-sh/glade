@@ -305,22 +305,40 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 				if nested := semaLexicalShadowingInner(model, typ.Name, target); nested != "" {
 					target = nested
 				}
-				if strings.EqualFold(target, "Iterable") && strings.EqualFold(left, "Object") &&
-					!scope.anonymous && typ.Kind == apexast.DeclarationClass &&
-					(apexversion.Range{Since: 50, Until: 69}).Allows(typ.EffectiveAPIVersion) &&
-					semaInstanceofPlatformIterable(target, typ.Name, model) {
+				if semaRawPlatformIterable(target, typ.Name, model) && strings.EqualFold(left, "Object") &&
+					(apexversion.Range{Since: 50, Until: 69}).Allows(typ.EffectiveAPIVersion) {
 					appendDiagnostic("instanceof target requires a type argument")
-					diagnostics[len(diagnostics)-1].NativeMessage = "No type arguments provided for a parameterized type: System.Iterable"
+					d := &diagnostics[len(diagnostics)-1]
+					d.NativeMessage = "No type arguments provided for a parameterized type: System.Iterable"
+					if typeUsesAPIVersionAtLeast(typ, 60) {
+						start := bodyOffset + current.InstanceofOperandPos
+						d.Range = semaRange(source, start, start+max(1, len(current.Left.Name)))
+						d.HasNativeTokenRange = true
+					}
 				} else if strings.EqualFold(left, "null") {
 					// C006: a null literal is rejected at compile time; typed null
 					// variables remain valid runtime tests.
 					appendDiagnostic("instanceof comparison is always true for null literal")
-				} else if (scope.anonymous || member.IsTest) && semaPaymentFlowResponseAssignment(typ, model, target, left) {
+				} else if (scope.anonymous || member.IsTest) && strings.EqualFold(target, "commercepayments.GatewayResponse") && semaPaymentFlowInterfaceAssignment(typ, member, model, target, left) {
 					// A concrete gateway response already implements the interface.
 					// Widening it to Object still leaves a runtime type test.
 					value, _ := model.lookup(normalizeName(left))
 					message := fmt.Sprintf("Operation instanceof is always true since an instance of commercepayments.%s is always an instance of %s", value.name, typesys.PaymentAdapterInterface(left))
 					diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, message, bodyOffset+pos, bodyOffset+pos+1, source))
+				} else if message := semaProjectClassIterableAlwaysTrueMessage(left, target, typ.Name, model); message != "" && typeUsesAPIVersionAtLeast(typ, 60) && !typeUsesAPIVersionAtLeast(typ, 69) {
+					// NATIVE instanceof_iterable_erasure/org.tsv iter_typed_strings
+					// (60.0 through 68.0): a variable of a class that implements
+					// Iterable<T> tested against Iterable<T> does not compile.
+					appendDiagnostic("instanceof comparison is always true")
+					d := &diagnostics[len(diagnostics)-1]
+					d.NativeMessage = message
+					start := bodyOffset + current.InstanceofOperandPos
+					d.Range = semaRange(source, start, start+max(1, len(current.Left.Name)))
+					d.HasNativeTokenRange = true
+				} else if typeUsesAPIVersionAtLeast(typ, 60) && !typeUsesAPIVersionAtLeast(typ, 69) && semaProjectClassAgainstIterable(left, target, typ.Name, model) {
+					// NATIVE instanceof_iterable_erasure/org.tsv iter_typed_plain
+					// (60.0 through 68.0): a variable of a class that does not
+					// implement Iterable compiles and answers false at run time.
 				} else if left != "" && target != "" && !runtimeCompatible(left, target) && !semaPaymentAdapterInterface(left, target, model) {
 					appendDiagnostic("instanceof comparison is impossible")
 				} else if (scope.anonymous || member.IsTest) && typeUsesAPIVersionAtLeast(typ, 50) && !typeUsesAPIVersionAtLeast(typ, 69) {
@@ -437,7 +455,9 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 					appendDiagnostic(detail)
 				}
 				value := a.inferIRExprType(current.Args[0], scope, model, typ.Name)
-				if value != "" && !runtimeCompatible(target, value) && !semaPaymentAdapterInterface(value, target, model) && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, model) {
+				responseUpcast := strings.EqualFold(target, "commercepayments.GatewayResponse") && strings.EqualFold(value, "commercepayments.SaleResponse") &&
+					typ.IsTest && member.IsTest && semaPaymentFlowInterfaceAssignment(typ, member, model, target, value)
+				if value != "" && !runtimeCompatible(target, value) && !semaPaymentAdapterInterface(value, target, model) && !responseUpcast && !semaParameterizedInterfaceCastCompatible(typ.Name, target, value, model) && !semaIteratorCastCompatible(target, value) && !semaListSObjectDirectQueryCast(target, value, current, model) {
 					if message, reports := semaReportsCastMessage(target, value, model); reports {
 						diagnostics = append(diagnostics, semaReportsDiagnostic(typ, "GLADESEMA019", message, bodyOffset+pos, bodyOffset+pos+1, source))
 					} else if message := semaListSObjectCastMessage(target, value, model); message != "" {
@@ -599,6 +619,44 @@ func semaInstanceofPlatformIterable(base, owner string, model *semaTypeMemberVie
 	}
 	members, _, ok := semaLookupTypeMembers(model, base)
 	return ok && members.platform
+}
+
+// semaPlatformIterableTarget reports the type argument of an instanceof
+// target that names the platform Iterable, and whether target is that type.
+func semaPlatformIterableTarget(target, owner string, model *semaTypeMemberView) (args []string, ok bool) {
+	base, args := semaGenericBaseAndArgs(target)
+	if !semaInstanceofPlatformIterable(base, owner, model) {
+		return nil, false
+	}
+	return args, true
+}
+
+func semaRawPlatformIterable(target, owner string, model *semaTypeMemberView) bool {
+	args, ok := semaPlatformIterableTarget(target, owner, model)
+	return ok && len(args) == 0
+}
+
+// semaProjectClassAgainstIterable reports a project class on the left of an
+// instanceof whose target is the platform Iterable<T>.
+func semaProjectClassAgainstIterable(left, target, owner string, model *semaTypeMemberView) bool {
+	args, ok := semaPlatformIterableTarget(target, owner, model)
+	if !ok || len(args) != 1 || left == "" {
+		return false
+	}
+	members, found := model.lookupName(resolveNestedTypeName(model, owner, left))
+	return found && !members.platform && members.kind == apexast.DeclarationClass
+}
+
+func semaProjectClassIterableAlwaysTrueMessage(left, target, owner string, model *semaTypeMemberView) string {
+	if !semaProjectClassAgainstIterable(left, target, owner, model) {
+		return ""
+	}
+	args, _ := semaPlatformIterableTarget(target, owner, model)
+	element := resolveNestedTypeName(model, owner, args[0])
+	if !semaTypeMatches(model, resolveNestedTypeName(model, owner, left), "Iterable<"+element+">", make(map[string]bool)) {
+		return ""
+	}
+	return fmt.Sprintf("Operation instanceof is always true since an instance of %s is always an instance of System.Iterable<%s>", left, element)
 }
 
 func iterableInstanceofAlwaysTrueMessage(left, target string, typ typesys.TypeSymbol, model *semaTypeMemberView) string {

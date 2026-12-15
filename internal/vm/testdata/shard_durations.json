@@ -1,7 +1,7 @@
 {
  "version": 1,
  "package": "github.com/glade-sh/glade/internal/vm",
- "source": "GitHub Actions ubuntu-latest lane ghci-canon-capture-revision-1 (2026-11-02), go test -count=1 -json at canonical capture-revision-1, Go 1.26.10, GOMAXPROCS=2; one matched full-package run; scheduling hints only",
+ "source": "GitHub Actions ubuntu-latest lane ghci-canon-capture-revision-1 (2026-11-02), go test -count=1 -json at canonical capture-revision-1, Go 1.26.10, GOMAXPROCS=2; one matched full-package run; scheduling hints only; 2026-12-08: the three AssignmentSave VM API-route tests re-measured after each native case runs once per API and route (wall span of each top-level test, go test -count=1 -json -run ^TestAssignmentSaveVM, Darwin campaign host, Go default GOMAXPROCS). The combined anonymous/isTest test's budget is apportioned to the two routes using focused run-to-pass wall spans on linux/amd64 with Go 1.27.4.",
  "tests": [
   {
    "name": "TestAbortQueuedScheduleWithoutOrg",
@@ -528,12 +528,16 @@
    "durationMillis": 10
   },
   {
-   "name": "TestAssignmentSaveVMAnonymousAndIsTestAPIRoutes",
-   "durationMillis": 130590
+   "name": "TestAssignmentSaveVMAnonymousAPIRoutes",
+   "durationMillis": 608762
+  },
+  {
+   "name": "TestAssignmentSaveVMIsTestAPIRoutes",
+   "durationMillis": 560238
   },
   {
    "name": "TestAssignmentSaveVMScalarAndFilteredAnonymousAndIsTestAPIRoutes",
-   "durationMillis": 15200
+   "durationMillis": 24000
   },
   {
    "name": "TestAssignmentSaveVMStandardControllerNamedAPIRoutes",
@@ -541,7 +545,7 @@
   },
   {
    "name": "TestAssignmentSaveVMUserModeAnonymousAndIsTestAPIRoutes",
-   "durationMillis": 73700
+   "durationMillis": 250000
   },
   {
    "name": "TestAssignmentTargetTypeWalksStorageReferenceFields",

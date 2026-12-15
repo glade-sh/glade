@@ -5,3 +5,54 @@ DISPATCH_TEST	62.0	istest	true	Passed	dispatch=Pass	62.0	n/a	n/a
 DISPATCH_TEST	67.0	istest	true	Passed	dispatch=Pass	67.0	n/a	n/a
 INTERFACE_CONSTRUCTION	62.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	n/a	n/a	0
 INTERFACE_CONSTRUCTION	67.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	n/a	n/a	0
+DISPATCH_ANON	50.0	anonymous	True	True	ok	50.0	n/a	0
+DISPATCH_TEST	50.0	istest	true	Passed	dispatch=Pass	50.0	n/a	n/a
+INTERFACE_CONSTRUCTION	50.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	50.0	n/a	0
+DISPATCH_ANON	51.0	anonymous	True	True	ok	51.0	n/a	0
+DISPATCH_TEST	51.0	istest	true	Passed	dispatch=Pass	51.0	n/a	n/a
+INTERFACE_CONSTRUCTION	51.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	51.0	n/a	0
+DISPATCH_ANON	52.0	anonymous	True	True	ok	52.0	n/a	0
+DISPATCH_TEST	52.0	istest	true	Passed	dispatch=Pass	52.0	n/a	n/a
+INTERFACE_CONSTRUCTION	52.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	52.0	n/a	0
+DISPATCH_ANON	53.0	anonymous	True	True	ok	53.0	n/a	0
+DISPATCH_TEST	53.0	istest	true	Passed	dispatch=Pass	53.0	n/a	n/a
+INTERFACE_CONSTRUCTION	53.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	53.0	n/a	0
+DISPATCH_ANON	54.0	anonymous	True	True	ok	54.0	n/a	0
+DISPATCH_TEST	54.0	istest	true	Passed	dispatch=Pass	54.0	n/a	n/a
+INTERFACE_CONSTRUCTION	54.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	54.0	n/a	0
+DISPATCH_ANON	55.0	anonymous	True	True	ok	55.0	n/a	0
+DISPATCH_TEST	55.0	istest	true	Passed	dispatch=Pass	55.0	n/a	n/a
+INTERFACE_CONSTRUCTION	55.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	55.0	n/a	0
+DISPATCH_ANON	56.0	anonymous	True	True	ok	56.0	n/a	0
+DISPATCH_TEST	56.0	istest	true	Passed	dispatch=Pass	56.0	n/a	n/a
+INTERFACE_CONSTRUCTION	56.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	56.0	n/a	0
+DISPATCH_ANON	57.0	anonymous	True	True	ok	57.0	n/a	0
+DISPATCH_TEST	57.0	istest	true	Passed	dispatch=Pass	57.0	n/a	n/a
+INTERFACE_CONSTRUCTION	57.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	57.0	n/a	0
+DISPATCH_ANON	58.0	anonymous	True	True	ok	58.0	n/a	0
+DISPATCH_TEST	58.0	istest	true	Passed	dispatch=Pass	58.0	n/a	n/a
+INTERFACE_CONSTRUCTION	58.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	58.0	n/a	0
+DISPATCH_ANON	59.0	anonymous	True	True	ok	59.0	n/a	0
+DISPATCH_TEST	59.0	istest	true	Passed	dispatch=Pass	59.0	n/a	n/a
+INTERFACE_CONSTRUCTION	59.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	59.0	n/a	0
+DISPATCH_ANON	60.0	anonymous	True	True	ok	60.0	n/a	0
+DISPATCH_TEST	60.0	istest	true	Passed	dispatch=Pass	60.0	n/a	n/a
+INTERFACE_CONSTRUCTION	60.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	60.0	n/a	0
+DISPATCH_ANON	61.0	anonymous	True	True	ok	61.0	n/a	0
+DISPATCH_TEST	61.0	istest	true	Passed	dispatch=Pass	61.0	n/a	n/a
+INTERFACE_CONSTRUCTION	61.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	61.0	n/a	0
+DISPATCH_ANON	63.0	anonymous	True	True	ok	63.0	n/a	0
+DISPATCH_TEST	63.0	istest	true	Passed	dispatch=Pass	63.0	n/a	n/a
+INTERFACE_CONSTRUCTION	63.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	63.0	n/a	0
+DISPATCH_ANON	64.0	anonymous	True	True	ok	64.0	n/a	0
+DISPATCH_TEST	64.0	istest	true	Passed	dispatch=Pass	64.0	n/a	n/a
+INTERFACE_CONSTRUCTION	64.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	64.0	n/a	0
+DISPATCH_ANON	65.0	anonymous	True	True	ok	65.0	n/a	0
+DISPATCH_TEST	65.0	istest	true	Passed	dispatch=Pass	65.0	n/a	n/a
+INTERFACE_CONSTRUCTION	65.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	65.0	n/a	0
+DISPATCH_ANON	66.0	anonymous	True	True	ok	66.0	n/a	0
+DISPATCH_TEST	66.0	istest	true	Passed	dispatch=Pass	66.0	n/a	n/a
+INTERFACE_CONSTRUCTION	66.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	66.0	n/a	0
+DISPATCH_ANON	68.0	anonymous	True	True	ok	68.0	n/a	0
+DISPATCH_TEST	68.0	istest	true	Passed	dispatch=Pass	68.0	n/a	n/a
+INTERFACE_CONSTRUCTION	68.0	anonymous	False	False	Type cannot be constructed: commercepayments.PaymentGatewayAdapter	68.0	n/a	0

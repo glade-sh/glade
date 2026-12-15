@@ -1,0 +1,9 @@
+Source: native Salesforce Tooling REST executeAnonymous in one fresh disposable scratch org.
+Capture date: 2026-12-02 UTC.
+Versions: each API from 50.0 through 68.0, selected on the endpoint.
+Each case names its sibling .apex source. Each invocation inserts an owned Account and queries direct UserRecordAccess for the running user and that account.
+Query, bind-map query, count, locator, and cursor cases pair USER_MODE and SYSTEM_MODE calls. The projections are RecordId with read/edit, transfer, or maximum access. Count selects count().
+The observed payload follows ORIOLE| in the assertion message. The assertion rolls back the synthetic Account. Unexpected exceptions escaped the Apex catch and were recorded verbatim. Salesforce allocates a fresh numeric incident reference on each cursor fault. The comparison preserves its format, fault type, and repeated stable fault code.
+The cursor-open cases observe construction without asking for cardinality. The cursor-system cases isolate SYSTEM_MODE when the first USER_MODE getNumRecords stops execution.
+
+After capture, the Dev Hub confirmed deletion of the scratch org.

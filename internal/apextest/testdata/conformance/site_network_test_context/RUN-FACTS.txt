@@ -1,0 +1,11 @@
+Capture batch cap50-029 (2026-12-06 UTC), Salesforce Developer scratch org.
+Runtime APIs added: 54.0-61.0, 63.0-66.0, 68.0.
+Used the Sites and Communities scratch definition with Networks disabled.
+Ran observe.apex and AuthContextProbeTest.observe against copies of the
+fixture classes deployed at each source API. Enabled Networks with the
+fixture metadata, then created a synthetic Experience Cloud site using
+the Build Your Own template for the third configuration.
+APIs 50.0-53.0 capture deployment compilation with Networks enabled.
+The three AuthContextProbe errors are keyed by source line. Salesforce
+also reported AuthContextProbeTest as a dependent class needing recompilation.
+Both runtime routes depend on the rejected class.

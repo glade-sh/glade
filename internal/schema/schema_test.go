@@ -603,3 +603,11 @@ func TestLoadProjectPreservesLookupFilterPaths(t *testing.T) {
 		t.Fatalf("criteria paths/literal = %#v", info.FilterItems)
 	}
 }
+
+func TestNamespaceObjectFieldPreservesDottedRollupReferences(t *testing.T) {
+	field := Field{Name: "Total__c", SummarizedField: "Child__c.Amount__c", SummaryForeignKey: "Child__c.Parent__c"}
+	got := namespaceObjectField("pack", "pack__Parent__c", field)
+	if got.Name != "pack__Total__c" || got.SummarizedField != field.SummarizedField || got.SummaryForeignKey != field.SummaryForeignKey {
+		t.Fatalf("roll-up %q references %q and %q", got.Name, got.SummarizedField, got.SummaryForeignKey)
+	}
+}

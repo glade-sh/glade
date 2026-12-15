@@ -267,9 +267,20 @@ func (vm *VM) privatizeSharedDescribeToken(token *Value) {
 		memo.extended, copied = replace(memo.extended)
 		memo.shared = memo.shared && !copied
 	}
-	if memo := vm.changeEventGlobal; memo != nil {
+	replaceExtension := func(memo *versionedGlobalDescribeExtension) {
+		if memo != nil {
+			var copied bool
+			memo.extended, copied = replace(memo.extended)
+			memo.shared = memo.shared && !copied
+		}
+	}
+	replaceExtension(vm.changeEventGlobal)
+	for _, memo := range vm.plainTestGlobals {
+		replaceExtension(memo)
+	}
+	if memo := vm.plainGlobalProjection; memo != nil {
 		var copied bool
-		memo.extended, copied = replace(memo.extended)
+		memo.entries, copied = replace(memo.entries)
 		memo.shared = memo.shared && !copied
 	}
 }

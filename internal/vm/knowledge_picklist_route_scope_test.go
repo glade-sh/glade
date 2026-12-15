@@ -7,7 +7,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Only anonymous rows and the three fields and versions in the @IsTest probe
+// Only anonymous rows and the three fields in the direct @IsTest probes
 // authorize these values. Uncaptured routes retain the pre-change catalog.
 func TestKnowledgePicklistRouteScopeAndCache(t *testing.T) {
 	org := testDataOrg()
@@ -29,7 +29,8 @@ func TestKnowledgePicklistRouteScopeAndCache(t *testing.T) {
 		want                             int
 	}{
 		{"anonymous", "67.0", "ListView", "SobjectType", "Knowledge__ka", 1},
-		{"test", "63.0", "ListView", "SobjectType", "Knowledge__ka", 0},
+		{"test", "49.0", "ListView", "SobjectType", "Knowledge__ka", 0},
+		{"test", "63.0", "ListView", "SobjectType", "Knowledge__ka", 1},
 		{"test", "67.0", "Macro", "StartingContext", "Knowledge__kav", 0},
 		{"test", "67.0", "ObjectPermissions", "SobjectType", "Knowledge__ka", 0},
 		{"named", "67.0", "ListView", "SobjectType", "Knowledge__ka", 0},

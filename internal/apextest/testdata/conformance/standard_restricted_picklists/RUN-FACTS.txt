@@ -7,3 +7,5 @@ project/force-app/main/default/classes/RestrictedPicklistProbeTest.cls-meta.xml 
 project/force-app/main/default/objects/Account/fields/ProbeChoice__c.field-meta.xml sha256=92bd9c42f93cf6ffd7576377be52c17a896555453a00b7645cd09e7b1b616b13
 project/sfdx-project.json sha256=f1f53451ea0caab9f718ebb8b7598b79d47c1298f65bb37f549f280b2e199ef9
 native_complete=true
+
+Captured 2026-12-06 UTC in a shared Enterprise scratch org. The anonymous and isTest routes used the listed API for the saved probe class, and the test itself was also saved at that API. Added APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.

@@ -23,7 +23,15 @@ func TestSetupFormulaNativeAutomationAndOrdering(t *testing.T) {
 		{"setup_formula_vm", "SetupFormulaVMProbeTest", map[string]map[string]any{"actor": {"defaultAfter": "actor", "defaultBefore": nil, "trigger": false, "recalc": false, "recalcSuccess": true}}},
 		{"setup_formula_query_shapes", "SetupQueryShapesProbeTest", map[string]map[string]any{"actor": {"flowCriterion": true, "nested": false, "semijoin": float64(1), "aggregate": float64(4)}, "control": {"flowCriterion": false, "nested": true, "semijoin": float64(0), "aggregate": float64(2)}}},
 	} {
-		for _, api := range []string{"62.0", "67.0"} {
+		apis := []string{"62.0", "67.0"}
+		if family.name == "setup_formula_automation" {
+			for _, api := range nativeAPIs50Through68() {
+				if api != "59.0" && api != "62.0" && api != "67.0" && api != "68.0" {
+					apis = append(apis, api)
+				}
+			}
+		}
+		for _, api := range apis {
 			for method, want := range family.methods {
 				t.Run(family.name+"/"+api+"/"+method, func(t *testing.T) {
 					source := filepath.Join("testdata", "conformance", family.name, "project")

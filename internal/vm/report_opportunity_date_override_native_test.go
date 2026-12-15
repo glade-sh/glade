@@ -26,7 +26,8 @@ func TestOpportunityReportDateOverrideNative(t *testing.T) {
 			rows[p[0]+"/"+p[1]+"/"+p[2]] = p[3]
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, route := range []string{"anonymous", "seealldata"} {
 			for _, name := range []string{"Absent", "Organization", "User"} {
 				t.Run(api+"/"+route+"/"+name, func(t *testing.T) {

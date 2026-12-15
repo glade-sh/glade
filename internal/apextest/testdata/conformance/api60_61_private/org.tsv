@@ -3,3 +3,37 @@ private_override	60.0	istest	false	false	PrivateOverride: Non-virtual, non-abstr
 private_override	61.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	61.0	n/a	n/a
 priv_ctl	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	60.0	n/a	n/a
 priv_ctl	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	61.0	n/a	n/a
+private_override	50.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	50.0	n/a	n/a
+priv_ctl	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	50.0	n/a	n/a
+private_override	51.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	51.0	n/a	n/a
+priv_ctl	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	51.0	n/a	n/a
+private_override	52.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	52.0	n/a	n/a
+priv_ctl	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	52.0	n/a	n/a
+private_override	53.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	53.0	n/a	n/a
+priv_ctl	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	53.0	n/a	n/a
+private_override	54.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	54.0	n/a	n/a
+priv_ctl	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	54.0	n/a	n/a
+private_override	55.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	55.0	n/a	n/a
+priv_ctl	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	55.0	n/a	n/a
+private_override	56.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	56.0	n/a	n/a
+priv_ctl	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	56.0	n/a	n/a
+private_override	57.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	57.0	n/a	n/a
+priv_ctl	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	57.0	n/a	n/a
+private_override	58.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	58.0	n/a	n/a
+priv_ctl	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	58.0	n/a	n/a
+private_override	59.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	59.0	n/a	n/a
+priv_ctl	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	59.0	n/a	n/a
+private_override	62.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	62.0	n/a	n/a
+priv_ctl	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	62.0	n/a	n/a
+private_override	63.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	63.0	n/a	n/a
+priv_ctl	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	63.0	n/a	n/a
+private_override	64.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	64.0	n/a	n/a
+priv_ctl	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	64.0	n/a	n/a
+private_override	65.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	65.0	n/a	n/a
+priv_ctl	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	65.0	n/a	n/a
+private_override	66.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	66.0	n/a	n/a
+priv_ctl	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	66.0	n/a	n/a
+private_override	67.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	67.0	n/a	n/a
+priv_ctl	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	67.0	n/a	n/a
+private_override	68.0	istest	false	false	PrivateOverride: Non-virtual, non-abstract methods cannot be overridden: String PrivateOverride.Child.who()	68.0	n/a	n/a
+priv_ctl	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PRIVCTL_OBS|ran	68.0	n/a	n/a

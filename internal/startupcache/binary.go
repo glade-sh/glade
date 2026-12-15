@@ -24,8 +24,9 @@ const (
 	stateGobFile = "startup.gob"
 	// Keep the historical filename for split-cache path compatibility.
 	stateHeaderFile = "startup.meta.json"
-	// Format 4 rejects snapshots predating the v0.3.5 persisted shape changes.
-	testCacheFormatVersion = 4
+	// Format 5 adds the saved class heap record. In format 4 its absence
+	// cannot distinguish a zero-length line list from missing metadata.
+	testCacheFormatVersion = 5
 	payloadFilePrefix      = "startup.payload."
 	payloadFileSuffix      = ".gob"
 )
@@ -57,12 +58,35 @@ type testCachePayload struct {
 	ZeroSingleEmailRemaining bool `json:"zeroSingleEmailRemaining,omitempty"`
 }
 
-// encodeTestCachePayload keeps the original wire schema for entries with no
-// conditional Visualforce registrations or a sampled zero balance. Gob includes all exported fields in
-// the type descriptor, even when their values are empty. Its decoder matches
-// fields by name, so both schemas restore directly into testCachePayload.
+// Saved class heap metadata is an optional second Gob record. Keeping it
+// outside vm.Class preserves the wire format of runtimes without this data.
 func encodeTestCachePayload(w io.Writer, payload testCachePayload) error {
 	encoder := gob.NewEncoder(w)
+	if err := encodeRuntimePayload(encoder, payload); err != nil {
+		return err
+	}
+	var sizes []int
+	for i := range payload.Runtime.Classes {
+		size := payload.Runtime.Classes[i].SavedHeapLineBytes()
+		if size != 0 {
+			if sizes == nil {
+				sizes = make([]int, len(payload.Runtime.Classes))
+			}
+			sizes[i] = size
+		}
+	}
+	if sizes == nil {
+		return nil
+	}
+	return encoder.Encode(sizes)
+}
+
+// encodeRuntimePayload keeps the original wire schema for entries with no
+// conditional Visualforce registrations or a sampled zero balance. Gob includes
+// all exported fields in the type descriptor, even when their values are empty.
+// Its decoder matches fields by name, so both schemas restore directly into
+// testCachePayload.
+func encodeRuntimePayload(encoder *gob.Encoder, payload testCachePayload) error {
 	if len(payload.Runtime.PageRegistryCandidates) != 0 || payload.ZeroSingleEmailRemaining {
 		return encoder.Encode(payload)
 	}
@@ -419,8 +443,21 @@ func readTestCachePayload(cacheRoot *os.Root, name, wantHash string, wantSize in
 	hasher := sha256.New()
 	reader := &hashingReader{reader: file, hash: hasher}
 	var payload testCachePayload
-	if err := gob.NewDecoder(reader).Decode(&payload); err != nil {
+	decoder := gob.NewDecoder(reader)
+	if err := decoder.Decode(&payload); err != nil {
 		return testCachePayload{}, err
+	}
+	var sizes []int
+	if err := decoder.Decode(&sizes); err != io.EOF {
+		if err != nil {
+			return testCachePayload{}, err
+		}
+		if len(sizes) != len(payload.Runtime.Classes) {
+			return testCachePayload{}, errors.New("invalid saved class heap metadata")
+		}
+		for i, size := range sizes {
+			payload.Runtime.Classes[i].SetSavedHeapLineBytes(size)
+		}
 	}
 	if _, err := io.Copy(io.Discard, reader); err != nil {
 		return testCachePayload{}, err

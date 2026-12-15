@@ -1,0 +1,1 @@
+public class Trial { final List<Integer> values = new List<Integer>{2}; public String step() {values[+0]--; return 'value=' + values[0];}}

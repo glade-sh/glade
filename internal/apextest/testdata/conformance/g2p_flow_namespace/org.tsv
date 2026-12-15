@@ -1,0 +1,66 @@
+api	route	case	outcome	component_failures
+50.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Property 'flowTransactionModel' not valid in version 50.0"",""line"":3,""column"":18}]"
+50.0	metadata-deploy	flow-control	rejected	"[{""component"":""GfActionFlow"",""message"":""Property 'flowTransactionModel' not valid in version 50.0"",""line"":3,""column"":18}]"
+50.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Property 'flowTransactionModel' not valid in version 50.0"",""line"":3,""column"":18}]"
+50.0	metadata-deploy	flow-portable-control	accepted	[]
+50.0	metadata-deploy	flow-portable-missing	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+51.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+51.0	metadata-deploy	flow-control	accepted	[]
+51.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+51.0	metadata-deploy	flow-portable-control	accepted	[]
+51.0	metadata-deploy	flow-portable-missing	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+52.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+52.0	metadata-deploy	flow-control	accepted	[]
+52.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+52.0	metadata-deploy	flow-portable-control	accepted	[]
+52.0	metadata-deploy	flow-portable-missing	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+53.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+53.0	metadata-deploy	flow-control	accepted	[]
+53.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+53.0	metadata-deploy	flow-portable-control	accepted	[]
+53.0	metadata-deploy	flow-portable-missing	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+54.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+54.0	metadata-deploy	flow-control	accepted	[]
+54.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+55.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+55.0	metadata-deploy	flow-control	accepted	[]
+55.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+56.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+56.0	metadata-deploy	flow-control	accepted	[]
+56.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+57.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+57.0	metadata-deploy	flow-control	accepted	[]
+57.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+58.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+58.0	metadata-deploy	flow-control	accepted	[]
+58.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+59.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+59.0	metadata-deploy	flow-control	accepted	[]
+59.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+60.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+60.0	metadata-deploy	flow-control	accepted	[]
+60.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+61.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+61.0	metadata-deploy	flow-control	accepted	[]
+61.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+62.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+62.0	metadata-deploy	flow-control	accepted	[]
+62.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+63.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+63.0	metadata-deploy	flow-control	accepted	[]
+63.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+64.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+64.0	metadata-deploy	flow-control	accepted	[]
+64.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+65.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+65.0	metadata-deploy	flow-control	accepted	[]
+65.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+66.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+66.0	metadata-deploy	flow-control	accepted	[]
+66.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+67.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+67.0	metadata-deploy	flow-control	accepted	[]
+67.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+68.0	metadata-deploy	flow-active	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"
+68.0	metadata-deploy	flow-control	accepted	[]
+68.0	metadata-deploy	flow-draft	rejected	"[{""component"":""GfActionFlow"",""message"":""Run_It (Action) - We can't find the gfmissing__GfAction action. Verify that it's available and that you have the permissions and licenses required to use it.""}]"

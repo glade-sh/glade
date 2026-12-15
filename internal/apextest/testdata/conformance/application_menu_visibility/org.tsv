@@ -29,3 +29,163 @@ explicit-admin	68.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	
 app-only	62.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
 app-only	67.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
 app-only	68.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	50.0	absent	absent	absent
+no-app-assigned	50.0	absent	absent	absent
+default-profile	50.0	absent	absent	absent
+tab-only	50.0	absent	absent	absent
+default-admin	50.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	50.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	50.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	50.0	absent	absent	absent
+explicit-admin	50.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	50.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	51.0	absent	absent	absent
+no-app-assigned	51.0	absent	absent	absent
+default-profile	51.0	absent	absent	absent
+tab-only	51.0	absent	absent	absent
+default-admin	51.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	51.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	51.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	51.0	absent	absent	absent
+explicit-admin	51.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	51.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	52.0	absent	absent	absent
+no-app-assigned	52.0	absent	absent	absent
+default-profile	52.0	absent	absent	absent
+tab-only	52.0	absent	absent	absent
+default-admin	52.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	52.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	52.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	52.0	absent	absent	absent
+explicit-admin	52.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	52.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	53.0	absent	absent	absent
+no-app-assigned	53.0	absent	absent	absent
+default-profile	53.0	absent	absent	absent
+tab-only	53.0	absent	absent	absent
+default-admin	53.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	53.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	53.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	53.0	absent	absent	absent
+explicit-admin	53.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	53.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	54.0	absent	absent	absent
+no-app-assigned	54.0	absent	absent	absent
+default-profile	54.0	absent	absent	absent
+tab-only	54.0	absent	absent	absent
+default-admin	54.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	54.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	54.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	54.0	absent	absent	absent
+explicit-admin	54.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	54.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	55.0	absent	absent	absent
+no-app-assigned	55.0	absent	absent	absent
+default-profile	55.0	absent	absent	absent
+tab-only	55.0	absent	absent	absent
+default-admin	55.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	55.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	55.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	55.0	absent	absent	absent
+explicit-admin	55.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	55.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	56.0	absent	absent	absent
+no-app-assigned	56.0	absent	absent	absent
+default-profile	56.0	absent	absent	absent
+tab-only	56.0	absent	absent	absent
+default-admin	56.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	56.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	56.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	56.0	absent	absent	absent
+explicit-admin	56.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	56.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	57.0	absent	absent	absent
+no-app-assigned	57.0	absent	absent	absent
+default-profile	57.0	absent	absent	absent
+tab-only	57.0	absent	absent	absent
+default-admin	57.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	57.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	57.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	57.0	absent	absent	absent
+explicit-admin	57.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	57.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	58.0	absent	absent	absent
+no-app-assigned	58.0	absent	absent	absent
+default-profile	58.0	absent	absent	absent
+tab-only	58.0	absent	absent	absent
+default-admin	58.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	58.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	58.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	58.0	absent	absent	absent
+explicit-admin	58.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	58.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	59.0	absent	absent	absent
+no-app-assigned	59.0	absent	absent	absent
+default-profile	59.0	absent	absent	absent
+tab-only	59.0	absent	absent	absent
+default-admin	59.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	59.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	59.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	59.0	absent	absent	absent
+explicit-admin	59.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	59.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	60.0	absent	absent	absent
+no-app-assigned	60.0	absent	absent	absent
+default-profile	60.0	absent	absent	absent
+tab-only	60.0	absent	absent	absent
+default-admin	60.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	60.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	60.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	60.0	absent	absent	absent
+explicit-admin	60.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	60.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	61.0	absent	absent	absent
+no-app-assigned	61.0	absent	absent	absent
+default-profile	61.0	absent	absent	absent
+tab-only	61.0	absent	absent	absent
+default-admin	61.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	61.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	61.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	61.0	absent	absent	absent
+explicit-admin	61.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	61.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	63.0	absent	absent	absent
+no-app-assigned	63.0	absent	absent	absent
+default-profile	63.0	absent	absent	absent
+tab-only	63.0	absent	absent	absent
+default-admin	63.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	63.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	63.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	63.0	absent	absent	absent
+explicit-admin	63.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	63.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	64.0	absent	absent	absent
+no-app-assigned	64.0	absent	absent	absent
+default-profile	64.0	absent	absent	absent
+tab-only	64.0	absent	absent	absent
+default-admin	64.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	64.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	64.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	64.0	absent	absent	absent
+explicit-admin	64.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	64.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	65.0	absent	absent	absent
+no-app-assigned	65.0	absent	absent	absent
+default-profile	65.0	absent	absent	absent
+tab-only	65.0	absent	absent	absent
+default-admin	65.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	65.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	65.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	65.0	absent	absent	absent
+explicit-admin	65.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	65.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+no-app	66.0	absent	absent	absent
+no-app-assigned	66.0	absent	absent	absent
+default-profile	66.0	absent	absent	absent
+tab-only	66.0	absent	absent	absent
+default-admin	66.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+app-only	66.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+assigned	66.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+unassigned	66.0	absent	absent	absent
+explicit-admin	66.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet
+profile-grant	66.0	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet	SampleDesk|Sample Desk|TabSet

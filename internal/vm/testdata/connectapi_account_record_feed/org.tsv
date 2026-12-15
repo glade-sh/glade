@@ -1,0 +1,153 @@
+id	api	route	result
+post	50.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	50.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	50.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	50.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	50.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	50.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	50.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	50.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	51.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	51.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	51.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	51.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	51.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	51.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	51.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	51.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	52.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	52.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	52.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	52.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	52.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	52.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	52.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	52.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	53.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	53.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	53.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	53.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	53.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	53.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	53.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	53.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	54.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	54.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	54.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	54.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	54.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	54.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	54.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	54.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	55.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	55.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	55.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	55.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	55.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	55.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	55.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	55.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	56.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	56.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	56.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	56.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	56.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	56.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	56.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	56.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	57.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	57.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	57.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	57.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	57.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	57.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	57.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	57.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	58.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	58.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	58.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	58.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	58.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	58.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	58.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	58.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	59.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	59.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	59.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	59.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	59.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	59.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	59.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	59.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	60.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	60.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	60.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	60.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	60.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	60.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	60.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	60.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	61.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	61.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	61.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	61.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	61.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	61.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	61.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	61.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	62.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	62.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	62.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	62.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	62.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	62.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	62.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	62.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	63.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	63.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	63.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	63.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	63.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	63.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	63.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	63.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	64.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	64.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	64.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	64.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	64.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	64.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	64.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	64.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	65.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	65.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	65.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	65.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	65.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	65.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	65.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	65.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	66.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	66.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	66.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	66.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	66.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	66.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	66.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	66.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	67.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	67.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	67.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	67.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	67.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	67.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	67.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	67.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId
+post	68.0	execute-anonymous	OK|isFeedItem=true|parentMatches=true|bodyMatches=true|segmentMatches=true|storedMatches=true|type=TextPost
+post_missing	68.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|You posted to a group that has been deleted or archived.
+read	68.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_internal	68.0	execute-anonymous	OK|elements=1|matches=1|isFeedItem=true|parentMatches=true|storedMatches=true
+read_empty	68.0	execute-anonymous	OK|elements=0|matches=0|isFeedItem=false|parentMatches=false|storedMatches=false
+read_missing	68.0	execute-anonymous	ERR|ConnectApi.NotFoundException|Resource not found.
+read_bad	68.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Illegal value for parameter: 'subjectId': broken
+read_null	68.0	execute-anonymous	ERR|ConnectApi.ConnectApiException|Parameter required: subjectId

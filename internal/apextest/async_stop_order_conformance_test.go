@@ -26,20 +26,20 @@ func TestAsyncStopOrderNativeConformance(t *testing.T) {
 // a phase precedes the next phase; top-level Schedulables after batch
 // continuations; a throwing Queueable ends the drain.
 func TestAsyncStopMixNativeConformance(t *testing.T) {
-	runAsyncStopOrderRows(t, "async_stop_mix", "async_stop_mix", "StopOrderMixTest", 24)
+	runAsyncStopOrderRows(t, "async_stop_mix", "async_stop_mix", "StopOrderMixTest", 24, "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 // TestAsyncStopBatchBoundaryNativeConformance covers pre-start batches,
 // stateful Iterables, and stateful QueryLocators. NATIVE async_stop_boundary/
 // org.tsv:2-10 istest 62.0, 67.0 and 68.0.
 func TestAsyncStopBatchBoundaryNativeConformance(t *testing.T) {
-	runAsyncStopOrderRows(t, "async_stop_boundary", "async_stop_boundary", "StopBoundaryTest", 3, "62.0", "67.0", "68.0")
+	runAsyncStopOrderRows(t, "async_stop_boundary", "async_stop_boundary", "StopBoundaryTest", 3, "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 // TestAsyncStopBatchShapeNativeConformance replays shape observations at API
 // 62.0 and 67.0 from async_stop_shape/org.tsv.
 func TestAsyncStopBatchShapeNativeConformance(t *testing.T) {
-	runAsyncStopOrderRows(t, "async_stop_shape", "async_stop_boundary", "StopShapeTest", 8)
+	runAsyncStopOrderRows(t, "async_stop_shape", "async_stop_boundary", "StopShapeTest", 8, "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 func runAsyncStopOrderRows(t *testing.T, fixture, projectFixture, class string, perAPI int, apis ...string) {

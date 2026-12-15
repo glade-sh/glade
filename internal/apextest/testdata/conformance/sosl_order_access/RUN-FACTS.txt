@@ -27,3 +27,7 @@ Overload started: 2026-11-13T00:06:11Z
 Overload finished: 2026-11-13T00:08:00Z
 Overload sf: @salesforce/cli/2.157.8
 Overload cases.tsv sha256: c9c248c32e940799
+
+Additional live capture on 2026-12-07.
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0
+Deployed the three existing test class templates at each source API and used the existing object, profiles and permission sets. Ran the three anonymous controls and named methods at the same API.

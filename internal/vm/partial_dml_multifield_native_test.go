@@ -21,7 +21,7 @@ func TestPartialDMLMultifieldNativeRowMessage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 4 {
+	if len(rows) != 22 {
 		t.Fatalf("got %d rows", len(rows))
 	}
 	for _, row := range rows[1:] {

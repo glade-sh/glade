@@ -1,0 +1,21 @@
+Follow-up capture 2026-12-06
+
+Deployed the fixture metadata into a Developer scratch org created with PersonAccounts and assigned Cedar_Probe_Access. Ran the six named sentinel cases at source APIs 50.0–61.0, 63.0–66.0, and 68.0. Ran the existing combined anonymous case at each of those request APIs, calling CedarSave67 as the original case does. Both campaign scratch org deletions were verified before this capture was exported.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0
+Captured at: 2026-12-07
+Observed outcomes: ungranted-task-query.tsv
+
+Saved Task flow probe without Cedar_Probe_Access
+
+Deployed the existing fixture in a fresh Developer scratch org with PersonAccounts
+and Lightning Experience. The Dev Hub confirmed deletion after the runs.
+Verified zero Cedar_Probe_Access assignments. The saved class and test copies
+were verified through Tooling API at their respective source APIs, 50.0–66.0.
+Ran the named flow method synchronously with each matching request API. All
+17 calls reached the sentinel assertion and returned the Task lookup and
+after-save flow observations in ungranted-task-query.tsv. The 67.0 and 68.0
+rows carry forward the exact missing-column QueryException from the existing
+ungranted conformance test (4237e753d).

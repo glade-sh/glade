@@ -131,7 +131,8 @@ return '` + typeName + `:' + (boxed == null ? 'NULL' : String.valueOf(boxed));`
 
 func invokeConversion(t *testing.T, route, typeName, apiVersion string, args map[string]any) UIInvocationResult {
 	t.Helper()
-	program, err := CompileAnonymousWithOptions(lwcParamConversionBody(typeName), CompileOptions{APIVersion: apiVersion})
+	captureType := strings.TrimPrefix(strings.TrimPrefix(typeName, "System."), "Schema.")
+	program, err := CompileAnonymousWithOptions(lwcParamConversionBody(captureType), CompileOptions{APIVersion: apiVersion})
 	if err != nil {
 		t.Fatalf("%s: %v", typeName, err)
 	}
@@ -156,6 +157,42 @@ func invokeConversion(t *testing.T, route, typeName, apiVersion string, args map
 
 func TestLWCParameterConversionNative(t *testing.T) {
 	testParameterConversionNative(t, "lwc")
+}
+
+func TestLWCQualifiedParameterConversionNative(t *testing.T) {
+	byAPI := lwcParamConversionCells(t)
+	cases := []struct {
+		declaration string
+		cell        lwcParamCell
+	}{
+		{"System.Date", lwcParamCell{"Date", "str_date"}},
+		{"Schema.Account", lwcParamCell{"Account", "obj_sobj"}},
+		{"Schema.Account", lwcParamCell{"Account", "obj_sobj_wrong"}},
+	}
+	for _, api := range []string{"59.0", "67.0"} {
+		for _, route := range []string{"imperative", "imperative-cacheable", "aura"} {
+			for _, tc := range cases {
+				t.Run(api+"/"+route+"/"+tc.declaration+"/"+tc.cell.argName, func(t *testing.T) {
+					want, captured := byAPI[api][tc.cell]
+					args, found := lwcParamConversionArgs(t, tc.cell.argName)
+					if !captured || !found {
+						t.Fatal("missing native row or argument")
+					}
+					got := invokeConversion(t, route, tc.declaration, api, args)
+					if strings.HasPrefix(want, "error:Mismatched entity type.") {
+						if got.Success || got.Error == nil || got.Error.Type != "InvalidActionParameter" ||
+							!strings.HasPrefix(got.Error.Message, "Mismatched entity type.") {
+							t.Fatalf("got %#v, want an entity-mismatch error", got)
+						}
+						return
+					}
+					if !got.Success || got.ReturnValue != strings.TrimPrefix(want, "ok:") {
+						t.Fatalf("got success=%t value=%#v error=%v, want %s", got.Success, got.ReturnValue, got.Error, want)
+					}
+				})
+			}
+		}
+	}
 }
 
 // Native Aura components exercised the same parameter cases as LWC.

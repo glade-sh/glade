@@ -99,7 +99,7 @@ func TestExecuteAnonymousMultiHopCustomLookupNativeResponse(t *testing.T) {
 						request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 						response := httptest.NewRecorder()
 						handler.ServeHTTP(response, request)
-						got := decodeSOAPResult(t, response.Body.String())
+						got := decodeSOAPResult(t, response.Body.String(), apexSOAPNamespace)
 						if response.Code != http.StatusOK || got["compiled"] != "true" || got["success"] != "false" || got["compileProblem"] != "" || got["exceptionMessage"] != query.want {
 							t.Fatalf("SOAP HTTP %d, result=%v, want exceptionMessage %q", response.Code, got, query.want)
 						}

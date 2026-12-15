@@ -1,0 +1,1 @@
+@IsTest public class UserFieldStaticTest { @IsTest static void observe() { List<User> u = [SELECT UserPermissionsJigsawProspectingUser FROM User LIMIT 1]; System.assert(false, 'OBS|' + JSON.serialize(new Map<String,Object>{'static' => 'ok', 'rows' => u.size()})); } }

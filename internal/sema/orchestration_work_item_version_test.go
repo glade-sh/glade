@@ -1,11 +1,13 @@
 package sema
 
 import (
+	"encoding/json"
 	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -27,7 +29,7 @@ func TestOrchestrationWorkItemSourceVersionNativeConformance(t *testing.T) {
 	for _, row := range rows[1:] {
 		api, bundle, name := row[0], row[1], row[4]
 		file := name + ".cls"
-		if _, found := files[file]; !found || bundle != "apex" || api < "53.0" {
+		if _, found := files[file]; !found || bundle != "apex" {
 			continue
 		}
 		if _, found := expected[api]; !found {
@@ -37,8 +39,26 @@ func TestOrchestrationWorkItemSourceVersionNativeConformance(t *testing.T) {
 			expected[api] = append(expected[api], fmt.Sprintf("%s:%s:%s %s", file, row[5], row[6], row[7]))
 		}
 	}
-	if len(expected) != 16 || len(expected["53.0"]) != 2 {
+	if len(expected) != 19 || len(expected["53.0"]) != 2 ||
+		len(expected["50.0"]) != 14 || len(expected["51.0"]) != 14 || len(expected["52.0"]) != 14 {
 		t.Fatalf("missing native rejection or acceptance rows: %v", expected)
+	}
+	native := readQualifiedReceiverTSV(t, "../apextest/testdata/conformance/nulls_order_orchestration_workitem_parent/org.tsv", 4)
+	for _, row := range native[1:] {
+		var obs struct {
+			CompileError string `json:"compileError"`
+		}
+		if err := json.Unmarshal([]byte(row[3]), &obs); err != nil {
+			t.Fatal(err)
+		}
+		if obs.CompileError == "" {
+			continue
+		}
+		if !slices.ContainsFunc(expected[row[0]], func(problem string) bool {
+			return strings.HasSuffix(problem, " "+obs.CompileError)
+		}) {
+			t.Errorf("API %s missing orchestration probe compile error %q", row[0], obs.CompileError)
+		}
 	}
 	for _, api := range slices.Sorted(maps.Keys(expected)) {
 		t.Run(api, func(t *testing.T) {

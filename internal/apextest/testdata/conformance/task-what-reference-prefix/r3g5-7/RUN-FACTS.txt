@@ -1,0 +1,11 @@
+Salesforce native run
+
+Source API versions: 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+Route: saved Apex @IsTest G5TaskVectorProbe.compareEntireOrder.
+Metadata: G5CitrineTarget__c with activities enabled. The probe and helper
+were deployed at the class API in org.tsv and run through the API 68.0
+test endpoint. The probe compared full direct, dynamic, and helper vectors.
+The position is one-based. The remaining order was compared with the plain
+vector captured in the same scratch org before adding the custom object.

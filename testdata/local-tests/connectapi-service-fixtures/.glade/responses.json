@@ -1,0 +1,147 @@
+[
+  {
+    "id": "greeting-en",
+    "signature": "ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate(String, ConnectApi.EinsteinPromptTemplateGenerationsInput)",
+    "args": [
+      "LocalGreeting",
+      {
+        "additionalConfig": null,
+        "citationMode": null,
+        "includeMetrics": null,
+        "includeRenderConfiguration": null,
+        "inputParams": null,
+        "isPreview": null,
+        "provider": null,
+        "showGroundingMetadataInResolvedPrompt": null,
+        "tags": null,
+        "trustSettings": null,
+        "outputLanguage": "en"
+      }
+    ],
+    "result": {
+      "generations": [
+        {
+          "text": "Hello from the workshop."
+        }
+      ]
+    }
+  },
+  {
+    "id": "greeting-fr",
+    "signature": "ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate(String, ConnectApi.EinsteinPromptTemplateGenerationsInput)",
+    "args": [
+      "LocalGreeting",
+      {
+        "additionalConfig": null,
+        "citationMode": null,
+        "includeMetrics": null,
+        "includeRenderConfiguration": null,
+        "inputParams": null,
+        "isPreview": null,
+        "provider": null,
+        "showGroundingMetadataInResolvedPrompt": null,
+        "tags": null,
+        "trustSettings": null,
+        "outputLanguage": "fr"
+      }
+    ],
+    "result": {
+      "generations": [
+        {
+          "text": "Bonjour de l’atelier."
+        }
+      ]
+    }
+  },
+  {
+    "id": "greeting-default-version",
+    "signature": "ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate(String, String, ConnectApi.EinsteinPromptTemplateGenerationsInput)",
+    "args": [
+      "LocalGreeting",
+      null,
+      {
+        "additionalConfig": null,
+        "citationMode": null,
+        "includeMetrics": null,
+        "includeRenderConfiguration": null,
+        "inputParams": null,
+        "isPreview": null,
+        "provider": null,
+        "showGroundingMetadataInResolvedPrompt": null,
+        "tags": null,
+        "trustSettings": null,
+        "outputLanguage": "en"
+      }
+    ],
+    "result": {
+      "generations": [
+        {
+          "text": "Hello from the default version."
+        }
+      ]
+    }
+  },
+  {
+    "id": "greeting-error",
+    "signature": "ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate(String, ConnectApi.EinsteinPromptTemplateGenerationsInput)",
+    "args": [
+      "LocalGreeting",
+      {
+        "additionalConfig": null,
+        "citationMode": null,
+        "includeMetrics": null,
+        "includeRenderConfiguration": null,
+        "inputParams": null,
+        "isPreview": null,
+        "provider": null,
+        "showGroundingMetadataInResolvedPrompt": null,
+        "tags": null,
+        "trustSettings": null,
+        "outputLanguage": "offline"
+      }
+    ],
+    "error": "The local prompt is temporarily unavailable."
+  },
+  {
+    "id": "welcome-fr",
+    "signature": "ConnectApi.ManagedContent.getManagedContentByContentKeys(String, List<String>, Integer, Integer, String, String, Boolean)",
+    "args": [
+      null,
+      [
+        "welcome"
+      ],
+      0,
+      10,
+      "fr",
+      "news",
+      false
+    ],
+    "result": {
+      "items": [
+        {
+          "contentKey": "welcome",
+          "title": "Bienvenue",
+          "language": "fr"
+        }
+      ]
+    }
+  },
+  {
+    "id": "welcome-missing",
+    "signature": "ConnectApi.ManagedContent.getManagedContentByContentKeys(String, List<String>, Integer, Integer, String, String, Boolean)",
+    "args": [
+      null,
+      [
+        "welcome"
+      ],
+      0,
+      10,
+      "en",
+      "news",
+      false
+    ],
+    "result": {
+      "items": []
+    }
+  }
+]

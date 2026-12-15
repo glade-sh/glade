@@ -77,6 +77,7 @@ type heapCheckCache struct {
 	// shares with another root. staticTotal is the static part. Both come
 	// from the exact check.
 	containerTotal int
+	entryRecords   bool
 	// localLong and staticLong summarise the long strings scalar roots held
 	// at the exact check; the cache prices only while both are unchanged.
 	localLong, staticLong heapLongSig
@@ -224,7 +225,8 @@ func sameScope(a, b map[string]Value) bool {
 // statement and no unproven expression ran since the check, in this scope.
 func (vm *VM) heapCheckCurrent(instructions int) bool {
 	c := &vm.heapCheck
-	return c.valid && c.evalSeq == vm.heapEvalSeq && c.instructions == instructions && sameScope(c.scope, vm.Globals)
+	return c.valid && c.evalSeq == vm.heapEvalSeq && c.instructions == instructions &&
+		sameScope(c.scope, vm.Globals) && c.entryRecords == vm.inHeapSampleEntry()
 }
 
 // planHeapStatement classifies inst before it runs. It must be called after
@@ -369,7 +371,7 @@ var heapPureBinaryOperators = map[string]bool{
 }
 
 // heapPureExpr reports whether expr only reads literals, scalar locals and
-// scalar fields of record locals (heapRecordFieldRead) through operators. Such an expression cannot run Apex code (no call, and
+// scalar fields of record locals (heapRecordFieldKind) through operators. Such an expression cannot run Apex code (no call, and
 // scalar operands never reach equals, compareTo or toString) and writes
 // nothing.
 func (vm *VM) heapPureExpr(expr ir.Expr) bool {
@@ -377,7 +379,7 @@ func (vm *VM) heapPureExpr(expr ir.Expr) bool {
 	case ir.ExprLiteral:
 		return true
 	case ir.ExprVariable:
-		if vm.heapScalarLocal(expr.Name) || vm.heapRecordFieldRead(expr.Name) {
+		if vm.heapScalarLocal(expr.Name) || vm.heapRecordFieldKind(expr.Name) != "" {
 			return true
 		}
 		if !heapLocalName(expr.Name) {
@@ -578,25 +580,22 @@ func (vm *VM) heapLeafRead(expr ir.Expr) bool {
 	return ok && def.Type == storage.FieldID && !looksManagedQualifiedType(record.Type)
 }
 
-// heapRecordFieldRead matches root.Field on a record local whose field map
-// already holds a scalar under that exact, canonical name. The read then
-// returns the stored value: it takes none of the lazy paths that can fill the
-// map (missing, unqueried or relationship fields), so it writes nothing and
-// runs no Apex code.
-func (vm *VM) heapRecordFieldRead(name string) bool {
+// heapRecordFieldKind recognizes a stored scalar on a record local. Such
+// reads do not take the lazy field paths that fill in the record backing.
+func (vm *VM) heapRecordFieldKind(name string) ValueKind {
 	root, field, ok := strings.Cut(name, ".")
 	if !ok || !heapLocalName(root) || !heapLocalName(field) {
-		return false
+		return ""
 	}
 	record, ok := vm.heapRecordLocal(root)
 	if !ok {
-		return false
+		return ""
 	}
-	value, present := record.Fields[field]
-	if !present || !heapScalarKind(value.Kind) {
-		return false
+	if value, present := record.Fields[field]; present && heapScalarKind(value.Kind) &&
+		vm.packageTwinFieldName(record, field) == field && vm.resolveSObjectFieldName(record.Type, field) == field {
+		return value.Kind
 	}
-	return vm.resolveSObjectFieldName(record.Type, field) == field
+	return ""
 }
 
 // heapSharedIDRead matches root.Field on a record local whose field holds an
@@ -843,6 +842,8 @@ func (vm *VM) heapTreeSize(value Value) int {
 	if c.itemSeen == nil {
 		c.itemSeen = newHeapVisitSet()
 	}
+	c.itemSeen.entryRecords = c.entryRecords
+	vm.heapQueueableRoots.visit(c.itemSeen)
 	size := approxValueSizeSeen(value, c.itemSeen)
 	c.long = c.long || c.itemSeen.long
 	if c.itemSeen.size() > 64 {
@@ -1306,6 +1307,8 @@ func (vm *VM) heapFreshItemSize(item Value, refMark uint64, shared []uint64) (in
 	for _, ref := range shared {
 		c.itemSeen.visitRef(ref, heapObjectBit)
 	}
+	c.itemSeen.entryRecords = c.entryRecords
+	vm.heapQueueableRoots.visit(c.itemSeen)
 	size := approxValueSizeSeen(item, c.itemSeen)
 	c.long = c.long || c.itemSeen.long
 	if c.itemSeen.size() > 64 {
@@ -1379,6 +1382,13 @@ func (vm *VM) heapSizeAndArm() int {
 	clear(c.loopVars)
 	c.long = false
 	c.windowMark = nextValueRef.Load()
+	// The static snapshot is captured separately below, so read the frame
+	// state directly: a snapshot priced by frame is stale in another frame.
+	entryRecords := vm.inHeapSampleEntry()
+	if c.statics != nil && c.statics.byFrame && c.entryRecords != entryRecords {
+		c.statics = nil
+	}
+	c.entryRecords = entryRecords
 	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
 		vm.buildStaticHeapFlat()
 	}
@@ -1418,6 +1428,9 @@ func (vm *VM) heapSizeAndArm() int {
 	} else {
 		if snapshot != nil {
 			seen.clear()
+			vm.heapQueueableRoots.visit(seen)
+			seen.entryRecords = c.entryRecords
+			seen.describeShares = vm.describeTokenShares
 			localTotal = heapLocalSize(vm.Globals, seen)
 		}
 		// While a separate capture waits to retry, try one during this same

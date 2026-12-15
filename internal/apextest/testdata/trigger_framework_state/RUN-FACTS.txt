@@ -1,3 +1,9 @@
 2026-12-02. INCONCLUSIVE for the requested version sweep.
 
 The checked-in C11Cells class provides the named tests, but the six anonymous programs are missing. At API 50, rebuilding the two anonymous hierarchy-default probes from C11Cells produced different results depending on whether C11Seed had already run. The existing rows and tests do not establish the original setup order. The existing org.tsv rows were preserved. The shared Developer scratch org was deleted and its deletion verified.
+
+The named tests ran against the checked-in C11 project with the Apex classes and trigger
+deployed at the captured source API. The anonymous controls were reconstructed from C11Cells,
+C11Handler, and C11Seed, and ran at the request API with C11Access assigned and saved metadata
+at API 68.0. The defaults controls roll back removal of the org hierarchy seed so it remains
+visible in the seeded visibility control.

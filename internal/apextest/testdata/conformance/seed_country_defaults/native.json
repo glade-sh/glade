@@ -1,0 +1,11 @@
+[
+  {
+    "debug": [
+      "OBS&#124;{\"dayName\":\"Sunday\",\"formatGmt\":\"23.11.2025 22:30\",\"orgRow\":{\"Country\":\"US\",\"TimeZoneSidKey\":\"America/Los_Angeles\",\"LanguageLocaleKey\":\"en_US\",\"DefaultLocaleSidKey\":\"en_US\"},\"userRow\":{\"Country\":\"US\",\"TimeZoneSidKey\":\"America/Los_Angeles\",\"LanguageLocaleKey\":\"en_US\",\"LocaleSidKey\":\"en_US\"},\"timeZone\":\"America/Los_Angeles\",\"language\":\"en_US\",\"locale\":\"en_US\",\"timeFormat\":\"14:30:00.000Z\",\"decimalToString\":\"1234.5\",\"integerFormat\":\"1,234,567\",\"decimalFormat\":\"1,234,567.891\",\"datetimeParseUs\":\"System.TypeException:Invalid date/time: 12/19/2024 12:49 PM\",\"datetimeParse\":\"System.TypeException:Invalid date/time: 19.12.2024 12:49\",\"dateParseSlash\":\"2024-12-19\",\"dateParse\":\"System.TypeException:Invalid date: 19.12.2024\",\"datetimeMonthName\":\"December Thursday\",\"datetimeCustom\":\"23.11.2025, kl 14:30\",\"eveningFormat\":\"11/23/2025, 2:30 PM\",\"datetimeFormat\":\"12/19/2024, 12:49 PM\",\"dateFormat\":\"12/19/2024\"}"
+    ],
+    "exception_type": null,
+    "message": null,
+    "method": "probe",
+    "status": "pass"
+  }
+]

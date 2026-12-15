@@ -1,0 +1,28 @@
+Captured on 2026-12-02 on one disposable Enterprise scratch org.
+QuillFixture, the private lookup children, the controlled-by-parent details,
+and QuillRead come from the r4g2_child_query project. QuillExtra grants the
+reader access to the standard Case lookup and the recursive custom lookup.
+Case organization-wide sharing is private.
+
+Each saved test created an isolated reader on the Minimum Access profile,
+seeded two visible parents, and checked direct visibility of two parents and
+four private children before querying. Each capture was emitted through an
+intentional assertion containing G2P| and a JSON object. The oracle retains
+the complete object. Rows 593 use a driver at API 68.0 calling a saved helper
+compiled at the indicated API 9.0 through 49.0.
+
+The initial nested fixture failed while updating lookup fields at APIs 67.0
+and 68.0. The final fixture performs the seed update explicitly in system
+mode. In the first standard Case capture the reader could see a Case but
+could not traverse the Cases relationship. The final permission set grants
+Case.ContactId, and the fixture resolves its relationship through describe.
+Salesforce reran the final 588 and 589 classes at all APIs 50.0 through 68.0.
+
+For 585, ordinary DML as each actor invoked the before-insert trigger
+outside a test. Its addError observation includes direct visibility counts
+and results from nineteen saved helpers at source APIs 50.0 through 68.0.
+The restricted Standard User had QuillRead and owned four of six children.
+The administrator had QuillRead and could see all six. Both saw two parents.
+The attempted probe parent insert was rolled back.
+The metadata deployment diagnostics for class APIs 1.0 through 8.0 and the accepted 9.0 boundary are in ../g2p_source_versions/org.tsv.
+Native capture on 2026-12-02 used one scratch org. After deletion, the Dev Hub reported Deleted and returned zero matching ActiveScratchOrg records.

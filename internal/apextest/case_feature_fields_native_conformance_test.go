@@ -1,8 +1,10 @@
 package apextest
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -35,8 +37,11 @@ func TestCaseFeatureFieldsNativeConformance(t *testing.T) {
 	}
 	for _, capture := range captures {
 		rows := readNativeTSV(t, filepath.Join(base, capture, "org.tsv"))
-		for _, api := range []string{"62.0", "67.0"} {
-			capture, api := capture, api
+		apis := map[string]bool{}
+		for _, row := range rows {
+			apis[row["api"]] = true
+		}
+		for _, api := range slices.Sorted(maps.Keys(apis)) {
 			runConformanceAPIVersion(t, capture+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -46,7 +51,7 @@ func TestCaseFeatureFieldsNativeConformance(t *testing.T) {
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 				for _, row := range rows {
 					id := row["id"]
-					if row["api"] != api || !(strings.HasPrefix(id, "Language_") || strings.HasPrefix(id, "Connection") || strings.HasPrefix(id, "Division_")) {
+					if row["api"] != api || (id != "SourceId_soql" && (api == "62.0" || api == "67.0") && !(strings.HasPrefix(id, "Language_") || strings.HasPrefix(id, "Connection") || strings.HasPrefix(id, "Division_"))) {
 						continue
 					}
 					raw, err := os.ReadFile(filepath.Join(base, capture, "cases", id+".apex"))
@@ -60,6 +65,11 @@ func TestCaseFeatureFieldsNativeConformance(t *testing.T) {
 					case strings.HasPrefix(outcome, "CE|"):
 						if !analysis.HasErrors() {
 							t.Errorf("%s: native compile error %q; Glade compiled", id, outcome)
+						} else if id == "SourceId_soql" {
+							want := strings.Join(strings.Fields(strings.TrimPrefix(outcome, "CE|")), " ")
+							if len(analysis.Diagnostics) != 1 || strings.Join(strings.Fields(analysis.Diagnostics[0].Message), " ") != want {
+								t.Errorf("%s: native %q; Glade diagnostics %v", id, want, analysis.Diagnostics)
+							}
 						}
 						continue
 					case analysis.HasErrors():

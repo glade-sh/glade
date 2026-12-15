@@ -119,3 +119,58 @@ System.assertEquals(LoggingLevel.ProjectOnly, levels[0]);`
 		})
 	}
 }
+
+func TestToolingExecuteAnonymousUsesVerifiedClassBody(t *testing.T) {
+	for _, target := range []string{"Account", "AuthProvider"} {
+		t.Run(target, func(t *testing.T) {
+			root := t.TempDir()
+			writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+			class := filepath.Join(root, "force-app/main/default/classes/Factory.cls")
+			writeFactory := func(object string) {
+				writeServerTestFile(t, class, "public class Factory { public static void hint() { "+object+" link; Snapshot__c row = new Snapshot__c(Link__c = link.Id); } }")
+			}
+			writeFactory(target)
+			p, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			org := testOrg()
+			handler := New(&org)
+			index := typesys.Build(p, gladeschema.Schema{Objects: []gladeschema.Object{{Name: "Snapshot__c", Partial: true}}})
+			handler.SetProjectIndex(index)
+			if handler.runtimeErr != nil {
+				t.Fatal(handler.runtimeErr)
+			}
+			if target == "Account" {
+				writeFactory("AuthProvider")
+			} else {
+				writeFactory("Account")
+			}
+			body := []byte("Snapshot__c row = null; if (false) { insert row.Link__r; }")
+			got := toolingDeclarationResponse(t, handler, "tooling-rest", "67.0", body)
+			if target == "Account" && (got["compiled"] != "true" || got["success"] != "true") {
+				t.Fatalf("verified Account relationship rejected: %v", got)
+			}
+			if target == "AuthProvider" && (got["compiled"] != "false" || got["compileProblem"] != "DML operation Insert not allowed on AuthProvider") {
+				t.Fatalf("want verified AuthProvider refusal: %v", got)
+			}
+			previous := handler.runtime
+			if err := handler.SetProjectIndex(*handler.Index); err == nil || !strings.Contains(err.Error(), "source snapshot mismatch") {
+				t.Errorf("different index and runtime source generations: %v", err)
+			}
+			writeFactory(target)
+			writeServerTestFile(t, class+"-meta.xml", "<ApexClass><apiVersion>62.0</apiVersion></ApexClass>")
+			if err := handler.SetProjectIndex(*handler.Index); err == nil || !strings.Contains(err.Error(), class+"-meta.xml") {
+				t.Fatalf("different index and runtime API generations: %v", err)
+			}
+			if handler.runtime != previous || handler.runtimeErr != nil || handler.runtime == nil {
+				t.Fatal("snapshot drift replaced the last valid runtime")
+			}
+			fresh := New(&org)
+			defer fresh.Close()
+			if err := fresh.SetProjectIndex(index); err != nil || fresh.runtime == nil || fresh.runtimeErr != nil {
+				t.Fatalf("first installation after save: %v, runtime error: %v", err, fresh.runtimeErr)
+			}
+		})
+	}
+}

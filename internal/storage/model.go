@@ -43,6 +43,22 @@ func ResolveRESTAPIVersion(raw string) (string, error) {
 	return version, nil
 }
 
+// NormalizeTestToolingAPIVersion validates the optional Tooling API request
+// version used to run named Apex tests. It is independent of the org REST API.
+func NormalizeTestToolingAPIVersion(raw string) (string, error) {
+	if strings.TrimSpace(raw) == "" {
+		return "", nil
+	}
+	raw = NormalizeRESTAPIVersion(raw)
+	majorText, minorText, found := strings.Cut(raw, ".")
+	major, majorOK := unsignedRESTVersionComponent(majorText)
+	minor, minorOK := unsignedRESTVersionComponent(minorText)
+	if !found || !majorOK || !minorOK || major < 50 || major > 68 || minor != 0 {
+		return "", fmt.Errorf("unsupported Tooling API version %q for Apex tests (50.0 through 68.0)", raw)
+	}
+	return fmt.Sprintf("%d.0", major), nil
+}
+
 func IsSupportedRESTAPIVersion(raw string) bool {
 	version, err := ResolveRESTAPIVersion(raw)
 	return err == nil && slices.Contains(SupportedRESTAPIVersions, version)
@@ -97,11 +113,16 @@ func (h *SummaryHold) Drop(key string) {
 // keeps request data out of Gob's OrgState descriptor as well as JSON.
 type orgQueryContext struct {
 	RESTQueryVersion        string
+	ToolingQueryVersion     string
 	formulaUserID           ID
 	formulaPermissionFields map[string]Value
+	// Sharing can further restrict the materialized read view.
+	siteDetailMaterialized bool
 }
 
 type OrgState struct {
+	// The Tooling request version belongs to the running named test.
+	testToolingAPIVersion string
 	// TestProjectHasNoPackages records a loaded test project's empty dependency
 	// inventory. An unspecified or unresolved inventory leaves it false.
 	TestProjectHasNoPackages   bool                       `json:"-"`
@@ -161,6 +182,7 @@ type OrgState struct {
 	RuntimeSchemaStamp      string `json:"-"`
 
 	objectNameCache                 *sync.Map
+	spreadLookupWriteLocked         bool // only on the local value installing schema during a name lookup
 	keyPrefixesValidated            bool
 	lazyStandardSpread              bool
 	legacySpreadCompleted           *atomic.Bool // shared only by clones of this lazy seed
@@ -182,6 +204,16 @@ type OrgState struct {
 	// may share it.
 	spreadInstalled map[string]installedSpreadDefinition
 	spreadExplicit  map[string]bool
+}
+
+// SetTestToolingAPIVersion sets the normalized request version on the run's private org.
+func (o *OrgState) SetTestToolingAPIVersion(version string) {
+	o.testToolingAPIVersion = version
+}
+
+// TestToolingAPIVersion returns the Tooling request version for this test run.
+func (o *OrgState) TestToolingAPIVersion() string {
+	return o.testToolingAPIVersion
 }
 
 type orgRuntimeGeneration struct {
@@ -309,6 +341,10 @@ const UnrestrictedApplicationMenuGrant ID = ""
 type MetadataRegistry struct {
 	// ToolingRecords holds immutable local API writes separately from project files.
 	ToolingRecords []SavedToolingRecord `json:"toolingRecords,omitempty"`
+
+	// DefaultContactInsertRule enables the plain Developer Contact insert
+	// behavior when the project has no explicit standard duplicate rule setting.
+	DefaultContactInsertRule bool `json:"-"`
 
 	// ApplicationMenuGrants maps deployed application IDs to the
 	// profile-owned or assignable permission sets that make the app visible.
@@ -530,6 +566,7 @@ type DataWeaveResourceMetadata struct {
 	Namespace    string `json:"namespace,omitempty"`
 	Content      string `json:"content"`
 	APIVersion   string `json:"apiVersion,omitempty"`
+	IsGlobal     bool   `json:"isGlobal,omitempty"`
 	ContentPath  string `json:"contentPath,omitempty"`
 	MetadataPath string `json:"metadataPath,omitempty"`
 }
@@ -650,6 +687,10 @@ type ObjectDefinition struct {
 	FlowRules         []FlowRule         `json:"flowRules,omitempty"`
 	Indexes           []IndexDefinition  `json:"indexes,omitempty"`
 	Metadata          map[string]string  `json:"metadata,omitempty"`
+
+	// DeploymentOrdinal records the object's position in the input schema.
+	// Zero means the deployment position is unknown.
+	DeploymentOrdinal int `json:"deploymentOrdinal,omitempty"`
 
 	// CompleteFieldSnapshot records an explicit, verified project field inventory.
 	CompleteFieldSnapshot bool `json:"completeFieldSnapshot,omitempty"`
@@ -925,6 +966,7 @@ type FlowRule struct {
 	DoesRequireRecordChangedToMeetCriteria bool   `json:"doesRequireRecordChangedToMeetCriteria,omitempty"`
 	RecordTriggerType                      string `json:"recordTriggerType,omitempty"`
 	TriggerOrder                           int    `json:"triggerOrder,omitempty"`
+	ProcessRegistrationOrder               int    `json:"processRegistrationOrder,omitempty"`
 	RunInMode                              string `json:"runInMode,omitempty"`
 	Formula                                string `json:"formula,omitempty"`
 	// CoreEntryFilterLogic distinguishes a generated start-filter formula from an arbitrary formula.
@@ -1456,6 +1498,9 @@ type Record struct {
 	// by a write for record resources that distinguish the two.
 	InsertDefaults map[string]Value `json:"insertDefaults,omitempty"`
 
+	// FeedItemBodySegments retains typed mentions in an otherwise plain FeedItem.Body.
+	FeedItemBodySegments []FeedItemBodySegment `json:"feedItemBodySegments,omitempty"`
+
 	// ClearedReferences retains optional lookups cleared by parent deletion.
 	ClearedReferences map[string]ClearedReference `json:"clearedReferences,omitempty"`
 }
@@ -1634,6 +1679,12 @@ func IsManualShare(share Record) bool {
 		return strings.EqualFold(cause.String, "Manual")
 	}
 	return strings.EqualFold(share.Object, "CaseShare") && !share.HasExplicitNull("RowCause")
+}
+
+// FeedItemBodySegment stores the visible text and, for a mention, its User ID.
+type FeedItemBodySegment struct {
+	Text   string `json:"text"`
+	UserID ID     `json:"userId,omitempty"`
 }
 
 type SystemFields struct {
@@ -1853,16 +1904,21 @@ func defaultPicklistValueForRecordType(definition ObjectDefinition, record Recor
 	if recordTypeID == "" {
 		return Value{}, false
 	}
-	for _, recordType := range definition.RecordTypes {
-		if !IDsEqual(recordType.ID, ID(recordTypeID)) {
-			continue
-		}
-		for name, value := range recordType.PicklistDefaults {
-			if strings.EqualFold(name, field.APIName) && strings.TrimSpace(value) != "" {
-				return StringValue(value), true
-			}
-		}
+	index := slices.IndexFunc(definition.RecordTypes, func(recordType RecordTypeInfo) bool {
+		return recordType.ID == ID(recordTypeID)
+	})
+	if index < 0 {
+		index = slices.IndexFunc(definition.RecordTypes, func(recordType RecordTypeInfo) bool {
+			return IDsEqual(recordType.ID, ID(recordTypeID))
+		})
+	}
+	if index < 0 {
 		return Value{}, false
+	}
+	for name, value := range definition.RecordTypes[index].PicklistDefaults {
+		if strings.EqualFold(name, field.APIName) && strings.TrimSpace(value) != "" {
+			return StringValue(value), true
+		}
 	}
 	return Value{}, false
 }
@@ -2080,16 +2136,41 @@ func StripNamespaceToken(namespace, name string) string {
 // ResolveVisibleObjectName keeps route lookups at the source spread's
 // original visibility while allowing the physical inventory to be completed.
 func ResolveVisibleObjectName(org OrgState, name string) (string, bool) {
-	if org.SuppressesSpreadObject(name) {
-		return "", false
-	}
-	return ResolveObjectName(org, name)
+	return lookupObjectName(org, name, true)
 }
 
+// ResolveObjectName installs a cold source-backed definition in the caller's
+// Objects map before returning its name.
 func ResolveObjectName(org OrgState, name string) (string, bool) {
-	if org.StandardSpread != "" {
-		// Objects is shared by value copies, so this installs for the caller.
-		installSpreadObject(&org, name)
+	return lookupObjectName(org, name, false)
+}
+
+func lookupObjectName(org OrgState, name string, visibleOnly bool) (string, bool) {
+	if org.StandardSpread != "" && !org.spreadLookupWriteLocked {
+		mu := spreadLookupLock(org.Objects)
+		mu.RLock()
+		if _, owed := spreadObjectOwed(&org, name); owed {
+			mu.RUnlock()
+			mu.Lock()
+			defer mu.Unlock()
+			// Feature recovery can resolve Organization again on this value.
+			org.spreadLookupWriteLocked = true
+		} else {
+			defer mu.RUnlock()
+		}
+	}
+	if visibleOnly && org.SuppressesSpreadObject(name) {
+		return "", false
+	}
+	if org.spreadLookupWriteLocked {
+		// Another lookup may have installed the table while we changed locks.
+		if _, owed := spreadObjectOwed(&org, name); owed {
+			if org.Features == nil {
+				// Only the owner can clear the flags and store the recovered profile.
+				org.resolveLegacyFeatureProfile()
+			}
+			installSpreadObject(&org, name)
+		}
 	}
 	org.objectNameCache = ownedObjectNameCache(org)
 	cacheKey := strings.ToLower(strings.TrimSpace(org.Namespace)) + "|" + strconv.Itoa(len(org.Objects)) + "|" + strings.ToLower(strings.TrimSpace(name))
@@ -2228,11 +2309,6 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 		return name, true
 	}
 	stripped := StripNamespaceToken(namespace, name)
-	if stripped != name {
-		if _, ok := definition.Fields[stripped]; ok {
-			return stripped, true
-		}
-	}
 	if resolved, ok := resolveLocationComponentField(definition, namespace, name); ok {
 		return resolved, true
 	}
@@ -2245,9 +2321,28 @@ func ResolveFieldName(definition ObjectDefinition, namespace, name string) (stri
 		}
 		prefixed = component
 	}
+	// Match the qualified spelling first, then the literal spelling, then
+	// the namespace-stripped fallback. Apply that order independent of case.
+	spellings := [...]string{prefixed, name, stripped}
+	var matches [len(spellings)]string
 	for candidate := range definition.Fields {
-		if strings.EqualFold(candidate, name) || strings.EqualFold(candidate, prefixed) || strings.EqualFold(candidate, stripped) {
-			return candidate, true
+		for index, spelling := range spellings {
+			if strings.EqualFold(candidate, spelling) {
+				if matches[index] == "" || candidate < matches[index] {
+					matches[index] = candidate
+				}
+				break
+			}
+		}
+	}
+	for index, match := range matches {
+		if index == 2 && stripped != name {
+			if _, exact := definition.Fields[stripped]; exact {
+				return stripped, true
+			}
+		}
+		if match != "" {
+			return match, true
 		}
 	}
 	namespaced := hasNamespaceToken(name)
@@ -2527,6 +2622,7 @@ func IsCustomSettingObject(org OrgState, name string) bool {
 func (r Record) Clone() Record {
 	out := r
 	out.QueryRelationshipIDs = maps.Clone(r.QueryRelationshipIDs)
+	out.FeedItemBodySegments = slices.Clone(r.FeedItemBodySegments)
 	if r.AssignmentRule != nil {
 		selection := *r.AssignmentRule
 		out.AssignmentRule = &selection
@@ -2979,6 +3075,8 @@ func (o OrgState) Clone() OrgState {
 // its own, as Clone does.
 func (o OrgState) CloneObjectsShallow(extra int) OrgState {
 	out := o
+	// A lazy install can rekey a saved table and its ID cursor.
+	out.IDSequences = maps.Clone(o.IDSequences)
 	out.SingleEmailRemaining = cloneSampledBalance(o.SingleEmailRemaining)
 	out.StandardSpreadHiddenAccess = cloneSpreadHiddenAccess(o.StandardSpreadHiddenAccess)
 	out.StandardSpreadHiddenDefinitions = cloneSpreadHiddenDefinitions(o.StandardSpreadHiddenDefinitions)

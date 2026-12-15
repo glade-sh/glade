@@ -6,13 +6,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -20,258 +19,385 @@ import (
 	"github.com/glade-sh/glade/internal/dataweave"
 )
 
+const dataWeaveInstallGuidance = "Run glade toolchain install dataweave --engine-from <executable-or-directory> with a trusted glade-dataweave helper."
+
+// ErrDataWeaveToolchainMissing indicates that the selected Glade home has no DataWeave installation.
+var ErrDataWeaveToolchainMissing = errors.New("DataWeave toolchain is missing. " + dataWeaveInstallGuidance)
+
+const dataWeaveManifestName = "installation.json"
+
 type dataWeaveInstallation struct {
-	AdapterKey   string                  `json:"adapterKey"`
-	Version      int                     `json:"version"`
-	Identity     dataweave.BuildIdentity `json:"identity"`
-	JavaHome     string                  `json:"javaHome"`
-	JavaPath     string                  `json:"javaPath"`
-	JavacPath    string                  `json:"javacPath"`
-	JavaSHA256   string                  `json:"javaSHA256"`
-	JavacSHA256  string                  `json:"javacSHA256"`
-	JavaVersion  string                  `json:"javaVersion"`
-	JavacVersion string                  `json:"javacVersion"`
-	AdapterFiles map[string]string       `json:"adapterFiles"`
+	Version       int    `json:"version"`
+	EngineVersion string `json:"engineVersion"`
+	EngineSHA256  string `json:"engineSHA256"`
 }
 
 // DataWeaveToolchainStatus describes a verified installation without downloading.
 type DataWeaveToolchainStatus struct {
-	OK              bool   `json:"ok"`
-	Path            string `json:"path"`
-	Detail          string `json:"detail"`
-	EngineVersion   string `json:"engineVersion"`
-	JavaPath        string `json:"javaPath,omitempty"`
-	JavaVersion     string `json:"javaVersion,omitempty"`
-	AdapterBuildKey string `json:"adapterBuildKey,omitempty"`
+	OK            bool   `json:"ok"`
+	Path          string `json:"path"`
+	Detail        string `json:"detail"`
+	EngineVersion string `json:"engineVersion"`
+	EnginePath    string `json:"enginePath,omitempty"`
+	EngineSHA256  string `json:"engineSHA256,omitempty"`
 }
 
 func dataWeaveDirectory() string {
-	root := ""
 	for _, name := range []string{"GLADE_HOME", "GLADE_ROOT"} {
-		if value := strings.TrimSpace(os.Getenv(name)); value != "" {
-			root = value
-			break
+		if root := strings.TrimSpace(os.Getenv(name)); root != "" {
+			return filepath.Join(root, "toolchains", "dataweave", dataweave.EngineVersion)
 		}
 	}
-	if root == "" {
-		root = UserShareDir()
-	}
-	return filepath.Join(root, "toolchains", "dataweave", dataweave.EngineVersion)
+	return filepath.Join(UserShareDir(), "toolchains", "dataweave", dataweave.EngineVersion)
 }
 
-// InstallDataWeave explicitly provisions the pinned engine and compiles the owned
-// adapter using a caller-selected Java17 JDK. No Java distribution is downloaded.
-func InstallDataWeave(ctx context.Context, javaHome string) (DataWeaveToolchainStatus, error) {
-	root, err := filepath.Abs(dataWeaveDirectory())
-	if err != nil {
+// InstallDataWeave installs the matching helper explicitly requested by the user.
+func InstallDataWeave(ctx context.Context) (DataWeaveToolchainStatus, error) {
+	if err := ctx.Err(); err != nil {
 		return DataWeaveToolchainStatus{}, err
 	}
-	if strings.TrimSpace(javaHome) == "" {
-		return DataWeaveToolchainStatus{}, fmt.Errorf("DataWeave installation requires --java-home pointing to a Java17 JDK")
+	checksum := dataweave.ReleaseSHA256
+	if !validDataWeaveSHA256(checksum) {
+		return DataWeaveToolchainStatus{}, fmt.Errorf("this Glade build has no managed DataWeave helper. %s", dataWeaveInstallGuidance)
 	}
-	javaHome, err = filepath.Abs(javaHome)
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	javaHome, err = filepath.EvalSymlinks(javaHome)
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	suffix := ""
-	if runtime.GOOS == "windows" {
-		suffix = ".exe"
-	}
-	java := filepath.Join(javaHome, "bin", "java"+suffix)
-	javac := filepath.Join(javaHome, "bin", "javac"+suffix)
-	javaVersion, err := java17Version(ctx, java, "-version")
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	javacVersion, err := java17Version(ctx, javac, "-version")
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	javaHash, err := dataWeaveFileHash(java)
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	javacHash, err := dataWeaveFileHash(javac)
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	identity := dataweave.Identity()
-	adapterKey := dataWeaveAdapterKey(identity, javacHash)
-	classPath, err := dataweave.InstallEngine(ctx, filepath.Join(root, "engine"))
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	adapter := filepath.Join(root, "adapters", adapterKey)
-	if err := os.MkdirAll(filepath.Dir(adapter), 0700); err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	stage, err := os.MkdirTemp(filepath.Dir(adapter), ".compile-")
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	defer os.RemoveAll(stage)
-	compileCtx, cancelCompile := context.WithTimeout(ctx, 30*time.Second)
-	defer cancelCompile()
-	if err := dataweave.CompileAdapter(compileCtx, javac, classPath, stage); err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	files, err := dataWeaveAdapterFiles(stage)
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	if _, err := os.Stat(adapter); os.IsNotExist(err) {
-		if err := os.Rename(stage, adapter); err != nil {
-			return DataWeaveToolchainStatus{}, err
-		}
-	} else if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	} else {
-		if err := verifyDataWeaveAdapter(adapter, files); err != nil {
-			return DataWeaveToolchainStatus{}, fmt.Errorf("existing DataWeave adapter differs from selected JDK output: %w", err)
+	if path, err := os.Executable(); err == nil {
+		source, err := managedDataWeaveSource(path, checksum)
+		if err == nil && dataweave.VerifyExecutable(source, checksum) == nil {
+			return installDataWeave(ctx, source, checksum)
 		}
 	}
-	manifest := dataWeaveInstallation{AdapterKey: adapterKey, Version: 1, Identity: identity, JavaHome: javaHome, JavaPath: java, JavacPath: javac, JavaSHA256: javaHash, JavacSHA256: javacHash, JavaVersion: javaVersion, JavacVersion: javacVersion, AdapterFiles: files}
-	payload, err := json.MarshalIndent(manifest, "", "  ")
+	status, err := downloadDataWeaveRelease(ctx, dataweave.ReleaseURL, checksum)
 	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	tmp, err := os.CreateTemp(root, ".installation-")
-	if err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	defer os.Remove(tmp.Name())
-	if _, err := tmp.Write(append(payload, '\n')); err != nil {
-		tmp.Close()
-		return DataWeaveToolchainStatus{}, err
-	}
-	if err := tmp.Close(); err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	if err := os.Rename(tmp.Name(), filepath.Join(root, "installation.json")); err != nil {
-		return DataWeaveToolchainStatus{}, err
-	}
-	status := DataWeaveStatus()
-	if !status.OK {
-		return status, fmt.Errorf("verify installed DataWeave component: %s", status.Detail)
+		return status, fmt.Errorf("%w. %s", err, dataWeaveInstallGuidance)
 	}
 	return status, nil
 }
 
-// DataWeaveRuntime loads a previously installed and verified runtime. It never
-// installs dependencies or modifies the toolchain during execution.
-func DataWeaveRuntime() (dataweave.Runtime, error) {
-	root, manifest, err := loadDataWeaveInstallation()
-	if err != nil {
-		return dataweave.Runtime{}, err
+func managedDataWeaveSource(glade, checksum string) (string, error) {
+	if !validDataWeaveSHA256(checksum) {
+		return "", fmt.Errorf("this Glade build has no trusted release checksum for its DataWeave helper. %s", dataWeaveInstallGuidance)
 	}
-	classPath, err := dataweave.VerifyEngine(filepath.Join(root, "engine"))
+	resolved, err := filepath.EvalSymlinks(glade)
 	if err != nil {
-		return dataweave.Runtime{}, err
+		return "", fmt.Errorf("resolve Glade executable: %w. %s", err, dataWeaveInstallGuidance)
 	}
-	return dataweave.Runtime{JavaPath: manifest.JavaPath, ClassPath: classPath, AdapterDirectory: filepath.Join(root, "adapters", manifest.AdapterKey)}, nil
+	return filepath.Join(filepath.Dir(resolved), dataweave.ExecutableName()), nil
 }
-func DataWeaveStatus() DataWeaveToolchainStatus {
-	root, err := filepath.Abs(dataWeaveDirectory())
+
+// InstallDataWeaveFrom installs a helper explicitly trusted by the caller.
+// A directory must contain a helper with the platform executable name.
+func InstallDataWeaveFrom(ctx context.Context, engineFrom string) (DataWeaveToolchainStatus, error) {
+	if err := ctx.Err(); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	if strings.TrimSpace(engineFrom) == "" {
+		return DataWeaveToolchainStatus{}, fmt.Errorf("--engine-from requires a DataWeave executable or directory")
+	}
+	source, err := filepath.Abs(engineFrom)
 	if err != nil {
-		return DataWeaveToolchainStatus{Detail: err.Error()}
+		return DataWeaveToolchainStatus{}, err
 	}
-	status := DataWeaveToolchainStatus{Path: root, EngineVersion: dataweave.EngineVersion}
-	_, manifest, err := loadDataWeaveInstallation()
+	info, err := os.Lstat(source)
 	if err != nil {
-		status.Detail = err.Error()
-		return status
+		return DataWeaveToolchainStatus{}, fmt.Errorf("locate DataWeave helper: %w", err)
 	}
-	if _, err := dataweave.VerifyEngine(filepath.Join(root, "engine")); err != nil {
-		status.Detail = err.Error()
-		return status
+	if info.IsDir() {
+		source = filepath.Join(source, dataweave.ExecutableName())
 	}
-	status.OK = true
-	status.Detail = "verified"
-	status.JavaPath = manifest.JavaPath
-	status.JavaVersion = manifest.JavaVersion
-	status.AdapterBuildKey = manifest.AdapterKey
-	return status
+	return installDataWeave(ctx, source, "")
 }
-func loadDataWeaveInstallation() (string, dataWeaveInstallation, error) {
-	root, err := filepath.Abs(dataWeaveDirectory())
+
+func installDataWeave(ctx context.Context, source, expectedSHA string) (DataWeaveToolchainStatus, error) {
+	if err := ctx.Err(); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	if err := checkDataWeaveDirectory(filepath.Dir(source), false); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	input, err := openDataWeaveFile(source)
 	if err != nil {
-		return "", dataWeaveInstallation{}, err
+		return DataWeaveToolchainStatus{}, fmt.Errorf("open DataWeave helper: %w", err)
 	}
-	path := filepath.Join(root, "installation.json")
-	data, err := os.ReadFile(path)
+	defer input.Close()
+	info, err := input.Stat()
 	if err != nil {
-		return root, dataWeaveInstallation{}, fmt.Errorf("DataWeave is unsupported in Glade; toolchain unavailable: %w", err)
+		return DataWeaveToolchainStatus{}, err
 	}
-	var manifest dataWeaveInstallation
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(&manifest); err != nil {
-		return root, manifest, err
-	}
-	var trailing any
-	if err := decoder.Decode(&trailing); err != io.EOF {
-		return root, manifest, fmt.Errorf("DataWeave installation manifest has trailing data")
+	if runtime.GOOS != "windows" && info.Mode().Perm()&0111 == 0 {
+		return DataWeaveToolchainStatus{}, fmt.Errorf("DataWeave helper is not executable: %s", source)
 	}
 
-	if manifest.Version != 1 || manifest.Identity != dataweave.Identity() || manifest.AdapterKey != dataWeaveAdapterKey(manifest.Identity, manifest.JavacSHA256) {
-		return root, manifest, fmt.Errorf("DataWeave installation identity differs from this Glade build; reinstall component")
+	root, err := dataWeaveRoot(true)
+	if err != nil {
+		return DataWeaveToolchainStatus{}, err
 	}
-	if !filepath.IsAbs(manifest.JavaHome) || !filepath.IsAbs(manifest.JavaPath) || !filepath.IsAbs(manifest.JavacPath) {
-		return root, manifest, fmt.Errorf("DataWeave Java toolchain paths must be absolute")
+	stage, err := os.MkdirTemp(root, ".install-")
+	if err != nil {
+		return DataWeaveToolchainStatus{}, err
 	}
-	suffix := ""
-	if runtime.GOOS == "windows" {
-		suffix = ".exe"
+	defer os.RemoveAll(stage)
+
+	stagedEngine := filepath.Join(stage, dataweave.ExecutableName())
+	checksum, err := copyDataWeaveEngine(input, stagedEngine)
+	if err != nil {
+		return DataWeaveToolchainStatus{}, err
 	}
-	if manifest.JavaPath != filepath.Join(manifest.JavaHome, "bin", "java"+suffix) || manifest.JavacPath != filepath.Join(manifest.JavaHome, "bin", "javac"+suffix) || !java17Pattern.MatchString(manifest.JavaVersion) || !java17Pattern.MatchString(manifest.JavacVersion) {
-		return root, manifest, fmt.Errorf("invalid DataWeave Java17 installation identity")
+	if expectedSHA != "" && checksum != expectedSHA {
+		return DataWeaveToolchainStatus{}, fmt.Errorf("DataWeave helper SHA-256 does not match this Glade release: %s", source)
+	}
+	if err := verifyDataWeaveVersion(ctx, stagedEngine); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	if err := dataweave.VerifyExecutable(stagedEngine, checksum); err != nil {
+		return DataWeaveToolchainStatus{}, fmt.Errorf("verify staged DataWeave helper: %w", err)
 	}
 
-	for path, want := range map[string]string{manifest.JavaPath: manifest.JavaSHA256, manifest.JavacPath: manifest.JavacSHA256} {
-		got, err := dataWeaveFileHash(path)
-		if err != nil {
-			return root, manifest, err
+	manifestPath := filepath.Join(root, dataWeaveManifestName)
+	if err := checkDataWeaveInstallDestination(manifestPath); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	enginePath, err := dataWeavePinnedExecutable(root, checksum, true)
+	if err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	if err := checkDataWeaveInstallDestination(enginePath); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	// Keep each checksum at its own path. A reader of an older manifest can
+	// continue to use its helper while a different checksum is published.
+	if err := dataweave.VerifyExecutable(enginePath, checksum); err != nil {
+		if err := os.Rename(stagedEngine, enginePath); err != nil {
+			return DataWeaveToolchainStatus{}, fmt.Errorf("publish DataWeave helper: %w", err)
 		}
-		if got != want {
-			return root, manifest, fmt.Errorf("DataWeave Java executable changed: %s", path)
-		}
 	}
-	if err := verifyDataWeaveAdapter(filepath.Join(root, "adapters", manifest.AdapterKey), manifest.AdapterFiles); err != nil {
-		return root, manifest, err
+	manifest := dataWeaveInstallation{Version: 1, EngineVersion: dataweave.EngineVersion, EngineSHA256: checksum}
+	body, err := json.Marshal(manifest)
+	if err != nil {
+		return DataWeaveToolchainStatus{}, err
 	}
-	return root, manifest, nil
+	stagedManifest := filepath.Join(stage, dataWeaveManifestName)
+	if err := os.WriteFile(stagedManifest, append(body, '\n'), 0600); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	if err := ctx.Err(); err != nil {
+		return DataWeaveToolchainStatus{}, err
+	}
+	if err := os.Rename(stagedManifest, manifestPath); err != nil {
+		return DataWeaveToolchainStatus{}, fmt.Errorf("publish DataWeave installation: %w", err)
+	}
+	return verifiedDataWeaveStatus(root, enginePath, checksum), nil
 }
 
-var java17Pattern = regexp.MustCompile(`(?m)^(?:openjdk|java|javac)(?: version)? "?17(?:[. +"\r\n]|$)`)
+func copyDataWeaveEngine(input io.Reader, path string) (string, error) {
+	const maxSize = 64 << 20
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0700)
+	if err != nil {
+		return "", err
+	}
+	digest := sha256.New()
+	size, copyErr := io.Copy(io.MultiWriter(file, digest), io.LimitReader(input, maxSize+1))
+	closeErr := file.Close()
+	if err := errors.Join(copyErr, closeErr); err != nil {
+		return "", fmt.Errorf("stage DataWeave helper: %w", err)
+	}
+	if size == 0 || size > maxSize {
+		return "", fmt.Errorf("invalid DataWeave helper size: %d bytes", size)
+	}
+	return hex.EncodeToString(digest.Sum(nil)), nil
+}
 
-func java17Version(ctx context.Context, path, flag string) (string, error) {
+func verifyDataWeaveVersion(ctx context.Context, executable string) error {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, path, flag)
+	cmd := exec.CommandContext(ctx, executable, "--version")
+	cmd.Dir = filepath.Dir(executable)
 	cmd.Env = []string{"LANG=C.UTF-8"}
 	if root := os.Getenv("SystemRoot"); root != "" {
 		cmd.Env = append(cmd.Env, "SystemRoot="+root)
 	}
+	cmd.WaitDelay = time.Second
 	var output dataWeaveCommandOutput
 	cmd.Stdout = &output
 	cmd.Stderr = &output
 	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("inspect Java17 tool %s: %w", path, err)
+		return fmt.Errorf("run DataWeave helper --version: %w", err)
 	}
-	value := strings.TrimSpace(output.String())
-	if output.exceeded || !java17Pattern.MatchString(value) {
-		return "", fmt.Errorf("DataWeave requires Java17 tools; %s reported %q", path, value)
+	want := "glade-dataweave " + dataweave.EngineVersion
+	if output.exceeded || output.String() != want+"\n" {
+		return fmt.Errorf("DataWeave helper --version must print exactly %q", want)
 	}
-	return value, nil
+	return nil
 }
 
-// dataWeaveCommandOutput keeps at most 16 KiB of a command's output. The
-// buffer is a named field, not embedded, so bytes.Buffer.ReadFrom is not
-// promoted: io.Copy (used by exec.Cmd) would call it and skip the cap.
+// DataWeaveRuntime loads a previously installed and verified runtime.
+func DataWeaveRuntime() (dataweave.Runtime, error) {
+	_, rt, err := loadDataWeaveInstallation()
+	return rt, err
+}
+
+// DataWeaveStatus verifies the installed helper against the local manifest.
+func DataWeaveStatus() DataWeaveToolchainStatus {
+	root, rt, err := loadDataWeaveInstallation()
+	if err != nil {
+		return DataWeaveToolchainStatus{Path: root, EngineVersion: dataweave.EngineVersion, Detail: err.Error()}
+	}
+	return verifiedDataWeaveStatus(root, rt.Executable, rt.SHA256)
+}
+
+func verifiedDataWeaveStatus(root, executable, checksum string) DataWeaveToolchainStatus {
+	return DataWeaveToolchainStatus{
+		OK: true, Path: root, Detail: "verified", EngineVersion: dataweave.EngineVersion,
+		EnginePath: executable, EngineSHA256: checksum,
+	}
+}
+
+func loadDataWeaveInstallation() (string, dataweave.Runtime, error) {
+	root, err := dataWeaveRoot(false)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			err = ErrDataWeaveToolchainMissing
+		}
+		return root, dataweave.Runtime{}, err
+	}
+	manifest, err := openDataWeaveFile(filepath.Join(root, dataWeaveManifestName))
+	if errors.Is(err, os.ErrNotExist) {
+		return root, dataweave.Runtime{}, ErrDataWeaveToolchainMissing
+	}
+	if err != nil {
+		return root, dataweave.Runtime{}, fmt.Errorf("open DataWeave installation manifest: %w. %s", err, dataWeaveInstallGuidance)
+	}
+	defer manifest.Close()
+
+	// The manifest contains only the schema version, generation and digest.
+	const limit = 4 << 10
+	body, err := io.ReadAll(io.LimitReader(manifest, limit+1))
+	if err != nil {
+		return root, dataweave.Runtime{}, fmt.Errorf("read DataWeave installation manifest: %w", err)
+	}
+	if len(body) > limit {
+		return root, dataweave.Runtime{}, fmt.Errorf("DataWeave installation manifest exceeds %d bytes. %s", limit, dataWeaveInstallGuidance)
+	}
+	var installed dataWeaveInstallation
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&installed); err != nil {
+		return root, dataweave.Runtime{}, fmt.Errorf("decode DataWeave installation manifest: %w. %s", err, dataWeaveInstallGuidance)
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		return root, dataweave.Runtime{}, fmt.Errorf("DataWeave installation manifest has trailing data. %s", dataWeaveInstallGuidance)
+	}
+	if installed.Version != 1 || installed.EngineVersion != dataweave.EngineVersion || !validDataWeaveSHA256(installed.EngineSHA256) {
+		return root, dataweave.Runtime{}, fmt.Errorf("invalid DataWeave installation identity. %s", dataWeaveInstallGuidance)
+	}
+	path, err := dataWeavePinnedExecutable(root, installed.EngineSHA256, false)
+	if err == nil {
+		err = dataweave.VerifyExecutable(path, installed.EngineSHA256)
+	}
+	if err != nil {
+		return root, dataweave.Runtime{}, fmt.Errorf("verify installed DataWeave helper: %w. %s", err, dataWeaveInstallGuidance)
+	}
+	return root, dataweave.Runtime{Executable: path, SHA256: installed.EngineSHA256}, nil
+}
+
+func validDataWeaveSHA256(checksum string) bool {
+	if len(checksum) != sha256.Size*2 || strings.ContainsAny(checksum, "ABCDEF") {
+		return false
+	}
+	_, err := hex.DecodeString(checksum)
+	return err == nil
+}
+
+func dataWeavePinnedExecutable(root, checksum string, create bool) (string, error) {
+	dir := filepath.Join(root, checksum)
+	if err := checkDataWeaveDirectory(dir, create); err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, dataweave.ExecutableName()), nil
+}
+
+func dataWeaveRoot(create bool) (string, error) {
+	root, err := filepath.Abs(dataWeaveDirectory())
+	if err != nil {
+		return "", err
+	}
+	component := filepath.Dir(root)
+	toolchains := filepath.Dir(component)
+	home := filepath.Dir(toolchains)
+	if create {
+		if err := os.MkdirAll(home, 0700); err != nil {
+			return root, err
+		}
+	}
+	if err := checkDataWeaveDirectory(home, false); err != nil {
+		return root, err
+	}
+	for _, dir := range []string{toolchains, component, root} {
+		if err := checkDataWeaveDirectory(dir, create); err != nil {
+			return root, err
+		}
+	}
+	return root, nil
+}
+
+func checkDataWeaveDirectory(path string, create bool) error {
+	if create {
+		if err := os.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
+			return err
+		}
+	}
+	info, err := os.Lstat(path)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("DataWeave path must be a directory without symbolic links: %s", path)
+	}
+	return nil
+}
+
+func openDataWeaveFile(path string) (*os.File, error) {
+	// An install may atomically replace the manifest between Lstat and Open.
+	for range 3 {
+		info, err := os.Lstat(path)
+		if err != nil {
+			return nil, err
+		}
+		if !info.Mode().IsRegular() {
+			return nil, fmt.Errorf("DataWeave path must be a regular file without symbolic links: %s", path)
+		}
+		file, err := os.Open(path)
+		if err != nil {
+			return nil, err
+		}
+		opened, err := file.Stat()
+		if err != nil {
+			file.Close()
+			return nil, err
+		}
+		if os.SameFile(info, opened) {
+			return file, nil
+		}
+		file.Close()
+	}
+	return nil, fmt.Errorf("DataWeave file changed while opening: %s", path)
+}
+
+func checkDataWeaveInstallDestination(path string) error {
+	info, err := os.Lstat(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("DataWeave install destination must be a regular file without symbolic links: %s", path)
+	}
+	return nil
+}
+
+// Keep the output cap on exec.Cmd's io.Copy path by using a named buffer.
 type dataWeaveCommandOutput struct {
 	buf      bytes.Buffer
 	exceeded bool
@@ -289,78 +415,4 @@ func (b *dataWeaveCommandOutput) Write(data []byte) (int, error) {
 	return b.buf.Write(data)
 }
 
-func (b *dataWeaveCommandOutput) Len() int       { return b.buf.Len() }
 func (b *dataWeaveCommandOutput) String() string { return b.buf.String() }
-
-func dataWeaveFileHash(path string) (string, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return "", err
-	}
-	defer f.Close()
-	h := sha256.New()
-	if _, err := io.Copy(h, f); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(h.Sum(nil)), nil
-}
-func dataWeaveAdapterFiles(directory string) (map[string]string, error) {
-	files := map[string]string{}
-	const descriptor = "META-INF/services/org.mule.weave.v2.module.DataFormat"
-	err := filepath.WalkDir(directory, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		relative, err := filepath.Rel(directory, path)
-		if err != nil {
-			return err
-		}
-		relative = filepath.ToSlash(relative)
-		if entry.IsDir() {
-			if relative != "." && relative != "META-INF" && relative != "META-INF/services" {
-				return fmt.Errorf("unexpected DataWeave adapter directory: %s", relative)
-			}
-			return nil
-		}
-		if strings.Contains(relative, "/") && relative != descriptor {
-			return fmt.Errorf("unexpected DataWeave adapter resource: %s", relative)
-		}
-		if entry.Type()&os.ModeSymlink != 0 {
-			return fmt.Errorf("DataWeave adapter cannot contain symbolic links: %s", relative)
-		}
-		hash, err := dataWeaveFileHash(path)
-		if err != nil {
-			return err
-		}
-		files[relative] = hash
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	identity := dataweave.Identity()
-	if files["Adapter.java"] != identity.AdapterSourceSHA256 || files["OwnedApexFormat.java"] != identity.ApexFormatSourceSHA256 || files[descriptor] != identity.ApexFormatServiceSHA256 || files["Adapter.class"] == "" || files["OwnedApexFormat.class"] == "" {
-		return nil, fmt.Errorf("DataWeave adapter source, class or exact format descriptor missing")
-	}
-	return files, nil
-}
-func verifyDataWeaveAdapter(directory string, want map[string]string) error {
-	actual, err := dataWeaveAdapterFiles(directory)
-	if err != nil {
-		return err
-	}
-	if len(actual) != len(want) {
-		return fmt.Errorf("DataWeave adapter file inventory changed")
-	}
-	for name, hash := range actual {
-		if hash != want[name] {
-			return fmt.Errorf("DataWeave adapter file changed: %s", name)
-		}
-	}
-	return nil
-}
-
-func dataWeaveAdapterKey(identity dataweave.BuildIdentity, javacSHA string) string {
-	sum := sha256.Sum256([]byte(identity.AdapterBuildKey + "\x00" + javacSHA))
-	return hex.EncodeToString(sum[:])
-}

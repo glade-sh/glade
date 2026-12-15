@@ -2,6 +2,34 @@ api	case	result
 67.0	deploy Null	accepted
 67.0	deploy Name	accepted
 67.0	deploy SiteId	accepted
+58.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+58.0	ASC	NP
+58.0	DESC	NP
+58.0	ASC NULLS FIRST	NP
+58.0	ASC NULLS LAST	PN
+58.0	DESC NULLS FIRST	NP
+58.0	DESC NULLS LAST	PN
+59.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+59.0	ASC	NP
+59.0	DESC	NP
+59.0	ASC NULLS FIRST	NP
+59.0	ASC NULLS LAST	PN
+59.0	DESC NULLS FIRST	NP
+59.0	DESC NULLS LAST	PN
+60.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+60.0	ASC	NP
+60.0	DESC	NP
+60.0	ASC NULLS FIRST	NP
+60.0	ASC NULLS LAST	PN
+60.0	DESC NULLS FIRST	NP
+60.0	DESC NULLS LAST	PN
+61.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+61.0	ASC	NP
+61.0	DESC	NP
+61.0	ASC NULLS FIRST	NP
+61.0	ASC NULLS LAST	PN
+61.0	DESC NULLS FIRST	NP
+61.0	DESC NULLS LAST	PN
 62.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
 62.0	ASC	NP
 62.0	DESC	NP
@@ -9,6 +37,34 @@ api	case	result
 62.0	ASC NULLS LAST	PN
 62.0	DESC NULLS FIRST	NP
 62.0	DESC NULLS LAST	PN
+63.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+63.0	ASC	NP
+63.0	DESC	NP
+63.0	ASC NULLS FIRST	NP
+63.0	ASC NULLS LAST	PN
+63.0	DESC NULLS FIRST	NP
+63.0	DESC NULLS LAST	PN
+64.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+64.0	ASC	NP
+64.0	DESC	NP
+64.0	ASC NULLS FIRST	NP
+64.0	ASC NULLS LAST	PN
+64.0	DESC NULLS FIRST	NP
+64.0	DESC NULLS LAST	PN
+65.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+65.0	ASC	NP
+65.0	DESC	NP
+65.0	ASC NULLS FIRST	NP
+65.0	ASC NULLS LAST	PN
+65.0	DESC NULLS FIRST	NP
+65.0	DESC NULLS LAST	PN
+66.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+66.0	ASC	NP
+66.0	DESC	NP
+66.0	ASC NULLS FIRST	NP
+66.0	ASC NULLS LAST	PN
+66.0	DESC NULLS FIRST	NP
+66.0	DESC NULLS LAST	PN
 67.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
 67.0	ASC	NP
 67.0	DESC	NP
@@ -16,3 +72,10 @@ api	case	result
 67.0	ASC NULLS LAST	PN
 67.0	DESC NULLS FIRST	NP
 67.0	DESC NULLS LAST	PN
+68.0	saved shape	Synthetic Name=populated,Synthetic Null=null,Synthetic SiteId=populated
+68.0	ASC	NP
+68.0	DESC	NP
+68.0	ASC NULLS FIRST	NP
+68.0	ASC NULLS LAST	PN
+68.0	DESC NULLS FIRST	NP
+68.0	DESC NULLS LAST	PN

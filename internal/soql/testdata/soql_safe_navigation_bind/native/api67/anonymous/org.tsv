@@ -14,3 +14,273 @@ api	case	source	outcome	observation
 67.0	single_row_member	single_row_member.apex	pass	OBS=value:id
 67.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
 67.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+50.0	chained_member	chained_member.apex	pass	OBS=rows:1
+50.0	concat_member	concat_member.apex	pass	OBS=rows:1
+50.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+50.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+50.0	in_member	in_member.apex	pass	OBS=rows:1
+50.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+50.0	limit_member	limit_member.apex	pass	OBS=rows:1
+50.0	list_get	list_get.apex	pass	OBS=rows:1
+50.0	map_get	map_get.apex	pass	OBS=rows:1
+50.0	null_member	null_member.apex	pass	OBS=rows:0
+50.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+50.0	simple_member	simple_member.apex	pass	OBS=rows:1
+50.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+50.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+50.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+51.0	chained_member	chained_member.apex	pass	OBS=rows:1
+51.0	concat_member	concat_member.apex	pass	OBS=rows:1
+51.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+51.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+51.0	in_member	in_member.apex	pass	OBS=rows:1
+51.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+51.0	limit_member	limit_member.apex	pass	OBS=rows:1
+51.0	list_get	list_get.apex	pass	OBS=rows:1
+51.0	map_get	map_get.apex	pass	OBS=rows:1
+51.0	null_member	null_member.apex	pass	OBS=rows:0
+51.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+51.0	simple_member	simple_member.apex	pass	OBS=rows:1
+51.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+51.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+51.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+52.0	chained_member	chained_member.apex	pass	OBS=rows:1
+52.0	concat_member	concat_member.apex	pass	OBS=rows:1
+52.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+52.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+52.0	in_member	in_member.apex	pass	OBS=rows:1
+52.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+52.0	limit_member	limit_member.apex	pass	OBS=rows:1
+52.0	list_get	list_get.apex	pass	OBS=rows:1
+52.0	map_get	map_get.apex	pass	OBS=rows:1
+52.0	null_member	null_member.apex	pass	OBS=rows:0
+52.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+52.0	simple_member	simple_member.apex	pass	OBS=rows:1
+52.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+52.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+52.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+53.0	chained_member	chained_member.apex	pass	OBS=rows:1
+53.0	concat_member	concat_member.apex	pass	OBS=rows:1
+53.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+53.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+53.0	in_member	in_member.apex	pass	OBS=rows:1
+53.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+53.0	limit_member	limit_member.apex	pass	OBS=rows:1
+53.0	list_get	list_get.apex	pass	OBS=rows:1
+53.0	map_get	map_get.apex	pass	OBS=rows:1
+53.0	null_member	null_member.apex	pass	OBS=rows:0
+53.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+53.0	simple_member	simple_member.apex	pass	OBS=rows:1
+53.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+53.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+53.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+54.0	chained_member	chained_member.apex	pass	OBS=rows:1
+54.0	concat_member	concat_member.apex	pass	OBS=rows:1
+54.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+54.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+54.0	in_member	in_member.apex	pass	OBS=rows:1
+54.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+54.0	limit_member	limit_member.apex	pass	OBS=rows:1
+54.0	list_get	list_get.apex	pass	OBS=rows:1
+54.0	map_get	map_get.apex	pass	OBS=rows:1
+54.0	null_member	null_member.apex	pass	OBS=rows:0
+54.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+54.0	simple_member	simple_member.apex	pass	OBS=rows:1
+54.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+54.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+54.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+55.0	chained_member	chained_member.apex	pass	OBS=rows:1
+55.0	concat_member	concat_member.apex	pass	OBS=rows:1
+55.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+55.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+55.0	in_member	in_member.apex	pass	OBS=rows:1
+55.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+55.0	limit_member	limit_member.apex	pass	OBS=rows:1
+55.0	list_get	list_get.apex	pass	OBS=rows:1
+55.0	map_get	map_get.apex	pass	OBS=rows:1
+55.0	null_member	null_member.apex	pass	OBS=rows:0
+55.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+55.0	simple_member	simple_member.apex	pass	OBS=rows:1
+55.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+55.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+55.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+56.0	chained_member	chained_member.apex	pass	OBS=rows:1
+56.0	concat_member	concat_member.apex	pass	OBS=rows:1
+56.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+56.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+56.0	in_member	in_member.apex	pass	OBS=rows:1
+56.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+56.0	limit_member	limit_member.apex	pass	OBS=rows:1
+56.0	list_get	list_get.apex	pass	OBS=rows:1
+56.0	map_get	map_get.apex	pass	OBS=rows:1
+56.0	null_member	null_member.apex	pass	OBS=rows:0
+56.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+56.0	simple_member	simple_member.apex	pass	OBS=rows:1
+56.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+56.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+56.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+57.0	chained_member	chained_member.apex	pass	OBS=rows:1
+57.0	concat_member	concat_member.apex	pass	OBS=rows:1
+57.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+57.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+57.0	in_member	in_member.apex	pass	OBS=rows:1
+57.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+57.0	limit_member	limit_member.apex	pass	OBS=rows:1
+57.0	list_get	list_get.apex	pass	OBS=rows:1
+57.0	map_get	map_get.apex	pass	OBS=rows:1
+57.0	null_member	null_member.apex	pass	OBS=rows:0
+57.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+57.0	simple_member	simple_member.apex	pass	OBS=rows:1
+57.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+57.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+57.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+58.0	chained_member	chained_member.apex	pass	OBS=rows:1
+58.0	concat_member	concat_member.apex	pass	OBS=rows:1
+58.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+58.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+58.0	in_member	in_member.apex	pass	OBS=rows:1
+58.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+58.0	limit_member	limit_member.apex	pass	OBS=rows:1
+58.0	list_get	list_get.apex	pass	OBS=rows:1
+58.0	map_get	map_get.apex	pass	OBS=rows:1
+58.0	null_member	null_member.apex	pass	OBS=rows:0
+58.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+58.0	simple_member	simple_member.apex	pass	OBS=rows:1
+58.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+58.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+58.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+59.0	chained_member	chained_member.apex	pass	OBS=rows:1
+59.0	concat_member	concat_member.apex	pass	OBS=rows:1
+59.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+59.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+59.0	in_member	in_member.apex	pass	OBS=rows:1
+59.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+59.0	limit_member	limit_member.apex	pass	OBS=rows:1
+59.0	list_get	list_get.apex	pass	OBS=rows:1
+59.0	map_get	map_get.apex	pass	OBS=rows:1
+59.0	null_member	null_member.apex	pass	OBS=rows:0
+59.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+59.0	simple_member	simple_member.apex	pass	OBS=rows:1
+59.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+59.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+59.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+60.0	chained_member	chained_member.apex	pass	OBS=rows:1
+60.0	concat_member	concat_member.apex	pass	OBS=rows:1
+60.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+60.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+60.0	in_member	in_member.apex	pass	OBS=rows:1
+60.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+60.0	limit_member	limit_member.apex	pass	OBS=rows:1
+60.0	list_get	list_get.apex	pass	OBS=rows:1
+60.0	map_get	map_get.apex	pass	OBS=rows:1
+60.0	null_member	null_member.apex	pass	OBS=rows:0
+60.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+60.0	simple_member	simple_member.apex	pass	OBS=rows:1
+60.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+60.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+60.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+61.0	chained_member	chained_member.apex	pass	OBS=rows:1
+61.0	concat_member	concat_member.apex	pass	OBS=rows:1
+61.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+61.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+61.0	in_member	in_member.apex	pass	OBS=rows:1
+61.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+61.0	limit_member	limit_member.apex	pass	OBS=rows:1
+61.0	list_get	list_get.apex	pass	OBS=rows:1
+61.0	map_get	map_get.apex	pass	OBS=rows:1
+61.0	null_member	null_member.apex	pass	OBS=rows:0
+61.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+61.0	simple_member	simple_member.apex	pass	OBS=rows:1
+61.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+61.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+61.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+62.0	chained_member	chained_member.apex	pass	OBS=rows:1
+62.0	concat_member	concat_member.apex	pass	OBS=rows:1
+62.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+62.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+62.0	in_member	in_member.apex	pass	OBS=rows:1
+62.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+62.0	limit_member	limit_member.apex	pass	OBS=rows:1
+62.0	list_get	list_get.apex	pass	OBS=rows:1
+62.0	map_get	map_get.apex	pass	OBS=rows:1
+62.0	null_member	null_member.apex	pass	OBS=rows:0
+62.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+62.0	simple_member	simple_member.apex	pass	OBS=rows:1
+62.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+62.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+62.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+63.0	chained_member	chained_member.apex	pass	OBS=rows:1
+63.0	concat_member	concat_member.apex	pass	OBS=rows:1
+63.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+63.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+63.0	in_member	in_member.apex	pass	OBS=rows:1
+63.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+63.0	limit_member	limit_member.apex	pass	OBS=rows:1
+63.0	list_get	list_get.apex	pass	OBS=rows:1
+63.0	map_get	map_get.apex	pass	OBS=rows:1
+63.0	null_member	null_member.apex	pass	OBS=rows:0
+63.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+63.0	simple_member	simple_member.apex	pass	OBS=rows:1
+63.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+63.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+63.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+64.0	chained_member	chained_member.apex	pass	OBS=rows:1
+64.0	concat_member	concat_member.apex	pass	OBS=rows:1
+64.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+64.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+64.0	in_member	in_member.apex	pass	OBS=rows:1
+64.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+64.0	limit_member	limit_member.apex	pass	OBS=rows:1
+64.0	list_get	list_get.apex	pass	OBS=rows:1
+64.0	map_get	map_get.apex	pass	OBS=rows:1
+64.0	null_member	null_member.apex	pass	OBS=rows:0
+64.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+64.0	simple_member	simple_member.apex	pass	OBS=rows:1
+64.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+64.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+64.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+65.0	chained_member	chained_member.apex	pass	OBS=rows:1
+65.0	concat_member	concat_member.apex	pass	OBS=rows:1
+65.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+65.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+65.0	in_member	in_member.apex	pass	OBS=rows:1
+65.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+65.0	limit_member	limit_member.apex	pass	OBS=rows:1
+65.0	list_get	list_get.apex	pass	OBS=rows:1
+65.0	map_get	map_get.apex	pass	OBS=rows:1
+65.0	null_member	null_member.apex	pass	OBS=rows:0
+65.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+65.0	simple_member	simple_member.apex	pass	OBS=rows:1
+65.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+65.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+65.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+66.0	chained_member	chained_member.apex	pass	OBS=rows:1
+66.0	concat_member	concat_member.apex	pass	OBS=rows:1
+66.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+66.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+66.0	in_member	in_member.apex	pass	OBS=rows:1
+66.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+66.0	limit_member	limit_member.apex	pass	OBS=rows:1
+66.0	list_get	list_get.apex	pass	OBS=rows:1
+66.0	map_get	map_get.apex	pass	OBS=rows:1
+66.0	null_member	null_member.apex	pass	OBS=rows:0
+66.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+66.0	simple_member	simple_member.apex	pass	OBS=rows:1
+66.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+66.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+66.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1
+68.0	chained_member	chained_member.apex	pass	OBS=rows:1
+68.0	concat_member	concat_member.apex	pass	OBS=rows:1
+68.0	dynamic_member	dynamic_member.apex	runtime_rejected	Execution failed at this code: System.QueryException: unexpected token: '?'
+68.0	empty_single_row	empty_single_row.apex	pass	OBS=value:null
+68.0	in_member	in_member.apex	pass	OBS=rows:1
+68.0	left_member	left_member.apex	compile_rejected	Compilation failed at Line 4 column 5 with the error: Unexpected token '<'.
+68.0	limit_member	limit_member.apex	pass	OBS=rows:1
+68.0	list_get	list_get.apex	pass	OBS=rows:1
+68.0	map_get	map_get.apex	pass	OBS=rows:1
+68.0	null_member	null_member.apex	pass	OBS=rows:0
+68.0	quoted_question	quoted_question.apex	pass	OBS=rows:1
+68.0	simple_member	simple_member.apex	pass	OBS=rows:1
+68.0	single_row_member	single_row_member.apex	pass	OBS=value:id
+68.0	ternary_bind	ternary_bind.apex	pass	OBS=rows:1
+68.0	whitespace_member	whitespace_member.apex	pass	OBS=rows:1

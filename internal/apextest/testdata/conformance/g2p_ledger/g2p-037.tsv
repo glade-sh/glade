@@ -1,0 +1,22 @@
+ledger_row	status	evidence
+974	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_undelete/org.tsv:2 (GpU01-GpU15 matrix)
+975	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_undelete/org.tsv:2
+976	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_undelete/org.tsv:2
+978	CAPTURED-FIXED	internal/apextest/testdata/conformance/email_recipient_access_mode/g2p_async/org.tsv:2–77,internal/apextest/testdata/conformance/email_recipient_access_mode/g2p_email/org.tsv:2–58
+981	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_fls/org.tsv:2,internal/apextest/testdata/conformance/g2p_fls/org.tsv:401
+982	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_fls/org.tsv:2,internal/apextest/testdata/conformance/g2p_fls/org.tsv:401
+983	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_fls/org.tsv:306,internal/apextest/testdata/conformance/g2p_fls/org.tsv:382
+984	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_fls/org.tsv:306
+985	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_fls/org.tsv:401
+991	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:2,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:306
+992	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:2,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:306
+993	NOT-CAPTURABLE	a literal Id filter cannot be synthesized across scratch orgs; the inline form is covered by the Id-bound GpI rows
+994	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:135,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:420
+995	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:154,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:439
+996	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:173,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:458
+997	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:477
+998	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:496
+999	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:211,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:515
+1000	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:230,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:534
+1001	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:249,internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:553
+1002	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_implicit_lookup/org.tsv:591

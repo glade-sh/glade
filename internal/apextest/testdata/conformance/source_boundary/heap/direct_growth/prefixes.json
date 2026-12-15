@@ -1,0 +1,9 @@
+{
+  "bare": "",
+  "sample": "Limits.getHeapSize(); ",
+  "limit": "Limits.getLimitHeapSize(); ",
+  "debug": "System.debug('x'); ",
+  "both": "System.debug('x'); Limits.getHeapSize(); ",
+  "intval": "Integer.valueOf('1'); ",
+  "dead": "if (false) System.debug('x'); "
+}

@@ -94,7 +94,7 @@ func TestKnowledgeUnlicensedUserConformance(t *testing.T) {
 			t.Fatalf("native observed %s, debug=%v", row[3], result.Debug)
 		})
 	}
-	if count != 4 {
-		t.Fatalf("expected four native rows, got %d", count)
+	if count != 2*len(nativeAPIs50Through68()) {
+		t.Fatalf("incomplete native API matrix, got %d rows", count)
 	}
 }

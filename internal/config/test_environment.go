@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	_ "time/tzdata" // Keep IANA validation available in standalone offline builds.
@@ -30,12 +31,13 @@ type TestClockConfig struct {
 }
 
 type TestEnvironment struct {
-	User  TestUserConfig  `json:"user"`
-	Clock TestClockConfig `json:"clock"`
+	EventSubscribers []string        `json:"eventSubscribers,omitempty"`
+	User             TestUserConfig  `json:"user"`
+	Clock            TestClockConfig `json:"clock"`
 }
 
 func (c TestConfig) HasEnvironment() bool {
-	return c.User != (TestUserConfig{}) || c.Clock.Start != ""
+	return c.User != (TestUserConfig{}) || c.Clock.Start != "" || len(c.EventSubscribers) != 0
 }
 
 // EffectiveEnvironment fills omitted settings with the deterministic test defaults.
@@ -59,7 +61,37 @@ func (c TestConfig) EffectiveEnvironment() TestEnvironment {
 	} else if parsed, err := time.Parse(time.RFC3339Nano, clock.Start); err == nil {
 		clock.Start = parsed.UTC().Truncate(time.Millisecond).Format(time.RFC3339Nano)
 	}
-	return TestEnvironment{User: user, Clock: clock}
+	return TestEnvironment{User: user, Clock: clock, EventSubscribers: slices.Clone(c.EventSubscribers)}
+}
+
+// EventSubscriberPairs resolves the order of each captured two-subscriber topic.
+func (c TestConfig) EventSubscriberPairs() (map[string]bool, error) {
+	if len(c.EventSubscribers) == 0 {
+		return nil, nil
+	}
+	first := make(map[string]bool)
+	complete := make(map[string]bool)
+	for _, entry := range c.EventSubscribers {
+		topic, kind, ok := strings.Cut(entry, "/")
+		if !ok || topic == "" || kind != "Flow" && kind != "ApexTrigger" {
+			return nil, fmt.Errorf("test.eventSubscribers: expected Topic/Flow or Topic/ApexTrigger, got %q", entry)
+		}
+		topic = strings.ToLower(topic)
+		flow := kind == "Flow"
+		prior, seen := first[topic]
+		if !seen {
+			first[topic] = flow
+			continue
+		}
+		if complete[topic] || prior == flow {
+			return nil, fmt.Errorf("test.eventSubscribers: expected one Flow and one Apex trigger for %s", topic)
+		}
+		complete[topic] = true
+	}
+	if len(complete) != len(first) {
+		return nil, fmt.Errorf("test.eventSubscribers: each captured topic needs both subscribers")
+	}
+	return first, nil
 }
 
 func ValidateTestEnvironment(c TestConfig) error {
@@ -92,7 +124,8 @@ func ValidateTestEnvironment(c TestConfig) error {
 			return fmt.Errorf("test.clock.start: invalid timestamp %q; expected RFC3339 with Z or an explicit offset", start)
 		}
 	}
-	return nil
+	_, err := c.EventSubscriberPairs()
+	return err
 }
 
 func testUserKeyKnown(keys, value string) bool {

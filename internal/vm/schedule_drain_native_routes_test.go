@@ -20,7 +20,7 @@ func TestScheduleDrainAdmissionAndDueNativeRoutes(t *testing.T) {
 	reader := csv.NewReader(f)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 17 {
+	if err != nil || len(rows) != 153 {
 		t.Fatalf("native rows: count=%d error=%v", len(rows), err)
 	}
 	for _, row := range rows[1:] {

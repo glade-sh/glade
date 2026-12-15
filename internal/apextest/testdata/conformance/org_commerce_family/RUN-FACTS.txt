@@ -1,0 +1,14 @@
+Observed outcomes: versioned-org.tsv
+Source APIs 50.0 through 68.0 inclusive.
+Captured on 2026-12-02 UTC in Developer scratch orgs using shapes/plain.json and shapes/feature-only.json.
+Each shape served every source API. The 106 objects from org.tsv were distributed across the three original probe batches. Account and AbsentObject__c ran as controls in every batch.
+Each object's three positions record global describe membership, Schema type lookup, and dynamic COUNT query success. Q means System.QueryException.
+Named probes used the CommerceFamily62 batch class bodies with matching class names and metadata API versions. Anonymous calls executed the same observation statements at the indicated Tooling API version. The final assertion returned the observations. Each batch returned 111 for Account and 00Q for AbsentObject__c.
+
+Independent observations in versioned.tsv
+
+Captured from plain Developer and Order Management Developer scratch orgs.
+For each API 50.0 through 68.0, the Tooling anonymous block and version-matched Apex test class checked global describe, Type.forName on Schema names and dynamic COUNT for 106 objects.
+Both routes also checked Account and a synthetic missing type. The feature batches from API 55.0 onward queried the selected objects plus these controls.
+Capture window UTC 2026-12-02T19:35:05+00:00 through 2026-12-02T19:57:25+00:00.
+Rows 8056. SHA-256 c034b9fbde8874ab613cf73fc31c113122b057f24c6df5ad256def40fe207e5b.

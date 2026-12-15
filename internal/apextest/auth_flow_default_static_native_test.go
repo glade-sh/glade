@@ -25,8 +25,8 @@ func TestAuthFlowDefaultStaticQueryNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
-		t.Fatalf("native observations=%d, want 12", len(rows)-1)
+	if len(rows) != 39 {
+		t.Fatalf("native observations=%d, want 38", len(rows)-1)
 	}
 	body := `List<AuthProvider> rows=[SELECT FlowDefaultAccountId,FlowDefaultProfileId FROM AuthProvider LIMIT 1];`
 	for _, row := range rows[1:] {

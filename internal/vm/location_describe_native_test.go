@@ -1,14 +1,16 @@
 package vm
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Native observations: location_describe/org.tsv, API 62.0 and 67.0.
+// The assigned controls in location_describe/org.tsv:135-666 cover APIs 50.0 through 68.0.
 func TestLocationDescribeNative(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			org := testDataOrg()
 			org.APIVersion = api

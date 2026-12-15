@@ -34,7 +34,7 @@ func TestRegexZeroWidthUTF16NativeConformance(t *testing.T) {
 		cases[row[0]] = row
 	}
 	rows := read("org.tsv")
-	if len(rows) != 8 {
+	if len(rows) != 38 {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	for _, row := range rows {

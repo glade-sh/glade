@@ -405,6 +405,7 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 			org.Metadata.FixtureFeatures = strings.Split(signature, ",")
 		}
 	}
+	reconcileSeedOrganizationEdition(org, false)
 	RefreshGeneratedCurrencyChoices(org)
 	return nil
 }
@@ -634,14 +635,10 @@ func ApplyProjectOrgShape(org *OrgState, features []string) {
 	}
 	org.ensureFeatureProfile()
 	keepPlainDeveloperDescribe := slices.Contains(org.Features, project.StandardFieldEditionDeveloper) &&
-		slices.Contains(features, project.StandardFieldEditionDeveloper)
+		slices.Contains(features, project.StandardFieldEditionDeveloper) &&
+		!slices.Contains(features, project.DeveloperOrdersShape) && !hasCanonicalFeature(features, "Communities")
 	previous := make([]string, 0, len(org.Features))
-	orders := slices.Contains(features, project.DeveloperOrdersShape)
 	for _, feature := range org.Features {
-		// Orders replaces the plain Developer describe policy from a prior load.
-		if orders && feature == project.PlainDeveloperDescribeShape {
-			continue
-		}
 		if feature != project.UnspecifiedStandardFieldShape &&
 			feature != project.StandardFieldEditionDeveloper &&
 			feature != project.StandardFieldEditionEnterprise &&
@@ -659,6 +656,7 @@ func ApplyProjectOrgShape(org *OrgState, features []string) {
 	org.StandardSpreadCapturedPlain = captured
 	org.Features = previous
 	ApplyOrgShape(org, features)
+	reconcileSeedOrganizationEdition(org, false)
 }
 
 // restorePrunedStandardSpread reverses only this branch's removals. A
@@ -991,7 +989,9 @@ func applySitesAndCommunities(org *OrgState, seedSite bool) {
 		"GuestUserId":   {APIName: "GuestUserId", Type: FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "GuestUser"},
 		"IsActive":      {APIName: "IsActive", Type: FieldBoolean},
 	})
-	if org.HasFeature("NetworksEnabled") {
+	// The feature refresh installs the catalog definitions for a plain Developer
+	// project whose fixture enabled Networks.
+	if org.HasFeature("NetworksEnabled") && !org.HasFeature(project.PlainDeveloperObjectShape) {
 		ensureObject(org, "Network", "0DB", map[string]Field{
 			"Name": {APIName: "Name", Type: FieldString, Required: true},
 			"SelfRegProfileId": {
@@ -1111,6 +1111,10 @@ func EnsureProbeSchemaData(org *OrgState) {
 	})
 }
 
+const manageProfilesAndPermsField = "PermissionsManageProfilesAndPerms"
+
+var fixtureManageProfilesAndPermsField = Field{APIName: manageProfilesAndPermsField, Type: FieldBoolean}
+
 func EnsureDeterministicPlatformData(org *OrgState) {
 	if org.Objects == nil {
 		org.Objects = make(map[string]ObjectState)
@@ -1204,7 +1208,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 		"PermissionsManageUsers":            {APIName: "PermissionsManageUsers", Type: FieldBoolean},
 		"PermissionsViewSetup":              {APIName: "PermissionsViewSetup", Type: FieldBoolean},
 		"PermissionsAssignPermissionSets":   {APIName: "PermissionsAssignPermissionSets", Type: FieldBoolean},
-		"PermissionsManageProfilesAndPerms": {APIName: "PermissionsManageProfilesAndPerms", Type: FieldBoolean},
+		"PermissionsManageProfilesAndPerms": fixtureManageProfilesAndPermsField,
 		"PermissionsInstallPackaging":       {APIName: "PermissionsInstallPackaging", Type: FieldBoolean},
 	})
 	ensureObject(org, "PermissionSetAssignment", "0Pa", map[string]Field{
@@ -1212,6 +1216,10 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 		"PermissionSetId":      {APIName: "PermissionSetId", Type: FieldReference, ReferenceTo: []string{"PermissionSet"}, RelationshipName: "PermissionSet"},
 		"PermissionSetGroupId": {APIName: "PermissionSetGroupId", Type: FieldReference, ReferenceTo: []string{"PermissionSetGroup"}, RelationshipName: "PermissionSetGroup"},
 	})
+	assignments := org.Objects["PermissionSetAssignment"]
+	if refreshAssignmentStateFields(&assignments.Definition) {
+		org.Objects["PermissionSetAssignment"] = assignments
+	}
 	ensureObject(org, "Group", "00G", map[string]Field{
 		"Name":          {APIName: "Name", Type: FieldString, Required: true},
 		"DeveloperName": {APIName: "DeveloperName", Type: FieldString},
@@ -1346,10 +1354,10 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 			"DefaultLocaleSidKey":  StringValue("en_US"),
 			"TimeZoneSidKey":       StringValue("America/Los_Angeles"),
 			"LanguageLocaleKey":    StringValue("en_US"),
-			"OrganizationType":     StringValue("Developer Edition"),
 			"FiscalYearStartMonth": IntegerValue(1),
 		},
 	})
+	reconcileSeedOrganizationEdition(org, true)
 	salesforceLicense := Record{
 		ID:     salesforceLicenseID,
 		Object: "UserLicense",
@@ -1517,6 +1525,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 		Fields: map[string]Value{
 			"AssigneeId":      IDValue(userID),
 			"PermissionSetId": IDValue(profilePermissionSets["System Administrator"]),
+			"IsActive":        BooleanValue(true),
 		},
 	})
 	// Repoint persisted legacy rows before the dependent seeds run, so a
@@ -2039,15 +2048,24 @@ func maxRecordTypeSequence(org OrgState) uint64 {
 }
 
 func ensureRecordTypeObject(org *OrgState) {
-	ensureObject(org, "RecordType", "012", map[string]Field{
+	fields := map[string]Field{
 		"Name":            {APIName: "Name", Type: FieldString},
 		"DeveloperName":   {APIName: "DeveloperName", Type: FieldString},
 		"NamespacePrefix": {APIName: "NamespacePrefix", Type: FieldString},
 		"SobjectType":     {APIName: "SobjectType", Type: FieldString},
 		"IsActive":        {APIName: "IsActive", Type: FieldBoolean},
-		"IsPersonType":    {APIName: "IsPersonType", Type: FieldBoolean},
 		"Description":     {APIName: "Description", Type: FieldString},
-	})
+	}
+	if recordTypeSeedIncludesPersonField(org) {
+		fields["IsPersonType"] = Field{APIName: "IsPersonType", Type: FieldBoolean}
+	}
+	ensureObject(org, "RecordType", "012", fields)
+}
+
+// Keep the original bootstrap field when the org shape is unknown.
+func recordTypeSeedIncludesPersonField(org *OrgState) bool {
+	features := org.ResolvedFeaturesReadOnly()
+	return features == nil || hasCanonicalFeature(features, project.UnspecifiedStandardFieldShape) || hasCanonicalFeature(features, "PersonAccounts")
 }
 
 type recordTypeSeedContext struct {
@@ -2342,6 +2360,10 @@ func ensureObject(org *OrgState, name, prefix string, fields map[string]Field) {
 	if object.Definition.KeyPrefix == "" {
 		object.Definition.KeyPrefix = prefix
 	}
+	if name == "PermissionSet" || (name == "RecordType" && org.HasFeatureReadOnly("PersonAccounts")) {
+		// Capture project fields before platform seeding adds generated fields.
+		snapshotConfiguredStandardPolicyFields(&object.Definition)
+	}
 	if object.Definition.Fields == nil {
 		object.Definition.Fields = make(map[string]Field)
 	}
@@ -2454,6 +2476,43 @@ func replaceStaleOrganizationRecords(org *OrgState, orgID ID) {
 	if changed {
 		org.Objects["Organization"] = object
 	}
+}
+
+// Only the seeder supplies a missing edition. Project and SQLite refreshes
+// may update that default while it still matches its recorded source value.
+func reconcileSeedOrganizationEdition(org *OrgState, seedMissing bool) {
+	id := ID(strings.TrimSpace(org.OrgID))
+	if id == "" {
+		id = ID(DefaultOrgID)
+	}
+	const field = "OrganizationType"
+	key, record, found := LookupRecordByID(org.Objects["Organization"].Records, id)
+	if !found || record.HasExplicitNull(field) {
+		return
+	}
+	value, present := record.GetField(field)
+	if present {
+		source, generated := record.InsertDefaults[field]
+		if !generated || source.Kind != ValueString || value.Kind != ValueString || value.String != source.String {
+			return
+		}
+	} else if !seedMissing {
+		return
+	}
+	edition := "Developer Edition"
+	if org.HasFeature(project.StandardFieldEditionEnterprise) {
+		edition = "Enterprise Edition"
+	}
+	if value.String == edition {
+		return
+	}
+	EnsureMutableObjectRecords(org, "Organization")
+	object := org.Objects["Organization"]
+	record = object.Records[key].Clone()
+	record.Fields[field] = StringValue(edition)
+	record.MarkInsertDefault(field, record.Fields[field])
+	object.PutRecord(key, record)
+	org.Objects["Organization"] = object
 }
 
 func putSeedRecord(org *OrgState, objectName string, record Record) {

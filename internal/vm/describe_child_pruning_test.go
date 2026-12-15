@@ -2,20 +2,25 @@ package vm
 
 import (
 	"bytes"
+	"cmp"
 	"compress/gzip"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"slices"
+	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 // The golden bytes were captured from origin/main using the same fixture and call sequence.
 var childDescribeGoldenCalls = map[string]int{}
 
-func goldenChildDescribe(t *testing.T, _ *VM, name string) []byte {
+func goldenChildDescribe(t *testing.T, machine *VM, name string) []byte {
 	t.Helper()
 	base := t.Name() + "|" + name
 	ordinal := childDescribeGoldenCalls[base]
@@ -24,7 +29,105 @@ func goldenChildDescribe(t *testing.T, _ *VM, name string) []byte {
 	}
 	childDescribeGoldenCalls[base] = ordinal + 1
 	key := fmt.Sprintf("%s|%d", base, ordinal)
-	file, err := os.Open("testdata/child_describe_parent.json.gz")
+	var entries map[string]json.RawMessage
+	readChildDescribeGolden(t, "testdata/child_describe_parent.json.gz", &entries)
+	want, ok := entries[key]
+	if !ok {
+		t.Fatalf("missing parent golden for %s", key)
+	}
+
+	// Capture the added rows with child pruning disabled. Keep the parent
+	// golden intact and combine it with the approved custom-object ordering.
+	var supplement struct {
+		Keys          []string
+		Relationships []json.RawMessage
+	}
+	readChildDescribeGolden(t, "testdata/child_describe_unnamed.json.gz", &supplement)
+	withSupplement := slices.Contains(supplement.Keys, key)
+	absent := nativeChildDescribeAbsences(t, name, machine.currentMethod.APIVersion)
+	if !withSupplement && len(absent) == 0 {
+		return want
+	}
+	var rows []json.RawMessage
+	if err := json.Unmarshal(want, &rows); err != nil {
+		t.Fatal(err)
+	}
+	if withSupplement {
+		rows = append(rows, supplement.Relationships...)
+	}
+	type relationshipRow struct {
+		raw          json.RawMessage
+		child, field string
+	}
+	ordered := make([]relationshipRow, 0, len(rows))
+	for _, raw := range rows {
+		var value Value
+		if err := json.Unmarshal(raw, &value); err != nil {
+			t.Fatal(err)
+		}
+		token := value.Fields["field"].Fields
+		child, field := token["object"].Text, token["field"].Text
+		if absent[[3]string{value.Fields["relationshipName"].Text, child, field}] {
+			continue
+		}
+		ordered = append(ordered, relationshipRow{raw: raw, child: child, field: field})
+	}
+	if withSupplement {
+		slices.SortStableFunc(ordered, func(a, b relationshipRow) int {
+			return cmp.Or(cmp.Compare(a.child, b.child), cmp.Compare(a.field, b.field))
+		})
+	}
+	rows = rows[:0]
+	for _, row := range ordered {
+		rows = append(rows, row.raw)
+	}
+	want, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return want
+}
+
+// The parent VM golden predates the versioned standard child describe capture.
+// A selected edge missing from the native walk must also be absent from the
+// expected bytes for that source API.
+func nativeChildDescribeAbsences(t *testing.T, parent, api string) map[[3]string]bool {
+	t.Helper()
+	if api == "" {
+		return nil
+	}
+	const fixture = "../../testdata/conformance/standard_platform_child_fields/"
+	absent := make(map[[3]string]bool)
+	for _, row := range testutil.ReadCaptureTSV(t, fixture+"cases.tsv")[1:] {
+		if row[0] == parent {
+			absent[[3]string{row[1], row[2], row[3]}] = true
+		}
+	}
+	if len(absent) == 0 {
+		return nil
+	}
+	captured := false
+	for _, row := range testutil.ReadCaptureTSV(t, fixture+"org.tsv")[1:] {
+		if row[0] == api && row[1] == "anonymous" {
+			captured = true
+			fields := strings.SplitN(row[2], "|", 5)
+			if len(fields) != 5 {
+				t.Fatalf("invalid native child describe row for API %s", api)
+			}
+			if fields[0] == parent {
+				delete(absent, [3]string{fields[1], fields[2], fields[3]})
+			}
+		}
+	}
+	if !captured {
+		t.Fatalf("missing native child describe walk for API %s", api)
+	}
+	return absent
+}
+
+func readChildDescribeGolden(t *testing.T, path string, out any) {
+	t.Helper()
+	file, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,15 +141,9 @@ func goldenChildDescribe(t *testing.T, _ *VM, name string) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var entries map[string]json.RawMessage
-	if err := json.Unmarshal(data, &entries); err != nil {
+	if err := json.Unmarshal(data, out); err != nil {
 		t.Fatal(err)
 	}
-	want, ok := entries[key]
-	if !ok {
-		t.Fatalf("missing parent golden for %s", key)
-	}
-	return want
 }
 
 func compareChildDescribeWithBaseline(t *testing.T, machine *VM, name string) {
@@ -88,6 +185,37 @@ func TestDescribeChildPruningMatchesBaseline(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			compareChildDescribeWithBaseline(t, describePruningClone(template), name)
 		})
+	}
+}
+
+func TestDescribeUnnamedSupplementPreservesNamedChildRelationship(t *testing.T) {
+	const parent, child, field = "Parent__c", "ContentVersion", "FirstPublishLocationId"
+	const relationshipName = "ReviewVersions"
+	org := candidatePlanOrg(0)
+	storage.EnsureStandardObject(&org, child)
+	object := org.Objects[child]
+	object.Definition = object.Definition.Clone()
+	object.Definition.Relations = append(object.Definition.Relations, storage.Relationship{
+		Field: field, ParentObjects: []string{parent}, ChildRelationship: relationshipName,
+	})
+	org.Objects[child] = object
+
+	machine := candidatePlanMachine(&org)
+	var names []string
+	for _, entry := range machine.describeChildRelationships(parent) {
+		token := entry.Fields["field"].Fields
+		if token["object"].Text == child && token["field"].Text == field {
+			names = append(names, entry.Fields["relationshipName"].Text)
+		}
+	}
+	if want := []string{relationshipName, ""}; !slices.Equal(names, want) {
+		t.Errorf("child relationship names = %q, want %q", names, want)
+	}
+	if _, err := soql.ParseAndExecute(org, "SELECT Id, (SELECT Id FROM ReviewVersions) FROM Parent__c"); err != nil {
+		t.Errorf("named child relationship failed in SOQL: %v", err)
+	}
+	if _, err := soql.ParseAndExecute(org, "SELECT Id, (SELECT Id FROM FirstPublishLocationId) FROM Parent__c"); err == nil {
+		t.Error("SOQL accepted the unnamed edge as a relationship name")
 	}
 }
 

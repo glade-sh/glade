@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,8 +29,9 @@ func TestListAddAssignmentNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 || strings.Join(rows[0], ",") != "id,api,route,status,observed" {
-		t.Fatalf("expected six native cells with their header, got %d rows", len(rows))
+	apis := nativeAPIs50Through68()
+	if len(rows) != 1+2*len(apis) || strings.Join(rows[0], ",") != "id,api,route,status,observed" {
+		t.Fatalf("expected two native cells per API and a header, got %d rows", len(rows))
 	}
 	assignment := regexp.MustCompile(`^Illegal assignment from (\w+) to (\w+)$`)
 	seen := map[string]bool{}
@@ -39,7 +41,7 @@ func TestListAddAssignmentNativeConformance(t *testing.T) {
 		}
 		key := strings.Join(row[:3], "/")
 		if row[0] != "ADD_ASSIGNMENT" || seen[key] || row[3] != "COMPILE_REJECTED" ||
-			(row[1] != "62.0" && row[1] != "67.0" && row[1] != "68.0") ||
+			!slices.Contains(apis, row[1]) ||
 			(row[2] != "anonymous" && row[2] != "@IsTest") {
 			t.Fatalf("invalid or duplicate native cell %s", key)
 		}

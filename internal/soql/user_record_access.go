@@ -1,6 +1,7 @@
 package soql
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -44,7 +45,7 @@ func userRecordAccessSegment(field string) int {
 }
 
 // UserRecordAccessQueryError rejects clauses unavailable on the pseudo-parent.
-// Direct queries against the UserRecordAccess object retain ordinary semantics.
+// Direct query filter operands are validated after bind expansion.
 func UserRecordAccessQueryError(query Query) error {
 	if strings.EqualFold(query.Object, "UserRecordAccess") {
 		return nil
@@ -87,6 +88,61 @@ func UserRecordAccessQueryError(query Query) error {
 		}
 	}
 	return nil
+}
+
+// Validate the expanded filter operands. The malformed ID text in the native
+// capture is a RecordId. UserId may name the local actor in an unseeded org.
+func validateDirectUserRecordAccessFilters(query Query) error {
+	if query.Where == nil {
+		return nil
+	}
+	recordIDOnly := len(query.Fields) == 1 && userRecordAccessDirectField(query.Fields[0]) == "recordid"
+	if message := userRecordAccessFilterMessage(query.Where, recordIDOnly); message != "" {
+		return &QueryError{Message: message, Err: errors.New(message)}
+	}
+	return nil
+}
+
+func userRecordAccessDirectField(field string) string {
+	return strings.TrimPrefix(strings.ToLower(field), "userrecordaccess.")
+}
+
+func userRecordAccessFilterMessage(condition *Condition, recordIDOnly bool) string {
+	const invalidFilter = "Can filter on only UserId = [single ID], either RecordId = [single ID] or RecordId IN [list of IDs], and Has*Access = true"
+	for i := range condition.And {
+		if message := userRecordAccessFilterMessage(&condition.And[i], recordIDOnly); message != "" {
+			return message
+		}
+	}
+	for i := range condition.Or {
+		if message := userRecordAccessFilterMessage(&condition.Or[i], recordIDOnly); message != "" {
+			return message
+		}
+	}
+	field := userRecordAccessDirectField(condition.Field)
+	if field != "userid" && field != "recordid" {
+		return ""
+	}
+	values := condition.Values
+	switch {
+	case !condition.Not && condition.Op == "=":
+		values = []storage.Value{condition.Value}
+	case !condition.Not && field == "recordid" && condition.Op == "IN" && condition.Subquery == nil:
+	default:
+		return invalidFilter
+	}
+	for _, value := range values {
+		if value.Kind != storage.ValueID && value.Kind != storage.ValueString {
+			return invalidFilter
+		}
+		if field == "recordid" && storage.ValidateID(idFromValue(value)) != nil {
+			if recordIDOnly {
+				return "Where clause must contain Has*Access = true when selecting only RecordId"
+			}
+			return invalidFilter
+		}
+	}
+	return ""
 }
 
 func validateUserRecordAccessProjection(org storage.OrgState, definition storage.ObjectDefinition, field string) (bool, error) {

@@ -42,7 +42,11 @@ func TestFlowBatchFollowupsNative(t *testing.T) {
 				}
 				rows[cells[0]][cells[2]] = value
 			}
-			for _, api := range []string{"62.0", "67.0"} {
+			apis := []string{"62.0", "67.0"}
+			if tc.fixture == "flow_batch_refire" {
+				apis = conformanceAPIs50Through68()
+			}
+			for _, api := range apis {
 				t.Run(api, func(t *testing.T) {
 					if len(rows[api]) != tc.cases {
 						t.Fatalf("missing native observations for %s", api)

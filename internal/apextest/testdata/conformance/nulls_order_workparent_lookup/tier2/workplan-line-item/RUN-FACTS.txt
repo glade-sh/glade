@@ -1,0 +1,4 @@
+The saved WorkPlanLineItemProbe and its test were deployed to a Developer scratch org for each capture API.
+At APIs 50.0 through 53.0 Salesforce rejected both WorkPlan constructors because ParentRecordId does not exist on WorkPlan. Deployment stopped both runtime routes.
+At APIs 54.0 through 67.0 the Apex test and execute-anonymous routes returned the saved OBS assertion. The anonymous assertion rolled back the synthetic records.
+The repeated API 62.0 and 67.0 controls matched both existing route observations.

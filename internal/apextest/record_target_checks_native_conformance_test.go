@@ -4,9 +4,11 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -24,10 +26,20 @@ func TestRecordTargetChecksNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
 	file.Close()
-	if err != nil || len(rows) != 33 || !reflect.DeepEqual(rows[0], []string{"source_api", "route", "row", "observation"}) {
+	if err != nil || len(rows) < 33 || !reflect.DeepEqual(rows[0], []string{"source_api", "route", "row", "observation"}) {
 		t.Fatalf("incomplete native observations: %v", err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	captured := map[string]int{}
+	for _, row := range rows[1:] {
+		captured[row[0]]++
+	}
+	if captured["62.0"] != 16 || captured["67.0"] != 16 {
+		t.Fatal("incomplete original observations")
+	}
+	for _, api := range slices.Sorted(maps.Keys(captured)) {
+		if captured[api] != 16 {
+			t.Fatalf("API %s has %d of 16 observations", api, captured[api])
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")

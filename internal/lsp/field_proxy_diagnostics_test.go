@@ -20,7 +20,7 @@ func fieldProxyRows(t *testing.T) [][]string {
 	reader := csv.NewReader(strings.NewReader(string(data)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 {
+	if err != nil || len(rows) != 39 {
 		t.Fatalf("native rows=%d: %v", len(rows), err)
 	}
 	return rows[1:]

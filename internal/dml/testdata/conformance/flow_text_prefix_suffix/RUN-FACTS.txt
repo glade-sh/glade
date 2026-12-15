@@ -1,0 +1,24 @@
+Salesforce Developer scratch org. In per-API artifacts the Metadata request, project, Flow definitions and Apex sidecars use the recorded API.
+Anonymous observations use Tooling executeAnonymous. Named observations use the deployed test class through Tooling runTestsSynchronous.
+For rows recovered from a branch checkpoint, the time is the checkpoint commit time and bounds capture completion. Other times are capture completion times.
+
+api	artifact	rows_or_component_failures	recorded_by_utc	sha256	checkpoint_commit
+50.0	observations.tsv	28	2026-12-02T19:39:28+00:00	84584b26b0a92aaace43685b09140e11de141a002c3f95b2809da649c1455e18	-
+51.0	observations.tsv	28	2026-12-02T19:46:23+00:00	c062cfa6131f62323f9eba16717ac48b94e9fb3e6823021a1a142322626b9fff	-
+52.0	observations.tsv	28	2026-12-02T19:53:46+00:00	f26fda3d6d1f3e50df0428efb302326a9a6f4ec69c93b8533caf236a514ecc09	-
+53.0	observations.tsv	28	2026-12-02T20:03:54+00:00	eac7e743036689e91fba7b8defcfab2db0ae117a92d2478c786506387405cb8a	-
+54.0	observations.tsv	28	2026-12-02T20:11:03+00:00	ddb1e6374c4dee7d7ee166e879ea7ca31cc7424dcf48e993fb20548a55b7d902	-
+55.0	observations.tsv	28	2026-12-02T20:20:49+00:00	00974a515dae4a33c4bb71e485b859c88134b8e554d3016e200c24b4b19c6a48	-
+56.0	observations.tsv	28	2026-12-02T20:29:41+00:00	9f6975026548ca58f1f892056f15e4c7612db28a104cd7424393e9290ed934bc	-
+57.0	observations.tsv	28	2026-12-02T20:37:07+00:00	876c9e84f369ae91d2e8ebbfdf470d2c7ac654cf0639adddc133e54c6398226c	-
+58.0	observations.tsv	28	2026-12-02T20:59:37Z	c8c2cceeea4393e8beb07ee8ae916600e898a153f020d41e91a93b1501b55ac2	4f4749997484c7d40fa7bef82876aa2ce3c3652e
+59.0	observations.tsv	28	2026-12-02T20:59:37Z	2f825e7e8d55556d0643d67ef2d25a4d22db532050211a570fd38ce74fe35015	4f4749997484c7d40fa7bef82876aa2ce3c3652e
+60.0	observations.tsv	28	2026-12-02T21:10:55Z	5befe7efa217c1fa77136a60eb23e74e3fa3d59cabcdf36dba79f97da53fa7df	57752b2a5c9c27eade7604132277b1151cd3c7af
+61.0	observations.tsv	28	2026-12-02T21:10:55Z	85e77dabc749080a56a239ed8cd011647752685a518633ced242b1cc498a0e0a	57752b2a5c9c27eade7604132277b1151cd3c7af
+62.0	observations.tsv	28	2026-12-02T20:56:02+00:00	8fc3ed9709312fe7cfe6ae1780b4ed6552c4e79d224089560a680c0fb8c76e14	-
+63.0	observations.tsv	28	2026-12-02T21:18:11Z	e3582be728dd219b487c9d997692cb9b2331887499a460ba846f1a835ce6ca41	f32fd86da9583a14b2acf9d4e4d8b901b49a4de7
+64.0	observations.tsv	28	2026-12-02T21:31:46+00:00	07b1b2e5cee139e03bcf9fc22b2d25b2fbc1f3f3aabe2986d994a721ccadb622	-
+65.0	observations.tsv	28	2026-12-02T21:31:11+00:00	ba0c4d4162a3dfeb68e037509813166cc0ab904f5a839e7039afc5d75c323f6a	-
+66.0	observations.tsv	28	2026-12-02T21:30:31+00:00	88e73e51a71b305c30fa64415683e6dfadf3290ce3848550f02bbe13b51b2185	-
+67.0	observations.tsv	28	2026-12-02T21:02:55+00:00	0c24d2eed5e996b523bc16ea0823358fc8bfff9509cd33f648fcf9d011dce897	-
+68.0	observations.tsv	28	2026-12-02T21:10:46+00:00	cb648b49489ad4d551065725240cf569841963a28519addcd02ccf951929d455	-

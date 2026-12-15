@@ -191,8 +191,24 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 				criteria = "unsupported"
 			}
 			routing := "unsupported"
-			if len(definition.Allowed) == 1 && strings.EqualFold(definition.Allowed[0].Type, "owner") && len(definition.Steps) == 1 && strings.EqualFold(definition.RecordEditability, "AdminOnly") && definition.Steps[0].AllowDelegate != nil && !*definition.Steps[0].AllowDelegate && strings.EqualFold(definition.Steps[0].RejectBehavior.Type, "RejectRequest") && len(definition.Steps[0].Assigned.Approvers) == 1 && strings.EqualFold(definition.Steps[0].Assigned.Approvers[0].Name, "Owner") && strings.EqualFold(definition.Steps[0].Assigned.Approvers[0].Type, "relatedUserField") && strings.EqualFold(definition.Steps[0].Assigned.Multiple, "FirstResponse") && definition.Steps[0].Criteria == nil && len(definition.Steps[0].ApprovalActions) == 0 && len(definition.Steps[0].RejectionActions) == 0 && len(definition.InitialActions) == 0 && len(definition.ApprovalActions) == 0 && len(definition.RejectionActions) == 0 && len(definition.RecallActions) == 0 && definition.FinalApprovalLock != nil && !*definition.FinalApprovalLock && definition.FinalRejectionLock != nil && !*definition.FinalRejectionLock {
-				routing = "owner"
+			if len(definition.Allowed) == 1 && strings.EqualFold(definition.Allowed[0].Type, "owner") &&
+				len(definition.Steps) == 1 && strings.EqualFold(definition.RecordEditability, "AdminOnly") &&
+				len(definition.InitialActions) == 0 && len(definition.ApprovalActions) == 0 &&
+				len(definition.RejectionActions) == 0 && len(definition.RecallActions) == 0 &&
+				definition.FinalApprovalLock != nil && !*definition.FinalApprovalLock &&
+				definition.FinalRejectionLock != nil && !*definition.FinalRejectionLock {
+				step := definition.Steps[0]
+				if step.AllowDelegate != nil && !*step.AllowDelegate && strings.EqualFold(step.RejectBehavior.Type, "RejectRequest") &&
+					strings.EqualFold(step.Assigned.Multiple, "FirstResponse") && len(step.Assigned.Approvers) == 1 &&
+					step.Criteria == nil && len(step.ApprovalActions) == 0 && len(step.RejectionActions) == 0 {
+					approver := step.Assigned.Approvers[0]
+					switch {
+					case strings.EqualFold(approver.Name, "Owner") && strings.EqualFold(approver.Type, "relatedUserField"):
+						routing = "owner"
+					case approver.Name == "" && strings.EqualFold(approver.Type, "adhoc"):
+						routing = "adhoc"
+					}
+				}
 			}
 			// Only the root project's definitions are captured shapes. A package
 			// view keeps its own row and never routes locally.

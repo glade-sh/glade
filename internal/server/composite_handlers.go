@@ -15,6 +15,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/glade-sh/glade/internal/apexlog"
 	"github.com/glade-sh/glade/internal/apextest"
@@ -228,13 +229,30 @@ const (
 	debugAnonymousSOAP
 )
 
-func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, apiVersion string, route anonymousRoute) {
+func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, apiVersion string, route anonymousRoute, debugOnly bool) {
 	if r.Method != http.MethodGet && r.Method != http.MethodPost {
 		writeMethodNotAllowed(w, http.MethodGet, http.MethodPost)
 		return
 	}
+	if route == anonymousTooling && toolingAnonymousQueryPOST(r, apiVersion) {
+		w.Header().Set("Allow", "HEAD,GET")
+		writeSalesforceError(w, errMethodNotAllowed, "HTTP Method 'POST' not allowed. Allowed are HEAD,GET")
+		return
+	}
 	toolingGET := route == anonymousTooling && toolingExecuteAnonymousGETWindow(r, apiVersion)
 	legacyToolingGET := toolingGET && capturedRESTMajor(apiVersion) < 60
+	capturedToolingGET := toolingGET && capturedRESTMajor(apiVersion) != 0
+	writeResult := func(payload map[string]any) {
+		if !capturedToolingGET {
+			writeJSON(w, http.StatusOK, payload)
+			return
+		}
+		// Keep Glade debug output when the execution has log messages.
+		if payload["logs"] == "" {
+			delete(payload, "logs")
+		}
+		writeJSONContentType(w, http.StatusOK, "application/json;charset=UTF-8", payload)
+	}
 	if toolingGET {
 		w.Header().Set("Cache-Control", "no-cache,must-revalidate,max-age=0,no-store,private")
 	}
@@ -250,29 +268,28 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 			if writeRequestBodyLimitError(w, err) {
 				return
 			}
-			writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
+			writeResult(executeAnonymousFailure(false, err.Error(), nil))
 			return
 		}
 	}
 	if source == "" {
 		problem := "anonymousBody is required"
-		// The empty Tooling GET has native diagnostics at APIs 60 through 62.
-		if major := capturedRESTMajor(apiVersion); r.Method == http.MethodGet && major >= 60 && major <= 62 {
+		if capturedToolingGET {
 			problem = "Unexpected token '<EOF>'."
 		}
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, problem, nil))
+		writeResult(executeAnonymousFailure(false, problem, nil))
 		return
 	}
 	// REST and SOAP routing have already admitted the endpoint version.
-	// Tooling GET captures cover older versions than the project source window.
+	// Tooling GET and native SOAP use their own source windows.
 	apiVersion = storage.NormalizeRESTAPIVersion(apiVersion)
-	soapWindow := (route == nativeAnonymousSOAP || route == debugAnonymousSOAP) && nativeExecuteAnonymousVersion(apiVersion) ||
-		route == legacyAnonymousSOAP && capturedRESTMajor(apiVersion) != 0
+	nativeSOAP := route == nativeAnonymousSOAP || route == debugAnonymousSOAP
+	soapWindow := route != anonymousTooling && nativeExecuteAnonymousVersion(apiVersion)
 	if !toolingGET && !soapWindow {
 		var err error
 		apiVersion, err = apexversion.ResolveSource(apiVersion)
 		if err != nil {
-			writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
+			writeResult(executeAnonymousFailure(false, err.Error(), nil))
 			return
 		}
 	}
@@ -311,10 +328,11 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		case errors.As(err, &analysisError):
 			failure = executeAnonymousDiagnosticFailure(analysisError.Diagnostic, true)
 		}
-		writeJSON(w, http.StatusOK, failure)
+		writeResult(failure)
 		return
 	}
 	defer prepared.Close()
+	submittedSource := source
 	source = prepared.Body
 	index = apextest.MergeAnonymousIndex(index, prepared.Index)
 	currentUser := s.currentUser(r, "")
@@ -322,33 +340,53 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	probe.Org = new(s.Org.CloneObjectsShallow(0))
 	probe.SetCurrentUser(currentUser)
 	communityCaseDeleteDenied := false
-	if userString(currentUser, "UserType", "") == "CspLitePortal" && (apiVersion == "62.0" || apiVersion == "67.0") && strings.Contains(strings.ToLower(source), "delete") {
+	if userString(currentUser, "UserType", "") == "CspLitePortal" && strings.Contains(strings.ToLower(source), "delete") {
 		communityCaseDeleteDenied = probe.AnonymousCommunityCaseDeleteCompileDenied(apiVersion)
 	}
-	analysis := sema.AnalyzeAnonymousWithAccess(index, source, apiVersion, communityCaseDeleteDenied, probe.AnonymousConstructorFieldHidden)
+	// Native SOAP captures include custom-field constructor visibility.
+	// Tooling GET captures exercise the Developer Contact preference fields.
+	visibleIndex := index
+	if (apiVersion == "62.0" || apiVersion == "67.0") && (nativeSOAP || toolingGET) {
+		hidden := probe.AnonymousPolicyHiddenFields(apiVersion, source)
+		for object := range hidden {
+			if !strings.EqualFold(object, "Contact") && !(nativeSOAP && strings.HasSuffix(strings.ToLower(object), "__c")) {
+				delete(hidden, object)
+			}
+		}
+		visibleIndex = sema.WithoutAnonymousHiddenFields(index, hidden)
+	}
+	analysis := sema.AnalyzeAnonymousWithAccess(visibleIndex, source, apiVersion, communityCaseDeleteDenied, probe.AnonymousConstructorFieldHidden)
 	if len(analysis.Diagnostics) > 0 {
-		writeJSON(w, http.StatusOK, executeAnonymousDiagnosticFailure(analysis.Diagnostics[0], analysis.ReceiverTriviaDiagnostic || analysis.Diagnostics[0].HasNativeTokenRange))
+		first := analysis.Diagnostics[0]
+		// The API 50 Tooling GET response starts the FIELDS query excerpt on its own line.
+		if toolingGET && apiVersion == "50.0" && first.Code == "GLADESEMA_QUERY_CONTRACT" &&
+			strings.Contains(first.NativeMessage, "\nERROR at Row:") &&
+			strings.HasSuffix(first.NativeMessage, "The SOQL FIELDS function is not supported in this version of the API") {
+			first.NativeMessage = "\n" + first.NativeMessage
+		}
+		writeResult(executeAnonymousDiagnosticFailure(first, analysis.ReceiverTriviaDiagnostic || first.HasNativeTokenRange))
 		return
 	}
-	if toolingExecuteAnonymousGETWindow(r, apiVersion) && apexversion.AtLeast(apiVersion, 62) {
+	if toolingGET {
+		if problem := s.savedClassValidity.CheckAnonymousDependentClass(s.Index, index, source); problem != nil &&
+			(capturedToolingGET || problem.Code == "GLADESEMA009" && apexversion.AtLeast(apiVersion, 60)) {
+			writeResult(executeAnonymousDiagnosticFailure(*problem, true))
+			return
+		}
+	} else if nativeSOAP && apexversion.AtLeast(apiVersion, 62) && nativeExecuteAnonymousVersion(apiVersion) {
 		if problem := apextest.CheckAnonymousDependentClass(index, source, nil); problem != nil {
-			failure := executeAnonymousFailure(false, problem.Message, nil)
-			if problem.Range != nil {
-				failure["line"] = problem.Range.Start.Line
-				failure["column"] = problem.Range.Start.Column
-			}
-			writeJSON(w, http.StatusOK, failure)
+			writeResult(executeAnonymousDiagnosticFailure(*problem, true))
 			return
 		}
 	}
 	approved := sema.ApprovedAnonymousPrefixStatements(index, source, apiVersion)
 	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: apiVersion, ApprovedPrefixStatements: approved})
 	if err != nil {
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
+		writeResult(executeAnonymousFailure(false, err.Error(), nil))
 		return
 	}
 	if s.runtimeErr != nil {
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, "project runtime setup failed: "+s.runtimeErr.Error(), nil))
+		writeResult(executeAnonymousFailure(false, "project runtime setup failed: "+s.runtimeErr.Error(), nil))
 		return
 	}
 	// Anonymous Apex runs against the project's classes in the org namespace,
@@ -358,7 +396,7 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		machine = s.runtime.CloneRuntime(nil)
 	} else if s.Index != nil {
 		if err := apextest.RegisterProjectRuntimeForRequest(machine, *s.Index); err != nil {
-			writeJSON(w, http.StatusOK, executeAnonymousFailure(false, "project runtime setup failed: "+err.Error(), nil))
+			writeResult(executeAnonymousFailure(false, "project runtime setup failed: "+err.Error(), nil))
 			return
 		}
 	}
@@ -373,16 +411,21 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 			return class.PlatformType && loadedClasses[strings.ToLower(class.Name)]
 		})
 		if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, prepared.Runtime); err != nil {
-			writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
+			writeResult(executeAnonymousFailure(false, err.Error(), nil))
 			return
 		}
 	}
 	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
 	defer visualforce.ClearVMRenderEnvironment(machine)
+	var logTime time.Time
+	if debugOnly {
+		logTime = time.Now()
+	}
 	machine.SetTraceEnabled(route == debugAnonymousSOAP)
 	machine.SetToolingExecuteAnonymous(true)
 	machine.EnableDeferredFutures()
-	machine.OrderedGroupFields = toolingExecuteAnonymousGETWindow(r, apiVersion) && apexversion.AtLeast(apiVersion, 62)
+	machine.SetSOAPExecuteAnonymous(nativeSOAP)
+	machine.OrderedGroupFields = toolingGET && apexversion.AtLeast(apiVersion, 51)
 	next := s.Org.Clone()
 	machine.SetOrg(&next)
 	machine.SetCurrentNamespace(next.Namespace)
@@ -393,7 +436,7 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	if strings.TrimSpace(s.LimitProfile) != "" {
 		caps, ok := vm.LimitCapsForProfile(s.LimitProfile)
 		if !ok {
-			writeJSON(w, http.StatusOK, executeAnonymousFailure(false, "unsupported limit profile "+s.LimitProfile, nil))
+			writeResult(executeAnonymousFailure(false, "unsupported limit profile "+s.LimitProfile, nil))
 			return
 		}
 		machine.SetLimitCaps(caps)
@@ -401,8 +444,35 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	if s.LimitCaps != (vm.LimitCaps{}) {
 		machine.SetLimitCaps(s.LimitCaps)
 	}
+	if debugOnly {
+		machine.SetLogCodeUnitTracing(&s.Source.ToolingOrg)
+	}
 	result, err := machine.Execute(program)
+	var usage vm.Limits
+	var caps vm.LimitCaps
+	if debugOnly {
+		usage, caps = machine.ProfilingLimits()
+		machine.SetLogCodeUnitTracing(nil)
+	}
 	responseLogs := func(runErr error) []string {
+		if debugOnly {
+			profile := result
+			profile.Limits = usage
+			var zone, offset string
+			switch apiVersion {
+			case "50.0", "62.0", "67.0", "68.0":
+				zone, offset = machine.CurrentUserLogTimeZone(logTime)
+			}
+			return []string{apexlog.Format(&profile, runErr, apexlog.Options{
+				APIVersion:      apiVersion,
+				UserID:          storage.IDIdentityKey(currentUser.ID).String(),
+				Username:        userString(currentUser, "Username", ""),
+				AnonymousSource: submittedSource,
+				LimitCaps:       &caps,
+				TimeZone:        zone,
+				GMTOffset:       offset,
+			})}
+		}
 		if route == debugAnonymousSOAP {
 			return []string{apexlog.Format(&result, runErr, apexlog.Options{APIVersion: apiVersion})}
 		}
@@ -424,11 +494,17 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 				}})
 				return
 			}
-			if runtimeErr.PlatformFault {
-				// Native executeAnonymous reports an uncatchable platform fault by its message alone.
+			// Tooling GET retains the type on the UserRecordAccess cursor fault.
+			typedCursorFault := toolingGET && runtimeErr.Type == "System.UnexpectedException" && runtimeErr.ReportsPlatformFaultType()
+			if runtimeErr.PlatformFault && !typedCursorFault {
 				failure["exceptionMessage"] = runtimeErr.ExceptionMessage()
-			} else if runtimeErr.Type == "System.QueryException" {
+			} else if runtimeErr.Type == "System.QueryException" || typedCursorFault {
 				failure["exceptionMessage"] = runtimeErr.Type + ": " + runtimeErr.ExceptionMessage()
+			}
+			if nativeSOAP {
+				if fault := runtimeErr.CapturedSOAPException(apiVersion); fault != nil {
+					failure["exceptionMessage"] = fault.Error()
+				}
 			}
 			if message, line := runtimeErr.CapturedAnonymousFailure(); line > 0 {
 				failure["exceptionMessage"] = message
@@ -438,9 +514,10 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 				}
 			}
 			assertionFailure := runtimeErr.Type == "System.AssertException" && !runtimeErr.ExceptionFromClassInstance()
+			directAssertion := assertionFailure && (toolingGET || nativeSOAP)
 			if stack, ok := runtimeErr.CapturedAnonymousStackTrace(); ok {
 				failure["exceptionStackTrace"] = stack
-			} else if toolingGET68 || legacyToolingGET || (toolingGET && (assertionFailure || runtimeErr.Type == "System.ListException")) {
+			} else if toolingGET68 || legacyToolingGET || directAssertion || (toolingGET && runtimeErr.Type == "System.ListException") {
 				if line, stack := runtimeErr.DirectAnonymousFailure(); line > 0 {
 					failure["line"] = line
 					failure["exceptionStackTrace"] = stack
@@ -462,12 +539,12 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 				failure["exceptionStackTrace"] = stack
 			}
 		}
-		writeJSON(w, http.StatusOK, failure)
+		writeResult(failure)
 		return
 	}
 	if machine.HasPendingCommittedAsyncWork() {
 		var subscriber *storage.Record
-		if toolingGET && (apiVersion == "62.0" || apiVersion == "67.0") {
+		if toolingGET && (apiVersion == "62.0" || (apexversion.Range{Since: 65, Until: 69}).Allows(apiVersion)) {
 			subscriber = &storage.Record{}
 			forPlatformUser(next.Objects["User"], false, func(user storage.Record) {
 				if userString(user, "Name", "") == "Automated Process" {
@@ -475,19 +552,19 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 				}
 			})
 		}
-		if err := machine.DrainAsyncBeforeCommit(&result, subscriber); err != nil {
+		if err := machine.DrainAsyncBeforeCommit(&result, subscriber, apiVersion); err != nil {
 			writeSalesforceError(w, errStoreFailure, err.Error())
 			return
 		}
 	} else if _, err := machine.DrainDeferredFutures(&result); err != nil {
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(true, err.Error(), responseLogs(err)))
+		writeResult(executeAnonymousFailure(true, err.Error(), responseLogs(err)))
 		return
 	}
 	if err := s.commitOrg(next); err != nil {
 		writeSalesforceError(w, errStoreFailure, err.Error())
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	writeResult(map[string]any{
 		"compiled":            true,
 		"success":             true,
 		"compileProblem":      nil,
@@ -623,6 +700,9 @@ func (s *Server) handleComposite(w http.ResponseWriter, r *http.Request, version
 		if rejectOversizeRequestBody(w, r) {
 			return
 		}
+		if writeStagedRejection(w, r) {
+			return
+		}
 		r.Body = http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes)
 	}
 	if len(parts) == 0 {
@@ -726,9 +806,10 @@ func (s *Server) compositeChild(org *storage.OrgState) Server {
 		nextMetadataDeployID:   s.nextMetadataDeployID,
 		nextMetadataRetrieveID: s.nextMetadataRetrieveID,
 		queryOrder: queryLocatorOrder{
-			expiries:  s.queryOrder.expiries.clone(),
-			active:    append([]string(nil), s.queryOrder.active...),
-			completed: append([]string(nil), s.queryOrder.completed...),
+			expiries:   s.queryOrder.expiries.clone(),
+			active:     append([]string(nil), s.queryOrder.active...),
+			historical: append([]string(nil), s.queryOrder.historical...),
+			completed:  append([]string(nil), s.queryOrder.completed...),
 		},
 	}
 }
@@ -753,6 +834,7 @@ func cloneMetadataJobs(jobs map[string]metadataLocalJob) map[string]metadataLoca
 	cloned := make(map[string]metadataLocalJob, len(jobs))
 	for id, job := range jobs {
 		job.Components = append([]metadataComponent(nil), job.Components...)
+		job.Failures = slices.Clone(job.Failures)
 		cloned[id] = job
 	}
 	return cloned
@@ -1127,10 +1209,16 @@ func (s *Server) handleCompositeSObjectUpdate(w http.ResponseWriter, r *http.Req
 }
 
 func (s *Server) handleCompositeSObjectDelete(w http.ResponseWriter, r *http.Request) {
+	reply, _ := s.prepareCompositeDelete(r)
+	reply(w)
+}
+
+func (s *Server) prepareCompositeDelete(r *http.Request) (func(http.ResponseWriter), bool) {
 	idsParam := strings.TrimSpace(r.URL.Query().Get("ids"))
 	if idsParam == "" {
-		writeSalesforceError(w, errRequiredFieldMissing, "ids query parameter is required for local Composite sObject collection delete")
-		return
+		return func(w http.ResponseWriter) {
+			writeSalesforceError(w, errRequiredFieldMissing, "ids query parameter is required for local Composite sObject collection delete")
+		}, false
 	}
 	allOrNone := strings.EqualFold(r.URL.Query().Get("allOrNone"), "true")
 	ids := strings.Split(idsParam, ",")
@@ -1138,8 +1226,9 @@ func (s *Server) handleCompositeSObjectDelete(w http.ResponseWriter, r *http.Req
 	for _, rawID := range ids {
 		id := storage.ID(strings.TrimSpace(rawID))
 		if id == "" {
-			writeSalesforceError(w, errMalformedID, "ids query parameter contains an empty record id")
-			return
+			return func(w http.ResponseWriter) {
+				writeSalesforceError(w, errMalformedID, "ids query parameter contains an empty record id")
+			}, false
 		}
 		objectName := s.objectNameForRecordID(id)
 		records = append(records, storage.Record{Object: objectName, ID: id})
@@ -1163,7 +1252,10 @@ func (s *Server) handleCompositeSObjectDelete(w http.ResponseWriter, r *http.Req
 		results[i].Fields = []string{}
 		results[i].Errors = []dml.Error{{StatusCode: results[i].StatusCode, Message: results[i].Error, Fields: []string{}}}
 	}
-	s.writeCompositeMutationResults(w, next, compositeMutationDelete, allOrNone, results, nil)
+	hasSuccess, hasFailure := compositeMutationOutcomes(results)
+	return func(w http.ResponseWriter) {
+		s.writeCompositeMutationResults(w, next, compositeMutationDelete, allOrNone, results, nil)
+	}, hasSuccess && !(allOrNone && hasFailure)
 }
 
 type compositeMutation int
@@ -1174,9 +1266,7 @@ const (
 	compositeMutationDelete
 )
 
-func (s *Server) writeCompositeMutationResults(w http.ResponseWriter, next storage.OrgState, mutation compositeMutation, allOrNone bool, results []dml.Result, referenceIDs []string) {
-	hasFailure := false
-	hasSuccess := false
+func compositeMutationOutcomes(results []dml.Result) (hasSuccess, hasFailure bool) {
 	for _, result := range results {
 		if !result.Success {
 			hasFailure = true
@@ -1184,6 +1274,11 @@ func (s *Server) writeCompositeMutationResults(w http.ResponseWriter, next stora
 			hasSuccess = true
 		}
 	}
+	return hasSuccess, hasFailure
+}
+
+func (s *Server) writeCompositeMutationResults(w http.ResponseWriter, next storage.OrgState, mutation compositeMutation, allOrNone bool, results []dml.Result, referenceIDs []string) {
+	hasSuccess, hasFailure := compositeMutationOutcomes(results)
 	if allOrNone && hasFailure {
 		rows := compositeAllOrNoneRollbackResults(results)
 		// Collection mutations answer 200 with failed rows. An insert's

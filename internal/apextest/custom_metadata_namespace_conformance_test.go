@@ -24,6 +24,9 @@ import (
 const metadataNamespaceFixture = "testdata/conformance/custom_metadata_namespace"
 
 type metadataNamespaceCell struct {
+	TemplateAPI                                                                       string
+	versioned                                                                         bool
+	position                                                                          *diagnostic.Position
 	API, Route, Source, SourceSHA256, ClassName, Outcome, Expected, PrimaryDiagnostic string
 	Deployment                                                                        *struct {
 		Deployment struct {
@@ -115,6 +118,7 @@ func runMetadataNamespaceConformance(t *testing.T, group string, shapes int) {
 	if len(rows) != shapes {
 		t.Fatal("incomplete native cluster")
 	}
+	t.Run("independent", func(t *testing.T) { metadataNamespaceVersioned(t, data, group) })
 	for _, api := range data.APIVersions {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			counts := newConformanceCountLog(t, "CustomMetadataNamespace_"+group, api)
@@ -142,6 +146,81 @@ func runMetadataNamespaceConformance(t *testing.T, group string, shapes int) {
 			}
 		})
 	}
+	for _, api := range captureSourceAPIs() {
+		t.Run("versioned/"+api, func(t *testing.T) {
+			fresh := readMetadataNamespaceRecapture(t, api)
+			index := metadataNamespaceIndex(t, api, nil, data)
+			org := orgFromIndex(index)
+			org.APIVersion = api
+			base := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			for _, row := range rows {
+				// The C cases are in the separate archived compile.tsv capture.
+				if strings.HasPrefix(row.ID, "C") {
+					continue
+				}
+				t.Run(row.ID, func(t *testing.T) {
+					cell := metadataNamespaceFind(t, row, "62.0", "anonymous")
+					cell.API, cell.TemplateAPI = api, "62.0"
+					result, ok := fresh[row.ID]
+					if !ok {
+						t.Fatal("missing versioned native observation")
+					}
+					cell.Outcome, cell.Expected, cell.PrimaryDiagnostic = result.Outcome, result.Expected, result.PrimaryDiagnostic
+					cell.Deployment = result.Deployment
+					metadataNamespaceAnonymous(t, data, row, cell, base)
+				})
+			}
+		})
+	}
+}
+
+func readMetadataNamespaceRecapture(t *testing.T, api string) map[string]metadataNamespaceCell {
+	t.Helper()
+	raw := versionedCaptureRows(t, metadataNamespaceFixture, "anonymous", api)
+	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(lines) != 30 || lines[0] != "id\toutcome\tobservation" {
+		t.Fatal("incomplete versioned namespace capture")
+	}
+	cells := make(map[string]metadataNamespaceCell, 29)
+	for _, line := range lines[1:] {
+		fields := strings.SplitN(line, "\t", 3)
+		if len(fields) != 3 || cells[fields[0]].Outcome != "" {
+			t.Fatal("invalid versioned namespace row")
+		}
+		cell := metadataNamespaceCell{Outcome: fields[1]}
+		var observed struct{ Value, Diagnostic string }
+		if err := json.Unmarshal([]byte(fields[2]), &observed); err != nil {
+			t.Fatal(err)
+		}
+		switch cell.Outcome {
+		case "runtime":
+			cell.Expected = observed.Value
+		case "compile-rejected":
+			cell.PrimaryDiagnostic = observed.Diagnostic
+		case "deployment":
+			if err := json.Unmarshal([]byte(fields[2]), &cell.Deployment); err != nil {
+				t.Fatal(err)
+			}
+		default:
+			t.Fatalf("unknown native outcome %q", cell.Outcome)
+		}
+		cells[fields[0]] = cell
+	}
+	return cells
+}
+
+func metadataNamespaceSource(t *testing.T, cell metadataNamespaceCell) string {
+	t.Helper()
+	source := metadataNamespaceRead(t, cell.Source, cell.SourceSHA256)
+	if cell.versioned && (strings.HasSuffix(cell.Source, "/E001.apex") || strings.HasSuffix(cell.Source, "/E002.apex")) {
+		major := strings.TrimSuffix(cell.API, ".0")
+		return strings.NewReplacer("Apex62", "Apex"+major, "Apex 62", "Apex "+major).Replace(source)
+	}
+	if cell.TemplateAPI == "" {
+		return source
+	}
+	from, to := strings.TrimSuffix(cell.TemplateAPI, ".0"), strings.TrimSuffix(cell.API, ".0")
+	return strings.NewReplacer("Apex"+from, "Apex"+to, "NS113B Apex "+from, "NS113B Apex "+to).Replace(source)
 }
 
 func metadataNamespaceRead(t *testing.T, name, digest string) string {
@@ -208,8 +287,18 @@ func metadataNamespaceCompile(t *testing.T, cell metadataNamespaceCell, items []
 	t.Helper()
 	if cell.Outcome == "compile-rejected" {
 		primary := ""
+		var position diagnostic.Position
 		for _, item := range items {
 			if item.Severity == diagnostic.Error {
+				if item.Range != nil {
+					position = item.Range.Start
+				}
+				if item.NativePosition != nil {
+					position = *item.NativePosition
+				}
+				if item.NativeLine != nil {
+					position.Line = *item.NativeLine
+				}
 				primary = item.NativeMessage
 				if primary == "" {
 					primary = item.Message
@@ -219,6 +308,9 @@ func metadataNamespaceCompile(t *testing.T, cell metadataNamespaceCell, items []
 		}
 		if primary == "" && compileErr != nil {
 			primary = compileErr.Error()
+		}
+		if cell.position != nil && (position.Line != cell.position.Line || position.Column != cell.position.Column) {
+			t.Errorf("native compile position %d:%d; Glade %d:%d", cell.position.Line, cell.position.Column, position.Line, position.Column)
 		}
 		if primary != cell.PrimaryDiagnostic {
 			t.Fatalf("native primary <%s>; Glade <%s> diagnostics=%v compile=%v", cell.PrimaryDiagnostic, primary, items, compileErr)
@@ -232,7 +324,7 @@ func metadataNamespaceCompile(t *testing.T, cell metadataNamespaceCell, items []
 }
 func metadataNamespaceAnonymous(t *testing.T, data metadataNamespaceData, row metadataNamespaceRow, cell metadataNamespaceCell, base *conformanceRunner) {
 	t.Helper()
-	source := metadataNamespaceRead(t, cell.Source, cell.SourceSHA256)
+	source := metadataNamespaceSource(t, cell)
 	declarations, body := apexMetadataDeclarations(t, source)
 	index := sema.WithAnonymousDeclarationContext(metadataNamespaceIndex(t, cell.API, declarations, data))
 	diagnostics := sema.NativeLifecycleDiagnostics(index, index.Diagnostics)
@@ -259,8 +351,16 @@ func metadataNamespaceAnonymous(t *testing.T, data metadataNamespaceData, row me
 		if row.ID == "E002" {
 			for _, seed := range data.Rows {
 				if seed.ID == "E001" {
-					prior := metadataNamespaceFind(t, seed, cell.API, "anonymous")
-					_, warmup := apexMetadataDeclarations(t, metadataNamespaceRead(t, prior.Source, prior.SourceSHA256))
+					templateAPI := cell.API
+					if cell.TemplateAPI != "" {
+						templateAPI = cell.TemplateAPI
+					}
+					prior := metadataNamespaceFind(t, seed, templateAPI, "anonymous")
+					if cell.versioned && prior.Outcome != "deployment" {
+						continue
+					}
+					prior.API, prior.TemplateAPI = cell.API, cell.TemplateAPI
+					_, warmup := apexMetadataDeclarations(t, metadataNamespaceSource(t, prior))
 					prep, e := vm.CompileAnonymousWithOptions(warmup, vm.CompileOptions{APIVersion: cell.API})
 					if e != nil {
 						t.Fatal(e)
@@ -280,12 +380,22 @@ func metadataNamespaceAnonymous(t *testing.T, data metadataNamespaceData, row me
 		metadataNamespaceDeployment(t, row.ID, cell, machine, result)
 		return
 	}
-	_, execErr := machine.Execute(program)
+	result, execErr := machine.Execute(program)
+	if cell.versioned && row.Kind == "enqueue" {
+		if execErr != nil {
+			t.Fatal(execErr)
+		}
+		observed := metadataNamespaceEnqueueObservation(t, row.ID, result)
+		if observed != cell.Expected {
+			t.Fatalf("native enqueue %q; Glade %q", cell.Expected, observed)
+		}
+		return
+	}
 	metadataNamespaceObservation(t, row.ID, cell, execErr)
 }
 func metadataNamespaceNamed(t *testing.T, data metadataNamespaceData, row metadataNamespaceRow, cell metadataNamespaceCell, base *conformanceRunner) {
 	t.Helper()
-	source := metadataNamespaceRead(t, cell.Source, cell.SourceSHA256)
+	source := metadataNamespaceSource(t, cell)
 	index := metadataNamespaceIndex(t, cell.API, map[string]string{cell.ClassName: source}, data)
 	diagnostics := append(append([]diagnostic.Diagnostic{}, index.Diagnostics...), sema.Analyze(index).Diagnostics...)
 	if cell.Outcome == "compile-rejected" {
@@ -357,7 +467,7 @@ func metadataNamespaceObservation(t *testing.T, id string, cell metadataNamespac
 		t.Fatalf("native <%s>; Glade <%s>", cell.Expected, observed)
 	}
 }
-func metadataNamespaceEnqueueID(t *testing.T, id string, result vm.Result) string {
+func metadataNamespaceEnqueueObservation(t *testing.T, id string, result vm.Result) string {
 	t.Helper()
 	prefix := "P64|" + id + "|"
 	request := ""
@@ -374,7 +484,16 @@ func metadataNamespaceEnqueueID(t *testing.T, id string, result vm.Result) strin
 		}
 		request = string(raw)
 	}
-	if request == "" || strings.HasPrefix(request, "EXC|") {
+	if request == "" {
+		t.Fatal("missing enqueue observation")
+	}
+	return request
+}
+
+func metadataNamespaceEnqueueID(t *testing.T, id string, result vm.Result) string {
+	t.Helper()
+	request := metadataNamespaceEnqueueObservation(t, id, result)
+	if strings.HasPrefix(request, "EXC|") {
 		t.Fatalf("native enqueue accepted; local observation <%s>", request)
 	}
 	return request
@@ -448,5 +567,115 @@ func metadataNamespaceDeployment(t *testing.T, id string, cell metadataNamespace
 		if _, exists := machine.Org.Objects["ns113wrong__Ns113bAbsent__mdt"]; exists {
 			t.Fatal("native missing-type rejection must not synthesize a type")
 		}
+	}
+}
+
+func metadataNamespaceVersioned(t *testing.T, original metadataNamespaceData, group string) {
+	t.Helper()
+	const file = metadataNamespaceFixture + "/versioned.tsv"
+	body, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(body), "\n"), "\n")
+	if lines[0] != "api\troute\tid\toutcome\tvalue" || len(lines)-1 != 19*29 {
+		t.Fatal("incomplete versioned CMDT observations")
+	}
+	versions := map[string]bool{}
+	var data metadataNamespaceData
+	data.Files = original.Files
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		versions[api] = true
+		data.APIVersions = append(data.APIVersions, api)
+	}
+	type observedCase struct {
+		row      int
+		template metadataNamespaceCell
+	}
+	cases := map[string]observedCase{}
+	for _, row := range original.Rows {
+		// The standalone compile controls are recorded in compile.tsv. The
+		// three original org.tsv tables consist of the runtime/enqueue observers.
+		if row.Kind == "compile" {
+			continue
+		}
+		template := metadataNamespaceFind(t, row, "62.0", "anonymous")
+		cases[row.ID] = observedCase{len(data.Rows), template}
+		row.Cells = nil
+		data.Rows = append(data.Rows, row)
+	}
+	if len(cases) != 29 {
+		t.Fatal("expected 29 original anonymous observers")
+	}
+	seen := map[[2]string]bool{}
+	for _, line := range lines[1:] {
+		f := strings.SplitN(line, "\t", 5)
+		if len(f) != 5 {
+			t.Fatal("invalid versioned CMDT row")
+		}
+		api, route, id, outcome, raw := f[0], f[1], f[2], f[3], []byte(f[4])
+		ref, ok := cases[id]
+		key := [2]string{api, id}
+		if !ok || !versions[api] || route != "anonymous" || seen[key] {
+			t.Fatalf("unexpected or duplicate CMDT row %v", key)
+		}
+		seen[key] = true
+		cell := metadataNamespaceCell{API: api, Route: route, Source: ref.template.Source, SourceSHA256: ref.template.SourceSHA256, Outcome: outcome, versioned: true}
+		switch outcome {
+		case "runtime":
+			if err := json.Unmarshal(raw, &cell.Expected); err != nil {
+				t.Fatal(err)
+			}
+			if data.Rows[ref.row].Kind == "enqueue" && !strings.HasPrefix(cell.Expected, "EXC|") {
+				t.Fatalf("invalid enqueue observation for %v", key)
+			}
+		case "async":
+			if data.Rows[ref.row].Kind != "enqueue" {
+				t.Fatalf("unexpected deployment for %v", key)
+			}
+			cell.Outcome = "deployment"
+			if err := json.Unmarshal(raw, &cell.Deployment); err != nil {
+				t.Fatal(err)
+			}
+			if cell.Deployment == nil || cell.Deployment.Deployment.Status == "" || cell.Deployment.Records == nil {
+				t.Fatalf("missing deployment or readback for %v", key)
+			}
+		case "compile-rejected":
+			var rejection struct {
+				Line, Column int
+				Problem      string
+			}
+			if err := json.Unmarshal(raw, &rejection); err != nil {
+				t.Fatal(err)
+			}
+			if rejection.Problem == "" || rejection.Line < 1 || rejection.Column < 1 {
+				t.Fatalf("invalid compiler diagnostic for %v", key)
+			}
+			cell.PrimaryDiagnostic = rejection.Problem
+			cell.position = &diagnostic.Position{Line: rejection.Line, Column: rejection.Column}
+		default:
+			t.Fatalf("unexpected native CMDT outcome %q", outcome)
+		}
+		data.Rows[ref.row].Cells = append(data.Rows[ref.row].Cells, cell)
+	}
+	for _, api := range data.APIVersions {
+		t.Run(api, func(t *testing.T) {
+			index := metadataNamespaceIndex(t, api, nil, data)
+			org := orgFromIndex(index)
+			org.APIVersion = api
+			if org.Namespace != "" || len(org.Objects["gladens001__Ns113bFlag__mdt"].Records) != 4 || len(org.Objects["Ns113bLocal__mdt"].Records) != 1 {
+				t.Fatal("invalid subscriber fixture")
+			}
+			base := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			for _, row := range data.Rows {
+				if row.Group == group {
+					t.Run(row.ID, func(t *testing.T) {
+						cell := metadataNamespaceFind(t, row, api, "anonymous")
+						metadataNamespaceAnonymous(t, data, row, cell, base)
+					})
+				}
+			}
+		})
 	}
 }

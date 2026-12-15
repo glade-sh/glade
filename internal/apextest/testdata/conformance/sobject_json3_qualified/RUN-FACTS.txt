@@ -1,0 +1,11 @@
+Capture date (UTC): 2026-12-07
+Org: Developer Edition scratch org.
+Source APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Routes: execute anonymous and synchronous @IsTest. The anonymous request used the recorded API. The named test and any called probe class were compiled at the recorded API.
+Translation Workbench: French active. Running user: French language and France locale.
+The API 67.0 control matched the existing rows on both routes.
+
+On 2026-12-07 UTC, both capture passes covered API 50.0–68.0 inclusive.
+The two independent passes each returned 380 identical observations and matched the retained rows.
+Anonymous Apex used the versioned Tooling executeAnonymous endpoint with an assertion message to carry the observation. Named Apex tests ran synchronously at each compiled source API.
+The same disposable Developer Edition scratch org was used for both passes. Its deletion was verified against the Dev Hub.

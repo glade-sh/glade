@@ -1,0 +1,2 @@
+Follow-up capture: 2026-12-07 UTC. Added APIs 50.0–61.0, 63.0–66.0, and 68.0.
+Replayed the existing anonymous, named-test, and class compilation cases in a Developer scratch org. The new saved classes used the 62.0 source with versioned synthetic names and the requested source API. For SOQL compilation rows the final diagnostic line is retained, matching the existing rows.

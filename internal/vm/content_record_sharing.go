@@ -46,6 +46,15 @@ func (vm *VM) contentRecordReadPolicy(objectName string, record storage.Record, 
 		if vm.contentParentReadable(storage.ID(storageValueIDText(parentID)), userID) {
 			return true, true
 		}
+	case "feeditem":
+		// An Id projection omits the post's parent and visibility.
+		post, found := vm.findOrgRecord(objectName, record.ID)
+		if !found || recordFeedIsInternal(post) && vm.currentUserIsExternalFeedReader() {
+			return false, true
+		}
+		parentID := storageIDFromValueOrString(post, "ParentId")
+		parentName, _ := vm.sObjectNameForID(string(parentID))
+		return !strings.EqualFold(parentName, objectName) && vm.contentParentReadable(parentID, userID), true
 	case "contentdocumentlink":
 		if stored, found := vm.findOrgRecord(objectName, record.ID); found {
 			record = stored
@@ -165,6 +174,18 @@ func (vm *VM) contentDocumentHasReadableLink(documentID storage.ID, userID strin
 		}
 		entity, _ := link.GetField("LinkedEntityId")
 		directShare := storage.IDsEqual(storage.ID(storageValueIDText(entity)), storage.ID(userID))
+		if directShare && userID != "" && allowRecordFileLinks && !link.System.IsDeleted {
+			switch vm.currentMethod.APIVersion {
+			case "62.0", "67.0", "68.0":
+				visibility, _ := link.GetField("Visibility")
+				share, _ := link.GetField("ShareType")
+				if strings.EqualFold(visibility.String, "SharedUsers") && share.String == "V" &&
+					strings.EqualFold(vm.Org.Objects["User"].Definition.SharingModel, "Private") &&
+					vm.contentDocumentPrivateOnRecords(documentID) {
+					return true
+				}
+			}
+		}
 		if !directShare && (!allowRecordFileLinks || vm.contentDocumentPrivateOnRecords(documentID)) {
 			return false
 		}

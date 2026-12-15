@@ -15,3 +15,10 @@ Deployed the Example Account trigger once and submitted each saved Probe source 
 New observations: 60
 Merged org.tsv SHA-256: 620b564a3c85438308a46c8ce7688f16a9ab03731d9677fced4819d02a787e55
 Teardown: Dev Hub verified deletion of the scratch org created for this recapture.
+2026-12-06. Deployed the matching saved-class and @IsTest sources at each added API, with distinct synthetic class names. The testFor probes referenced the deployed Account trigger. Recorded deployment compiler errors and positions.
+
+Salesforce native run
+
+Source API versions: 50.0
+Captured at: 2026-12-07T10:51:28Z
+Observed outcomes: org.tsv

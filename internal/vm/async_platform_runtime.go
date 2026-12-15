@@ -55,6 +55,11 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 	if len(records) == 0 {
 		return List(), nil
 	}
+	elementType, _ := collectionElementType(args[0].Type)
+	// NATIVE null elements abort before either overload returns a result.
+	// g2p_named_change_events/org.tsv:2 named 50.0 and :59 named 50.0.
+	changeList := namedSource && vm.currentMethod.ClassName != "" && !accessLevelRoute &&
+		args[0].Kind == ValueList && isChangeEventObjectName(elementType)
 	legacyStandardPublish := vm.capturedLegacyStandardEventPublish(args)
 	// R176: duplicate event aliases are rejected before either is published.
 	seen := make(map[uint64]bool)
@@ -62,6 +67,9 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 	for _, record := range records {
 		if record.Kind == ValueNull {
 			if args[0].Kind == ValueList {
+				if changeList {
+					return Null, NewUncatchablePlatformFault("Internal Salesforce.com Error")
+				}
 				// Native nullListElement/mixedNullElement return unstable hosted
 				// internal errors. Keep that outcome as an explicit local boundary.
 				return Null, newExceptionError("System.UnsupportedOperationException", "EventBus.publish with null list elements is unavailable locally: Salesforce returned an unstable internal error")
@@ -88,7 +96,6 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 	ordinaryDMLRows := 0
 	// A genuinely generic list uses ordinary DML. Supported forwarded lists
 	// retain their concrete immediate-event provenance.
-	elementType, _ := collectionElementType(args[0].Type)
 	if args[0].Kind == ValueList && strings.EqualFold(elementType, "SObject") &&
 		!(len(args) == 1 && vm.capturedImmediateEventList(args[0])) {
 		ordinaryDMLRows = len(records)
@@ -124,12 +131,30 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 	// Native T/U/V controls: test-only allowance, evaluated in publish chunks.
 	fileCallback := namedSource && vm.currentMethod.ClassName != "" && args[0].Kind == ValueList &&
 		strings.EqualFold(elementType, "FileEvent") && len(args) == 2 && args[1].Kind != ValueNull
+	// P004-P009: erased scalars and concrete standard-object lists can reject
+	// DML while a genuine List<SObject> returns a row failure.
+	namedStandardShape := len(args) == 1 && namedSource && vm.namedStandardPublishShape(args[0])
+	standardPublishMode := func(record Value) int {
+		if legacyStandardPublish {
+			return 1
+		}
+		if namedStandardShape {
+			if mode := vm.namedStandardEventPublishMode(record, route); mode != 0 {
+				return mode
+			}
+		}
+		if len(args) == 1 && args[0].Kind == ValueObject {
+			return vm.replayDescribeStandardPublishMode(record)
+		}
+		return 0
+	}
+	rejectedStandardCallback := false
 	quotaExceeded := false
 	for recordIndex, record := range records {
 		if vm.testContext != nil && recordIndex%200 == 0 {
 			eligible := 0
 			for _, candidate := range records[recordIndex:min(recordIndex+200, len(records))] {
-				if vm.platformEventCanEnqueue(candidate) {
+				if vm.platformEventCanEnqueue(candidate, standardPublishMode(candidate) == 1) {
 					eligible++
 				}
 			}
@@ -147,11 +172,15 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 		if err != nil {
 			return Null, err
 		}
-		if fileCallback && !record.projectClass && strings.EqualFold(stored.Object, "FileEvent") {
+		fileEvent := !record.projectClass && strings.EqualFold(stored.Object, "FileEvent")
+		// NATIVE g2p_named_change_events/org.tsv:80 named 50.0 has an uncaught callback
+		// exception. At :97 named 67.0 the callback returns a failed SaveResult.
+		changeEvent := changeList && !record.projectClass && strings.EqualFold(stored.Object, elementType)
+		if (fileCallback && fileEvent) || (changeEvent && len(args) == 2 && args[1].Kind != ValueNull) {
 			api := vm.currentSourceExecutionPolicy().APIVersion
 			if !apexversion.AtLeast(api, 67) {
 				const message = "Something went wrong while attempting to publish events with a callback. Try again later."
-				if !accessLevelRoute && len(records) == 1 && apexversion.AtLeast(api, 57) {
+				if fileEvent && !accessLevelRoute && len(records) == 1 && apexversion.AtLeast(api, 57) {
 					// The named FileEvent capture catches this fault at APIs 57–66.
 					exception := Object("System.UnexpectedException")
 					exception.Fields["message"] = String(message)
@@ -160,27 +189,37 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 				}
 				return Null, &RuntimeError{Type: "System.UnexpectedException", Message: message}
 			}
-			results = append(results, platformEventSaveResult("", false, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", "DML operation INSERT not allowed on FileEvent", nil))
+			results = append(results, platformEventSaveResult("", false, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", "DML operation INSERT not allowed on "+stored.Object, nil))
+			rejectedStandardCallback = true
 			continue
 		}
-		// P004-P009: an erased scalar or concrete standard-object list retains
-		// the DML rejection; a genuine List<SObject> returns a row failure.
-		standardMode := 0
-		if len(args) == 1 {
-			if namedSource && vm.namedStandardPublishShape(args[0]) {
-				standardMode = vm.namedStandardEventPublishMode(record, route)
+		// Named one-argument and null-callback forms.
+		// NATIVE TypeException at 57-66 g2p_eventbus_lists/org.tsv:503 named 57.0;
+		// NATIVE accepted at 67-68 g2p_eventbus_lists/org.tsv:513 named 67.0;
+		// NATIVE callback fault at 57-68 g2p_eventbus_lists/org.tsv:465 named 57.0.
+		if (changeEvent && len(args) == 1) || (fileEvent && namedSource && vm.currentMethod.ClassName != "" &&
+			!accessLevelRoute && apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 57)) {
+			api := vm.currentSourceExecutionPolicy().APIVersion
+			if len(args) == 2 {
+				const message = "Something went wrong while attempting to publish events with a callback. Try again later."
+				exception := Object("System.UnexpectedException")
+				exception.Fields["message"] = String(message)
+				exception.exceptionFlags |= exceptionCatchableUnexpected
+				return Null, &apexThrowError{value: exception}
 			}
-			if standardMode == 0 && args[0].Kind == ValueObject {
-				standardMode = vm.replayDescribeStandardPublishMode(record)
+			if !apexversion.AtLeast(api, 67) {
+				return Null, newExceptionError("TypeException", "DML operation INSERT not allowed on "+stored.Object)
 			}
+			results = append(results, platformEventSaveResult("", false, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", "DML operation INSERT not allowed on "+stored.Object, nil))
+			continue
 		}
-		if legacyStandardPublish {
-			standardMode = 1
-		}
+		standardMode := standardPublishMode(record)
 		if strings.EqualFold(stored.Object, "BatchApexErrorEvent") && standardMode != 1 {
 			message := "DML operation INSERT not allowed on BatchApexErrorEvent"
 			if standardMode == -1 {
-				putVMFieldPath(record, "EventUuid", String(newEventUUID()))
+				if _, err := vm.assignNewPlatformEventUUID(record); err != nil {
+					return Null, err
+				}
 				results = append(results, platformEventSaveResult("", false, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", message, nil))
 				continue
 			}
@@ -241,12 +280,14 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 			results = append(results, platformEventSaveResult("", false, "LIMIT_EXCEEDED", "The number of platform event messages published from an Apex test context exceeded the limit of 500.", nil))
 			continue
 		}
+		if !hasEventUUID {
+			eventUUID, err = vm.assignNewPlatformEventUUID(record)
+			if err != nil {
+				return Null, err
+			}
+		}
 		if vm.testContext != nil {
 			vm.testContext.PlatformEventPublishes++
-		}
-		if !hasEventUUID {
-			eventUUID = newEventUUID()
-			putVMFieldPath(record, "EventUuid", String(eventUUID))
 		}
 		if vm.Org != nil {
 			if _, err := vm.assignPendingInsertID(&stored); err != nil {
@@ -290,7 +331,8 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 		if args[1].Kind != ValueObject {
 			return Null, fmt.Errorf("EventBus.publish callback expects object")
 		}
-		if vm.testContext != nil {
+		// A synchronously rejected standard event has no publication UUID.
+		if vm.testContext != nil && (!rejectedStandardCallback || len(eventUUIDs) > 0) {
 			vm.testContext.EventPublishes = append(vm.testContext.EventPublishes, eventPublishCallback{
 				Callback:   args[1],
 				EventUUIDs: eventUUIDs,
@@ -325,12 +367,12 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 }
 
 // V004: invalid records do not consume the test publication allowance.
-func (vm *VM) platformEventCanEnqueue(record Value) bool {
+func (vm *VM) platformEventCanEnqueue(record Value, standardCanEnqueue bool) bool {
 	if _, published := record.Fields[sobjectPublishedEventIDField]; published {
 		return false
 	}
 	stored, err := vm.recordFromValue(&record)
-	if err != nil || !vm.hasPlatformEventMetadata(stored.Object) || stored.ID != "" {
+	if err != nil || stored.ID != "" || (!standardCanEnqueue && !vm.hasPlatformEventMetadata(stored.Object)) {
 		return false
 	}
 	code, _, _ := vm.platformEventValidationError(stored)
@@ -508,6 +550,15 @@ func isLocalPlatformEventSystemRequiredField(field string) bool {
 	default:
 		return false
 	}
+}
+
+func (vm *VM) assignNewPlatformEventUUID(record Value) (string, error) {
+	id, err := vm.randomUUIDText()
+	if err != nil {
+		return "", fmt.Errorf("generate platform event UUID: %w", err)
+	}
+	putVMFieldPath(record, "EventUuid", String(id))
+	return id, nil
 }
 
 func (vm *VM) platformEventUUID(record Value) (string, bool) {
@@ -826,6 +877,9 @@ func (vm *VM) discardMetadataCaches() {
 	vm.globalDescribeOmission = nil
 	vm.namedGlobalDescribe = nil
 	vm.changeEventGlobal = nil
+	vm.plainTestGlobals = nil
+	vm.plainTestGlobalRawBases = nil
+	vm.plainGlobalProjection = nil
 	vm.globalDescribeProjectionKeys = nil
 	vm.globalDescribeKeysVerified = globalDescribeKeysVerifiedMemo{}
 	vm.describeTabsCache = nil
@@ -884,11 +938,11 @@ func (vm *VM) callCustomDataStaticMember(typeName, method string, args []Value) 
 		return Null, false, nil
 	}
 dispatchCustomData:
-	// Saved API 50 tests can deploy getAll, but calling it raises TypeException.
-	if kind == "custom metadata" && vm.testContext != nil && !vm.testContext.Draining &&
-		vm.currentMethod.ClassName != "" && !vm.currentTrigger && vm.currentAsyncKind == "" &&
-		methodKey == "getall" && len(args) == 0 {
-		if major, known := apexversion.Major(vm.currentMethod.APIVersion); known && major == 50 {
+	// Static custom metadata getters are accepted by the API 50 compiler,
+	// but both anonymous and named callers receive a catchable TypeException.
+	// Resolve the caller's source API before consulting the transaction cache.
+	if kind == "custom metadata" && (methodKey == "getinstance" || methodKey == "getall" && len(args) == 0) {
+		if major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion); known && major < 51 {
 			return Null, true, newExceptionError("System.TypeException", "Unsupported sobject type and/or version")
 		}
 	}
@@ -930,9 +984,11 @@ dispatchCustomData:
 		out.Type = "Map<String," + objectName + ">"
 		namespace := ""
 		var records []storage.Record
+		listSetting := false
 		if vm.Org != nil {
 			namespace = vm.Org.Namespace
 			object := vm.Org.Objects[objectName]
+			listSetting = strings.EqualFold(object.Definition.Metadata["customSettingsType"], "List")
 			records = make([]storage.Record, 0, len(object.Records))
 			for _, record := range object.Records {
 				if record.System.IsDeleted {
@@ -942,6 +998,10 @@ dispatchCustomData:
 			}
 		}
 		sort.Slice(records, func(i, j int) bool {
+			if listSetting {
+				// The generated IDs retain the list-setting insertion sequence.
+				return records[i].ID < records[j].ID
+			}
 			return customDataRecordLess(definition, kind, records[i], records[j], namespace)
 		})
 		for _, record := range records {
@@ -949,18 +1009,14 @@ dispatchCustomData:
 			if key == "" {
 				continue
 			}
-			out.Map[mapKey(String(key))] = vm.readOnlyCustomDataValue(record, kind)
+			encoded := mapKey(String(key))
+			if _, exists := out.Map[encoded]; listSetting && !exists {
+				out.MapOrder = append(out.MapOrder, encoded)
+			}
+			out.Map[encoded] = vm.readOnlyCustomDataValue(record, kind)
 		}
 		return vm.storeCustomDataCachedValue(cacheKey, out), true, nil
 	case "getinstance":
-		// The API 50 named route rejects custom metadata getInstance before
-		// looking up a record. Check before the transaction cache, since
-		// callers compiled at different APIs can share it.
-		if kind == "custom metadata" {
-			if major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion); known && major < 51 {
-				return Null, true, newExceptionError("System.TypeException", "Unsupported sobject type and/or version")
-			}
-		}
 		if strings.EqualFold(definition.Metadata["customSettingsType"], "Hierarchy") {
 			if len(args) > 1 {
 				return Null, true, fmt.Errorf("%s.getInstance expects optional setup owner Id", typeName)

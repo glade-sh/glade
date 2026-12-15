@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/dap"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/startupcache"
 	"github.com/glade-sh/glade/internal/storage"
@@ -214,4 +216,119 @@ func copyProfileRoutesLoaderProject(t *testing.T, fixture, api string, personAcc
 	}
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 	return root
+}
+
+func TestPersonAccountRecordTypeRejectionsProjectLoaders(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	fixture, err := filepath.Abs("../../testdata/conformance/person_record_type_identity")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader := csv.NewReader(strings.NewReader(string(data)))
+	reader.Comma, reader.FieldsPerRecord = '\t', 5
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, api := range []string{"50.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			count := 0
+			for _, row := range rows[1:] {
+				if row[0] != api || row[1] != "metadata" || (row[2] != "label" && row[2] != "namespace") {
+					continue
+				}
+				count++
+				t.Run(row[2]+"/"+row[3], func(t *testing.T) {
+					want, rejected := strings.CutPrefix(row[4], "REJECTED: ")
+					if !rejected {
+						t.Fatalf("unexpected metadata result: %v", row)
+					}
+					reference := strings.TrimSuffix(strings.TrimPrefix(want, "In field: recordType - no RecordType named "), " found")
+					root := copyProfileRoutesLoaderProject(t, fixture, api, true)
+					dir := strings.ToLower(row[3])
+					name := "IdentityReject." + strings.TrimSuffix(dir, "s") + "-meta.xml"
+					body, err := os.ReadFile(filepath.Join(fixture, "rejected", row[2], row[3], name))
+					if err != nil {
+						t.Fatal(err)
+					}
+					file := filepath.Join(root, "force-app/main/default", dir, name)
+					valid := strings.ReplaceAll(string(body), reference, "PersonAccount.PersonAccount")
+					if valid == string(body) {
+						t.Fatalf("rejection reference %q is missing from %s", reference, name)
+					}
+					writeTestFile(t, file, valid)
+					org, runtime, _, err := loadDAPStartupState(root)
+					if err != nil {
+						t.Fatalf("built-in record type did not load: %v", err)
+					}
+					warm, err := startupcache.Read(root, startupcache.SubdirDAP)
+					if err != nil || warm == nil {
+						t.Fatalf("read valid DAP cache: %v", err)
+					}
+					dbPath := filepath.Join(t.TempDir(), "bound.sqlite")
+					store, _, err := openDBStore(io.Discard, dbPath, root)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := store.Close(); err != nil {
+						t.Fatal(err)
+					}
+					writeTestFile(t, file, string(body))
+					check := func(route string, err error) {
+						t.Helper()
+						if err == nil || err.Error() != want {
+							t.Errorf("%s: record type validation = %v, want %q", route, err, want)
+						}
+					}
+					_, _, _, err = loadDBProject(root, true, nil)
+					check("database", err)
+					load := loadExecProject(root, true)
+					if load.err != nil {
+						t.Fatal(load.err)
+					}
+					check("exec", load.orgErr)
+					check("server", runServer(t.Context(), []string{"--project", root, "--addr", "invalid"}, io.Discard, io.Discard))
+					t.Chdir(root)
+					check("server in project", runServer(t.Context(), []string{"--addr", "invalid"}, io.Discard, io.Discard))
+					t.Chdir(t.TempDir())
+					store, _, err = openDBStore(io.Discard, dbPath, ".")
+					if store != nil {
+						_ = store.Close()
+					}
+					check("bound database", err)
+					_, _, _, err = loadDAPStartupState(root)
+					check("DAP cold build", err)
+
+					// Construct an older payload that matches the rejected
+					// source generation, as it would before validation existed.
+					p, index, err := loadProjectIndex(root)
+					if err != nil {
+						t.Fatal(err)
+					}
+					prior := buildDAPStartupCache(root, p, index, org, runtime)
+					prior.Inputs = warm.Inputs
+					const previousDAPVersion = 37
+					prior.Version = previousDAPVersion
+					if !startupcache.Fresh(&prior, root, prior.Version) || !dapObservationsHold(root, &prior) {
+						t.Fatal("the previous-version DAP cache must match the project inputs")
+					}
+					if err := startupcache.Write(&prior, startupcache.SubdirDAP); err != nil {
+						t.Fatal(err)
+					}
+					_, _, _, _, err = loadDAPStartupStateWithIndexAndSeams(t.Context(), root, dapLoadSeams{}, nil)
+					check("DAP anonymous cache", err)
+					_, _, _, _, err = loadDAPStartupStateWithIndexAndSeams(t.Context(), root, dapLoadSeams{}, &dap.LaunchRequest{})
+					check("DAP named-test cache", err)
+				})
+			}
+			if count != 4 {
+				t.Fatalf("native metadata rejections = %d; want 4", count)
+			}
+		})
+	}
 }

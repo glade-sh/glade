@@ -25,15 +25,16 @@ const (
 )
 
 type FieldBinding struct {
-	ObjectName       string
-	FieldName        string
-	Field            storage.Field
-	Value            storage.Value
-	Kind             FieldRenderKind
-	Record           storage.Record
-	HasRecord        bool
-	Authorized       bool
-	ControllerRecord bool
+	ObjectName           string
+	FieldName            string
+	Field                storage.Field
+	Value                storage.Value
+	Kind                 FieldRenderKind
+	Record               storage.Record
+	HasRecord            bool
+	Authorized           bool
+	ControllerRecord     bool
+	standardRelationship bool
 }
 
 func renderFieldOutput(ctx *RenderContext, binding FieldBinding) string {
@@ -294,17 +295,18 @@ func resolveFieldBinding(ctx *RenderContext, raw string) (FieldBinding, bool) {
 		return resolveControllerFieldBinding(ctx, parts)
 	}
 	object := ctx.VM.Org.Objects[objectKey]
+	binding := FieldBinding{ObjectName: objectKey, FieldName: fieldName, standardRelationship: len(parts) > 2}
 	resolvedField := "Id"
 	field := storage.Field{APIName: "Id", Type: storage.FieldID}
 	if !strings.EqualFold(fieldName, "Id") {
 		var ok bool
 		resolvedField, ok = storage.ResolveFieldName(object.Definition, ctx.Project.Namespace, fieldName)
 		if !ok {
-			return FieldBinding{ObjectName: objectKey, FieldName: fieldName}, true
+			return binding, true
 		}
 		field = object.Definition.Fields[resolvedField]
 	}
-	binding := FieldBinding{ObjectName: objectKey, FieldName: resolvedField, Field: field, Kind: fieldRenderKind(field)}
+	binding.FieldName, binding.Field, binding.Kind = resolvedField, field, fieldRenderKind(field)
 	if len(parts) != 2 {
 		controllerObject, matchesController := storage.ResolveObjectName(*ctx.VM.Org, ctx.PageMeta.StandardController)
 		if ctx.Expression != nil && matchesController && strings.EqualFold(controllerObject, objectKey) && strings.TrimSpace(ctx.PageMeta.RecordSetVar) == "" {

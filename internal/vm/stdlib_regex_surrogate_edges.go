@@ -8,11 +8,17 @@ import (
 )
 
 func (vm *VM) regexSurrogateEdgesCapturedAPI() bool {
-	switch vm.currentSourceExecutionPolicy().APIVersion {
+	api := vm.currentSourceExecutionPolicy().APIVersion
+	switch api {
 	case "50.0", "62.0", "67.0", "68.0":
 		return true
 	}
-	return false
+	// The remaining versions have native observations for Execute Anonymous.
+	if !vm.toolingExecuteAnonymous || !vm.inTopLevelAnonymousSource() {
+		return false
+	}
+	major, ok := apexversion.Major(api)
+	return ok && major >= 50 && major <= 68
 }
 
 // The Tooling executeAnonymous capture extends the dot-lookahead restart

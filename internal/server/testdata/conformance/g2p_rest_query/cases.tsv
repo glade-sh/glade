@@ -1,0 +1,107 @@
+case	seed	route	method	path	payload
+agg-group-count-query	A	rest	GET	/services/data/v{api}/query	SELECT Industry, COUNT(Id) FROM Account GROUP BY Industry ORDER BY Industry
+agg-group-count-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Industry, COUNT(Id) FROM Account GROUP BY Industry ORDER BY Industry
+agg-group-sum-max-query	A	rest	GET	/services/data/v{api}/query	SELECT Industry, SUM(NumberOfEmployees) s, MAX(Name) m FROM Account GROUP BY Industry ORDER BY Industry
+agg-group-sum-max-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Industry, SUM(NumberOfEmployees) s, MAX(Name) m FROM Account GROUP BY Industry ORDER BY Industry
+agg-group-having-query	A	rest	GET	/services/data/v{api}/query	SELECT Industry, COUNT(Id) c FROM Account GROUP BY Industry HAVING COUNT(Id) > 1
+agg-group-having-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Industry, COUNT(Id) c FROM Account GROUP BY Industry HAVING COUNT(Id) > 1
+agg-count-plain-query	A	rest	GET	/services/data/v{api}/query	SELECT COUNT() FROM Account
+agg-count-plain-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT COUNT() FROM Account
+agg-rollup-query	A	rest	GET	/services/data/v{api}/query	SELECT Industry, COUNT(Id) FROM Account GROUP BY ROLLUP(Industry)
+agg-rollup-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Industry, COUNT(Id) FROM Account GROUP BY ROLLUP(Industry)
+typeof-owner-query	A	rest	GET	/services/data/v{api}/query	SELECT Id, TYPEOF Owner WHEN User THEN Name ELSE Id END FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+typeof-owner-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Id, TYPEOF Owner WHEN User THEN Name ELSE Id END FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+typeof-owner-group-query	A	rest	GET	/services/data/v{api}/query	SELECT Id, TYPEOF Owner WHEN User THEN Name WHEN Group THEN Name END FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+typeof-owner-group-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Id, TYPEOF Owner WHEN User THEN Name WHEN Group THEN Name END FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+typeof-reject-nonpoly-query	A	rest	GET	/services/data/v{api}/query	SELECT TYPEOF Account WHEN Account THEN Name END FROM Contact
+typeof-reject-nonpoly-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT TYPEOF Account WHEN Account THEN Name END FROM Contact
+semi-extra-pred-query	A	rest	GET	/services/data/v{api}/query	SELECT Id, Name FROM Account WHERE Id IN (SELECT AccountId FROM Contact WHERE LastName = 'GpR1 Con') AND Name LIKE 'GpR1%'
+semi-extra-pred-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Id, Name FROM Account WHERE Id IN (SELECT AccountId FROM Contact WHERE LastName = 'GpR1 Con') AND Name LIKE 'GpR1%'
+semi-or-pred-query	A	rest	GET	/services/data/v{api}/query	SELECT Id, Name FROM Account WHERE Id IN (SELECT AccountId FROM Contact) OR Name = 'GpR1 Two' ORDER BY Name
+semi-or-pred-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Id, Name FROM Account WHERE Id IN (SELECT AccountId FROM Contact) OR Name = 'GpR1 Two' ORDER BY Name
+semi-not-in-query	A	rest	GET	/services/data/v{api}/query	SELECT Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null) AND Name LIKE 'GpR1%' ORDER BY Name
+semi-not-in-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null) AND Name LIKE 'GpR1%' ORDER BY Name
+semi-order-limit-query	A	rest	GET	/services/data/v{api}/query	SELECT Name FROM Account WHERE Id IN (SELECT AccountId FROM Contact) AND Name LIKE 'GpR1%' ORDER BY Name LIMIT 1
+semi-order-limit-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name FROM Account WHERE Id IN (SELECT AccountId FROM Contact) AND Name LIKE 'GpR1%' ORDER BY Name LIMIT 1
+contact-parent-extra-query	A	rest	GET	/services/data/v{api}/query	SELECT Id, LastName, Account.Name, Account.Industry, Account.NumberOfEmployees FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+contact-parent-extra-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Id, LastName, Account.Name, Account.Industry, Account.NumberOfEmployees FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+contact-parent-owner-query	A	rest	GET	/services/data/v{api}/query	SELECT LastName, Account.Owner.Name, Account.Owner.UserType FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+contact-parent-owner-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT LastName, Account.Owner.Name, Account.Owner.UserType FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+nullparent-two-hop-query	A	rest	GET	/services/data/v{api}/query	SELECT LastName, Account.Owner.Name FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+nullparent-two-hop-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT LastName, Account.Owner.Name FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+nullparent-three-hop-query	A	rest	GET	/services/data/v{api}/query	SELECT LastName, Account.Owner.Profile.Name FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+nullparent-three-hop-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT LastName, Account.Owner.Profile.Name FROM Contact WHERE LastName LIKE 'GpR1%' ORDER BY LastName
+case-parent-alias-id-query	A	rest	GET	/services/data/v{api}/query	SELECT Subject, toLabel(Account.Industry) Id FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+case-parent-alias-id-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Subject, toLabel(Account.Industry) Id FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+case-parent-alias-ctl-query	A	rest	GET	/services/data/v{api}/query	SELECT Subject, toLabel(Account.Industry) lab FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+case-parent-alias-ctl-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Subject, toLabel(Account.Industry) lab FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+case-parent-id-query	A	rest	GET	/services/data/v{api}/query	SELECT Subject, Account.Id, Account.Name FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+case-parent-id-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Subject, Account.Id, Account.Name FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+case-contact-alias-query	A	rest	GET	/services/data/v{api}/query	SELECT Subject, toLabel(Contact.Account.Industry) Id FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+case-contact-alias-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Subject, toLabel(Contact.Account.Industry) Id FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+aggalias-id-query	A	rest	GET	/services/data/v{api}/query	SELECT COUNT(Id) Id, COUNT(Name) FROM Account
+aggalias-id-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT COUNT(Id) Id, COUNT(Name) FROM Account
+aggalias-attributes-query	A	rest	GET	/services/data/v{api}/query	SELECT COUNT(Id) attributes, COUNT(Name) FROM Account
+aggalias-attributes-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT COUNT(Id) attributes, COUNT(Name) FROM Account
+aggalias-id-grouped-query	A	rest	GET	/services/data/v{api}/query	SELECT Industry, COUNT(Id) Id, COUNT(Name) FROM Account GROUP BY Industry ORDER BY Industry
+aggalias-id-grouped-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Industry, COUNT(Id) Id, COUNT(Name) FROM Account GROUP BY Industry ORDER BY Industry
+aggalias-attributes-grouped-query	A	rest	GET	/services/data/v{api}/query	SELECT Industry, COUNT(Id) attributes FROM Account GROUP BY Industry ORDER BY Industry
+aggalias-attributes-grouped-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Industry, COUNT(Id) attributes FROM Account GROUP BY Industry ORDER BY Industry
+aggalias-ctl-query	A	rest	GET	/services/data/v{api}/query	SELECT COUNT(Id) cnt, COUNT(Name) FROM Account
+aggalias-ctl-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT COUNT(Id) cnt, COUNT(Name) FROM Account
+aggalias-id-two-unaliased-query	A	rest	GET	/services/data/v{api}/query	SELECT COUNT(Id) Id, COUNT(Name), MAX(Name) FROM Account
+aggalias-id-two-unaliased-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT COUNT(Id) Id, COUNT(Name), MAX(Name) FROM Account
+user-platform-proj-query	A	rest	GET	/services/data/v{api}/query	SELECT Name, UserType, Profile.Name, IsActive, Alias, TimeZoneSidKey, LocaleSidKey FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+user-platform-proj-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name, UserType, Profile.Name, IsActive, Alias, TimeZoneSidKey, LocaleSidKey FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+user-platform-profileid-query	A	rest	GET	/services/data/v{api}/query	SELECT Name, ProfileId, UserRoleId FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+user-platform-profileid-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name, ProfileId, UserRoleId FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+user-id-null-query	A	rest	GET	/services/data/v{api}/query	SELECT Name, UserType FROM User WHERE Id = '005000000000000AAA'
+user-id-null-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name, UserType FROM User WHERE Id = '005000000000000AAA'
+user-id-in-null-query	A	rest	GET	/services/data/v{api}/query	SELECT Name, UserType FROM User WHERE Id IN ('005000000000000AAA','005000000000001AAA')
+user-id-in-null-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name, UserType FROM User WHERE Id IN ('005000000000000AAA','005000000000001AAA')
+user-owner-semijoin-query	A	rest	GET	/services/data/v{api}/query	SELECT Name, UserType, Profile.Name FROM User WHERE Id IN (SELECT OwnerId FROM Account WHERE Name = 'GpR1 One')
+user-owner-semijoin-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name, UserType, Profile.Name FROM User WHERE Id IN (SELECT OwnerId FROM Account WHERE Name = 'GpR1 One')
+user-owner-semijoin-extra-query	A	rest	GET	/services/data/v{api}/query	SELECT Name, UserType, Profile.Name, IsActive, UserRoleId FROM User WHERE Id IN (SELECT OwnerId FROM Account WHERE Name = 'GpR1 One')
+user-owner-semijoin-extra-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Name, UserType, Profile.Name, IsActive, UserRoleId FROM User WHERE Id IN (SELECT OwnerId FROM Account WHERE Name = 'GpR1 One')
+tool-apexclass-noid-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Name FROM ApexClass LIMIT 2
+tool-apexclass-noid-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Name FROM ApexClass LIMIT 2
+tool-apexclass-id-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Id, Name FROM ApexClass LIMIT 2
+tool-apexclass-id-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Id, Name FROM ApexClass LIMIT 2
+tool-apexclass-parent-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Name, CreatedBy.Name FROM ApexClass LIMIT 2
+tool-apexclass-parent-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Name, CreatedBy.Name FROM ApexClass LIMIT 2
+tool-user-automated-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Name, UserType FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+tool-user-automated-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Name, UserType FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+tool-user-noid-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Name FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+tool-user-noid-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Name FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+tool-user-parent-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Name, Profile.Name FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+tool-user-parent-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Name, Profile.Name FROM User WHERE UserType = 'AutomatedProcess' ORDER BY Name
+tool-account-fallback-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Name FROM Account WHERE Name LIKE 'GpR1%' ORDER BY Name
+tool-account-fallback-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Name FROM Account WHERE Name LIKE 'GpR1%' ORDER BY Name
+tool-account-noid-parent-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Owner.Name FROM Account WHERE Name LIKE 'GpR1%'
+tool-account-noid-parent-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Owner.Name FROM Account WHERE Name LIKE 'GpR1%'
+tool-case-noid-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Subject FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+tool-case-noid-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Subject FROM Case WHERE Subject LIKE 'GpR1%' ORDER BY Subject
+tool-agg-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT COUNT() FROM Account
+tool-agg-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT COUNT() FROM Account
+tool-bad-ctl-query	A	tooling	GET	/services/data/v{api}/tooling/query	SELECT Nope FROM User
+tool-bad-ctl-qall	A	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Nope FROM User
+lead-min-post	A	rest	POST	/services/data/v{api}/sobjects/Lead	{"LastName":"GpR1 Lead","Company":"GpR1 Co"}
+lead-explicit-post	A	rest	POST	/services/data/v{api}/sobjects/Lead	{"LastName":"GpR1 Lead2","Company":"GpR1 Co","Status":"Working - Contacted","Rating":"Hot","LeadSource":"Web","IsUnreadByOwner":false}
+lead-bad-post	A	rest	POST	/services/data/v{api}/sobjects/Lead	{"LastName":"GpR1 LeadBad"}
+lead-follow-all	A	rest	GET	/services/data/v{api}/query	SELECT LastName, Status, Rating, LeadSource, IsUnreadByOwner, IsConverted FROM Lead WHERE LastName LIKE 'GpR1 Lead%' ORDER BY LastName
+lead-follow-status	A	rest	GET	/services/data/v{api}/query	SELECT LastName FROM Lead WHERE LastName LIKE 'GpR1 Lead%' AND Status = 'Open - Not Contacted' ORDER BY LastName
+lead-follow-rating	A	rest	GET	/services/data/v{api}/query	SELECT LastName FROM Lead WHERE LastName LIKE 'GpR1 Lead%' AND Rating = 'Hot' ORDER BY LastName
+agg-custom-group-query	B	rest	GET	/services/data/v{api}/query	SELECT Val__c, COUNT(Id) c FROM GpNb__c GROUP BY Val__c ORDER BY Val__c
+agg-custom-group-qall	B	rest	GET	/services/data/v{api}/queryAll	SELECT Val__c, COUNT(Id) c FROM GpNb__c GROUP BY Val__c ORDER BY Val__c
+custom-plain-query	B	rest	GET	/services/data/v{api}/query	SELECT Name, Val__c FROM GpNb__c ORDER BY Name
+custom-plain-qall	B	rest	GET	/services/data/v{api}/queryAll	SELECT Name, Val__c FROM GpNb__c ORDER BY Name
+custom-count-query	B	rest	GET	/services/data/v{api}/query	SELECT COUNT() FROM GpNb__c
+custom-count-qall	B	rest	GET	/services/data/v{api}/queryAll	SELECT COUNT() FROM GpNb__c
+typeof-task-what-query	B	rest	GET	/services/data/v{api}/query	SELECT TYPEOF What WHEN Account THEN Name WHEN Opportunity THEN Amount END FROM Task LIMIT 5
+typeof-task-what-qall	B	rest	GET	/services/data/v{api}/queryAll	SELECT TYPEOF What WHEN Account THEN Name WHEN Opportunity THEN Amount END FROM Task LIMIT 5
+custom-owner-alias-query	B	rest	GET	/services/data/v{api}/query	SELECT Name, toLabel(Owner.Name) Id FROM GpNb__c ORDER BY Name LIMIT 1
+custom-owner-alias-qall	B	rest	GET	/services/data/v{api}/queryAll	SELECT Name, toLabel(Owner.Name) Id FROM GpNb__c ORDER BY Name LIMIT 1
+tool-custom-noid-query	B	tooling	GET	/services/data/v{api}/tooling/query	SELECT Name FROM GpNb__c ORDER BY Name
+tool-custom-noid-qall	B	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT Name FROM GpNb__c ORDER BY Name
+tool-customobject-meta-query	B	tooling	GET	/services/data/v{api}/tooling/query	SELECT DeveloperName FROM CustomObject WHERE DeveloperName = 'GpNb'
+tool-customobject-meta-qall	B	tooling	GET	/services/data/v{api}/tooling/queryAll	SELECT DeveloperName FROM CustomObject WHERE DeveloperName = 'GpNb'

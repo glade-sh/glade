@@ -1,14 +1,55 @@
 package vm
 
 import (
+	"encoding/csv"
 	"errors"
+	"os"
 	"testing"
 )
 
 // Native DataWeave observations: dataweave_getter_routes/org.tsv:2-21.
 // This tests the VM's typed input conversion; it does not run a DataWeave script.
 func TestDataWeaveGetterNativeInputConversion(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	file, err := os.Open("../apextest/testdata/conformance/dataweave_getter_routes/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := make(map[string]string)
+	captures := make(map[string]map[string]string)
+	var apis []string
+	for _, row := range rows[1:] {
+		api, key, outcome := row[0], row[1]+"/"+row[2], row[3]
+		if captures[api] == nil {
+			captures[api] = make(map[string]string)
+			apis = append(apis, api)
+		}
+		if _, exists := captures[api][key]; exists {
+			t.Fatalf("duplicate native observation %s/%s", api, key)
+		}
+		captures[api][key] = outcome
+		if api == "62.0" {
+			baseline[key] = outcome
+		}
+	}
+	if len(baseline) != 10 || captures["67.0"] == nil {
+		t.Fatal("missing DataWeave baseline observations")
+	}
+	for _, api := range apis {
+		if len(captures[api]) != len(baseline) {
+			t.Fatalf("incomplete native observations at %s", api)
+		}
+		for key, want := range baseline {
+			if got := captures[api][key]; got != want {
+				t.Fatalf("native observation %s/%s = %q, baseline %q", api, key, got, want)
+			}
+		}
 		t.Run(api, func(t *testing.T) {
 			for _, tc := range []struct {
 				name, getter, want string

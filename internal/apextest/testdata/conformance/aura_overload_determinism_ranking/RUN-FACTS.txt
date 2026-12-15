@@ -1,0 +1,8 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Arm t4 bulk deployed source-versioned copies of the original
+forward and reverse classes. At APIs 50.0–53.0, ran the original
+LWC 59.0 and 67.0 callers through Visualforce-hosted Lightning Out.
+The four argument cases ran for the original declaration variants.
+Queried 3,168 unique results in the synthetic Account batches.
+Apex APIs 55.0–68.0 rejected the overloads before browser execution.
+Glade emits a different diagnostic for most of those declarations.

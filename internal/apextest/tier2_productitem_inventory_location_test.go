@@ -4,7 +4,7 @@ import "testing"
 
 func TestProductItemInventoryLocationNativeConformance(t *testing.T) {
 	runTier2DMLNativeConformance(t, "nulls_order_product_diagnostics_lookup", "productitem-inventory-location",
-		"force-app/main/default/classes", 12, "ProductItemId", "SourceProductItemId")
+		"force-app/main/default/classes", 57, "ProductItemId", "SourceProductItemId")
 }
 
 func TestProductItemInventoryLocationEligibility(t *testing.T) {

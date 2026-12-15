@@ -73,3 +73,632 @@ api	route	id	observation
 67.0	istest	R10 insert LpAcct	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user: <recordTypeId>
 67.0	istest	R11 dynamic SOQL	ok
 67.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+50.0	anonymous	R01 put null	ok
+50.0	anonymous	R02 get	null
+50.0	anonymous	R03 fields has RecordTypeId	true
+50.0	anonymous	R03 fields has recordtypeid	true
+50.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+50.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+50.0	anonymous	R06 infos by developer name	LpAcct,Master
+50.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+50.0	anonymous	R08 insert without RecordTypeId	ok null
+50.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+50.0	anonymous	R10 insert LpAcct	ok LpAcct
+50.0	anonymous	R11 dynamic SOQL	ok
+50.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+50.0	anonymous	S1 compile	true
+50.0	anonymous	S1 static read	null
+50.0	anonymous	S2 compile	true
+50.0	anonymous	S2 static write	ok
+50.0	anonymous	S3 compile	true
+50.0	anonymous	S3 static SOQL	ok
+50.0	anonymous	S4 compile	true
+50.0	anonymous	S4 static field token	RecordTypeId
+50.0	anonymous	S5 compile	true
+50.0	anonymous	S5 static relationship	null
+50.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+50.0	istest	R01 put null	ok
+50.0	istest	R02 get	null
+50.0	istest	R03 fields has RecordTypeId	true
+50.0	istest	R03 fields has recordtypeid	true
+50.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+50.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+50.0	istest	R06 infos by developer name	LpAcct,Master
+50.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+50.0	istest	R08 insert without RecordTypeId	ok null
+50.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+50.0	istest	R10 insert LpAcct	ok LpAcct
+50.0	istest	R11 dynamic SOQL	ok
+50.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+51.0	anonymous	R01 put null	ok
+51.0	anonymous	R02 get	null
+51.0	anonymous	R03 fields has RecordTypeId	true
+51.0	anonymous	R03 fields has recordtypeid	true
+51.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+51.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+51.0	anonymous	R06 infos by developer name	LpAcct,Master
+51.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+51.0	anonymous	R08 insert without RecordTypeId	ok null
+51.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+51.0	anonymous	R10 insert LpAcct	ok LpAcct
+51.0	anonymous	R11 dynamic SOQL	ok
+51.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+51.0	anonymous	S1 compile	true
+51.0	anonymous	S1 static read	null
+51.0	anonymous	S2 compile	true
+51.0	anonymous	S2 static write	ok
+51.0	anonymous	S3 compile	true
+51.0	anonymous	S3 static SOQL	ok
+51.0	anonymous	S4 compile	true
+51.0	anonymous	S4 static field token	RecordTypeId
+51.0	anonymous	S5 compile	true
+51.0	anonymous	S5 static relationship	null
+51.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+51.0	istest	R01 put null	ok
+51.0	istest	R02 get	null
+51.0	istest	R03 fields has RecordTypeId	true
+51.0	istest	R03 fields has recordtypeid	true
+51.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+51.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+51.0	istest	R06 infos by developer name	LpAcct,Master
+51.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+51.0	istest	R08 insert without RecordTypeId	ok null
+51.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+51.0	istest	R10 insert LpAcct	ok LpAcct
+51.0	istest	R11 dynamic SOQL	ok
+51.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+52.0	anonymous	R01 put null	ok
+52.0	anonymous	R02 get	null
+52.0	anonymous	R03 fields has RecordTypeId	true
+52.0	anonymous	R03 fields has recordtypeid	true
+52.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+52.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+52.0	anonymous	R06 infos by developer name	LpAcct,Master
+52.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+52.0	anonymous	R08 insert without RecordTypeId	ok null
+52.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+52.0	anonymous	R10 insert LpAcct	ok LpAcct
+52.0	anonymous	R11 dynamic SOQL	ok
+52.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+52.0	anonymous	S1 compile	true
+52.0	anonymous	S1 static read	null
+52.0	anonymous	S2 compile	true
+52.0	anonymous	S2 static write	ok
+52.0	anonymous	S3 compile	true
+52.0	anonymous	S3 static SOQL	ok
+52.0	anonymous	S4 compile	true
+52.0	anonymous	S4 static field token	RecordTypeId
+52.0	anonymous	S5 compile	true
+52.0	anonymous	S5 static relationship	null
+52.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+52.0	istest	R01 put null	ok
+52.0	istest	R02 get	null
+52.0	istest	R03 fields has RecordTypeId	true
+52.0	istest	R03 fields has recordtypeid	true
+52.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+52.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+52.0	istest	R06 infos by developer name	LpAcct,Master
+52.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+52.0	istest	R08 insert without RecordTypeId	ok null
+52.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+52.0	istest	R10 insert LpAcct	ok LpAcct
+52.0	istest	R11 dynamic SOQL	ok
+52.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+53.0	anonymous	R01 put null	ok
+53.0	anonymous	R02 get	null
+53.0	anonymous	R03 fields has RecordTypeId	true
+53.0	anonymous	R03 fields has recordtypeid	true
+53.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+53.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+53.0	anonymous	R06 infos by developer name	LpAcct,Master
+53.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+53.0	anonymous	R08 insert without RecordTypeId	ok null
+53.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+53.0	anonymous	R10 insert LpAcct	ok LpAcct
+53.0	anonymous	R11 dynamic SOQL	ok
+53.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+53.0	anonymous	S1 compile	true
+53.0	anonymous	S1 static read	null
+53.0	anonymous	S2 compile	true
+53.0	anonymous	S2 static write	ok
+53.0	anonymous	S3 compile	true
+53.0	anonymous	S3 static SOQL	ok
+53.0	anonymous	S4 compile	true
+53.0	anonymous	S4 static field token	RecordTypeId
+53.0	anonymous	S5 compile	true
+53.0	anonymous	S5 static relationship	null
+53.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+53.0	istest	R01 put null	ok
+53.0	istest	R02 get	null
+53.0	istest	R03 fields has RecordTypeId	true
+53.0	istest	R03 fields has recordtypeid	true
+53.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+53.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+53.0	istest	R06 infos by developer name	LpAcct,Master
+53.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+53.0	istest	R08 insert without RecordTypeId	ok null
+53.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+53.0	istest	R10 insert LpAcct	ok LpAcct
+53.0	istest	R11 dynamic SOQL	ok
+53.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+54.0	anonymous	R01 put null	ok
+54.0	anonymous	R02 get	null
+54.0	anonymous	R03 fields has RecordTypeId	true
+54.0	anonymous	R03 fields has recordtypeid	true
+54.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+54.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+54.0	anonymous	R06 infos by developer name	LpAcct,Master
+54.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+54.0	anonymous	R08 insert without RecordTypeId	ok null
+54.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+54.0	anonymous	R10 insert LpAcct	ok LpAcct
+54.0	anonymous	R11 dynamic SOQL	ok
+54.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+54.0	anonymous	S1 compile	true
+54.0	anonymous	S1 static read	null
+54.0	anonymous	S2 compile	true
+54.0	anonymous	S2 static write	ok
+54.0	anonymous	S3 compile	true
+54.0	anonymous	S3 static SOQL	ok
+54.0	anonymous	S4 compile	true
+54.0	anonymous	S4 static field token	RecordTypeId
+54.0	anonymous	S5 compile	true
+54.0	anonymous	S5 static relationship	null
+54.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+54.0	istest	R01 put null	ok
+54.0	istest	R02 get	null
+54.0	istest	R03 fields has RecordTypeId	true
+54.0	istest	R03 fields has recordtypeid	true
+54.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+54.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+54.0	istest	R06 infos by developer name	LpAcct,Master
+54.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+54.0	istest	R08 insert without RecordTypeId	ok null
+54.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+54.0	istest	R10 insert LpAcct	ok LpAcct
+54.0	istest	R11 dynamic SOQL	ok
+54.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+55.0	anonymous	R01 put null	ok
+55.0	anonymous	R02 get	null
+55.0	anonymous	R03 fields has RecordTypeId	true
+55.0	anonymous	R03 fields has recordtypeid	true
+55.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+55.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+55.0	anonymous	R06 infos by developer name	LpAcct,Master
+55.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+55.0	anonymous	R08 insert without RecordTypeId	ok null
+55.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+55.0	anonymous	R10 insert LpAcct	ok LpAcct
+55.0	anonymous	R11 dynamic SOQL	ok
+55.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+55.0	anonymous	S1 compile	true
+55.0	anonymous	S1 static read	null
+55.0	anonymous	S2 compile	true
+55.0	anonymous	S2 static write	ok
+55.0	anonymous	S3 compile	true
+55.0	anonymous	S3 static SOQL	ok
+55.0	anonymous	S4 compile	true
+55.0	anonymous	S4 static field token	RecordTypeId
+55.0	anonymous	S5 compile	true
+55.0	anonymous	S5 static relationship	null
+55.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+55.0	istest	R01 put null	ok
+55.0	istest	R02 get	null
+55.0	istest	R03 fields has RecordTypeId	true
+55.0	istest	R03 fields has recordtypeid	true
+55.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+55.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+55.0	istest	R06 infos by developer name	LpAcct,Master
+55.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+55.0	istest	R08 insert without RecordTypeId	ok null
+55.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+55.0	istest	R10 insert LpAcct	ok LpAcct
+55.0	istest	R11 dynamic SOQL	ok
+55.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+56.0	anonymous	R01 put null	ok
+56.0	anonymous	R02 get	null
+56.0	anonymous	R03 fields has RecordTypeId	true
+56.0	anonymous	R03 fields has recordtypeid	true
+56.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+56.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+56.0	anonymous	R06 infos by developer name	LpAcct,Master
+56.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+56.0	anonymous	R08 insert without RecordTypeId	ok null
+56.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+56.0	anonymous	R10 insert LpAcct	ok LpAcct
+56.0	anonymous	R11 dynamic SOQL	ok
+56.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+56.0	anonymous	S1 compile	true
+56.0	anonymous	S1 static read	null
+56.0	anonymous	S2 compile	true
+56.0	anonymous	S2 static write	ok
+56.0	anonymous	S3 compile	true
+56.0	anonymous	S3 static SOQL	ok
+56.0	anonymous	S4 compile	true
+56.0	anonymous	S4 static field token	RecordTypeId
+56.0	anonymous	S5 compile	true
+56.0	anonymous	S5 static relationship	null
+56.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+56.0	istest	R01 put null	ok
+56.0	istest	R02 get	null
+56.0	istest	R03 fields has RecordTypeId	true
+56.0	istest	R03 fields has recordtypeid	true
+56.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+56.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+56.0	istest	R06 infos by developer name	LpAcct,Master
+56.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+56.0	istest	R08 insert without RecordTypeId	ok null
+56.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+56.0	istest	R10 insert LpAcct	ok LpAcct
+56.0	istest	R11 dynamic SOQL	ok
+56.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+57.0	anonymous	R01 put null	ok
+57.0	anonymous	R02 get	null
+57.0	anonymous	R03 fields has RecordTypeId	true
+57.0	anonymous	R03 fields has recordtypeid	true
+57.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+57.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+57.0	anonymous	R06 infos by developer name	LpAcct,Master
+57.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+57.0	anonymous	R08 insert without RecordTypeId	ok null
+57.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+57.0	anonymous	R10 insert LpAcct	ok LpAcct
+57.0	anonymous	R11 dynamic SOQL	ok
+57.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+57.0	anonymous	S1 compile	true
+57.0	anonymous	S1 static read	null
+57.0	anonymous	S2 compile	true
+57.0	anonymous	S2 static write	ok
+57.0	anonymous	S3 compile	true
+57.0	anonymous	S3 static SOQL	ok
+57.0	anonymous	S4 compile	true
+57.0	anonymous	S4 static field token	RecordTypeId
+57.0	anonymous	S5 compile	true
+57.0	anonymous	S5 static relationship	null
+57.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+57.0	istest	R01 put null	ok
+57.0	istest	R02 get	null
+57.0	istest	R03 fields has RecordTypeId	true
+57.0	istest	R03 fields has recordtypeid	true
+57.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+57.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+57.0	istest	R06 infos by developer name	LpAcct,Master
+57.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+57.0	istest	R08 insert without RecordTypeId	ok null
+57.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+57.0	istest	R10 insert LpAcct	ok LpAcct
+57.0	istest	R11 dynamic SOQL	ok
+57.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+58.0	anonymous	R01 put null	ok
+58.0	anonymous	R02 get	null
+58.0	anonymous	R03 fields has RecordTypeId	true
+58.0	anonymous	R03 fields has recordtypeid	true
+58.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+58.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+58.0	anonymous	R06 infos by developer name	LpAcct,Master
+58.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+58.0	anonymous	R08 insert without RecordTypeId	ok null
+58.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+58.0	anonymous	R10 insert LpAcct	ok LpAcct
+58.0	anonymous	R11 dynamic SOQL	ok
+58.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+58.0	anonymous	S1 compile	true
+58.0	anonymous	S1 static read	null
+58.0	anonymous	S2 compile	true
+58.0	anonymous	S2 static write	ok
+58.0	anonymous	S3 compile	true
+58.0	anonymous	S3 static SOQL	ok
+58.0	anonymous	S4 compile	true
+58.0	anonymous	S4 static field token	RecordTypeId
+58.0	anonymous	S5 compile	true
+58.0	anonymous	S5 static relationship	null
+58.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+58.0	istest	R01 put null	ok
+58.0	istest	R02 get	null
+58.0	istest	R03 fields has RecordTypeId	true
+58.0	istest	R03 fields has recordtypeid	true
+58.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+58.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+58.0	istest	R06 infos by developer name	LpAcct,Master
+58.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+58.0	istest	R08 insert without RecordTypeId	ok null
+58.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+58.0	istest	R10 insert LpAcct	ok LpAcct
+58.0	istest	R11 dynamic SOQL	ok
+58.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+59.0	anonymous	R01 put null	ok
+59.0	anonymous	R02 get	null
+59.0	anonymous	R03 fields has RecordTypeId	true
+59.0	anonymous	R03 fields has recordtypeid	true
+59.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+59.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+59.0	anonymous	R06 infos by developer name	LpAcct,Master
+59.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+59.0	anonymous	R08 insert without RecordTypeId	ok null
+59.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+59.0	anonymous	R10 insert LpAcct	ok LpAcct
+59.0	anonymous	R11 dynamic SOQL	ok
+59.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+59.0	anonymous	S1 compile	true
+59.0	anonymous	S1 static read	null
+59.0	anonymous	S2 compile	true
+59.0	anonymous	S2 static write	ok
+59.0	anonymous	S3 compile	true
+59.0	anonymous	S3 static SOQL	ok
+59.0	anonymous	S4 compile	true
+59.0	anonymous	S4 static field token	RecordTypeId
+59.0	anonymous	S5 compile	true
+59.0	anonymous	S5 static relationship	null
+59.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+59.0	istest	R01 put null	ok
+59.0	istest	R02 get	null
+59.0	istest	R03 fields has RecordTypeId	true
+59.0	istest	R03 fields has recordtypeid	true
+59.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+59.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+59.0	istest	R06 infos by developer name	LpAcct,Master
+59.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+59.0	istest	R08 insert without RecordTypeId	ok null
+59.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+59.0	istest	R10 insert LpAcct	ok LpAcct
+59.0	istest	R11 dynamic SOQL	ok
+59.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+60.0	anonymous	R01 put null	ok
+60.0	anonymous	R02 get	null
+60.0	anonymous	R03 fields has RecordTypeId	true
+60.0	anonymous	R03 fields has recordtypeid	true
+60.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+60.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+60.0	anonymous	R06 infos by developer name	LpAcct,Master
+60.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+60.0	anonymous	R08 insert without RecordTypeId	ok null
+60.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+60.0	anonymous	R10 insert LpAcct	ok LpAcct
+60.0	anonymous	R11 dynamic SOQL	ok
+60.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+60.0	anonymous	S1 compile	true
+60.0	anonymous	S1 static read	null
+60.0	anonymous	S2 compile	true
+60.0	anonymous	S2 static write	ok
+60.0	anonymous	S3 compile	true
+60.0	anonymous	S3 static SOQL	ok
+60.0	anonymous	S4 compile	true
+60.0	anonymous	S4 static field token	RecordTypeId
+60.0	anonymous	S5 compile	true
+60.0	anonymous	S5 static relationship	null
+60.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+60.0	istest	R01 put null	ok
+60.0	istest	R02 get	null
+60.0	istest	R03 fields has RecordTypeId	true
+60.0	istest	R03 fields has recordtypeid	true
+60.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+60.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+60.0	istest	R06 infos by developer name	LpAcct,Master
+60.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+60.0	istest	R08 insert without RecordTypeId	ok null
+60.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+60.0	istest	R10 insert LpAcct	ok LpAcct
+60.0	istest	R11 dynamic SOQL	ok
+60.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+61.0	anonymous	R01 put null	ok
+61.0	anonymous	R02 get	null
+61.0	anonymous	R03 fields has RecordTypeId	true
+61.0	anonymous	R03 fields has recordtypeid	true
+61.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+61.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+61.0	anonymous	R06 infos by developer name	LpAcct,Master
+61.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+61.0	anonymous	R08 insert without RecordTypeId	ok null
+61.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+61.0	anonymous	R10 insert LpAcct	ok LpAcct
+61.0	anonymous	R11 dynamic SOQL	ok
+61.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+61.0	anonymous	S1 compile	true
+61.0	anonymous	S1 static read	null
+61.0	anonymous	S2 compile	true
+61.0	anonymous	S2 static write	ok
+61.0	anonymous	S3 compile	true
+61.0	anonymous	S3 static SOQL	ok
+61.0	anonymous	S4 compile	true
+61.0	anonymous	S4 static field token	RecordTypeId
+61.0	anonymous	S5 compile	true
+61.0	anonymous	S5 static relationship	null
+61.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+61.0	istest	R01 put null	ok
+61.0	istest	R02 get	null
+61.0	istest	R03 fields has RecordTypeId	true
+61.0	istest	R03 fields has recordtypeid	true
+61.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+61.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+61.0	istest	R06 infos by developer name	LpAcct,Master
+61.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+61.0	istest	R08 insert without RecordTypeId	ok null
+61.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+61.0	istest	R10 insert LpAcct	ok LpAcct
+61.0	istest	R11 dynamic SOQL	ok
+61.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+63.0	anonymous	R01 put null	ok
+63.0	anonymous	R02 get	null
+63.0	anonymous	R03 fields has RecordTypeId	true
+63.0	anonymous	R03 fields has recordtypeid	true
+63.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+63.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+63.0	anonymous	R06 infos by developer name	LpAcct,Master
+63.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+63.0	anonymous	R08 insert without RecordTypeId	ok null
+63.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+63.0	anonymous	R10 insert LpAcct	ok LpAcct
+63.0	anonymous	R11 dynamic SOQL	ok
+63.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+63.0	anonymous	S1 compile	true
+63.0	anonymous	S1 static read	null
+63.0	anonymous	S2 compile	true
+63.0	anonymous	S2 static write	ok
+63.0	anonymous	S3 compile	true
+63.0	anonymous	S3 static SOQL	ok
+63.0	anonymous	S4 compile	true
+63.0	anonymous	S4 static field token	RecordTypeId
+63.0	anonymous	S5 compile	true
+63.0	anonymous	S5 static relationship	null
+63.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+63.0	istest	R01 put null	ok
+63.0	istest	R02 get	null
+63.0	istest	R03 fields has RecordTypeId	true
+63.0	istest	R03 fields has recordtypeid	true
+63.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+63.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+63.0	istest	R06 infos by developer name	LpAcct,Master
+63.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+63.0	istest	R08 insert without RecordTypeId	ok null
+63.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+63.0	istest	R10 insert LpAcct	ok LpAcct
+63.0	istest	R11 dynamic SOQL	ok
+63.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+64.0	anonymous	R01 put null	ok
+64.0	anonymous	R02 get	null
+64.0	anonymous	R03 fields has RecordTypeId	true
+64.0	anonymous	R03 fields has recordtypeid	true
+64.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+64.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+64.0	anonymous	R06 infos by developer name	LpAcct,Master
+64.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+64.0	anonymous	R08 insert without RecordTypeId	ok null
+64.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+64.0	anonymous	R10 insert LpAcct	ok LpAcct
+64.0	anonymous	R11 dynamic SOQL	ok
+64.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+64.0	anonymous	S1 compile	true
+64.0	anonymous	S1 static read	null
+64.0	anonymous	S2 compile	true
+64.0	anonymous	S2 static write	ok
+64.0	anonymous	S3 compile	true
+64.0	anonymous	S3 static SOQL	ok
+64.0	anonymous	S4 compile	true
+64.0	anonymous	S4 static field token	RecordTypeId
+64.0	anonymous	S5 compile	true
+64.0	anonymous	S5 static relationship	null
+64.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+64.0	istest	R01 put null	ok
+64.0	istest	R02 get	null
+64.0	istest	R03 fields has RecordTypeId	true
+64.0	istest	R03 fields has recordtypeid	true
+64.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+64.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+64.0	istest	R06 infos by developer name	LpAcct,Master
+64.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+64.0	istest	R08 insert without RecordTypeId	ok null
+64.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+64.0	istest	R10 insert LpAcct	ok LpAcct
+64.0	istest	R11 dynamic SOQL	ok
+64.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+65.0	anonymous	R01 put null	ok
+65.0	anonymous	R02 get	null
+65.0	anonymous	R03 fields has RecordTypeId	true
+65.0	anonymous	R03 fields has recordtypeid	true
+65.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+65.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+65.0	anonymous	R06 infos by developer name	LpAcct,Master
+65.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+65.0	anonymous	R08 insert without RecordTypeId	ok null
+65.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+65.0	anonymous	R10 insert LpAcct	ok LpAcct
+65.0	anonymous	R11 dynamic SOQL	ok
+65.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+65.0	anonymous	S1 compile	true
+65.0	anonymous	S1 static read	null
+65.0	anonymous	S2 compile	true
+65.0	anonymous	S2 static write	ok
+65.0	anonymous	S3 compile	true
+65.0	anonymous	S3 static SOQL	ok
+65.0	anonymous	S4 compile	true
+65.0	anonymous	S4 static field token	RecordTypeId
+65.0	anonymous	S5 compile	true
+65.0	anonymous	S5 static relationship	null
+65.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+65.0	istest	R01 put null	ok
+65.0	istest	R02 get	null
+65.0	istest	R03 fields has RecordTypeId	true
+65.0	istest	R03 fields has recordtypeid	true
+65.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+65.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+65.0	istest	R06 infos by developer name	LpAcct,Master
+65.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+65.0	istest	R08 insert without RecordTypeId	ok null
+65.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+65.0	istest	R10 insert LpAcct	ok LpAcct
+65.0	istest	R11 dynamic SOQL	ok
+65.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+66.0	anonymous	R01 put null	ok
+66.0	anonymous	R02 get	null
+66.0	anonymous	R03 fields has RecordTypeId	true
+66.0	anonymous	R03 fields has recordtypeid	true
+66.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+66.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+66.0	anonymous	R06 infos by developer name	LpAcct,Master
+66.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+66.0	anonymous	R08 insert without RecordTypeId	ok null
+66.0	anonymous	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+66.0	anonymous	R10 insert LpAcct	ok LpAcct
+66.0	anonymous	R11 dynamic SOQL	ok
+66.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+66.0	anonymous	S1 compile	true
+66.0	anonymous	S1 static read	null
+66.0	anonymous	S2 compile	true
+66.0	anonymous	S2 static write	ok
+66.0	anonymous	S3 compile	true
+66.0	anonymous	S3 static SOQL	ok
+66.0	anonymous	S4 compile	true
+66.0	anonymous	S4 static field token	RecordTypeId
+66.0	anonymous	S5 compile	true
+66.0	anonymous	S5 static relationship	null
+66.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+66.0	istest	R01 put null	ok
+66.0	istest	R02 get	null
+66.0	istest	R03 fields has RecordTypeId	true
+66.0	istest	R03 fields has recordtypeid	true
+66.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+66.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+66.0	istest	R06 infos by developer name	LpAcct,Master
+66.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+66.0	istest	R08 insert without RecordTypeId	ok null
+66.0	istest	R09 insert RecordTypeId null	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user:
+66.0	istest	R10 insert LpAcct	ok LpAcct
+66.0	istest	R11 dynamic SOQL	ok
+66.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+68.0	anonymous	R01 put null	ok
+68.0	anonymous	R02 get	null
+68.0	anonymous	R03 fields has RecordTypeId	true
+68.0	anonymous	R03 fields has recordtypeid	true
+68.0	anonymous	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+68.0	anonymous	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+68.0	anonymous	R06 infos by developer name	LpAcct,Master
+68.0	anonymous	R07 RecordType rows	LpAcct:LpAcct:true
+68.0	anonymous	R08 insert without RecordTypeId	ok null
+68.0	anonymous	R09 insert RecordTypeId null	ok
+68.0	anonymous	R10 insert LpAcct	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user: <recordTypeId>
+68.0	anonymous	R11 dynamic SOQL	ok
+68.0	anonymous	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact
+68.0	anonymous	S1 compile	true
+68.0	anonymous	S1 static read	null
+68.0	anonymous	S2 compile	true
+68.0	anonymous	S2 static write	ok
+68.0	anonymous	S3 compile	true
+68.0	anonymous	S3 static SOQL	ok
+68.0	anonymous	S4 compile	true
+68.0	anonymous	S4 static field token	RecordTypeId
+68.0	anonymous	S5 compile	true
+68.0	anonymous	S5 static relationship	null
+68.0	anonymous	S6 compile	false Compilation failed at Ln 2, Col 10 with the error: Variable does not exist: RecordTypeId
+68.0	istest	R01 put null	ok
+68.0	istest	R02 get	null
+68.0	istest	R03 fields has RecordTypeId	true
+68.0	istest	R03 fields has recordtypeid	true
+68.0	istest	R04 field describe	REFERENCE (RecordType) RecordType true true true false
+68.0	istest	R05 infos	LpAcct:false:false:false:true,Master:true:true:true:true
+68.0	istest	R06 infos by developer name	LpAcct,Master
+68.0	istest	R07 RecordType rows	LpAcct:LpAcct:true
+68.0	istest	R08 insert without RecordTypeId	ok null
+68.0	istest	R09 insert RecordTypeId null	ok
+68.0	istest	R10 insert LpAcct	DmlException INVALID_CROSS_REFERENCE_KEY (RecordTypeId) Record Type ID: this ID value isn't valid for the user: <recordTypeId>
+68.0	istest	R11 dynamic SOQL	ok
+68.0	istest	R12 contact put	System.SObjectException Invalid field RecordTypeId for Contact

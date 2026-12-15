@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fieldPermissions>
+    <editable>true</editable>
+    <field>AlderEntry__c.Key__c</field>
+    <readable>true</readable>
+  </fieldPermissions>
+  <fieldPermissions>
+    <editable>true</editable>
+    <field>AlderEntry__c.Stage__c</field>
+    <readable>true</readable>
+  </fieldPermissions>
+  <fieldPermissions>
+    <editable>true</editable>
+    <field>AlderEntry__c.Score__c</field>
+    <readable>true</readable>
+  </fieldPermissions>
+  <label>Alder Entry Access</label>
+  <objectPermissions>
+    <allowCreate>true</allowCreate>
+    <allowDelete>true</allowDelete>
+    <allowEdit>true</allowEdit>
+    <allowRead>true</allowRead>
+    <modifyAllRecords>true</modifyAllRecords>
+    <object>AlderEntry__c</object>
+    <viewAllRecords>true</viewAllRecords>
+  </objectPermissions>
+</PermissionSet>

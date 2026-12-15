@@ -2,6 +2,7 @@ package storage
 
 import (
 	"encoding/csv"
+	"maps"
 	"os"
 	"strconv"
 	"strings"
@@ -22,12 +23,12 @@ func TestStandardFieldSupplement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	seen := 0
+	seen := make(map[string]int)
 	for _, row := range rows[1:] {
 		if row[1] != "granted" {
 			continue
 		}
-		seen++
+		seen[row[0]]++
 		def, ok := StandardObjectDefinition(row[2])
 		if !ok {
 			t.Errorf("%s: missing object", row[2])
@@ -37,8 +38,16 @@ func TestStandardFieldSupplement(t *testing.T) {
 			t.Errorf("API %s %s.%s: missing native field", row[0], row[2], row[3])
 		}
 	}
-	if seen != 346 {
-		t.Fatalf("incomplete native field list: %d", seen)
+	want := map[string]int{
+		"60.0": 173,
+		"62.0": 173,
+		"65.0": 173,
+		"66.0": 173,
+		"67.0": 173,
+		"68.0": 173,
+	}
+	if !maps.Equal(seen, want) {
+		t.Fatalf("incomplete native field lists: got %v, want %v", seen, want)
 	}
 	for _, row := range rows[1:] {
 		if strings.HasPrefix(row[1], "anonymous-") && ((row[1] == "anonymous-boundary") != (row[12] == "true")) {

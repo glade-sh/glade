@@ -26,7 +26,7 @@ func TestValidationRuleFormulaNativeConformanceAnonymousAPIRoutes(t *testing.T) 
 	}
 	run := read("RUN-FACTS.txt")
 	probe := read("probe.apex")
-	if !strings.Contains("\n"+run, "\napis=62.0,67.0\n") ||
+	if !strings.Contains("\n"+run, "\napis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0\n") ||
 		!strings.Contains("\n"+run, "\ncontext=anonymous\n") ||
 		!strings.Contains("\n"+run, "\nrows_per_api=28\n") ||
 		!strings.Contains("\n"+run, "\nnative_complete=true\n") ||
@@ -98,7 +98,7 @@ func TestValidationRuleFormulaNativeConformanceAnonymousAPIRoutes(t *testing.T) 
 	type oracleRow struct{ status, code string }
 	oracle := make(map[string]map[string]oracleRow)
 	orgLines := strings.Split(strings.TrimSuffix(read("org.tsv"), "\n"), "\n")
-	if len(orgLines) != 57 || orgLines[0] != "api\tid\tstatus\tcode" {
+	if len(orgLines) != 1+19*28 || orgLines[0] != "api\tid\tstatus\tcode" {
 		t.Fatalf("native oracle has %d lines or an unexpected header", len(orgLines))
 	}
 	for _, line := range orgLines[1:] {
@@ -115,7 +115,8 @@ func TestValidationRuleFormulaNativeConformanceAnonymousAPIRoutes(t *testing.T) 
 		oracle[columns[0]][columns[1]] = oracleRow{status: columns[2], code: columns[3]}
 	}
 
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			if len(oracle[api]) != len(cases) {
 				t.Fatalf("native rows=%d; cases=%d", len(oracle[api]), len(cases))

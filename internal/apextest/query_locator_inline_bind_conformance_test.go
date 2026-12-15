@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -42,11 +43,18 @@ func TestQueryLocatorInlineBindNativeConformance(t *testing.T) {
 	}
 	classDir := filepath.Join(dir, "project", "force-app", "main", "default", "classes")
 	rows := readTSV("org.tsv")
-	if len(rows) != 44 {
+	if len(rows) != 19*len(files) {
 		t.Fatalf("native rows: %d", len(rows))
 	}
+	seen := make(map[string]bool, len(rows))
 	for _, row := range rows {
 		id, api, route, outcome := row[0], row[1], row[2], row[5]
+		version, err := strconv.Atoi(strings.TrimSuffix(api, ".0"))
+		key := id + "/" + api
+		if err != nil || version < 50 || version > 68 || api != strconv.Itoa(version)+".0" || files[id] == "" || seen[key] {
+			t.Fatalf("unexpected or duplicate native row: %v", row)
+		}
+		seen[key] = true
 		t.Run(id+"/"+api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)

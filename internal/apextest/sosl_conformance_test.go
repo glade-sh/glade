@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -66,16 +67,29 @@ func TestSOSLOrgConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	namedTerms := map[string]string{}
+	namedTermCounts := map[string]int{}
+	apis := append([]string{}, data.APIVersions...)
 	for _, line := range strings.Split(strings.TrimSpace(string(namedTermsRaw)), "\n")[1:] {
 		c := strings.Split(line, "\t")
 		if len(c) != 4 || c[1] != "istest" {
 			t.Fatalf("invalid named SOSL term observation: %q", line)
 		}
-		namedTerms[c[0]+"/"+c[2]] = c[3]
+		key := c[0] + "/" + c[2]
+		if _, exists := namedTerms[key]; exists {
+			t.Fatalf("duplicate named SOSL term observation: %q", line)
+		}
+		namedTerms[key] = c[3]
+		namedTermCounts[c[0]]++
+		if !slices.Contains(apis, c[0]) {
+			apis = append(apis, c[0])
+		}
 	}
-	if len(namedTerms) != 42 {
-		t.Fatal("incomplete named SOSL term observations")
+	for _, api := range apis {
+		if namedTermCounts[api] != 14 {
+			t.Fatalf("API %s has %d named SOSL term observations, want 14", api, namedTermCounts[api])
+		}
 	}
+	sort.Strings(apis)
 	seen := map[string]bool{}
 	for _, row := range data.Remaining {
 		if row.ID == "" || seen[row.ID] || row.Owner == "" || row.Owner == "A35" || row.Reason == "" || row.Expected == "" || row.Expected == "?" {
@@ -94,14 +108,7 @@ func TestSOSLOrgConformance(t *testing.T) {
 		}
 		seen[row.ID] = true
 	}
-	hasAPI := func(versions []string, api string) bool {
-		for _, version := range versions {
-			if version == api {
-				return true
-			}
-		}
-		return false
-	}
+
 	helper := `public class P {
  public String expectedText;
  public Boolean expectedNull=false;
@@ -157,13 +164,25 @@ func TestSOSLOrgConformance(t *testing.T) {
 		}
 		return "ACCEPTED"
 	}
-	for _, api := range data.APIVersions {
+	for _, api := range apis {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			counts := newConformanceCountLog(t, "SOSL", api)
 			rows := make([]familyCase, 0, len(data.Cases)+len(data.Controls))
-			rows = append(rows, data.Cases...)
-			if hasAPI(data.ControlAPIVersions, api) {
-				rows = append(rows, data.Controls...)
+			namedOnly := !slices.Contains(data.APIVersions, api)
+			if namedOnly {
+				for _, row := range allRows {
+					if _, ok := namedTerms[api+"/"+row.ID]; ok {
+						rows = append(rows, row)
+					}
+				}
+				if len(rows) != namedTermCounts[api] {
+					t.Fatal("named SOSL term observations contain unknown cases")
+				}
+			} else {
+				rows = append(rows, data.Cases...)
+				if slices.Contains(data.ControlAPIVersions, api) {
+					rows = append(rows, data.Controls...)
+				}
 			}
 			root := t.TempDir()
 			helperPath := filepath.Join(root, "P.cls")
@@ -213,7 +232,7 @@ func TestSOSLOrgConformance(t *testing.T) {
 			// an attached org. Other empty controls exercise the nil-org route.
 			resultRunner := newConformanceRunner(t, index, conformanceRunnerOptions{Base: runner, LinkProject: true, Org: &org})
 			if api == "68.0" {
-				t.Log("API 68 @IsTest checks are local cross-route checks against anonymous Salesforce answers; no native named-route capture")
+				t.Log("API 68 @IsTest checks use anonymous answers for cases without native named-route captures")
 			}
 			var namedSource strings.Builder
 			namedSource.WriteString("@IsTest private class SOSLProbe {\n")
@@ -261,39 +280,41 @@ func TestSOSLOrgConformance(t *testing.T) {
 			}
 			for _, row := range rows {
 				t.Run(row.ID, func(t *testing.T) {
-					t.Run("anonymous", func(t *testing.T) {
-						counts.Track(t, "anonymous", 1)
-						source := body(row)
-						analysis := sema.AnalyzeAnonymous(index, source, api)
-						if strings.HasPrefix(row.Expected, "COMPILE_ERROR\t") {
-							if row.ParserDiagnostic {
-								// CLI declaration preparation can reject at this
-								// entry point before semantic analysis runs.
-								parsed := apexast.NewParser().ParseSource("__glade_anonymous.cls", "class SOSLParserProbe{} "+source)
-								if observed := compileText(sema.Result{Diagnostics: parsed.Diagnostics}, row.Compile); observed != row.Expected {
-									t.Fatalf("parser expected <%s> actual <%s>", row.Expected, observed)
+					if !namedOnly {
+						t.Run("anonymous", func(t *testing.T) {
+							counts.Track(t, "anonymous", 1)
+							source := body(row)
+							analysis := sema.AnalyzeAnonymous(index, source, api)
+							if strings.HasPrefix(row.Expected, "COMPILE_ERROR\t") {
+								if row.ParserDiagnostic {
+									// CLI declaration preparation can reject at this
+									// entry point before semantic analysis runs.
+									parsed := apexast.NewParser().ParseSource("__glade_anonymous.cls", "class SOSLParserProbe{} "+source)
+									if observed := compileText(sema.Result{Diagnostics: parsed.Diagnostics}, row.Compile); observed != row.Expected {
+										t.Fatalf("parser expected <%s> actual <%s>", row.Expected, observed)
+									}
 								}
+								if observed := compileText(analysis, row.Compile); observed != row.Expected {
+									t.Fatalf("expected <%s> actual <%s>", row.Expected, observed)
+								}
+								return
 							}
-							if observed := compileText(analysis, row.Compile); observed != row.Expected {
-								t.Fatalf("expected <%s> actual <%s>", row.Expected, observed)
+							if analysis.HasErrors() {
+								t.Fatalf("anonymous semantics: %v", analysis.Diagnostics)
 							}
-							return
-						}
-						if analysis.HasErrors() {
-							t.Fatalf("anonymous semantics: %v", analysis.Diagnostics)
-						}
-						program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
-						if err != nil {
-							t.Fatal(err)
-						}
-						rowRunner := runner
-						if row.ResultData || row.AttachedOrg {
-							rowRunner = resultRunner
-						}
-						if _, err := rowRunner.execute(program); err != nil {
-							t.Fatal(err)
-						}
-					})
+							program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
+							if err != nil {
+								t.Fatal(err)
+							}
+							rowRunner := runner
+							if row.ResultData || row.AttachedOrg {
+								rowRunner = resultRunner
+							}
+							if _, err := rowRunner.execute(program); err != nil {
+								t.Fatal(err)
+							}
+						})
+					}
 					t.Run("isTest", func(t *testing.T) {
 						counts.Track(t, "@IsTest", 1)
 						if strings.HasPrefix(row.Expected, "COMPILE_ERROR\t") {
@@ -331,7 +352,7 @@ func TestSOSLOrgConformance(t *testing.T) {
 				})
 			}
 
-			if !hasAPI(data.ShadowControlAPIVersions, api) {
+			if !slices.Contains(data.ShadowControlAPIVersions, api) {
 				return
 			}
 			// S001-S008 have a source-owned Search namespace. Keep this index

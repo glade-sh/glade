@@ -19,3 +19,173 @@ api	case	route	outcome
 67.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
 67.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
 67.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+50.0	directGetter	IsTest-assert	Pass
+50.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+50.0	finiteGetter	IsTest-assert	Pass
+50.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+50.0	missingScript	IsTest-assert	Pass
+50.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+50.0	plainControl	IsTest-assert	Pass
+50.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+50.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+50.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+51.0	directGetter	IsTest-assert	Pass
+51.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+51.0	finiteGetter	IsTest-assert	Pass
+51.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+51.0	missingScript	IsTest-assert	Pass
+51.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+51.0	plainControl	IsTest-assert	Pass
+51.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+51.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+51.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+52.0	directGetter	IsTest-assert	Pass
+52.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+52.0	finiteGetter	IsTest-assert	Pass
+52.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+52.0	missingScript	IsTest-assert	Pass
+52.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+52.0	plainControl	IsTest-assert	Pass
+52.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+52.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+52.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+53.0	directGetter	IsTest-assert	Pass
+53.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+53.0	finiteGetter	IsTest-assert	Pass
+53.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+53.0	missingScript	IsTest-assert	Pass
+53.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+53.0	plainControl	IsTest-assert	Pass
+53.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+53.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+53.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+54.0	directGetter	IsTest-assert	Pass
+54.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+54.0	finiteGetter	IsTest-assert	Pass
+54.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+54.0	missingScript	IsTest-assert	Pass
+54.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+54.0	plainControl	IsTest-assert	Pass
+54.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+54.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+54.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+55.0	directGetter	IsTest-assert	Pass
+55.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+55.0	finiteGetter	IsTest-assert	Pass
+55.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+55.0	missingScript	IsTest-assert	Pass
+55.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+55.0	plainControl	IsTest-assert	Pass
+55.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+55.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+55.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+56.0	directGetter	IsTest-assert	Pass
+56.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+56.0	finiteGetter	IsTest-assert	Pass
+56.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+56.0	missingScript	IsTest-assert	Pass
+56.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+56.0	plainControl	IsTest-assert	Pass
+56.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+56.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+56.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+57.0	directGetter	IsTest-assert	Pass
+57.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+57.0	finiteGetter	IsTest-assert	Pass
+57.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+57.0	missingScript	IsTest-assert	Pass
+57.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+57.0	plainControl	IsTest-assert	Pass
+57.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+57.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+57.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+58.0	directGetter	IsTest-assert	Pass
+58.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+58.0	finiteGetter	IsTest-assert	Pass
+58.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+58.0	missingScript	IsTest-assert	Pass
+58.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+58.0	plainControl	IsTest-assert	Pass
+58.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+58.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+58.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+59.0	directGetter	IsTest-assert	Pass
+59.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+59.0	finiteGetter	IsTest-assert	Pass
+59.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+59.0	missingScript	IsTest-assert	Pass
+59.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+59.0	plainControl	IsTest-assert	Pass
+59.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+59.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+59.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+60.0	directGetter	IsTest-assert	Pass
+60.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+60.0	finiteGetter	IsTest-assert	Pass
+60.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+60.0	missingScript	IsTest-assert	Pass
+60.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+60.0	plainControl	IsTest-assert	Pass
+60.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+60.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+60.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+61.0	directGetter	IsTest-assert	Pass
+61.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+61.0	finiteGetter	IsTest-assert	Pass
+61.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+61.0	missingScript	IsTest-assert	Pass
+61.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+61.0	plainControl	IsTest-assert	Pass
+61.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+61.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+61.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+63.0	directGetter	IsTest-assert	Pass
+63.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+63.0	finiteGetter	IsTest-assert	Pass
+63.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+63.0	missingScript	IsTest-assert	Pass
+63.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+63.0	plainControl	IsTest-assert	Pass
+63.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+63.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+63.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+64.0	directGetter	IsTest-assert	Pass
+64.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+64.0	finiteGetter	IsTest-assert	Pass
+64.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+64.0	missingScript	IsTest-assert	Pass
+64.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+64.0	plainControl	IsTest-assert	Pass
+64.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+64.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+64.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+65.0	directGetter	IsTest-assert	Pass
+65.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+65.0	finiteGetter	IsTest-assert	Pass
+65.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+65.0	missingScript	IsTest-assert	Pass
+65.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+65.0	plainControl	IsTest-assert	Pass
+65.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+65.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+65.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+66.0	directGetter	IsTest-assert	Pass
+66.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+66.0	finiteGetter	IsTest-assert	Pass
+66.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+66.0	missingScript	IsTest-assert	Pass
+66.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+66.0	plainControl	IsTest-assert	Pass
+66.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+66.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+66.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+68.0	directGetter	IsTest-assert	Pass
+68.0	directGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""direct""|visits=1"
+68.0	finiteGetter	IsTest-assert	Pass
+68.0	finiteGetter	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""finite""|visits=2"
+68.0	missingScript	IsTest-assert	Pass
+68.0	missingScript	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: System.NoDataFoundException|Could not find DataWeave script unavailableSyntheticScript
+68.0	plainControl	IsTest-assert	Pass
+68.0	plainControl	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: ""plain"""
+68.0	recursiveGetter	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+68.0	recursiveGetter	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001

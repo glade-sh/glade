@@ -1,0 +1,14 @@
+Native extension captured on 2026-12-06 in one Developer scratch org.
+APIs captured: 50.0–61.0, 63.0–66.0, and 68.0.
+
+Deployed the fixture project and assigned NpAgg_Access to the running user.
+For each added API, copied NpAgg62 and NpAggLoop62, updating only each
+class name and its metadata API version. Verified the deployed versions
+with a Tooling API ApexClass query. Ran all 108 named @IsTest methods for
+each added API. Recorded the uncaught exception or the CAPTURE observation
+from the test assertion message.
+
+Ran the same 59 anonymous scripts listed for API 62.0 through the Apex SOAP
+executeAnonymous route at each added API. Recorded the uncaught exception
+or the CAPTURE observation from the debug log. The existing API 62.0 and
+67.0 rows are retained.

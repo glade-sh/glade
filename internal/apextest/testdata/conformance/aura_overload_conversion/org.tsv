@@ -23,3 +23,65 @@ apex_api	lwc_api	case	route	outcome
 54.0	67.0	valid	LWC-LightningOut	success:two:A:42
 54.0	67.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
 54.0	67.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+50.0	59.0	control	LWC-LightningOut	success:control:A
+50.0	59.0	missing	LWC-LightningOut	success:two:A:null
+50.0	59.0	null	LWC-LightningOut	success:two:A:null
+50.0	59.0	valid	LWC-LightningOut	success:two:A:42
+50.0	59.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+50.0	59.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+50.0	67.0	control	LWC-LightningOut	success:control:A
+50.0	67.0	missing	LWC-LightningOut	success:two:A:null
+50.0	67.0	null	LWC-LightningOut	success:two:A:null
+50.0	67.0	valid	LWC-LightningOut	success:two:A:42
+50.0	67.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+50.0	67.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+51.0	59.0	control	LWC-LightningOut	success:control:A
+51.0	59.0	missing	LWC-LightningOut	success:two:A:null
+51.0	59.0	null	LWC-LightningOut	success:two:A:null
+51.0	59.0	valid	LWC-LightningOut	success:two:A:42
+51.0	59.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+51.0	59.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+51.0	67.0	control	LWC-LightningOut	success:control:A
+51.0	67.0	missing	LWC-LightningOut	success:two:A:null
+51.0	67.0	null	LWC-LightningOut	success:two:A:null
+51.0	67.0	valid	LWC-LightningOut	success:two:A:42
+51.0	67.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+51.0	67.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+52.0	59.0	control	LWC-LightningOut	success:control:A
+52.0	59.0	missing	LWC-LightningOut	success:two:A:null
+52.0	59.0	null	LWC-LightningOut	success:two:A:null
+52.0	59.0	valid	LWC-LightningOut	success:two:A:42
+52.0	59.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+52.0	59.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+52.0	67.0	control	LWC-LightningOut	success:control:A
+52.0	67.0	missing	LWC-LightningOut	success:two:A:null
+52.0	67.0	null	LWC-LightningOut	success:two:A:null
+52.0	67.0	valid	LWC-LightningOut	success:two:A:42
+52.0	67.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+52.0	67.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+53.0	59.0	control	LWC-LightningOut	success:control:A
+53.0	59.0	missing	LWC-LightningOut	success:two:A:null
+53.0	59.0	null	LWC-LightningOut	success:two:A:null
+53.0	59.0	valid	LWC-LightningOut	success:two:A:42
+53.0	59.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+53.0	59.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+53.0	67.0	control	LWC-LightningOut	success:control:A
+53.0	67.0	missing	LWC-LightningOut	success:two:A:null
+53.0	67.0	null	LWC-LightningOut	success:two:A:null
+53.0	67.0	valid	LWC-LightningOut	success:two:A:42
+53.0	67.0	invalid	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+53.0	67.0	object	LWC-LightningOut	error:Value provided is invalid for action parameter 'count' of type 'Integer'
+55.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+56.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+57.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+58.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+59.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+60.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+61.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+62.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+63.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+64.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+65.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+66.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+67.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted
+68.0	-	overloaded-declaration	metadata-deploy	Overload of AuraEnabled method: load overload is not permitted

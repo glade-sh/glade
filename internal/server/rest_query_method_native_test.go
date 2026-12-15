@@ -92,21 +92,16 @@ func TestRESTQueryAllDeletedNativeConformance(t *testing.T) {
 			if err := json.Unmarshal(native[0], &status); err != nil {
 				t.Fatal(err)
 			}
-			var want restProbeQueryPage
+			var want, got map[string]any
 			if err := json.Unmarshal(native[1], &want); err != nil {
 				t.Fatal(err)
 			}
-			got := restProbePage(t, rec)
-			if rec.Code != status || got.TotalSize != want.TotalSize || got.Done != want.Done || len(got.Records) != len(want.Records) {
-				t.Fatalf("got %d %s, native %s", rec.Code, rec.Body.String(), row[5])
+			normalized := strings.ReplaceAll(rec.Body.String(), string(id), "<id>")
+			if err := json.Unmarshal([]byte(normalized), &got); err != nil {
+				t.Fatal(err)
 			}
-			if attributes, ok := got.Records[0]["attributes"].(map[string]any); ok {
-				attributes["url"] = strings.Replace(fmt.Sprint(attributes["url"]), string(id), "<id>", 1)
-			}
-			for field, value := range want.Records[0] {
-				if !reflect.DeepEqual(got.Records[0][field], value) {
-					t.Errorf("%s = %v, native %v", field, got.Records[0][field], value)
-				}
+			if rec.Code != status || !reflect.DeepEqual(got, want) {
+				t.Fatalf("got %d %s, native %s", rec.Code, normalized, row[5])
 			}
 		})
 	}

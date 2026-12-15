@@ -33,7 +33,7 @@ func TestFlowActionOutputBulkSOAPRoute(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"50.0", "62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			path := filepath.Join(root, "force-app/main/default/flows")

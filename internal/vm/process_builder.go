@@ -187,8 +187,9 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 	flowCohort := cohort
 	if failure != nil {
 		flowCohort = make([]storage.Record, 0, len(cohort))
+		failed, _ := processFailureIdentities(failure)
 		for _, record := range cohort {
-			if !failure.Failed[record.ID] {
+			if !failed[storage.IDIdentityKey(record.ID)] {
 				flowCohort = append(flowCohort, record)
 			}
 		}
@@ -313,8 +314,10 @@ func processFailureDMLResults(op string, results []dml.Result, records []storage
 	if !errors.As(err, &failure) {
 		return nil, false
 	}
+	failed, rows := processFailureIdentities(failure)
 	failures := append([]dml.Result(nil), results...)
 	index := 0
+	attributed := false
 	for i, saved := range failures {
 		if !saved.Success {
 			continue
@@ -324,11 +327,12 @@ func processFailureDMLResults(op string, results []dml.Result, records []storage
 			id = records[index].ID
 		}
 		index++
-		if !failure.Failed[id] {
+		if !failed[storage.IDIdentityKey(id)] {
 			continue
 		}
+		attributed = true
 		row := failure.Result
-		if specific, ok := failure.RowResults[id]; ok {
+		if specific, ok := rows[storage.IDIdentityKey(id)]; ok {
 			row = specific
 		}
 		row.Created, row.UpsertCreated = saved.Created, saved.UpsertCreated
@@ -337,7 +341,28 @@ func processFailureDMLResults(op string, results []dml.Result, records []storage
 		}
 		failures[i] = row
 	}
+	if !attributed {
+		// The rejection belongs to a record this save did not write (a
+		// nested Flow's own record): keep it an error instead of dropping it.
+		return nil, false
+	}
 	return failures, true
+}
+
+// processFailureIdentities keys a process failure's rows by Id identity, so
+// a 15-character key matches its 18-character saved row and the reverse.
+func processFailureIdentities(failure *dml.ProcessFailure) (map[storage.ID]bool, map[storage.ID]dml.Result) {
+	failed := make(map[storage.ID]bool, len(failure.Failed))
+	for id, isFailed := range failure.Failed {
+		if isFailed {
+			failed[storage.IDIdentityKey(id)] = true
+		}
+	}
+	rows := make(map[storage.ID]dml.Result, len(failure.RowResults))
+	for id, row := range failure.RowResults {
+		rows[storage.IDIdentityKey(id)] = row
+	}
+	return failed, rows
 }
 
 // processUpsertRetry asks applyDMLWithAccessPolicy to rerun a partial upsert on

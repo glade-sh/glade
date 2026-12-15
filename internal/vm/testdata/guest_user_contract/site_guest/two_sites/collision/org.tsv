@@ -1,20 +1,58 @@
-api	sites	distinct_guest_users	active_guest_users_with_guest_profile_and_license	first_site_kept_guest
-50.0	2	2	2	true
-51.0	2	2	2	true
-52.0	2	2	2	true
-53.0	2	2	2	true
-54.0	2	2	2	true
-55.0	2	2	2	true
-56.0	2	2	2	true
-57.0	2	2	2	true
-58.0	2	2	2	true
-59.0	2	2	2	true
-60.0	2	2	2	true
-61.0	2	2	2	true
-62.0	2	2	2	true
-63.0	2	2	2	true
-64.0	2	2	2	true
-65.0	2	2	2	true
-66.0	2	2	2	true
-67.0	2	2	2	true
-68.0	2	2	2	true
+api	sites	distinct_guest_users	active_guest_users_with_guest_profile_and_license	first_site_kept_guest	first_guest_kept_login	run
+50.0	2	2	2	true	true	historical
+51.0	2	2	2	true	true	historical
+52.0	2	2	2	true	true	historical
+53.0	2	2	2	true	true	historical
+54.0	2	2	2	true	true	historical
+55.0	2	2	2	true	true	historical
+56.0	2	2	2	true	true	historical
+57.0	2	2	2	true	true	historical
+58.0	2	2	2	true	true	historical
+59.0	2	2	2	true	true	historical
+60.0	2	2	2	true	true	historical
+61.0	2	2	2	true	true	historical
+62.0	2	2	2	true	true	historical
+63.0	2	2	2	true	true	historical
+64.0	2	2	2	true	true	historical
+65.0	2	2	2	true	true	historical
+66.0	2	2	2	true	true	historical
+67.0	2	2	2	true	true	historical
+68.0	2	2	2	true	true	historical
+50.0	2	2	2	true	true	1
+50.0	2	2	2	true	true	2
+51.0	2	2	2	true	true	1
+51.0	2	2	2	true	true	2
+52.0	2	2	2	true	true	1
+52.0	2	2	2	true	true	2
+53.0	2	2	2	true	true	1
+53.0	2	2	2	true	true	2
+54.0	2	2	2	true	true	1
+54.0	2	2	2	true	true	2
+55.0	2	2	2	true	true	1
+55.0	2	2	2	true	true	2
+56.0	2	2	2	true	true	1
+56.0	2	2	2	true	true	2
+57.0	2	2	2	true	true	1
+57.0	2	2	2	true	true	2
+58.0	2	2	2	true	true	1
+58.0	2	2	2	true	true	2
+59.0	2	2	2	true	true	1
+59.0	2	2	2	true	true	2
+60.0	2	2	2	true	true	1
+60.0	2	2	2	true	true	2
+61.0	2	2	2	true	true	1
+61.0	2	2	2	true	true	2
+62.0	2	2	2	true	true	1
+62.0	2	2	2	true	true	2
+63.0	2	2	2	true	true	1
+63.0	2	2	2	true	true	2
+64.0	2	2	2	true	true	1
+64.0	2	2	2	true	true	2
+65.0	2	2	2	true	true	1
+65.0	2	2	2	true	true	2
+66.0	2	2	2	true	true	1
+66.0	2	2	2	true	true	2
+67.0	2	2	2	true	true	1
+67.0	2	2	2	true	true	2
+68.0	2	2	2	true	true	1
+68.0	2	2	2	true	true	2

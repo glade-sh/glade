@@ -1,0 +1,16 @@
+2026-12-06, batch cap50-042. Added API 50.0–68.0 coverage and retained the
+original 62.0 and 67.0 rows. Named sources and relationship metadata were
+derived from cases.json, using a distinct component suffix and matching Apex
+class or trigger metadata version for each captured API.
+
+Validated missing lookup metadata with check-only deployments. The loaded
+deployments kept the valid components and recorded the invalid class
+diagnostics. Separately validated the reserved Trigger class and the extra
+relationship cases after the Person Accounts captures. Ran the synthetic
+Apex tests with the original compile-only case bodies kept out of execution.
+Ran anonymous snippets at each row's Tooling API, before and after the
+synthetic Shipment lookup field permissions were granted.
+
+The initial Developer scratch org covered Person Accounts off. Salesforce
+Setup did not render the activation controls, so the first org was deleted
+and a Person Accounts-enabled Developer scratch org covered the on cases.

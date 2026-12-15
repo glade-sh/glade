@@ -1,0 +1,9 @@
+Captured on 2026-12-02 in one fresh Developer scratch org. Each row is a separate validation-only Metadata API deployment at the API in column one. The CLI source-deploy-retrieve library converts the synthetic force-app source and submits the package with NoTestRun and rollbackOnError. No corpus source was used.
+
+rollup-two deploys the checked-in hierarchy setting, child and parent together. rollup-one omits SecondTotal__c. rollup-control replaces the formula in Amount__c with 1 and retains both summaries. Component failures retain the native component names, complete problem text and assembled metadata document coordinates where supplied.
+
+An additional API 62 control deployed the setting first, then validated the child, parent, original formula and a single summary in a separate request. Native returned only the summary error, matching the earlier setup_formula_automation capture. The project check sees which setting fields participate in the current source package.
+
+Independent repetitions preserved two distinct complete error lists at some APIs. Only their summary-label order varies. Each distinct observed list has its own row. The comparison requires the complete output to match a recorded reply for the same API, route and source.
+
+The mdapi objects were regenerated locally with sf project convert source from the checked-in force-app fixture. The single-summary parent was converted after omitting SecondTotal__c. Each native field position falls immediately after the opening <fields> in the relevant assembled document.

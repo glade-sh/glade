@@ -47,16 +47,18 @@ func TestConstructorFieldAccessNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 11 || strings.Join(rows[0], ",") != "id,api,context,compiled,message,line,source_sha256" {
+	if len(rows) < 11 || strings.Join(rows[0], ",") != "id,api,context,compiled,message,line,source_sha256" {
 		t.Fatal("incomplete native field access matrix")
 	}
 	seen := map[string]bool{}
+	apis := map[string]bool{"62.0": true, "67.0": true}
 	for _, row := range rows[1:] {
 		key := row[0] + "/" + row[1] + "/" + row[2]
-		if seen[key] || (row[1] != "62.0" && row[1] != "67.0") {
+		if seen[key] {
 			t.Fatalf("invalid native cell %s", key)
 		}
 		seen[key] = true
+		apis[row[1]] = true
 		source := ""
 		for _, c := range cases {
 			if c.ID == row[0] {
@@ -76,7 +78,7 @@ func TestConstructorFieldAccessNativeConformance(t *testing.T) {
 		if row[2] != "explicit-field-access" {
 			t.Fatalf("unknown native field access context: %s", key)
 		}
-		if row[0] == "original" {
+		if row[0] == "original" && (row[1] == "62.0" || row[1] == "67.0") {
 			// The name-resolution harness splits transient class declarations
 			// from this source and checks its unchanged executable line numbers.
 			bound := false
@@ -91,9 +93,15 @@ func TestConstructorFieldAccessNativeConformance(t *testing.T) {
 			continue
 		}
 		t.Run(key, func(t *testing.T) {
-			analysis := sema.AnalyzeAnonymous(nativeBoundaryIndex(t, row[1], nil, nil), source, row[1])
+			index := nativeBoundaryIndex(t, row[1], nil, nil)
+			var diagnostics []diagnostic.Diagnostic
+			if row[0] == "original" {
+				diagnostics = innerShapePrepareAnonymous(t, row[1], index, source).diagnostics
+			} else {
+				diagnostics = sema.AnalyzeAnonymous(index, source, row[1]).Diagnostics
+			}
 			var problems []string
-			for _, d := range analysis.Diagnostics {
+			for _, d := range diagnostics {
 				if d.Severity != diagnostic.Error {
 					continue
 				}
@@ -119,7 +127,7 @@ func TestConstructorFieldAccessNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for api := range apis {
 		if !seen["original/"+api+"/default-field-access"] {
 			t.Fatalf("missing default-profile control at %s", api)
 		}

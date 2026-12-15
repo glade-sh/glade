@@ -1,0 +1,1 @@
+public class Cb implements EventBus.EventPublishFailureCallback { public void onFailure(EventBus.FailureResult r) {} }

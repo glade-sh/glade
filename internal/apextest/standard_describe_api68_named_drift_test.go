@@ -30,7 +30,8 @@ func TestStandardDescribeAPI68NativeNamedMembership(t *testing.T) {
 		"WorkloadUnit.IntradayActualVolume": true,
 	}
 	const classSource = `public class V035NativeNamed { public static Boolean hasField(String objectName, String fieldName) { return Schema.getGlobalDescribe().get(objectName).getDescribe().fields.getMap().containsKey(fieldName); } }`
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			var source strings.Builder
 			var want []string

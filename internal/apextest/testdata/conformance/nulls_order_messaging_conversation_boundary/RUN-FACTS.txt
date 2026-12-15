@@ -1,0 +1,24 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Saved @IsTest WorkPlan probes with LiveAgent and LiveMessage enabled.
+
+API 50.0–56.0 use default system-mode DML syntax from those releases.
+
+When the ConversationId query rejects the field, the test stops before reaching the missing-lookup diagnostic.
+
+On 2026-12-07 the saved WorkPlan probe ran twice at each source API from 50.0
+through 68.0 in a fresh Developer scratch org with LiveAgent and LiveMessage
+enabled. The org also had B2C Loyalty Management for the outbound controls.
+Each run used the default scratch-admin permissions. The replay rows follow
+the original observations in two API-ascending blocks of 19, each retaining
+the complete result of one execution. Query exception text omits the optional
+caret context and retains the first 150 characters of the diagnostic.
+
+Both runs rejected the ConversationId query at APIs 50.0–54.0. APIs 55.0–68.0
+ran the missing-lookup control and returned all six WorkOrderId orderings.
+
+Dev Hub verification confirmed the scratch org was deleted.

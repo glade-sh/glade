@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -67,16 +69,17 @@ func runIncrementValueRoutesNativeConformance(t *testing.T, comments bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 149 {
+	if len(rows) != 1407 {
 		t.Fatalf("native rows: %d", len(rows)-1)
 	}
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		if comments && row[2] != "string_local" && row[2] != "string_field" && row[2] != "boxed_object" {
 			continue
 		}
 		key := strings.Join(row[:3], "/")
-		if seen[key] || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") || (row[3] != "runtime" && row[3] != "rejection") {
+		if seen[key] || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "isTest") || (row[3] != "runtime" && row[3] != "rejection") {
 			t.Fatalf("invalid native cell: %v", row)
 		}
 		seen[key] = true
@@ -163,6 +166,53 @@ func runIncrementValueRoutesNativeConformance(t *testing.T, comments bool) {
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("native=%v; Glade=%v", want, got)
+			}
+		})
+	}
+}
+
+func TestSavedDecimalListPostfixIncident(t *testing.T) {
+	body, err := os.ReadFile("testdata/conformance/increment_value_routes/consumed_list_diagnostic.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The saved_decimal and repeated_saved_fault captures each span APIs 50–68.
+	// A single fault repeats its cause. Separate runs can report either pair.
+	diagnostic := regexp.MustCompile(`^Internal Salesforce Error: [0-9]+-[0-9]+ (\(1451946182\) \(1451946182\)|\(-224041831\) \(-224041831\))$`)
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+			classes := filepath.Join(root, "force-app", "main", "default", "classes")
+			writeFile(t, filepath.Join(classes, "ListPostfixTest.cls"), "@IsTest private class ListPostfixTest { @IsTest static void observe() {\n"+string(body)+"} }")
+			writeFile(t, filepath.Join(classes, "ListPostfixTest.cls-meta.xml"), "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+			index := loadTestIndex(t, root)
+			var debugCalls int
+			run := Run(index, Options{
+				SelectedClasses: []string{"ListPostfixTest"},
+				SelectedMethod:  "observe",
+				NoDiskCache:     true,
+				Parallelism:     1,
+				debugSink: func(class, method string, lines []string) {
+					debugCalls++
+					if class != "ListPostfixTest" || method != "observe" || len(lines) != 0 {
+						t.Errorf("%s.%s emitted %q, want an empty debug log from ListPostfixTest.observe", class, method, lines)
+					}
+				},
+			})
+			if debugCalls != 1 {
+				t.Errorf("received %d saved-test debug logs, want 1", debugCalls)
+			}
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatalf("test runner: %+v", run.Summary())
+			}
+			got := run.Suites[0].Cases[0]
+			if got.Status != "fail" || got.Problem == nil || got.Problem.Type != "" {
+				t.Fatalf("saved test returned %s, %+v", got.Status, got.Problem)
+			}
+			if !diagnostic.MatchString(got.Problem.Message) {
+				t.Fatalf("saved test incident = %q, want %s", got.Problem.Message, diagnostic)
 			}
 		})
 	}

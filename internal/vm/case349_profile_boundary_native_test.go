@@ -69,7 +69,7 @@ func TestCase349ProfileBoundaryNativeRows(t *testing.T) {
 			}
 		})
 	}
-	if count != 36 {
-		t.Fatalf("native rows=%d, want 36", count)
+	if count != 19*18 {
+		t.Fatalf("native rows=%d, want %d", count, 19*18)
 	}
 }

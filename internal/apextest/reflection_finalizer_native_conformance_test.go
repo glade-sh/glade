@@ -17,16 +17,16 @@ import (
 )
 
 func TestReflectionConstructionNativeConformanceAnonymousAndIsTestProjectAPIRoutes(t *testing.T) {
-	runMethodObservationNativeConformance(t, "reflection_construction", "ReflectConstructionProbeTest", 80)
+	runMethodObservationNativeConformance(t, "reflection_construction", "ReflectConstructionProbeTest", nativeAPIs50Through68(), 20)
 }
 
 func TestFinalizerExecutionNativeConformanceAnonymousAndIsTestProjectAPIRoutes(t *testing.T) {
-	runMethodObservationNativeConformance(t, "finalizer_execution", "TailExecutionProbeTest", 24)
+	runMethodObservationNativeConformance(t, "finalizer_execution", "TailExecutionProbeTest", []string{"62.0", "67.0"}, 6)
 }
 
 // Native rows cover only anonymous and @IsTest execution in an unpackaged
 // scratch org. Namespaced package lookup and access cases remain pending.
-func runMethodObservationNativeConformance(t *testing.T, family, class string, rowCount int) {
+func runMethodObservationNativeConformance(t *testing.T, family, class string, apis []string, methodCount int) {
 	t.Helper()
 	fixture := filepath.Join("testdata", "conformance", family)
 	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
@@ -40,16 +40,12 @@ func runMethodObservationNativeConformance(t *testing.T, family, class string, r
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != rowCount+1 || strings.Join(rows[0], ",") != "source_api,route,method,observation" {
+	if len(rows) != len(apis)*2*methodCount+1 || strings.Join(rows[0], ",") != "source_api,route,method,observation" {
 		t.Fatal("incomplete native method matrix")
 	}
-	methodCount := 20
-	if family == "finalizer_execution" {
-		methodCount = 6
-	}
-	byAPI := map[string]map[string]map[string]string{
-		"62.0": {"anonymous": {}, "istest": {}},
-		"67.0": {"anonymous": {}, "istest": {}},
+	byAPI := map[string]map[string]map[string]string{}
+	for _, api := range apis {
+		byAPI[api] = map[string]map[string]string{"anonymous": {}, "istest": {}}
 	}
 	for _, row := range rows[1:] {
 		if len(row) != 4 || byAPI[row[0]] == nil || byAPI[row[0]][row[1]] == nil || row[2] == "" || !json.Valid([]byte(row[3])) {
@@ -60,7 +56,7 @@ func runMethodObservationNativeConformance(t *testing.T, family, class string, r
 		}
 		byAPI[row[0]][row[1]][row[2]] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		for _, route := range []string{"anonymous", "istest"} {
 			if len(byAPI[api][route]) != methodCount {
 				t.Fatalf("API %s route %s rows=%d, want %d", api, route, len(byAPI[api][route]), methodCount)
@@ -68,6 +64,9 @@ func runMethodObservationNativeConformance(t *testing.T, family, class string, r
 		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
+			if family == "reflection_construction" {
+				writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
+			}
 			project := filepath.Join(fixture, "project")
 			if err := filepath.WalkDir(project, func(path string, entry os.DirEntry, err error) error {
 				if err != nil || entry.IsDir() {
@@ -92,7 +91,7 @@ func runMethodObservationNativeConformance(t *testing.T, family, class string, r
 				t.Fatalf("native source compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
 			}
 			run := Run(index, Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1})
-			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != methodCount || len(byAPI[api]["istest"])*2 != rowCount/2 {
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != methodCount || len(byAPI[api]["istest"]) != methodCount {
 				t.Fatalf("incomplete local method selection: %+v", run.Summary())
 			}
 			seen := map[string]bool{}

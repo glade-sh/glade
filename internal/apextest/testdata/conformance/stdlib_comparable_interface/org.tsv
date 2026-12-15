@@ -11,3 +11,105 @@ noncomparable	62.0	anonymous	True	True	ok	62.0	n/a	0
 noncomparable	67.0	anonymous	True	True	ok	67.0	n/a	0
 noncomparable_test	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
 noncomparable_test	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+extended	50.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	50.0	n/a	0
+extended_test	50.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	50.0	n/a	n/a
+separate	50.0	anonymous	True	True	ok	50.0	n/a	0
+separate_test	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+noncomparable	50.0	anonymous	True	True	ok	50.0	n/a	0
+noncomparable_test	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+extended	51.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	51.0	n/a	0
+extended_test	51.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	51.0	n/a	n/a
+separate	51.0	anonymous	True	True	ok	51.0	n/a	0
+separate_test	51.0	istest	true	Passed	probe=Pass	51.0	n/a	n/a
+noncomparable	51.0	anonymous	True	True	ok	51.0	n/a	0
+noncomparable_test	51.0	istest	true	Passed	probe=Pass	51.0	n/a	n/a
+extended	52.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	52.0	n/a	0
+extended_test	52.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	52.0	n/a	n/a
+separate	52.0	anonymous	True	True	ok	52.0	n/a	0
+separate_test	52.0	istest	true	Passed	probe=Pass	52.0	n/a	n/a
+noncomparable	52.0	anonymous	True	True	ok	52.0	n/a	0
+noncomparable_test	52.0	istest	true	Passed	probe=Pass	52.0	n/a	n/a
+extended	53.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	53.0	n/a	0
+extended_test	53.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	53.0	n/a	n/a
+separate	53.0	anonymous	True	True	ok	53.0	n/a	0
+separate_test	53.0	istest	true	Passed	probe=Pass	53.0	n/a	n/a
+noncomparable	53.0	anonymous	True	True	ok	53.0	n/a	0
+noncomparable_test	53.0	istest	true	Passed	probe=Pass	53.0	n/a	n/a
+extended	54.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	54.0	n/a	0
+extended_test	54.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	54.0	n/a	n/a
+separate	54.0	anonymous	True	True	ok	54.0	n/a	0
+separate_test	54.0	istest	true	Passed	probe=Pass	54.0	n/a	n/a
+noncomparable	54.0	anonymous	True	True	ok	54.0	n/a	0
+noncomparable_test	54.0	istest	true	Passed	probe=Pass	54.0	n/a	n/a
+extended	55.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	55.0	n/a	0
+extended_test	55.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	55.0	n/a	n/a
+separate	55.0	anonymous	True	True	ok	55.0	n/a	0
+separate_test	55.0	istest	true	Passed	probe=Pass	55.0	n/a	n/a
+noncomparable	55.0	anonymous	True	True	ok	55.0	n/a	0
+noncomparable_test	55.0	istest	true	Passed	probe=Pass	55.0	n/a	n/a
+extended	56.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	56.0	n/a	0
+extended_test	56.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	56.0	n/a	n/a
+separate	56.0	anonymous	True	True	ok	56.0	n/a	0
+separate_test	56.0	istest	true	Passed	probe=Pass	56.0	n/a	n/a
+noncomparable	56.0	anonymous	True	True	ok	56.0	n/a	0
+noncomparable_test	56.0	istest	true	Passed	probe=Pass	56.0	n/a	n/a
+extended	57.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	57.0	n/a	0
+extended_test	57.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	57.0	n/a	n/a
+separate	57.0	anonymous	True	True	ok	57.0	n/a	0
+separate_test	57.0	istest	true	Passed	probe=Pass	57.0	n/a	n/a
+noncomparable	57.0	anonymous	True	True	ok	57.0	n/a	0
+noncomparable_test	57.0	istest	true	Passed	probe=Pass	57.0	n/a	n/a
+extended	58.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	58.0	n/a	0
+extended_test	58.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	58.0	n/a	n/a
+separate	58.0	anonymous	True	True	ok	58.0	n/a	0
+separate_test	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+noncomparable	58.0	anonymous	True	True	ok	58.0	n/a	0
+noncomparable_test	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+extended	59.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	59.0	n/a	0
+extended_test	59.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	59.0	n/a	n/a
+separate	59.0	anonymous	True	True	ok	59.0	n/a	0
+separate_test	59.0	istest	true	Passed	probe=Pass	59.0	n/a	n/a
+noncomparable	59.0	anonymous	True	True	ok	59.0	n/a	0
+noncomparable_test	59.0	istest	true	Passed	probe=Pass	59.0	n/a	n/a
+extended	60.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	60.0	n/a	0
+extended_test	60.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	60.0	n/a	n/a
+separate	60.0	anonymous	True	True	ok	60.0	n/a	0
+separate_test	60.0	istest	true	Passed	probe=Pass	60.0	n/a	n/a
+noncomparable	60.0	anonymous	True	True	ok	60.0	n/a	0
+noncomparable_test	60.0	istest	true	Passed	probe=Pass	60.0	n/a	n/a
+extended	61.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	61.0	n/a	0
+extended_test	61.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	61.0	n/a	n/a
+separate	61.0	anonymous	True	True	ok	61.0	n/a	0
+separate_test	61.0	istest	true	Passed	probe=Pass	61.0	n/a	n/a
+noncomparable	61.0	anonymous	True	True	ok	61.0	n/a	0
+noncomparable_test	61.0	istest	true	Passed	probe=Pass	61.0	n/a	n/a
+extended	63.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	63.0	n/a	0
+extended_test	63.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	63.0	n/a	n/a
+separate	63.0	anonymous	True	True	ok	63.0	n/a	0
+separate_test	63.0	istest	true	Passed	probe=Pass	63.0	n/a	n/a
+noncomparable	63.0	anonymous	True	True	ok	63.0	n/a	0
+noncomparable_test	63.0	istest	true	Passed	probe=Pass	63.0	n/a	n/a
+extended	64.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	64.0	n/a	0
+extended_test	64.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	64.0	n/a	n/a
+separate	64.0	anonymous	True	True	ok	64.0	n/a	0
+separate_test	64.0	istest	true	Passed	probe=Pass	64.0	n/a	n/a
+noncomparable	64.0	anonymous	True	True	ok	64.0	n/a	0
+noncomparable_test	64.0	istest	true	Passed	probe=Pass	64.0	n/a	n/a
+extended	65.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	65.0	n/a	0
+extended_test	65.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	65.0	n/a	n/a
+separate	65.0	anonymous	True	True	ok	65.0	n/a	0
+separate_test	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+noncomparable	65.0	anonymous	True	True	ok	65.0	n/a	0
+noncomparable_test	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+extended	66.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	66.0	n/a	0
+extended_test	66.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	66.0	n/a	n/a
+separate	66.0	anonymous	True	True	ok	66.0	n/a	0
+separate_test	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+noncomparable	66.0	anonymous	True	True	ok	66.0	n/a	0
+noncomparable_test	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+extended	68.0	anonymous	True	False	System.ListException: One or more of the items in this list is not Comparable.	68.0	n/a	0
+extended_test	68.0	istest	true	Failed	probe=Fail System.ListException: One or more of the items in this list is not Comparable.	68.0	n/a	n/a
+separate	68.0	anonymous	True	True	ok	68.0	n/a	0
+separate_test	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+noncomparable	68.0	anonymous	True	True	ok	68.0	n/a	0
+noncomparable_test	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a

@@ -1,0 +1,5 @@
+The no-grant probes ran before assigning A36Grant. Granted rows were replayed
+with the checked-in anonymous Apex in a fresh Developer scratch org, in TSV
+order for the added APIs, without resetting the data. Each upsert rolls back
+and each insert leaves another Account keyed one. APIs 50.0 and 51.0 saw zero
+and one match, respectively. The rest saw duplicates. Scratch deletion verified.

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -64,6 +65,116 @@ func TestBulkIngestUpsertEmptyAndExplicitNull(t *testing.T) {
 	_, descriptionPresent := cleared.Fields["Description"]
 	if cleared.Fields["Name"].String != "Clear" || descriptionPresent || !cleared.ExplicitNulls["Description"] {
 		t.Error("#N/A did not clear the updated description")
+	}
+}
+
+func TestRESTQueryReturnsDecimalNumbers(t *testing.T) {
+	org := storage.NewOrgState()
+	object := storage.ObjectState{Definition: storage.ObjectDefinition{
+		APIName: "RESTNumber__c", KeyPrefix: "a01",
+		Fields: map[string]storage.Field{
+			"Name":      {APIName: "Name", Type: storage.FieldString},
+			"Amount__c": {APIName: "Amount__c", Type: storage.FieldDecimal, Precision: 8, Scale: 2},
+		},
+	}}
+	for _, seed := range []struct {
+		id     storage.ID
+		amount string
+	}{
+		{"a01000000000001", "10.25"},
+		{"a01000000000002", "20.50"},
+	} {
+		object.PutRecord(seed.id, storage.Record{ID: seed.id, Object: "RESTNumber__c", Fields: map[string]storage.Value{
+			"Name": storage.StringValue("Sample"), "Amount__c": storage.DecimalValue(seed.amount),
+		}})
+	}
+	org.Objects["RESTNumber__c"] = object
+	handler := New(&org)
+	t.Cleanup(func() { handler.Close() })
+
+	for api := 62; api <= 68; api++ {
+		version := strconv.Itoa(api) + ".0"
+		for _, tc := range []struct {
+			name, query string
+			want        map[string]float64
+		}{
+			{"number", "SELECT Amount__c FROM RESTNumber__c ORDER BY Amount__c LIMIT 1", map[string]float64{"Amount__c": 10.25}},
+			{"aggregate", "SELECT SUM(Amount__c), MAX(Amount__c) highest FROM RESTNumber__c GROUP BY Name", map[string]float64{"expr0": 30.75, "highest": 20.5}},
+		} {
+			t.Run(version+"/"+tc.name, func(t *testing.T) {
+				rec := restQueryRequest(handler, restQueryPath(version, "query", tc.query), "")
+				if rec.Code != http.StatusOK {
+					t.Fatalf("HTTP %d: %s", rec.Code, rec.Body)
+				}
+				var got struct {
+					Records []map[string]any
+				}
+				if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+					t.Fatal(err)
+				}
+				if len(got.Records) != 1 {
+					t.Fatalf("got %d records, want 1", len(got.Records))
+				}
+				for field, want := range tc.want {
+					if value := got.Records[0][field]; value != want {
+						t.Errorf("%s = %#v (%T), want JSON number %v", field, value, value, want)
+					}
+				}
+			})
+		}
+	}
+}
+
+// Bulk v1 stores decimal text verbatim, so a REST query must not hand a
+// non-JSON-number spelling to json.Number: the encoder fails after the 200
+// header and every row on the page is lost.
+func TestRESTQueryDecimalFromBulkV1RawText(t *testing.T) {
+	org := testOrg()
+	account := org.Objects["Account"]
+	account.Definition.Fields["Val__c"] = storage.Field{APIName: "Val__c", Type: storage.FieldDecimal, Precision: 18, Scale: 2}
+	org.Objects["Account"] = account
+	handler := New(&org)
+	t.Cleanup(func() { handler.Close() })
+
+	jobID := createBulkV1TestJob(t, handler, "insert", "Account", "")
+	uploadBulkV1TestBatch(t, handler, jobID, "Name,Val__c\nA,.5\nB,-.25\nC,7.\nD,+3\nE,not-a-number\nF,1/2\nG,.5e3\nH,10.50\nI,1 \nJ,1\t\nK,\"1\n\"\nL,+1.00E+01\n")
+
+	want := map[string]any{"A": 0.5, "B": -0.25, "C": float64(7), "D": float64(3), "E": "not-a-number", "F": "1/2", "G": float64(500), "H": 10.5, "I": "1 ", "J": "1\t", "K": "1\n", "L": float64(10)}
+	for _, version := range []string{"62.0", "68.0"} {
+		t.Run(version, func(t *testing.T) {
+			rec := restQueryRequest(handler, restQueryPath(version, "query", "SELECT Name, Val__c FROM Account"), "")
+			if rec.Code != http.StatusOK {
+				t.Fatalf("HTTP %d: %s", rec.Code, rec.Body)
+			}
+			var got struct {
+				Records []map[string]any
+			}
+			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+				t.Fatalf("decode %q: %v", rec.Body.String(), err)
+			}
+			if len(got.Records) != len(want) {
+				t.Fatalf("got %d records, want %d: %s", len(got.Records), len(want), rec.Body)
+			}
+			for _, row := range got.Records {
+				name, _ := row["Name"].(string)
+				if row["Val__c"] != want[name] {
+					t.Errorf("%s Val__c = %#v (%T), want %#v", name, row["Val__c"], row["Val__c"], want[name])
+				}
+			}
+		})
+	}
+}
+
+func TestRESTDecimalJSONNumberRejectsSurroundingWhitespace(t *testing.T) {
+	for _, text := range []string{"1 ", "1\t", "1\n", "1\r", " 1", "\t1", "-1 ", "1.5 \n"} {
+		if number, ok := restDecimalJSONNumber(text); ok {
+			t.Errorf("restDecimalJSONNumber(%q) = %q, want stored string kept", text, number)
+		}
+	}
+	for text, want := range map[string]json.Number{"1": "1", "-0.25": "-0.25", "10.50": "10.50", ".5": "0.5", "1e3": "1e3"} {
+		if number, ok := restDecimalJSONNumber(text); !ok || number != want {
+			t.Errorf("restDecimalJSONNumber(%q) = %q, %v; want %q", text, number, ok, want)
+		}
 	}
 }
 

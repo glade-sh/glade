@@ -18,3 +18,9 @@ residue: before every anonymous run the state is settled; records found there ta
 residue rows: n/a=8
 
 OBS assertion failures intentionally record results. The nested access control is not the top-level access-modifier sweep shape.
+
+Supplemental capture on 2026-12-06
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 60.0 61.0 62.0 63.0 66.0 67.0 68.0
+routes: istest
+cases: UrlControl, AccessControl, KnowledgeControl
+Each class was deployed with the requested API in its metadata and a version suffix in its name. The suffix was removed from compile diagnostics when saving the rows. The partial deployment retained successful classes for the probe test and returned all compiler errors for rejected classes. Multiple errors are separated by "; " in the outcome. class_api records the submitted API, including rejected deployments.

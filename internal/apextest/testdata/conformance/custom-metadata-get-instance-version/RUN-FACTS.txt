@@ -1,5 +1,9 @@
 captured_utc=2026-11-24/2026-11-25
 context=istest
-rows=3
-apis=50.0,51.0,62.0
+rows=19
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 receipt:fixture-60d3a4a28fc10fbc22fa@50.0=an archived campaign branch
+receipt:fixture-60d3a4a28fc10fbc22fa@51.0=an archived campaign branch
+receipt:fixture-60d3a4a28fc10fbc22fa@62.0=an archived campaign branch
+batch_capture_utc=2026-12-06
+batch_capture_route=Tooling runTestsSynchronous, fixture class and trigger API set to each row's API

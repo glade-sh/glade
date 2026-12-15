@@ -69,13 +69,37 @@ func (vm *VM) callMethodWithReceiver(method Method, receiver Value, args []Value
 
 func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []Value, result *Result, entered *bool, callerSharingOverride ...string) (Value, error) {
 	defer vm.suspendHeapAccount()()
+	if depth := len(vm.callStack); depth >= maxApexCallDepth-4 {
+		// NATIVE call_stack_depth_routes/org.tsv (62.0 and 67.0): static,
+		// instance, interface and inner-class recursion all stop with the same
+		// LimitException. Anonymous Apex completes 998 nested calls and an
+		// @IsTest method 999; one more call is the fault. A constructor chain
+		// stops two levels earlier on both routes, except in an @IsTest run
+		// of a 67.0 class, where it reaches the same 999 as a method chain.
+		// The 63.0–66.0 captures match the 62.0 boundaries.
+		anonymous := vm.testContext == nil && vm.callStack[0].anonymousStackEntry
+		namedTest := vm.testExecutionEntry != nil &&
+			(apexversion.Range{Since: 62, Until: 69}).Allows(method.APIVersion)
+		if anonymous || namedTest {
+			if method.IsConstructor && (anonymous || apexversion.Before(method.APIVersion, 67)) {
+				depth += 2
+			}
+			if anonymous {
+				depth += 2
+			}
+			if depth >= maxApexCallDepth {
+				return Null, &RuntimeError{Type: "System.LimitException", Message: "Maximum stack depth reached: 1001", Stack: vm.stackFrames(), callStackLimit: true}
+			}
+		}
+	}
 	if len(vm.callStack) >= maxApexCallDepth-2 {
 		directIntegerRecursion := method.IsStatic && len(method.Params) == 1 && len(args) == 1 &&
 			strings.EqualFold(method.Params[0].Type, "Integer") && strings.EqualFold(method.ReturnType, "Integer") &&
 			args[0].Kind == ValueInt && strings.EqualFold(method.Name, vm.currentMethod.Name) &&
 			strings.EqualFold(method.ClassName, vm.currentMethod.ClassName)
 		if directIntegerRecursion {
-			anonymous := vm.testContext == nil && vm.callStack[0].hasAnonymousFaultCapture()
+			// The anonymous caller location is recorded for matching source APIs 50–68.
+			anonymous := vm.testContext == nil && vm.callStack[0].anonymousCallerLine > 0
 			if anonymous || (vm.testExecutionEntry != nil && len(vm.callStack) >= maxApexCallDepth) {
 				return Null, &RuntimeError{Type: "System.LimitException", Message: "Maximum stack depth reached: 1001", Stack: vm.stackFrames(), callStackLimit: true}
 			}
@@ -345,7 +369,8 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		}
 	}
 	if receiver.Kind == ValueObject && passiveGeneratedMethod(method) &&
-		(generatedPlatformObjectMemberReceiver(receiver.Type) || generatedPlatformObjectMemberReceiver(generatedMethodClassName(method, receiver))) {
+		(sfsqlquerySynchronousMemberType(receiver.Type) || generatedPlatformObjectMemberReceiver(receiver.Type) ||
+			generatedPlatformObjectMemberReceiver(generatedMethodClassName(method, receiver))) {
 		callArgs := make([]Value, 0, len(method.Params))
 		for _, param := range method.Params {
 			callArgs = append(callArgs, frame[param.Name])
@@ -356,6 +381,13 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		}
 	}
 	if methodHasModifier(method.Modifiers, "passive-generated") {
+		// Registered platform methods can resolve before the static
+		// fallback. Use the selected overload for fixture matching.
+		if method.IsStatic {
+			if value, handled, err := vm.callProjectConnectAPIFixture(method.Name, args, &method); handled {
+				return value, err
+			}
+		}
 		className := method.ClassName
 		if className == "" {
 			className = receiver.Type
@@ -442,17 +474,13 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 			}
 			return Null, newExceptionError("UnsupportedOperationException", method.Name+" local stub surface")
 		}
-		dataWeaveRuntime := receiver.Kind == ValueObject &&
-			(strings.EqualFold(receiver.Type, "DataWeave.Script") || strings.HasPrefix(receiver.Type, "DataWeaveScriptResource.")) &&
-			strings.EqualFold(apexMethodMemberName(method.Name), "execute")
+		dataWeaveRuntime := dataWeaveScriptObject(receiver) && strings.EqualFold(apexMethodMemberName(method.Name), "execute")
 		if !dataWeaveRuntime && vm.generatedRuntimeDisposition(method, receiver) == generatedRuntimeUnsupported {
 			return Null, unsupportedCallError(method.Name)
 		}
 	}
 	if passiveGeneratedMethod(method) {
-		if receiver.Kind == ValueObject &&
-			(strings.EqualFold(receiver.Type, "DataWeave.Script") || strings.HasPrefix(receiver.Type, "DataWeaveScriptResource.")) &&
-			strings.EqualFold(apexMethodMemberName(method.Name), "execute") {
+		if dataWeaveScriptObject(receiver) && strings.EqualFold(apexMethodMemberName(method.Name), "execute") {
 			dataWeaveArgs := make([]Value, 0, len(method.Params))
 			for _, param := range method.Params {
 				if value, ok := frame[param.Name]; ok {
@@ -508,7 +536,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	callerTypes := vm.VarTypes
 	callerFinals := vm.finalLocals
 	callerClosedLocals, callerBindRoute, callerBindFrame := vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame
-	callerHeapForIntegers := vm.heapForIntegers
+	callerHeapLoops := vm.heapLoops
 	callerClass := vm.currentClass
 	callerMethod := vm.currentMethod
 	callerTrigger := vm.currentTrigger
@@ -546,7 +574,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	vm.VarTypes = frameTypes
 	vm.finalLocals = nil
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
-	vm.heapForIntegers = nil
+	vm.heapLoops = heapLoopFrame{}
 	vm.currentClass = method.ClassName
 	vm.currentMethod = method
 	vm.currentTrigger = false
@@ -564,13 +592,15 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		APIVersion:  method.APIVersion,
 		SharingMode: callerSharingMode,
 	}
-	if callerClass == "" && callerMethod.Name == "" && !callerTrigger &&
-		callerHasStatement && len(vm.callStack) == 0 &&
-		method.APIVersion == callerMethod.APIVersion && method.Namespace == "" &&
-		vm.currentNamespace == "" && (vm.Org == nil || vm.Org.Namespace == "") &&
+	sameVersionAnonymousCaller := callerClass == "" && callerMethod.Name == "" && !callerTrigger &&
+		len(vm.callStack) == 0 && method.APIVersion == callerMethod.APIVersion &&
+		method.Namespace == "" && vm.currentNamespace == "" && (vm.Org == nil || vm.Org.Namespace == "")
+	entryFrame.anonymousStackEntry = sameVersionAnonymousCaller && vm.anonymousEntry && vm.currentAsyncKind == "" &&
+		(apexversion.Range{Since: 62, Until: 69}).Allows(callerMethod.APIVersion)
+	if sameVersionAnonymousCaller && callerHasStatement &&
 		(apexversion.Range{Since: 50, Until: 69}).Allows(callerMethod.APIVersion) {
 		entryFrame.anonymousCallerLine = callLine
-		if entryFrame.hasAnonymousFaultCapture() && method.IsStatic && len(method.Params) == 0 && len(method.Program.Instructions) == 1 {
+		if method.IsStatic && len(method.Params) == 0 && len(method.Program.Instructions) == 1 {
 			inst := method.Program.Instructions[0]
 			entryFrame.anonymousDirectCandidate = inst.Op == ir.OpThrow && inst.Expr.Kind == ir.ExprCall &&
 				strings.HasPrefix(inst.Expr.Callee, "new:") && len(inst.Expr.Args) == 0 && len(inst.Expr.NamedArgs) == 0 && inst.Expr.Left == nil
@@ -579,6 +609,14 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 	vm.callStack = append(vm.callStack, entryFrame)
 	frameHeap := heapFrameCost(entryFrame.APIVersion)
 	vm.heapFrameTotal += frameHeap
+	if entry := vm.testExecutionEntry; entry != nil && entry.asyncHeap != nil {
+		h := entry.asyncHeap
+		if len(vm.callStack) > h.depth {
+			previous := h.suspended
+			h.suspended = h.nestedBytes(args)
+			defer func() { h.suspended = previous }()
+		}
+	}
 	if vm.work.tracking {
 		methodWorkStart := vm.WorkCounts()
 		defer func() { vm.work.recordMethod(method.Name, methodWorkStart, vm.WorkCounts()) }()
@@ -606,7 +644,7 @@ func (vm *VM) callMethodWithReceiverEntry(method Method, receiver Value, args []
 		vm.VarTypes = callerTypes
 		vm.finalLocals = callerFinals
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
-		vm.heapForIntegers = callerHeapForIntegers
+		vm.restoreHeapLoops(callerHeapLoops)
 		vm.currentClass = callerClass
 		vm.currentMethod = callerMethod
 		vm.currentTrigger = callerTrigger
@@ -917,6 +955,12 @@ func (vm *VM) callMember(callee string, args []Value, result *Result) (Value, bo
 		}
 		receiver, err := vm.lookup(receiverName)
 		if err != nil {
+			// A governor limit during lookup aborts the call. Falling back
+			// would evaluate the failing static initializer again.
+			var limit *RuntimeError
+			if errors.As(err, &limit) && limit.Type == "System.LimitException" {
+				return Null, true, err
+			}
 			// RestContext is a built-in static receiver, so a null
 			// field lookup is an instance failure rather than an unknown call.
 			if _, restContext := canonicalRestContextPath(receiverName); restContext {
@@ -1424,6 +1468,11 @@ func (vm *VM) callValueMember(receiverName string, receiver Value, method string
 // retains the display-name rule for other source-defined nested objects.
 // The runtime type remains fully qualified for dispatch.
 func (vm *VM) callObjectMember(receiver Value, method string, args []Value) (Value, bool, error) {
+	if len(args) == 0 && strings.EqualFold(method, "toString") {
+		if name, ok := dataWeaveScriptHandleName(receiver); ok {
+			return String(name), true, nil
+		}
+	}
 	if len(args) == 0 && strings.EqualFold(method, "hashCode") &&
 		(receiver.Kind == ValueList || receiver.Kind == ValueSet || receiver.Kind == ValueMap) {
 		hash, err := vm.collectionHashCode(receiver, &Result{})
@@ -1442,6 +1491,11 @@ func (vm *VM) callObjectMember(receiver Value, method string, args []Value) (Val
 		return String(vm.stubProxyDisplayString(receiver, make(map[uint64]bool))), true, nil
 	}
 	if receiver.Kind == ValueObject && canonicalObjectMemberMethod(method) == "toString" {
+		if len(args) == 0 {
+			if text, ok := vm.saleResponseString(receiver); ok {
+				return String(text), true, nil
+			}
+		}
 		if class, ok := vm.lookupClass(runtimeObjectType(receiver)); ok &&
 			strings.TrimSpace(class.Namespace) == "" {
 			// Both ordinary display calls use brackets.
@@ -1463,6 +1517,14 @@ func (vm *VM) callObjectMember(receiver Value, method string, args []Value) (Val
 // platform objects, user-class methods, and
 // SObject members. It is the ValueObject arm of callValueMember.
 func (vm *VM) callObjectValueMember(receiverName string, receiver Value, method string, args []Value, result *Result) (Value, bool, error) {
+	if vm.slackCatalog != nil && strings.HasPrefix(runtimeObjectType(receiver), "Slack.") {
+		if value, updated, mutated, handled, err := vm.callSlackProjectMember(receiver, method, args, result); handled || err != nil {
+			if mutated && err == nil {
+				err = vm.storeReceiver(receiverName, updated)
+			}
+			return value, true, err
+		}
+	}
 	if value, handled, err := vm.callCartObjectMember(receiver, method, args); handled || err != nil {
 		return value, true, err
 	}
@@ -2252,10 +2314,10 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 			}
 		}
 		if objectName != "" {
-			if vm.canSynthesizeSObjectFieldMapField(objectName) {
+			if receiver.sobjectFieldMapPolicy&completeFieldInventory == 0 && vm.canSynthesizeSObjectFieldMapField(objectName) {
 				for _, alias := range vm.sObjectFieldMapLookupAliases(key.Text) {
 					if systemField, ok := syntheticSObjectSystemField(alias); ok {
-						if receiver.omitMetadataSystemModstamp && systemField.APIName == "SystemModstamp" {
+						if receiver.sobjectFieldMapPolicy&omitMetadataSystemModstamp != 0 && systemField.APIName == "SystemModstamp" {
 							continue
 						}
 						return vm.sObjectFieldToken(objectName, systemField.APIName), true
@@ -2279,6 +2341,10 @@ func (vm *VM) specialMapLookup(receiver, key Value) (Value, bool) {
 		return Null, false
 	}
 	if isGlobalDescribeMap(receiver) {
+		if receiver.Fields[measuredGlobalInventoryField].Bool {
+			stored, present := receiver.Map[mapKey(String(strings.ToLower(strings.TrimSpace(key.Text))))]
+			return stored, present
+		}
 		if vm != nil && vm.globalDescribeViewLacksKey(receiver, key.Text) {
 			return Null, false
 		}
@@ -2335,6 +2401,10 @@ func (vm *VM) specialMapContainsKey(receiver, key Value) bool {
 		return false
 	}
 	if isGlobalDescribeMap(receiver) {
+		if receiver.Fields[measuredGlobalInventoryField].Bool {
+			_, present := receiver.Map[mapKey(String(strings.ToLower(strings.TrimSpace(key.Text))))]
+			return present
+		}
 		if vm != nil && vm.globalDescribeViewLacksKey(receiver, key.Text) {
 			return false
 		}
@@ -2483,7 +2553,7 @@ func (vm *VM) resolveGlobalDescribeObjectName(name string) (string, bool) {
 	if name == "" || strings.EqualFold(name, "PrivacyRTBFRequest") && vm.omitHistoricalDeveloperPrivacyRequest() {
 		return "", false
 	}
-	if vm.standardAPI68ObjectHidden(name) {
+	if vm.standardAPI68ObjectHidden(name) || vm.historicalFeatureDescribeObjectHidden(name) {
 		return "", false
 	}
 	if vm.Org != nil && !vm.allowsStandardObject(name) {
@@ -4231,16 +4301,7 @@ func (vm *VM) callMapValueMember(receiverName string, receiver Value, method str
 		// Retain base map entries for the uncaptured size()/values() behavior.
 		if isGlobalDescribeMap(receiver) {
 			out := Set()
-			rawKeys := orderedValueMapKeys(receiver)
-			out.Set = make([]Value, 0, len(rawKeys))
-			seen := make(map[string]bool, len(rawKeys))
-			for _, rawKey := range rawKeys {
-				key := strings.ToLower(mapStoredKey(receiver, rawKey).Text)
-				if !seen[key] {
-					out.Set = append(out.Set, String(key))
-					seen[key] = true
-				}
-			}
+			out.Set = globalDescribeKeySetMembers(receiver, vm.globalDescribeDeploymentOrdinals())
 			out.Type = "Set<String>"
 			// add and addAll are refused (review_round10 g_gd_add). remove and
 			// clear write through to this map and not to a fresh
@@ -4490,7 +4551,7 @@ const readOnlyCollectionFault = "System.FinalException: Collection is read-only"
 // (review_round10 g_gd_remove, g_gd_clear).
 func (vm *VM) globalDescribeViewLacksKey(receiver Value, key string) bool {
 	canonical := strings.ToLower(strings.TrimSpace(key))
-	if receiver.Fields[plainGlobalInventoryField].Bool || receiver.Fields[globalDescribeOmittedObjectPrefix+canonical].Bool {
+	if receiver.Fields[globalDescribeTestInventoryField].Bool || receiver.Fields[plainGlobalInventoryField].Bool || receiver.Fields[globalDescribeOmittedObjectPrefix+canonical].Bool {
 		_, present := receiver.Map[mapKey(String(canonical))]
 		return !present
 	}

@@ -1,0 +1,9 @@
+2026-12-02 UTC, fresh disposable Enterprise Edition scratch org.
+
+The checked-in project contains synthetic Apex REST resources. For each integer source version from 50.0 through 68.0, set all ApexClass metadata apiVersion values to that version and deploy the project with Metadata API 68.0. Source version controls the handler; the HTTP dispatch route is unversioned. The count endpoint reuses the owned rest_status_update fixture. The single-record fixture adds response headers that expose requestURI, resourcePath and the mode parameter across the HTTP 204 response.
+
+Send each row's verb and literal request target under /services/apexrest with an authenticated HTTPS request. Pass the path and raw query to the HTTP client without decoding or re-encoding percent escapes. The echo handler serializes the complete params map and both path fields. JSON object key order is normalized. A dash indicates that the request exposed no corresponding value or the field was inapplicable. A malformed percent escape returns a transport-level error before an echo is available.
+
+For count and count-control, create two separate Accounts with null descriptions. Send a JSON array of [first Id, null, second Id] and read each Account again to count descriptions equal to Updated. Use fresh Accounts for the control. For single, PATCH one fresh Account with its id in a JSON object, then read its description. Count and count-control at 62.0, 67.0 and 68.0 reuse rest_status_update/org.tsv:14-15,19-20,24-25 respectively. The g2p_rest_mapping fixture records the separate deployments of invalid wildcard mappings.
+
+The scratch org was deleted after capture. A Dev Hub query confirmed its removal.

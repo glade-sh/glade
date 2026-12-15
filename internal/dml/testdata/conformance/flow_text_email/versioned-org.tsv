@@ -1,0 +1,1217 @@
+source_api	context	id	observation
+50.0	anonymous	direct_A	{"matched":true}
+50.0	anonymous	direct_B	{"matched":true}
+50.0	anonymous	direct_C	{"matched":false}
+50.0	anonymous	direct_D	{"matched":false}
+50.0	anonymous	direct_EB	{"matched":false}
+50.0	anonymous	direct_EC	{"matched":true}
+50.0	anonymous	direct_FE	{"matched":true}
+50.0	anonymous	direct_FS	{"matched":true}
+50.0	anonymous	direct_FF	{"matched":true}
+50.0	anonymous	subflow_A	{"matched":true}
+50.0	anonymous	subflow_B	{"matched":true}
+50.0	anonymous	subflow_C	{"matched":false}
+50.0	anonymous	subflow_D	{"matched":false}
+50.0	anonymous	subflow_EB	{"matched":false}
+50.0	anonymous	subflow_EC	{"matched":true}
+50.0	anonymous	subflow_FE	{"matched":true}
+50.0	anonymous	subflow_FS	{"matched":true}
+50.0	anonymous	subflow_FF	{"matched":true}
+50.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+50.0	anonymous	direct_email_false	{"completed":true,"count":0}
+50.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+50.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+50.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+50.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+50.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+50.0	anonymous	trigger_email_false	{"count":0}
+50.0	anonymous	trigger_email_omitted	{"count":0}
+50.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+50.0	anonymous	trigger_subflow_email_false	{"count":0}
+50.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+50.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+50.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+50.0	istest	direct_A	{"matched":true}
+50.0	istest	direct_B	{"matched":true}
+50.0	istest	direct_C	{"matched":false}
+50.0	istest	direct_D	{"matched":false}
+50.0	istest	direct_EB	{"matched":false}
+50.0	istest	direct_EC	{"matched":true}
+50.0	istest	direct_FE	{"matched":true}
+50.0	istest	direct_FS	{"matched":true}
+50.0	istest	direct_FF	{"matched":true}
+50.0	istest	subflow_A	{"matched":true}
+50.0	istest	subflow_B	{"matched":true}
+50.0	istest	subflow_C	{"matched":false}
+50.0	istest	subflow_D	{"matched":false}
+50.0	istest	subflow_EB	{"matched":false}
+50.0	istest	subflow_EC	{"matched":true}
+50.0	istest	subflow_FE	{"matched":true}
+50.0	istest	subflow_FS	{"matched":true}
+50.0	istest	subflow_FF	{"matched":true}
+50.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+50.0	istest	direct_email_false	{"completed":true,"count":0}
+50.0	istest	direct_email_omitted	{"completed":true,"count":0}
+50.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+50.0	istest	subflow_email_false	{"completed":true,"count":0}
+50.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+50.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+50.0	istest	trigger_email_false	{"count":0}
+50.0	istest	trigger_email_omitted	{"count":0}
+50.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+50.0	istest	trigger_subflow_email_false	{"count":0}
+50.0	istest	trigger_subflow_email_omitted	{"count":0}
+50.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+50.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+51.0	anonymous	direct_A	{"matched":true}
+51.0	anonymous	direct_B	{"matched":true}
+51.0	anonymous	direct_C	{"matched":false}
+51.0	anonymous	direct_D	{"matched":false}
+51.0	anonymous	direct_EB	{"matched":false}
+51.0	anonymous	direct_EC	{"matched":true}
+51.0	anonymous	direct_FE	{"matched":true}
+51.0	anonymous	direct_FS	{"matched":true}
+51.0	anonymous	direct_FF	{"matched":true}
+51.0	anonymous	subflow_A	{"matched":true}
+51.0	anonymous	subflow_B	{"matched":true}
+51.0	anonymous	subflow_C	{"matched":false}
+51.0	anonymous	subflow_D	{"matched":false}
+51.0	anonymous	subflow_EB	{"matched":false}
+51.0	anonymous	subflow_EC	{"matched":true}
+51.0	anonymous	subflow_FE	{"matched":true}
+51.0	anonymous	subflow_FS	{"matched":true}
+51.0	anonymous	subflow_FF	{"matched":true}
+51.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	anonymous	direct_email_false	{"completed":true,"count":0}
+51.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+51.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+51.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+51.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+51.0	anonymous	trigger_email_false	{"count":0}
+51.0	anonymous	trigger_email_omitted	{"count":0}
+51.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+51.0	anonymous	trigger_subflow_email_false	{"count":0}
+51.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+51.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+51.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+51.0	istest	direct_A	{"matched":true}
+51.0	istest	direct_B	{"matched":true}
+51.0	istest	direct_C	{"matched":false}
+51.0	istest	direct_D	{"matched":false}
+51.0	istest	direct_EB	{"matched":false}
+51.0	istest	direct_EC	{"matched":true}
+51.0	istest	direct_FE	{"matched":true}
+51.0	istest	direct_FS	{"matched":true}
+51.0	istest	direct_FF	{"matched":true}
+51.0	istest	subflow_A	{"matched":true}
+51.0	istest	subflow_B	{"matched":true}
+51.0	istest	subflow_C	{"matched":false}
+51.0	istest	subflow_D	{"matched":false}
+51.0	istest	subflow_EB	{"matched":false}
+51.0	istest	subflow_EC	{"matched":true}
+51.0	istest	subflow_FE	{"matched":true}
+51.0	istest	subflow_FS	{"matched":true}
+51.0	istest	subflow_FF	{"matched":true}
+51.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	istest	direct_email_false	{"completed":true,"count":0}
+51.0	istest	direct_email_omitted	{"completed":true,"count":0}
+51.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+51.0	istest	subflow_email_false	{"completed":true,"count":0}
+51.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+51.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+51.0	istest	trigger_email_false	{"count":0}
+51.0	istest	trigger_email_omitted	{"count":0}
+51.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+51.0	istest	trigger_subflow_email_false	{"count":0}
+51.0	istest	trigger_subflow_email_omitted	{"count":0}
+51.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+51.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+52.0	anonymous	direct_A	{"matched":true}
+52.0	anonymous	direct_B	{"matched":true}
+52.0	anonymous	direct_C	{"matched":false}
+52.0	anonymous	direct_D	{"matched":false}
+52.0	anonymous	direct_EB	{"matched":false}
+52.0	anonymous	direct_EC	{"matched":true}
+52.0	anonymous	direct_FE	{"matched":true}
+52.0	anonymous	direct_FS	{"matched":true}
+52.0	anonymous	direct_FF	{"matched":true}
+52.0	anonymous	subflow_A	{"matched":true}
+52.0	anonymous	subflow_B	{"matched":true}
+52.0	anonymous	subflow_C	{"matched":false}
+52.0	anonymous	subflow_D	{"matched":false}
+52.0	anonymous	subflow_EB	{"matched":false}
+52.0	anonymous	subflow_EC	{"matched":true}
+52.0	anonymous	subflow_FE	{"matched":true}
+52.0	anonymous	subflow_FS	{"matched":true}
+52.0	anonymous	subflow_FF	{"matched":true}
+52.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+52.0	anonymous	direct_email_false	{"completed":true,"count":0}
+52.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+52.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+52.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+52.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+52.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+52.0	anonymous	trigger_email_false	{"count":0}
+52.0	anonymous	trigger_email_omitted	{"count":0}
+52.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+52.0	anonymous	trigger_subflow_email_false	{"count":0}
+52.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+52.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+52.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+52.0	istest	direct_A	{"matched":true}
+52.0	istest	direct_B	{"matched":true}
+52.0	istest	direct_C	{"matched":false}
+52.0	istest	direct_D	{"matched":false}
+52.0	istest	direct_EB	{"matched":false}
+52.0	istest	direct_EC	{"matched":true}
+52.0	istest	direct_FE	{"matched":true}
+52.0	istest	direct_FS	{"matched":true}
+52.0	istest	direct_FF	{"matched":true}
+52.0	istest	subflow_A	{"matched":true}
+52.0	istest	subflow_B	{"matched":true}
+52.0	istest	subflow_C	{"matched":false}
+52.0	istest	subflow_D	{"matched":false}
+52.0	istest	subflow_EB	{"matched":false}
+52.0	istest	subflow_EC	{"matched":true}
+52.0	istest	subflow_FE	{"matched":true}
+52.0	istest	subflow_FS	{"matched":true}
+52.0	istest	subflow_FF	{"matched":true}
+52.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+52.0	istest	direct_email_false	{"completed":true,"count":0}
+52.0	istest	direct_email_omitted	{"completed":true,"count":0}
+52.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+52.0	istest	subflow_email_false	{"completed":true,"count":0}
+52.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+52.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+52.0	istest	trigger_email_false	{"count":0}
+52.0	istest	trigger_email_omitted	{"count":0}
+52.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+52.0	istest	trigger_subflow_email_false	{"count":0}
+52.0	istest	trigger_subflow_email_omitted	{"count":0}
+52.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+52.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+53.0	anonymous	direct_A	{"matched":true}
+53.0	anonymous	direct_B	{"matched":true}
+53.0	anonymous	direct_C	{"matched":false}
+53.0	anonymous	direct_D	{"matched":false}
+53.0	anonymous	direct_EB	{"matched":false}
+53.0	anonymous	direct_EC	{"matched":true}
+53.0	anonymous	direct_FE	{"matched":true}
+53.0	anonymous	direct_FS	{"matched":true}
+53.0	anonymous	direct_FF	{"matched":true}
+53.0	anonymous	subflow_A	{"matched":true}
+53.0	anonymous	subflow_B	{"matched":true}
+53.0	anonymous	subflow_C	{"matched":false}
+53.0	anonymous	subflow_D	{"matched":false}
+53.0	anonymous	subflow_EB	{"matched":false}
+53.0	anonymous	subflow_EC	{"matched":true}
+53.0	anonymous	subflow_FE	{"matched":true}
+53.0	anonymous	subflow_FS	{"matched":true}
+53.0	anonymous	subflow_FF	{"matched":true}
+53.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+53.0	anonymous	direct_email_false	{"completed":true,"count":0}
+53.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+53.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+53.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+53.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+53.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+53.0	anonymous	trigger_email_false	{"count":0}
+53.0	anonymous	trigger_email_omitted	{"count":0}
+53.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+53.0	anonymous	trigger_subflow_email_false	{"count":0}
+53.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+53.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+53.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+53.0	istest	direct_A	{"matched":true}
+53.0	istest	direct_B	{"matched":true}
+53.0	istest	direct_C	{"matched":false}
+53.0	istest	direct_D	{"matched":false}
+53.0	istest	direct_EB	{"matched":false}
+53.0	istest	direct_EC	{"matched":true}
+53.0	istest	direct_FE	{"matched":true}
+53.0	istest	direct_FS	{"matched":true}
+53.0	istest	direct_FF	{"matched":true}
+53.0	istest	subflow_A	{"matched":true}
+53.0	istest	subflow_B	{"matched":true}
+53.0	istest	subflow_C	{"matched":false}
+53.0	istest	subflow_D	{"matched":false}
+53.0	istest	subflow_EB	{"matched":false}
+53.0	istest	subflow_EC	{"matched":true}
+53.0	istest	subflow_FE	{"matched":true}
+53.0	istest	subflow_FS	{"matched":true}
+53.0	istest	subflow_FF	{"matched":true}
+53.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+53.0	istest	direct_email_false	{"completed":true,"count":0}
+53.0	istest	direct_email_omitted	{"completed":true,"count":0}
+53.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+53.0	istest	subflow_email_false	{"completed":true,"count":0}
+53.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+53.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+53.0	istest	trigger_email_false	{"count":0}
+53.0	istest	trigger_email_omitted	{"count":0}
+53.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+53.0	istest	trigger_subflow_email_false	{"count":0}
+53.0	istest	trigger_subflow_email_omitted	{"count":0}
+53.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+53.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+54.0	anonymous	direct_A	{"matched":true}
+54.0	anonymous	direct_B	{"matched":true}
+54.0	anonymous	direct_C	{"matched":false}
+54.0	anonymous	direct_D	{"matched":false}
+54.0	anonymous	direct_EB	{"matched":false}
+54.0	anonymous	direct_EC	{"matched":true}
+54.0	anonymous	direct_FE	{"matched":true}
+54.0	anonymous	direct_FS	{"matched":true}
+54.0	anonymous	direct_FF	{"matched":true}
+54.0	anonymous	subflow_A	{"matched":true}
+54.0	anonymous	subflow_B	{"matched":true}
+54.0	anonymous	subflow_C	{"matched":false}
+54.0	anonymous	subflow_D	{"matched":false}
+54.0	anonymous	subflow_EB	{"matched":false}
+54.0	anonymous	subflow_EC	{"matched":true}
+54.0	anonymous	subflow_FE	{"matched":true}
+54.0	anonymous	subflow_FS	{"matched":true}
+54.0	anonymous	subflow_FF	{"matched":true}
+54.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+54.0	anonymous	direct_email_false	{"completed":true,"count":0}
+54.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+54.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+54.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+54.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+54.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+54.0	anonymous	trigger_email_false	{"count":0}
+54.0	anonymous	trigger_email_omitted	{"count":0}
+54.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+54.0	anonymous	trigger_subflow_email_false	{"count":0}
+54.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+54.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+54.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+54.0	istest	direct_A	{"matched":true}
+54.0	istest	direct_B	{"matched":true}
+54.0	istest	direct_C	{"matched":false}
+54.0	istest	direct_D	{"matched":false}
+54.0	istest	direct_EB	{"matched":false}
+54.0	istest	direct_EC	{"matched":true}
+54.0	istest	direct_FE	{"matched":true}
+54.0	istest	direct_FS	{"matched":true}
+54.0	istest	direct_FF	{"matched":true}
+54.0	istest	subflow_A	{"matched":true}
+54.0	istest	subflow_B	{"matched":true}
+54.0	istest	subflow_C	{"matched":false}
+54.0	istest	subflow_D	{"matched":false}
+54.0	istest	subflow_EB	{"matched":false}
+54.0	istest	subflow_EC	{"matched":true}
+54.0	istest	subflow_FE	{"matched":true}
+54.0	istest	subflow_FS	{"matched":true}
+54.0	istest	subflow_FF	{"matched":true}
+54.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+54.0	istest	direct_email_false	{"completed":true,"count":0}
+54.0	istest	direct_email_omitted	{"completed":true,"count":0}
+54.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+54.0	istest	subflow_email_false	{"completed":true,"count":0}
+54.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+54.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+54.0	istest	trigger_email_false	{"count":0}
+54.0	istest	trigger_email_omitted	{"count":0}
+54.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+54.0	istest	trigger_subflow_email_false	{"count":0}
+54.0	istest	trigger_subflow_email_omitted	{"count":0}
+54.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+54.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+55.0	anonymous	direct_A	{"matched":true}
+55.0	anonymous	direct_B	{"matched":true}
+55.0	anonymous	direct_C	{"matched":false}
+55.0	anonymous	direct_D	{"matched":false}
+55.0	anonymous	direct_EB	{"matched":false}
+55.0	anonymous	direct_EC	{"matched":true}
+55.0	anonymous	direct_FE	{"matched":true}
+55.0	anonymous	direct_FS	{"matched":true}
+55.0	anonymous	direct_FF	{"matched":true}
+55.0	anonymous	subflow_A	{"matched":true}
+55.0	anonymous	subflow_B	{"matched":true}
+55.0	anonymous	subflow_C	{"matched":false}
+55.0	anonymous	subflow_D	{"matched":false}
+55.0	anonymous	subflow_EB	{"matched":false}
+55.0	anonymous	subflow_EC	{"matched":true}
+55.0	anonymous	subflow_FE	{"matched":true}
+55.0	anonymous	subflow_FS	{"matched":true}
+55.0	anonymous	subflow_FF	{"matched":true}
+55.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+55.0	anonymous	direct_email_false	{"completed":true,"count":0}
+55.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+55.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+55.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+55.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+55.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+55.0	anonymous	trigger_email_false	{"count":0}
+55.0	anonymous	trigger_email_omitted	{"count":0}
+55.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+55.0	anonymous	trigger_subflow_email_false	{"count":0}
+55.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+55.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+55.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+55.0	istest	direct_A	{"matched":true}
+55.0	istest	direct_B	{"matched":true}
+55.0	istest	direct_C	{"matched":false}
+55.0	istest	direct_D	{"matched":false}
+55.0	istest	direct_EB	{"matched":false}
+55.0	istest	direct_EC	{"matched":true}
+55.0	istest	direct_FE	{"matched":true}
+55.0	istest	direct_FS	{"matched":true}
+55.0	istest	direct_FF	{"matched":true}
+55.0	istest	subflow_A	{"matched":true}
+55.0	istest	subflow_B	{"matched":true}
+55.0	istest	subflow_C	{"matched":false}
+55.0	istest	subflow_D	{"matched":false}
+55.0	istest	subflow_EB	{"matched":false}
+55.0	istest	subflow_EC	{"matched":true}
+55.0	istest	subflow_FE	{"matched":true}
+55.0	istest	subflow_FS	{"matched":true}
+55.0	istest	subflow_FF	{"matched":true}
+55.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+55.0	istest	direct_email_false	{"completed":true,"count":0}
+55.0	istest	direct_email_omitted	{"completed":true,"count":0}
+55.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+55.0	istest	subflow_email_false	{"completed":true,"count":0}
+55.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+55.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+55.0	istest	trigger_email_false	{"count":0}
+55.0	istest	trigger_email_omitted	{"count":0}
+55.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+55.0	istest	trigger_subflow_email_false	{"count":0}
+55.0	istest	trigger_subflow_email_omitted	{"count":0}
+55.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+55.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+56.0	anonymous	direct_A	{"matched":true}
+56.0	anonymous	direct_B	{"matched":true}
+56.0	anonymous	direct_C	{"matched":false}
+56.0	anonymous	direct_D	{"matched":false}
+56.0	anonymous	direct_EB	{"matched":false}
+56.0	anonymous	direct_EC	{"matched":true}
+56.0	anonymous	direct_FE	{"matched":true}
+56.0	anonymous	direct_FS	{"matched":true}
+56.0	anonymous	direct_FF	{"matched":true}
+56.0	anonymous	subflow_A	{"matched":true}
+56.0	anonymous	subflow_B	{"matched":true}
+56.0	anonymous	subflow_C	{"matched":false}
+56.0	anonymous	subflow_D	{"matched":false}
+56.0	anonymous	subflow_EB	{"matched":false}
+56.0	anonymous	subflow_EC	{"matched":true}
+56.0	anonymous	subflow_FE	{"matched":true}
+56.0	anonymous	subflow_FS	{"matched":true}
+56.0	anonymous	subflow_FF	{"matched":true}
+56.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+56.0	anonymous	direct_email_false	{"completed":true,"count":0}
+56.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+56.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+56.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+56.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+56.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+56.0	anonymous	trigger_email_false	{"count":0}
+56.0	anonymous	trigger_email_omitted	{"count":0}
+56.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+56.0	anonymous	trigger_subflow_email_false	{"count":0}
+56.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+56.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+56.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+56.0	istest	direct_A	{"matched":true}
+56.0	istest	direct_B	{"matched":true}
+56.0	istest	direct_C	{"matched":false}
+56.0	istest	direct_D	{"matched":false}
+56.0	istest	direct_EB	{"matched":false}
+56.0	istest	direct_EC	{"matched":true}
+56.0	istest	direct_FE	{"matched":true}
+56.0	istest	direct_FS	{"matched":true}
+56.0	istest	direct_FF	{"matched":true}
+56.0	istest	subflow_A	{"matched":true}
+56.0	istest	subflow_B	{"matched":true}
+56.0	istest	subflow_C	{"matched":false}
+56.0	istest	subflow_D	{"matched":false}
+56.0	istest	subflow_EB	{"matched":false}
+56.0	istest	subflow_EC	{"matched":true}
+56.0	istest	subflow_FE	{"matched":true}
+56.0	istest	subflow_FS	{"matched":true}
+56.0	istest	subflow_FF	{"matched":true}
+56.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+56.0	istest	direct_email_false	{"completed":true,"count":0}
+56.0	istest	direct_email_omitted	{"completed":true,"count":0}
+56.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+56.0	istest	subflow_email_false	{"completed":true,"count":0}
+56.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+56.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+56.0	istest	trigger_email_false	{"count":0}
+56.0	istest	trigger_email_omitted	{"count":0}
+56.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+56.0	istest	trigger_subflow_email_false	{"count":0}
+56.0	istest	trigger_subflow_email_omitted	{"count":0}
+56.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+56.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+57.0	anonymous	direct_A	{"matched":true}
+57.0	anonymous	direct_B	{"matched":true}
+57.0	anonymous	direct_C	{"matched":false}
+57.0	anonymous	direct_D	{"matched":false}
+57.0	anonymous	direct_EB	{"matched":false}
+57.0	anonymous	direct_EC	{"matched":true}
+57.0	anonymous	direct_FE	{"matched":true}
+57.0	anonymous	direct_FS	{"matched":true}
+57.0	anonymous	direct_FF	{"matched":true}
+57.0	anonymous	subflow_A	{"matched":true}
+57.0	anonymous	subflow_B	{"matched":true}
+57.0	anonymous	subflow_C	{"matched":false}
+57.0	anonymous	subflow_D	{"matched":false}
+57.0	anonymous	subflow_EB	{"matched":false}
+57.0	anonymous	subflow_EC	{"matched":true}
+57.0	anonymous	subflow_FE	{"matched":true}
+57.0	anonymous	subflow_FS	{"matched":true}
+57.0	anonymous	subflow_FF	{"matched":true}
+57.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+57.0	anonymous	direct_email_false	{"completed":true,"count":0}
+57.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+57.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+57.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+57.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+57.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+57.0	anonymous	trigger_email_false	{"count":0}
+57.0	anonymous	trigger_email_omitted	{"count":0}
+57.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+57.0	anonymous	trigger_subflow_email_false	{"count":0}
+57.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+57.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+57.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+57.0	istest	direct_A	{"matched":true}
+57.0	istest	direct_B	{"matched":true}
+57.0	istest	direct_C	{"matched":false}
+57.0	istest	direct_D	{"matched":false}
+57.0	istest	direct_EB	{"matched":false}
+57.0	istest	direct_EC	{"matched":true}
+57.0	istest	direct_FE	{"matched":true}
+57.0	istest	direct_FS	{"matched":true}
+57.0	istest	direct_FF	{"matched":true}
+57.0	istest	subflow_A	{"matched":true}
+57.0	istest	subflow_B	{"matched":true}
+57.0	istest	subflow_C	{"matched":false}
+57.0	istest	subflow_D	{"matched":false}
+57.0	istest	subflow_EB	{"matched":false}
+57.0	istest	subflow_EC	{"matched":true}
+57.0	istest	subflow_FE	{"matched":true}
+57.0	istest	subflow_FS	{"matched":true}
+57.0	istest	subflow_FF	{"matched":true}
+57.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+57.0	istest	direct_email_false	{"completed":true,"count":0}
+57.0	istest	direct_email_omitted	{"completed":true,"count":0}
+57.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+57.0	istest	subflow_email_false	{"completed":true,"count":0}
+57.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+57.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+57.0	istest	trigger_email_false	{"count":0}
+57.0	istest	trigger_email_omitted	{"count":0}
+57.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+57.0	istest	trigger_subflow_email_false	{"count":0}
+57.0	istest	trigger_subflow_email_omitted	{"count":0}
+57.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+57.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+58.0	anonymous	direct_A	{"matched":true}
+58.0	anonymous	direct_B	{"matched":true}
+58.0	anonymous	direct_C	{"matched":false}
+58.0	anonymous	direct_D	{"matched":false}
+58.0	anonymous	direct_EB	{"matched":false}
+58.0	anonymous	direct_EC	{"matched":true}
+58.0	anonymous	direct_FE	{"matched":true}
+58.0	anonymous	direct_FS	{"matched":true}
+58.0	anonymous	direct_FF	{"matched":true}
+58.0	anonymous	subflow_A	{"matched":true}
+58.0	anonymous	subflow_B	{"matched":true}
+58.0	anonymous	subflow_C	{"matched":false}
+58.0	anonymous	subflow_D	{"matched":false}
+58.0	anonymous	subflow_EB	{"matched":false}
+58.0	anonymous	subflow_EC	{"matched":true}
+58.0	anonymous	subflow_FE	{"matched":true}
+58.0	anonymous	subflow_FS	{"matched":true}
+58.0	anonymous	subflow_FF	{"matched":true}
+58.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+58.0	anonymous	direct_email_false	{"completed":true,"count":0}
+58.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+58.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+58.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+58.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+58.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+58.0	anonymous	trigger_email_false	{"count":0}
+58.0	anonymous	trigger_email_omitted	{"count":0}
+58.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+58.0	anonymous	trigger_subflow_email_false	{"count":0}
+58.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+58.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+58.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+58.0	istest	direct_A	{"matched":true}
+58.0	istest	direct_B	{"matched":true}
+58.0	istest	direct_C	{"matched":false}
+58.0	istest	direct_D	{"matched":false}
+58.0	istest	direct_EB	{"matched":false}
+58.0	istest	direct_EC	{"matched":true}
+58.0	istest	direct_FE	{"matched":true}
+58.0	istest	direct_FS	{"matched":true}
+58.0	istest	direct_FF	{"matched":true}
+58.0	istest	subflow_A	{"matched":true}
+58.0	istest	subflow_B	{"matched":true}
+58.0	istest	subflow_C	{"matched":false}
+58.0	istest	subflow_D	{"matched":false}
+58.0	istest	subflow_EB	{"matched":false}
+58.0	istest	subflow_EC	{"matched":true}
+58.0	istest	subflow_FE	{"matched":true}
+58.0	istest	subflow_FS	{"matched":true}
+58.0	istest	subflow_FF	{"matched":true}
+58.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+58.0	istest	direct_email_false	{"completed":true,"count":0}
+58.0	istest	direct_email_omitted	{"completed":true,"count":0}
+58.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+58.0	istest	subflow_email_false	{"completed":true,"count":0}
+58.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+58.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+58.0	istest	trigger_email_false	{"count":0}
+58.0	istest	trigger_email_omitted	{"count":0}
+58.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+58.0	istest	trigger_subflow_email_false	{"count":0}
+58.0	istest	trigger_subflow_email_omitted	{"count":0}
+58.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+58.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+59.0	anonymous	direct_A	{"matched":true}
+59.0	anonymous	direct_B	{"matched":true}
+59.0	anonymous	direct_C	{"matched":false}
+59.0	anonymous	direct_D	{"matched":false}
+59.0	anonymous	direct_EB	{"matched":false}
+59.0	anonymous	direct_EC	{"matched":true}
+59.0	anonymous	direct_FE	{"matched":true}
+59.0	anonymous	direct_FS	{"matched":true}
+59.0	anonymous	direct_FF	{"matched":true}
+59.0	anonymous	subflow_A	{"matched":true}
+59.0	anonymous	subflow_B	{"matched":true}
+59.0	anonymous	subflow_C	{"matched":false}
+59.0	anonymous	subflow_D	{"matched":false}
+59.0	anonymous	subflow_EB	{"matched":false}
+59.0	anonymous	subflow_EC	{"matched":true}
+59.0	anonymous	subflow_FE	{"matched":true}
+59.0	anonymous	subflow_FS	{"matched":true}
+59.0	anonymous	subflow_FF	{"matched":true}
+59.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+59.0	anonymous	direct_email_false	{"completed":true,"count":0}
+59.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+59.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+59.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+59.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+59.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+59.0	anonymous	trigger_email_false	{"count":0}
+59.0	anonymous	trigger_email_omitted	{"count":0}
+59.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+59.0	anonymous	trigger_subflow_email_false	{"count":0}
+59.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+59.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+59.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+59.0	istest	direct_A	{"matched":true}
+59.0	istest	direct_B	{"matched":true}
+59.0	istest	direct_C	{"matched":false}
+59.0	istest	direct_D	{"matched":false}
+59.0	istest	direct_EB	{"matched":false}
+59.0	istest	direct_EC	{"matched":true}
+59.0	istest	direct_FE	{"matched":true}
+59.0	istest	direct_FS	{"matched":true}
+59.0	istest	direct_FF	{"matched":true}
+59.0	istest	subflow_A	{"matched":true}
+59.0	istest	subflow_B	{"matched":true}
+59.0	istest	subflow_C	{"matched":false}
+59.0	istest	subflow_D	{"matched":false}
+59.0	istest	subflow_EB	{"matched":false}
+59.0	istest	subflow_EC	{"matched":true}
+59.0	istest	subflow_FE	{"matched":true}
+59.0	istest	subflow_FS	{"matched":true}
+59.0	istest	subflow_FF	{"matched":true}
+59.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+59.0	istest	direct_email_false	{"completed":true,"count":0}
+59.0	istest	direct_email_omitted	{"completed":true,"count":0}
+59.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+59.0	istest	subflow_email_false	{"completed":true,"count":0}
+59.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+59.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+59.0	istest	trigger_email_false	{"count":0}
+59.0	istest	trigger_email_omitted	{"count":0}
+59.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+59.0	istest	trigger_subflow_email_false	{"count":0}
+59.0	istest	trigger_subflow_email_omitted	{"count":0}
+59.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+59.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+60.0	anonymous	direct_A	{"matched":true}
+60.0	anonymous	direct_B	{"matched":true}
+60.0	anonymous	direct_C	{"matched":false}
+60.0	anonymous	direct_D	{"matched":false}
+60.0	anonymous	direct_EB	{"matched":false}
+60.0	anonymous	direct_EC	{"matched":true}
+60.0	anonymous	direct_FE	{"matched":true}
+60.0	anonymous	direct_FS	{"matched":true}
+60.0	anonymous	direct_FF	{"matched":true}
+60.0	anonymous	subflow_A	{"matched":true}
+60.0	anonymous	subflow_B	{"matched":true}
+60.0	anonymous	subflow_C	{"matched":false}
+60.0	anonymous	subflow_D	{"matched":false}
+60.0	anonymous	subflow_EB	{"matched":false}
+60.0	anonymous	subflow_EC	{"matched":true}
+60.0	anonymous	subflow_FE	{"matched":true}
+60.0	anonymous	subflow_FS	{"matched":true}
+60.0	anonymous	subflow_FF	{"matched":true}
+60.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+60.0	anonymous	direct_email_false	{"completed":true,"count":0}
+60.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+60.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+60.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+60.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+60.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+60.0	anonymous	trigger_email_false	{"count":0}
+60.0	anonymous	trigger_email_omitted	{"count":0}
+60.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+60.0	anonymous	trigger_subflow_email_false	{"count":0}
+60.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+60.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+60.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+60.0	istest	direct_A	{"matched":true}
+60.0	istest	direct_B	{"matched":true}
+60.0	istest	direct_C	{"matched":false}
+60.0	istest	direct_D	{"matched":false}
+60.0	istest	direct_EB	{"matched":false}
+60.0	istest	direct_EC	{"matched":true}
+60.0	istest	direct_FE	{"matched":true}
+60.0	istest	direct_FS	{"matched":true}
+60.0	istest	direct_FF	{"matched":true}
+60.0	istest	subflow_A	{"matched":true}
+60.0	istest	subflow_B	{"matched":true}
+60.0	istest	subflow_C	{"matched":false}
+60.0	istest	subflow_D	{"matched":false}
+60.0	istest	subflow_EB	{"matched":false}
+60.0	istest	subflow_EC	{"matched":true}
+60.0	istest	subflow_FE	{"matched":true}
+60.0	istest	subflow_FS	{"matched":true}
+60.0	istest	subflow_FF	{"matched":true}
+60.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+60.0	istest	direct_email_false	{"completed":true,"count":0}
+60.0	istest	direct_email_omitted	{"completed":true,"count":0}
+60.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+60.0	istest	subflow_email_false	{"completed":true,"count":0}
+60.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+60.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+60.0	istest	trigger_email_false	{"count":0}
+60.0	istest	trigger_email_omitted	{"count":0}
+60.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+60.0	istest	trigger_subflow_email_false	{"count":0}
+60.0	istest	trigger_subflow_email_omitted	{"count":0}
+60.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+60.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+61.0	anonymous	direct_A	{"matched":true}
+61.0	anonymous	direct_B	{"matched":true}
+61.0	anonymous	direct_C	{"matched":false}
+61.0	anonymous	direct_D	{"matched":false}
+61.0	anonymous	direct_EB	{"matched":false}
+61.0	anonymous	direct_EC	{"matched":true}
+61.0	anonymous	direct_FE	{"matched":true}
+61.0	anonymous	direct_FS	{"matched":true}
+61.0	anonymous	direct_FF	{"matched":true}
+61.0	anonymous	subflow_A	{"matched":true}
+61.0	anonymous	subflow_B	{"matched":true}
+61.0	anonymous	subflow_C	{"matched":false}
+61.0	anonymous	subflow_D	{"matched":false}
+61.0	anonymous	subflow_EB	{"matched":false}
+61.0	anonymous	subflow_EC	{"matched":true}
+61.0	anonymous	subflow_FE	{"matched":true}
+61.0	anonymous	subflow_FS	{"matched":true}
+61.0	anonymous	subflow_FF	{"matched":true}
+61.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+61.0	anonymous	direct_email_false	{"completed":true,"count":0}
+61.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+61.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+61.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+61.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+61.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+61.0	anonymous	trigger_email_false	{"count":0}
+61.0	anonymous	trigger_email_omitted	{"count":0}
+61.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+61.0	anonymous	trigger_subflow_email_false	{"count":0}
+61.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+61.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+61.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+61.0	istest	direct_A	{"matched":true}
+61.0	istest	direct_B	{"matched":true}
+61.0	istest	direct_C	{"matched":false}
+61.0	istest	direct_D	{"matched":false}
+61.0	istest	direct_EB	{"matched":false}
+61.0	istest	direct_EC	{"matched":true}
+61.0	istest	direct_FE	{"matched":true}
+61.0	istest	direct_FS	{"matched":true}
+61.0	istest	direct_FF	{"matched":true}
+61.0	istest	subflow_A	{"matched":true}
+61.0	istest	subflow_B	{"matched":true}
+61.0	istest	subflow_C	{"matched":false}
+61.0	istest	subflow_D	{"matched":false}
+61.0	istest	subflow_EB	{"matched":false}
+61.0	istest	subflow_EC	{"matched":true}
+61.0	istest	subflow_FE	{"matched":true}
+61.0	istest	subflow_FS	{"matched":true}
+61.0	istest	subflow_FF	{"matched":true}
+61.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+61.0	istest	direct_email_false	{"completed":true,"count":0}
+61.0	istest	direct_email_omitted	{"completed":true,"count":0}
+61.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+61.0	istest	subflow_email_false	{"completed":true,"count":0}
+61.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+61.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+61.0	istest	trigger_email_false	{"count":0}
+61.0	istest	trigger_email_omitted	{"count":0}
+61.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+61.0	istest	trigger_subflow_email_false	{"count":0}
+61.0	istest	trigger_subflow_email_omitted	{"count":0}
+61.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+61.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+62.0	anonymous	direct_A	{"matched":true}
+62.0	anonymous	direct_B	{"matched":true}
+62.0	anonymous	direct_C	{"matched":false}
+62.0	anonymous	direct_D	{"matched":false}
+62.0	anonymous	direct_EB	{"matched":false}
+62.0	anonymous	direct_EC	{"matched":true}
+62.0	anonymous	direct_FE	{"matched":true}
+62.0	anonymous	direct_FS	{"matched":true}
+62.0	anonymous	direct_FF	{"matched":true}
+62.0	anonymous	subflow_A	{"matched":true}
+62.0	anonymous	subflow_B	{"matched":true}
+62.0	anonymous	subflow_C	{"matched":false}
+62.0	anonymous	subflow_D	{"matched":false}
+62.0	anonymous	subflow_EB	{"matched":false}
+62.0	anonymous	subflow_EC	{"matched":true}
+62.0	anonymous	subflow_FE	{"matched":true}
+62.0	anonymous	subflow_FS	{"matched":true}
+62.0	anonymous	subflow_FF	{"matched":true}
+62.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+62.0	anonymous	direct_email_false	{"completed":true,"count":0}
+62.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+62.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+62.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+62.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+62.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+62.0	anonymous	trigger_email_false	{"count":0}
+62.0	anonymous	trigger_email_omitted	{"count":0}
+62.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+62.0	anonymous	trigger_subflow_email_false	{"count":0}
+62.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+62.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+62.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+62.0	istest	direct_A	{"matched":true}
+62.0	istest	direct_B	{"matched":true}
+62.0	istest	direct_C	{"matched":false}
+62.0	istest	direct_D	{"matched":false}
+62.0	istest	direct_EB	{"matched":false}
+62.0	istest	direct_EC	{"matched":true}
+62.0	istest	direct_FE	{"matched":true}
+62.0	istest	direct_FS	{"matched":true}
+62.0	istest	direct_FF	{"matched":true}
+62.0	istest	subflow_A	{"matched":true}
+62.0	istest	subflow_B	{"matched":true}
+62.0	istest	subflow_C	{"matched":false}
+62.0	istest	subflow_D	{"matched":false}
+62.0	istest	subflow_EB	{"matched":false}
+62.0	istest	subflow_EC	{"matched":true}
+62.0	istest	subflow_FE	{"matched":true}
+62.0	istest	subflow_FS	{"matched":true}
+62.0	istest	subflow_FF	{"matched":true}
+62.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+62.0	istest	direct_email_false	{"completed":true,"count":0}
+62.0	istest	direct_email_omitted	{"completed":true,"count":0}
+62.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+62.0	istest	subflow_email_false	{"completed":true,"count":0}
+62.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+62.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+62.0	istest	trigger_email_false	{"count":0}
+62.0	istest	trigger_email_omitted	{"count":0}
+62.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+62.0	istest	trigger_subflow_email_false	{"count":0}
+62.0	istest	trigger_subflow_email_omitted	{"count":0}
+62.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+62.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+63.0	anonymous	direct_A	{"matched":true}
+63.0	anonymous	direct_B	{"matched":true}
+63.0	anonymous	direct_C	{"matched":false}
+63.0	anonymous	direct_D	{"matched":false}
+63.0	anonymous	direct_EB	{"matched":false}
+63.0	anonymous	direct_EC	{"matched":true}
+63.0	anonymous	direct_FE	{"matched":true}
+63.0	anonymous	direct_FS	{"matched":true}
+63.0	anonymous	direct_FF	{"matched":true}
+63.0	anonymous	subflow_A	{"matched":true}
+63.0	anonymous	subflow_B	{"matched":true}
+63.0	anonymous	subflow_C	{"matched":false}
+63.0	anonymous	subflow_D	{"matched":false}
+63.0	anonymous	subflow_EB	{"matched":false}
+63.0	anonymous	subflow_EC	{"matched":true}
+63.0	anonymous	subflow_FE	{"matched":true}
+63.0	anonymous	subflow_FS	{"matched":true}
+63.0	anonymous	subflow_FF	{"matched":true}
+63.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+63.0	anonymous	direct_email_false	{"completed":true,"count":0}
+63.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+63.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+63.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+63.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+63.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+63.0	anonymous	trigger_email_false	{"count":0}
+63.0	anonymous	trigger_email_omitted	{"count":0}
+63.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+63.0	anonymous	trigger_subflow_email_false	{"count":0}
+63.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+63.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+63.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+63.0	istest	direct_A	{"matched":true}
+63.0	istest	direct_B	{"matched":true}
+63.0	istest	direct_C	{"matched":false}
+63.0	istest	direct_D	{"matched":false}
+63.0	istest	direct_EB	{"matched":false}
+63.0	istest	direct_EC	{"matched":true}
+63.0	istest	direct_FE	{"matched":true}
+63.0	istest	direct_FS	{"matched":true}
+63.0	istest	direct_FF	{"matched":true}
+63.0	istest	subflow_A	{"matched":true}
+63.0	istest	subflow_B	{"matched":true}
+63.0	istest	subflow_C	{"matched":false}
+63.0	istest	subflow_D	{"matched":false}
+63.0	istest	subflow_EB	{"matched":false}
+63.0	istest	subflow_EC	{"matched":true}
+63.0	istest	subflow_FE	{"matched":true}
+63.0	istest	subflow_FS	{"matched":true}
+63.0	istest	subflow_FF	{"matched":true}
+63.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+63.0	istest	direct_email_false	{"completed":true,"count":0}
+63.0	istest	direct_email_omitted	{"completed":true,"count":0}
+63.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+63.0	istest	subflow_email_false	{"completed":true,"count":0}
+63.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+63.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+63.0	istest	trigger_email_false	{"count":0}
+63.0	istest	trigger_email_omitted	{"count":0}
+63.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+63.0	istest	trigger_subflow_email_false	{"count":0}
+63.0	istest	trigger_subflow_email_omitted	{"count":0}
+63.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+63.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+64.0	anonymous	direct_A	{"matched":true}
+64.0	anonymous	direct_B	{"matched":true}
+64.0	anonymous	direct_C	{"matched":false}
+64.0	anonymous	direct_D	{"matched":false}
+64.0	anonymous	direct_EB	{"matched":false}
+64.0	anonymous	direct_EC	{"matched":true}
+64.0	anonymous	direct_FE	{"matched":true}
+64.0	anonymous	direct_FS	{"matched":true}
+64.0	anonymous	direct_FF	{"matched":true}
+64.0	anonymous	subflow_A	{"matched":true}
+64.0	anonymous	subflow_B	{"matched":true}
+64.0	anonymous	subflow_C	{"matched":false}
+64.0	anonymous	subflow_D	{"matched":false}
+64.0	anonymous	subflow_EB	{"matched":false}
+64.0	anonymous	subflow_EC	{"matched":true}
+64.0	anonymous	subflow_FE	{"matched":true}
+64.0	anonymous	subflow_FS	{"matched":true}
+64.0	anonymous	subflow_FF	{"matched":true}
+64.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+64.0	anonymous	direct_email_false	{"completed":true,"count":0}
+64.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+64.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+64.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+64.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+64.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+64.0	anonymous	trigger_email_false	{"count":0}
+64.0	anonymous	trigger_email_omitted	{"count":0}
+64.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+64.0	anonymous	trigger_subflow_email_false	{"count":0}
+64.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+64.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+64.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+64.0	istest	direct_A	{"matched":true}
+64.0	istest	direct_B	{"matched":true}
+64.0	istest	direct_C	{"matched":false}
+64.0	istest	direct_D	{"matched":false}
+64.0	istest	direct_EB	{"matched":false}
+64.0	istest	direct_EC	{"matched":true}
+64.0	istest	direct_FE	{"matched":true}
+64.0	istest	direct_FS	{"matched":true}
+64.0	istest	direct_FF	{"matched":true}
+64.0	istest	subflow_A	{"matched":true}
+64.0	istest	subflow_B	{"matched":true}
+64.0	istest	subflow_C	{"matched":false}
+64.0	istest	subflow_D	{"matched":false}
+64.0	istest	subflow_EB	{"matched":false}
+64.0	istest	subflow_EC	{"matched":true}
+64.0	istest	subflow_FE	{"matched":true}
+64.0	istest	subflow_FS	{"matched":true}
+64.0	istest	subflow_FF	{"matched":true}
+64.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+64.0	istest	direct_email_false	{"completed":true,"count":0}
+64.0	istest	direct_email_omitted	{"completed":true,"count":0}
+64.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+64.0	istest	subflow_email_false	{"completed":true,"count":0}
+64.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+64.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+64.0	istest	trigger_email_false	{"count":0}
+64.0	istest	trigger_email_omitted	{"count":0}
+64.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+64.0	istest	trigger_subflow_email_false	{"count":0}
+64.0	istest	trigger_subflow_email_omitted	{"count":0}
+64.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+64.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+65.0	anonymous	direct_A	{"matched":true}
+65.0	anonymous	direct_B	{"matched":true}
+65.0	anonymous	direct_C	{"matched":false}
+65.0	anonymous	direct_D	{"matched":false}
+65.0	anonymous	direct_EB	{"matched":false}
+65.0	anonymous	direct_EC	{"matched":true}
+65.0	anonymous	direct_FE	{"matched":true}
+65.0	anonymous	direct_FS	{"matched":true}
+65.0	anonymous	direct_FF	{"matched":true}
+65.0	anonymous	subflow_A	{"matched":true}
+65.0	anonymous	subflow_B	{"matched":true}
+65.0	anonymous	subflow_C	{"matched":false}
+65.0	anonymous	subflow_D	{"matched":false}
+65.0	anonymous	subflow_EB	{"matched":false}
+65.0	anonymous	subflow_EC	{"matched":true}
+65.0	anonymous	subflow_FE	{"matched":true}
+65.0	anonymous	subflow_FS	{"matched":true}
+65.0	anonymous	subflow_FF	{"matched":true}
+65.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+65.0	anonymous	direct_email_false	{"completed":true,"count":0}
+65.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+65.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+65.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+65.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+65.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+65.0	anonymous	trigger_email_false	{"count":0}
+65.0	anonymous	trigger_email_omitted	{"count":0}
+65.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+65.0	anonymous	trigger_subflow_email_false	{"count":0}
+65.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+65.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+65.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+65.0	istest	direct_A	{"matched":true}
+65.0	istest	direct_B	{"matched":true}
+65.0	istest	direct_C	{"matched":false}
+65.0	istest	direct_D	{"matched":false}
+65.0	istest	direct_EB	{"matched":false}
+65.0	istest	direct_EC	{"matched":true}
+65.0	istest	direct_FE	{"matched":true}
+65.0	istest	direct_FS	{"matched":true}
+65.0	istest	direct_FF	{"matched":true}
+65.0	istest	subflow_A	{"matched":true}
+65.0	istest	subflow_B	{"matched":true}
+65.0	istest	subflow_C	{"matched":false}
+65.0	istest	subflow_D	{"matched":false}
+65.0	istest	subflow_EB	{"matched":false}
+65.0	istest	subflow_EC	{"matched":true}
+65.0	istest	subflow_FE	{"matched":true}
+65.0	istest	subflow_FS	{"matched":true}
+65.0	istest	subflow_FF	{"matched":true}
+65.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+65.0	istest	direct_email_false	{"completed":true,"count":0}
+65.0	istest	direct_email_omitted	{"completed":true,"count":0}
+65.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+65.0	istest	subflow_email_false	{"completed":true,"count":0}
+65.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+65.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+65.0	istest	trigger_email_false	{"count":0}
+65.0	istest	trigger_email_omitted	{"count":0}
+65.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+65.0	istest	trigger_subflow_email_false	{"count":0}
+65.0	istest	trigger_subflow_email_omitted	{"count":0}
+65.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+65.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+66.0	anonymous	direct_A	{"matched":true}
+66.0	anonymous	direct_B	{"matched":true}
+66.0	anonymous	direct_C	{"matched":false}
+66.0	anonymous	direct_D	{"matched":false}
+66.0	anonymous	direct_EB	{"matched":false}
+66.0	anonymous	direct_EC	{"matched":true}
+66.0	anonymous	direct_FE	{"matched":true}
+66.0	anonymous	direct_FS	{"matched":true}
+66.0	anonymous	direct_FF	{"matched":true}
+66.0	anonymous	subflow_A	{"matched":true}
+66.0	anonymous	subflow_B	{"matched":true}
+66.0	anonymous	subflow_C	{"matched":false}
+66.0	anonymous	subflow_D	{"matched":false}
+66.0	anonymous	subflow_EB	{"matched":false}
+66.0	anonymous	subflow_EC	{"matched":true}
+66.0	anonymous	subflow_FE	{"matched":true}
+66.0	anonymous	subflow_FS	{"matched":true}
+66.0	anonymous	subflow_FF	{"matched":true}
+66.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+66.0	anonymous	direct_email_false	{"completed":true,"count":0}
+66.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+66.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+66.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+66.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+66.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+66.0	anonymous	trigger_email_false	{"count":0}
+66.0	anonymous	trigger_email_omitted	{"count":0}
+66.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+66.0	anonymous	trigger_subflow_email_false	{"count":0}
+66.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+66.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+66.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+66.0	istest	direct_A	{"matched":true}
+66.0	istest	direct_B	{"matched":true}
+66.0	istest	direct_C	{"matched":false}
+66.0	istest	direct_D	{"matched":false}
+66.0	istest	direct_EB	{"matched":false}
+66.0	istest	direct_EC	{"matched":true}
+66.0	istest	direct_FE	{"matched":true}
+66.0	istest	direct_FS	{"matched":true}
+66.0	istest	direct_FF	{"matched":true}
+66.0	istest	subflow_A	{"matched":true}
+66.0	istest	subflow_B	{"matched":true}
+66.0	istest	subflow_C	{"matched":false}
+66.0	istest	subflow_D	{"matched":false}
+66.0	istest	subflow_EB	{"matched":false}
+66.0	istest	subflow_EC	{"matched":true}
+66.0	istest	subflow_FE	{"matched":true}
+66.0	istest	subflow_FS	{"matched":true}
+66.0	istest	subflow_FF	{"matched":true}
+66.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+66.0	istest	direct_email_false	{"completed":true,"count":0}
+66.0	istest	direct_email_omitted	{"completed":true,"count":0}
+66.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+66.0	istest	subflow_email_false	{"completed":true,"count":0}
+66.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+66.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+66.0	istest	trigger_email_false	{"count":0}
+66.0	istest	trigger_email_omitted	{"count":0}
+66.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+66.0	istest	trigger_subflow_email_false	{"count":0}
+66.0	istest	trigger_subflow_email_omitted	{"count":0}
+66.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+66.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+67.0	anonymous	direct_A	{"matched":true}
+67.0	anonymous	direct_B	{"matched":true}
+67.0	anonymous	direct_C	{"matched":false}
+67.0	anonymous	direct_D	{"matched":false}
+67.0	anonymous	direct_EB	{"matched":false}
+67.0	anonymous	direct_EC	{"matched":true}
+67.0	anonymous	direct_FE	{"matched":true}
+67.0	anonymous	direct_FS	{"matched":true}
+67.0	anonymous	direct_FF	{"matched":true}
+67.0	anonymous	subflow_A	{"matched":true}
+67.0	anonymous	subflow_B	{"matched":true}
+67.0	anonymous	subflow_C	{"matched":false}
+67.0	anonymous	subflow_D	{"matched":false}
+67.0	anonymous	subflow_EB	{"matched":false}
+67.0	anonymous	subflow_EC	{"matched":true}
+67.0	anonymous	subflow_FE	{"matched":true}
+67.0	anonymous	subflow_FS	{"matched":true}
+67.0	anonymous	subflow_FF	{"matched":true}
+67.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+67.0	anonymous	direct_email_false	{"completed":true,"count":0}
+67.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+67.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+67.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+67.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+67.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+67.0	anonymous	trigger_email_false	{"count":0}
+67.0	anonymous	trigger_email_omitted	{"count":0}
+67.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+67.0	anonymous	trigger_subflow_email_false	{"count":0}
+67.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+67.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+67.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+67.0	istest	direct_A	{"matched":true}
+67.0	istest	direct_B	{"matched":true}
+67.0	istest	direct_C	{"matched":false}
+67.0	istest	direct_D	{"matched":false}
+67.0	istest	direct_EB	{"matched":false}
+67.0	istest	direct_EC	{"matched":true}
+67.0	istest	direct_FE	{"matched":true}
+67.0	istest	direct_FS	{"matched":true}
+67.0	istest	direct_FF	{"matched":true}
+67.0	istest	subflow_A	{"matched":true}
+67.0	istest	subflow_B	{"matched":true}
+67.0	istest	subflow_C	{"matched":false}
+67.0	istest	subflow_D	{"matched":false}
+67.0	istest	subflow_EB	{"matched":false}
+67.0	istest	subflow_EC	{"matched":true}
+67.0	istest	subflow_FE	{"matched":true}
+67.0	istest	subflow_FS	{"matched":true}
+67.0	istest	subflow_FF	{"matched":true}
+67.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+67.0	istest	direct_email_false	{"completed":true,"count":0}
+67.0	istest	direct_email_omitted	{"completed":true,"count":0}
+67.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+67.0	istest	subflow_email_false	{"completed":true,"count":0}
+67.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+67.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+67.0	istest	trigger_email_false	{"count":0}
+67.0	istest	trigger_email_omitted	{"count":0}
+67.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+67.0	istest	trigger_subflow_email_false	{"count":0}
+67.0	istest	trigger_subflow_email_omitted	{"count":0}
+67.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+67.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+68.0	anonymous	direct_A	{"matched":true}
+68.0	anonymous	direct_B	{"matched":true}
+68.0	anonymous	direct_C	{"matched":false}
+68.0	anonymous	direct_D	{"matched":false}
+68.0	anonymous	direct_EB	{"matched":false}
+68.0	anonymous	direct_EC	{"matched":true}
+68.0	anonymous	direct_FE	{"matched":true}
+68.0	anonymous	direct_FS	{"matched":true}
+68.0	anonymous	direct_FF	{"matched":true}
+68.0	anonymous	subflow_A	{"matched":true}
+68.0	anonymous	subflow_B	{"matched":true}
+68.0	anonymous	subflow_C	{"matched":false}
+68.0	anonymous	subflow_D	{"matched":false}
+68.0	anonymous	subflow_EB	{"matched":false}
+68.0	anonymous	subflow_EC	{"matched":true}
+68.0	anonymous	subflow_FE	{"matched":true}
+68.0	anonymous	subflow_FS	{"matched":true}
+68.0	anonymous	subflow_FF	{"matched":true}
+68.0	anonymous	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+68.0	anonymous	direct_email_false	{"completed":true,"count":0}
+68.0	anonymous	direct_email_omitted	{"completed":true,"count":0}
+68.0	anonymous	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+68.0	anonymous	subflow_email_false	{"completed":true,"count":0}
+68.0	anonymous	subflow_email_omitted	{"completed":true,"count":0}
+68.0	anonymous	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+68.0	anonymous	trigger_email_false	{"count":0}
+68.0	anonymous	trigger_email_omitted	{"count":0}
+68.0	anonymous	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+68.0	anonymous	trigger_subflow_email_false	{"count":0}
+68.0	anonymous	trigger_subflow_email_omitted	{"count":0}
+68.0	anonymous	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+68.0	anonymous	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+68.0	istest	direct_A	{"matched":true}
+68.0	istest	direct_B	{"matched":true}
+68.0	istest	direct_C	{"matched":false}
+68.0	istest	direct_D	{"matched":false}
+68.0	istest	direct_EB	{"matched":false}
+68.0	istest	direct_EC	{"matched":true}
+68.0	istest	direct_FE	{"matched":true}
+68.0	istest	direct_FS	{"matched":true}
+68.0	istest	direct_FF	{"matched":true}
+68.0	istest	subflow_A	{"matched":true}
+68.0	istest	subflow_B	{"matched":true}
+68.0	istest	subflow_C	{"matched":false}
+68.0	istest	subflow_D	{"matched":false}
+68.0	istest	subflow_EB	{"matched":false}
+68.0	istest	subflow_EC	{"matched":true}
+68.0	istest	subflow_FE	{"matched":true}
+68.0	istest	subflow_FS	{"matched":true}
+68.0	istest	subflow_FF	{"matched":true}
+68.0	istest	direct_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+68.0	istest	direct_email_false	{"completed":true,"count":0}
+68.0	istest	direct_email_omitted	{"completed":true,"count":0}
+68.0	istest	subflow_email_true	{"addressMatches":true,"body":"variable body","completed":true,"count":1}
+68.0	istest	subflow_email_false	{"completed":true,"count":0}
+68.0	istest	subflow_email_omitted	{"completed":true,"count":0}
+68.0	istest	trigger_email_true	{"addressMatches":true,"body":"variable body","count":1}
+68.0	istest	trigger_email_false	{"count":0}
+68.0	istest	trigger_email_omitted	{"count":0}
+68.0	istest	trigger_subflow_email_true	{"addressMatches":true,"body":"variable body","count":1}
+68.0	istest	trigger_subflow_email_false	{"count":0}
+68.0	istest	trigger_subflow_email_omitted	{"count":0}
+68.0	istest	direct_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}
+68.0	istest	subflow_email_formula	{"addressMatches":true,"body":"formula variable body","completed":true,"count":1}

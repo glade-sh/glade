@@ -1,0 +1,5 @@
+id	route	shape
+accepted	anonymous	Only a fresh explicit key
+process	anonymous	Process validation failure followed by fresh key
+ambiguous	anonymous	Ambiguous explicit key before Process failure and fresh key
+missing	anonymous	Null explicit key before Process failure and fresh key

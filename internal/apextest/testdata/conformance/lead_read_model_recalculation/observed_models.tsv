@@ -1,0 +1,20 @@
+api	method	status	exception_type	message
+50.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+51.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+52.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+53.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+54.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+55.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+56.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+57.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+58.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+59.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+60.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+61.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+62.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+63.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+64.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+65.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+66.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+67.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;
+68.0	run	fail	System.AssertException	Assertion Failed: Case:Read/Private;Lead:Read/Private;

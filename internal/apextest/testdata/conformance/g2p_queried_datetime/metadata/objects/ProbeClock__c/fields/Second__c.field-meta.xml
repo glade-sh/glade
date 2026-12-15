@@ -1,0 +1,5 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Second__c</fullName>
+    <label>Second</label>
+    <type>DateTime</type>
+</CustomField>

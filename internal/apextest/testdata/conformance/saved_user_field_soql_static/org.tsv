@@ -1,0 +1,5 @@
+source_api	route	observation
+50.0	isTest	{"rows":1,"static":"ok"}
+62.0	isTest	{"rows":1,"static":"ok"}
+67.0	isTest	{"rows":1,"static":"ok"}
+68.0	isTest	{"rows":1,"static":"ok"}

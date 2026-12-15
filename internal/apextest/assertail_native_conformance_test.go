@@ -55,7 +55,7 @@ func TestScratchCountryLocaleNativeConformance(t *testing.T) {
 }
 
 func TestIDLiteralConversionNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "id_literal_conversion", "IdConversionProbeTest", "51.0", "52.0", "53.0", "54.0", "55.0", "62.0", "67.0")
+	runInnerTypeNativeConformance(t, "id_literal_conversion", "IdConversionProbeTest", "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 func TestDateValueOfTimeTextNativeConformance(t *testing.T) {
@@ -169,7 +169,7 @@ func TestDateParseLocalesConfiguredUserLocale(t *testing.T) {
 // formulas that evaluate to an empty string, to a single space and to a
 // constant, read on trigger records, in memory and from SOQL.
 func TestBlankTextFormulaNativeConformance(t *testing.T) {
-	runInnerTypeNativeRoutesParts(t, "blank_text_formula", "FmProbeTest", true, []string{"anonymous", "isTest"}, compareFormulaObservationLeaves, "62.0", "67.0")
+	runInnerTypeNativeRoutesParts(t, "blank_text_formula", "FmProbeTest", true, []string{"anonymous", "isTest"}, compareFormulaObservationLeaves, "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 // walkObservationDifferences appends one line per differing leaf of two

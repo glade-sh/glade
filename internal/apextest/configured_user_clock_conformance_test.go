@@ -56,8 +56,31 @@ func TestConfiguredUserClockNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9 {
-		t.Fatalf("native rows=%d, want 8", len(rows)-1)
+	if len(rows) < 9 || strings.Join(rows[0], ",") != "api,case,value" {
+		t.Fatalf("incomplete native clock matrix: %d rows", len(rows)-1)
+	}
+	methods := []string{"adminDefaults", "berlin", "german", "utc"}
+	seen := make(map[string]map[string]bool)
+	for _, r := range rows[1:] {
+		if seen[r[0]] == nil {
+			seen[r[0]] = make(map[string]bool)
+		}
+		if seen[r[0]][r[1]] {
+			t.Fatalf("duplicate native clock cell: %s/%s", r[0], r[1])
+		}
+		seen[r[0]][r[1]] = true
+	}
+	for _, api := range []string{"62.0", "67.0"} {
+		if seen[api] == nil {
+			t.Fatalf("missing baseline clock API %s", api)
+		}
+	}
+	for api, cases := range seen {
+		for _, method := range methods {
+			if !cases[method] {
+				t.Fatalf("missing native clock cell: %s/%s", api, method)
+			}
+		}
 	}
 	for _, r := range rows[1:] {
 		var values []string

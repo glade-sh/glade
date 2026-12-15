@@ -33,7 +33,8 @@ func TestPersonAccountProfileDefaultsNativeConformance(t *testing.T) {
 	}
 	t.Cleanup(EnableDiskCacheForTesting())
 	t.Cleanup(InvalidateRuntimeCaches)
-	for _, api := range []string{"62.0", "67.0"} {
+	for majorVersion := 50; majorVersion <= 68; majorVersion++ {
+		api := fmt.Sprintf("%d.0", majorVersion)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(fixture, func(path string, entry os.DirEntry, err error) error {

@@ -55,11 +55,17 @@ func TestRESTTaskLeadRecordNativeConformance(t *testing.T) {
 	ids["Task"] = result.ID
 
 	baselineRows := 0
+	seen := make(map[[2]string]bool)
 	for _, row := range restTaskLeadNativeRows(t) {
 		if !strings.HasPrefix(row[0], "R3G3-17_") {
 			continue
 		}
 		baselineRows++
+		key := [2]string{row[0], row[1]}
+		if seen[key] {
+			t.Fatalf("duplicate native baseline observation %v", key)
+		}
+		seen[key] = true
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
 			name := strings.TrimSuffix(strings.TrimPrefix(row[0], "R3G3-17_"), "-valid_rest")
 			if ids[name] == "" {
@@ -391,6 +397,13 @@ func checkRESTLeadDefaults(t *testing.T, api, describe, insert string) {
 				if field.Name == "Status" {
 					gotPicklist = field.PicklistValues
 					break
+				}
+			}
+			// The 62.0 and 67.0 catalog describes also carry the captured
+			// null validFor, which the Lead status capture did not record.
+			for _, entry := range gotPicklist {
+				if value, ok := entry["validFor"]; ok && value == nil {
+					delete(entry, "validFor")
 				}
 			}
 			if !reflect.DeepEqual(gotPicklist, expectedPicklist) {

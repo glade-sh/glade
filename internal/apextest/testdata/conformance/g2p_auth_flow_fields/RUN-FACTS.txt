@@ -1,0 +1,3 @@
+Captured on 2026-12-02 in one fresh Developer scratch org. Each row deploys named @IsTest classes with source API and validation-only Metadata API both set to the row's version. The deployments used NoTestRun.
+
+The access case deploys four independently named classes. Each reads or assigns one of FlowDefaultAccountId and FlowDefaultProfileId on a local AuthProvider variable. The access-control case reads and assigns Id in two independent classes. The code generator in internal/gladecli/g2p038_metadata_native_test.go preserves the exact source lines, indentation and field-token columns. The component_failures column retains each native class, message, line and column; [] records a successful validation.

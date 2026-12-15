@@ -14,6 +14,9 @@ func TestScratchSiteSeedUsesDeployedMetadata(t *testing.T) {
 		{name: "capability only"},
 		{name: "sample outside package", file: "samples/sites/Demo.site-meta.xml"},
 		{name: "ignored site", file: "force-app/sites/Demo.site-meta.xml", ignore: "**/Demo.site-meta.xml"},
+		{name: "static resource payload", file: "force-app/staticresources/ReviewBundle/sites/Demo.site-meta.xml"},
+		{name: "document payload", file: "force-app/documents/Maps/Campus.site"},
+		{name: "outside a sites directory", file: "force-app/main/default/pages/Demo.site-meta.xml"},
 		{name: "packaged site", file: "force-app/sites/Demo.site-meta.xml", seed: true},
 		{name: "experience bundle", file: "force-app/main/default/experiences/Demo1.site-meta.xml", metadata: `<?xml version="1.0" encoding="UTF-8"?>
 <ExperienceBundle xmlns="http://soap.sforce.com/2006/04/metadata">
@@ -24,6 +27,10 @@ func TestScratchSiteSeedUsesDeployedMetadata(t *testing.T) {
 		{name: "blank site metadata", file: "force-app/sites/Demo.site-meta.xml", metadata: "\n", seed: true},
 		{name: "truncated site metadata", file: "force-app/sites/Demo.site-meta.xml", metadata: "<CustomSite", seed: true},
 		{name: "non-UTF-8 site metadata", file: "force-app/sites/Demo.site-meta.xml", metadata: `<?xml version="1.0" encoding="ISO-8859-1"?><CustomSite/>`, seed: true},
+		{name: "site in a staticresources subfolder", file: "force-app/main/default/sites/staticresources/Demo.site-meta.xml", seed: true},
+		{name: "site in a documents subfolder", file: "force-app/main/default/sites/documents/Demo.site-meta.xml", seed: true},
+		{name: "Documents feature folder", file: "force-app/Documents/main/default/sites/Demo.site-meta.xml", seed: true},
+		{name: "StaticResources feature folder", file: "force-app/StaticResources/main/default/sites/Demo.site-meta.xml", seed: true},
 		{name: "deployed network", file: "force-app/networks/Demo.network", metadata: "<Network/>", seed: true},
 		{name: "extra metadata", file: "../shared/sites/Demo.site", config: "project:\n  extraMetadataDirs: [../shared]\n", seed: true},
 		{name: "explicit local seed", config: "org:\n  features: [Sites]\n", seed: true},

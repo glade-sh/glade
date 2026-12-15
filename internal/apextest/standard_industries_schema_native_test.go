@@ -76,8 +76,8 @@ System.assertEquals(%s, d.isDefaultedOnCreate());`, parts[0], parts[1], values[0
 			}
 		})
 	}
-	if count != 36 {
-		t.Fatalf("captured rows = %d, want 36", count)
+	if count != 252 {
+		t.Fatalf("captured rows = %d, want 252", count)
 	}
 }
 

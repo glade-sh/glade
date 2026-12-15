@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -22,25 +23,28 @@ type sobjectJSONNativeCell struct {
 
 type sobjectJSONNativeShapes map[string]map[string]sobjectJSONNativeCell
 
+const sobjectJSONNativeFixture = "testdata/conformance/sobject_json"
+
 // Compare the captured strings themselves: decoding the inner SObject JSON
 // would discard the field order and pretty-print whitespace under test.
 func TestSObjectJSONNativeConformance(t *testing.T) {
-	const fixture = "testdata/conformance/sobject_json"
-	native, runtimeAPI := readSObjectJSONNativeRows(t, fixture)
-	// The fresh API 68 capture matched API 67 on both routes; see ORG-RUN.txt.
-	native["68.0"] = native["67.0"]
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, fmt.Sprintf("%d.0", version))
+	}
+	native, runtimeAPI := readSObjectJSONNativeRows(t, sobjectJSONNativeFixture, apis)
 	releaseRuntimeCachesAfterTest(t)
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
-			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
+			if err := os.CopyFS(root, os.DirFS(filepath.Join(sobjectJSONNativeFixture, "project"))); err != nil {
 				t.Fatal(err)
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":".","default":true}]}`, api))
 			writeFile(t, filepath.Join(root, "classes/SObjectJSONProbe.cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
 			writeFile(t, filepath.Join(root, "classes/SObjectJSONProbeTest.cls"), sobjectJSONNativeTestClass(native[api]["isTest"]))
 			writeFile(t, filepath.Join(root, "classes/SObjectJSONProbeTest.cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
-			// ORG-RUN.txt: the probe permission set was assigned before capture.
+			// RUN-FACTS.txt records the permission set assigned for the capture.
 			writeCapturedAssignments(t, root, "JSONProbe")
 			index := loadTestIndex(t, root)
 			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
@@ -123,7 +127,7 @@ func TestSObjectJSONNativeConformance(t *testing.T) {
 	}
 }
 
-func readSObjectJSONNativeRows(t *testing.T, fixture string) (map[string]map[string]sobjectJSONNativeShapes, string) {
+func readSObjectJSONNativeRows(t *testing.T, fixture string, apis []string) (map[string]map[string]sobjectJSONNativeShapes, string) {
 	t.Helper()
 	if _, err := os.Stat(filepath.Join(fixture, "org.tsv")); err != nil {
 		t.Fatalf("missing native observations: %v", err)
@@ -148,7 +152,7 @@ func readSObjectJSONNativeRows(t *testing.T, fixture string) (map[string]map[str
 			continue
 		}
 		row := strings.SplitN(scanner.Text(), "\t", 5)
-		if len(row) != 5 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") || row[2] == "" || row[3] == "" {
+		if len(row) != 5 || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "isTest") || row[2] == "" || row[3] == "" {
 			t.Fatalf("invalid org.tsv:%d", line)
 		}
 		var value string
@@ -182,7 +186,7 @@ func readSObjectJSONNativeRows(t *testing.T, fixture string) (map[string]map[str
 	if runtimeAPI == "" {
 		t.Fatal("native record URLs do not identify the runtime REST API")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		for _, route := range []string{"anonymous", "isTest"} {
 			shapes := native[api][route]
 			for _, shape := range strings.Fields("empty constructed reversed putOverwrite nullId assignedId15 assignedId18 inserted queryNameId queryIdName queryFields queryReversed queryImplicitId queryThenWrite constructedParent queryParent queryNullParent queryChildren queryEmptyChildren customConstructed customInserted customQuery customQueryReversed customParent deserialized deserializedReversed emptyList") {

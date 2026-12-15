@@ -1,0 +1,5 @@
+Captured 2026-12-02T22:18:53.425581+00:00 using versioned Tooling executeAnonymous in the disposable Developer org with Quotes and Communities. facets.apex lists the exact SOSL projection and candidate set. EntityDefinition.Id in these rows is a synthetic platform metadata identifier. Each tuple contains Id, IsQueryable, IsRetrieveable, IsSearchable and IsCustomizable.
+Captured 2026-12-02T22:19:55.405108+00:00 on Developer with Communities and Quotes. The Tooling executeAnonymous endpoint for each source API ran the queries in identifiers.apex. IDs are the row placeholders returned by metadata search. identifiers.apex covers 50.0 through 68.0.
+Captured 2026-12-02T22:15:25.123651+00:00 on Developer with Communities and Quotes. The Tooling executeAnonymous endpoint for each source API ran the queries in identifiers.apex. IDs are the row placeholders returned by metadata search. identifierWindow.apex covers 62.0 and 67.0 with a 100-row limit. Always read the source column for the exact query.
+
+The disposable scratch org used for the independent 2026-12-02 capture was deleted. The Dev Hub returned zero matching ActiveScratchOrg records after deletion.

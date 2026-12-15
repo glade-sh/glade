@@ -1,0 +1,5 @@
+Capture: 2026-12-06 UTC
+Anonymous APIs: 51.0–61.0, 63.0, 64.0, 66.0, and 67.0.
+Saved test APIs: 51.0–61.0.
+Routes: Tooling REST executeAnonymous and Apex test execution of MixedDates classes pinned to each source API. The Apex and SOQL match mixedDateProbe in the focused test. Deployed class versions were verified through Tooling API.
+Setup: One non-namespaced Developer scratch org shared by the batch.

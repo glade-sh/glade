@@ -1,0 +1,5 @@
+Captured 2026-12-07 in a Developer scratch org.
+APIs 62.0 through 67.0: r3g5_31_search_anonymous and r3g5_31_search_saved.
+Ran seed.apex once and waited for the synthetic Contact to appear in indexed SOSL.
+Ran search.apex directly and through a deployed class whose API version was
+verified before each run. Recorded both search counts and the projected parent.

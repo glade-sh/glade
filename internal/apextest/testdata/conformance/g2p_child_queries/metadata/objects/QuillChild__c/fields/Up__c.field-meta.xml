@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Up__c</fullName><deleteConstraint>SetNull</deleteConstraint><label>Up</label><referenceTo>QuillChild__c</referenceTo><relationshipLabel>Members</relationshipLabel><relationshipName>Members</relationshipName><required>false</required><type>Lookup</type></CustomField>

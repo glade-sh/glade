@@ -52,3 +52,16 @@ NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_desc
 NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:31 istest 59.0
 NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:32 istest 59.0
 NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:33 istest 59.0
+
+On 2026-12-07, two saved test methods in an API 50.0 class described
+the optional Text and master-detail fields in a fresh Developer scratch
+org. Deployment and the synchronous test run used API 67.0 transport.
+ApexClass.ApiVersion was verified before each run. The methods reported
+all three flags in deliberate terminal assertions, first without a
+profile grant and then with the optional Text field grant. Scratch org
+deletion was verified.
+
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:34 istest-direct 50.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:35 istest-direct 50.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:36 istest-direct 50.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:37 istest-direct 50.0

@@ -27,6 +27,11 @@ type vmCoreNativeObservation struct {
 
 func replayVMCoreNativeTests(t *testing.T, family string, rowCount int, extendCase string, boundaries ...int) {
 	t.Helper()
+	replayVMCoreNativeTestsWithAPIs(t, family, rowCount, extendCase, nil, boundaries...)
+}
+
+func replayVMCoreNativeTestsWithAPIs(t *testing.T, family string, rowCount int, extendCase string, additionalAPIs []string, boundaries ...int) {
+	t.Helper()
 	dir := filepath.Join("testdata", "conformance", family)
 	scratchDef, err := os.ReadFile(filepath.Join(dir, "project-scratch-def.json"))
 	if err != nil && !os.IsNotExist(err) {
@@ -51,7 +56,7 @@ func replayVMCoreNativeTests(t *testing.T, family string, rowCount int, extendCa
 			method = strings.TrimPrefix(row[3], strings.TrimSuffix(filepath.Base(row[2]), ".cls")+".")
 		}
 		ids = append(ids, row[0])
-		probes[row[0]] = probe{row[2], method, strings.Fields(row[len(row)-1]), map[string]vmCoreNativeObservation{}}
+		probes[row[0]] = probe{row[2], method, append(strings.Fields(row[len(row)-1]), additionalAPIs...), map[string]vmCoreNativeObservation{}}
 	}
 
 	rows := readVMCoreNativeTSV(t, dir, "org.tsv")
@@ -220,8 +225,8 @@ func assertVMCoreSavedTestWithDebug(t *testing.T, root, class string, want vmCor
 func TestTypeLookupNamespaceNeighborNativeConformance(t *testing.T) {
 	dir := "testdata/conformance/type-lookup-namespace/r3g5-2"
 	rows := readVMCoreNativeTSV(t, dir, "org.tsv")
-	if len(rows) != 11 {
-		t.Fatalf("expected 10 native rows, got %d", len(rows)-1)
+	if len(rows) != 1+19 {
+		t.Fatalf("expected 19 native rows, got %d", len(rows)-1)
 	}
 	for i, row := range rows[1:] {
 		api := row[1]

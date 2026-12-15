@@ -1,0 +1,2 @@
+
+APIs 50.0–61.0 replayed the inline, saved, and isTest query cases with zero and one RTP assignments. The Developer scratch org used the existing X__c metadata and the X__c record-type grant from RTP. Other object grants are outside the query. Assertions carried the return value and rolled back seed DML.

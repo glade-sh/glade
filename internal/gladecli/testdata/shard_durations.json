@@ -172,10 +172,6 @@
    "durationMillis": 560
   },
   {
-   "name": "TestDataWeaveToolchainUnsupported",
-   "durationMillis": 0
-  },
-  {
    "name": "TestDefaultCLIDurationHistoryPathUsesGladeCache",
    "durationMillis": 0
   },
@@ -2286,10 +2282,6 @@
   {
    "name": "TestThrowSuccessorScopeProjectAndCachedAnonymousExecNativeRoutes",
    "durationMillis": 3670
-  },
-  {
-   "name": "TestToolchainHelpExcludesDataWeaveInstallation",
-   "durationMillis": 0
   },
   {
    "name": "TestToolchainInstallProjectTwoProcessesColdShare",

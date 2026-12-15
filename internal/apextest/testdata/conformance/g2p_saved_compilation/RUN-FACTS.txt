@@ -1,0 +1,17 @@
+Existing Developer scratch-org capture, 2026-11-26 UTC.
+Source revision 9ba6ad29546a32b6baa458a6faa80d4e4ed4e678
+Source advisor/oracle/neighbor-probes-r3/G3/observations.tsv, probes 1 and 3 through 12.
+The outcome column reproduces native_observation. The original capture records scratch deletion and verification.
+The return-value cases replay the valid provider declaration and then save the changed provider with the same caller source. Other cases use the final saved source.
+Case 03 namespace uses a nonexistent prefix. It measures lookup failure.
+A successful namespace binding to an invalidated class requires a registered scratch namespace.
+On 2026-12-02 all eight configured Dev Hubs returned zero NamespaceRegistry records.
+The registered-namespace subcase could not be captured. Casts, literals, constructors and the unknown-prefix control have native rows.
+SourceProbe is the wrapper class name used for replay. Body indentation follows the capture procedure.
+For probe 345, the existing receiver_diagnostics_r3g3/org.tsv lines 2 and 3 record Tooling calls at APIs 62.0 and 65.0.
+The original review series at APIs 63.0 through 68.0 reported Invalid type: System.DisplayType before checking the key. The retained body and class do not reference that type.
+On 2026-12-02 one fresh Developer scratch org received the enum class at source API 65.0.
+The first Tooling GET at API 50.0 and its two retries disconnected before a response. The interrupted capture produced no native result rows.
+The scratch org was deleted, and its removal from the Dev Hub was verified. Probe 345 remains open.
+The subsequent 50.0 through 68.0 sweep completed probe 345. Its two routes
+and both key types are recorded in ../g2p_enum_map_put/org.tsv.

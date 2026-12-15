@@ -21,7 +21,7 @@ import (
 // Changes in expectations may mark an evidence-backed gate or the edge of
 // the observed rows, with other versions preserving main. Evidence comes from
 // native rows cited in the per-gate table: apex_release_gates (rows at 62.0
-// through 68.0), api67_access_defaults (66.0/67.0/68.0),
+// through 68.0), api67_access_defaults (50.0 through 68.0),
 // soql_child_depth_levels (60.0-62.0), pagination_cursor_versions
 // (61.0-67.0) and api68_native/queryoptions (67.0/68.0), or from the
 // compile-conformance rows for the declaration gates. OrgLimits counts are

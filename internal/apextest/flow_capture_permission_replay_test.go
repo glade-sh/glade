@@ -9,6 +9,25 @@ import (
 // The native setup assigned one permission set, not a schema-derived blanket
 // grant. Check two FlowCore objects and both independent FlowRefs captures.
 func TestFlowCapturedPermissionAssignments(t *testing.T) {
+	apis := conformanceAPIs50Through68()
+	rows := readScopeRunnerTSV(t, "testdata/conformance/flow_capture_permissions/org.tsv", []string{"api", "family", "observation", "value"})
+	if len(rows) != 2*len(apis) {
+		t.Fatalf("expected two permission observations per API, got %d", len(rows))
+	}
+	native := map[[3]string]string{}
+	for _, row := range rows {
+		key := [3]string{row[0], row[1], row[2]}
+		if _, duplicate := native[key]; duplicate {
+			t.Fatalf("duplicate permission observation %v", key)
+		}
+		native[key] = row[3]
+	}
+	for _, api := range apis {
+		if native[[3]string{api, "FlowCore", "permission-set-assignment-verify"}] != "1" ||
+			native[[3]string{api, "FlowRefs", "fixture-status"}] != "READY" {
+			t.Fatalf("missing permission setup evidence for API %s", api)
+		}
+	}
 	for _, family := range []struct{ directory, cluster, name string }{
 		{"flow_core", "ordering", "FlowCoreCaptureAccess"},
 		{"flow_core", "lifecycle", "FlowCoreCaptureAccess"},
@@ -24,9 +43,13 @@ func TestFlowCapturedPermissionAssignments(t *testing.T) {
 			if err := json.Unmarshal(raw, &data); err != nil {
 				t.Fatal(err)
 			}
-			for _, api := range []string{"62.0", "67.0"} {
+			for _, api := range apis {
 				t.Run(api, func(t *testing.T) {
-					files := data.Rows[0].ByAPI[api].Files
+					source, ok := data.Rows[0].ByAPI[api]
+					if !ok {
+						source = data.Rows[0].ByAPI["62.0"]
+					}
+					files := source.Files
 					var index = flowCoreIndex
 					if family.directory == "flow_refs" {
 						index = flowRefsIndex

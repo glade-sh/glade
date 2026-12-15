@@ -58,7 +58,7 @@ func TestArtifactScheduledNestingNativeNamedAndRunnerRoutes(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(string(read("org.tsv"))))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 || strings.Join(rows[0], ",") != "api,method,observation" {
+	if err != nil || len(rows) != 1+19*len(data.Methods) || strings.Join(rows[0], ",") != "api,method,observation" {
 		t.Fatalf("incomplete native rows: %v", err)
 	}
 	want := map[string]string{}
@@ -72,7 +72,8 @@ func TestArtifactScheduledNestingNativeNamedAndRunnerRoutes(t *testing.T) {
 		}
 		want[key] = row[2]
 	}
-	for _, api := range data.APIVersions {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			write := func(path, content string) {

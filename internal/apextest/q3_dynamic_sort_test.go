@@ -43,7 +43,7 @@ func TestQ3DynamicSortNativeConformance(t *testing.T) {
 			helper := "Q3DynamicProbe" + version
 			for _, name := range []string{testClass, helper, "Q3DynamicRank" + version} {
 				for _, ext := range []string{".cls", ".cls-meta.xml"} {
-					b, err := os.ReadFile(filepath.Join(fixture, "dynamicclasses", name+ext))
+					b, err := readVersionedQ3Source(filepath.Join(fixture, "dynamicclasses", name+ext), api)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -61,7 +61,7 @@ func TestQ3DynamicSortNativeConformance(t *testing.T) {
 			if route != "anonymous" {
 				t.Fatalf("unknown route %s", route)
 			}
-			b, err := os.ReadFile(filepath.Join(fixture, "dynamicclasses", "anonymous"+version+".apex"))
+			b, err := readVersionedQ3Source(filepath.Join(fixture, "dynamicclasses", "anonymous"+version+".apex"), api)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -77,7 +77,7 @@ func TestQ3DynamicSortNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 4 {
+	if len(seen) != 2*19 {
 		t.Fatalf("missing native rows: %v", seen)
 	}
 }

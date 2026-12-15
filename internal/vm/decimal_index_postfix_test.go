@@ -2,11 +2,15 @@ package vm
 
 import (
 	"errors"
+	"regexp"
+	"strconv"
 	"testing"
 )
 
 func TestDecimalIndexPostfixTestMethod(t *testing.T) {
-	for _, api := range []string{"50.0", "59.0", "60.0", "68.0"} {
+	diagnostic := regexp.MustCompile(`^Internal Salesforce Error: [0-9]+-[0-9]+ (\(1451946182\) \(1451946182\)|\(-224041831\) \(-224041831\))$`)
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		for _, tc := range []struct {
 			name, body string
 			fault      bool
@@ -17,23 +21,14 @@ func TestDecimalIndexPostfixTestMethod(t *testing.T) {
 			{"bounds", `try { Decimal old = amounts[-1]++; System.assert(false); } catch (ListException ex) { System.assertEquals('List index out of bounds: -1', ex.getMessage()); }`, false},
 		} {
 			t.Run(api+"/"+tc.name, func(t *testing.T) {
-				body := "List<Decimal> amounts = new List<Decimal>{2};" + tc.body
-				program, err := CompileAnonymousWithOptions(body, CompileOptions{APIVersion: api})
-				if err != nil {
-					t.Fatal(err)
-				}
-				machine := New(nil)
-				machine.EnableTestContext()
-				method := Method{Name: "AmountTest.check", ClassName: "AmountTest", IsStatic: true, Modifiers: []string{"IsTest"}, APIVersion: api, Program: program}
-				if err := machine.RegisterClass(Class{Name: "AmountTest", IsTest: true, APIVersion: api, Methods: map[string]Method{"check": method}}); err != nil {
-					t.Fatal(err)
-				}
-				result := &Result{}
-				_, err = machine.callMethod(method, nil, result)
+				result, err := runDecimalPostfixTest(t, api, tc.body)
 				if tc.fault {
 					var fault *RuntimeError
 					if !errors.As(err, &fault) || !fault.PlatformFault || fault.ExceptionMessage() != "Internal Salesforce Error" || len(result.Debug) != 0 {
 						t.Fatalf("got error %v and debug %v, want platform fault before logging", err, result.Debug)
+					}
+					if fault.ReportsPlatformFaultType() || !diagnostic.MatchString(fault.Message) {
+						t.Fatalf("named test diagnostic = %v, want untyped fault matching %s", fault, diagnostic)
 					}
 				} else if err != nil {
 					t.Fatal(err)
@@ -41,4 +36,24 @@ func TestDecimalIndexPostfixTestMethod(t *testing.T) {
 			})
 		}
 	}
+}
+
+func runDecimalPostfixTest(t *testing.T, api, body string) (Result, error) {
+	t.Helper()
+	body = "List<Decimal> amounts = new List<Decimal>{2};" + body
+	program, err := CompileAnonymousWithOptions(body, CompileOptions{APIVersion: api})
+	if err != nil {
+		t.Fatal(err)
+	}
+	method := Method{Name: "AmountTest.check", ClassName: "AmountTest", IsStatic: true, Modifiers: []string{"IsTest"}, APIVersion: api, Program: program}
+	machine := New(nil)
+	if err := machine.RegisterClass(Class{Name: "AmountTest", IsTest: true, APIVersion: api, Methods: map[string]Method{"check": method}}); err != nil {
+		t.Fatal(err)
+	}
+	invoke, err := CompileAnonymous("check();")
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine.EnableTestContext()
+	return machine.ExecuteTestInClass(invoke, method.ClassName)
 }

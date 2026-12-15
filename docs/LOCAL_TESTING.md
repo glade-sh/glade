@@ -68,10 +68,35 @@ does not block Apex check or test; packaged releases include it for LWC
 compilation and Lightning runtime routes, including Visualforce Lightning Out.
 
 Doctor reports the project Apex API default. Individual class metadata can set
-a different effective source version. Doctor checks the project default against
-the supported Apex source range of 62.0–68.0. Glade preserves older whole
-versions when loading a project. Use Salesforce to validate deployment, org
+a different effective source version. Doctor distinguishes the accepted local
+range, 50.0–68.0, from the Salesforce release inventory, 62.0–68.0. Glade also
+preserves older whole versions when loading a project. Use Salesforce to validate deployment, org
 permissions, and hosted services.
+
+## DataWeave scripts
+
+Install the optional DataWeave toolchain if your local Apex executes project
+`.dwl` scripts.
+
+```bash
+glade toolchain install dataweave
+glade toolchain status dataweave
+```
+
+A release build downloads its verified native helper during that explicit
+install. From a source checkout, build and install the component locally.
+
+```bash
+CGO_ENABLED=0 go build -o ./bin/glade-dataweave ./cmd/glade-dataweave
+glade toolchain install dataweave --engine-from ./bin/glade-dataweave
+```
+
+Glade starts the helper when Apex executes a script. Ordinary checks, tests,
+and Apex runs start without the helper.
+When a project or a loaded source dependency contains DataWeave scripts,
+`glade check` warns if the toolchain is unavailable and still reports the Apex
+check result. A test or Apex invocation that executes a script reports the
+toolchain issue at that point. Other tests in the same run can still execute.
 
 ## Permission-gated tests
 
@@ -375,11 +400,15 @@ references. All other tests run.
 The console, JUnit, GitHub annotation, and HTML reports list the excluded
 classes. JSON lists them by name under `excludedClasses` with `className`,
 `file`, `line`, `dependsOn`, `root`, and `message`; a root class with more than
-one error also lists each in `problems`. The command exits with code `1` while
-any class is excluded, even when every test that ran passed. A compile error
-that cannot be attributed to a class or trigger, or a class metadata error such
-as an unsupported `apiVersion` in a `-meta.xml` file, keeps the whole project
-from running. A trigger that references an invalid class is excluded alongside
+one error also lists each in `problems`. If a dependency signature change
+invalidates the class selected with `--class`, the report lists only that class
+and the command exits with code `100`. This also applies when `--method` selects
+one of its methods. Run `glade test --project . --json` to see the project-wide
+exclusions. Compile exclusions fail a run even when every test that ran passed.
+A compile error that cannot be attributed to a class or trigger keeps the whole
+project from running. Class metadata errors, such as an unsupported
+`apiVersion` in a `-meta.xml` file, also block the whole project.
+A trigger that references an invalid class is excluded alongside
 that class and its dependents; unrelated tests still run. Missing package
 dependencies are scoped to classes that statically reference the missing
 namespace and their dependents when Glade can attribute the diagnostic.

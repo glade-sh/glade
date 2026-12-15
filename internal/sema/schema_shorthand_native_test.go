@@ -8,6 +8,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -20,7 +21,7 @@ func TestSchemaShorthandNative(t *testing.T) {
 		{"custom_field", true}, {"fieldset_full", true}, {"fieldset_short", true},
 		{"fieldset_missing", false}, {"object_missing", false}, {"account_fieldset", false},
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.ApexCaptureAPIs() {
 		for _, tc := range cases {
 			t.Run(api+"/"+tc.name, func(t *testing.T) {
 				root := t.TempDir()
@@ -65,7 +66,12 @@ func TestSchemaShorthandNative(t *testing.T) {
 						}
 					}
 				}
-				result := Analyze(typesys.Build(p, sch))
+				index := typesys.Build(p, sch)
+				anonymous := AnalyzeAnonymous(index, string(source), api)
+				if accepted := !anonymous.HasErrors(); accepted != tc.accepted {
+					t.Fatalf("anonymous accepted=%v, native=%v; diagnostics: %+v", accepted, tc.accepted, anonymous.Diagnostics)
+				}
+				result := Analyze(index)
 				if (len(result.Diagnostics) == 0) != tc.accepted {
 					t.Fatalf("accepted=%v, want %v; diagnostics: %+v", len(result.Diagnostics) == 0, tc.accepted, result.Diagnostics)
 				}

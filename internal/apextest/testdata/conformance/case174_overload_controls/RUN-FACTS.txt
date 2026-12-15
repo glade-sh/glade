@@ -17,3 +17,15 @@ The CLI's Apex execution library used the requested anonymous API version.
 
 The Tooling API confirmed the saved class versions. After capture, the
 scratch org was deleted and the Dev Hub returned zero matching active orgs.
+
+Native follow-up on 2026-12-06 UTC
+One fresh Developer Edition scratch org.
+API 62.0 adds three setup permission observations. API 68.0 adds 228 overload
+and setup observations. The 51 existing API 68.0 cases reproduced unchanged.
+
+The anonymous route ran the same shape loops, isolated calls and sequences
+with the original grant setup. The named calls and runAs test classes used
+the API 67.0 sources with versioned names and class metadata. The Tooling API
+confirmed all eight saved classes at API 68.0. The anonymous logs confirmed the
+requested API for each transaction. The Dev Hub confirmed the scratch org
+was deleted and returned zero matching active orgs.

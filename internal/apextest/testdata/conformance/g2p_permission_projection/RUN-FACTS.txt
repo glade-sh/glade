@@ -1,0 +1,25 @@
+Captured 2026-12-02 in a fresh Enterprise scratch org with default features.
+The capture used the running administrator and one deployed, unassigned
+permission set, G2Standalone097. The ownership controls also selected a
+PermissionSet belonging to a profile other than the running user's profile.
+
+At each source API from 50.0 through 68.0, Metadata API deployed a saved
+class, two test classes and a before-insert Account trigger. All deployed
+successfully, including both Database.query AccessLevel overload calls.
+Tooling executeAnonymous at the matching API ran each anonymous probe,
+invoked the saved class, and inserted an Account to invoke that API's trigger.
+Only the matching trigger responded. It returned its observation through
+addError and Database.SaveResult. Tooling runTestsSynchronous executed the
+versioned test methods. Each expression probe ran in isolation because
+Salesforce can terminate the transaction with System.UnexpectedException.
+
+cases.tsv gives the mode, field to read and exact SOQL for each behavior.
+body.apex supplies the shared probe body. The access group passes
+AccessLevel.USER_MODE or AccessLevel.SYSTEM_MODE to Database.query.
+Other groups pass only the query string. The catch clauses record the
+exception type. For the sort and grouping failures Salesforce reported
+System.UnexpectedException as the terminal transaction outcome.
+Non-error results record the selected field value, result count, or
+presence of the Id selected by the control. There are 180 observations per API.
+
+The scratch org was deleted after capture. A Dev Hub query confirmed its removal.

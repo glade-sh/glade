@@ -46,8 +46,8 @@ func TestStandardFieldSupplementQueryNativeRoutes(t *testing.T) {
 			class := "Case251Query" + suffix
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-			sourceClass := class
-			if api == "68.0" {
+			sourceClass := "Case251Query62"
+			if api == "67.0" || api == "68.0" {
 				sourceClass = "Case251Query67"
 			}
 			source, err := os.ReadFile(filepath.Join(dir, sourceClass+".cls"))
@@ -104,7 +104,7 @@ func TestStandardFieldSupplementQueryNativeRoutes(t *testing.T) {
 			}
 		})
 	}
-	if seen != 6 {
-		t.Fatalf("expected six native Apex routes, got %d", seen)
+	if seen != 34 {
+		t.Fatalf("native Apex routes = %d, want 34", seen)
 	}
 }

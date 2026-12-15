@@ -22,6 +22,8 @@ type childParentProjection struct {
 	// route.
 	writableIfEditable bool
 	denySystemMode     bool
+	// Saved Id-only Opportunities retain their parent lookup for display and writeback.
+	opportunitySnapshot bool
 	// systemDefault is the unqualified (system mode) subquery in a saved test.
 	// Native rows for APIs 50.0-66.0 populate the implicit lookup of every child
 	// row whatever its field-level security, and a stale update writes it back;
@@ -65,10 +67,11 @@ func (vm *VM) savedChildParentProjection(query soql.Query, ordinary bool) childP
 		// separate stale-child-alias captures at 67 and 68.
 		aliasControls := inWindow && api != "60.0" && api != "62.0" && api != "67.0"
 		savedLookup := userMode && saved && inWindow
+		anonymousLookup := userMode && anonymous && inWindow
 		return childParentProjection{
 			writableContact: userMode && api == "68.0",
-			contacts:        savedLookup || userMode && anonymous && api == "68.0",
-			opportunities:   savedLookup,
+			contacts:        savedLookup || anonymousLookup,
+			opportunities:   savedLookup || anonymousLookup,
 			// R5G3-29: saved user-mode snapshots restore the captured parent
 			// on a stale update when the user can edit the lookup.
 			writableIfEditable: savedLookup && (apexversion.Range{Since: 50, Until: 62}).Allows(api) || savedLookup && api == "68.0",
@@ -190,11 +193,10 @@ func (p childParentProjection) markChildAlias(row *Value, query soql.ChildQuery)
 	}
 }
 
-// withCaptured merges the R5G3-30 and R5G3-32 native captures into the
-// projection. Native populated AccountId in the child map and wrote it back on
-// save for these exact shapes, so both children become readable and writable.
+// An implicit join can populate the child map and participate in DML even
+// though Apex did not select it. Field permissions still apply.
 func (p childParentProjection) withCaptured(includeLookup, denySystemMode bool) childParentProjection {
-	if includeLookup {
+	if includeLookup || p.opportunitySnapshot {
 		p.contacts, p.opportunities = true, true
 		p.writableIfEditable = true
 	}
@@ -211,7 +213,7 @@ func (vm *VM) capturedChildParentProjection(query soql.Query, bindUserMode bool)
 		!strings.EqualFold(query.Where.Field, "Id") || query.Where.Op != "=" {
 		return false, false
 	}
-	anonymous := vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == ""
+	anonymous := vm.inTopLevelAnonymousSource()
 	if !anonymous {
 		if vm.testContext == nil || vm.testContext.RunAsDepth != 0 {
 			return false, false
@@ -250,6 +252,32 @@ func (vm *VM) capturedChildParentProjection(query soql.Query, bindUserMode bool)
 	default:
 		return false, false
 	}
+}
+
+func accountOpportunityIDSubquery(query soql.Query) bool {
+	return strings.EqualFold(query.Object, "Account") && selectsOnlyID(query) &&
+		len(query.ChildQueries) == 1 && isAccountChildIDSubquery(query.ChildQueries[0], "Opportunities")
+}
+
+// GpI03 rejects the saved inline Id-bound lookup before projecting a child.
+// GpQ05 accepts the same text through Database.query.
+func (vm *VM) rejectsScopedOpportunityLookup(source, query soql.Query) bool {
+	where := source.Where
+	if vm.testContext.RunAsDepth != 0 || len(source.ChildQueries) != 1 || where == nil || where.Not || where.Op != "=" || !strings.EqualFold(where.Field, "Id") ||
+		!strings.HasPrefix(string(where.Value.ID), ":") || query.Where == nil || validateApexID(storageValueIDText(query.Where.Value)) != nil {
+		return false
+	}
+	child := source.ChildQueries[0]
+	if child.After != 1 || child.Query.SecurityMode != "" || child.Query.UsingScope != "" || source.HasFromRelationships() {
+		return false
+	}
+	for _, part := range []soql.Query{source, child.Query} {
+		if len(part.Order) != 0 || part.Having != nil || part.ForUpdate || part.ForView || part.ForReference ||
+			part.AllRows || part.OptionsBind != "" || part.DataCategoryGroup != "" {
+			return false
+		}
+	}
+	return vm.currentClassIsTest() || methodHasModifier(vm.currentMethod.Modifiers, "IsTest")
 }
 
 func isAccountChildIDSubquery(child soql.ChildQuery, relationship string) bool {

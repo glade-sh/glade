@@ -1,0 +1,261 @@
+case	api	route	outcome
+01-Chained-anonymous	62.0	anonymous	compile 3:79 Dependent class is invalid and needs recompilation: Class NeighborG3Chained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Chained-anonymous	63.0	anonymous	compile 3:79 Dependent class is invalid and needs recompilation: Class NeighborG3Chained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Chained-anonymous	64.0	anonymous	compile 3:79 Dependent class is invalid and needs recompilation: Class NeighborG3Chained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Chained-anonymous	65.0	anonymous	compile 3:79 Dependent class is invalid and needs recompilation: Class NeighborG3Chained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Chained-anonymous	66.0	anonymous	compile 3:79 Dependent class is invalid and needs recompilation: Class NeighborG3Chained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Chained-anonymous	67.0	anonymous	compile 3:79 Dependent class is invalid and needs recompilation: Class NeighborG3Chained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Chained-anonymous	68.0	anonymous	compile 3:79 Dependent class is invalid and needs recompilation: Class NeighborG3Chained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Enum-anonymous	62.0	anonymous	compile 4:36 Dependent class is invalid and needs recompilation: Class NeighborG3Enum : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+01-Enum-anonymous	63.0	anonymous	compile 4:36 Dependent class is invalid and needs recompilation: Class NeighborG3Enum : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+01-Enum-anonymous	64.0	anonymous	compile 4:36 Dependent class is invalid and needs recompilation: Class NeighborG3Enum : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+01-Enum-anonymous	65.0	anonymous	compile 4:36 Dependent class is invalid and needs recompilation: Class NeighborG3Enum : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+01-Enum-anonymous	66.0	anonymous	compile 4:36 Dependent class is invalid and needs recompilation: Class NeighborG3Enum : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+01-Enum-anonymous	67.0	anonymous	compile 4:36 Dependent class is invalid and needs recompilation: Class NeighborG3Enum : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+01-Enum-anonymous	68.0	anonymous	compile 4:36 Dependent class is invalid and needs recompilation: Class NeighborG3Enum : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+01-Standalone-anonymous	62.0	anonymous	compile 3:57 Dependent class is invalid and needs recompilation: Class NeighborG3Standalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Standalone-anonymous	63.0	anonymous	compile 3:57 Dependent class is invalid and needs recompilation: Class NeighborG3Standalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Standalone-anonymous	64.0	anonymous	compile 3:57 Dependent class is invalid and needs recompilation: Class NeighborG3Standalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Standalone-anonymous	65.0	anonymous	compile 3:57 Dependent class is invalid and needs recompilation: Class NeighborG3Standalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Standalone-anonymous	66.0	anonymous	compile 3:57 Dependent class is invalid and needs recompilation: Class NeighborG3Standalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Standalone-anonymous	67.0	anonymous	compile 3:57 Dependent class is invalid and needs recompilation: Class NeighborG3Standalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+01-Standalone-anonymous	68.0	anonymous	compile 3:57 Dependent class is invalid and needs recompilation: Class NeighborG3Standalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+03-cast-anonymous	62.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-cast-anonymous	63.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-cast-anonymous	64.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-cast-anonymous	65.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-cast-anonymous	66.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-cast-anonymous	67.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-cast-anonymous	68.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-class-literal-anonymous	62.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-class-literal-anonymous	63.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-class-literal-anonymous	64.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-class-literal-anonymous	65.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-class-literal-anonymous	66.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-class-literal-anonymous	67.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-class-literal-anonymous	68.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-constructor-anonymous	62.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-constructor-anonymous	63.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-constructor-anonymous	64.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-constructor-anonymous	65.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-constructor-anonymous	66.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-constructor-anonymous	67.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-constructor-anonymous	68.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+03-namespace-anonymous	62.0	anonymous	compile 1:14 Invalid type: NeighborG3Void.NeighborG3Mid
+03-namespace-anonymous	63.0	anonymous	compile 1:14 Invalid type: NeighborG3Void.NeighborG3Mid
+03-namespace-anonymous	64.0	anonymous	compile 1:14 Invalid type: NeighborG3Void.NeighborG3Mid
+03-namespace-anonymous	65.0	anonymous	compile 1:14 Invalid type: NeighborG3Void.NeighborG3Mid
+03-namespace-anonymous	66.0	anonymous	compile 1:14 Invalid type: NeighborG3Void.NeighborG3Mid
+03-namespace-anonymous	67.0	anonymous	compile 1:14 Invalid type: NeighborG3Void.NeighborG3Mid
+03-namespace-anonymous	68.0	anonymous	compile 1:14 Invalid type: NeighborG3Void.NeighborG3Mid
+04-multiline-anonymous	62.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-anonymous	63.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-anonymous	64.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-anonymous	65.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-anonymous	66.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-anonymous	67.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-anonymous	68.0	anonymous	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-istest	62.0	istest	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-istest	63.0	istest	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-istest	64.0	istest	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-istest	65.0	istest	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-istest	66.0	istest	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-istest	67.0	istest	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+04-multiline-istest	68.0	istest	compile 1:84 Dependent class is invalid and needs recompilation: Class NeighborG3Top : Dependent class is invalid and needs recompilation: Class NeighborG3Mid : Method does not exist or incorrect signature: void value() from the type NeighborG3Root
+05-string-key-istest	62.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+05-string-key-istest	63.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+05-string-key-istest	64.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+05-string-key-istest	65.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+05-string-key-istest	66.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+05-string-key-istest	67.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+05-string-key-istest	68.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+06-other-enum-named	62.0	named	compile 4:33 Method does not exist or incorrect signature: void put(System.LoggingLevel, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+06-other-enum-named	63.0	named	compile 4:33 Method does not exist or incorrect signature: void put(System.LoggingLevel, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+06-other-enum-named	64.0	named	compile 4:33 Method does not exist or incorrect signature: void put(System.LoggingLevel, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+06-other-enum-named	65.0	named	compile 4:33 Method does not exist or incorrect signature: void put(System.LoggingLevel, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+06-other-enum-named	66.0	named	compile 4:33 Method does not exist or incorrect signature: void put(System.LoggingLevel, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+06-other-enum-named	67.0	named	compile 4:33 Method does not exist or incorrect signature: void put(System.LoggingLevel, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+06-other-enum-named	68.0	named	compile 4:33 Method does not exist or incorrect signature: void put(System.LoggingLevel, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+07-chained-anonymous	50.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-anonymous	62.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-anonymous	63.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-anonymous	64.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-anonymous	65.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-anonymous	66.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-anonymous	67.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-anonymous	68.0	anonymous	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	50.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	62.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	63.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	64.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	65.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	66.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	67.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-istest	68.0	istest	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-named	63.0	named	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-named	64.0	named	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-named	65.0	named	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-chained-named	66.0	named	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	50.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	62.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	63.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	64.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	65.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	66.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	67.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-anonymous	68.0	anonymous	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	50.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	62.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	63.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	64.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	65.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	66.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	67.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-istest	68.0	istest	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-named	63.0	named	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-named	64.0	named	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-named	65.0	named	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+07-standalone-named	66.0	named	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	50.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	62.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	63.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	64.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	65.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	66.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	67.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-anonymous	68.0	anonymous	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	50.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	62.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	63.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	64.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	65.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	66.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	67.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-istest	68.0	istest	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	50.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	62.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	63.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	64.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	65.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	66.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	67.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+08-two-calls-named	68.0	named	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object
+09-chained-field-anonymous	63.0	anonymous	compile 2:24 Variable does not exist: lastDate
+09-chained-field-anonymous	64.0	anonymous	compile 2:24 Variable does not exist: lastDate
+09-chained-field-anonymous	65.0	anonymous	compile 2:24 Variable does not exist: lastDate
+09-chained-field-anonymous	66.0	anonymous	compile 2:24 Variable does not exist: lastDate
+09-chained-field-istest	63.0	istest	compile 4:32 Variable does not exist: lastDate
+09-chained-field-istest	64.0	istest	compile 4:32 Variable does not exist: lastDate
+09-chained-field-istest	65.0	istest	compile 4:32 Variable does not exist: lastDate
+09-chained-field-istest	66.0	istest	compile 4:32 Variable does not exist: lastDate
+09-chained-field-named	63.0	named	compile 4:32 Variable does not exist: lastDate
+09-chained-field-named	64.0	named	compile 4:32 Variable does not exist: lastDate
+09-chained-field-named	65.0	named	compile 4:32 Variable does not exist: lastDate
+09-chained-field-named	66.0	named	compile 4:32 Variable does not exist: lastDate
+10-read-anonymous	50.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-anonymous	62.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-anonymous	63.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-anonymous	64.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-anonymous	65.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-anonymous	66.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-anonymous	67.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-anonymous	68.0	anonymous	compile 2:19 Variable does not exist: lastDate
+10-read-istest	50.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-istest	62.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-istest	63.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-istest	64.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-istest	65.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-istest	66.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-istest	67.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-istest	68.0	istest	compile 4:27 Variable does not exist: lastDate
+10-read-named	50.0	named	compile 4:27 Variable does not exist: lastDate
+10-read-named	62.0	named	compile 4:27 Variable does not exist: lastDate
+10-read-named	63.0	named	compile 4:27 Variable does not exist: lastDate
+10-read-named	64.0	named	compile 4:27 Variable does not exist: lastDate
+10-read-named	65.0	named	compile 4:27 Variable does not exist: lastDate
+10-read-named	66.0	named	compile 4:27 Variable does not exist: lastDate
+10-read-named	67.0	named	compile 4:27 Variable does not exist: lastDate
+10-read-named	68.0	named	compile 4:27 Variable does not exist: lastDate
+10-safe-anonymous	50.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-anonymous	62.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-anonymous	63.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-anonymous	64.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-anonymous	65.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-anonymous	66.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-anonymous	67.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-anonymous	68.0	anonymous	compile 2:20 Variable does not exist: lastDate
+10-safe-istest	50.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-istest	62.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-istest	63.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-istest	64.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-istest	65.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-istest	66.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-istest	67.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-istest	68.0	istest	compile 4:28 Variable does not exist: lastDate
+10-safe-named	50.0	named	compile 4:28 Variable does not exist: lastDate
+10-safe-named	62.0	named	compile 4:28 Variable does not exist: lastDate
+10-safe-named	63.0	named	compile 4:28 Variable does not exist: lastDate
+10-safe-named	64.0	named	compile 4:28 Variable does not exist: lastDate
+10-safe-named	65.0	named	compile 4:28 Variable does not exist: lastDate
+10-safe-named	66.0	named	compile 4:28 Variable does not exist: lastDate
+10-safe-named	67.0	named	compile 4:28 Variable does not exist: lastDate
+10-safe-named	68.0	named	compile 4:28 Variable does not exist: lastDate
+10-write-anonymous	50.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-anonymous	62.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-anonymous	63.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-anonymous	64.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-anonymous	65.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-anonymous	66.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-anonymous	67.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-anonymous	68.0	anonymous	compile 2:8 Variable does not exist: lastDate
+10-write-istest	50.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-istest	62.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-istest	63.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-istest	64.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-istest	65.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-istest	66.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-istest	67.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-istest	68.0	istest	compile 4:16 Variable does not exist: lastDate
+10-write-named	50.0	named	compile 4:16 Variable does not exist: lastDate
+10-write-named	62.0	named	compile 4:16 Variable does not exist: lastDate
+10-write-named	63.0	named	compile 4:16 Variable does not exist: lastDate
+10-write-named	64.0	named	compile 4:16 Variable does not exist: lastDate
+10-write-named	65.0	named	compile 4:16 Variable does not exist: lastDate
+10-write-named	66.0	named	compile 4:16 Variable does not exist: lastDate
+10-write-named	67.0	named	compile 4:16 Variable does not exist: lastDate
+10-write-named	68.0	named	compile 4:16 Variable does not exist: lastDate
+11-constructor-named	62.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-constructor-named	63.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-constructor-named	64.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-constructor-named	65.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-constructor-named	66.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-constructor-named	67.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-constructor-named	68.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-helper-named	62.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-helper-named	63.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-helper-named	64.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-helper-named	65.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-helper-named	66.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-helper-named	67.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-helper-named	68.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-initializer-named	62.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-initializer-named	63.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-initializer-named	64.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-initializer-named	65.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-initializer-named	66.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-initializer-named	67.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+11-initializer-named	68.0	named	compile 3:9 Invalid type: FirParcelMissing__c
+12-comma-named	62.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-comma-named	63.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-comma-named	64.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-comma-named	65.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-comma-named	66.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-comma-named	67.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-comma-named	68.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-initialized-named	62.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-initialized-named	63.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-initialized-named	64.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-initialized-named	65.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-initialized-named	66.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-initialized-named	67.0	named	compile 2:13 Invalid type: FirParcelMissing__c
+12-initialized-named	68.0	named	compile 2:13 Invalid type: FirParcelMissing__c

@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -15,7 +16,7 @@ import (
 )
 
 // flow_record_merge holds native Custom Error text for merge fields of $Record
-// Number, Currency, Percent, DateTime and Time fields (API 62.0 and 67.0) and
+// Number, Currency, Percent, DateTime and Time fields and
 // of flow variables, constants and formulas. The anonymous and @IsTest native
 // routes agree on every row; the project runs the @IsTest route.
 func TestFlowRecordMergeNativeConformance(t *testing.T) {
@@ -27,6 +28,7 @@ func TestFlowRecordMergeNativeConformance(t *testing.T) {
 	defer file.Close()
 	native := map[string]string{}
 	anonymous := map[string]string{}
+	versions := map[string]bool{"62.0": true, "67.0": true}
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 1<<20), 1<<20)
 	scanner.Scan()
@@ -35,16 +37,29 @@ func TestFlowRecordMergeNativeConformance(t *testing.T) {
 		if len(parts) != 4 {
 			t.Fatalf("bad row %q", scanner.Text())
 		}
+		versions[parts[0]] = true
 		key := parts[0] + "/" + parts[2]
+		var observed map[string]string
 		switch parts[1] {
 		case "istest":
-			native[key] = parts[3]
+			observed = native
 		case "anonymous":
-			anonymous[key] = parts[3]
+			observed = anonymous
+		default:
+			t.Fatalf("unknown route %q", parts[1])
 		}
+		if _, exists := observed[key]; exists {
+			t.Fatalf("duplicate %s row for %s", parts[1], key)
+		}
+		observed[key] = parts[3]
 	}
-	if len(native) != 38 || len(anonymous) != 38 {
-		t.Fatalf("native rows: istest %d anonymous %d, want 38 each", len(native), len(anonymous))
+	const casesPerVersion = 19
+	total := casesPerVersion * len(versions)
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if len(native) != total || len(anonymous) != total {
+		t.Fatalf("native rows: istest %d anonymous %d, want %d each", len(native), len(anonymous), total)
 	}
 	for key, want := range native {
 		if anonymous[key] != want {
@@ -73,6 +88,11 @@ func TestFlowRecordMergeNativeConformance(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	for api := range versions {
+		if api != "62.0" && api != "67.0" {
+			addFlowRecordMergeVersion(t, root, api)
+		}
 	}
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	p, err := project.Load(root)
@@ -107,7 +127,45 @@ func TestFlowRecordMergeNativeConformance(t *testing.T) {
 			}
 		}
 	}
-	if seen != 38 {
-		t.Fatalf("ran %d methods, want 38", seen)
+	if seen != total {
+		t.Fatalf("ran %d methods, want %d", seen, total)
 	}
+}
+
+func addFlowRecordMergeVersion(t *testing.T, root, api string) {
+	t.Helper()
+	metadata := filepath.Join(root, "force-app", "main", "default")
+	v := strings.TrimSuffix(api, ".0")
+	read := func(path string) string {
+		t.Helper()
+		body, err := os.ReadFile(filepath.Join(metadata, path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(body)
+	}
+	write := func(path, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(metadata, path), []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, kind := range []string{"Err", "Var"} {
+		file := filepath.Join("flows", "Mf_"+kind+"_62.flow-meta.xml")
+		body := strings.NewReplacer("<apiVersion>62.0", "<apiVersion>"+api, "Mf "+kind+" 62", "Mf "+kind+" "+v, "ERR62", "ERR"+v, "VAR62", "VAR"+v).Replace(read(file))
+		write(strings.Replace(file, "_62.", "_"+v+".", 1), body)
+	}
+	original := read("classes/MfProbe.cls")
+	var class strings.Builder
+	class.WriteString(strings.Replace(strings.SplitN(original, "  @IsTest static void", 2)[0], "class MfProbe", "class MfProbe"+v, 1))
+	methods := regexp.MustCompile(`(?s)  @IsTest static void \w+api62\(\) \{
+.*?
+ \}`).FindAllString(original, -1)
+	for _, method := range methods {
+		class.WriteString(strings.NewReplacer("api62", "api"+v, "ERR62", "ERR"+v, "VAR62", "VAR"+v).Replace(method))
+		class.WriteByte('\n')
+	}
+	class.WriteString("}\n")
+	write("classes/MfProbe"+v+".cls", class.String())
+	write("classes/MfProbe"+v+".cls-meta.xml", read("classes/MfProbe.cls-meta.xml"))
 }

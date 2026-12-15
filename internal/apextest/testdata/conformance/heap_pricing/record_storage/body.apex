@@ -1,0 +1,18 @@
+Integer a=0,b=0,c=0,d=0,e=0,f=0,g=0;
+Account warm=new Account(Name='warm', Description='warmup');
+Limits.getHeapSize();
+a=Limits.getHeapSize();
+Account row=new Account();
+b=Limits.getHeapSize();
+row.Name='abc';
+c=Limits.getHeapSize();
+row.Name='next';
+d=Limits.getHeapSize();
+row.Description='xy';
+e=Limits.getHeapSize();
+row.Description=null;
+f=Limits.getHeapSize();
+row.Name=null;
+g=Limits.getHeapSize();
+System.assert(warm!=null && row!=null);
+System.assert(false,'HEAP|'+(b-a)+'|'+(c-b)+'|'+(d-c)+'|'+(e-d)+'|'+(f-e)+'|'+(g-f));

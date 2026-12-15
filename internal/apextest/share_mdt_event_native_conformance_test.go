@@ -93,7 +93,10 @@ func TestShareMdtEventNativeConformance(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, line := range strings.Split(strings.TrimSpace(string(caseRaw)), "\n") {
+			for n, line := range strings.Split(strings.TrimSpace(string(caseRaw)), "\n") {
+				if n == 0 && line == "id\troute\tfile" {
+					continue
+				}
 				fields := strings.Split(line, "\t")
 				if len(fields) < 3 {
 					t.Fatalf("invalid case row %q", line)
@@ -113,7 +116,8 @@ func TestShareMdtEventNativeConformance(t *testing.T) {
 			}
 			// NATIVE share_mdt_runas_access/org.tsv:7 and :8. The ungranted
 			// mNone and sNone type describes change between 53.0 and 54.0.
-			fullMatrix := fixture.dir == "share_mdt_runas_access" || fixture.dir == "share_mdt_event_runas"
+			fullMatrix := fixture.dir == "share_mdt_runas_access" || fixture.dir == "share_mdt_event_runas" ||
+				fixture.dir == "share_event_trigger_visibility" || fixture.dir == "event_subscriber_unrelated_visibility"
 			missing := map[[2]string]bool{}
 			if fullMatrix {
 				for id := range cases {
@@ -257,6 +261,37 @@ func TestShareMdtEventNativeConformance(t *testing.T) {
 			}
 			if asserted == 0 {
 				t.Fatal("no native row asserted")
+			}
+		})
+	}
+}
+
+// The class-level profile capture covers 62.0 and 67.0. The method archive
+// also covers the change in ungranted describe access between 53.0 and 54.0.
+func TestShareMdtProfileGrantNativeMethods(t *testing.T) {
+	dir := filepath.Join("testdata", "conformance", "share_mdt_profile_grant")
+	rows := readNativeTSV(t, filepath.Join(dir, "native-methods.tsv"))
+	for _, api := range nativeAPIs50Through68() {
+		t.Run(api, func(t *testing.T) {
+			project := loadShareMdtProject(t, dir, api)
+			got := project.runTestClass(t, "ProfProbeTest")
+			seen := map[string]bool{}
+			for _, row := range rows {
+				if row["api"] != api {
+					continue
+				}
+				method := row["method"]
+				if seen[method] || row["status"] != "fail" {
+					t.Fatalf("unexpected native row for %s: %v", method, row)
+				}
+				seen[method] = true
+				want := row["exception_type"] + ": " + row["message"]
+				if got[method] != want {
+					t.Errorf("%s: got %q, want %q", method, got[method], want)
+				}
+			}
+			if !seen["granted"] || !seen["ungranted"] || len(seen) != 2 {
+				t.Fatal("expected one granted and one ungranted native outcome")
 			}
 		})
 	}

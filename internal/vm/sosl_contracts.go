@@ -49,10 +49,20 @@ func (vm *VM) validateSOSLSelections(query sosl.Query, original *sosl.Query) err
 	if query.Limit.HasValue && query.Limit.Value > 2000 {
 		return newExceptionError("QueryException", "maximum limit of search results is 2000")
 	}
+	mixedEntitySearch := len(query.Returning) > 1 && slices.ContainsFunc(query.Returning, func(group sosl.ReturningObject) bool {
+		return strings.EqualFold(group.Object, "EntityDefinition")
+	})
 	for returningIndex, spec := range query.Returning {
 		specVM := metadataVM
 		major, versionKnown := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
 		capturedSOSL := versionKnown && major >= 62 && major <= 68
+		if versionKnown && major >= 50 && major < 62 {
+			// These objects were also probed at every older API in the batch.
+			switch strings.ToLower(spec.Object) {
+			case "aifeatureextractor", "airesearchpromptresult", "aiscoringstatusevent":
+				capturedSOSL = true
+			}
+		}
 		if metadataVM.Org != nil && !capturedSOSL {
 			for name, definition := range metadataVM.Org.StandardSpreadHiddenDefinitions {
 				if !strings.EqualFold(name, spec.Object) {
@@ -92,19 +102,30 @@ func (vm *VM) validateSOSLSelections(query sosl.Query, original *sosl.Query) err
 				seen[key] = true
 			}
 		}
+		if _, stored := specVM.Org.Objects["SiteDetail"]; !stored && strings.EqualFold(spec.Object, "SiteDetail") {
+			// Validate the virtual object's fields without adding derived rows to the search store.
+			specVM = &VM{Org: storage.SiteDetailReadView(specVM.Org)}
+		}
+		object, ok := specVM.resolveObjectName(spec.Object)
+		if !ok {
+			return newExceptionError("QueryException", soslMissingObjectMessage(spec.Object))
+		}
 		// Validate each referenced field once. Function projections may refer
 		// to a field already selected plainly or by another function.
 		validated := map[string]bool{}
 		for _, field := range spec.Fields {
 			key := strings.ToLower(field.Field)
+			// In an EntityDefinition search the Account group validates this
+			// projection against its own schema.
+			if mixedEntitySearch && object == "Account" && key == "qualifiedapiname" {
+				if _, ok := storage.ResolveFieldName(specVM.Org.Objects[object].Definition, specVM.Org.Namespace, field.Field); !ok {
+					return newExceptionError("QueryException", soql.MissingColumnMessage(field.Field, object))
+				}
+			}
 			if !validated[key] {
 				fields = append(fields, field.Field)
 				validated[key] = true
 			}
-		}
-		object, ok := specVM.resolveObjectName(spec.Object)
-		if !ok {
-			return newExceptionError("QueryException", soslMissingObjectMessage(spec.Object))
 		}
 		selection := soql.Query{Object: object, Fields: fields, Where: soslSelectionCondition(spec.Where)}
 		for _, order := range spec.OrderBy {

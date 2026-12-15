@@ -141,6 +141,12 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if !route.Exact {
+		if _, err := url.QueryUnescape(r.URL.RawQuery); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+	}
 	request := apexRestRequestValue(r, body, route.Mapping)
 	response := vm.NewRestResponseValue()
 	if err := machine.SetRestContext(request, response); err != nil {
@@ -162,34 +168,47 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		writeSalesforceError(w, errUnsupportedFeature, apexRestExecutionError(route, err))
 		return
 	}
-	commit := func(org storage.OrgState) error {
-		return s.commitOrgWithPersistence(org, s.persistApexRestOrg)
-	}
-	if orgStateEqual(workingOrg, *s.Org) {
-		// Publish runtime-only state such as the org cache without a disk write.
-		*s.Org = workingOrg
-	} else if err := commit(workingOrg); err != nil {
+	if err := s.commitApexCall(workingOrg, s.persistApexCallOrg); err != nil {
 		writeSalesforceError(w, errStoreFailure, err.Error())
 		return
 	}
 	s.writeApexRestResponse(w, machine.RestResponse(), returnValue, strings.EqualFold(route.Method.Type, "void"))
+	s.drainAndPersistApexCallWork(machine)
+}
+
+func (s *Server) commitApexCall(org storage.OrgState, persist func(storage.OrgState) error) error {
+	if orgStateEqual(org, *s.Org) {
+		// Publish runtime-only state such as the org cache without a disk write.
+		*s.Org = org
+		return nil
+	}
+	return s.commitOrgWithPersistence(org, persist)
+}
+
+func (s *Server) drainAndPersistApexCallWork(machine *vm.VM) {
 	if !machine.HasPendingAsyncWork() {
 		return
 	}
-	// The VM updates job records in place. Start each callback from a detached
+	// The VM updates jobs in place. Each callback starts from a detached
 	// copy of the last successful commit, including after a rejected save.
-	workingOrg = s.Org.Clone()
-	err = machine.DrainAndPersistAsync(func() error {
-		err := commit(workingOrg)
-		if err != nil && !errors.Is(err, storage.ErrSQLiteWriteConflict) {
-			err = commit(workingOrg)
-		}
-		workingOrg = s.Org.Clone()
+	workingOrg := machine.Org
+	*workingOrg = s.Org.Clone()
+	err := machine.DrainAndPersistAsync(func() error {
+		err := s.commitOrgWithPersistence(*workingOrg, s.persistApexCallOrgWithRetry)
+		*workingOrg = s.Org.Clone()
 		return err
 	})
 	if err != nil {
-		log.Printf("Apex REST post-response drain: %v", err)
+		log.Printf("Apex post-commit drain: %v", err)
 	}
+}
+
+func (s *Server) persistApexCallOrgWithRetry(org storage.OrgState) error {
+	err := s.persistApexCallOrg(org)
+	if err != nil && !errors.Is(err, storage.ErrSQLiteWriteConflict) {
+		return s.persistApexCallOrg(org)
+	}
+	return err
 }
 
 // drainCommittedApexCallWork runs async work queued by a successful
@@ -205,7 +224,7 @@ func drainCommittedApexCallWork(machine *vm.VM) {
 	_ = machine.DrainCommittedAsync(&result, func() error { return nil })
 }
 
-func (s *Server) persistApexRestOrg(org storage.OrgState) error {
+func (s *Server) persistApexCallOrg(org storage.OrgState) error {
 	if store, ok := s.Store.(*storage.SQLiteStore); ok {
 		err := store.SaveDelta(*s.Org, org)
 		if errors.Is(err, storage.ErrSQLiteWriteConflict) {
@@ -299,7 +318,7 @@ func (r apexRestRoute) MethodStaticNoArgs() bool {
 }
 
 func (s *Server) apexRestRoute(r *http.Request) (apexRestRoute, bool) {
-	resourcePath := apexRestResourcePath(r.URL.EscapedPath())
+	resourcePath := apexRestResourcePath(r.URL.Path)
 	verbAnnotation := apexRestVerbAnnotation(r.Method)
 	var best apexRestRoute
 	for _, typ := range s.Index.Types {
@@ -389,7 +408,7 @@ func apexRestMappingMatch(mapping, path string) (int, bool, bool) {
 	}
 	if strings.HasSuffix(mapping, "*") {
 		prefix := strings.TrimSuffix(mapping, "*")
-		return len(prefix), false, strings.HasPrefix(path, prefix)
+		return len(prefix), false, strings.HasSuffix(prefix, "/") && strings.HasPrefix(path, prefix)
 	}
 	return len(mapping), true, path == mapping || strings.TrimRight(path, "/") == strings.TrimRight(mapping, "/")
 }
@@ -411,15 +430,10 @@ func apexRestVerbAnnotation(method string) string {
 	}
 }
 
-func apexRestResourcePath(escaped string) string {
-	path, err := url.PathUnescape(escaped)
-	if err != nil {
-		path = escaped
-	}
-	path = strings.TrimPrefix(path, "/services/apexrest")
-	if path == "" {
-		return "/"
-	}
+const apexRestServicePrefix = "/services/apexrest"
+
+func apexRestResourcePath(path string) string {
+	path = strings.TrimPrefix(path, apexRestServicePrefix)
 	if !strings.HasPrefix(path, "/") {
 		return "/" + path
 	}
@@ -428,12 +442,21 @@ func apexRestResourcePath(escaped string) string {
 
 func apexRestRequestValue(r *http.Request, body []byte, routePath string) vm.Value {
 	request := vm.NewRestRequestValue()
-	resourcePath := apexRestResourcePath(r.URL.EscapedPath())
+	resourcePath := apexRestResourcePath(r.URL.Path)
 	requestURI := r.URL.RequestURI()
 	if strings.HasSuffix(routePath, "*") {
-		// The wildcard request URI is the dispatch path. Query values are in params.
-		requestURI = resourcePath
-		resourcePath = "/services/apexrest" + routePath
+		// Skip the decoded service prefix without unescaping the resource path.
+		escaped := r.URL.EscapedPath()
+		if strings.HasPrefix(r.URL.Path, apexRestServicePrefix) {
+			for range len(apexRestServicePrefix) {
+				if escaped[0] == '%' {
+					escaped = escaped[2:]
+				}
+				escaped = escaped[1:]
+			}
+		}
+		requestURI = "/" + strings.TrimPrefix(escaped, "/")
+		resourcePath = apexRestServicePrefix + routePath
 	}
 	request.Fields["requestURI"] = vm.String(requestURI)
 	request.Fields["resourcePath"] = vm.String(resourcePath)
@@ -455,8 +478,8 @@ func requestHeaders(r *http.Request) map[string]string {
 
 func queryParams(values url.Values) map[string]string {
 	out := make(map[string]string, len(values))
-	for name, raw := range values {
-		out[name] = strings.Join(raw, ",")
+	for name := range values {
+		out[name] = values.Get(name)
 	}
 	return out
 }

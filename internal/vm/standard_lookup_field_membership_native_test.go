@@ -16,7 +16,7 @@ func TestStandardLookupFieldMembershipNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(lines) != 7 || lines[0] != "id\tapi\troute\tchannel\tentry\tobservation_json" {
+	if len(lines) < 7 || lines[0] != "id\tapi\troute\tchannel\tentry\tobservation_json" {
 		t.Fatal("expected six native test observations")
 	}
 
@@ -59,12 +59,25 @@ func TestStandardLookupFieldMembershipNativeConformance(t *testing.T) {
 	}
 
 	const assertionPrefix = "Assertion Failed: CAPTURE|"
-	type fieldObservation struct{ Skip string }
+	type fieldObservation struct {
+		Skip        string
+		ReferenceTo []string
+		Updateable  *bool
+	}
+	expectedOriginal := map[string]int{"50.0": 5, "58.0": 1}
+	counts := map[string]int{}
+	seen := map[string]bool{}
 	for _, line := range lines[1:] {
 		columns := strings.SplitN(line, "\t", 6)
 		if len(columns) != 6 || columns[2] != "istest" || columns[3] != "exception" {
 			t.Fatalf("malformed native row %q", line)
 		}
+		key := columns[1] + "/" + columns[4]
+		if seen[key] {
+			t.Fatalf("duplicate native lookup observation: %s", key)
+		}
+		seen[key] = true
+		counts[columns[1]]++
 		var observations []struct {
 			Type    string `json:"exception_type"`
 			Message string
@@ -89,11 +102,14 @@ func TestStandardLookupFieldMembershipNativeConformance(t *testing.T) {
 		} else if err := json.Unmarshal([]byte(payload), &fields); err != nil {
 			t.Fatal(err)
 		}
+		present := make(map[string]bool, len(fields))
 		names := make([]string, 0, len(fields))
 		for field, observed := range fields {
-			if observed.Skip != "field absent" && observed.Skip != "field absent from describe" {
+			absent := observed.Skip == "field absent" || observed.Skip == "field absent from describe"
+			if !absent && (expectedOriginal[columns[1]] != 0 || (observed.ReferenceTo == nil && observed.Updateable == nil)) {
 				t.Fatalf("%s %s.%s unexpected observation: %q", columns[1], object, field, observed.Skip)
 			}
+			present[field] = !absent
 			names = append(names, field)
 		}
 		if len(names) == 0 {
@@ -102,8 +118,18 @@ func TestStandardLookupFieldMembershipNativeConformance(t *testing.T) {
 		slices.Sort(names)
 		for _, field := range names {
 			t.Run(columns[1]+"/"+object+"/"+field, func(t *testing.T) {
-				check(t, columns[1], object, field, false)
+				check(t, columns[1], object, field, present[field])
 			})
+		}
+	}
+	for api, want := range expectedOriginal {
+		if counts[api] != want {
+			t.Fatalf("API %s has %d original lookup observations, want %d", api, counts[api], want)
+		}
+	}
+	for api, count := range counts {
+		if expectedOriginal[api] == 0 && count != 5 {
+			t.Fatalf("API %s has %d lookup observations, want 5", api, count)
 		}
 	}
 }

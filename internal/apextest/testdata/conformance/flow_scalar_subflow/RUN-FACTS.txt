@@ -1,8 +1,8 @@
 native_complete=true
-api_versions=62.0,67.0
+api_versions=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 routes=anonymous,istest,deploy
 transport=System.assert
-native_rows=50
+native_rows=475
 source_sha256:api62/boolean_action.apex=66b2ffc30e41fb7de68d34bd96f8f0afec006854545628a6541f3b6e09f4db54
 source_sha256:api62/boolean_direct.apex=d9e4a818a311f767918a3f43bf1588c8d40172523fabd728574d0b4e5b556c3d
 source_sha256:api62/boolean_trigger.apex=cc33ea75032a8d12cffc6505fdc1723c210b473ea6ec9e44d70d94493d4ea830
@@ -50,4 +50,7 @@ source_sha256:reject62/force-app/main/default/flows/CedarScalarUnknown.flow-meta
 source_sha256:reject62/sfdx-project.json=04f8afb8b8814e0dda84814a9c4d81d7ee8661a5105fa2549aa19d298164a9b3
 source_sha256:reject67/force-app/main/default/flows/CedarScalarUnknown.flow-meta.xml=fe254c4682c0335c3c2529475955944371f36f775f09cecf902c340b0b7fcd3f
 source_sha256:reject67/sfdx-project.json=d64b2f74695ba33d66782b10b5d593357bc10b76d6ee39797dfcdce45e0fa1e8
-org_tsv_sha256=a6a07e000ac5c693256e1cad45b438e98996ad9b4f9def5dbd87c3daa4f2f83f
+org_tsv_sha256=008e7de05864a6a1813f305aa761e0f8f8674ed49b596a174e0eb2cb453bbfff
+
+Additional runs used versioned copies of the API 62 project. The deployed Flow and Apex class API versions were verified before execution.
+Each API used unique synthetic Flow names with matching Account trigger inputs. The unknown-target deployment ran in check-only mode.

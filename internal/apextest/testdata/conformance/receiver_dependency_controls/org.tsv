@@ -7,3 +7,71 @@ source_api	route	case	observation
 67.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
 67.0	anonymous	controls	SUCCESS
 67.0	deploy	missing	Invalid type: MissingReceiverDependency
+50.0	istest	loaded	{"static":"ready","instance":"ready"}
+50.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+50.0	anonymous	controls	SUCCESS
+50.0	deploy	missing	Invalid type: MissingReceiverDependency
+51.0	istest	loaded	{"static":"ready","instance":"ready"}
+51.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+51.0	anonymous	controls	SUCCESS
+51.0	deploy	missing	Invalid type: MissingReceiverDependency
+52.0	istest	loaded	{"static":"ready","instance":"ready"}
+52.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+52.0	anonymous	controls	SUCCESS
+52.0	deploy	missing	Invalid type: MissingReceiverDependency
+53.0	istest	loaded	{"static":"ready","instance":"ready"}
+53.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+53.0	anonymous	controls	SUCCESS
+53.0	deploy	missing	Invalid type: MissingReceiverDependency
+54.0	istest	loaded	{"static":"ready","instance":"ready"}
+54.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+54.0	anonymous	controls	SUCCESS
+54.0	deploy	missing	Invalid type: MissingReceiverDependency
+55.0	istest	loaded	{"static":"ready","instance":"ready"}
+55.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+55.0	anonymous	controls	SUCCESS
+55.0	deploy	missing	Invalid type: MissingReceiverDependency
+56.0	istest	loaded	{"static":"ready","instance":"ready"}
+56.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+56.0	anonymous	controls	SUCCESS
+56.0	deploy	missing	Invalid type: MissingReceiverDependency
+57.0	istest	loaded	{"static":"ready","instance":"ready"}
+57.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+57.0	anonymous	controls	SUCCESS
+57.0	deploy	missing	Invalid type: MissingReceiverDependency
+58.0	istest	loaded	{"static":"ready","instance":"ready"}
+58.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+58.0	anonymous	controls	SUCCESS
+58.0	deploy	missing	Invalid type: MissingReceiverDependency
+59.0	istest	loaded	{"static":"ready","instance":"ready"}
+59.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+59.0	anonymous	controls	SUCCESS
+59.0	deploy	missing	Invalid type: MissingReceiverDependency
+60.0	istest	loaded	{"static":"ready","instance":"ready"}
+60.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+60.0	anonymous	controls	SUCCESS
+60.0	deploy	missing	Invalid type: MissingReceiverDependency
+61.0	istest	loaded	{"static":"ready","instance":"ready"}
+61.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+61.0	anonymous	controls	SUCCESS
+61.0	deploy	missing	Invalid type: MissingReceiverDependency
+63.0	istest	loaded	{"static":"ready","instance":"ready"}
+63.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+63.0	anonymous	controls	SUCCESS
+63.0	deploy	missing	Invalid type: MissingReceiverDependency
+64.0	istest	loaded	{"static":"ready","instance":"ready"}
+64.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+64.0	anonymous	controls	SUCCESS
+64.0	deploy	missing	Invalid type: MissingReceiverDependency
+65.0	istest	loaded	{"static":"ready","instance":"ready"}
+65.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+65.0	anonymous	controls	SUCCESS
+65.0	deploy	missing	Invalid type: MissingReceiverDependency
+66.0	istest	loaded	{"static":"ready","instance":"ready"}
+66.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+66.0	anonymous	controls	SUCCESS
+66.0	deploy	missing	Invalid type: MissingReceiverDependency
+68.0	istest	loaded	{"static":"ready","instance":"ready"}
+68.0	istest	nullBoundary	{"exception":"System.NullPointerException"}
+68.0	anonymous	controls	SUCCESS
+68.0	deploy	missing	Invalid type: MissingReceiverDependency

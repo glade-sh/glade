@@ -1,0 +1,11 @@
+Salesforce native run
+
+Source API versions: 60.0, 65.0, 66.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+
+Route: GET /services/data/v{apiVersion}/sobjects/{parentObject}/describe
+Cases: Account, Contact, Case
+Setup: One Developer scratch org. No metadata deployed.
+Result: Two requests per case and API gave identical childRelationships rows.
+The table preserves the response array order and uses zero-based ordinals.

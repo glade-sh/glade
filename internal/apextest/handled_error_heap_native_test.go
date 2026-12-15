@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -23,19 +24,31 @@ func TestHandledErrorHeapFlagNativeConformance(t *testing.T) {
 		native[key] = row
 	}
 
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			copyTree(t, filepath.Join(fixture, "project"), root, api)
+			path := filepath.Join(root, "force-app", "main", "default", "classes", class+".cls")
+			source, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, path, addHeapEntryOverwriteMethod(string(source)))
 			index := loadTestIndex(t, root)
 			report := Run(index, Options{
 				SelectedClasses: []string{class}, Parallelism: 1, NoDiskCache: true,
 			})
-			if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 6 {
-				t.Fatalf("expected six named observations, got %+v", report.Summary())
+			if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 7 {
+				t.Fatalf("expected six named observations and one entry probe, got %+v", report.Summary())
 			}
 			for _, result := range report.Suites[0].Cases {
 				t.Run("isTest/"+result.MethodName, func(t *testing.T) {
+					if result.MethodName == "probeEntryHeapOverwrite" {
+						if result.Status != testreport.StatusPass {
+							t.Fatalf("saved entry heap sample: %+v", result.Problem)
+						}
+						return
+					}
 					if result.Problem == nil || result.Problem.Type != "System.AssertException" {
 						t.Fatalf("missing observation assertion: %+v", result)
 					}

@@ -35,7 +35,7 @@ func TestProjectReportCustomCatalogNative(t *testing.T) {
 			t.Fatal("invalid native row")
 		}
 		parts := strings.Split(strings.TrimPrefix(p[2], "catalog-"), "-")
-		if len(parts) != 2 || parts[0] == "baseline" {
+		if len(parts) != 2 {
 			continue
 		}
 		state, name := parts[0], parts[1]
@@ -69,14 +69,16 @@ func TestProjectReportCustomCatalogNative(t *testing.T) {
 				t.Fatal(e)
 			}
 			// Project schema loading precedes resource application in the runner.
-			for _, object := range []string{"Account", "Contact", "Opportunity"} {
-				storage.EnsureStandardObject(&org, object)
-				o := org.Objects[object]
-				o.Definition = o.Definition.Clone()
-				o.Definition.Fields["B6_Text__c"] = storage.Field{APIName: "B6_Text__c", Label: "B6 Text", Type: storage.FieldString, Length: 30}
-				o.Definition.Fields["B6_Date__c"] = storage.Field{APIName: "B6_Date__c", Label: "B6 Date", Type: storage.FieldDate}
-				o.Definition.Fields["B6_Amount__c"] = storage.Field{APIName: "B6_Amount__c", Label: "B6 Amount", Type: storage.FieldDecimal}
-				org.Objects[object] = o
+			if state != "baseline" {
+				for _, object := range []string{"Account", "Contact", "Opportunity"} {
+					storage.EnsureStandardObject(&org, object)
+					o := org.Objects[object]
+					o.Definition = o.Definition.Clone()
+					o.Definition.Fields["B6_Text__c"] = storage.Field{APIName: "B6_Text__c", Label: "B6 Text", Type: storage.FieldString, Length: 30}
+					o.Definition.Fields["B6_Date__c"] = storage.Field{APIName: "B6_Date__c", Label: "B6 Date", Type: storage.FieldDate}
+					o.Definition.Fields["B6_Amount__c"] = storage.Field{APIName: "B6_Amount__c", Label: "B6 Amount", Type: storage.FieldDecimal}
+					org.Objects[object] = o
+				}
 			}
 			if state == "visible" || state == "partial" {
 				for _, obj := range []string{"PermissionSet", "PermissionSetAssignment", "FieldPermissions"} {
@@ -113,6 +115,22 @@ func TestProjectReportCustomCatalogNative(t *testing.T) {
 			if state == "partial" {
 				code = `Report r=[SELECT Id FROM Report WHERE DeveloperName='B6_` + reportName + `' LIMIT 1];Reports.ReportTypeMetadata m=Reports.ReportManager.describeReport(r.Id).getReportTypeMetadata();System.assertNotEquals(null,m);String s='';for(Reports.ReportTypeColumnCategory c:m.getCategories()){if(c.getLabel().endsWith('Custom Info')){List<String> keys=new List<String>(c.getColumns().keySet());keys.sort();s+=c.getLabel()+'~'+String.join(keys,',')+';';}}System.debug('B6PART|'+s);`
 			}
+			var summaryMarker string
+			if state == "baseline" {
+				summaryMarker = "B6CATSUM|"
+				source, err := os.ReadFile(filepath.Join(dir, reportName+".apex"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				code = strings.ReplaceAll(string(source), "System.debug('B6CATJSON|'+JSON.serialize(m));", "")
+			} else if state != "partial" && p[0] != "62.0" && p[0] != "67.0" {
+				summaryMarker = "B6CUSTOM|"
+				source, err := os.ReadFile(filepath.Join(dir, reportName+"Custom.apex"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				code = strings.ReplaceAll(string(source), "System.debug('B6CUSTOMJSON|'+JSON.serialize(m));", "")
+			}
 			program, e := CompileAnonymousWithOptions(code, CompileOptions{APIVersion: p[0]})
 			if e != nil {
 				t.Fatal(e)
@@ -124,6 +142,12 @@ func TestProjectReportCustomCatalogNative(t *testing.T) {
 			if state == "partial" {
 				if len(out.Debug) != 1 || out.Debug[0] != "B6PART|"+p[3] {
 					t.Fatalf("partial catalog: %v; native %s", out.Debug, p[3])
+				}
+				return
+			}
+			if summaryMarker != "" {
+				if len(out.Debug) != 1 || out.Debug[0] != summaryMarker+p[3] {
+					t.Fatalf("catalog summary: Glade=%q native=%q", out.Debug, p[3])
 				}
 				return
 			}
@@ -146,7 +170,7 @@ func TestProjectReportCustomCatalogNative(t *testing.T) {
 			}
 		})
 	}
-	if n != 36 {
+	if n != 19*2*3*4 {
 		t.Fatalf("got %d native rows", n)
 	}
 }

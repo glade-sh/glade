@@ -24,6 +24,23 @@ func TestStandardExtUpsertGrantedNativeConformance(t *testing.T) {
 	if len(want) != 2 {
 		t.Fatalf("expected 2 api groups, got %d", len(want))
 	}
+	for _, row := range readStandardExtUpsertRecap(t, "standard_ext_upsert_granted") {
+		k, name, observation := key{row[0]}, row[2], row[3]
+		if k.api == "62.0" || k.api == "67.0" {
+			matched := false
+			for _, original := range want[k] {
+				if original[0] == name && original[1] == observation {
+					matched = true
+					break
+				}
+			}
+			if !matched {
+				t.Fatalf("%s/%s: original capture differs from recap %q", k.api, name, observation)
+			}
+		} else {
+			want[k] = append(want[k], [2]string{name, observation})
+		}
+	}
 	for k, rows := range want {
 		k, rows := k, rows
 		t.Run(k.api, func(t *testing.T) {

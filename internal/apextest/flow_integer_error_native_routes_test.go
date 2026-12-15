@@ -13,6 +13,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -20,7 +21,6 @@ func flowIntegerErrorProject(t *testing.T, api string) (string, map[string]any, 
 	t.Helper()
 	root, _, _ := flowValueBoundaryProject(t, api)
 	fixture := filepath.Join(flowValueBoundaryFixture, "integer_errors")
-	directory := "api" + strings.TrimSuffix(api, ".0")
 	read := func(path string) string {
 		body, err := os.ReadFile(filepath.Join(fixture, path))
 		if err != nil {
@@ -28,7 +28,7 @@ func flowIntegerErrorProject(t *testing.T, api string) (string, map[string]any, 
 		}
 		return string(body)
 	}
-	capture := read(directory + "/RUN-FACTS.txt")
+	capture := flowVersionedFacts(t, fixture, api)
 	for _, fact := range []string{"api=" + api, "native_complete=true", "deployment_success=true"} {
 		if !strings.Contains("\n"+capture, "\n"+fact+"\n") {
 			t.Fatalf("missing native fact: %s", fact)
@@ -43,7 +43,7 @@ func flowIntegerErrorProject(t *testing.T, api string) (string, map[string]any, 
 		rows = append(rows, cells)
 	}
 	want := map[string]any{}
-	for _, line := range strings.Split(strings.TrimSpace(read(directory+"/org.tsv")), "\n")[1:] {
+	for _, line := range strings.Split(strings.TrimSpace(testutil.FlowRuntimeRows(t, fixture, api)), "\n")[1:] {
 		cells := strings.SplitN(line, "\t", 3)
 		if len(cells) != 3 {
 			t.Fatal("invalid native row")
@@ -70,7 +70,7 @@ func flowIntegerErrorProject(t *testing.T, api string) (string, map[string]any, 
 		if err != nil {
 			return err
 		}
-		body = []byte(strings.ReplaceAll(string(body), "62.0", api))
+		body = flowValueCaptureSource(body, api, capture)
 		rel, err := filepath.Rel(sourceRoot, path)
 		if err != nil {
 			return err
@@ -87,7 +87,8 @@ func flowIntegerErrorProject(t *testing.T, api string) (string, map[string]any, 
 }
 
 func TestFlowIntegerErrorsInterviewActionTriggerSubflowNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	runVersionedFlowCaptures(t, "flow_value_boundaries/integer_errors", "FlowIntegerErrorProbeTest", 76)
+	for api := range testutil.FlowCaptureAPIs {
 		t.Run(api, func(t *testing.T) {
 			root, want, rows := flowIntegerErrorProject(t, api)
 			index := loadTestIndex(t, root)
@@ -154,11 +155,11 @@ func TestFlowIntegerErrorsInterviewActionTriggerSubflowNativeRoutes(t *testing.T
 }
 
 func TestFlowIntegerErrorsTestRunnerNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for api := range testutil.FlowCaptureAPIs {
 		t.Run(api, func(t *testing.T) {
 			root, want, rows := flowIntegerErrorProject(t, api)
 			index := loadTestIndex(t, root)
-			report := Run(index, Options{SelectedClasses: []string{"FlowIntegerErrorProbeTest"}, RuntimeRESTAPIVersion: "67.0", NoDiskCache: true, Parallelism: 1})
+			report := Run(index, Options{SelectedClasses: []string{"FlowIntegerErrorProbeTest"}, RuntimeRESTAPIVersion: flowRunnerRESTVersion(api), NoDiskCache: true, Parallelism: 1})
 			count := 0
 			for _, suite := range report.Suites {
 				for _, c := range suite.Cases {

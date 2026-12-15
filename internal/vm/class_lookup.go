@@ -594,6 +594,13 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 	if name == "" || name != strings.TrimSpace(name) {
 		return Null
 	}
+	const networkClass = "System.Network"
+	// Native API 50.0, 56.0 and 68.0 expose the System class through
+	// these qualified lookups independently of schema availability.
+	if !explicitNamespace && strings.EqualFold(name, networkClass) ||
+		strings.EqualFold(namespace, "System") && strings.EqualFold(name, "Network") {
+		return vm.reflectionTypeToken(networkClass)
+	}
 	if namespace == "" && strings.EqualFold(name, "UserInfo") {
 		if class, ok := vm.lookupClassRaw(name); !ok || class.PlatformType {
 			return vm.reflectionTypeToken("System.UserInfo")
@@ -638,8 +645,10 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 		}
 		// Native (standard_object_shape_compile b15): a standard object the
 		// declared shape lacks is not found by Type.forName.
-		if record, ok := storage.ResolveKnownStandardObjectName(name); ok && (vm.Org == nil || vm.Org.AllowsStandardObject(record)) {
-			return vm.reflectionTypeToken("Schema." + record)
+		if record, ok := storage.ResolveKnownStandardObjectName(name); ok {
+			if vm.Org != nil && vm.Org.AllowsStandardObject(record) || vm.Org == nil && record != "Network" {
+				return vm.reflectionTypeToken("Schema." + record)
+			}
 		}
 	}
 	if namespace != "" {
@@ -697,7 +706,13 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 		return Null
 	}
 	if resolved, ok := vm.resolveClassName(name); ok {
-		if class, ok := vm.lookupClassRaw(resolved); ok && !methodHasModifier(class.Modifiers, AnonymousClassModifier) {
+		class, found := vm.lookupClassRaw(resolved)
+		// The bare name reaches the System class after schema lookup and
+		// respects a resolved source declaration.
+		if !explicitNamespace && strings.EqualFold(name, "Network") && (!found || class.PlatformType) {
+			return vm.reflectionTypeToken(networkClass)
+		}
+		if found && !methodHasModifier(class.Modifiers, AnonymousClassModifier) {
 			// A single-name lookup of a schema alias is global, unlike a
 			// lexical class literal. API 62/67 keep the platform type visible
 			// even when the caller declares a same-named nested source class.
@@ -724,7 +739,7 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 			}
 			return vm.reflectionTypeToken(vm.classTypeToken(class))
 		}
-		if _, class := vm.lookupClassRaw(resolved); !class {
+		if !found {
 			if record, known := storage.ResolveKnownStandardObjectName(strings.TrimPrefix(resolved, "Schema.")); known && !strings.EqualFold(record, "Network") && vm.Org != nil && !vm.Org.AllowsStandardObject(record) {
 				return Null
 			}
@@ -754,12 +769,12 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 		return vm.reflectionTypeToken(resolved)
 	}
 	if !explicitNamespace && name == "ANY" {
-		// Grid int6 json-1ef77c88d8d933b2581204ed,
-		// json-c78af1cf12d27d73eb9bb3ba and json-3a9f4c90233b2d649af4ccfd:
-		// API 50–61 saved tests also resolve the exact ANY token to Object.
-		legacyTest := vm.testContext != nil && vm.currentMethod.ClassName != "" &&
-			(apexversion.Range{Since: 50, Until: 62}).Allows(vm.currentMethod.APIVersion)
-		if vm.collectionCastReflectionEnabled() || legacyTest {
+		// After user-class lookup, the exact unqualified token also resolves
+		// in legacy anonymous, named, and saved test Apex in the captured contexts.
+		savedTest := vm.testContext != nil && vm.currentMethod.ClassName != ""
+		legacy := (apexversion.Range{Since: 50, Until: 62}).Allows(vm.currentMethod.APIVersion) &&
+			(savedTest || vm.currentCallerNamespace() == "")
+		if vm.collectionCastReflectionEnabled() || legacy {
 			return vm.reflectionTypeToken("Object")
 		}
 	}
@@ -836,7 +851,7 @@ func generatedPlatformTypeForName(namespace, name string) (string, bool) {
 // Before API 60, a saved test can resolve a local qualified nested type
 // despite a missing namespace. The caller still checks nested visibility.
 func (vm *VM) legacyLocalNestedTypeNamespace(class Class, classNamespace, namespace, name, candidate string) bool {
-	if vm.testContext == nil || vm.currentMethod.ClassName == "" ||
+	if vm.currentMethod.ClassName != "" && vm.testContext == nil ||
 		!(apexversion.Range{Since: 50, Until: 60}).Allows(vm.currentMethod.APIVersion) ||
 		classNamespace != "" || vm.currentCallerNamespace() != "" || !class.Nested ||
 		class.PlatformType || class.Dependency || namespace != strings.TrimSpace(namespace) || strings.Contains(namespace, ".") {
@@ -889,7 +904,7 @@ func (vm *VM) typeForNameNestedClassVisible(class Class, namespace, name string)
 }
 
 func (vm *VM) legacyPlainDeveloperTypeLookup() bool {
-	return vm.testContext != nil && vm.currentMethod.ClassName != "" &&
+	return (vm.currentMethod.ClassName == "" || vm.testContext != nil) &&
 		(apexversion.Range{Since: 50, Until: 60}).Allows(vm.currentMethod.APIVersion) &&
 		vm.Org != nil && vm.Org.Namespace == "" && vm.Org.HasFeature(project.PlainDeveloperObjectShape) &&
 		!vm.Org.Metadata.PackageFieldsNarrow && vm.currentCallerNamespace() == ""
@@ -949,7 +964,7 @@ func typeForNameClassToken(namespace string, class Class) string {
 	if class.Namespace == "" || namespace == "" || !strings.EqualFold(namespace, class.Namespace) {
 		return class.Name
 	}
-	if prefix, _, ok := strings.Cut(class.Name, "."); ok && strings.EqualFold(prefix, class.Namespace) {
+	if hasTypePrefixFold(class.Name, class.Namespace) {
 		return class.Name
 	}
 	return class.Namespace + "." + class.Name
@@ -962,7 +977,7 @@ func (vm *VM) classTypeToken(class Class) string {
 	if namespace == "" {
 		return class.Name
 	}
-	if prefix, _, ok := strings.Cut(class.Name, "."); ok && strings.EqualFold(prefix, namespace) {
+	if hasTypePrefixFold(class.Name, namespace) {
 		return class.Name
 	}
 	return namespace + "." + class.Name

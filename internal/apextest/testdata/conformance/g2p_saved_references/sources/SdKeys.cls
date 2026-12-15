@@ -1,0 +1,1 @@
+public class SdKeys { public enum Hue { Red, Blue } }

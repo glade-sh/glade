@@ -19,3 +19,5 @@ residue: before every anonymous run the state is settled; records found there ta
 residue: this org held one anonymous case (org-per-api): async work it started cannot reach another case, so it is not tainted; records it left in the checked objects were still found and removed
 residue rows: cleaned=2, n/a=2
 Duration corrected from creation receipt: DurationDays=30; capture script facts template said 1 day.
+
+Capture 2026-12-06. API versions 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0. Existing synthetic cases replayed in one campaign scratch org. Anonymous DML was rolled back in a finally block before each transaction returned.

@@ -6,10 +6,13 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testreport"
 )
 
 func TestNetworkExternalUserAccessNativeProjectRoutes(t *testing.T) {
@@ -23,11 +26,20 @@ func TestNetworkExternalUserAccessNativeProjectRoutes(t *testing.T) {
 		}
 		return string(body)
 	}
-	reader := csv.NewReader(strings.NewReader(read("org.tsv")))
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
+	readRows := func(name string) [][]string {
+		t.Helper()
+		reader := csv.NewReader(strings.NewReader(read(name)))
+		reader.Comma = '\t'
+		rows, err := reader.ReadAll()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rows
+	}
+	rows := readRows("org.tsv")
+	expressions := map[string]string{}
+	for _, row := range readRows("cases.tsv")[1:] {
+		expressions[row[0]] = row[1]
 	}
 	want := map[string]map[string]string{}
 	for _, row := range rows[1:] {
@@ -40,24 +52,52 @@ func TestNetworkExternalUserAccessNativeProjectRoutes(t *testing.T) {
 		}
 		want[key][row[2]] = row[3]
 	}
-	if len(rows) != 17 || len(want) != 4 {
+	const versionCount = 68 - 50 + 1
+	if len(rows) != 1+8*versionCount || len(want) != 2*versionCount {
 		t.Fatal("incomplete native API/route matrix")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, shape := range []string{"default", "scratch_definition"} {
 			root := t.TempDir()
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
 			if shape == "scratch_definition" {
 				writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), read("project/config/project-scratch-def.json"))
 			}
-			name := "ExternalUserAccessProbe" + strings.TrimSuffix(api, ".0")
+			if version < 54 {
+				for _, route := range []string{"anonymous", "istest"} {
+					cases := want[api+"/"+route]
+					if len(cases) != 4 {
+						t.Fatalf("incomplete compiler matrix at %s/%s", api, route)
+					}
+					for id, observation := range cases {
+						expression, ok := expressions[id]
+						message, rejected := strings.CutPrefix(observation, "COMPILE_ERROR|")
+						if !ok || !rejected {
+							t.Fatalf("invalid compile observation at %s/%s/%s", api, route, id)
+						}
+						t.Run(api+"/"+route+"/"+shape+"/"+id, func(t *testing.T) {
+							assertNetworkExternalUserCompileError(t, root, api, route, expression, message)
+						})
+					}
+				}
+				continue
+			}
+			templateVersion := "62.0"
+			if api == "67.0" {
+				templateVersion = api
+			}
+			name := "ExternalUserAccessProbe" + strings.TrimSuffix(templateVersion, ".0")
 			for _, class := range []string{name, name + "Test"} {
 				path := "force-app/main/default/classes/" + class + ".cls"
 				writeTestFile(t, filepath.Join(root, path), read("project/"+path))
-				writeTestFile(t, filepath.Join(root, path+"-meta.xml"), read("project/"+path+"-meta.xml"))
+				writeTestFile(t, filepath.Join(root, path+"-meta.xml"), strings.ReplaceAll(read("project/"+path+"-meta.xml"), "<apiVersion>"+templateVersion+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>"))
 			}
 			for _, route := range []string{"anonymous", "istest"} {
 				t.Run(api+"/"+route+"/"+shape, func(t *testing.T) {
+					if len(want[api+"/"+route]) != 4 {
+						t.Fatal("missing native runtime observations")
+					}
 					observed := ""
 					var stdout, stderr bytes.Buffer
 					if route == "anonymous" {
@@ -92,5 +132,34 @@ func TestNetworkExternalUserAccessNativeProjectRoutes(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func assertNetworkExternalUserCompileError(t *testing.T, root, api, route, expression, message string) {
+	t.Helper()
+	const diagnosticPrefix = "GLADESEMA028: "
+	body := "String observed = " + expression + ";"
+	if route == "anonymous" {
+		err := runExec(context.Background(), []string{"--project", root, "--json", body}, io.Discard)
+		if err == nil || err.Error() != diagnosticPrefix+message {
+			t.Fatalf("native compile error=%q; Glade=%v", message, err)
+		}
+		return
+	}
+	const name = "NetworkExternalUserCompileProbe"
+	path := filepath.Join(root, "force-app/main/default/classes", name+".cls")
+	writeTestFile(t, path, "@IsTest private class "+name+" { @IsTest static void observe() { "+body+" } }")
+	writeTestFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"test", "--project", root, "--class", name, "--method", "observe", "--no-cache", "--no-serve", "--no-progress", "--json"}, &stdout, &stderr)
+	var report struct {
+		Summary testreport.Summary
+		Tests   []struct{ Problem *testreport.Problem }
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &report); err != nil || code != 1 || report.Summary.Total != 1 || report.Summary.CompileErrors != 1 || len(report.Tests) != 1 || report.Tests[0].Problem == nil {
+		t.Fatalf("expected one saved test compile error: exit=%d stdout=%s stderr=%s error=%v", code, stdout.String(), stderr.String(), err)
+	}
+	if !strings.HasSuffix(report.Tests[0].Problem.Message, diagnosticPrefix+message) {
+		t.Fatalf("native compile error=%q; Glade=%q", message, report.Tests[0].Problem.Message)
 	}
 }

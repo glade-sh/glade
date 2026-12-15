@@ -28,8 +28,8 @@ func TestHeapOrdinaryClassProjectNativeAnonymousAndIsTestRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatalf("want four native route rows, got %d", len(rows)-1)
+	if want := (68 - 50 + 1) * 2; len(rows)-1 != want {
+		t.Fatalf("want %d native route rows, got %d", want, len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
@@ -68,6 +68,14 @@ func TestHeapOrdinaryClassProjectNativeAnonymousAndIsTestRoutes(t *testing.T) {
 				t.Fatalf("native class payload row: %v", expected)
 			}
 			helper := "HeapIdentity" + strings.TrimSuffix(row[0], ".0")
+			if helper != "HeapIdentity62" && helper != "HeapIdentity67" {
+				template, err := os.ReadFile(filepath.Join(fixture, "HeapIdentity62.cls"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				write("force-app/main/default/classes/"+helper+".cls", strings.ReplaceAll(string(template), "HeapIdentity62", helper))
+				write("force-app/main/default/classes/"+helper+".cls-meta.xml", "<ApexClass><apiVersion>"+row[0]+"</apiVersion></ApexClass>")
+			}
 			assertion := `System.assertEquals(JSON.deserializeUntyped('` + row[2] + `'),JSON.deserializeUntyped(` + helper + `.observe()));`
 			write("force-app/main/default/classes/HeapPayloadTest.cls", `@IsTest private class HeapPayloadTest { @IsTest static void observed() { `+assertion+` } }`)
 			write("force-app/main/default/classes/HeapPayloadTest.cls-meta.xml", `<ApexClass><apiVersion>`+row[0]+`</apiVersion></ApexClass>`)

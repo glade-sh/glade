@@ -14,11 +14,12 @@ import (
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // Captured anonymous execution replayed through the local Tooling API.
-// Source classes use APIs 62 and 67; the local endpoint uses API 67.
+// Source classes use the captured APIs; the local endpoint uses API 67.
 func TestCapturedStaticFieldTypeToolingAnonymousRoute(t *testing.T) {
 	const fixture = "../apextest/testdata/native_conformance/static_field_type_collision"
 	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
@@ -59,7 +60,7 @@ func TestCapturedStaticFieldTypeToolingAnonymousRoute(t *testing.T) {
 			continue
 		}
 		api := row[1]
-		if (api != "62.0" && api != "67.0") || row[2] != "anonymous" || row[3] != "passed" || seen[api] {
+		if row[2] != "anonymous" || row[3] != "passed" || seen[api] {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[api] = true
@@ -133,7 +134,13 @@ func TestCapturedStaticFieldTypeToolingAnonymousRoute(t *testing.T) {
 			}
 		})
 	}
-	if !seen["62.0"] || !seen["67.0"] || len(seen) != 2 {
+	apis := testutil.ApexCaptureAPIs()
+	if len(seen) != len(apis) {
 		t.Fatalf("incomplete native API matrix: %v", seen)
+	}
+	for _, api := range apis {
+		if !seen[api] {
+			t.Fatalf("missing native API %s", api)
+		}
 	}
 }

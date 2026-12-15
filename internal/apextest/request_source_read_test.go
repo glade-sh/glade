@@ -530,6 +530,8 @@ func TestDiskRuntimeHitHashesEachRecentInputOnce(t *testing.T) {
 	InvalidateRuntimeCaches()
 	ResetPerfCounters()
 	f.rewriteIdentical(t)
+	// Keep the filesystem proof valid while the disk runtime is restored.
+	t.Cleanup(SetFileValidationTimeForTesting(time.Now()))
 	reads, stop := f.countReads(t)
 	run := RunCasesContext(context.Background(), f.index, f.options, f.cases)
 	stop()

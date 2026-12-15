@@ -27,17 +27,46 @@ func supportsRESTQueryAllLocator(version, method string) bool {
 	}
 }
 
-func (s *Server) handleRESTQueryAllLocator(w http.ResponseWriter, r *http.Request, token, version string) {
+func isRESTDataQueryResource(rest []string) bool {
+	return (len(rest) == 1 || len(rest) == 2) && (rest[0] == "query" || rest[0] == "queryAll")
+}
+
+type headResponseWriter struct {
+	http.ResponseWriter
+}
+
+func (headResponseWriter) Write(body []byte) (int, error) {
+	return len(body), nil
+}
+
+func (s *Server) handleRESTDataQuery(w http.ResponseWriter, r *http.Request, version string, rest []string) {
+	head := r.Method == http.MethodHead
 	switch r.Method {
-	case http.MethodGet, http.MethodHead:
-		s.writeQueryLocatorPage(w, r, token, version)
 	case http.MethodOptions:
 		w.WriteHeader(http.StatusOK)
+		return
+	case http.MethodHead:
+		if len(rest) == 2 {
+			s.writeQueryLocatorPage(w, r, rest[1], version)
+			return
+		}
+		// Execute the same validation and SOQL as GET, retaining just
+		// the headers and status.
+		w = headResponseWriter{w}
+		r = r.Clone(r.Context())
+		r.Method = http.MethodGet
+	case http.MethodGet:
 	default:
 		const allow = "HEAD,GET"
 		w.Header().Set("Allow", allow)
 		writeSalesforceError(w, errMethodNotAllowed, fmt.Sprintf("HTTP Method '%s' not allowed. Allowed are %s", r.Method, allow))
+		return
 	}
+	if len(rest) == 2 {
+		s.writeQueryLocatorPage(w, r, rest[1], version)
+		return
+	}
+	s.handleQuery(w, r, version, "query", rest[0] == "queryAll", head)
 }
 
 func restQueryBatchOption(r *http.Request) (string, bool) {

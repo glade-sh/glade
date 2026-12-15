@@ -10,7 +10,7 @@ import (
 )
 
 // NATIVE Site.getPathPrefix without a Site request context
-// ../apextest/testdata/conformance/site_path_prefix/org.tsv anonymous+istest 62.0+67.0.
+// ../apextest/testdata/conformance/site_path_prefix/org.tsv anonymous+istest 50.0–68.0.
 // Native returns the empty string in a plain org and in an org with Communities declared and
 // no active Site. Glade has no Site request context, so the seeded Site record is not visible.
 
@@ -69,7 +69,8 @@ System.assertEquals('` + strings.ReplaceAll(want, "'", "\\'") + `', observed);`
 			}
 		})
 	}
-	if covered != 104 {
-		t.Fatalf("native matrix: %d cells, want 104", covered)
+	const expectedCells = 19 * 2 * 26
+	if covered != expectedCells {
+		t.Fatalf("native matrix: %d cells, want %d", covered, expectedCells)
 	}
 }

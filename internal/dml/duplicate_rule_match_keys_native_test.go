@@ -27,9 +27,9 @@ type ruleMatchKeysRule struct {
 
 // ruleMatchKeysFind runs one stored record and one candidate through the
 // shared duplicate-rule path and reports "1@<confidence>" or "0@".
-func ruleMatchKeysFind(t *testing.T, name string, rule ruleMatchKeysRule, stored, candidate map[string]string) string {
+func ruleMatchKeysFind(t *testing.T, api, name string, rule ruleMatchKeysRule, stored, candidate map[string]string) string {
 	t.Helper()
-	org := storage.OrgState{APIVersion: "67.0", Objects: map[string]storage.ObjectState{}}
+	org := storage.OrgState{APIVersion: api, Objects: map[string]storage.ObjectState{}}
 	storage.EnsureStandardObject(&org, rule.Object)
 	storage.EnsureStandardObject(&org, "Account")
 	state := org.Objects[rule.Object]
@@ -129,7 +129,12 @@ func TestDuplicateRuleMatchKeysNativeRows(t *testing.T) {
 		t.Fatal("invalid native row header")
 	}
 	seen := map[string]bool{}
-	got := map[string]string{}
+	seenEarlier := map[string]bool{}
+	type apiCase struct {
+		api string
+		id  string
+	}
+	got := map[apiCase]string{}
 	exact, total := 0, 0
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 5)
@@ -146,14 +151,16 @@ func TestDuplicateRuleMatchKeysNativeRows(t *testing.T) {
 			t.Fatalf("%s: %v", cells[3], err)
 		}
 		id := cells[3]
-		if _, ok := got[id]; !ok {
+		key := apiCase{api: cells[0], id: id}
+		if _, ok := got[key]; !ok {
 			rule, ok := cases.Rules[row.Rule]
 			if !ok {
 				t.Fatalf("%s: unknown rule %s", id, row.Rule)
 			}
-			got[id] = ruleMatchKeysFind(t, row.Rule, rule, row.Stored, row.Candidate)
-			if earlier, ok := initialKeyedEarlierResults[id]; ok {
+			got[key] = ruleMatchKeysFind(t, key.api, row.Rule, rule, row.Stored, row.Candidate)
+			if earlier, ok := initialKeyedEarlierResults[id]; ok && !seenEarlier[id] {
 				checkEarlierInitialKeyedResult(t, rule, row.Stored, row.Candidate, earlier)
+				seenEarlier[id] = true
 			}
 		}
 		total++
@@ -164,15 +171,15 @@ func TestDuplicateRuleMatchKeysNativeRows(t *testing.T) {
 				t.Errorf("%s: residual %s now equals the native row; remove it", id, residual)
 			}
 			want = residual
-		} else if got[id] == row.Find {
+		} else if got[key] == row.Find {
 			exact++
 		}
-		if got[id] != want {
-			t.Errorf("%s/%s/%s %s: native %s, want %s, got %s", cells[0], cells[1], cells[2], id, row.Find, want, got[id])
+		if got[key] != want {
+			t.Errorf("%s/%s/%s %s: native %s, want %s, got %s", cells[0], cells[1], cells[2], id, row.Find, want, got[key])
 		}
 	}
 	for id := range initialKeyedEarlierResults {
-		if _, ok := got[id]; !ok {
+		if !seenEarlier[id] {
 			t.Errorf("missing initial-keyed native row %s", id)
 		}
 	}
@@ -181,7 +188,7 @@ func TestDuplicateRuleMatchKeysNativeRows(t *testing.T) {
 			t.Errorf("unused residual %s", id)
 		}
 	}
-	t.Logf("%d of %d observations equal native (%d pairs)", exact, total, len(got))
+	t.Logf("%d of %d observations equal native (%d API/case pairs)", exact, total, len(got))
 }
 
 // The key of each item follows the AND groups of the rule's filter: a First
@@ -260,15 +267,15 @@ func TestDuplicateRuleMatchKeysUncapturedShapesKeepMain(t *testing.T) {
 	for _, c := range firsts {
 		person := map[string]string{"FirstName": c.a, "LastName": "Zorwick", "Email": "probe@fixture.example", "Phone": "4155550123"}
 		other := map[string]string{"FirstName": c.b, "LastName": "Zorwick", "Email": "probe@fixture.example", "Phone": "4155550123"}
-		if got := ruleMatchKeysFind(t, "ExactLast", exactLast, person, other); got != c.exactLast {
+		if got := ruleMatchKeysFind(t, "67.0", "ExactLast", exactLast, person, other); got != c.exactLast {
 			t.Errorf("first name and exact last name %s/%s: got %s, origin/main %s", c.a, c.b, got, c.exactLast)
 		}
-		if got := ruleMatchKeysFind(t, "WithPhone", withPhone, person, other); got != c.phone {
+		if got := ruleMatchKeysFind(t, "67.0", "WithPhone", withPhone, person, other); got != c.phone {
 			t.Errorf("first name and phone %s/%s: got %s, origin/main %s", c.a, c.b, got, c.phone)
 		}
 		stored := map[string]string{"FirstName": c.a, "LastName": "Harlow", "Company": "Zqbeacon", "Title": "Director"}
 		candidate := map[string]string{"FirstName": c.b, "LastName": "Harlow", "Company": "Zqbeacon", "Title": "Director"}
-		if got := ruleMatchKeysFind(t, "Standard_Lead_Match_Rule_v1_0", lead, stored, candidate); got != c.leadCo {
+		if got := ruleMatchKeysFind(t, "67.0", "Standard_Lead_Match_Rule_v1_0", lead, stored, candidate); got != c.leadCo {
 			t.Errorf("standard Lead company path %s/%s: got %s, origin/main %s", c.a, c.b, got, c.leadCo)
 		}
 	}
@@ -341,7 +348,7 @@ func TestStandardEmailPathSurnamePanelsHoldForAnyFirstName(t *testing.T) {
 					misses++
 				}
 				for _, first := range []string{"Brannock", "Brannok", ""} {
-					got := ruleMatchKeysFind(t, names[p["obj"]], rules[p["obj"]], record("Brannock", p["seed"]), record(first, p["cand"]))
+					got := ruleMatchKeysFind(t, "67.0", names[p["obj"]], rules[p["obj"]], record("Brannock", p["seed"]), record(first, p["cand"]))
 					if (got != "0@") != native {
 						t.Errorf("%s %s/%s candidate first name %q: got %s, native match %v", p["method"], p["seed"], p["cand"], first, got, native)
 					}
@@ -387,7 +394,7 @@ func TestDuplicateRuleMatchKeysCrossObjectAndLetterlessKeepMain(t *testing.T) {
 	for _, c := range []struct{ a, b, want string }{{"42", "97", "1@88.0"}, {"王", "42", "1@88.0"}} {
 		stored := map[string]string{"FirstName": "Dana", "LastName": c.a, "Email": "probe@fixture.example"}
 		candidate := map[string]string{"FirstName": "Dana", "LastName": c.b, "Email": "probe@fixture.example"}
-		if got := ruleMatchKeysFind(t, "Either", either, stored, candidate); got != c.want {
+		if got := ruleMatchKeysFind(t, "67.0", "Either", either, stored, candidate); got != c.want {
 			t.Errorf("letterless last name %s/%s: got %s, origin/main %s", c.a, c.b, got, c.want)
 		}
 	}
@@ -403,9 +410,9 @@ func TestFirstNameInitialKeyedCapsInput(t *testing.T) {
 }
 
 // NATIVE standard_first_names/org.tsv (C9 c9s1, c9s2): the standard Contact
-// rule over 68 first names under one last name and email address, API 62.0
-// and 67.0, anonymous and @IsTest, two repeats. Every directed pair must give
-// the native verdict and confidence: Name Variant pairs and equal Metaphone 3
+// rule over 68 first names under one last name and email address, APIs 50.0
+// through 68.0, anonymous and @IsTest, two repeats. Every directed pair must
+// give the native verdict and confidence: Name Variant pairs and equal Metaphone 3
 // codes score 100, Jaro-Winkler from 0.85 scores (200 + s) / 3 ("Mark" finds
 // "Mary" at 96, "Patrick" "Patricia" at 98), and the variant table is not
 // transitive ("Edward" does not find "Theodore", "Bob" does not find "Bill").
@@ -426,24 +433,37 @@ func TestStandardFirstNameNativePanels(t *testing.T) {
 	}
 	const digits = "0123456789abcdefghijklmnopqrstuvwxyz"
 	rows := surnameTable(t, dir, "org.tsv")
-	if len(rows) != 16 {
+	const versionCount = 68 - 50 + 1
+	if len(rows) != versionCount*8 {
 		t.Fatalf("%d observations", len(rows))
 	}
 	rule := ruleMatchKeysRule{Object: "Contact"}
-	seen := map[string]string{}
+	observations := map[string]string{}
+	seen := map[string]bool{}
+	checked := map[string]bool{}
 	pairs, matches := 0, 0
 	for _, row := range rows {
 		c, ok := cases[row["method"]]
 		if !ok || c.Rule != "Standard_Contact_Duplicate_Rule" || c.Object != "Contact" {
 			t.Fatalf("unknown case %v", row)
 		}
-		if first, ok := seen[row["method"]]; ok {
-			if first != row["observation"] {
-				t.Fatalf("%s: observations differ", row["method"])
-			}
+		api, method := row["api"], row["method"]
+		version, err := strconv.Atoi(strings.TrimSuffix(api, ".0"))
+		key := strings.Join([]string{api, row["route"], row["repeat"], method}, "/")
+		if err != nil || version < 50 || version > 68 || api != strconv.Itoa(version)+".0" ||
+			(row["route"] != "anonymous" && row["route"] != "istest") ||
+			(row["repeat"] != "1" && row["repeat"] != "2") || row["group"] != "c9s" || seen[key] {
+			t.Fatalf("invalid or duplicate observation %s", key)
+		}
+		seen[key] = true
+		if prior, ok := observations[method]; ok && prior != row["observation"] {
+			t.Fatalf("%s: observations differ", key)
+		}
+		observations[method] = row["observation"]
+		if checked[api+"/"+method] {
 			continue
 		}
-		seen[row["method"]] = row["observation"]
+		checked[api+"/"+method] = true
 		count, body, _ := strings.Cut(row["observation"], ":")
 		if count != strconv.Itoa(len(c.Values)) {
 			t.Fatalf("%s: %s values", row["method"], count)
@@ -472,13 +492,13 @@ func TestStandardFirstNameNativePanels(t *testing.T) {
 					matches++
 				}
 				pairs++
-				if got := ruleMatchKeysFind(t, "Standard_Contact_Match_Rule_v1_1", rule, record(existing), record(candidate)); got != want {
-					t.Errorf("%s %s finds %s: got %s, native %s", row["method"], candidate, existing, got, want)
+				if got := ruleMatchKeysFind(t, api, "Standard_Contact_Match_Rule_v1_1", rule, record(existing), record(candidate)); got != want {
+					t.Errorf("%s %s %s finds %s: got %s, native %s", api, method, candidate, existing, got, want)
 				}
 			}
 		}
 	}
-	if len(seen) != 2 || pairs != 35*35+33*33 || matches != 89+71 {
-		t.Fatalf("%d cases, %d pairs, %d native matches", len(seen), pairs, matches)
+	if len(checked) != 2*versionCount || pairs != versionCount*(35*35+33*33) || matches != versionCount*(89+71) {
+		t.Fatalf("%d API/case combinations, %d pairs, %d native matches", len(checked), pairs, matches)
 	}
 }

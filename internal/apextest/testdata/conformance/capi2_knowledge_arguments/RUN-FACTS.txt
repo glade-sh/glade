@@ -1,0 +1,18 @@
+Salesforce native capture on 2026-12-06.
+Developer scratch org with Knowledge and Lightning Knowledge enabled.
+Deployed one synthetic @IsTest class per source API version and ran its methods
+in data-siloed tests. Replayed the three Knowledge methods at maxResults=1
+using the existing argument cases. Caught exceptions report type and message.
+UserInfo.getUserId() was normalized to {userId}. The two uncatchable missing
+test result failures ran in independent methods and record the message without
+the Apex test runner's assertion prefix.
+
+Prefix cases used the ordered 785 inputs in the adjacent
+capi2_argument_prefixes/prefixes.json, at most 100 per test method. Each
+prefix was followed by 000000000001. The trending methods registered an empty
+test result in prefix probes to capture the argument check independently of the
+missing result failure. Results list prefixes for which the probed parameter
+did not produce an illegal-value exception, in candidate order.
+
+Added 29 cases at each API from 50.0 through 61.0 and 63.0 through 66.0.
+The same capture reproduced the existing rows at 62.0, 67.0, and 68.0.

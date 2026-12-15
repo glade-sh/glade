@@ -1,0 +1,14 @@
+Batch cap50-062 recapture, 2026-12-06 UTC
+One-day Developer scratch org, CLI transport API 68.0.
+Source API versions were applied to the Apex and Flow metadata.
+The isTest, committed record-triggered async, one-time scheduled, and
+committed CDC async routes reused the checked-in synthetic fixtures.
+The record-triggering objects, classes, and Flow names were made distinct
+for each source version. The original Probe__c field permissions were
+preserved. One CDC-selected synthetic entity was reused after the scratch
+org reached its selected-entity limit.
+Scheduled runs used the org's local time. Native scheduled observations
+used AutomatedProcess through API 52.0 and Standard from API 53.0.
+The observation permission set granted readback access only.
+Rows added: 68. The original rows remain in their original order.
+Cleanup: scratch org deletion verified in the Dev Hub.

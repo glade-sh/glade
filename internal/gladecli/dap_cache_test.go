@@ -5,9 +5,9 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +20,32 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
+
+func TestDAPSlackCatalogSurvivesRepeatedStartupAndOverlay(t *testing.T) {
+	root := t.TempDir()
+	writeTestProject(t, root)
+	writeTestFile(t, filepath.Join(root, "force-app", "main", "slackapps", "Example.slackapp"), "description: Debuggable app\n")
+	overlay := apextest.PreparedAnonymousSource{Runtime: apextest.CompiledProjectRuntime{
+		Classes: []vm.Class{{Name: "DebugOverlay"}},
+	}}
+	for attempt := 1; attempt <= 2; attempt++ {
+		_, runtime, _, _, err := loadDAPStartupStateWithIndex(context.Background(), root)
+		if err != nil {
+			t.Fatalf("startup %d: %v", attempt, err)
+		}
+		machine := vm.New(nil)
+		if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
+			t.Fatal(err)
+		}
+		if err := overlay.RegisterRuntime(machine); err != nil {
+			t.Fatal(err)
+		}
+		apps := machine.LocalSlackApps()
+		if len(apps) != 1 || apps[0].Name != "Example" {
+			t.Fatalf("startup %d after anonymous overlay: local Slack apps = %v", attempt, apps)
+		}
+	}
+}
 
 func TestLoadDAPStartupStateCachesReusesAndInvalidates(t *testing.T) {
 	if testing.Short() {
@@ -134,6 +160,64 @@ func readDAPCacheEntry(t *testing.T, path string) startupcache.Entry {
 	return entry
 }
 
+func TestDAPRebuildsSnapshotWithoutDeploymentOrdinals(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"first","default":true},{"path":"second"}],"sourceApiVersion":"67.0"}`)
+	names := []string{"ZebraReview__c", "AlphaReview__c"}
+	for i, pkg := range []string{"first", "second"} {
+		name := names[i]
+		writeTestFile(t, filepath.Join(root, pkg, "main/default/objects", name, name+".object-meta.xml"),
+			`<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Example</label><pluralLabel>Examples</pluralLabel></CustomObject>`)
+	}
+	if _, _, _, err := loadDAPStartupState(root); err != nil {
+		t.Fatal(err)
+	}
+	entry := readDAPCacheEntry(t, filepath.Join(root, ".glade/dap/startup.json"))
+	for i, name := range names {
+		obj := entry.Org.Objects[name]
+		if got := obj.Definition.DeploymentOrdinal; got != i+1 {
+			t.Fatalf("cold %s ordinal = %d, want %d", name, got, i+1)
+		}
+		obj.Definition.DeploymentOrdinal = 0
+		entry.Org.Objects[name] = obj
+	}
+	// Version 31 used the same snapshot layout without deployment ordinals.
+	entry.Version = 31
+	if err := startupcache.Write(&entry, startupcache.SubdirDAP); err != nil {
+		t.Fatal(err)
+	}
+	program, err := vm.CompileAnonymous(`
+		List<String> names = new List<String>();
+		for (String key : Schema.getGlobalDescribe().keySet()) {
+			if (key == 'zebrareview__c' || key == 'alphareview__c') names.add(key);
+		}
+		System.assertEquals('zebrareview__c,alphareview__c', String.join(names, ','));
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, phase := range []string{"legacy", "warm"} {
+		org, _, _, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, name := range names {
+			if got := org.Objects[name].Definition.DeploymentOrdinal; got != i+1 {
+				t.Fatalf("%s %s ordinal = %d, want %d", phase, name, got, i+1)
+			}
+		}
+		if (index == nil) != (phase == "warm") {
+			t.Fatalf("%s cache hit = %t", phase, index == nil)
+		}
+		machine := vm.New(nil)
+		machine.SetOrg(&org)
+		if _, err := machine.Execute(program); err != nil {
+			t.Fatalf("%s global describe: %v", phase, err)
+		}
+	}
+}
+
 func TestDAPRejectsPriorCacheVersions(t *testing.T) {
 	if testing.Short() {
 		t.Skip("infrastructure test; full suite runs in acceptance lanes")
@@ -152,7 +236,7 @@ func TestDAPRejectsPriorCacheVersions(t *testing.T) {
 	if !ok {
 		t.Fatal("cold project is missing the custom Email field")
 	}
-	for _, version := range []int{4, 5, 6, 18, 19, 20, 23, 24, 25, 27, 29, 30, 31, 32} {
+	for _, version := range []int{4, 5, 6, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 37, 38, 39, 40, 41} {
 		t.Run(fmt.Sprint(version), func(t *testing.T) {
 			if _, _, _, err := loadDAPStartupState(root); err != nil {
 				t.Fatal(err)
@@ -213,33 +297,10 @@ func TestDAPLaunchRejectsMissingNamespacedFieldAfterCacheUpgrade(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			inR, inW := io.Pipe()
-			defer inW.Close()
-			outR, outW := io.Pipe()
-			defer outR.Close()
-			done := make(chan error, 1)
-			go func() {
-				defer outW.Close()
-				done <- runDAP(context.Background(), []string{"--project", root}, inR, outW)
-			}()
-			messages := make(chan map[string]any, 16)
-			go readDAPMessages(t, outR, messages)
-			writeDAPRequest(t, inW, dap.CommandInitialize, 1, nil)
-			writeDAPRequest(t, inW, dap.CommandLaunch, 2, map[string]any{"source": body})
-			writeDAPRequest(t, inW, dap.CommandConfigurationDone, 3, nil)
-			output := waitForDAPTerminatedAndStderr(t, messages)
-			writeDAPRequest(t, inW, dap.CommandDisconnect, 4, nil)
-			_ = inW.Close()
-			select {
-			case err := <-done:
-				if err != nil {
-					t.Fatal(err)
-				}
-			case <-time.After(dapTestTimeout):
-				t.Fatal("DAP server did not stop")
-			}
-			if !strings.Contains(output, want) {
-				t.Fatalf("DAP stderr = %q, want %q", output, want)
+			request := dap.LaunchRequest{AnonymousBody: body}
+			err := handleDAPLaunch(t.Context(), dap.NewHandler(dap.Snapshot{}), request, root, "", false)
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Fatalf("DAP launch error = %v, want %q", err, want)
 			}
 		})
 	}
@@ -576,5 +637,130 @@ func TestDAPCacheUpgradeScratchOrgSettings(t *testing.T) {
 			load(true)
 			load(false)
 		})
+	}
+}
+
+func TestDAPCachedHelperHeap(t *testing.T) {
+	const api = "67.0"
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}],"sourceApiVersion":"67.0"}`)
+	path := filepath.Join(root, "force-app", "main", "classes", "HeapHelper.cls")
+	writeTestFile(t, path, `public class HeapHelper {
+public static void touch() {}
+public static void second() {}
+public static void third() {}
+}`)
+	writeTestFile(t, path+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>`)
+	const body = `
+HeapHelper.touch();
+HeapHelper.touch();
+Integer bytes = Limits.getHeapSize();`
+	source, err := launchSource(dap.LaunchRequest{Program: body})
+	if err != nil || source != body {
+		t.Fatalf("inline source = %q, want %q; err = %v", source, body, err)
+	}
+	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, cold := range []bool{true, false} {
+		_, runtime, _, index, err := loadDAPStartupStateWithIndex(context.Background(), root)
+		if err != nil || (index != nil) != cold {
+			t.Fatalf("load DAP (cold=%t): index present=%t err=%v", cold, index != nil, err)
+		}
+		machine := vm.New(nil)
+		machine.SetToolingExecuteAnonymous(true)
+		if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
+			t.Fatal(err)
+		}
+		result, err := machine.Execute(program)
+		if got := result.Vars["bytes"].Int; err != nil || got != 184 {
+			t.Errorf("cold=%t: sampled %d bytes, want 184; err=%v", cold, got, err)
+		}
+	}
+}
+
+func TestDAPInsertUsesVerifiedProjectSnapshot(t *testing.T) {
+	const accountFactory = "public class Factory { public static Account build() { return new Account(Name='Snapshot'); } }"
+	const providerFactory = "public class Factory { public static AuthProvider build() { return new AuthProvider(); } }"
+	const body = "insert Factory.build();"
+	t.Run("accept", func(t *testing.T) { testDAPInsertSnapshot(t, accountFactory, providerFactory, body, false) })
+	t.Run("reject", func(t *testing.T) { testDAPInsertSnapshot(t, providerFactory, accountFactory, body, true) })
+}
+
+func TestDAPInsertUsesVerifiedClassBody(t *testing.T) {
+	const factory = "public class Factory { public static void hint() { %s link; Snapshot__c row = new Snapshot__c(Link__c = link.Id); } }"
+	account := fmt.Sprintf(factory, "Account")
+	provider := fmt.Sprintf(factory, "AuthProvider")
+	const body = "Snapshot__c row = null; if (false) { insert row.Link__r; }"
+	t.Run("accept", func(t *testing.T) { testDAPInsertSnapshot(t, account, provider, body, false) })
+	t.Run("reject", func(t *testing.T) { testDAPInsertSnapshot(t, provider, account, body, true) })
+}
+
+func testDAPInsertSnapshot(t *testing.T, before, after, body string, reject bool) {
+	t.Helper()
+
+	t.Setenv("GLADE_HOME", t.TempDir())
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`)
+	class := filepath.Join(root, "force-app/main/classes/Factory.cls")
+	writeTestFile(t, class, before)
+	if _, _, _, err := loadDAPStartupState(root); err != nil {
+		t.Fatal(err)
+	}
+	previous := dapStartupLoader
+	dapStartupLoader = func(ctx context.Context, root string, launch *dap.LaunchRequest) dapStartup {
+		state := previous(ctx, root, launch)
+		if state.err == nil {
+			state.err = os.WriteFile(class, []byte(after), 0o600)
+		}
+		return state
+	}
+	t.Cleanup(func() { dapStartupLoader = previous })
+
+	launch := dap.LaunchRequest{AnonymousBody: body + " System.debug('snapshot inserted');"}
+	output, err := runDAPLaunchForTest(t, root, launch)
+	if reject {
+		if err == nil || !strings.Contains(err.Error(), "DML operation Insert not allowed on AuthProvider") {
+			t.Fatalf("launch error = %v, want AuthProvider compile error", err)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(output, "USER_DEBUG|snapshot inserted\n") {
+		t.Fatal("verified Account factory did not execute")
+	}
+}
+
+// Return startup errors to callers that assert compile-time rejection. Once the
+// session starts, any execution error is a test failure.
+func runDAPLaunchForTest(t *testing.T, root string, launch dap.LaunchRequest) ([]string, error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), dapTestTimeout)
+	defer cancel()
+	handler := dap.NewHandler(dap.Snapshot{})
+	if err := handleDAPLaunch(ctx, handler, launch, root, "", true); err != nil {
+		return nil, err
+	}
+	handler.Handle(dap.Request{Command: dap.CommandConfigurationDone})
+	var output []string
+	for {
+		select {
+		case event := <-handler.Events():
+			switch event.Event {
+			case "output":
+				body := event.Body.(map[string]any)
+				if body["category"] == "stderr" {
+					t.Fatalf("execution error: %v", body["output"])
+				}
+				output = append(output, body["output"].(string))
+			case "terminated":
+				return output, nil
+			}
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
 	}
 }

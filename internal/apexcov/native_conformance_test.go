@@ -48,6 +48,19 @@ func readNativeRows(t *testing.T) []nativeRow {
 	return rows
 }
 
+func nativeCoverageAPIs(rows []nativeRow) []string {
+	seen := map[string]bool{"62.0": true, "67.0": true}
+	for _, row := range rows {
+		seen[row.api] = true
+	}
+	apis := make([]string, 0, len(seen))
+	for api := range seen {
+		apis = append(apis, api)
+	}
+	sort.Strings(apis)
+	return apis
+}
+
 func parseLines(t *testing.T, s string) []int {
 	t.Helper()
 	if s == "" {
@@ -137,7 +150,7 @@ func buildTimeline(t *testing.T, rows []nativeRow, api string) aggTimeline {
 // NATIVE executable-line map test_runner_coverage/org.tsv agg rows, API 62.0 and 67.0
 func TestExecutableLinesNative(t *testing.T) {
 	rows := readNativeRows(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeCoverageAPIs(rows) {
 		first := map[string]nativeRow{}
 		for _, r := range rows {
 			if r.api == api && r.kind == "agg" {
@@ -209,7 +222,7 @@ func TestTestClassesHaveNoCoverageNative(t *testing.T) {
 // NATIVE aggregate rows are the union of distinct covered lines across runs.
 func TestUnionNative(t *testing.T) {
 	rows := readNativeRows(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeCoverageAPIs(rows) {
 		tl := buildTimeline(t, rows, api)
 		final := func(class string) Lines {
 			var out Lines
@@ -274,7 +287,7 @@ var cliClass = regexp.MustCompile(`^(\w+):(\d+)/(\d+)=(\d+)$`)
 // half up, both weight by lines rather than averaging classes.
 func TestPercentNative(t *testing.T) {
 	rows := readNativeRows(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeCoverageAPIs(rows) {
 		tl := buildTimeline(t, rows, api)
 		checked := 0
 		for _, r := range rows {
@@ -343,15 +356,15 @@ func TestPercentNative(t *testing.T) {
 var deployCov = regexp.MustCompile(`coverage=(\S*) warnings=(.*)$`)
 var deployStatus = regexp.MustCompile(`^status=(\w+) `)
 
-// NATIVE deployment gates, API 67.0, one fresh org per scenario.
+// NATIVE deployment gates, with isolated metadata for each scenario.
 func TestDeployGateNative(t *testing.T) {
 	rows := readNativeRows(t)
-	n := 0
+	countsByAPI := map[string]int{}
 	for _, r := range rows {
 		if r.kind != "deploy" {
 			continue
 		}
-		n++
+		countsByAPI[r.api]++
 		status := deployStatus.FindStringSubmatch(r.detail)[1]
 		m := deployCov.FindStringSubmatch(r.detail)
 		var parts []Counts
@@ -406,7 +419,13 @@ func TestDeployGateNative(t *testing.T) {
 			}
 		}
 	}
-	if n != 9 {
-		t.Fatalf("deploy rows = %d", n)
+	for _, api := range nativeCoverageAPIs(rows) {
+		want := 9
+		if api == "62.0" { // The original 62.0 capture did not include deployment gates.
+			want = 0
+		}
+		if count := countsByAPI[api]; count != want {
+			t.Errorf("API %s deploy rows = %d, want %d", api, count, want)
+		}
 	}
 }

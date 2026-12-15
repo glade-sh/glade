@@ -74,10 +74,10 @@ func TestCommunityCaseCompileUncapturedNeighbors(t *testing.T) {
 			}
 		})
 	}
-	api68 := AnalyzeAnonymousWithCommunityCaseDeletePolicy(typesys.Index{}, original, "68.0", true)
-	base68 := AnalyzeAnonymous(typesys.Index{}, original, "68.0")
-	if !reflect.DeepEqual(api68.Diagnostics, base68.Diagnostics) {
-		t.Fatalf("uncaptured API 68: %v vs %v", api68.Diagnostics, base68.Diagnostics)
+	historical := AnalyzeAnonymousWithCommunityCaseDeletePolicy(typesys.Index{}, original, "49.0", true)
+	baseline := AnalyzeAnonymous(typesys.Index{}, original, "49.0")
+	if !reflect.DeepEqual(historical.Diagnostics, baseline.Diagnostics) {
+		t.Fatalf("uncaptured API 49.0: %v vs %v", historical.Diagnostics, baseline.Diagnostics)
 	}
 	// The shared anonymous setup must not retain a prior request's policy.
 	_ = AnalyzeAnonymousWithCommunityCaseDeletePolicy(typesys.Index{}, original, "67.0", true)

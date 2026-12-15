@@ -49,6 +49,7 @@ func TestProcessBuilderReviewAfterShareBulkAnonymousNativeConformance(t *testing
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	loaded, err := project.Load(root)
 	if err != nil {
@@ -67,6 +68,7 @@ func TestProcessBuilderReviewAfterShareBulkAnonymousNativeConformance(t *testing
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index := processBuilderCaptureIndexForVersion(index, "FernCases", api)
 			org := orgFromIndex(index)
 			// Salesforce capture used a separately created synthetic user.
 			users := org.Objects["User"]
@@ -147,6 +149,7 @@ func TestProcessBuilderReviewAfterShareBulkNamedNativeConformance(t *testing.T) 
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
@@ -160,6 +163,7 @@ func TestProcessBuilderReviewAfterShareBulkNamedNativeConformance(t *testing.T) 
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index := processBuilderCaptureIndexForVersion(index, "FernCases", api)
 			class := "FernCases" + strings.TrimSuffix(api, ".0") + "Test"
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 			n := 0
@@ -183,7 +187,7 @@ func TestProcessBuilderReviewAfterShareBulkNamedNativeConformance(t *testing.T) 
 
 		})
 	}
-	if count != 4 {
+	if count != 38 {
 		t.Fatalf("got %d rows", count)
 	}
 }

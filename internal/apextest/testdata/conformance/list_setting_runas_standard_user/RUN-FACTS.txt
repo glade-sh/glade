@@ -1,0 +1,6 @@
+Capture date: 2026-12-06
+Source APIs: 50.0-61.0, 63.0-66.0
+Org: Developer scratch org shared by the batch, with Knowledge enabled.
+Metadata: The two existing custom settings and the four existing probe classes. All class copies used the requested source API, verified through ApexClass.ApiVersion after deployment.
+Routes: Execute anonymous captured the OBS debug payload at each API. Synchronous saved test observe captured the same payload format through a deliberate assertion.
+Repeated anonymous runs seeded the synthetic settings through the original probe.

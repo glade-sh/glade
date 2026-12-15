@@ -1,0 +1,9 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/services/data/v{api}/tooling/executeAnonymous/",
+  "query": {
+   "anonymousBody": "Contact person = new Contact(LastName = 'Probe');\nBoolean flag = person.DoNotCall;\nSystem.debug('P|fls|donotcall_read|' + flag);\n"
+  }
+ }
+}

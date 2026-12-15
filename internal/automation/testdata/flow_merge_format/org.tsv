@@ -13,3 +13,122 @@ api	route	case	observation
 67.0	istest	control	control=-1,234.5
 67.0	istest	datetime	datetime=10/28/2026, 9:14 AM
 67.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+50.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+50.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+50.0	anonymous	control	control=-1,234.5
+50.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+50.0	istest	control	control=-1,234.5
+50.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+50.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+51.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+51.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+51.0	anonymous	control	control=-1,234.5
+51.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+51.0	istest	control	control=-1,234.5
+51.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+51.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+52.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+52.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+52.0	anonymous	control	control=-1,234.5
+52.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+52.0	istest	control	control=-1,234.5
+52.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+52.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+53.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+53.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+53.0	anonymous	control	control=-1,234.5
+53.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+53.0	istest	control	control=-1,234.5
+53.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+53.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+54.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+54.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+54.0	anonymous	control	control=-1,234.5
+54.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+54.0	istest	control	control=-1,234.5
+54.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+54.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+55.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+55.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+55.0	anonymous	control	control=-1,234.5
+55.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+55.0	istest	control	control=-1,234.5
+55.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+55.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+56.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+56.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+56.0	anonymous	control	control=-1,234.5
+56.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+56.0	istest	control	control=-1,234.5
+56.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+56.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+57.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+57.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+57.0	anonymous	control	control=-1,234.5
+57.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+57.0	istest	control	control=-1,234.5
+57.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+57.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+58.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+58.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+58.0	anonymous	control	control=-1,234.5
+58.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+58.0	istest	control	control=-1,234.5
+58.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+58.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+59.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+59.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+59.0	anonymous	control	control=-1,234.5
+59.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+59.0	istest	control	control=-1,234.5
+59.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+59.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+60.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+60.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+60.0	anonymous	control	control=-1,234.5
+60.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+60.0	istest	control	control=-1,234.5
+60.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+60.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+61.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+61.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+61.0	anonymous	control	control=-1,234.5
+61.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+61.0	istest	control	control=-1,234.5
+61.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+61.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+63.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+63.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+63.0	anonymous	control	control=-1,234.5
+63.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+63.0	istest	control	control=-1,234.5
+63.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+63.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+64.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+64.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+64.0	anonymous	control	control=-1,234.5
+64.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+64.0	istest	control	control=-1,234.5
+64.0	istest	datetime	datetime=12/6/2026, 9:12 AM
+64.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+65.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+65.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+65.0	anonymous	control	control=-1,234.5
+65.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+65.0	istest	control	control=-1,234.5
+65.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+65.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+66.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+66.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+66.0	anonymous	control	control=-1,234.5
+66.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+66.0	istest	control	control=-1,234.5
+66.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+66.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)
+68.0	anonymous	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+68.0	anonymous	datetime	datetime=12/6/2026, 9:12 AM
+68.0	anonymous	control	control=-1,234.5
+68.0	istest	constant	constant=1,234.5|negative=-1,234.5|boundary=1,000|below=999.5
+68.0	istest	control	control=-1,234.5
+68.0	istest	datetime	datetime=12/6/2026, 9:13 AM
+68.0	deploy	invalid	field integrity exception: unknown ("Reject" refers to an element: "doesNotExist", which doesn't exist.)

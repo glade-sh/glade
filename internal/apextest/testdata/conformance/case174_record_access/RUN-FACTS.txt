@@ -1,0 +1,5 @@
+Captured 2026-12-06 in one plain Developer scratch org.
+Source APIs: 50.0–61.0, 63.0–66.0, 68.0. API 62.0 was replayed as a control.
+Anonymous route: probe.apex executed at each source API.
+IsTest route: the same fifteen queries in a saved test class pinned to each source API. Deployed class versions were verified through Tooling API before execution. Each test method returned the observed query outcomes through a capture assertion.
+Each API produced fifteen outcomes per route. The API 62.0 control matched the existing rows.

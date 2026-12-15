@@ -1,4 +1,1036 @@
 api	route	case	result
+50.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+50.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+50.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+50.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+50.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+50.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+50.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+50.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+50.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+50.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+50.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+50.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+50.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+50.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+50.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+50.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+50.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+50.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+50.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+50.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+50.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+50.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+50.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+50.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+50.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+50.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+50.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+50.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+50.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+50.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+50.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+50.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+50.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+50.0	istest	Price	COMPILE|Property not added until version 67.0: type
+50.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+50.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+50.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+50.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+50.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+50.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+50.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+50.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+50.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+50.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+50.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+50.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+50.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+50.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+50.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+50.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+50.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+50.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+50.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+50.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+50.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+50.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+50.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+50.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+50.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+50.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+50.0	istest	SmartDataDiscoveryMulticlassPredict	COMPILE|Property not added until version 52.0: type
+50.0	istest	SmartDataDiscoveryNumericTransformationFilter	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryNumericalImputationTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+50.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+50.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+50.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+50.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+50.0	istest	SmartDataDiscoveryTextTransformationFilter	COMPILE|Property not added until version 55.0: type
+50.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	COMPILE|Property not added until version 55.0: type
+50.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+50.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+50.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+50.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+50.0	istest	UserDetail	JSON=User|FIELD=wrong
+50.0	istest	UserSummary	JSON=User|FIELD=wrong
+51.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+51.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+51.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+51.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+51.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+51.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+51.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+51.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+51.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+51.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+51.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+51.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+51.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+51.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+51.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+51.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+51.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+51.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+51.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+51.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+51.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+51.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+51.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+51.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+51.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+51.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+51.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+51.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+51.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+51.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+51.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+51.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+51.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+51.0	istest	Price	COMPILE|Property not added until version 67.0: type
+51.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+51.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+51.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+51.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+51.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+51.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+51.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+51.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+51.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+51.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+51.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+51.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+51.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+51.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+51.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+51.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+51.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+51.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+51.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+51.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+51.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+51.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+51.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+51.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+51.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+51.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+51.0	istest	SmartDataDiscoveryMulticlassPredict	COMPILE|Property not added until version 52.0: type
+51.0	istest	SmartDataDiscoveryNumericTransformationFilter	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryNumericalImputationTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+51.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+51.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+51.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+51.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+51.0	istest	SmartDataDiscoveryTextTransformationFilter	COMPILE|Property not added until version 55.0: type
+51.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	COMPILE|Property not added until version 55.0: type
+51.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+51.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+51.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+51.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+51.0	istest	UserDetail	JSON=User|FIELD=wrong
+51.0	istest	UserSummary	JSON=User|FIELD=wrong
+52.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+52.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+52.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+52.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+52.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+52.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+52.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+52.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+52.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+52.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+52.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+52.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+52.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+52.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+52.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+52.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+52.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+52.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+52.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+52.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+52.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+52.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+52.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+52.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+52.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+52.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+52.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+52.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+52.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+52.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+52.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+52.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+52.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+52.0	istest	Price	COMPILE|Property not added until version 67.0: type
+52.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+52.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+52.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+52.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+52.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+52.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+52.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+52.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+52.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+52.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+52.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+52.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+52.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+52.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+52.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+52.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+52.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+52.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+52.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+52.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+52.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+52.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+52.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+52.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+52.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+52.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+52.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+52.0	istest	SmartDataDiscoveryNumericTransformationFilter	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryNumericalImputationTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+52.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+52.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+52.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+52.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+52.0	istest	SmartDataDiscoveryTextTransformationFilter	COMPILE|Property not added until version 55.0: type
+52.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	COMPILE|Property not added until version 55.0: type
+52.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+52.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+52.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+52.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+52.0	istest	UserDetail	JSON=User|FIELD=wrong
+52.0	istest	UserSummary	JSON=User|FIELD=wrong
+53.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+53.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+53.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+53.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+53.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+53.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+53.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+53.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+53.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+53.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+53.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+53.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+53.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+53.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+53.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+53.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+53.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+53.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+53.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+53.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+53.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+53.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+53.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+53.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+53.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+53.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+53.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+53.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+53.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+53.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+53.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+53.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+53.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+53.0	istest	Price	COMPILE|Property not added until version 67.0: type
+53.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+53.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+53.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+53.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+53.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+53.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+53.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+53.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+53.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+53.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+53.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+53.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+53.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+53.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+53.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+53.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+53.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+53.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+53.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+53.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+53.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+53.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+53.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+53.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+53.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+53.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+53.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+53.0	istest	SmartDataDiscoveryNumericTransformationFilter	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryNumericalImputationTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	COMPILE|Property not added until version 54.0: type
+53.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+53.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+53.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+53.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+53.0	istest	SmartDataDiscoveryTextTransformationFilter	COMPILE|Property not added until version 55.0: type
+53.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	COMPILE|Property not added until version 55.0: type
+53.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+53.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+53.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+53.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+53.0	istest	UserDetail	JSON=User|FIELD=wrong
+53.0	istest	UserSummary	JSON=User|FIELD=wrong
+54.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+54.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+54.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+54.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+54.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+54.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+54.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+54.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+54.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+54.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+54.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+54.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+54.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+54.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+54.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+54.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+54.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+54.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+54.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+54.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+54.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+54.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+54.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+54.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+54.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+54.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+54.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+54.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+54.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+54.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+54.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+54.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+54.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+54.0	istest	Price	COMPILE|Property not added until version 67.0: type
+54.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+54.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+54.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+54.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+54.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+54.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+54.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+54.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+54.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+54.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+54.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+54.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+54.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+54.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+54.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+54.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+54.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+54.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+54.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+54.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+54.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+54.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+54.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+54.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+54.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+54.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+54.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+54.0	istest	SmartDataDiscoveryNumericTransformationFilter	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryNumericalImputationTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+54.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+54.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+54.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+54.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+54.0	istest	SmartDataDiscoveryTextTransformationFilter	COMPILE|Property not added until version 55.0: type
+54.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	COMPILE|Property not added until version 55.0: type
+54.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+54.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+54.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+54.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+54.0	istest	UserDetail	JSON=User|FIELD=wrong
+54.0	istest	UserSummary	JSON=User|FIELD=wrong
+55.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+55.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+55.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+55.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+55.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+55.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+55.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+55.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+55.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+55.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+55.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+55.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+55.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+55.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+55.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+55.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+55.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+55.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+55.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+55.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+55.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+55.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+55.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+55.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+55.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+55.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+55.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+55.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+55.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+55.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+55.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+55.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+55.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+55.0	istest	Price	COMPILE|Property not added until version 67.0: type
+55.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+55.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+55.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+55.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+55.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+55.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+55.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+55.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+55.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+55.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+55.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+55.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+55.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+55.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+55.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+55.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+55.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+55.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+55.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+55.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+55.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+55.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+55.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+55.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+55.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+55.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+55.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+55.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+55.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+55.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+55.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+55.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+55.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+55.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+55.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+55.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+55.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+55.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+55.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+55.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+55.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+55.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+55.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+55.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+55.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+55.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+55.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+55.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+55.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+55.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+55.0	istest	UserDetail	JSON=User|FIELD=wrong
+55.0	istest	UserSummary	JSON=User|FIELD=wrong
+56.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+56.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+56.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+56.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+56.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+56.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+56.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+56.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+56.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+56.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+56.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+56.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+56.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+56.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+56.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+56.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+56.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+56.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+56.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+56.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+56.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+56.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+56.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+56.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+56.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+56.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+56.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+56.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+56.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+56.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+56.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+56.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+56.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+56.0	istest	Price	COMPILE|Property not added until version 67.0: type
+56.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+56.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+56.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+56.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+56.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+56.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+56.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+56.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+56.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+56.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+56.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+56.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+56.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+56.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+56.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+56.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+56.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+56.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+56.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+56.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+56.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+56.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+56.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+56.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+56.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+56.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+56.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+56.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+56.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+56.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+56.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+56.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+56.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+56.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+56.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+56.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+56.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+56.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+56.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+56.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+56.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+56.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+56.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+56.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+56.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+56.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+56.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+56.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+56.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+56.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+56.0	istest	UserDetail	JSON=User|FIELD=wrong
+56.0	istest	UserSummary	JSON=User|FIELD=wrong
+57.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+57.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+57.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+57.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+57.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+57.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+57.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+57.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+57.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+57.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+57.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+57.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+57.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+57.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+57.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+57.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+57.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+57.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+57.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+57.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+57.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+57.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+57.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+57.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+57.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+57.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+57.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+57.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+57.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+57.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+57.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+57.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+57.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+57.0	istest	Price	COMPILE|Property not added until version 67.0: type
+57.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+57.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+57.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+57.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+57.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+57.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+57.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+57.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+57.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+57.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+57.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+57.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+57.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+57.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+57.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+57.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+57.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+57.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+57.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+57.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+57.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+57.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+57.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+57.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+57.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+57.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+57.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+57.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+57.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+57.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+57.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+57.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+57.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+57.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+57.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+57.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+57.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+57.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+57.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+57.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+57.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+57.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+57.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+57.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+57.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+57.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+57.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+57.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+57.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+57.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+57.0	istest	UserDetail	JSON=User|FIELD=wrong
+57.0	istest	UserSummary	JSON=User|FIELD=wrong
+58.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+58.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+58.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+58.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+58.0	istest	CdpMlBinaryClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+58.0	istest	CdpMlGenericPredictionResult	COMPILE|Property not added until version 59.0: type
+58.0	istest	CdpMlMulticlassClassificationPredictionResult	COMPILE|Property not added until version 59.0: type
+58.0	istest	CdpMlRegressionPredictionResult	COMPILE|Property not added until version 59.0: type
+58.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+58.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+58.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+58.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+58.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+58.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+58.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+58.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+58.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+58.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+58.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+58.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+58.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+58.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+58.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+58.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+58.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+58.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+58.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+58.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+58.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+58.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+58.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+58.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+58.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+58.0	istest	Price	COMPILE|Property not added until version 67.0: type
+58.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+58.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+58.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+58.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+58.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+58.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+58.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+58.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+58.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+58.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+58.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+58.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+58.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+58.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+58.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+58.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+58.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+58.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+58.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+58.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+58.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+58.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+58.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+58.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+58.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+58.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+58.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+58.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+58.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+58.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+58.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+58.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+58.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+58.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+58.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+58.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+58.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+58.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+58.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+58.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+58.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+58.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+58.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+58.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+58.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+58.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+58.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+58.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+58.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+58.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+58.0	istest	UserDetail	JSON=User|FIELD=wrong
+58.0	istest	UserSummary	JSON=User|FIELD=wrong
+59.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+59.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+59.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+59.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+59.0	istest	CdpMlBinaryClassificationPredictionResult	JSON=BinaryClassification|FIELD=CausalAttribution
+59.0	istest	CdpMlGenericPredictionResult	JSON=Generic|FIELD=BinaryClassification
+59.0	istest	CdpMlMulticlassClassificationPredictionResult	JSON=MulticlassClassification|FIELD=BinaryClassification
+59.0	istest	CdpMlRegressionPredictionResult	JSON=Regression|FIELD=BinaryClassification
+59.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+59.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+59.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+59.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+59.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+59.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+59.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+59.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+59.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+59.0	istest	ExternalLearningOutput	COMPILE|Property not added until version 60.0: type
+59.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+59.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+59.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+59.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+59.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+59.0	istest	LearningCourseOutput	COMPILE|Property not added until version 60.0: type
+59.0	istest	LearningProgramOutput	COMPILE|Property not added until version 60.0: type
+59.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+59.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+59.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+59.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+59.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+59.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+59.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+59.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+59.0	istest	Price	COMPILE|Property not added until version 67.0: type
+59.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+59.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+59.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+59.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+59.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+59.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+59.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+59.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+59.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+59.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+59.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+59.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+59.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+59.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+59.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+59.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+59.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+59.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+59.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+59.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+59.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+59.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+59.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+59.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+59.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+59.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+59.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+59.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+59.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+59.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+59.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+59.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+59.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+59.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+59.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+59.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+59.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+59.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+59.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+59.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+59.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+59.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+59.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+59.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+59.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+59.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+59.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+59.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+59.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+59.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+59.0	istest	UserDetail	JSON=User|FIELD=wrong
+59.0	istest	UserSummary	JSON=User|FIELD=wrong
+60.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+60.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+60.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+60.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+60.0	istest	CdpMlBinaryClassificationPredictionResult	JSON=BinaryClassification|FIELD=CausalAttribution
+60.0	istest	CdpMlGenericPredictionResult	JSON=Generic|FIELD=BinaryClassification
+60.0	istest	CdpMlMulticlassClassificationPredictionResult	JSON=MulticlassClassification|FIELD=BinaryClassification
+60.0	istest	CdpMlRegressionPredictionResult	JSON=Regression|FIELD=BinaryClassification
+60.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+60.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+60.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+60.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+60.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+60.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+60.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+60.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+60.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+60.0	istest	ExternalLearningOutput	JSON=ExternalLearning|FIELD=wrong
+60.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+60.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+60.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+60.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+60.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+60.0	istest	LearningCourseOutput	JSON=LearningCourse|FIELD=wrong
+60.0	istest	LearningProgramOutput	JSON=LearningProgram|FIELD=wrong
+60.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+60.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+60.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+60.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+60.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+60.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+60.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+60.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+60.0	istest	Price	COMPILE|Property not added until version 67.0: type
+60.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+60.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+60.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+60.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+60.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+60.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+60.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+60.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+60.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+60.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+60.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+60.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+60.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+60.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+60.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+60.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+60.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+60.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+60.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+60.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+60.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+60.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+60.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+60.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+60.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+60.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+60.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+60.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+60.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+60.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+60.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+60.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+60.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+60.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+60.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+60.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+60.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+60.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+60.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+60.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+60.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+60.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+60.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+60.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+60.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+60.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+60.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+60.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+60.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+60.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+60.0	istest	UserDetail	JSON=User|FIELD=wrong
+60.0	istest	UserSummary	JSON=User|FIELD=wrong
+61.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+61.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+61.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+61.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+61.0	istest	CdpMlBinaryClassificationPredictionResult	JSON=BinaryClassification|FIELD=CausalAttribution
+61.0	istest	CdpMlGenericPredictionResult	JSON=Generic|FIELD=BinaryClassification
+61.0	istest	CdpMlMulticlassClassificationPredictionResult	JSON=MulticlassClassification|FIELD=BinaryClassification
+61.0	istest	CdpMlRegressionPredictionResult	JSON=Regression|FIELD=BinaryClassification
+61.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+61.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+61.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+61.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+61.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+61.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+61.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+61.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+61.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+61.0	istest	ExternalLearningOutput	JSON=ExternalLearning|FIELD=wrong
+61.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+61.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+61.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+61.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+61.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+61.0	istest	LearningCourseOutput	JSON=LearningCourse|FIELD=wrong
+61.0	istest	LearningProgramOutput	JSON=LearningProgram|FIELD=wrong
+61.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+61.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+61.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+61.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+61.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+61.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+61.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+61.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+61.0	istest	Price	COMPILE|Property not added until version 67.0: type
+61.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+61.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+61.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+61.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+61.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+61.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+61.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+61.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+61.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+61.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+61.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+61.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+61.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+61.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+61.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+61.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+61.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+61.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+61.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+61.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+61.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+61.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+61.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+61.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+61.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+61.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+61.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+61.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+61.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+61.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+61.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+61.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+61.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+61.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+61.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+61.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+61.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+61.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+61.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+61.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+61.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+61.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+61.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+61.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+61.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+61.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+61.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+61.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+61.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+61.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+61.0	istest	UserDetail	JSON=User|FIELD=wrong
+61.0	istest	UserSummary	JSON=User|FIELD=wrong
 62.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
 62.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
 62.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
@@ -85,6 +1117,350 @@ api	route	case	result
 62.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
 62.0	istest	UserDetail	JSON=User|FIELD=wrong
 62.0	istest	UserSummary	JSON=User|FIELD=wrong
+63.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+63.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+63.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+63.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+63.0	istest	CdpMlBinaryClassificationPredictionResult	JSON=BinaryClassification|FIELD=CausalAttribution
+63.0	istest	CdpMlGenericPredictionResult	JSON=Generic|FIELD=BinaryClassification
+63.0	istest	CdpMlMulticlassClassificationPredictionResult	JSON=MulticlassClassification|FIELD=BinaryClassification
+63.0	istest	CdpMlRegressionPredictionResult	JSON=Regression|FIELD=BinaryClassification
+63.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+63.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+63.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+63.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+63.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+63.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+63.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+63.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+63.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+63.0	istest	ExternalLearningOutput	JSON=ExternalLearning|FIELD=wrong
+63.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+63.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+63.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+63.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+63.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+63.0	istest	LearningCourseOutput	JSON=LearningCourse|FIELD=wrong
+63.0	istest	LearningProgramOutput	JSON=LearningProgram|FIELD=wrong
+63.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+63.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+63.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+63.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+63.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+63.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+63.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+63.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+63.0	istest	Price	COMPILE|Property not added until version 67.0: type
+63.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+63.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+63.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+63.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+63.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+63.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+63.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+63.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+63.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+63.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+63.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+63.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+63.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+63.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+63.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+63.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+63.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+63.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+63.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+63.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+63.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+63.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+63.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+63.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+63.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+63.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+63.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+63.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+63.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+63.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+63.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+63.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+63.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+63.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+63.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+63.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+63.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+63.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+63.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+63.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+63.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+63.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+63.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+63.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+63.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+63.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+63.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+63.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+63.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+63.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+63.0	istest	UserDetail	JSON=User|FIELD=wrong
+63.0	istest	UserSummary	JSON=User|FIELD=wrong
+64.0	istest	AmazonMSKRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+64.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+64.0	istest	BigQueryRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+64.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+64.0	istest	CdpMlBinaryClassificationPredictionResult	JSON=BinaryClassification|FIELD=CausalAttribution
+64.0	istest	CdpMlGenericPredictionResult	JSON=Generic|FIELD=BinaryClassification
+64.0	istest	CdpMlMulticlassClassificationPredictionResult	JSON=MulticlassClassification|FIELD=BinaryClassification
+64.0	istest	CdpMlRegressionPredictionResult	JSON=Regression|FIELD=BinaryClassification
+64.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+64.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+64.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+64.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+64.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+64.0	istest	DatabricksInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+64.0	istest	DatabricksRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+64.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+64.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+64.0	istest	ExternalLearningOutput	JSON=ExternalLearning|FIELD=wrong
+64.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+64.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+64.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+64.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+64.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+64.0	istest	LearningCourseOutput	JSON=LearningCourse|FIELD=wrong
+64.0	istest	LearningProgramOutput	JSON=LearningProgram|FIELD=wrong
+64.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+64.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+64.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+64.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+64.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+64.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+64.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+64.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+64.0	istest	Price	COMPILE|Property not added until version 67.0: type
+64.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+64.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+64.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+64.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+64.0	istest	RedshiftRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+64.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+64.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+64.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+64.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+64.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+64.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+64.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+64.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+64.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+64.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+64.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+64.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+64.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+64.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+64.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+64.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+64.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+64.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+64.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+64.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+64.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+64.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+64.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+64.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+64.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+64.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+64.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+64.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+64.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+64.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+64.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+64.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+64.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+64.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+64.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+64.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+64.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+64.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+64.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+64.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+64.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+64.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+64.0	istest	SnowflakeRouteDetailsRepresentation	COMPILE|Property not added until version 65.0: type
+64.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+64.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+64.0	istest	UserDetail	JSON=User|FIELD=wrong
+64.0	istest	UserSummary	JSON=User|FIELD=wrong
+65.0	istest	AmazonMSKRouteDetailsRepresentation	JSON=AmazonMsk|FIELD=BigQuery
+65.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+65.0	istest	BigQueryRouteDetailsRepresentation	JSON=BigQuery|FIELD=AmazonMsk
+65.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+65.0	istest	CdpMlBinaryClassificationPredictionResult	JSON=BinaryClassification|FIELD=CausalAttribution
+65.0	istest	CdpMlGenericPredictionResult	JSON=Generic|FIELD=BinaryClassification
+65.0	istest	CdpMlMulticlassClassificationPredictionResult	JSON=MulticlassClassification|FIELD=BinaryClassification
+65.0	istest	CdpMlRegressionPredictionResult	JSON=Regression|FIELD=BinaryClassification
+65.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+65.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+65.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+65.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+65.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+65.0	istest	DatabricksInternalStageRouteDetailsRepresentation	JSON=DatabricksInternalStage|FIELD=AmazonMsk
+65.0	istest	DatabricksRouteDetailsRepresentation	JSON=Databricks|FIELD=AmazonMsk
+65.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+65.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+65.0	istest	ExternalLearningOutput	JSON=ExternalLearning|FIELD=wrong
+65.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+65.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+65.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+65.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+65.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+65.0	istest	LearningCourseOutput	JSON=LearningCourse|FIELD=wrong
+65.0	istest	LearningProgramOutput	JSON=LearningProgram|FIELD=wrong
+65.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+65.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+65.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+65.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+65.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+65.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+65.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+65.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+65.0	istest	Price	COMPILE|Property not added until version 67.0: type
+65.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+65.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+65.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+65.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+65.0	istest	RedshiftRouteDetailsRepresentation	JSON=Redshift|FIELD=AmazonMsk
+65.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+65.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+65.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+65.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+65.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+65.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+65.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+65.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+65.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+65.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+65.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+65.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+65.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+65.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+65.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+65.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+65.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+65.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+65.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+65.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+65.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+65.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+65.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+65.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+65.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+65.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+65.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+65.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+65.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+65.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+65.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+65.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+65.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+65.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+65.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+65.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+65.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+65.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+65.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+65.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+65.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+65.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	JSON=SnowflakeInternalStage|FIELD=AmazonMsk
+65.0	istest	SnowflakeRouteDetailsRepresentation	JSON=Snowflake|FIELD=AmazonMsk
+65.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+65.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+65.0	istest	UserDetail	JSON=User|FIELD=wrong
+65.0	istest	UserSummary	JSON=User|FIELD=wrong
+66.0	istest	AmazonMSKRouteDetailsRepresentation	JSON=AmazonMsk|FIELD=BigQuery
+66.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
+66.0	istest	BigQueryRouteDetailsRepresentation	JSON=BigQuery|FIELD=AmazonMsk
+66.0	istest	BlankRecordField	JSON=Blank|FIELD=wrong
+66.0	istest	CdpMlBinaryClassificationPredictionResult	JSON=BinaryClassification|FIELD=CausalAttribution
+66.0	istest	CdpMlGenericPredictionResult	JSON=Generic|FIELD=BinaryClassification
+66.0	istest	CdpMlMulticlassClassificationPredictionResult	JSON=MulticlassClassification|FIELD=BinaryClassification
+66.0	istest	CdpMlRegressionPredictionResult	JSON=Regression|FIELD=BinaryClassification
+66.0	istest	ChatterGroupDetail	JSON=CollaborationGroup|FIELD=wrong
+66.0	istest	ChatterGroupSummary	JSON=CollaborationGroup|FIELD=wrong
+66.0	istest	ContentHubRepository	JSON=ContentHubRepository|FIELD=wrong
+66.0	istest	CurrencyRecordField	JSON=Currency|FIELD=wrong
+66.0	istest	CustomListAudienceCriteria	JSON=CustomList|FIELD=MaxDaysInCommunity
+66.0	istest	DatabricksInternalStageRouteDetailsRepresentation	JSON=DatabricksInternalStage|FIELD=AmazonMsk
+66.0	istest	DatabricksRouteDetailsRepresentation	JSON=Databricks|FIELD=AmazonMsk
+66.0	istest	DistinctFacetValue	JSON=DistinctValue|FIELD=Range
+66.0	istest	EntityLinkSegment	JSON=EntityLink|FIELD=FieldChange
+66.0	istest	ExternalLearningOutput	JSON=ExternalLearning|FIELD=wrong
+66.0	istest	FieldChangeNameSegment	JSON=FieldChangeName|FIELD=EntityLink
+66.0	istest	FieldChangeSegment	JSON=FieldChange|FIELD=EntityLink
+66.0	istest	FieldChangeValueSegment	JSON=FieldChangeValue|FIELD=EntityLink
+66.0	istest	HashtagSegment	JSON=Hashtag|FIELD=EntityLink
+66.0	istest	InlineImageSegment	JSON=InlineImage|FIELD=EntityLink
+66.0	istest	LearningCourseOutput	JSON=LearningCourse|FIELD=wrong
+66.0	istest	LearningProgramOutput	JSON=LearningProgram|FIELD=wrong
+66.0	istest	LinkSegment	JSON=Link|FIELD=EntityLink
+66.0	istest	MarkupBeginSegment	JSON=MarkupBegin|FIELD=EntityLink
+66.0	istest	MarkupEndSegment	JSON=MarkupEnd|FIELD=EntityLink
+66.0	istest	MentionSegment	JSON=Mention|FIELD=EntityLink
+66.0	istest	MoreChangesSegment	JSON=MoreChanges|FIELD=EntityLink
+66.0	istest	NewUserAudienceCriteria	JSON=MaxDaysInCommunity|FIELD=CustomList
+66.0	istest	PercentRecordField	JSON=Percent|FIELD=wrong
+66.0	istest	PicklistRecordField	JSON=Picklist|FIELD=wrong
+66.0	istest	Price	COMPILE|Property not added until version 67.0: type
+66.0	istest	ProductInventoryPriceAlteration	COMPILE|Property not added until version 67.0: type
+66.0	istest	ProductOfferingPriceRef	COMPILE|Property not added until version 67.0: type
+66.0	istest	ProductPriceRef	COMPILE|Property not added until version 67.0: type
+66.0	istest	RecommendedObject	JSON=RecommendedObject|FIELD=wrong
+66.0	istest	RedshiftRouteDetailsRepresentation	JSON=Redshift|FIELD=AmazonMsk
+66.0	istest	ReferenceRecordField	JSON=Reference|FIELD=wrong
+66.0	istest	RepositoryFileDetail	JSON=RepositoryFile|FIELD=wrong
+66.0	istest	RepositoryFileSummary	JSON=RepositoryFile|FIELD=wrong
+66.0	istest	RepositoryFolderDetail	JSON=RepositoryFolder|FIELD=wrong
+66.0	istest	RepositoryFolderItem	JSON=Folder|FIELD=File
+66.0	istest	RepositoryFolderSummary	JSON=RepositoryFolder|FIELD=wrong
+66.0	istest	RepositoryGroupSummary	JSON=GroupEntry|FIELD=UserEntry
+66.0	istest	RepositoryUserSummary	JSON=UserEntry|FIELD=GroupEntry
+66.0	istest	ResourceLinkSegment	JSON=ResourceLink|FIELD=EntityLink
+66.0	istest	SmartDataDiscoveryAIModelDiscoverySource	JSON=Discovery|FIELD=UserUpload
+66.0	istest	SmartDataDiscoveryAIModelUserUploadSource	JSON=UserUpload|FIELD=Discovery
+66.0	istest	SmartDataDiscoveryCategoricalImputationTransformation	JSON=CategoricalImputation|FIELD=ExtractDayOfWeek
+66.0	istest	SmartDataDiscoveryCategoricalProjectedPrediction	JSON=Categorical|FIELD=Numerical
+66.0	istest	SmartDataDiscoveryClassificationPredictionProperty	JSON=Classification|FIELD=MulticlassClassification
+66.0	istest	SmartDataDiscoveryDiscoveryModelRuntime	JSON=Discovery|FIELD=H2O
+66.0	istest	SmartDataDiscoveryExtractDayOfWeekTransformation	JSON=ExtractDayOfWeek|FIELD=CategoricalImputation
+66.0	istest	SmartDataDiscoveryExtractMonthOfYearTransformation	JSON=ExtractMonthOfYear|FIELD=CategoricalImputation
+66.0	istest	SmartDataDiscoveryFieldMappingAnalyticsDatasetField	JSON=AnalyticsDatasetField|FIELD=SalesforceField
+66.0	istest	SmartDataDiscoveryFieldMappingSalesforceField	JSON=SalesforceField|FIELD=AnalyticsDatasetField
+66.0	istest	SmartDataDiscoveryFreeTextClusteringTransformation	JSON=FreeTextClustering|FIELD=CategoricalImputation
+66.0	istest	SmartDataDiscoveryH2OModelRuntime	JSON=H2O|FIELD=Discovery
+66.0	istest	SmartDataDiscoveryModelFieldDate	JSON=Date|FIELD=Number
+66.0	istest	SmartDataDiscoveryModelFieldNumeric	JSON=Number|FIELD=Date
+66.0	istest	SmartDataDiscoveryModelFieldText	JSON=Text|FIELD=Date
+66.0	istest	SmartDataDiscoveryMulticlassClassificationPredictionProperty	JSON=MulticlassClassification|FIELD=Classification
+66.0	istest	SmartDataDiscoveryMulticlassPredict	JSON=Multiclass|FIELD=wrong
+66.0	istest	SmartDataDiscoveryNumericTransformationFilter	JSON=Number|FIELD=Text
+66.0	istest	SmartDataDiscoveryNumericalImputationTransformation	JSON=NumericalImputation|FIELD=CategoricalImputation
+66.0	istest	SmartDataDiscoveryNumericalProjectedPrediction	JSON=Numerical|FIELD=Categorical
+66.0	istest	SmartDataDiscoveryProjectedPredictionsCountFromDateIntervalSetting	JSON=CountFromDate|FIELD=Count
+66.0	istest	SmartDataDiscoveryProjectedPredictionsCountIntervalSetting	JSON=Count|FIELD=CountFromDate
+66.0	istest	SmartDataDiscoveryProjectedPredictionsDateIntervalSetting	JSON=Date|FIELD=Count
+66.0	istest	SmartDataDiscoveryProjectedPredictionsOverride	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+66.0	istest	SmartDataDiscoveryProjectedPredictionsTransformation	JSON=TimeSeriesForecast|FIELD=CategoricalImputation
+66.0	istest	SmartDataDiscoveryRegressionPredictionProperty	JSON=Regression|FIELD=Classification
+66.0	istest	SmartDataDiscoveryScikitLearn102ModelRuntime	JSON=Py37Scikitlearn102|FIELD=Discovery
+66.0	istest	SmartDataDiscoverySentimentAnalysisTransformation	JSON=SentimentAnalysis|FIELD=CategoricalImputation
+66.0	istest	SmartDataDiscoveryTensorFlow27ModelRuntime	JSON=Py37Tensorflow270|FIELD=Discovery
+66.0	istest	SmartDataDiscoveryTensorFlowModelRuntime	JSON=Py36Tensorflow244|FIELD=Discovery
+66.0	istest	SmartDataDiscoveryTextTransformationFilter	JSON=Text|FIELD=Number
+66.0	istest	SmartDataDiscoveryTypographicClusteringTransformation	JSON=TypographicClustering|FIELD=CategoricalImputation
+66.0	istest	SnowflakeInternalStageRouteDetailsRepresentation	JSON=SnowflakeInternalStage|FIELD=AmazonMsk
+66.0	istest	SnowflakeRouteDetailsRepresentation	JSON=Snowflake|FIELD=AmazonMsk
+66.0	istest	TextSegment	JSON=Text|FIELD=EntityLink
+66.0	istest	UnauthenticatedUser	JSON=UnauthenticatedUser|FIELD=wrong
+66.0	istest	UserDetail	JSON=User|FIELD=wrong
+66.0	istest	UserSummary	JSON=User|FIELD=wrong
 67.0	istest	AmazonMSKRouteDetailsRepresentation	JSON=AmazonMsk|FIELD=BigQuery
 67.0	istest	ArticleSummary	JSON=ArticleSummary|FIELD=wrong
 67.0	istest	BigQueryRouteDetailsRepresentation	JSON=BigQuery|FIELD=AmazonMsk

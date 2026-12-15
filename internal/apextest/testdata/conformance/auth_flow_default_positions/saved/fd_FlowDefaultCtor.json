@@ -1,0 +1,4 @@
+{
+ "name": "FlowDefaultCtor",
+ "class": "public class FlowDefaultCtor {\n    public static void observe() {\n        AuthProvider source = new AuthProvider(FriendlyName = 'Probe',\n            FlowDefaultAccountId = null);\n    }\n}\n"
+}

@@ -67,7 +67,7 @@ func TestMaintenanceParentLookupNullsNativeOrdering(t *testing.T) {
 			}
 		})
 	}
-	if checked != 13 {
-		t.Fatalf("classified observations=%d, want 13", checked)
+	if checked != 115 {
+		t.Fatalf("classified observations=%d, want 115", checked)
 	}
 }

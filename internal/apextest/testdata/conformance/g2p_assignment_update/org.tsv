@@ -1,0 +1,316 @@
+id	api	route	stage	observation
+changedAssignee	50.0	anonymous	compile	Variable does not exist: IsRevoked
+idOnly	50.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedExpire	50.0	anonymous	compile	Variable does not exist: ExpirationDate
+recreatedGroup	50.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedRevoke	50.0	anonymous	compile	Variable does not exist: IsRevoked
+retainedGroup	50.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationAllRows	50.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationRows	50.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedAssignee	50.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedReadback	50.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextIdOnly	50.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedExpire	50.0	anonymous	compile	Variable does not exist: ExpirationDate
+savedContextRecreatedGroup	50.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedRevoke	50.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRetainedGroup	50.0	anonymous	compile	Variable does not exist: IsRevoked
+changedAssignee	51.0	anonymous	compile	Variable does not exist: IsRevoked
+idOnly	51.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedExpire	51.0	anonymous	compile	Variable does not exist: ExpirationDate
+recreatedGroup	51.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedRevoke	51.0	anonymous	compile	Variable does not exist: IsRevoked
+retainedGroup	51.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationAllRows	51.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationRows	51.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedAssignee	51.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedReadback	51.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextIdOnly	51.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedExpire	51.0	anonymous	compile	Variable does not exist: ExpirationDate
+savedContextRecreatedGroup	51.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedRevoke	51.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRetainedGroup	51.0	anonymous	compile	Variable does not exist: IsRevoked
+changedAssignee	52.0	anonymous	compile	Variable does not exist: IsRevoked
+idOnly	52.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedExpire	52.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	52.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedRevoke	52.0	anonymous	compile	Variable does not exist: IsRevoked
+retainedGroup	52.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationAllRows	52.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationRows	52.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedAssignee	52.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedReadback	52.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextIdOnly	52.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedExpire	52.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	52.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedRevoke	52.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRetainedGroup	52.0	anonymous	compile	Variable does not exist: IsRevoked
+changedAssignee	53.0	anonymous	compile	Variable does not exist: IsRevoked
+idOnly	53.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedExpire	53.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	53.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedRevoke	53.0	anonymous	compile	Variable does not exist: IsRevoked
+retainedGroup	53.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationAllRows	53.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationRows	53.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedAssignee	53.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedReadback	53.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextIdOnly	53.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedExpire	53.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	53.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedRevoke	53.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRetainedGroup	53.0	anonymous	compile	Variable does not exist: IsRevoked
+changedAssignee	54.0	anonymous	compile	Variable does not exist: IsRevoked
+idOnly	54.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedExpire	54.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	54.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedRevoke	54.0	anonymous	compile	Variable does not exist: IsRevoked
+retainedGroup	54.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationAllRows	54.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationRows	54.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedAssignee	54.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedReadback	54.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextIdOnly	54.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedExpire	54.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	54.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedRevoke	54.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRetainedGroup	54.0	anonymous	compile	Variable does not exist: IsRevoked
+changedAssignee	55.0	anonymous	compile	Variable does not exist: IsRevoked
+idOnly	55.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedExpire	55.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	55.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedRevoke	55.0	anonymous	compile	Variable does not exist: IsRevoked
+retainedGroup	55.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationAllRows	55.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationRows	55.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedAssignee	55.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedReadback	55.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextIdOnly	55.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedExpire	55.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	55.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedRevoke	55.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRetainedGroup	55.0	anonymous	compile	Variable does not exist: IsRevoked
+changedAssignee	56.0	anonymous	compile	Variable does not exist: IsRevoked
+idOnly	56.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedExpire	56.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	56.0	anonymous	compile	Variable does not exist: IsRevoked
+recreatedRevoke	56.0	anonymous	compile	Variable does not exist: IsRevoked
+retainedGroup	56.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationAllRows	56.0	anonymous	compile	Variable does not exist: IsRevoked
+revocationRows	56.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedAssignee	56.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextChangedReadback	56.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextIdOnly	56.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedExpire	56.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	56.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRecreatedRevoke	56.0	anonymous	compile	Variable does not exist: IsRevoked
+savedContextRetainedGroup	56.0	anonymous	compile	Variable does not exist: IsRevoked
+changedAssignee	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	57.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	58.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	59.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	60.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	61.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	62.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	63.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	64.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	65.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextChangedReadback	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextIdOnly	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedGroup	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedRevoke	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRetainedGroup	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+changedAssignee	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId
+savedContextChangedReadback	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId/1/true/false/true/false
+savedContextIdOnly	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId
+savedContextRecreatedGroup	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetGroupId
+savedContextRecreatedRevoke	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId
+savedContextRetainedGroup	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetGroupId
+changedAssignee	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+idOnly	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedExpire	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedGroup	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevoke	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+retainedGroup	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+revocationAllRows	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/1
+revocationRows	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok/0
+savedContextChangedAssignee	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId
+savedContextChangedReadback	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId/1/true/false/true/false
+savedContextIdOnly	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+savedContextRecreatedExpire	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId
+savedContextRecreatedGroup	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetGroupId
+savedContextRecreatedRevoke	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetId
+savedContextRetainedGroup	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject PermissionSetAssignment, check errors on Exception or Result!  fieldNames: AssigneeId,PermissionSetGroupId
+recreatedRevokeEnumUpper	66.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeEnumUpper	66.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeEnumLower	66.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeEnumLower	66.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeHelper	66.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevokeHelper	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevokeHelperEnumUpper	66.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeHelperEnumUpper	66.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeHelperEnumLower	66.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeHelperEnumLower	66.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeEnumUpper	67.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeEnumUpper	67.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeEnumLower	67.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeEnumLower	67.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeHelper	67.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevokeHelper	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevokeHelperEnumUpper	67.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeHelperEnumUpper	67.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeHelperEnumLower	67.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeHelperEnumLower	67.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeEnumUpper	68.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeEnumUpper	68.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeEnumLower	68.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeEnumLower	68.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeHelper	68.0	anonymous	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevokeHelper	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|ok
+recreatedRevokeHelperEnumUpper	68.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeHelperEnumUpper	68.0	apex-soap	compile	Type name already in use: anon
+recreatedRevokeHelperEnumLower	68.0	anonymous	compile	Type name already in use: anon
+recreatedRevokeHelperEnumLower	68.0	apex-soap	compile	Type name already in use: anon

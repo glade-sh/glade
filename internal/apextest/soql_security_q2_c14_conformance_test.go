@@ -25,7 +25,7 @@ func TestSOQLSecurityQ2C14NativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 58 {
+	if err != nil || len(rows) != 59 {
 		t.Fatalf("invalid native observations: %v", err)
 	}
 	for major := 50; major <= 68; major++ {
@@ -94,7 +94,11 @@ func TestSOQLSecurityQ2C14NativeConformance(t *testing.T) {
 					}
 				})
 			}
-			if len(seen) != 3 {
+			expected := 3
+			if api == "50.0" {
+				expected = 4
+			}
+			if len(seen) != expected {
 				t.Fatal("incomplete source API observations")
 			}
 		})

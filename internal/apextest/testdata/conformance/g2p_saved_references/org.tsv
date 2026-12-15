@@ -1,0 +1,457 @@
+ledger	case	api	state	route	compiled	success	result	line	column
+341	palette-call	50.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	50.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	50.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	50.0	valid	anonymous	true	true	""	-1	-1
+343	cast	50.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	50.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	50.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	50.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	50.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	50.0	valid	istest	true	true	""	-1	-1
+344	after-string	50.0	valid	istest	true	true	""	-1	-1
+341	palette-call	50.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	50.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	50.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	50.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	50.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	50.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	50.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	50.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	50.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	50.0	changed	istest	true	true	""	-1	-1
+344	after-string	50.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	51.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	51.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	51.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	51.0	valid	anonymous	true	true	""	-1	-1
+343	cast	51.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	51.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	51.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	51.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	51.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	51.0	valid	istest	true	true	""	-1	-1
+344	after-string	51.0	valid	istest	true	true	""	-1	-1
+341	palette-call	51.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	51.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	51.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	51.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	51.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	51.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	51.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	51.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	51.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	51.0	changed	istest	true	true	""	-1	-1
+344	after-string	51.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	52.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	52.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	52.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	52.0	valid	anonymous	true	true	""	-1	-1
+343	cast	52.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	52.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	52.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	52.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	52.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	52.0	valid	istest	true	true	""	-1	-1
+344	after-string	52.0	valid	istest	true	true	""	-1	-1
+341	palette-call	52.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	52.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	52.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	52.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	52.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	52.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	52.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	52.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	52.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	52.0	changed	istest	true	true	""	-1	-1
+344	after-string	52.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	53.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	53.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	53.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	53.0	valid	anonymous	true	true	""	-1	-1
+343	cast	53.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	53.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	53.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	53.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	53.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	53.0	valid	istest	true	true	""	-1	-1
+344	after-string	53.0	valid	istest	true	true	""	-1	-1
+341	palette-call	53.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	53.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	53.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	53.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	53.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	53.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	53.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	53.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	53.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	53.0	changed	istest	true	true	""	-1	-1
+344	after-string	53.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	54.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	54.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	54.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	54.0	valid	anonymous	true	true	""	-1	-1
+343	cast	54.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	54.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	54.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	54.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	54.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	54.0	valid	istest	true	true	""	-1	-1
+344	after-string	54.0	valid	istest	true	true	""	-1	-1
+341	palette-call	54.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	54.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	54.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	54.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	54.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	54.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	54.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	54.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	54.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	54.0	changed	istest	true	true	""	-1	-1
+344	after-string	54.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	55.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	55.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	55.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	55.0	valid	anonymous	true	true	""	-1	-1
+343	cast	55.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	55.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	55.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	55.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	55.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	55.0	valid	istest	true	true	""	-1	-1
+344	after-string	55.0	valid	istest	true	true	""	-1	-1
+341	palette-call	55.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	55.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	55.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	55.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	55.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	55.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	55.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	55.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	55.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	55.0	changed	istest	true	true	""	-1	-1
+344	after-string	55.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	56.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	56.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	56.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	56.0	valid	anonymous	true	true	""	-1	-1
+343	cast	56.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	56.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	56.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	56.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	56.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	56.0	valid	istest	true	true	""	-1	-1
+344	after-string	56.0	valid	istest	true	true	""	-1	-1
+341	palette-call	56.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	56.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	56.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	56.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	56.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	56.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	56.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	56.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	56.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	56.0	changed	istest	true	true	""	-1	-1
+344	after-string	56.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	57.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	57.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	57.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	57.0	valid	anonymous	true	true	""	-1	-1
+343	cast	57.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	57.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	57.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	57.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	57.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	57.0	valid	istest	true	true	""	-1	-1
+344	after-string	57.0	valid	istest	true	true	""	-1	-1
+341	palette-call	57.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	57.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	57.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	57.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	57.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	57.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	57.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	57.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	57.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	57.0	changed	istest	true	true	""	-1	-1
+344	after-string	57.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	58.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	58.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	58.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	58.0	valid	anonymous	true	true	""	-1	-1
+343	cast	58.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	58.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	58.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	58.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	58.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	58.0	valid	istest	true	true	""	-1	-1
+344	after-string	58.0	valid	istest	true	true	""	-1	-1
+341	palette-call	58.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	58.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	58.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	58.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	58.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	58.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	58.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	58.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	58.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	58.0	changed	istest	true	true	""	-1	-1
+344	after-string	58.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	59.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	59.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	59.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	59.0	valid	anonymous	true	true	""	-1	-1
+343	cast	59.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	59.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	59.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	59.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	59.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	59.0	valid	istest	true	true	""	-1	-1
+344	after-string	59.0	valid	istest	true	true	""	-1	-1
+341	palette-call	59.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	59.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	59.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	59.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	59.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	59.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	59.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	59.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	59.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	59.0	changed	istest	true	true	""	-1	-1
+344	after-string	59.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	60.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	60.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	60.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	60.0	valid	anonymous	true	true	""	-1	-1
+343	cast	60.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	60.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	60.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	60.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	60.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	60.0	valid	istest	true	true	""	-1	-1
+344	after-string	60.0	valid	istest	true	true	""	-1	-1
+341	palette-call	60.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	60.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	60.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	60.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	60.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	60.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	60.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	60.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	60.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	60.0	changed	istest	true	true	""	-1	-1
+344	after-string	60.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	61.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	61.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	61.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	61.0	valid	anonymous	true	true	""	-1	-1
+343	cast	61.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	61.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	61.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	61.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	61.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	61.0	valid	istest	true	true	""	-1	-1
+344	after-string	61.0	valid	istest	true	true	""	-1	-1
+341	palette-call	61.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	61.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	61.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	61.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	61.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	61.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	61.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	61.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	61.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	61.0	changed	istest	true	true	""	-1	-1
+344	after-string	61.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	62.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	62.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	62.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	62.0	valid	anonymous	true	true	""	-1	-1
+343	cast	62.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	62.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	62.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	62.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	62.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	62.0	valid	istest	true	true	""	-1	-1
+344	after-string	62.0	valid	istest	true	true	""	-1	-1
+341	palette-call	62.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	62.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	62.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	62.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	62.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	62.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	62.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	62.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	62.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	62.0	changed	istest	true	true	""	-1	-1
+344	after-string	62.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	63.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	63.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	63.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	63.0	valid	anonymous	true	true	""	-1	-1
+343	cast	63.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	63.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	63.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	63.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	63.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	63.0	valid	istest	true	true	""	-1	-1
+344	after-string	63.0	valid	istest	true	true	""	-1	-1
+341	palette-call	63.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	63.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	63.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	63.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	63.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	63.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	63.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	63.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	63.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	63.0	changed	istest	true	true	""	-1	-1
+344	after-string	63.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	64.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	64.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	64.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	64.0	valid	anonymous	true	true	""	-1	-1
+343	cast	64.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	64.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	64.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	64.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	64.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	64.0	valid	istest	true	true	""	-1	-1
+344	after-string	64.0	valid	istest	true	true	""	-1	-1
+341	palette-call	64.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	64.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	64.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	64.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	64.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	64.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	64.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	64.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	64.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	64.0	changed	istest	true	true	""	-1	-1
+344	after-string	64.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	65.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	65.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	65.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	65.0	valid	anonymous	true	true	""	-1	-1
+343	cast	65.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	65.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	65.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	65.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	65.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	65.0	valid	istest	true	true	""	-1	-1
+344	after-string	65.0	valid	istest	true	true	""	-1	-1
+341	palette-call	65.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	65.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	65.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	65.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	65.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	65.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	65.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	65.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	65.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	65.0	changed	istest	true	true	""	-1	-1
+344	after-string	65.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	66.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	66.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	66.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	66.0	valid	anonymous	true	true	""	-1	-1
+343	cast	66.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	66.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	66.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	66.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	66.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	66.0	valid	istest	true	true	""	-1	-1
+344	after-string	66.0	valid	istest	true	true	""	-1	-1
+341	palette-call	66.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	66.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	66.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	66.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	66.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	66.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	66.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	66.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	66.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	66.0	changed	istest	true	true	""	-1	-1
+344	after-string	66.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	67.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	67.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	67.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	67.0	valid	anonymous	true	true	""	-1	-1
+343	cast	67.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	67.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	67.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	67.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	67.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	67.0	valid	istest	true	true	""	-1	-1
+344	after-string	67.0	valid	istest	true	true	""	-1	-1
+341	palette-call	67.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	67.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	67.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	67.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	67.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	67.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	67.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	67.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	67.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	67.0	changed	istest	true	true	""	-1	-1
+344	after-string	67.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	palette-call	68.0	valid	anonymous	true	true	""	-1	-1
+341	chained-call	68.0	valid	anonymous	true	true	""	-1	-1
+341	standalone-call	68.0	valid	anonymous	true	true	""	-1	-1
+343	constructor	68.0	valid	anonymous	true	true	""	-1	-1
+343	cast	68.0	valid	anonymous	true	true	""	-1	-1
+343	class-literal	68.0	valid	anonymous	true	true	""	-1	-1
+343	qualified	68.0	valid	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	68.0	valid	anonymous	true	true	""	-1	-1
+344	after-string	68.0	valid	anonymous	true	true	""	-1	-1
+344	string-only	68.0	valid	istest	true	true	""	-1	-1
+344	after-string	68.0	valid	istest	true	true	""	-1	-1
+341	palette-call	68.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	chained-call	68.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdChained : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	67
+341	standalone-call	68.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdStandalone : Method does not exist or incorrect signature: void addDays(Integer) from the type Object"	3	42
+343	constructor	68.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	cast	68.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	class-literal	68.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+343	qualified	68.0	changed	anonymous	false	false	"Invalid type: c.SdPalette"	1	15
+344	string-only	68.0	changed	anonymous	true	true	""	-1	-1
+344	after-string	68.0	changed	anonymous	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+344	string-only	68.0	changed	istest	true	true	""	-1	-1
+344	after-string	68.0	changed	istest	false	false	"Dependent class is invalid and needs recompilation:\n Class SdPalette : Method does not exist or incorrect signature: void put(String, Integer) from the type Map<SdKeys.Hue,Integer>"	4	17
+341	ApexClass.IsValid	50.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	50.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	51.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	51.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	52.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	52.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	53.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	53.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	54.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	54.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	55.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	55.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	56.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	56.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	57.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	57.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	58.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	58.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	59.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	59.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	60.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	60.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	61.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	61.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	62.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	62.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	63.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	63.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	64.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	64.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	65.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	65.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	66.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	66.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	67.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	67.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-
+341	ApexClass.IsValid	68.0	valid	tooling-query	-	-	SdChained=true&SdKeys=true&SdPalette=true&SdProvider=true&SdStandalone=true	-	-
+341	ApexClass.IsValid	68.0	changed	tooling-query	-	-	SdChained=false&SdKeys=true&SdPalette=false&SdProvider=true&SdStandalone=false	-	-

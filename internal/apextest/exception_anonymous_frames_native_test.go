@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -20,19 +21,23 @@ func TestExceptionAnonymousFramesNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 29 || lines[0] != "api\troute\tcase\ttype\tmessage64\tcauseType\tcauseMessage64\tline\tstack64" {
+	if len(lines) != 267 || lines[0] != "api\troute\tcase\ttype\tmessage64\tcauseType\tcauseMessage64\tline\tstack64" {
 		t.Fatal("invalid native table")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.ApexCaptureAPIs() {
 		suffix := strings.TrimSuffix(api, ".0")
+		sourceSuffix := suffix
+		if api != "62.0" && api != "67.0" {
+			sourceSuffix = "62"
+		}
 		classes := map[string]string{}
 		for _, prefix := range []string{"TraceLeaf", "TraceProbe", "TraceTest"} {
 			name := prefix + suffix
-			b, err := os.ReadFile(filepath.Join(dir, "classes", name+".cls"))
+			b, err := os.ReadFile(filepath.Join(dir, "classes", prefix+sourceSuffix+".cls"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			classes[name] = string(b)
+			classes[name] = strings.ReplaceAll(string(b), sourceSuffix, suffix)
 		}
 		index := nativeBoundaryIndex(t, api, classes, nil)
 		if index.HasErrors() {

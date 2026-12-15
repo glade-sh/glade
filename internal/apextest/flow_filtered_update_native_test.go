@@ -28,9 +28,16 @@ func TestFlowFilteredUpdateNative(t *testing.T) {
 		if rows[cells[0]] == nil {
 			rows[cells[0]] = map[string]any{}
 		}
+		if _, exists := rows[cells[0]][cells[2]]; exists {
+			t.Fatalf("duplicate native observation for %s/%s", cells[0], cells[2])
+		}
 		rows[cells[0]][cells[2]] = value
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	if len(rows) != len(apis) {
+		t.Fatalf("native observation versions=%d, want %d", len(rows), len(apis))
+	}
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			if len(rows[api]) != 1 {
 				t.Fatalf("missing native observations for %s", api)
@@ -50,11 +57,17 @@ func TestFlowFilteredUpdateNative(t *testing.T) {
 					return err
 				}
 				source := strings.ReplaceAll(string(body), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+				if rel == "sfdx-project.json" && api != "62.0" && api != "67.0" {
+					source = strings.Replace(source, `"sourceApiVersion":"62.0"`, `"sourceApiVersion":"`+api+`"`, 1)
+				}
 				writeFile(t, filepath.Join(root, rel), source)
 				return nil
 			})
 			if err != nil {
 				t.Fatal(err)
+			}
+			if checkFlowFilteredDeployment(t, root, api, rows[api]["2"]) {
+				return
 			}
 			index := loadTestIndex(t, root)
 			result := Run(index, Options{SelectedClasses: []string{"FlowBatchProbeTest"}, SelectedMethod: "observe", RuntimeRESTAPIVersion: "67.0", NoDiskCache: true, Parallelism: 1})

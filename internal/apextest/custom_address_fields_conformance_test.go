@@ -71,9 +71,8 @@ func customAddressProject(t *testing.T, api string) typesys.Index {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// ASSIGNMENT-RUN.txt: at 62.0 and 67.0 the retained org.tsv, followup.tsv
-	// and describe.tsv rows reproduce only with AddrCap assigned; unassigned,
-	// anonymous compile hides the Address field and its components.
+	// RUN-FACTS.txt records the build and replay with AddrCap assigned.
+	// Unassigned, anonymous compilation hides the Address field.
 	writeRecordedFixtureAssignment(t, customAddressFixture, api, root, "force-app/main/default/permissionsets")
 	index := loadTestIndex(t, root)
 	if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
@@ -113,10 +112,10 @@ func customAddressRunAt(t *testing.T, index typesys.Index, api, runtimeAPI, sour
 
 // TestCustomAddressFieldsNativeConformance replays the native custom Address
 // capture (fresh Developer scratch org, Custom Address Fields enabled, API
-// 62.0 and 67.0): describe facets, component and compound access, DML, SOQL,
+// 50.0 through 68.0): describe facets, component and compound access, DML, SOQL,
 // get/put, JSON, compile-time diagnostics and the uncatchable ORDER BY row.
 func TestCustomAddressFieldsNativeConformance(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range conformanceAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			index := customAddressProject(t, api)
 			native := customAddressNativeRows(t, api)

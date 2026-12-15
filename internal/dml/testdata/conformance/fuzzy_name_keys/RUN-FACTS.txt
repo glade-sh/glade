@@ -11,3 +11,27 @@ Keyboard panels: ks1, ks2 and ks3 (multi-substitution surname panels) and rsp1 (
 Held-out cases of both captures are not in this fixture.
 org.tsv sha256: 13090c12e1d1dbb45ee9819c4aa6da5453c8f3295c2ca76e8559b34fecb79377
 cases.json sha256: 80c20119051d1c67fbe34fd5c62756677a96438ce2704b0ec7b3f17fc58ea836
+
+Follow-up, 2026-12-07 UTC. A single Developer Edition scratch org was used for
+both documented matching-rule configurations in sequence. The standard
+Contact duplicate rules were deactivated for these runs. Tooling readback
+confirmed the saved probe and helper API versions. Every case ran twice
+through anonymous Apex and twice through deployed @IsTest at each added API.
+Added APIs: 50.0–61.0, 63.0–66.0, and 68.0.
+The follow-up observations agree with the original captures on both routes.
+Updated org.tsv sha256: ac1a35ee104426fd55ca7018db3b3c0ac69f02bf8fd7acc73140ba45cbc4b0f1
+
+NEIGHBOR PROBES
+
+NEEDS-CAPTURE — Fresh API 50.0 replay of the 21 cases in cases.json, with two
+repeats each through anonymous Apex and deployed @IsTest (84 observations).
+On 2026-12-07 UTC a fresh Developer Edition scratch org was provisioned.
+Salesforce rejected the first matching-rule configuration reconstructed from
+the capture notes. The API 50.0 metadata deployment reported
+`Contact.N1First: SortOrder must be in sequential order from 1.` and rolled
+back. The replay produced no usable observations on either route and did not
+reach the second matching-rule configuration. Scratch org deletion was
+verified. A replay needs a deployable first configuration with the standard
+Contact duplicate rules inactive and the custom rules in the required order,
+followed by the second configuration in the same org. The existing 84 API
+50.0 observations in org.tsv still cover those cases, routes and repeats.

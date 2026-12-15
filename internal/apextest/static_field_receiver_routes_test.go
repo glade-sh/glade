@@ -11,10 +11,11 @@ import (
 func TestStaticFieldReceiverProjectNamedTestAndTriggerRoutes(t *testing.T) {
 	const fixture = "../../testdata/conformance/static_field_receiver_routes"
 	rows, err := readTypeNamePinRowsForApextest(filepath.Join(fixture, "org.tsv"))
-	if err != nil || len(rows) != 9 {
+	if err != nil || len(rows) != 1+19*4 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, route := range []string{"named", "istest", "trigger"} {
 			found := false
 			for _, row := range rows[1:] {

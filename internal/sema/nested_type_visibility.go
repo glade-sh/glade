@@ -63,8 +63,20 @@ func (a *Analyzer) nestedTypeVisibility(model *semaTypeMemberView, owner typesys
 
 func (a *Analyzer) hiddenNestedTypeDisplay(model *semaTypeMemberView, owner typesys.TypeSymbol, ref string) (string, bool) {
 	ref = strings.TrimSpace(ref)
+	// An installed DataWeave script has a generated class but no Apex
+	// declaration for its outer type. Cross-namespace visibility comes from
+	// the script metadata.
+	if _, name, qualified := strings.Cut(ref, "."); qualified && strings.HasPrefix(strings.ToLower(name), "dataweavescriptresource.") {
+		if target, known := model.lookupName(ref); known && target.dataWeaveScriptResource &&
+			target.namespace != "" && !strings.EqualFold(target.namespace, owner.Namespace) && !hasModifier(target.modifiers, "global") {
+			return ref, true
+		}
+	}
 	if root, rest, ok := strings.Cut(ref, "."); ok && a.namespace != "" && strings.EqualFold(root, a.namespace) {
 		ref = rest
+	}
+	if name := semaDMLHiddenType(owner.EffectiveAPIVersion, ref, model); name != "" {
+		return name, true
 	}
 	parts := strings.Split(ref, ".")
 	if len(parts) < 2 {

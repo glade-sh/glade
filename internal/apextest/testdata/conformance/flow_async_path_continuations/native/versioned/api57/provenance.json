@@ -1,0 +1,236 @@
+{
+  "answer_source": "Salesforce scratch org",
+  "api": "57.0",
+  "captured_utc": "2026-12-02T20:11:09.372185+00:00",
+  "committed_transport": "Tooling executeAnonymous",
+  "fixture_reset_verified": true,
+  "input_sha256": {
+    "execute.apex": "d2213830a15de27a677c3e8e810572f9a3d609ef8153e5696757bde640820bdd",
+    "readback.apex": "4dc7e5ab419b1999ba90e5541f03ba17f2ff20f42751e978795b4093eb8fb0fd",
+    "rollback.apex": "6c20bbe26abfe44e88b808ecfde82da38837e52555d98a1d134e0ac67f521f7c",
+    "seed.apex": "533599978d9d2e7ceb3da921bac893fd4a94a050763fafff9dbc208789e04b87"
+  },
+  "metadata_sha256": {
+    "classes/AsyncContinuationProbeTest.cls": "c374774d0db992f4a76bfa5a49a0e3c8ce51f4051249d28c2a8d586fe3dcd594",
+    "classes/AsyncContinuationProbeTest.cls-meta.xml": "a9df50dd164702c4d98b57bd0a4d79c1bd7c1bcd405bd2f5d2c10c7f08019d06",
+    "classes/AsyncPathProbe.cls": "fb5d3dffaff35009d397a6e154e145b2577a91d02123dba266f37d6c38809d07",
+    "classes/AsyncPathProbe.cls-meta.xml": "a9df50dd164702c4d98b57bd0a4d79c1bd7c1bcd405bd2f5d2c10c7f08019d06",
+    "classes/AsyncPathProbeTest.cls": "5bc1177d084e72198a8aabf91d60c50e4d388812ea356558a5cdf3f4aa3eb0d2",
+    "classes/AsyncPathProbeTest.cls-meta.xml": "a9df50dd164702c4d98b57bd0a4d79c1bd7c1bcd405bd2f5d2c10c7f08019d06",
+    "flows/ParcelAsync.flow-meta.xml": "86218c5216f1d7dbe329baf2fbff48520a7502509e5b9acd5ea0c18d4b9b13ff",
+    "flows/ParcelAsyncFault.flow-meta.xml": "2a4194aae5da7aa24fe843961d0bfa642fd2b2a0596053aab21ed39fe7a9ce06",
+    "flows/ParcelAsyncUpdate.flow-meta.xml": "b7166473d6e1076f93e8eefe16918bbee3b66c8888d96e60b309f19c6fbbe0f9",
+    "flows/ParcelContinuation.flow-meta.xml": "34727620a4b28d11165c4e8e4e88cad2b96fdec626a34fc5f7c91ccfae71b9f5",
+    "objects/AsyncParcel__c/AsyncParcel__c.object-meta.xml": "793946cefffc8e418bd2e4304d170006a15d8ec7ddad32a99e3e58539f08abb8",
+    "objects/AsyncParcel__c/fields/Copied__c.field-meta.xml": "64d49be5153517b38b35916a74d6f2a302e20c108a6ec1b874647e3dc5b09535",
+    "objects/AsyncParcel__c/fields/Delayed__c.field-meta.xml": "3022def9c5820c06a1c3ca1f6fce780f8bda389800afe940b71db528f4757bc3",
+    "objects/AsyncParcel__c/fields/Immediate__c.field-meta.xml": "ea3f7455335e775d447f9bba4aed9a94b8c2189674fb4df7c6a3315b3405655f",
+    "objects/AsyncParcel__c/fields/Source__c.field-meta.xml": "9dbafa99aead5854c54d7a6c23211dca016cfb4621a50453c405d38f0532ff31",
+    "permissionsets/AsyncPathFixture.permissionset-meta.xml": "76f21f1a96de5e97200d826366ced48ddcef0f1dec2def2386d986de458dd98c",
+    "triggers/AsyncContinuation.trigger": "4cc4ce07ebf86d81145080532366f9a5c0d25016fe82dc27a4eb297d3733c2f6",
+    "triggers/AsyncContinuation.trigger-meta.xml": "dd98cd811cfb318799e3e42a04b8c7829f7b62bfb697763c84d92bbc7510b583"
+  },
+  "named_transport": "Tooling runTestsSynchronous",
+  "output_sha256": {
+    "committed_anonymous": "2bad419230efe0207c875b74dadd849ba89057ef469df6574ff875c2c089a482",
+    "istest": "ac359e500ad7bbe2b62a42f676a96d148c9c60964f6807f52f621f17939e757a"
+  },
+  "polls": {
+    "EXECUTE": [
+      {
+        "seconds": 0.22,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 2.88,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 5.14,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 7.69,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 10.1,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 12.32,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 14.63,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 16.9,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      },
+      {
+        "seconds": 19.39,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      },
+      {
+        "seconds": 21.72,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      },
+      {
+        "seconds": 24.02,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      },
+      {
+        "seconds": 26.31,
+        "value": {
+          "delayed": 1,
+          "flow": 1,
+          "trigger": 1
+        }
+      }
+    ],
+    "ROLLBACK": [
+      {
+        "seconds": 0.22,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 2.9,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 5.23,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 7.5,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 9.9,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 12.14,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 14.39,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 16.71,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 19.32,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 21.59,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 24.12,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      },
+      {
+        "seconds": 26.89,
+        "value": {
+          "delayed": 0,
+          "flow": 0,
+          "trigger": 0
+        }
+      }
+    ]
+  }
+}

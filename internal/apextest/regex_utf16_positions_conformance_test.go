@@ -20,12 +20,14 @@ func TestRegexUTF16PositionsNativeRows(t *testing.T) {
 		"d10_replace_empty": true, "d10_replace_empty_vis": true,
 		"d10_replace_star": true, "d10_region_astral": true,
 	}
-	count := 0
+	historicalCount := 0
 	for _, row := range rows {
 		if row.context != "anonymous" || !selected[row.id] {
 			continue
 		}
-		count++
+		if row.api == "62.0" || row.api == "67.0" {
+			historicalCount++
+		}
 		t.Run(row.api+"/"+row.id, func(t *testing.T) {
 			body := "String observation;\n" + fmt.Sprintf(regexJavaDivergenceWrap, cases[row.id])
 			got := runRegexDivergenceAnonymous(t, body, row.api, false)
@@ -37,8 +39,8 @@ func TestRegexUTF16PositionsNativeRows(t *testing.T) {
 			t.Fatalf("got %q, native %q", got, row.values)
 		})
 	}
-	if count != 16 {
-		t.Fatalf("selected %d rows, want 16", count)
+	if historicalCount != 16 {
+		t.Fatalf("selected %d historical rows, want 16", historicalCount)
 	}
 }
 

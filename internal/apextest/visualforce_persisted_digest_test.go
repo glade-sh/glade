@@ -532,6 +532,16 @@ func TestPersistedVisualforceDigestConcurrentUnsafeRootWarning(t *testing.T) {
 	}
 	for _, mode := range []string{"load", "save", "private"} {
 		t.Run(mode, func(t *testing.T) {
+			home := t.TempDir()
+			const credential = "synthetic-digest-credential"
+			temp := filepath.Join(home, credential)
+			if err := os.Mkdir(temp, 0700); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("HOME", home)
+			t.Setenv("USERPROFILE", home)
+			t.Setenv("SF_ACCESS_TOKEN", credential)
+			t.Setenv("GOTMPDIR", temp)
 			cmd := exec.Command(os.Args[0], "-test.run=^TestPersistedVisualforceDigestConcurrentUnsafeRootWarning$")
 			cmd.Env = append(os.Environ(), "GLADE_TEST_DIGEST_WARNING="+mode)
 			out, err := cmd.CombinedOutput()
@@ -540,6 +550,12 @@ func TestPersistedVisualforceDigestConcurrentUnsafeRootWarning(t *testing.T) {
 			}
 			if bytes.Contains(out, []byte("SKIP")) {
 				t.Fatalf("child skipped: %s", out)
+			}
+			if bytes.Contains(out, []byte(home)) || bytes.Contains(out, []byte(credential)) {
+				t.Fatal("digest warning exposed a private path")
+			}
+			if mode != "private" && !bytes.Contains(out, []byte(`project root "~`)) {
+				t.Fatal("digest warning lost the abbreviated path")
 			}
 			count := strings.Count(string(out), "warning: Visualforce digest cache")
 			if mode == "private" {

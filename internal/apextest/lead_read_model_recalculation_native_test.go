@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -20,7 +21,7 @@ func TestLeadReadModelRecalculationNativeConformance(t *testing.T) {
 	const base = "testdata/conformance/lead_read_model_recalculation"
 	rows := readNativeTSV(t, filepath.Join(base, "org.tsv"))
 	lead := regexp.MustCompile(`uraLead=\d+|updLead=ok|updLead=[A-Za-z.]+`)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		api := api
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			root := t.TempDir()
@@ -99,5 +100,36 @@ func TestLeadReadModelUpdateExplicitSharingScope(t *testing.T) {
 	got := run.Suites[0].Cases[0].Problem.Message
 	if !strings.Contains(got, "updLead=System.SecurityException:") {
 		t.Fatalf("uncaptured explicit-sharing result changed: %s", got)
+	}
+}
+
+// Native rows for PclModelsTest.run with both internal models deployed as Read:
+// grid-retriage-int6/chunks/chunk-10.jsonl:1461-1479 at 5c5dde830e4d1d12ff5f9bb42af1484f826b1e01.
+func TestCaseLeadPublicReadModelsNativeConformance(t *testing.T) {
+	const base = "testdata/conformance/lead_read_model_recalculation"
+	rows := readNativeTSV(t, filepath.Join(base, "observed_models.tsv"))
+	if len(rows) != 19 {
+		t.Fatalf("got %d native rows, want one per API from 50.0 through 68.0", len(rows))
+	}
+	for i, row := range rows {
+		api := fmt.Sprintf("%d.0", 50+i)
+		if row["api"] != api {
+			t.Fatalf("expected native API %s, got %s", api, row["api"])
+		}
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
+			copyTree(t, filepath.Join(base, "project"), filepath.Join(root, "force-app/main/default"), api)
+			copyTree(t, filepath.Join(base, "project-scratch-def.json"), filepath.Join(root, "config/project-scratch-def.json"), api)
+			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"PclModelsTest"}, SelectedMethod: "run", NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one observation, got %+v", run.Summary())
+			}
+			got := run.Suites[0].Cases[0]
+			if got.MethodName != row["method"] || string(got.Status) != row["status"] || got.Problem == nil ||
+				got.Problem.Type != row["exception_type"] || got.Problem.ResultMessage() != row["message"] {
+				t.Fatalf("observed %s %s %+v, want %v", got.MethodName, got.Status, got.Problem, row)
+			}
+		})
 	}
 }

@@ -7,3 +7,71 @@ api	case	route	result
 67.0	loaded	metadata-deploy	accepted
 67.0	boundary	anonymous	pass: calls=1
 67.0	boundary	istest	pass: calls=1
+51.0	missing	metadata-deploy	rejected: action unavailable
+51.0	loaded	metadata-deploy	accepted
+51.0	boundary	anonymous	pass: calls=1
+51.0	boundary	istest	pass: calls=1
+52.0	missing	metadata-deploy	rejected: action unavailable
+52.0	loaded	metadata-deploy	accepted
+52.0	boundary	anonymous	pass: calls=1
+52.0	boundary	istest	pass: calls=1
+53.0	missing	metadata-deploy	rejected: action unavailable
+53.0	loaded	metadata-deploy	accepted
+53.0	boundary	anonymous	pass: calls=1
+53.0	boundary	istest	pass: calls=1
+54.0	missing	metadata-deploy	rejected: action unavailable
+54.0	loaded	metadata-deploy	accepted
+54.0	boundary	anonymous	pass: calls=1
+54.0	boundary	istest	pass: calls=1
+55.0	missing	metadata-deploy	rejected: action unavailable
+55.0	loaded	metadata-deploy	accepted
+55.0	boundary	anonymous	pass: calls=1
+55.0	boundary	istest	pass: calls=1
+56.0	missing	metadata-deploy	rejected: action unavailable
+56.0	loaded	metadata-deploy	accepted
+56.0	boundary	anonymous	pass: calls=1
+56.0	boundary	istest	pass: calls=1
+57.0	missing	metadata-deploy	rejected: action unavailable
+57.0	loaded	metadata-deploy	accepted
+57.0	boundary	anonymous	pass: calls=1
+57.0	boundary	istest	pass: calls=1
+58.0	missing	metadata-deploy	rejected: action unavailable
+58.0	loaded	metadata-deploy	accepted
+58.0	boundary	anonymous	pass: calls=1
+58.0	boundary	istest	pass: calls=1
+59.0	missing	metadata-deploy	rejected: action unavailable
+59.0	loaded	metadata-deploy	accepted
+59.0	boundary	anonymous	pass: calls=1
+59.0	boundary	istest	pass: calls=1
+60.0	missing	metadata-deploy	rejected: action unavailable
+60.0	loaded	metadata-deploy	accepted
+60.0	boundary	anonymous	pass: calls=1
+60.0	boundary	istest	pass: calls=1
+61.0	missing	metadata-deploy	rejected: action unavailable
+61.0	loaded	metadata-deploy	accepted
+61.0	boundary	anonymous	pass: calls=1
+61.0	boundary	istest	pass: calls=1
+63.0	missing	metadata-deploy	rejected: action unavailable
+63.0	loaded	metadata-deploy	accepted
+63.0	boundary	anonymous	pass: calls=1
+63.0	boundary	istest	pass: calls=1
+64.0	missing	metadata-deploy	rejected: action unavailable
+64.0	loaded	metadata-deploy	accepted
+64.0	boundary	anonymous	pass: calls=1
+64.0	boundary	istest	pass: calls=1
+65.0	missing	metadata-deploy	rejected: action unavailable
+65.0	loaded	metadata-deploy	accepted
+65.0	boundary	anonymous	pass: calls=1
+65.0	boundary	istest	pass: calls=1
+66.0	missing	metadata-deploy	rejected: action unavailable
+66.0	loaded	metadata-deploy	accepted
+66.0	boundary	anonymous	pass: calls=1
+66.0	boundary	istest	pass: calls=1
+68.0	missing	metadata-deploy	rejected: action unavailable
+68.0	loaded	metadata-deploy	accepted
+68.0	boundary	anonymous	pass: calls=1
+68.0	boundary	istest	pass: calls=1
+50.0	missing	metadata-deploy	rejected: Property 'flowTransactionModel' not valid in version 50.0
+50.0	loaded	metadata-deploy	rejected: Property 'flowTransactionModel' not valid in version 50.0
+50.0	boundary	anonymous	fail: System.TypeException: Invalid type: DependencyProbe
+50.0	boundary	istest	fail: System.TypeException: Invalid type: DependencyProbe

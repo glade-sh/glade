@@ -222,5 +222,117 @@
     "source": "EventBus.publish(new LoginEvent());",
     "compiled": false,
     "message": "DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type."
+  },
+  {
+    "api": "50.0",
+    "route": "named",
+    "case": "file_scalar",
+    "source": "EventBus.publish(new FileEvent());",
+    "compiled": false,
+    "message": "Invalid type: FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "named",
+    "case": "file_schema",
+    "source": "EventBus.publish(new Schema.FileEvent());",
+    "compiled": false,
+    "message": "Invalid type: Schema.FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "named",
+    "case": "file_list",
+    "source": "EventBus.publish(new List<FileEvent>{new FileEvent()});",
+    "compiled": false,
+    "message": "Invalid type: FileEvent; Invalid type: FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "named",
+    "case": "file_callback",
+    "source": "EventBus.publish(new FileEvent(), null);",
+    "compiled": false,
+    "message": "Invalid type: FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "named",
+    "case": "report_scalar",
+    "source": "EventBus.publish(new ReportEvent());",
+    "compiled": false,
+    "message": "DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type."
+  },
+  {
+    "api": "50.0",
+    "route": "named",
+    "case": "account_scalar",
+    "source": "EventBus.publish(new Account());",
+    "compiled": false,
+    "message": "Argument must be a Platform Event sObject type."
+  },
+  {
+    "api": "50.0",
+    "route": "named",
+    "case": "login_scalar",
+    "source": "EventBus.publish(new LoginEvent());",
+    "compiled": false,
+    "message": "DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type."
+  },
+  {
+    "api": "50.0",
+    "route": "istest",
+    "case": "file_scalar",
+    "source": "EventBus.publish(new FileEvent());",
+    "compiled": false,
+    "message": "Invalid type: FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "istest",
+    "case": "file_schema",
+    "source": "EventBus.publish(new Schema.FileEvent());",
+    "compiled": false,
+    "message": "Invalid type: Schema.FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "istest",
+    "case": "file_list",
+    "source": "EventBus.publish(new List<FileEvent>{new FileEvent()});",
+    "compiled": false,
+    "message": "Invalid type: FileEvent; Invalid type: FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "istest",
+    "case": "file_callback",
+    "source": "EventBus.publish(new FileEvent(), null);",
+    "compiled": false,
+    "message": "Invalid type: FileEvent"
+  },
+  {
+    "api": "50.0",
+    "route": "istest",
+    "case": "report_scalar",
+    "source": "EventBus.publish(new ReportEvent());",
+    "compiled": false,
+    "message": "DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type."
+  },
+  {
+    "api": "50.0",
+    "route": "istest",
+    "case": "account_scalar",
+    "source": "EventBus.publish(new Account());",
+    "compiled": false,
+    "message": "Argument must be a Platform Event sObject type."
+  },
+  {
+    "api": "50.0",
+    "route": "istest",
+    "case": "login_scalar",
+    "source": "EventBus.publish(new LoginEvent());",
+    "compiled": false,
+    "message": "DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type."
   }
 ]

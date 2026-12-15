@@ -1,0 +1,1 @@
+December 6, 2026 UTC. Developer scratch org. Executed all four retained cases at each added API by Tooling anonymous Apex and by individual saved @IsTest classes. Compile-time failures came from the anonymous or metadata compile result. Runtime failures came from the assertion result.

@@ -1,6 +1,7 @@
 package repoguard
 
 import (
+	"context"
 	"crypto/sha1"
 	"crypto/sha256"
 	"encoding/hex"
@@ -24,6 +25,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -213,8 +215,8 @@ func TestOrgObjectDeletesDropObjectNameCache(t *testing.T) {
 func TestReleaseBuildProducesParserCapableArtifacts(t *testing.T) {
 	root := repoRoot(t)
 	text := readRepoFile(t, root, "scripts/release-build.sh")
-	if strings.Contains(text, "CGO_ENABLED=0") {
-		t.Fatal("scripts/release-build.sh disables CGO; release artifacts must keep the Apex parser available")
+	if !regexp.MustCompile(`(?m)^\s*CGO_ENABLED=1 go build [^\n]+ \./cmd/glade[ \t]*$`).MatchString(text) {
+		t.Fatal("scripts/release-build.sh must build cmd/glade with CGO enabled for the Apex parser")
 	}
 	if !strings.Contains(text, "doctor --json") || !strings.Contains(text, `"parserOK": true`) {
 		t.Fatal("scripts/release-build.sh must verify doctor --json reports parserOK true")
@@ -957,20 +959,35 @@ func publicScanFileFromRecord(rel string, record publicScanCacheRecord) publicSc
 	return scan
 }
 
-// publicScanCacheDir returns the directory holding the per-blob scan records:
-// under the Go build cache, which the CI lanes already persist, and whose
-// default location the user cache dir reconstructs when GOCACHE is unset. An
-// unavailable cache location yields an empty directory, which disables
-// storing and falls back to full scans. Tests pass their own directories.
+// Use the effective Go build cache for every gate, including checkouts
+// configured with go env -w. A test process inherits the caller's environment,
+// which need not contain the GOCACHE the go command actually used.
 func publicScanCacheDir() string {
-	if dir := os.Getenv("GOCACHE"); dir != "" {
-		return filepath.Join(dir, "glade-repoguard")
+	dir := os.Getenv("GOCACHE")
+	if dir == "" {
+		// Reading Go's local settings must not start a toolchain download.
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, "go", "env", "GOCACHE")
+		cmd.Env = append(cmd.Environ(), "GOTOOLCHAIN=local")
+		cmd.WaitDelay = 100 * time.Millisecond
+		out, err := cmd.Output()
+		if err == nil {
+			dir = strings.TrimSuffix(string(out), "\n")
+		} else {
+			// A standalone guard can outlive its build toolchain and
+			// still reuse records under Go's platform default.
+			base, err := os.UserCacheDir()
+			if err != nil {
+				return ""
+			}
+			dir = filepath.Join(base, "go-build")
+		}
 	}
-	base, err := os.UserCacheDir()
-	if err != nil {
+	if !filepath.IsAbs(dir) {
 		return ""
 	}
-	return filepath.Join(base, "go-build", "glade-repoguard")
+	return filepath.Join(dir, "glade-repoguard")
 }
 
 // publicScanWorkerBound caps the scan pool: workers follow GOMAXPROCS so the

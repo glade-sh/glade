@@ -9,3 +9,88 @@ forname_missing_catch_npe	62.0	anonymous	OBSERVED	{"compiled":true,"success":fal
 forname_missing_catch_npe	67.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
 forname_missing_getname	62.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
 forname_missing_getname	67.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	50.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	50.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	51.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	51.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	52.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	52.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	53.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	53.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	54.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	54.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	55.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	55.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	56.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	56.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	57.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	57.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	58.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	58.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	59.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	59.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	60.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	60.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	61.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	61.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	63.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	63.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	64.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	64.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	65.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	65.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	66.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	66.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_newinstance	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_is_null	68.0	anonymous	OBSERVED	{"compiled":true,"success":true,"exceptionMessage":""}
+forname_ns_missing_newinstance	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}
+forname_missing_catch_npe	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.AssertException: Assertion Failed: caught:System.NullPointerException:Attempt to de-reference a null object"}
+forname_missing_getname	68.0	anonymous	OBSERVED	{"compiled":true,"success":false,"exceptionMessage":"System.NullPointerException: Attempt to de-reference a null object"}

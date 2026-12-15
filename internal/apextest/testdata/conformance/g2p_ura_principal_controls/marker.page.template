@@ -1,0 +1,1 @@
+<apex:page controller="OrioleGateAPI" showHeader="false" sidebar="false" standardStylesheets="false">ORIOLE_START{!observation}ORIOLE_END</apex:page>

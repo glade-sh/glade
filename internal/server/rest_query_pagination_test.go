@@ -19,6 +19,7 @@ type restQueryPage struct {
 	TotalSize int
 	Done      bool
 	Records   []struct {
+		ID         string
 		Name       string
 		Attributes struct{ URL string }
 		Account    *struct{ ID, Name string }
@@ -169,6 +170,39 @@ func TestRESTQueryLocatorReplayAndErrors(t *testing.T) {
 			path := "/services/data/v" + row[0] + "/query/" + url.PathEscape(token)
 			rec := restQueryRequest(h, path, "")
 			checkRESTQueryNativeError(t, rec, row[3], row[4])
+		})
+	}
+}
+
+func TestRESTQueryHeadKeepsActiveLocators(t *testing.T) {
+	for _, route := range []string{"query", "queryAll"} {
+		t.Run(route, func(t *testing.T) {
+			h := restQueryFixture(t, 2)
+			path := restQueryPath("67.0", route, restPaginationSOQL) + "&batchSize=1"
+			var oldest string
+			for i := range maxQueryLocators {
+				page := readRESTQueryPage(t, restQueryRequest(h, path, ""))
+				if page.Done || page.NextRecordsURL == "" {
+					t.Fatalf("GET did not paginate: %+v", page)
+				}
+				if i == 0 {
+					oldest = page.NextRecordsURL
+				}
+			}
+
+			head := httptest.NewRecorder()
+			h.ServeHTTP(head, httptest.NewRequest(http.MethodHead, path, nil))
+			page := readRESTQueryPage(t, restQueryRequest(h, oldest, ""))
+			checkRESTQueryPage(t, page, 2, 1, "Glade pagination 0001", "Glade pagination 0001", "")
+			if head.Code != http.StatusOK || head.Body.Len() != 0 {
+				t.Fatalf("HEAD returned HTTP %d with %d body bytes", head.Code, head.Body.Len())
+			}
+
+			rejected := httptest.NewRecorder()
+			h.ServeHTTP(rejected, httptest.NewRequest(http.MethodHead, strings.Replace(path, "batchSize=1", "batchSize=0", 1), nil))
+			if rejected.Code != http.StatusBadRequest || rejected.Body.Len() != 0 {
+				t.Fatalf("HEAD with invalid batch size returned HTTP %d with %d body bytes", rejected.Code, rejected.Body.Len())
+			}
 		})
 	}
 }

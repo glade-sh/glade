@@ -2,6 +2,9 @@ package testreport
 
 import (
 	"bytes"
+	"encoding/xml"
+	"html"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -60,5 +63,34 @@ func TestWriteHTML(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Fatalf("HTML missing %q:\n%s", want, got)
 		}
+	}
+}
+
+func TestRuntimeReportArtifactsPreserveFrameLocation(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "password=examples", "A&B.cls")
+	run := Run{Suites: []Suite{{Cases: []Case{{
+		Status: StatusRuntimeError, Problem: &Problem{
+			Message: "failed", Detail: "runtime detail",
+			Stack: []StackFrame{{File: file, Line: 7, Column: 3, Symbol: "Fixture.run"}},
+		},
+	}}}}}
+	var out bytes.Buffer
+	if err := WriteHTML(&out, run, HTMLReportOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "<td>"+html.EscapeString(file+":7")+"</td>") {
+		t.Error("HTML lost the escaped source file or line")
+	}
+	out.Reset()
+	if err := WriteJUnitXML(&out, run); err != nil {
+		t.Fatal(err)
+	}
+	var report junitTestSuites
+	if err := xml.Unmarshal(out.Bytes(), &report); err != nil {
+		t.Fatal(err)
+	}
+	problem := report.Suites[0].Cases[0].Error
+	if problem == nil || problem.Text != "runtime detail\nat Fixture.run ("+file+":7:3)" {
+		t.Error("JUnit lost the source frame")
 	}
 }

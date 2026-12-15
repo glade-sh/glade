@@ -44,6 +44,10 @@ func flowMergeFaultError(rule storage.FlowRule, err error) (error, bool) {
 }
 
 func flowCoreRecordTriggerError(rule storage.FlowRule, err error) error {
+	if flowStagedCreateFailed(err) {
+		// Already the staging flow's own fault.
+		return err
+	}
 	if fault, ok := flowMergeFaultError(rule, err); ok {
 		return &flowCoreSubflowOutputFailure{cause: fault}
 	}

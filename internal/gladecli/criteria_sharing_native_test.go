@@ -56,10 +56,25 @@ func TestCriteriaSharingCommitGrantNative(t *testing.T) {
 // right after save, the Case has zero Rule shares in the trigger, and the
 // escalation fields hold. The route has no test context.
 func TestCriteriaSharingCasePhaseAnonymousNative(t *testing.T) {
-	rows := readCriteriaTSV(t, filepath.Join(criteriaSharingFixtures, "case_phase", "observations.tsv"))
-	for _, api := range []string{"62.0", "67.0"} {
+	fixture := filepath.Join(criteriaSharingFixtures, "case_phase")
+	rows := readCriteriaTSV(t, filepath.Join(fixture, "observations.tsv"))
+	apis := []string{"62.0", "67.0"}
+	supplemental := make(map[string]string)
+	for _, row := range readCriteriaTSV(t, filepath.Join(fixture, "org.tsv")) {
+		api := row["api"]
+		if row["id"] != "case_phase_anon_observe" || api == "62.0" || api == "67.0" {
+			continue
+		}
+		observation := strings.TrimPrefix(strings.ReplaceAll(row["outcome"], "&#124;", "|"), "OBS|")
+		if _, exists := supplemental[api]; exists || !strings.HasPrefix(observation, "case-share|") || row["compiled"] != "True" || row["success"] != "False" {
+			t.Fatalf("invalid native anonymous observation at %s", api)
+		}
+		supplemental[api] = observation
+		apis = append(apis, api)
+	}
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
-			want := ""
+			want := supplemental[api]
 			for _, row := range rows {
 				if row["route"] == "anonymous" && row["api"] == api {
 					want = strings.TrimPrefix(row["observation"], "OBS|")

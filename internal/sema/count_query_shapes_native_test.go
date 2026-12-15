@@ -10,7 +10,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
-// Native rows (testdata/count_query_shapes/org.tsv, API 62.0 and 67.0): a
+// Native rows (testdata/count_query_shapes/org.tsv, API 50.0–68.0): a
 // scalar COUNT() query is an Integer. It cannot be indexed, assigned to a
 // non-numeric type or iterated, and COUNT() cannot be combined with GROUP BY.
 func TestCountQueryShapesNativeRows(t *testing.T) {
@@ -51,8 +51,8 @@ func TestCountQueryShapesNativeRows(t *testing.T) {
 		}
 		first[key] = row
 	}
-	if len(first) != 60 {
-		t.Fatalf("native classes = %d, want 30 per API", len(first))
+	if len(first) != 19*30 {
+		t.Fatalf("native classes = %d, want 30 per API across 19 versions", len(first))
 	}
 	for key, row := range first {
 		api, class, _ := strings.Cut(key, "/")

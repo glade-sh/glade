@@ -1,0 +1,4 @@
+Capture batch cap50-119. APIs 50.0–68.0 where absent.
+Both routes used the existing NotQueryControls sources with per-API class
+names and verified saved API versions. The anonymous route used the same
+wrapper, and the saved test used the synchronous assertion marker.

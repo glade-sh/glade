@@ -80,7 +80,7 @@ async function mountComponent(qualified, attrs, locator) {
   const key = normalizeQualified(qualified);
   const entry = modules[key];
   if (!entry) {
-    console.warn("[glade] unknown LWC component", qualified);
+    console.warn("[glade] unknown LWC component");
     return null;
   }
   let mod;
@@ -91,7 +91,7 @@ async function mountComponent(qualified, attrs, locator) {
   }
   const Ctor = mod.default;
   if (typeof Ctor !== "function") {
-    console.warn("[glade] LWC module missing default export", qualified);
+    console.warn("[glade] LWC module missing default export");
     return null;
   }
   const tag = entry.tag || key.replace(":", "-");
@@ -99,7 +99,7 @@ async function mountComponent(qualified, attrs, locator) {
   applyPublicProperties(el, attrs);
   const host = resolveHost(locator);
   if (!host) {
-    console.warn("[glade] missing mount locator", locator);
+    console.warn("[glade] missing mount locator");
     return null;
   }
   while (host.firstChild) {
@@ -116,7 +116,7 @@ window.$Lightning = {
     const outApp = normalizeQualified(app);
     const allowed = (config.outApps || []).map(normalizeQualified);
     if (allowed.length > 0 && !allowed.includes(outApp)) {
-      console.error("[glade] Lightning Out app not found", app);
+      console.error("[glade] Lightning Out app not found");
       callback(null, "ERROR", lightningOutDiagnostic("GLADELWC080", "Lightning Out app missing", app));
       return;
     }
@@ -134,7 +134,7 @@ window.$Lightning = {
       }
       callback(null, "ERROR", lightningOutDiagnostic("GLADELWC081", "Lightning Out dependency missing", qualified));
     }).catch((err) => {
-      console.error("[glade] createComponent failed", err);
+      console.error("[glade] createComponent failed");
       if (typeof callback === "function") {
         callback(null, "ERROR", err && err.message ? err.message : String(err));
       }

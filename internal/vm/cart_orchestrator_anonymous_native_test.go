@@ -1,20 +1,21 @@
 package vm
 
 import (
+	"fmt"
 	"os"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// The same anonymous source passed on Salesforce at both API endpoints,
-// internal/sema/testdata/cart_orchestrator_visibility/org.tsv:12,14.
+// The native fixture captures the anonymous direct call at APIs 50.0–68.0.
 func TestCartOrchestratorDirectAnonymousNativeRoutes(t *testing.T) {
 	source, err := os.ReadFile("../sema/testdata/cart_orchestrator_visibility/direct.apex")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			program, err := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: api})
 			if err != nil {

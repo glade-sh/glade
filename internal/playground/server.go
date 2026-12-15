@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/glade-sh/glade/internal/redact"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -269,7 +270,7 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, requests chan
 		s.handleRun(w, r)
 	case r.Method == http.MethodPost && r.URL.Path == "/playground/api/reset":
 		if err := s.runner.Reset(); err != nil {
-			writeError(w, http.StatusInternalServerError, err.Error())
+			writeWorkspaceError(w, http.StatusInternalServerError, err)
 			return
 		}
 		if s.runner.cache != nil {
@@ -288,7 +289,7 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, requests chan
 		}
 		latest, ok, err := s.runner.cache.Latest()
 		if err != nil {
-			writeError(w, http.StatusInternalServerError, err.Error())
+			writeWorkspaceError(w, http.StatusInternalServerError, err)
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"found": ok, "result": latest})
@@ -319,7 +320,7 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, requests chan
 	case r.Method == http.MethodGet && (r.URL.Path == "/playground/" || r.URL.Path == "/playground"):
 		data, err := staticFiles.ReadFile("static/index.html")
 		if err != nil {
-			writeError(w, http.StatusInternalServerError, err.Error())
+			writeWorkspaceError(w, http.StatusInternalServerError, err)
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -339,7 +340,7 @@ func (s *Server) handleLoadExample(w http.ResponseWriter, r *http.Request) {
 		ID string `json:"id"`
 	}
 	if err := decodeJSON(r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
 	if err := s.runner.readinessError(); err != nil {
@@ -350,11 +351,11 @@ func (s *Server) handleLoadExample(w http.ResponseWriter, r *http.Request) {
 	defer s.workspaceMutation.Unlock()
 	meta, err := s.loadSource(req.ID)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
 	if err := s.runner.Reset(); err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeWorkspaceError(w, http.StatusInternalServerError, err)
 		return
 	}
 	s.runner.InvalidateSourceRuntime()
@@ -515,7 +516,7 @@ func (s *Server) serveStaticAsset(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleWorkspace(w http.ResponseWriter) {
 	meta, err := s.workspace.Metadata()
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeWorkspaceError(w, http.StatusInternalServerError, err)
 		return
 	}
 	s.decorateWorkspaceMetadata(&meta)
@@ -562,7 +563,7 @@ func (s *Server) handleReadiness(w http.ResponseWriter) {
 func (s *Server) handleSaveFile(w http.ResponseWriter, r *http.Request) {
 	var req FileSaveRequest
 	if err := decodeJSON(r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
 	s.workspaceMutation.Lock()
@@ -570,7 +571,7 @@ func (s *Server) handleSaveFile(w http.ResponseWriter, r *http.Request) {
 	if s.public {
 		rel, err := normalizedWorkspacePath(req.Path)
 		if err != nil {
-			writeError(w, http.StatusBadRequest, err.Error())
+			writeWorkspaceError(w, http.StatusBadRequest, err)
 			return
 		}
 		clean := strings.ToLower(rel)
@@ -580,12 +581,12 @@ func (s *Server) handleSaveFile(w http.ResponseWriter, r *http.Request) {
 		}
 		if clean == "sfdx-project.json" {
 			if err := validatePublicManifest(req.Content); err != nil {
-				writeError(w, http.StatusBadRequest, err.Error())
+				writeWorkspaceError(w, http.StatusBadRequest, err)
 				return
 			}
 		}
 		if err := s.checkPublicWorkspaceBudget(req); err != nil {
-			writeError(w, http.StatusRequestEntityTooLarge, err.Error())
+			writeWorkspaceError(w, http.StatusRequestEntityTooLarge, err)
 			return
 		}
 	}
@@ -593,15 +594,15 @@ func (s *Server) handleSaveFile(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		var readOnly ErrReadOnlyFile
 		if errors.As(err, &readOnly) {
-			writeError(w, http.StatusForbidden, err.Error())
+			writeWorkspaceError(w, http.StatusForbidden, err)
 			return
 		}
 		var conflict ErrVersionConflict
 		if errors.As(err, &conflict) {
-			writeError(w, http.StatusConflict, err.Error())
+			writeWorkspaceError(w, http.StatusConflict, err)
 			return
 		}
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
 	if shouldInvalidateRuntimeForFile(resp.File.Path) {
@@ -617,7 +618,7 @@ func (s *Server) handleDeleteFile(w http.ResponseWriter, r *http.Request) {
 	if s.public {
 		rel, err := normalizedWorkspacePath(path)
 		if err != nil {
-			writeError(w, http.StatusBadRequest, err.Error())
+			writeWorkspaceError(w, http.StatusBadRequest, err)
 			return
 		}
 		clean := strings.ToLower(rel)
@@ -629,10 +630,10 @@ func (s *Server) handleDeleteFile(w http.ResponseWriter, r *http.Request) {
 	if err := s.workspace.DeleteFile(path); err != nil {
 		var readOnly ErrReadOnlyFile
 		if errors.As(err, &readOnly) {
-			writeError(w, http.StatusForbidden, err.Error())
+			writeWorkspaceError(w, http.StatusForbidden, err)
 			return
 		}
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
 	if shouldInvalidateRuntimeForFile(path) {
@@ -656,7 +657,7 @@ func shouldInvalidateRuntimeForFile(path string) bool {
 func (s *Server) handleRun(w http.ResponseWriter, r *http.Request) {
 	var req RunRequest
 	if err := decodeJSON(r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
 	if s.public {
@@ -686,7 +687,7 @@ func (s *Server) handleRun(w http.ResponseWriter, r *http.Request) {
 	}
 	result, err := s.runner.Run(ctx, req)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeWorkspaceError(w, http.StatusInternalServerError, err)
 		return
 	}
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) || strings.Contains(result.ErrorMessage, context.DeadlineExceeded.Error()) {
@@ -740,7 +741,7 @@ func (s *Server) handleSeed(w http.ResponseWriter, r *http.Request) {
 	if r.ContentLength == 0 {
 		file, _, err := s.workspace.openFile("seed.json")
 		if err != nil {
-			writeError(w, http.StatusBadRequest, err.Error())
+			writeWorkspaceError(w, http.StatusBadRequest, err)
 			return
 		}
 		defer file.Close()
@@ -748,7 +749,7 @@ func (s *Server) handleSeed(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 	if err := s.runner.Seed(reader); err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeWorkspaceError(w, http.StatusBadRequest, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"seeded": true})
@@ -1012,6 +1013,10 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(body)
+}
+
+func writeWorkspaceError(w http.ResponseWriter, status int, err error) {
+	writeError(w, status, redact.New().DiagnosticText(redact.HostFilesystemError(err).Error()))
 }
 
 func writeError(w http.ResponseWriter, status int, message string) {

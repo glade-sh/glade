@@ -17,8 +17,8 @@ func TestPaginationQualifiedCallsNativeConformance(t *testing.T) {
 		"G3-26-string":       "NbG3P26String",
 	}
 	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), neighborProbeNativeHeader)
-	if len(rows) != 46 {
-		t.Fatalf("expected 46 native rows, got %d", len(rows))
+	if len(rows) != 76 {
+		t.Fatalf("expected 76 native rows, got %d", len(rows))
 	}
 	for i, row := range rows {
 		id, api, want := row[0], row[1], "G3OUT="+row[5]

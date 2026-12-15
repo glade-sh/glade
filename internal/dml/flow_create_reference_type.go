@@ -79,6 +79,9 @@ func (e *Engine) flowCreateReferencePrefixKnown(field storage.Field) bool {
 type flowCoreRecordCreateFailure struct {
 	cause error
 	saved bool
+	// triggerException marks a Create Records element whose record's
+	// trigger threw.
+	triggerException bool
 }
 
 func (e *flowCoreRecordCreateFailure) Error() string { return e.cause.Error() }
@@ -97,6 +100,18 @@ func flowCoreRecordCreateTriggerError(rule storage.FlowRule, typed *flowCreateRe
 func FlowRecordCreateFailureResult(err error) (Result, bool) {
 	var failure *flowCoreRecordCreateFailure
 	if !errors.As(err, &failure) {
+		return Result{}, false
+	}
+	return resultFromError("", failure.cause), true
+}
+
+// FlowTriggerExceptionFailureResult is the row error of an after-save Flow
+// whose Create Records record's trigger threw. NATIVE all rows fail, nothing
+// commits internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
+// anonymous 50.0 62.0 67.0 68.0: every row of the owning save gets it.
+func FlowTriggerExceptionFailureResult(err error) (Result, bool) {
+	var failure *flowCoreRecordCreateFailure
+	if !errors.As(err, &failure) || !failure.triggerException {
 		return Result{}, false
 	}
 	return resultFromError("", failure.cause), true

@@ -103,7 +103,11 @@ func TestCapturedClassicForScope(t *testing.T) {
 			bad := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": capturedScopeSource(t, "forredeclare")}, api)
 			found := false
 			for _, d := range bad.Diagnostics {
-				if strings.Contains(d.Message, "redeclares local") {
+				if api == "45.0" {
+					if d.Code == "GLADESEMA014" && d.Message == "Duplicate variable: i" {
+						found = true
+					}
+				} else if strings.Contains(d.Message, "redeclares local") {
 					found = true
 				}
 			}
@@ -251,34 +255,42 @@ func TestPrivateSuperclassRedeclarationVersions(t *testing.T) {
 
 // Replay the exact saved-class neighbors captured in private_superclass_neighbors.
 func TestPrivateSuperclassNeighborNativeRows(t *testing.T) {
-	for _, tc := range []struct {
-		name, api string
-		files     []string
-		reject    bool
-	}{
-		{"sibling", "52.0", []string{"sibling.cls"}, true},
-		{"sibling", "59.0", []string{"sibling.cls"}, true},
-		{"sibling", "62.0", []string{"sibling.cls"}, true},
-		{"sibling", "67.0", []string{"sibling.cls"}, true},
-		{"cross", "52.0", []string{"Parent.cls", "Probe.cls"}, false},
-		{"cross", "60.0", []string{"Parent.cls", "Probe.cls"}, false},
-		{"cross", "61.0", []string{"Parent.cls", "Probe.cls"}, false},
-		{"cross", "62.0", []string{"Parent.cls", "Probe.cls"}, false},
-		{"cross", "64.0", []string{"Parent.cls", "Probe.cls"}, false},
-		{"top-level-child", "64.0", []string{"Parent.cls", "TopChild.cls"}, false},
-		{"cross", "67.0", []string{"Parent.cls", "Probe.cls"}, false},
-	} {
-		t.Run(tc.name+"/"+tc.api, func(t *testing.T) {
-			files := make(map[string]string)
-			for _, name := range tc.files {
+	data, err := os.ReadFile(filepath.Join("testdata", "private_superclass_neighbors", "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[1:] {
+		cols := strings.SplitN(line, "\t", 5)
+		if len(cols) != 5 || (cols[3] != "true" && cols[3] != "false") {
+			t.Fatalf("invalid native row %q", line)
+		}
+		if cols[2] == "anonymous" {
+			continue
+		}
+		var files []string
+		switch cols[0] {
+		case "sibling":
+			files = []string{"sibling.cls"}
+		case "cross_scope":
+			files = []string{"Parent.cls", "Probe.cls"}
+		case "top_level_child":
+			files = []string{"Parent.cls", "TopChild.cls"}
+		default:
+			t.Fatalf("unknown native shape %q", cols[0])
+		}
+		api, reject := cols[1], cols[3] == "false"
+
+		t.Run(cols[0]+"/"+api, func(t *testing.T) {
+			sources := make(map[string]string)
+			for _, name := range files {
 				data, err := os.ReadFile(filepath.Join("testdata", "private_superclass_neighbors", name))
 				if err != nil {
 					t.Fatal(err)
 				}
-				files[name] = string(data)
+				sources[name] = string(data)
 			}
-			result := analyzeDeclarationProjectWithAPIVersion(t, files, tc.api)
-			if hasDiagnosticCode(result.Diagnostics, "GLADESEMA016") != tc.reject {
+			result := analyzeDeclarationProjectWithAPIVersion(t, sources, api)
+			if hasDiagnosticCode(result.Diagnostics, "GLADESEMA016") != reject {
 				t.Fatalf("native mismatch: %v", result.Diagnostics)
 			}
 		})

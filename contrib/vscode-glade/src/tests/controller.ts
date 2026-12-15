@@ -6,7 +6,7 @@ import { StartHereRunSummary } from "../startHereModel";
 import { flattenTestCases, FlatTestCaseResult } from "../testResults";
 import { GladeProjectContext } from "../projectModel";
 import { discoverApexTests } from "./discovery";
-import { changedTestArgs, runApexTest, runChangedTests, apexTestArgs, startHereSummary } from "./runner";
+import { runApexTest, runChangedTests, startHereSummary } from "./runner";
 
 interface TestData {
   className: string;
@@ -125,7 +125,7 @@ export class GladeTestController {
     const request = new vscode.TestRunRequest();
     const run = this.controller.createTestRun(request, `Glade changed tests since ${since}`);
     const startedClasses = new Map(collectionItems(this.controller.items).map((item) => [item.id, item]));
-    this.logCommand(changedTestArgs(this.project, since));
+    this.output?.appendLine("$ glade test changed");
     try {
       const result = await runChangedTests(this.project, since);
       const summary = startHereSummary("Changed tests", result);
@@ -178,7 +178,7 @@ export class GladeTestController {
     }
     run.started(item);
     this.startChildren(run, item);
-    this.logCommand(apexTestArgs(this.project, data.className, data.methodName));
+    this.output?.appendLine("$ glade test");
     try {
       const result = await runApexTest(this.project, data.className, data.methodName);
       const summary = startHereSummary("Test Explorer", result);
@@ -331,14 +331,6 @@ export class GladeTestController {
       return;
     }
     await this.debugTestItem(first);
-  }
-
-  private logCommand(args: string[]): void {
-    const environment = this.project ? configuredActiveEnvironment(this.project) : undefined;
-    if (environment) {
-      this.output?.appendLine(`Environment: ${environment.name} (${environment.dbPath})`);
-    }
-    this.output?.appendLine(`$ glade ${args.join(" ")}`);
   }
 }
 

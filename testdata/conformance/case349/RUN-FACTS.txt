@@ -1,0 +1,1 @@
+Matching anonymous transport, test submission, and saved probe APIs 50.0–61.0, 63.0–66.0, and 68.0 ran in a Developer scratch org with Person Accounts. The synthetic external-key object and Case349Access permission set were deployed and assigned. The nine anonymous observations reproduced API 62.0 and all named versions passed the retained assertions.

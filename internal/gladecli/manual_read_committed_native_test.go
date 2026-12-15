@@ -2,6 +2,7 @@ package gladecli
 
 import (
 	"context"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -14,12 +15,13 @@ import (
 
 // NATIVE the named reader sees 0, 1, 0 records and has a present false,
 // true, false UserRecordAccess row after real commits. See
-// manual_read_lifecycle/org.tsv:4-9 (test checkpoints, APIs 62.0 and 67.0).
+// manual_read_lifecycle/org.tsv (mutations at API 67.0 and at API 62.0).
 func TestManualReadCommittedNativeConformance(t *testing.T) {
 	base := filepath.Join(criteriaSharingFixtures, "manual_read_lifecycle")
 	rows := readCriteriaTSV(t, filepath.Join(base, "org.tsv"))
-	for _, api := range []string{"62.0", "67.0"} {
-		t.Run(api, func(t *testing.T) {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		replay := func(t *testing.T, mutationAPI, prefix string) {
 			root := t.TempDir()
 			source := filepath.Join(base, "project")
 			if err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
@@ -44,7 +46,9 @@ func TestManualReadCommittedNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), string(b))
-			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
+			setSourceAPI := func(version string) {
+				writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+version+`","packageDirectories":[{"path":"force-app","default":true}]}`)
+			}
 			db := filepath.Join(root, "state.sqlite")
 			act := func(name string) {
 				t.Helper()
@@ -52,6 +56,7 @@ func TestManualReadCommittedNativeConformance(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				setSourceAPI(mutationAPI)
 				runCriteriaExec(t, root, db, string(script)+"\nSystem.debug('OBS|done');")
 			}
 			observe := func() string {
@@ -63,7 +68,7 @@ func TestManualReadCommittedNativeConformance(t *testing.T) {
 				if err := store.Close(); err != nil {
 					t.Fatal(err)
 				}
-				state, err := awaitDAPStartup(context.Background(), root, false)
+				state, err := awaitDAPStartup(context.Background(), root, nil)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -92,6 +97,24 @@ System.debug('row='+a.size()+':read='+(a.isEmpty() ? 'missing' : String.valueOf(
 				}
 				return result.Debug[0]
 			}
+			const query = `
+User u=[SELECT Id FROM User WHERE Alias='shr' LIMIT 1];
+ShareProbe__c r=[SELECT Id FROM ShareProbe__c WHERE Name='commit-control' LIMIT 1];
+List<UserRecordAccess> a=[SELECT RecordId,HasReadAccess FROM UserRecordAccess WHERE UserId=:u.Id AND RecordId=:r.Id];
+System.debug('OBS|row='+a.size()+':read='+(a.isEmpty() ? 'missing' : String.valueOf(a[0].HasReadAccess)));`
+			check := func(id, got string) {
+				t.Helper()
+				for _, row := range rows {
+					if row["id"] == prefix+id && row["api"] == api {
+						_, want, _ := strings.Cut(row["outcome"], "Assertion Failed: ")
+						if want == "" || got != want {
+							t.Errorf("%s: Glade=%q native=%q", id, got, want)
+						}
+						return
+					}
+				}
+				t.Fatalf("missing native row for %s%s at %s", prefix, id, api)
+			}
 			act("setup")
 			act("insert")
 			for _, phase := range []string{"denied", "granted", "revoked"} {
@@ -101,73 +124,43 @@ System.debug('row='+a.size()+':read='+(a.isEmpty() ? 'missing' : String.valueOf(
 				if phase == "revoked" {
 					act("revoke")
 				}
-				want := ""
-				for _, row := range rows {
-					if row["id"] == "manual_read_committed_"+phase && row["api"] == api {
-						_, want, _ = strings.Cut(row["outcome"], "Assertion Failed: ")
-					}
-				}
-				if want == "" {
-					t.Fatalf("missing native row for %s %s", api, phase)
-				}
-				gotCommitted := observe()
-				if gotCommitted != want {
-					t.Errorf("%s: Glade=%q native=%q", phase, gotCommitted, want)
-				}
-				want62 := ""
-				for _, row := range rows {
-					if row["id"] == "manual_read_api62_committed_"+phase && row["api"] == api {
-						_, want62, _ = strings.Cut(row["outcome"], "Assertion Failed: ")
-					}
-				}
-				if want62 == "" || gotCommitted != want62 {
-					t.Errorf("API 62 mutation %s: Glade=%q native=%q", phase, gotCommitted, want62)
-				}
-				anonymousWant := ""
-				for _, row := range rows {
-					if row["id"] == "manual_read_anonymous_"+phase && row["api"] == api {
-						_, anonymousWant, _ = strings.Cut(row["outcome"], "Assertion Failed: ")
-					}
-				}
-				if anonymousWant == "" {
-					t.Fatalf("missing anonymous native row for %s %s", api, phase)
-				}
-				query := `
-User u=[SELECT Id FROM User WHERE Alias='shr' LIMIT 1];
-ShareProbe__c r=[SELECT Id FROM ShareProbe__c WHERE Name='commit-control' LIMIT 1];
-List<UserRecordAccess> a=[SELECT RecordId,HasReadAccess FROM UserRecordAccess WHERE UserId=:u.Id AND RecordId=:r.Id];
-System.debug('OBS|row='+a.size()+':read='+(a.isEmpty() ? 'missing' : String.valueOf(a[0].HasReadAccess)));`
-				got := runCriteriaExec(t, root, db, query)
-				if got != anonymousWant {
-					t.Errorf("anonymous %s: Glade=%q native=%q", phase, got, anonymousWant)
-				}
-				anonymous62 := ""
-				for _, row := range rows {
-					if row["id"] == "manual_read_api62_anonymous_"+phase && row["api"] == api {
-						_, anonymous62, _ = strings.Cut(row["outcome"], "Assertion Failed: ")
-					}
-				}
-				if anonymous62 == "" || got != anonymous62 {
-					t.Errorf("anonymous API 62 mutation %s: Glade=%q native=%q", phase, got, anonymous62)
-				}
+				setSourceAPI(api)
+				check("committed_"+phase, observe())
+				check("anonymous_"+phase, runCriteriaExec(t, root, db, query))
 			}
+		}
+		t.Run(api+"/mutation-67.0", func(t *testing.T) {
+			replay(t, "67.0", "manual_read_")
+		})
+		t.Run(api+"/mutation-62.0", func(t *testing.T) {
+			replay(t, "62.0", "manual_read_api62_")
 		})
 	}
 }
 
-// NATIVE projection_controls/org.tsv:2-3 anonymous APIs 68.0 and 67.0.
+// NATIVE projection_controls/org.tsv records anonymous APIs 50.0 through 68.0.
 // Other projections preserve their pre-existing empty named projection.
 func TestManualReadUncapturedProjection(t *testing.T) {
 	rows := readCriteriaTSV(t, filepath.Join(criteriaSharingFixtures, "custom_manual_share_lifecycle", "projection_controls", "org.tsv"))
-	for _, tc := range []struct{ name, api, model string }{
-		{"api68", "68.0", "Private"},
-		{"api68-granted", "68.0", "Private"},
-		{"public", "67.0", "ReadWrite"},
-		{"extra-field", "67.0", "Private"},
-		{"extra-field-granted", "67.0", "Private"},
-		{"view-all", "67.0", "Private"},
-		{"role", "67.0", "Private"},
-	} {
+	type projectionControl struct{ name, api, model, rowID string }
+	controls := []projectionControl{
+		{"api68", "68.0", "Private", "api68_projection"},
+		{"api68-granted", "68.0", "Private", "api68_granted_projection"},
+		{"public", "67.0", "ReadWrite", ""},
+		{"extra-field", "67.0", "Private", "api67_extra_field"},
+		{"extra-field-granted", "67.0", "Private", ""},
+		{"view-all", "67.0", "Private", ""},
+		{"role", "67.0", "Private", ""},
+	}
+	for _, row := range rows {
+		if row["id"] == "api68_projection" || row["id"] == "api68_granted_projection" || row["id"] == "api67_extra_field" {
+			continue
+		}
+		controls = append(controls, projectionControl{
+			"extra-field-" + row["api"], row["api"], "Private", row["id"],
+		})
+	}
+	for _, tc := range controls {
 		t.Run(tc.name, func(t *testing.T) {
 			base := filepath.Join(criteriaSharingFixtures, "manual_read_lifecycle")
 			root := t.TempDir()
@@ -230,8 +223,7 @@ System.debug('OBS|row='+a.size()+':read='+(a.isEmpty() ? 'missing' : String.valu
 			}
 			got := runCriteriaExec(t, root, db, query)
 			want := "row=0:read=missing"
-			rowID := map[string]string{"api68": "api68_projection", "extra-field": "api67_extra_field"}[tc.name]
-			if rowID != "" {
+			if rowID := tc.rowID; rowID != "" {
 				want = ""
 				for _, row := range rows {
 					if row["id"] == rowID && row["api"] == tc.api {

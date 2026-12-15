@@ -1,0 +1,10 @@
+{
+  "contexts": {
+    "chatterRecord": {
+      "target": "recordPage",
+      "objectApiName": "Account",
+      "recordId": "001000000000001AAA",
+      "page": "Account_Chatter"
+    }
+  }
+}

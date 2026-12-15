@@ -1,0 +1,15 @@
+Captured 2026-12-07 on a fresh Developer scratch org on a campaign Dev Hub.
+The Case internal and external sharing models were both confirmed Private
+through Tooling EntityDefinition before deployment and after deploying the
+Case metadata and criteria rule. Both deployments succeeded.
+
+The API 50.0 retry used the original CasePhaseTest67.observe. For APIs 51.0
+through 68.0, only the test class name and its source API version changed.
+CasePhaseCapture and CasePhaseProbe stayed at source API 50.0. The Metadata
+deploy and Apex test requests used API 68.0. Each method deliberately raises
+System.AssertException to report the measured access, share and escalation state.
+
+All 19 rows match the earlier API 62.0 and 67.0 named controls in
+../observations.tsv. The earlier API 50.0 result in
+../case-approval-test-phase/org.tsv lacked verification of the sharing model
+and remains in the record. The scratch org was deleted after capture.

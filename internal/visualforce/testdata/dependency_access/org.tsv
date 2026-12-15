@@ -15,3 +15,139 @@ api	case_id	actual	diagnostic
 67.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
 67.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
 67.0	profile_dependency_access	DEPLOY_OK	
+50.0	class_access	DEPLOY_OK	
+50.0	page_access	DEPLOY_OK	
+50.0	second_dependency_members	DEPLOY_OK	
+50.0	disabled_dependency_access	DEPLOY_OK	
+50.0	local_access	DEPLOY_OK	
+50.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+50.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+50.0	profile_dependency_access	DEPLOY_OK	
+51.0	class_access	DEPLOY_OK	
+51.0	page_access	DEPLOY_OK	
+51.0	second_dependency_members	DEPLOY_OK	
+51.0	disabled_dependency_access	DEPLOY_OK	
+51.0	local_access	DEPLOY_OK	
+51.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+51.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+51.0	profile_dependency_access	DEPLOY_OK	
+52.0	class_access	DEPLOY_OK	
+52.0	page_access	DEPLOY_OK	
+52.0	second_dependency_members	DEPLOY_OK	
+52.0	disabled_dependency_access	DEPLOY_OK	
+52.0	local_access	DEPLOY_OK	
+52.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+52.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+52.0	profile_dependency_access	DEPLOY_OK	
+53.0	class_access	DEPLOY_OK	
+53.0	page_access	DEPLOY_OK	
+53.0	second_dependency_members	DEPLOY_OK	
+53.0	disabled_dependency_access	DEPLOY_OK	
+53.0	local_access	DEPLOY_OK	
+53.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+53.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+53.0	profile_dependency_access	DEPLOY_OK	
+54.0	class_access	DEPLOY_OK	
+54.0	page_access	DEPLOY_OK	
+54.0	second_dependency_members	DEPLOY_OK	
+54.0	disabled_dependency_access	DEPLOY_OK	
+54.0	local_access	DEPLOY_OK	
+54.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+54.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+54.0	profile_dependency_access	DEPLOY_OK	
+55.0	class_access	DEPLOY_OK	
+55.0	page_access	DEPLOY_OK	
+55.0	second_dependency_members	DEPLOY_OK	
+55.0	disabled_dependency_access	DEPLOY_OK	
+55.0	local_access	DEPLOY_OK	
+55.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+55.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+55.0	profile_dependency_access	DEPLOY_OK	
+56.0	class_access	DEPLOY_OK	
+56.0	page_access	DEPLOY_OK	
+56.0	second_dependency_members	DEPLOY_OK	
+56.0	disabled_dependency_access	DEPLOY_OK	
+56.0	local_access	DEPLOY_OK	
+56.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+56.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+56.0	profile_dependency_access	DEPLOY_OK	
+57.0	class_access	DEPLOY_OK	
+57.0	page_access	DEPLOY_OK	
+57.0	second_dependency_members	DEPLOY_OK	
+57.0	disabled_dependency_access	DEPLOY_OK	
+57.0	local_access	DEPLOY_OK	
+57.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+57.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+57.0	profile_dependency_access	DEPLOY_OK	
+58.0	class_access	DEPLOY_OK	
+58.0	page_access	DEPLOY_OK	
+58.0	second_dependency_members	DEPLOY_OK	
+58.0	disabled_dependency_access	DEPLOY_OK	
+58.0	local_access	DEPLOY_OK	
+58.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+58.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+58.0	profile_dependency_access	DEPLOY_OK	
+59.0	class_access	DEPLOY_OK	
+59.0	page_access	DEPLOY_OK	
+59.0	second_dependency_members	DEPLOY_OK	
+59.0	disabled_dependency_access	DEPLOY_OK	
+59.0	local_access	DEPLOY_OK	
+59.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+59.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+59.0	profile_dependency_access	DEPLOY_OK	
+60.0	class_access	DEPLOY_OK	
+60.0	page_access	DEPLOY_OK	
+60.0	second_dependency_members	DEPLOY_OK	
+60.0	disabled_dependency_access	DEPLOY_OK	
+60.0	local_access	DEPLOY_OK	
+60.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+60.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+60.0	profile_dependency_access	DEPLOY_OK	
+61.0	class_access	DEPLOY_OK	
+61.0	page_access	DEPLOY_OK	
+61.0	second_dependency_members	DEPLOY_OK	
+61.0	disabled_dependency_access	DEPLOY_OK	
+61.0	local_access	DEPLOY_OK	
+61.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+61.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+61.0	profile_dependency_access	DEPLOY_OK	
+63.0	class_access	DEPLOY_OK	
+63.0	page_access	DEPLOY_OK	
+63.0	second_dependency_members	DEPLOY_OK	
+63.0	disabled_dependency_access	DEPLOY_OK	
+63.0	local_access	DEPLOY_OK	
+63.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+63.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+63.0	profile_dependency_access	DEPLOY_OK	
+64.0	class_access	DEPLOY_OK	
+64.0	page_access	DEPLOY_OK	
+64.0	second_dependency_members	DEPLOY_OK	
+64.0	disabled_dependency_access	DEPLOY_OK	
+64.0	local_access	DEPLOY_OK	
+64.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+64.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+64.0	profile_dependency_access	DEPLOY_OK	
+65.0	class_access	DEPLOY_OK	
+65.0	page_access	DEPLOY_OK	
+65.0	second_dependency_members	DEPLOY_OK	
+65.0	disabled_dependency_access	DEPLOY_OK	
+65.0	local_access	DEPLOY_OK	
+65.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+65.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+65.0	profile_dependency_access	DEPLOY_OK	
+66.0	class_access	DEPLOY_OK	
+66.0	page_access	DEPLOY_OK	
+66.0	second_dependency_members	DEPLOY_OK	
+66.0	disabled_dependency_access	DEPLOY_OK	
+66.0	local_access	DEPLOY_OK	
+66.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+66.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+66.0	profile_dependency_access	DEPLOY_OK	
+68.0	class_access	DEPLOY_OK	
+68.0	page_access	DEPLOY_OK	
+68.0	second_dependency_members	DEPLOY_OK	
+68.0	disabled_dependency_access	DEPLOY_OK	
+68.0	local_access	DEPLOY_OK	
+68.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named AbsentAccessController found
+68.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named AbsentAccessPage found
+68.0	profile_dependency_access	DEPLOY_OK	

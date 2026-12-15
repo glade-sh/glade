@@ -122,7 +122,10 @@ func TestSchemaAnalysisSerializedIdentity(t *testing.T) {
 	}
 	root := t.TempDir()
 	incrementalSyntheticProject(t, root)
-	wants := [2][2]string{{"a66583322e0074992e6123980ae17621207c9838179c26c68fce6dfeb1663738", "caaf864ef2ce41815eb551d1576588e7d4bbb58e3253c277ef55a87e17290d06"}, {"8bce0731b35f6706731e74cdbc5ef251773ce9f1b1d851bb8731449e863975ef", "fa602d02aecc66168b15bb9f6088fa5191c6ea472212a6461f40dafcbda881bb"}}
+	wants := [2][2]string{
+		{"a66583322e0074992e6123980ae17621207c9838179c26c68fce6dfeb1663738", "caaf864ef2ce41815eb551d1576588e7d4bbb58e3253c277ef55a87e17290d06"},
+		{"8bce0731b35f6706731e74cdbc5ef251773ce9f1b1d851bb8731449e863975ef", "fa602d02aecc66168b15bb9f6088fa5191c6ea472212a6461f40dafcbda881bb"},
+	}
 	for i, broken := range []bool{false, true} {
 		if broken {
 			incrementalWrite(t, root, "force-app/main/default/classes/LeafRepo.cls", "public class LeafRepo { void run() { MissingType value; } }")
@@ -138,6 +141,24 @@ func TestSchemaAnalysisSerializedIdentity(t *testing.T) {
 				t.Fatal(err)
 			}
 			data = bytes.ReplaceAll(data, []byte(root), []byte("<root>"))
+			if _, ok := value.(ResultSnapshot); ok {
+				// Check the new Slack type entries byte for byte, then hash the
+				// remaining snapshot against the native schema catalog baseline.
+				typesStart := []byte(`,"types":{`)
+				prefix, entries, found := bytes.Cut(data, typesStart)
+				if !found {
+					t.Fatalf("broken=%v snapshot is missing its type map", broken)
+				}
+				for _, name := range []string{"Actions", "DatePicker", "ExternalSelect", "Header", "Section", "SelectInput", "TextInput"} {
+					name = "Slack.TestHarness." + name
+					entry := []byte(fmt.Sprintf(`,%q:{"name":%q,"kind":"platform","source":"\u003cstandard-platform\u003e"}`, name, name))
+					if bytes.Count(entries, entry) != 1 {
+						t.Fatalf("broken=%v snapshot must serialize exactly one %s platform type", broken, name)
+					}
+					entries = bytes.Replace(entries, entry, nil, 1)
+				}
+				data = append(append(prefix, typesStart...), entries...)
+			}
 			if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != wants[i][j] {
 				t.Fatalf("broken=%v value=%T digest=%s want=%s", broken, value, got, wants[i][j])
 			}

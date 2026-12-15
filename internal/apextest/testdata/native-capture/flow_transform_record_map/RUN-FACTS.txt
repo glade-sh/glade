@@ -1,0 +1,11 @@
+Batch cap50-062 recapture
+Source API versions: 50.0–61.0, 63.0–66.0, and 68.0.
+Synthetic TransformProbe and TransformReject metadata were deployed at each
+source API in a Developer scratch org using CLI transport API 68.0.
+Anonymous Apex used the matching API and the corresponding TransformProbe
+deployment. The isTest route used the API 62.0 Flow deployment and an Apex
+test class compiled at each source API, matching the original capture.
+The probe preserved LastName and a populated null Title. TransformReject
+was rejected with a field integrity exception naming the unknown field.
+Rows added: 51 (three routes at each of 17 APIs). The six original rows
+remain in their original order.

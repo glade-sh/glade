@@ -1,0 +1,12 @@
+capture: REST query aggregate value typing (post-launch, cap-pl-rest-agg-typing)
+started: 2026-12-09T15:06:53Z
+finished: 2026-12-09T15:09:16Z
+sf: @salesforce/cli/2.160.6 (org setup only); queries sent with curl, response bytes recorded unparsed
+org: one fresh Developer scratch org on a campaign Dev Hub, 1 day; deletion verified in the Dev Hub after the run
+setup: source/ deployed (GpAgg__c with Number(18,2) Num__c, Number(18,0) Int__c, Currency(16,2) Cur__c, Date D__c; permission set GpAgg assigned to the running user)
+fixtures: GpAgg__c GpA (1.5, 1, 100, 2024-01-15), GpB (2.25, 2, 0.5, 2023-12-31), GpC (10, 3, 19.99, 2025-06-01), GpD (-0.75, 0, null, null),
+  GpE (1234567890123.45, 123456789012345678, 12345678901234.56, 2020-02-29); Account GpAggAcc1 (AnnualRevenue 1000, NumberOfEmployees 7), GpAggAcc2 (2500.5, 12)
+route: GET /services/data/v{api}/query?q=<query> at APIs 50.0 62.0 67.0 68.0
+runs: every query at every API twice (run column 1 and 2); both runs returned identical bodies
+columns: id api route run query outcome; outcome is "HTTP <status>\n<body>" with backslash, tab, CR and newline escaped as \\ \t \r \n
+scrubbing: record ids in attributes.url replaced by [ID]; nothing else changed

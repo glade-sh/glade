@@ -1,3 +1,20 @@
 id	api	route	compiled	success	outcome	class_api	trigger_api	residue
 probe	62.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	62.0	n/a	n/a
 probe	67.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	67.0	n/a	n/a
+probe	50.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	50.0	n/a	n/a
+probe	51.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	51.0	n/a	n/a
+probe	52.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	52.0	n/a	n/a
+probe	53.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	53.0	n/a	n/a
+probe	54.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	54.0	n/a	n/a
+probe	55.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	55.0	n/a	n/a
+probe	56.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	56.0	n/a	n/a
+probe	57.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	57.0	n/a	n/a
+probe	58.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	58.0	n/a	n/a
+probe	59.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	59.0	n/a	n/a
+probe	60.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	60.0	n/a	n/a
+probe	61.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	61.0	n/a	n/a
+probe	63.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	63.0	n/a	n/a
+probe	64.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	64.0	n/a	n/a
+probe	65.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	65.0	n/a	n/a
+probe	66.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	66.0	n/a	n/a
+probe	68.0	istest	true	Failed	avail=Fail System.AssertException: Assertion Failed: R5|rt|A=true,B=true,C=false,insertB=true	68.0	n/a	n/a

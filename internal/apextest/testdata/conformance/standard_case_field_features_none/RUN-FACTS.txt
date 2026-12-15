@@ -8,3 +8,7 @@ sf: @salesforce/cli/2.157.8
 hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
 cases.tsv sha256: 35888b221206df71
 mode: live
+
+API coverage extension: 68.0. Ran all 36 cases through the Salesforce CLI
+Apex execute service in a fresh Developer scratch org from the same definition.
+Repeated requests at 68.0 returned identical observations.

@@ -30,3 +30,11 @@ API	No existing pair	Query exception (including external-object errors)
 68.0	267	2
 
 Scratch deletion verified by the unique capture description and Deleted status in the Dev Hub.
+
+Independent native replay, 2026-12-06 UTC
+The starting table already had all 269 object and field pairs at every
+API from 50.0 through 68.0. A fresh Developer scratch org replayed the
+API 50.0-61.0, 63.0-66.0 and 68.0 captures with the same API-versioned
+@IsTest(SeeAllData=true) classes. All 2,397 methods returned the expected
+CAPTURE assertion. All 4,573 observations matched org.tsv exactly.
+The Dev Hub reported Deleted for the replay scratch org.

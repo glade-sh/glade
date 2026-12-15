@@ -72,8 +72,9 @@ System.assertEquals('` + strings.ReplaceAll(row[4], "'", "\\'") + `', observed);
 			}
 		})
 	}
-	if covered != 78 {
-		t.Fatalf("native test matrix: %d cells, want 78", covered)
+	const wantCells = (68 - 54 + 1) * 3 * 13
+	if covered != wantCells {
+		t.Fatalf("native test matrix: %d cells, want %d", covered, wantCells)
 	}
 }
 

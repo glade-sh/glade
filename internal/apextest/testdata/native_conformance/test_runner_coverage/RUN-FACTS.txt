@@ -27,3 +27,24 @@ notes:
   The sf run summary adds uncalled triggers (0 covered) to every run's coverage list. Glade does not model that listing.
   Salesforce coverage varies in nothing observed between the two class API versions: every aggregate row matches at 62.0 and 67.0.
   Ids, usernames, hosts and aliases are scrubbed; async job and queue item ids are not kept.
+
+follow-up capture: 2026-12-07 (UTC)
+class and trigger APIs: 50.0-61.0, 63.0-66.0, and 68.0
+org: one Developer edition scratch org with no extra features. Fixture
+  metadata was reset between coverage groups to isolate org-wide coverage.
+runner: the same saved Apex tests and selections ran synchronously or
+  asynchronously through Tooling API v68.0, with the listed class and trigger
+  metadata API versions verified before the runs. Test-result rows are scoped
+  to the native jobs that produced them.
+coverage: native Tooling API rows supplied the coverage timelines and run
+  summary totals. After deployment Salesforce initially returned aggregate
+  rows without executable lines. The empty-step rows pair the observed zero
+  coverage with the executable sets reported by subsequent native runs of
+  the same metadata. The first two follow-up captures closed their final
+  coverage snapshots before the runner-only cases. The remaining captures
+  include those cases in their final snapshots.
+deployment gates: each scenario was replayed as an isolated check-only
+  Metadata API deployment at the indicated class and trigger API version.
+  Generated coverage helpers match the scenario line counts in the original
+  capture. The gate scenarios keep the original RunLocalTests and
+  RunSpecifiedTests selections.

@@ -1,0 +1,26 @@
+{
+ "packageDirectories": [
+  {
+   "path": "force-app",
+   "default": true
+  },
+  {
+   "path": "copies/50"
+  },
+  {
+   "path": "copies/62"
+  },
+  {
+   "path": "copies/67"
+  },
+  {
+   "path": "copies/68"
+  },
+  {
+   "path": "phase"
+  }
+ ],
+ "namespace": "",
+ "sfdcLoginUrl": "https://login.salesforce.com",
+ "sourceApiVersion": "68.0"
+}

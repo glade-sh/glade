@@ -74,3 +74,67 @@ func (vm *VM) capturedAccountAsyncInsert(op string, args []Value, callback Value
 	}
 	return value, true, nil
 }
+
+// versionedExternalInsert handles the single-argument insertAsync and
+// insertImmediate overloads on internal records in versioned test code.
+// Both validate generic lists before charging DML starting with API 60.
+func (vm *VM) versionedExternalInsert(op string, args []Value, result *Result, async bool) (Value, bool, error) {
+	if op != "insert" || len(args) != 1 || vm.testContext == nil || vm.currentMethod.ClassName == "" {
+		return Null, false, nil
+	}
+	version, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
+	if !known || version < 50 || version > 68 {
+		return Null, false, nil
+	}
+	input := args[0]
+	if input.Kind == ValueList {
+		element, ok := collectionElementType(runtimeObjectType(input))
+		if !ok || !strings.EqualFold(element, "SObject") {
+			return Null, false, nil
+		}
+	}
+	records := dmlAccessRecords(input)
+	failures := make([]dml.Result, len(records))
+	for i, record := range records {
+		if record.Kind != ValueObject {
+			return Null, false, nil
+		}
+		object := vm.canonicalSObjectValueType(record)
+		message, denied := vm.setupObjectInsertDMLMessage(object)
+		if !denied {
+			if !strings.EqualFold(object, "Account") {
+				return Null, false, nil
+			}
+			if async {
+				message = "Asynchronous DML not allowed on Account"
+			}
+		}
+		if message != "" {
+			failures[i] = dmlFailure("", message, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil)
+		}
+	}
+	if len(records) == 0 {
+		return Null, false, nil
+	}
+	if input.Kind == ValueList {
+		if version >= 60 {
+			return Null, true, newExceptionError("System.TypeException", "Invalid entity type in input for this operation")
+		}
+		if !async {
+			value, err := vm.executeDatabaseDMLWithOptions(op, []Value{input, Bool(false)}, result, databaseDMLEntry{})
+			return value, true, err
+		}
+	} else if failures[0].Error == "" {
+		value, err := vm.executeDatabaseDMLWithOptions(op, args, result, databaseDMLEntry{unmeteredImmediateInsert: version >= 60})
+		return value, true, err
+	}
+	if version < 60 {
+		if err := vm.chargeDMLStatement(len(records)); err != nil {
+			return Null, true, err
+		}
+	}
+	if input.Kind != ValueList && version < 67 {
+		return Null, true, newExceptionError("System.TypeException", failures[0].Error)
+	}
+	return fieldKeyDMLResultsValue(op, input, failures), true, nil
+}

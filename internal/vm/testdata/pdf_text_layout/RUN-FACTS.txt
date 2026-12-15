@@ -1,0 +1,21 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-03
+Observed outcomes: org.tsv
+
+Each synthetic saved Apex test class declared its own source API version and called Blob.toPdf on the HTML in layout.json. The Apex test-result API returned 361 complete base64 documents. Each org.tsv row records the document length and the SHA-256 of each decompressed page content stream in order. The page_streams in layout.json represent those same bytes as Latin-1 strings. Each case had identical page commands at all 19 versions. Both scratch allocations used for these controls were deleted and deletion was verified on the Dev Hub.
+
+Pagination controls used the one_mb_paras HTML and repetition count from PdfProbe.cls at source APIs 50.0, 62.0 and 68.0. Each saved Apex test measured the full document and hashed every byte before the ASCII marker /ModDate( using Crypto.generateDigest('SHA-256', ...). All 49 renders at each API returned the same size and prefix digest in pagination.tsv. The test-result service truncated long base64 fragments at 4,000 message characters. The leading size and digest were complete in every message. At each API, 179 complete page streams were recoverable directly from the fragments. The Dev Hub confirmed deletion of the scratch org.
+
+Fragment and image controls used saved Apex test classes at each source API. The test-result service returned each fragment document as base64. For images, the test recorded the document length, image object attributes, SHA-256 of each compressed image stream, and the compressed page drawing commands. The document lengths and page command digests for all 475 inputs are in org.tsv. The image descriptors in image_streams.tsv were identical across the 19 versions. The scratch org was deleted and the Dev Hub query confirmed its absence.
+
+Inline text measurements used 30 synthetic saved test methods per source API. Each method returned a complete base64 document; the document sizes and decompressed page streams were identical across the 19 source versions for each input. The Dev Hub confirmed deletion of the fresh scratch org used for all 570 results.
+
+Clipping probes used saved @IsTest and anonymous Apex at APIs 50.0, 62.0, 67.0 and 68.0. Times-Roman kept both words together. The Helvetica stylesheet produced two lines. The 10-point margin rendered Invoice Total. The 400-point margin caused “Page style attributes result in invalid (negative) page size.” in both native routes. Glade’s built-in renderer ignores an unusable margin to preserve visible local output. The scratch org was deleted.
+
+The follow-up saved image probes used one test class per API from 50.0 to 68.0 and returned each complete base64 PDF in its own assertion. All 19 missing-source results repeated the earlier 2,496-byte observation. At all 19 versions, width="96" height="24" drew the same 48 × 48 indexed image at 72 × 18 points. The following paragraph baseline was 681 points. Anonymous Apex at APIs 50.0, 62.0, 67.0 and 68.0 matched the saved results.
+
+The clipping replay used anonymous Apex and saved tests at APIs 50.0, 62.0, 67.0 and 68.0. Both routes rejected a 400-point page margin even inside try/catch and returned an empty page for a 600-point paragraph margin. The 55-character word with the lone inline Helvetica family used Times-Roman and fit on one line. Anonymous Apex with Helvetica and a sans-serif fallback used Helvetica and painted the unbroken word past the clip. Saved-test page measurements for the inline declaration and oversized paragraph are in org.tsv.
+
+An API 67.0 replay of imageRelative returned a 16,610-byte PDF. The RGB samples and grayscale soft mask from the anonymous PDF reconstruct logo.png. The saved test matched the document length and the SHA-256 of the prefix before /ModDate. The Dev Hub confirmed deletion of the scratch org.

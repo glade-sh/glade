@@ -3,3 +3,37 @@ api	route	locale	input	output
 62.0	istest-runAs	en_US	1234567.89	1,234,567.89
 67.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
 67.0	istest-runAs	en_US	1234567.89	1,234,567.89
+50.0	istest-runAs	en_US	1234567.89	1,234,567.89
+50.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+51.0	istest-runAs	en_US	1234567.89	1,234,567.89
+51.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+52.0	istest-runAs	en_US	1234567.89	1,234,567.89
+52.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+53.0	istest-runAs	en_US	1234567.89	1,234,567.89
+53.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+54.0	istest-runAs	en_US	1234567.89	1,234,567.89
+54.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+55.0	istest-runAs	en_US	1234567.89	1,234,567.89
+55.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+56.0	istest-runAs	en_US	1234567.89	1,234,567.89
+56.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+57.0	istest-runAs	en_US	1234567.89	1,234,567.89
+57.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+58.0	istest-runAs	en_US	1234567.89	1,234,567.89
+58.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+59.0	istest-runAs	en_US	1234567.89	1,234,567.89
+59.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+60.0	istest-runAs	en_US	1234567.89	1,234,567.89
+60.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+61.0	istest-runAs	en_US	1234567.89	1,234,567.89
+61.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+63.0	istest-runAs	en_US	1234567.89	1,234,567.89
+63.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+64.0	istest-runAs	en_US	1234567.89	1,234,567.89
+64.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+65.0	istest-runAs	en_US	1234567.89	1,234,567.89
+65.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+66.0	istest-runAs	en_US	1234567.89	1,234,567.89
+66.0	istest-runAs	fr_FR	1234567.89	1 234 567,89
+68.0	istest-runAs	en_US	1234567.89	1,234,567.89
+68.0	istest-runAs	fr_FR	1234567.89	1 234 567,89

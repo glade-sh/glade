@@ -1,0 +1,35 @@
+Captured 2026-12-02 on one disposable Developer scratch org.
+Synchronous saved Apex tests, class and Tooling test API 50.0 through 68.0.
+The separate user class declares a null static Integer and an empty static
+method. Its first use in the cold arm reads its field. The control's Boolean
+short-circuits that read. Neither arm takes a heap sample.
+
+An adaptive series of separate saved executions first located the boundary
+in the same org. The final capture uses nine predetermined payload sizes at
+each API. In H060EOneAPI.cls.in substitute the API major for API. Substitute
+METHODS with one @IsTest static void per row calling exercise(payload,
+initialize). Generate no-class then cold-class methods for each ascending
+payload, using the method names in org.tsv. Version H060COneAPI identically.
+Deploy and invoke each versioned H060EOne test class with sf apex run test
+--synchronous using that API version. Use one transaction per method.
+
+org.tsv includes every method in the final 19-class matrix, including passing
+controls and the exact exception messages. No identities or raw logs retained.
+
+Tooling ApexTestResult readback verified the latest method outcome and exact
+message against all 342 final case rows. stack_trace records the returned
+frames in order with a vertical bar separator, or <null> for passing cases.
+For cold-only failures at APIs 67 and 68 the saved top Apex frame is
+exercise line 10, the static-field-access condition. The lower frame names
+the saved test method that called exercise. The high-payload failures shared
+by both arms report External entry point then the wrapper method; Salesforce
+provides no exercise source line for those failures.
+
+Glade replay: the VM checks the class allocation while evaluating the static
+read. A local test holds the two-frame saved call at Glade's modeled limit,
+then compares the read-site and ordinary helper-allocation stacks against
+org.tsv:313 and org.tsv:324. Both stacks and the corresponding local limit
+violation counters matched. This check isolates frame projection and the
+class-load byte. The full matrix checks the native enforcement boundary.
+Each payload in the matrix uses a distinct wrapper method at a distinct
+source line. These measurements do not vary payload within a fixed wrapper.

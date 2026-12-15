@@ -34,6 +34,7 @@ func TestCompanyNameNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkCompanyFitCaptureCoverage(t, cases, rows[1:])
 	quoted := regexp.MustCompile(`'([^']*)'`)
 	type counts struct{ native, hits, exact, residual, extra int }
 	panels := map[string]counts{}
@@ -137,6 +138,49 @@ func TestCompanyNameNativeConformance(t *testing.T) {
 		}
 		if want := len(residuals[name]); c.residual != want {
 			t.Errorf("%s: found %d conflicting residuals, want %d", name, c.residual, want)
+		}
+	}
+}
+
+const (
+	companyFitFirstAPI    = 50
+	companyFitLastAPI     = 68
+	companyFitRowsPerCase = (companyFitLastAPI - companyFitFirstAPI + 1) * 4
+)
+
+// checkCompanyFitCaptureCoverage compares each capture with the API 62.0
+// observation for the same case, route and repeat. The separate route keys
+// preserve the unknown stored record in the anonymous B1_co3 panel.
+func checkCompanyFitCaptureCoverage(t *testing.T, cases map[string]string, rows [][]string) {
+	t.Helper()
+	type capture struct{ method, route, repeat string }
+	captures := map[string]map[capture][2]string{}
+	for _, row := range rows {
+		api, route, repeat, group, method, observation := row[0], row[1], row[2], row[3], row[4], row[5]
+		if cases[method] == "" || (route != "anonymous" && route != "istest") || (repeat != "1" && repeat != "2") {
+			t.Fatalf("invalid capture for API %s, %s, %s, repeat %s", api, method, route, repeat)
+		}
+		key := capture{method, route, repeat}
+		if captures[api] == nil {
+			captures[api] = map[capture][2]string{}
+		}
+		if _, ok := captures[api][key]; ok {
+			t.Fatalf("duplicate capture for API %s, %s, %s, repeat %s", api, method, route, repeat)
+		}
+		captures[api][key] = [2]string{group, observation}
+	}
+	if got, want := len(captures), companyFitLastAPI-companyFitFirstAPI+1; got != want {
+		t.Fatalf("%d captured API versions, want %d", got, want)
+	}
+	for version := companyFitFirstAPI; version <= companyFitLastAPI; version++ {
+		api := strconv.Itoa(version) + ".0"
+		if got, want := len(captures[api]), len(cases)*4; got != want {
+			t.Fatalf("API %s has %d captures, want %d", api, got, want)
+		}
+		for key, base := range captures["62.0"] {
+			if captures[api][key] != base {
+				t.Errorf("API %s, %s, %s, repeat %s differs from API 62.0", api, key.method, key.route, key.repeat)
+			}
 		}
 	}
 }

@@ -35,3 +35,91 @@ api	method	observation
 68.0	u3_06b_merge_user	ok=true
 68.0	u3_06c_convert_user	ok=true
 68.0	u3_07_suggest_user	n=0
+51.0	u2_04_runas_version	ran d=0
+51.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+51.0	u3_05b_cursor_def	n=1
+51.0	u3_05c_cursor_sys	n=1
+51.0	u3_06_undelete_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+51.0	u3_06b_merge_user	ok=true
+51.0	u3_06c_convert_user	ok=true
+51.0	u3_07_suggest_user	n=0
+52.0	u2_04_runas_version	ran d=0
+52.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+52.0	u3_05b_cursor_def	n=1
+52.0	u3_05c_cursor_sys	n=1
+52.0	u3_06_undelete_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+52.0	u3_06b_merge_user	ok=true
+52.0	u3_06c_convert_user	ok=true
+52.0	u3_07_suggest_user	n=0
+53.0	u2_04_runas_version	ran d=0
+53.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+53.0	u3_05b_cursor_def	n=1
+53.0	u3_05c_cursor_sys	n=1
+53.0	u3_06_undelete_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+53.0	u3_06b_merge_user	ok=true
+53.0	u3_06c_convert_user	ok=true
+53.0	u3_07_suggest_user	n=0
+54.0	u2_04_runas_version	ran d=0
+54.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+54.0	u3_05b_cursor_def	n=1
+54.0	u3_05c_cursor_sys	n=1
+54.0	u3_06_undelete_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+54.0	u3_06b_merge_user	ok=true
+54.0	u3_06c_convert_user	ok=true
+54.0	u3_07_suggest_user	n=0
+55.0	u2_04_runas_version	ran d=0
+55.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+55.0	u3_05b_cursor_def	n=1
+55.0	u3_05c_cursor_sys	n=1
+55.0	u3_06_undelete_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+55.0	u3_06b_merge_user	ok=true
+55.0	u3_06c_convert_user	ok=true
+55.0	u3_07_suggest_user	n=0
+56.0	u2_04_runas_version	ran d=0
+56.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+56.0	u3_05b_cursor_def	n=1
+56.0	u3_05c_cursor_sys	n=1
+56.0	u3_06_undelete_user	EX System.SecurityException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: []
+56.0	u3_06b_merge_user	ok=true
+56.0	u3_06c_convert_user	ok=true
+56.0	u3_07_suggest_user	n=0
+59.0	u2_04_runas_version	ran d=0
+59.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+59.0	u3_05b_cursor_def	n=1
+59.0	u3_05c_cursor_sys	n=1
+59.0	u3_06_undelete_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+59.0	u3_06b_merge_user	ok=true
+59.0	u3_06c_convert_user	ok=true
+59.0	u3_07_suggest_user	n=0
+60.0	u2_04_runas_version	ran d=0
+60.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+60.0	u3_05b_cursor_def	n=1
+60.0	u3_05c_cursor_sys	n=1
+60.0	u3_06_undelete_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+60.0	u3_06b_merge_user	ok=true
+60.0	u3_06c_convert_user	ok=true
+60.0	u3_07_suggest_user	n=0
+63.0	u2_04_runas_version	ran d=0
+63.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+63.0	u3_05b_cursor_def	n=1
+63.0	u3_05c_cursor_sys	n=1
+63.0	u3_06_undelete_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+63.0	u3_06b_merge_user	ok=true
+63.0	u3_06c_convert_user	ok=true
+63.0	u3_07_suggest_user	n=0
+64.0	u2_04_runas_version	ran d=0
+64.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+64.0	u3_05b_cursor_def	n=1
+64.0	u3_05c_cursor_sys	n=1
+64.0	u3_06_undelete_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+64.0	u3_06b_merge_user	ok=true
+64.0	u3_06c_convert_user	ok=true
+64.0	u3_07_suggest_user	n=0
+65.0	u2_04_runas_version	ran d=0
+65.0	u3_05_cursor_user	EX System.QueryException: No such column 'Secret__c' on entity 'Sam_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_Obj__c={Secret__c}}
+65.0	u3_05b_cursor_def	n=1
+65.0	u3_05c_cursor_sys	n=1
+65.0	u3_06_undelete_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+65.0	u3_06b_merge_user	ok=true
+65.0	u3_06c_convert_user	ok=true
+65.0	u3_07_suggest_user	n=0

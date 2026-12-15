@@ -3,6 +3,7 @@ package sema
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -68,15 +69,18 @@ func buildAnonymousSetup(index typesys.Index) (*anonymousSetup, bool) {
 		}
 	}
 	cacheable := true
-	reads := make(map[string]anonymousSourceRead, len(analyzer.sources.fallback))
-	for key, result := range analyzer.sources.fallback {
-		path := key.RequestedPath()
-		read := anonymousSourceRead{raw: result.text.raw, ok: result.ok}
-		if !read.matchesFile(path) {
-			// The file changed while the setup was reading it.
-			cacheable = false
+	var reads map[string]anonymousSourceRead
+	if index.CapturedSource() == nil {
+		reads = make(map[string]anonymousSourceRead, len(analyzer.sources.fallback))
+		for key, result := range analyzer.sources.fallback {
+			path := key.RequestedPath()
+			read := anonymousSourceRead{raw: result.text.raw, ok: result.ok}
+			if !read.matchesFile(path) {
+				// The file changed while the setup was reading it.
+				cacheable = false
+			}
+			reads[path] = read
 		}
-		reads[path] = read
 	}
 	return &anonymousSetup{
 		index:                 index,
@@ -141,7 +145,7 @@ func (s *anonymousSetup) analyzer() *Analyzer {
 		queryDeclaredObjects:  append([]schema.Object(nil), s.queryDeclaredObjects...),
 		visualforcePageNames:  s.visualforcePageNames,
 		visualforcePagesKnown: s.visualforcePagesKnown,
-		sources:               newSemaSourcesWithCaptured(nil, nil, nil),
+		sources:               newSemaSourcesWithCaptured(nil, s.index.CapturedSource(), nil),
 	}
 }
 
@@ -206,15 +210,27 @@ func newAnonymousSetupKey(index typesys.Index, apiVersion string) (anonymousSetu
 	for i, typ := range index.Types {
 		hidden[i] = anonymousHiddenSymbolState{ConstructorsAuthoritative: typ.ConstructorsAuthoritative, EnumHashBase: typ.EnumHashBase}
 	}
+	// Analysis-only object state is not part of the encoded index.
+	var withheldFields [][]string
+	var fieldsWithheld []bool
+	var withheldFieldsOnly []bool
 	var inferredChildRelationships []bool
 	for _, object := range index.Objects {
+		withheldFields = append(withheldFields, object.WithheldFields)
+		fieldsWithheld = append(fieldsWithheld, object.FieldsWithheld)
+		withheldFieldsOnly = append(withheldFieldsOnly, object.WithheldFieldsOnly)
 		for _, field := range object.Fields {
 			inferredChildRelationships = append(inferredChildRelationships, field.ChildRelationshipNameInferred)
 		}
 	}
+	captured := index.CapturedSource()
 	digests := make([]anonymousSourceDigest, 0, len(index.Types)+len(index.Triggers))
 	addDigest := func(file string) {
 		digest, ok := index.SourceDigest(file)
+		if captured != nil {
+			raw, found := captured(file)
+			digest, ok = sha256.Sum256([]byte(raw)), found
+		}
 		digests = append(digests, anonymousSourceDigest{File: file, Digest: digest, OK: ok})
 	}
 	for _, typ := range index.Types {
@@ -229,13 +245,17 @@ func newAnonymousSetupKey(index typesys.Index, apiVersion string) (anonymousSetu
 		Root                       string
 		APIVersion                 string
 		Index                      typesys.Index
+		Captured                   bool
 		Subset                     bool
 		Hidden                     []anonymousHiddenSymbolState
 		InferredChildRelationships []bool
+		WithheldFields             [][]string
+		FieldsWithheld             []bool
+		WithheldFieldsOnly         []bool
 		SourceDigests              []anonymousSourceDigest
 		ProjectIdentity            [sha256.Size]byte
 		HasProjectIdentity         bool
-	}{index.Project.Root, apiVersion, index, index.Subset, hidden, inferredChildRelationships, digests, projectIdentity, hasProjectIdentity})
+	}{index.Project.Root, apiVersion, index, captured != nil, index.Subset, hidden, inferredChildRelationships, withheldFields, fieldsWithheld, withheldFieldsOnly, digests, projectIdentity, hasProjectIdentity})
 	if err != nil {
 		return anonymousSetupKey{}, false
 	}
@@ -348,6 +368,7 @@ func buildSharedAnonymousSetup(key anonymousSetupKey, index typesys.Index, build
 // place must pass fresh slices. The identity holds the array pointers, so an
 // array cannot be freed and reused by another index while it is memoized.
 type anonymousIndexIdentity struct {
+	capture               *typesys.SourceCapture
 	project               typesys.ProjectInfo
 	projectIdentity       [sha256.Size]byte
 	types                 anonymousSliceIdentity[typesys.TypeSymbol]
@@ -358,7 +379,7 @@ type anonymousIndexIdentity struct {
 	subset                bool
 	customLabelNames      anonymousSliceIdentity[string]
 	customLabelsKnown     bool
-	orgShapeFeatures      anonymousSliceIdentity[string]
+	orgShapeFeatures      string
 	customMetadataRecords anonymousSliceIdentity[schema.CustomMetadataRecord]
 	codeIntelSymbols      anonymousSliceIdentity[packageartifact.CodeIntelSymbol]
 	codeIntelUses         anonymousSliceIdentity[packageartifact.CodeIntelUse]
@@ -383,7 +404,13 @@ func newAnonymousSliceIdentity[T any](values []T) anonymousSliceIdentity[T] {
 
 func anonymousSetupKeyFor(index typesys.Index, apiVersion string) (anonymousSetupKey, bool) {
 	projectIdentity, _ := typesys.ProjectIdentityDigest(index)
+	// Tooling supplies a fresh copy of the live org's feature list per request.
+	var features string
+	if len(index.OrgShapeFeatures) > 0 {
+		features = fmt.Sprintf("%q", index.OrgShapeFeatures)
+	}
 	identity := anonymousIndexIdentity{
+		capture:               index.SourceCapture,
 		project:               index.Project,
 		projectIdentity:       projectIdentity,
 		types:                 newAnonymousSliceIdentity(index.Types),
@@ -394,7 +421,7 @@ func anonymousSetupKeyFor(index typesys.Index, apiVersion string) (anonymousSetu
 		subset:                index.Subset,
 		customLabelNames:      newAnonymousSliceIdentity(index.CustomLabelNames),
 		customLabelsKnown:     index.CustomLabelsKnown,
-		orgShapeFeatures:      newAnonymousSliceIdentity(index.OrgShapeFeatures),
+		orgShapeFeatures:      features,
 		customMetadataRecords: newAnonymousSliceIdentity(index.CustomMetadataRecords),
 		codeIntelSymbols:      newAnonymousSliceIdentity(index.CodeIntelSymbols),
 		codeIntelUses:         newAnonymousSliceIdentity(index.CodeIntelUses),

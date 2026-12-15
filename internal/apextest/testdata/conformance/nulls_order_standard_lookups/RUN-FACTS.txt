@@ -1,0 +1,25 @@
+Salesforce capture on 2026-12-06 UTC in one plain Developer scratch org.
+
+The saved Apex @IsTest route used the existing NullCore67, NullProbe67_*,
+and NullCoreHand67 sources. Only class names, references to the renamed
+classes, and saved API versions changed. Each API ran 447 generic lookup
+cases and 33 hand-written lookup cases. The five ORDER BY forms and the
+N/L/H row labels match the historical capture.
+
+The API 50.0–56.0 captures add 480 rows per API, including row errors in
+the existing skip format. The older FieldDefinition and EntityParticle
+annotations were collected separately at API 67.0 and remain on their
+original rows. Two historical errors had their campaign record IDs
+redacted.
+
+Salesforce truncated some generic assertion messages at 4,000 characters.
+The affected methods were rerun with ZIP-encoded assertion output and
+unchanged probe logic. Complete observations shared by both runs agreed.
+
+The captures at 57.0–61.0, 63.0–66.0, and 68.0 are withheld from org.tsv
+because CommSubscriptionConsent.DataUsePurposeId returned NLH for all
+five clauses in Salesforce, while the same Glade case reported
+"no two parents." Salesforce diagnostics at 57.0, 67.0, and 68.0
+confirmed that the stored lookup was null on all three records.
+
+The Dev Hub reported the scratch org status as Deleted.

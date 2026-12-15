@@ -11,3 +11,10 @@
   rejection at both versions; the 61.0 statement is already enforced
   for the whole window.
 - priv_ctl: the packet's control (compiles and runs at both).
+
+Observed 2026-12-06 UTC in a Developer scratch org. Replayed both saved
+@IsTest sources from floor_50_more_gates_conformance_test.go at 50.0–59.0
+and 62.0–68.0. The Tooling endpoint matched the class API version.
+The subclass declaration was rejected and the control emitted PRIVCTL_OBS|ran
+at every added version. Deployed control class versions were verified by
+Tooling query.

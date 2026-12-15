@@ -1,22 +1,37 @@
 package apextest
 
 import (
-	"github.com/glade-sh/glade/internal/inputview"
+	"cmp"
+
+	"github.com/glade-sh/glade/internal/config"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+type scratchCountrySettings struct {
+	country  string
+	defaults config.TestUserConfig
+	present  bool
+}
+
+func readScratchCountrySettings(p project.Project) scratchCountrySettings {
+	country, defaults, present := project.ScratchCountryDefaultsWithInputs(p.Inputs(), p.Root)
+	return scratchCountrySettings{country: country, defaults: defaults, present: present}
+}
+
+func (settings scratchCountrySettings) userDefaults(user config.TestUserConfig) config.TestUserConfig {
+	user.Locale = cmp.Or(user.Locale, settings.defaults.Locale)
+	user.TimeZone = cmp.Or(user.TimeZone, settings.defaults.TimeZone)
+	return user
+}
+
 // Apply the captured scratch definition settings to the seeded organization.
 // Per-user test settings are applied separately.
-func applyScratchCountryOrg(org *storage.OrgState, root string, inputs ...*inputview.View) {
-	var v *inputview.View
-	if len(inputs) > 0 {
-		v = inputs[0]
-	}
-	country, defaults, ok := project.ScratchCountryDefaultsWithInputs(v, root)
-	if !ok || org == nil {
+func (settings scratchCountrySettings) applyOrg(org *storage.OrgState) {
+	if !settings.present {
 		return
 	}
+	country, defaults := settings.country, settings.defaults
 	organizations := org.Objects["Organization"]
 	for id, record := range organizations.Records {
 		record = record.Clone()
@@ -55,11 +70,12 @@ func ApplyScratchCountryAnonymousOrg(org *storage.OrgState, p project.Project) {
 	if org == nil {
 		return
 	}
-	if _, _, ok := project.ScratchCountryDefaultsWithInputs(p.Inputs(), p.Root); !ok {
+	settings := readScratchCountrySettings(p)
+	if !settings.present {
 		return
 	}
-	applyScratchCountryOrg(org, p.Root, p.Inputs())
-	user := project.ScratchCountryUserDefaultsWithInputs(p.Inputs(), p.Root, p.Test.User)
+	settings.applyOrg(org)
+	user := settings.userDefaults(p.Test.User)
 	users := org.Objects["User"]
 	for _, id := range []storage.ID{"005-local-user", storage.ID(storage.DefaultUserID)} {
 		record, found := users.Records[id]

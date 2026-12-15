@@ -26,3 +26,9 @@ frozen/predicted-stage_q3c_Fuzzy.json sha256: 83c16e2b234966803dfc3a603f834ebe76
 frozen/EditBehavior.cls sha256: 5d78ae35c4d17e830866f8bf7dcac7cfa638de472099b9e0dc7fcf8df602009a
 org.tsv sha256: 1f29778429e365713bc41337710a5be5b780fe3e609a8d7816ec374f5d64f15e
 comparison-edits.tsv sha256: 7d57882d717983661dcecc2f56df76378cda766562192899c96cc26989c99e28
+
+Capture date: 2026-12-06 UTC (cap50-091).
+APIs added: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0.
+Rows added: 952.
+Reused the captured synthetic fields, triggers, permissions and rule stages with one active probe rule per stage. The probe rules used later sort positions to account for inactive rules from earlier captures in the shared scratch org. Each API ran every alert and block case twice through anonymous Apex and twice through named tests. Tooling API readback verified each helper and test class API. Each observation frame was checked for route, case and payload length.
+org.tsv sha256 after this capture: 2f98968b37b83ab28ec7d816c9bfe50f26bdf573b8f5feacd95337a8eb96de74

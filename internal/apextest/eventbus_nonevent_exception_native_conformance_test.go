@@ -41,7 +41,8 @@ func TestEventBusNonEventExceptionNativeConformance(t *testing.T) {
 		t.Fatalf("saved cases: %d", len(cases))
 	}
 	rows := read("org.tsv")
-	if len(rows) != 8 {
+	apis := conformanceAPIs50Through68()
+	if len(rows) != len(cases)*len(apis) {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	seen := map[string]bool{}
@@ -111,5 +112,12 @@ func TestEventBusNonEventExceptionNativeConformance(t *testing.T) {
 				t.Fatalf("native %s: %s; Glade %s: %s", native[0].ExceptionType, native[0].Message, runtimeErr.Type, runtimeErr.ExceptionMessage())
 			}
 		})
+	}
+	for id := range cases {
+		for _, api := range apis {
+			if !seen[id+"/"+api] {
+				t.Errorf("missing native row for %s at %s", id, api)
+			}
+		}
 	}
 }

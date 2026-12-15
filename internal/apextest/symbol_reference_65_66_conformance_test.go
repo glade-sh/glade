@@ -25,7 +25,7 @@ import (
 func TestSymbolReference65To66NativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "symbol_reference_65_66")
 	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api,residue")
-	if len(rows) != 4 {
+	if len(rows) != 32 {
 		t.Fatalf("incomplete native matrix: %d rows", len(rows))
 	}
 	probeClass := map[string]string{

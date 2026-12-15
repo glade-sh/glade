@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,11 +18,8 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// The native anonymous rows are replayed through the local Tooling API route.
-// The rows establish Salesforce anonymous execution, not Salesforce server-host
-// behavior for Glade's local endpoint. The Tooling endpoint uses API 67
-// for both rows; the captured class metadata retains each source API version.
-// The 62.0 row is not an anonymous-execution API 62 route comparison.
+// Replay the native Tooling GET captures at the class source version.
+// Keep the original Tooling POST controls at endpoint API 67.
 func TestCapturedEnclosingStaticToolingAnonymousRoute(t *testing.T) {
 	const fixture = "testdata/conformance/enclosing_static_anonymous"
 	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
@@ -56,7 +54,7 @@ func TestCapturedEnclosingStaticToolingAnonymousRoute(t *testing.T) {
 			continue
 		}
 		api := row[1]
-		if (api != "62.0" && api != "67.0") || row[2] != "anonymous" || row[3] != "passed" || seen[api] {
+		if capturedRESTMajor(api) == 0 || row[2] != "anonymous" || row[3] != "passed" || seen[api] {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[api] = true
@@ -95,10 +93,14 @@ func TestCapturedEnclosingStaticToolingAnonymousRoute(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			getPath := "/services/data/v" + api + "/tooling/executeAnonymous?" + url.Values{"anonymousBody": {string(anonymous)}}.Encode()
 			for attempt := 0; attempt < 2; attempt++ {
 				rec := httptest.NewRecorder()
-				req := httptest.NewRequest(http.MethodPost, "/services/data/v67.0/tooling/executeAnonymous", bytes.NewReader(payload))
-				req.Header.Set("Content-Type", "application/json")
+				req := httptest.NewRequest(http.MethodGet, getPath, nil)
+				if api == "62.0" || api == "67.0" {
+					req = httptest.NewRequest(http.MethodPost, "/services/data/v67.0/tooling/executeAnonymous", bytes.NewReader(payload))
+					req.Header.Set("Content-Type", "application/json")
+				}
 				srv.ServeHTTP(rec, req)
 				if rec.Code != http.StatusOK {
 					t.Fatalf("attempt %d: status %d: %s", attempt, rec.Code, rec.Body.String())
@@ -113,7 +115,7 @@ func TestCapturedEnclosingStaticToolingAnonymousRoute(t *testing.T) {
 			}
 		})
 	}
-	if !seen["62.0"] || !seen["67.0"] || len(seen) != 2 {
+	if !seen["62.0"] || !seen["67.0"] || len(seen) != 68-50+1 {
 		t.Fatalf("incomplete native API matrix: %v", seen)
 	}
 }

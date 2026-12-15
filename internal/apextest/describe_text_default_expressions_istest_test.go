@@ -21,8 +21,8 @@ func TestDescribeTextDefaultExpressionsIsTestNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, filepath.Join(fixture, "project"))
-	for _, api := range []string{"62.0", "67.0"} {
+	index := loadDescribeNativeIndex(t, fixture, "TextDefaultMatrix", "TextDefaultMatrixTest")
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			anonymous := make(map[string]string)
 			native := make(map[string]string)

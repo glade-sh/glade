@@ -2,10 +2,12 @@ package sema
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -55,14 +57,19 @@ func TestChangeEventChildKeepsParentChildRelationshipAnonymousAndIsTestRoutes(t 
 	}
 }
 
-// Native describe rows (change_event_describe, APIs 62.0 and 67.0) list every
-// custom field of the base on its change event: lookup, number, formula,
-// picklist, checkbox and text. The base lookup's child relationship stays on
-// the base object.
 func TestChangeEventCustomFieldsAndParentRelationshipAnonymousAndIsTestRoutes(t *testing.T) {
 	const body = "Parcel__ChangeEvent event = new Parcel__ChangeEvent(); Object values = new List<Object>{ event.Acct__c, event.Weight__c, event.Fx__c, event.Kind__c, event.Flag__c, event.Note__c, event.ChangeEventHeader }; " +
 		"Account parent = new Account(Name = 'x'); List<Parcel__c> parcels = parent.Parcels__r;"
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
+		native := testutil.ChangeEventDescribeRows(t, api)
+		account, event := native["Account"], native["Parcel__ChangeEvent"]
+		if account.Fields == nil || event.Fields == nil {
+			t.Fatal("missing native Account or Parcel__ChangeEvent describe row")
+		}
+		accepted := slices.Contains(account.Children, "Parcel__c.Acct__c:Parcels__r")
+		for _, field := range []string{"acct__c", "weight__c", "fx__c", "kind__c", "flag__c", "note__c", "changeeventheader"} {
+			accepted = accepted && slices.Contains(event.Fields, field)
+		}
 		for _, route := range []string{"anonymous", "isTest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				objects := []schema.Object{{Name: "Parcel__c", Fields: []schema.Field{
@@ -93,8 +100,8 @@ func TestChangeEventCustomFieldsAndParentRelationshipAnonymousAndIsTestRoutes(t 
 				if route == "anonymous" && !result.HasErrors() {
 					result = AnalyzeAnonymous(index, body, api)
 				}
-				if result.HasErrors() {
-					t.Fatalf("change event custom fields or parent relationship rejected: %v", result.Diagnostics)
+				if result.HasErrors() == accepted {
+					t.Fatalf("native accepts field and relationship references=%t, Glade diagnostics: %v", accepted, result.Diagnostics)
 				}
 			})
 		}

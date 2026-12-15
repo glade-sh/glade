@@ -12,10 +12,11 @@ import (
 const anonymousLocalClass = "anon"
 
 type anonymousLocalScope struct {
-	names  map[string]bool
-	frame  map[string]Value
-	types  map[string]string
-	finals map[string]bool
+	savedOwner bool
+	names      map[string]bool
+	frame      map[string]Value
+	types      map[string]string
+	finals     map[string]bool
 }
 
 // registerAnonymousLocalMethods registers the block's methods as static
@@ -25,7 +26,7 @@ type anonymousLocalScope struct {
 func (vm *VM) registerAnonymousLocalMethods(program ir.Program) (func(), error) {
 	previousScope := vm.anonymousLocal
 	_, hadClass := vm.Classes[anonymousLocalClass]
-	scope := &anonymousLocalScope{names: map[string]bool{}, frame: vm.Globals, types: vm.VarTypes}
+	scope := &anonymousLocalScope{savedOwner: vm.hasSavedAnonymousOwner(), names: map[string]bool{}, frame: vm.Globals, types: vm.VarTypes}
 	class := Class{Name: anonymousLocalClass, APIVersion: program.APIVersion, Methods: map[string]Method{}}
 	var methods []Method
 	for _, local := range program.LocalMethods {
@@ -70,7 +71,7 @@ func (vm *VM) registerAnonymousLocalMethods(program ir.Program) (func(), error) 
 		}
 		if !hadClass {
 			delete(vm.Classes, anonymousLocalClass)
-			vm.execNamespaceMemo = execNamespaceMemo{}
+			vm.rebuildClassLookup()
 		}
 		vm.anonymousLocal = previousScope
 	}, nil

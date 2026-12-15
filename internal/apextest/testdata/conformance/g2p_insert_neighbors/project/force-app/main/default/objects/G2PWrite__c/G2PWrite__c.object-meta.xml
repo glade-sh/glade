@@ -1,0 +1,1 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><label>Gate Write</label><nameField><label>Name</label><type>Text</type></nameField><pluralLabel>Gate Writes</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>

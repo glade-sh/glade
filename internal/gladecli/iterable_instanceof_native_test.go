@@ -43,6 +43,12 @@ func replayIterableExec(t *testing.T, caseDir string, sharedClass bool) {
 				writeTestFile(t, filename, readIterableProbe(t, filepath.Join(iterableNativeDir, "shared-types.cls")))
 			}
 			err := runExec(context.Background(), []string{"--project", root, "--json", source}, io.Discard)
+			if row[3] == "true" && row[4] == "true" && row[5] == "ok" {
+				if err != nil {
+					t.Fatalf("native execution succeeded, got %v", err)
+				}
+				return
+			}
 			if err == nil {
 				t.Fatalf("compiled, want %q", row[5])
 			}

@@ -1,0 +1,4 @@
+Existing Salesforce observations from e791c9f5c224b65eee5ca5ce921a6c76b1497cea
+Source: advisor/oracle/neighbor-probes-r3/G6/observations.tsv
+Native column only. Original rows 433 through 480 for probes R3G6-23, R3G6-24, R3G6-25.
+The source native-run report records one Enterprise scratch org on 2026-11-26 UTC and verified deletion.

@@ -530,6 +530,26 @@ func l22WithControlSpecs(t *testing.T, fixture l22Runtime, controls []l22Case) l
 	return fixture
 }
 
+func l22PlaywrightModule(repo string) string {
+	if path := os.Getenv("GLADE_LWC_PLAYWRIGHT_MODULE"); path != "" {
+		return path
+	}
+	return filepath.Join(repo, "lwcruntime/node_modules/playwright")
+}
+
+func TestL22FollowUpActionability(t *testing.T) {
+	repo, err := gladehome.SourceRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "node", filepath.Join(repo, "internal/lwc/compile/testdata/l22_overlay_actions_test.mjs"), l22PlaywrightModule(repo), os.Getenv("GLADE_LWC_BROWSER_EXECUTABLE"))
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("L22 follow-up browser checks: %v (context %v): %s", err, ctx.Err(), output)
+	}
+}
+
 func l22ObserveDOM(t *testing.T, api string, cases []l22Case, fixture l22Runtime, repo, dependencies string) (map[string]string, map[string]string, error) {
 	t.Helper()
 	root := t.TempDir()
@@ -643,11 +663,7 @@ func l22ObserveDOM(t *testing.T, api string, cases []l22Case, fixture l22Runtime
 		_, _ = w.Write(content)
 	}))
 	defer server.Close()
-	playwright := os.Getenv("GLADE_LWC_PLAYWRIGHT_MODULE")
-	if playwright == "" {
-		playwright = filepath.Join(repo, "lwcruntime/node_modules/playwright")
-	}
-	config, err := json.Marshal(map[string]any{"url": server.URL, "specs": specs, "playwrightModule": playwright, "executablePath": os.Getenv("GLADE_LWC_BROWSER_EXECUTABLE"), "concurrency": 3})
+	config, err := json.Marshal(map[string]any{"url": server.URL, "specs": specs, "playwrightModule": l22PlaywrightModule(repo), "executablePath": os.Getenv("GLADE_LWC_BROWSER_EXECUTABLE"), "concurrency": 3})
 	if err != nil {
 		return nil, nil, err
 	}

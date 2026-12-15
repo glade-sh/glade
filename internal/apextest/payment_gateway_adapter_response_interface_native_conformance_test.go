@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,8 +29,8 @@ func TestPaymentGatewayAdapterResponseInterfaceNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 43 {
-		t.Fatalf("expected 42 native rows, got %d", len(rows)-1)
+	if len(rows) != 1+14*len(paymentCaptureAPIs) {
+		t.Fatalf("expected fourteen native rows per source API, got %d", len(rows)-1)
 	}
 	const adapter = "GatewayResponseProbeAdapter"
 	const testClass = "GatewayResponseProbeTest"
@@ -39,7 +40,7 @@ func TestPaymentGatewayAdapterResponseInterfaceNativeConformance(t *testing.T) {
 		shape, api, route := row[0], row[1], row[2]
 		key := strings.Join(row[:3], "/")
 		if seen[key] ||
-			(api != "62.0" && api != "67.0" && api != "68.0") ||
+			!slices.Contains(paymentCaptureAPIs, api) ||
 			(route != "anonymous" && route != "istest") || row[3] != "Pass" {
 			t.Fatalf("unexpected native row %v", row)
 		}

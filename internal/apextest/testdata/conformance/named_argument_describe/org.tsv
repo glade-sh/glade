@@ -3,3 +3,20 @@ source_api	case	observation
 62.0	unknown_key_rejection	compile error: Field does not exist: key on ObjectPermissions
 67.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
 67.0	unknown_key_rejection	compile error: Field does not exist: key on ObjectPermissions
+50.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+51.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+52.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+53.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+54.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+55.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+56.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+57.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+58.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+59.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+60.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+61.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+63.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+64.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+65.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+66.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}
+68.0	ternary_boundary	{"getMapField":false,"readFalse":false,"readTrue":true,"second":"Contact","first":"Account","sameCount":true,"afterKey":false,"beforeKey":false}

@@ -8,16 +8,16 @@ import (
 // Object API names are case-insensitive and have one canonical spelling.
 // canonicalObjectKey reports that spelling for an object whose installed
 // schema is stored under one key regardless of how its source spelled it.
-func canonicalObjectKey(name string) (string, bool) {
-	if stringsEqualFold(name, businessLicenseApplicationObject) {
-		return businessLicenseApplicationObject, name != businessLicenseApplicationObject
+func canonicalObjectKey(name, key string) (string, bool) {
+	if stringsEqualFold(name, key) {
+		return key, name != key
 	}
 	return name, false
 }
 
 // CanonicalObjectKey returns the storage key for an object name.
 func CanonicalObjectKey(name string) string {
-	key, _ := canonicalObjectKey(name)
+	key, _ := canonicalObjectKey(name, businessLicenseApplicationObject)
 	return key
 }
 
@@ -27,13 +27,17 @@ func CanonicalObjectKey(name string) string {
 // load, a project build, a fixture import and a shape refresh. Code past
 // those entry points reads and writes the canonical key only.
 func CanonicalizeObjectKeys(org *OrgState) bool {
+	return canonicalizeObjectKey(org, businessLicenseApplicationObject)
+}
+
+func canonicalizeObjectKey(org *OrgState, key string) bool {
 	if org == nil {
 		return false
 	}
-	changed := canonicalizeSequenceKeys(org.IDSequences)
+	changed := canonicalizeSequenceKeys(org.IDSequences, key)
 	var variants []string
 	for name := range org.Objects {
-		if _, variant := canonicalObjectKey(name); variant {
+		if _, variant := canonicalObjectKey(name, key); variant {
 			variants = append(variants, name)
 		}
 	}
@@ -42,10 +46,9 @@ func CanonicalizeObjectKeys(org *OrgState) bool {
 	}
 	sort.Strings(variants)
 	for _, name := range variants {
-		key, _ := canonicalObjectKey(name)
 		merged := org.Objects[name]
 		if canonical, exists := org.Objects[key]; exists {
-			merged = org.mergeCaseVariantObject(canonical, merged)
+			merged = org.mergeCaseVariantObject(key, canonical, merged)
 		}
 		merged.Definition.APIName = key
 		if rules := slices.Clone(merged.Definition.DuplicateRules); len(rules) != 0 {
@@ -78,9 +81,9 @@ func CanonicalizeObjectKeys(org *OrgState) bool {
 // for one object: a definition under the source spelling and catalog state
 // under the canonical key. The installed project schema describes the
 // object. Rows, occupied ID slots and rules of both halves are kept.
-func (o *OrgState) mergeCaseVariantObject(canonical, variant ObjectState) ObjectState {
+func (o *OrgState) mergeCaseVariantObject(key string, canonical, variant ObjectState) ObjectState {
 	winner, other := variant, canonical
-	if o.isInstalledBusinessLicenseApplicationDefinition(canonical.Definition) &&
+	if key == businessLicenseApplicationObject && o.isInstalledBusinessLicenseApplicationDefinition(canonical.Definition) &&
 		!o.isInstalledBusinessLicenseApplicationDefinition(variant.Definition) {
 		winner, other = canonical, variant
 	}
@@ -103,11 +106,10 @@ func (o *OrgState) mergeCaseVariantObject(canonical, variant ObjectState) Object
 
 // canonicalizeSequenceKeys moves ID cursors onto canonical keys. A cursor
 // never moves backwards: the larger of two spellings continues.
-func canonicalizeSequenceKeys(sequences map[string]uint64) bool {
+func canonicalizeSequenceKeys(sequences map[string]uint64, key string) bool {
 	changed := false
 	for name, sequence := range sequences {
-		key, variant := canonicalObjectKey(name)
-		if !variant {
+		if _, variant := canonicalObjectKey(name, key); !variant {
 			continue
 		}
 		delete(sequences, name)

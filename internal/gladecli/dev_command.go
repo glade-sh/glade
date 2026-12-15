@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/xml"
 	"errors"
 	"fmt"
 	"github.com/glade-sh/glade/internal/flagparse"
@@ -13,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,14 +22,17 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/cliui"
 	"github.com/glade-sh/glade/internal/dap"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/redact"
 	"github.com/glade-sh/glade/internal/runartifact"
 	"github.com/glade-sh/glade/internal/testdaemon"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 	"github.com/glade-sh/glade/internal/watch"
+	"golang.org/x/text/encoding/unicode"
 )
 
 func runDev(ctx context.Context, args []string, w io.Writer, progressW io.Writer) (testreport.Run, bool, error) {
@@ -371,7 +376,7 @@ func writeDevTestArtifacts(outRoot, projectRoot string, result testreport.Run, e
 	if err := run.WriteText("summary.md", summary.String()); err != nil {
 		return run, err
 	}
-	if err := run.WriteJSON("results.json", result); err != nil {
+	if err := run.WriteJSON("results.json", result.MaskAssertionKeys()); err != nil {
 		return run, err
 	}
 	var junit strings.Builder
@@ -750,6 +755,8 @@ func runReportExportLatest(runsDir, output string, format string, w io.Writer) e
 		return err
 	}
 	defer source.Close()
+	reportTypes := savedReportTypes(source, runPath, latest)
+	var omitted []string
 	file, err := os.CreateTemp(outputDir, ".glade-report-*.zip")
 	if err != nil {
 		return err
@@ -771,6 +778,18 @@ func runReportExportLatest(runsDir, output string, format string, w io.Writer) e
 		if err != nil {
 			return err
 		}
+		switch reportTypes[path] {
+		case "json":
+			data, _, err = testreport.MaskSavedAssertionKeys(data)
+		case "markdown":
+			data = recoverMarkdownReport(data)
+		case "junit":
+			data = recoverJUnitReport(data)
+		}
+		if err != nil || data == nil {
+			omitted = append(omitted, path)
+			return nil
+		}
 		writer, err := zw.Create(path)
 		if err != nil {
 			return err
@@ -790,8 +809,391 @@ func runReportExportLatest(runsDir, output string, format string, w io.Writer) e
 	if err := os.Rename(file.Name(), outputPath); err != nil {
 		return err
 	}
+	for _, path := range omitted {
+		fmt.Fprintf(w, "Omitted %q from export because the saved report could not be decoded\n", redact.New().Text(path))
+	}
 	fmt.Fprintf(w, "Exported %s\n", output)
 	return nil
+}
+
+// Recognize both older runs with no recorded paths and reports saved at
+// different locations within the run. The archive still reads via os.Root.
+func savedReportTypes(source *os.Root, runPath string, latest runartifact.Latest) map[string]string {
+	types := map[string]string{"junit.xml": "junit"}
+	for _, report := range []struct{ path, fallback, kind string }{
+		{latest.SummaryPath, "summary.md", "markdown"},
+		{latest.ResultsPath, "results.json", "json"},
+	} {
+		if absolute, err := filepath.Abs(report.path); report.path != "" && err == nil {
+			if rel, err := filepath.Rel(runPath, absolute); err == nil && filepath.IsLocal(rel) && rel != "." {
+				name := filepath.ToSlash(rel)
+				_, fallbackErr := source.Lstat(report.fallback)
+				if name == report.fallback || savedMemberMatches(source, name, report.kind, errors.Is(fallbackErr, fs.ErrNotExist)) {
+					types[name] = report.kind
+					continue
+				}
+			}
+		}
+		if types[report.fallback] == "" {
+			types[report.fallback] = report.kind
+		}
+	}
+	return types
+}
+
+// Check the artifact itself before treating a relocated path as authoritative.
+// A stale latest pointer can name a sibling that was written by another tool.
+func savedMemberMatches(source *os.Root, name, kind string, allowTruncated bool) bool {
+	info, err := source.Lstat(name)
+	if err != nil || !info.Mode().IsRegular() {
+		return false
+	}
+	data, err := source.ReadFile(name)
+	if err != nil {
+		return false
+	}
+	if kind == "markdown" {
+		return savedConsoleHeader.Match(data) || savedConsoleProblem.Match(data)
+	}
+	// A truncated recorded object still needs the JSON recovery path, which
+	// reports omitted members while preserving the rest of the archive.
+	data = bytes.TrimSpace(data)
+	if len(data) == 0 || data[0] != '{' {
+		return false
+	}
+	var report struct{ Suites json.RawMessage }
+	if err := json.Unmarshal(data, &report); err != nil {
+		return allowTruncated
+	}
+	return len(report.Suites) > 0 && report.Suites[0] == '['
+}
+
+// The saved console summary emits at most one detailed problem. It starts
+// after a blank line, with an indented case name followed by the diagnostic.
+var savedConsoleProblem = regexp.MustCompile(`(?m)^\r?\n  ([^ \t\r\n]+)\r?\n  `)
+
+// Match the generated suffix as a whole. An assertion can itself contain
+// blank lines, a stack-frame example, and any of the footer headings.
+// The writer ends the problem with a blank line before the blank line that
+// introduces Artifacts. Only one blank line separates its Report and Next.
+const savedApexFrame = `(?:(?:Class|Trigger)\.[^:\r\n]+|AnonymousBlock)(?:: line [0-9]+, column [0-9]+)?|External entry point|\(System Code\)`
+
+var savedConsoleHeader = regexp.MustCompile(`^Glade test\r?\n\r?\n[0-9]+ selected, [0-9]+ passed, [0-9]+ failed\r?\n`)
+
+var savedConsoleFooter = regexp.MustCompile(
+	`(?:\r?\n(?:\r?\n  (?:` + savedApexFrame + `))+(?:\r?\n\r?\n  [^\r\n]+:[0-9]+)?)?(?:\r?\n)*` +
+		`(?:(?:\r?\n){3}Artifacts:\r?\n  Report  ([^\r\n]+)\r?\nReport: ([^\r\n]+))?` +
+		`(\r?\n\r?\nNext:)(?:\r?\n  glade test (?:--watch|failed))+\r?\n?$`)
+
+func recoverMarkdownReport(data []byte) []byte {
+	problem := savedConsoleProblem.FindSubmatchIndex(data)
+	if problem == nil {
+		return data
+	}
+	start, end := problem[1], len(data)
+	detail := data[start:]
+	line, _, _ := bytes.Cut(detail, []byte("\n"))
+	kind, _, typed := bytes.Cut(line, []byte(": "))
+	if !typed || !testreport.IsAssertionProblem("", string(kind)) {
+		return data
+	}
+	if boundary := savedConsoleFooter.FindSubmatchIndex(detail); boundary != nil {
+		end = start + boundary[0]
+		// The detailed failure in a generated summary refers to a failed case
+		// in its result list. A header alone can prefix a saved problem fragment.
+		listed := false
+		if savedConsoleHeader.Match(data[:problem[0]]) {
+			name := string(data[problem[2]:problem[3]])
+			for line := range strings.SplitSeq(string(data[:problem[0]]), "\n") {
+				fields := strings.Fields(line)
+				if len(fields) >= 3 && fields[0] == cliui.NewPlainTheme().GlyphFail && fields[1] == name {
+					listed = true
+					break
+				}
+			}
+		}
+		if boundary[2] >= 0 && (!listed || !bytes.Equal(detail[boundary[2]:boundary[3]], detail[boundary[4]:boundary[5]])) {
+			end = start + boundary[6]
+		}
+	}
+	message := string(data[start:end])
+	masked := redact.New().AssertionKeys(message)
+	if masked == message {
+		return data
+	}
+	var out bytes.Buffer
+	out.Write(data[:start])
+	out.WriteString(masked)
+	out.Write(data[end:])
+	return out.Bytes()
+}
+
+// XML decoding identifies the semantic message attribute, while these ranges
+// let the recovery keep the rest of a validated start tag verbatim.
+var junitAttribute = regexp.MustCompile(`[ \t\r\n]+[^= \t\r\n]+[ \t\r\n]*=[ \t\r\n]*("[^"]*"|'[^']*')`)
+
+func isJUnitAssertion(element xml.StartElement) bool {
+	if element.Name.Local != "failure" && element.Name.Local != "error" {
+		return false
+	}
+	var reason, kind string
+	for _, attribute := range element.Attr {
+		if attribute.Name.Space != "" {
+			continue
+		}
+		switch attribute.Name.Local {
+		case "type":
+			kind = attribute.Value
+		case "reason":
+			reason = attribute.Value
+		}
+	}
+	return testreport.IsAssertionProblem(testreport.Reason(reason), kind) || kind == "assertion" ||
+		(element.Name.Local == "failure" && kind == "" && reason == "")
+}
+
+type junitTextSpan struct {
+	start, end   int64
+	decodedStart int
+}
+
+var junitEntityDeclaration = regexp.MustCompile(`<!ENTITY\s+([^%\s>]+)\s`)
+var junitExternalSubset = regexp.MustCompile(`^DOCTYPE\s+[^\s>]+\s+(?:SYSTEM|PUBLIC)\s`)
+var junitEntityReference = regexp.MustCompile(`&([^#;&\s<]+);`)
+
+func recoverJUnitReport(data []byte) []byte {
+	// XML's initial code units identify UTF-16 even without a byte-order mark.
+	if len(data) >= 2 && (bytes.HasPrefix(data, []byte("\xff\xfe")) || bytes.HasPrefix(data, []byte("\xfe\xff")) || data[0] == 0 || data[1] == 0) {
+		if len(data) < 4 || data[0] == 0 && data[1] == 0 || data[2] == 0 && data[3] == 0 {
+			return data // No UTF-16 document or a UTF-32 signature.
+		}
+		order, charset := unicode.BigEndian, "UTF-16BE"
+		if data[0] == 0xff || data[1] == 0 {
+			order, charset = unicode.LittleEndian, "UTF-16LE"
+		}
+		// Decode the BOM as U+FEFF so encoding the result preserves its presence.
+		encoding := unicode.UTF16(order, unicode.IgnoreBOM)
+		decoded, err := encoding.NewDecoder().Bytes(data)
+		if err != nil {
+			return data
+		}
+		masked := recoverJUnitText(decoded, charset)
+		if masked == nil || bytes.Equal(masked, decoded) {
+			return data
+		}
+		if bytes.ContainsRune(decoded, '\uFFFD') {
+			original, _ := encoding.NewEncoder().Bytes(decoded)
+			if !bytes.Equal(original, data) {
+				return data // Invalid UTF-16 code units cannot be round-tripped.
+			}
+		}
+		encoded, _ := encoding.NewEncoder().Bytes(masked)
+		return encoded
+	}
+	return recoverJUnitText(data, "")
+}
+
+func recoverJUnitText(data []byte, wideCharset string) []byte {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	var ascii bool
+	decoder.CharsetReader = func(label string, input io.Reader) (io.Reader, error) {
+		if wideCharset != "" && (strings.EqualFold(label, "UTF-16") || strings.EqualFold(label, wideCharset)) {
+			return input, nil
+		}
+		if !strings.EqualFold(label, "US-ASCII") || bytes.ContainsFunc(data, func(r rune) bool { return r > 127 }) {
+			return nil, errors.New("unsupported JUnit encoding")
+		}
+		ascii = true
+		return input, nil
+	}
+	credentials := redact.New()
+	var out bytes.Buffer
+	var last int64
+	replace := func(start, end int64, text string) {
+		out.Write(data[last:start])
+		if ascii {
+			// Keep non-ASCII character references representable in the original encoding.
+			offset := 0
+			for i, r := range text {
+				if r > 127 {
+					xml.EscapeText(&out, []byte(text[offset:i]))
+					fmt.Fprintf(&out, "&#%d;", r)
+					offset = i + len(string(r))
+				}
+			}
+			text = text[offset:]
+		}
+		xml.EscapeText(&out, []byte(text))
+		last = end
+	}
+
+	var parents, completeParents [][]byte
+	var completeEnd, completeLast int64
+	var completeOutput int
+	assertionDepth := 0
+	var text strings.Builder
+	var ranges []junitTextSpan
+	appendField := func(start, end int64, value string) {
+		offset := text.Len()
+		text.WriteString(value)
+		raw := data[start:end]
+		if decoder.Entity != nil && !bytes.HasPrefix(raw, []byte("<![CDATA[")) {
+			cursor := start
+			for _, ref := range junitEntityReference.FindAllSubmatchIndex(raw, -1) {
+				if _, opaque := decoder.Entity[string(raw[ref[2]:ref[3]])]; !opaque {
+					continue
+				}
+				before := start + int64(ref[0])
+				if before > cursor {
+					// This part has only standard XML escapes. Ask the XML
+					// decoder for its length in the decoded diagnostic.
+					// A literal ]]> is also legal inside an attribute.
+					fragment := bytes.ReplaceAll(data[cursor:before], []byte("]]>"), []byte("]]&gt;"))
+					part, _ := xml.NewDecoder(bytes.NewReader(fragment)).RawToken()
+					ranges = append(ranges, junitTextSpan{cursor, before, offset})
+					offset += len(part.(xml.CharData))
+				}
+				cursor = start + int64(ref[1])
+				ranges = append(ranges, junitTextSpan{before, cursor, offset})
+				offset++ // The opaque reference decodes to a tab.
+			}
+			start = cursor
+		}
+		if start < end {
+			ranges = append(ranges, junitTextSpan{start, end, offset})
+		}
+	}
+	maskField := func() {
+		maskJUnitAssertionText(credentials, text.String(), ranges, replace)
+		text.Reset()
+		ranges = ranges[:0]
+	}
+	for {
+		start := decoder.InputOffset()
+		token, err := decoder.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			// Unsupported versions and encodings are decoder errors. A DTD
+			// entity reference is reported as a syntax error instead.
+			var syntax *xml.SyntaxError
+			if !errors.As(err, &syntax) || (decoder.Entity != nil && strings.HasPrefix(syntax.Msg, "invalid character entity ")) {
+				break
+			}
+			if completeEnd == 0 {
+				return nil
+			}
+			out.Truncate(completeOutput)
+			out.Write(data[completeLast:completeEnd])
+			for i := len(completeParents) - 1; i >= 0; i-- {
+				fmt.Fprintf(&out, "</%s>", completeParents[i])
+			}
+			return out.Bytes()
+		}
+		end := decoder.InputOffset()
+		switch t := token.(type) {
+		case xml.Directive:
+			if bytes.HasPrefix(t, []byte("DOCTYPE")) {
+				// Keep declared references opaque. The decoder can still read
+				// independent fields on either side without expanding the DTD.
+				decoder.Entity = make(map[string]string)
+				declarations := junitEntityDeclaration.FindAllSubmatch(t, -1)
+				if junitExternalSubset.Match(t) {
+					// The external declarations are unavailable. Keep each reference opaque.
+					declarations = junitEntityReference.FindAllSubmatch(data[end:], -1)
+				}
+				for _, declaration := range declarations {
+					name := string(declaration[1])
+					switch name {
+					case "amp", "apos", "gt", "lt", "quot": // encoding/xml always decodes these.
+					default:
+						decoder.Entity[name] = "\t" // cannot occur in a JSON string
+					}
+				}
+			}
+		case xml.StartElement:
+			// Use the original qualified name to close a recovered XML prefix.
+			tag := data[start+1 : end]
+			parents = append(parents, tag[:bytes.IndexAny(tag, " \t\r\n/>")])
+			if assertionDepth != 0 || !isJUnitAssertion(t) {
+				continue
+			}
+			assertionDepth = len(parents)
+			attributes := junitAttribute.FindAllSubmatchIndex(data[start:end], -1)
+			for i, attribute := range t.Attr {
+				if attribute.Name.Space != "" || attribute.Name.Local != "message" {
+					continue
+				}
+				if len(attributes) != len(t.Attr) {
+					return nil
+				}
+				matched := attributes[i]
+				appendField(start+int64(matched[2])+1, start+int64(matched[3])-1, attribute.Value)
+				maskField()
+			}
+		case xml.CharData:
+			if assertionDepth != 0 && len(parents) == assertionDepth {
+				appendField(start, end, string(t))
+			}
+		case xml.EndElement:
+			if assertionDepth == len(parents) {
+				maskField()
+				assertionDepth = 0
+			}
+			parents = parents[:len(parents)-1]
+			if t.Name.Local == "testcase" && assertionDepth == 0 {
+				completeEnd, completeLast, completeOutput = end, last, out.Len()
+				completeParents = append(completeParents[:0], parents...)
+			}
+		}
+	}
+	if last == 0 {
+		return data
+	}
+	out.Write(data[last:])
+	return out.Bytes()
+}
+
+// Detect keys in the complete direct text, then apply each edit only to the
+// spans it covers. A split key is replaced at its start and surrounding XML
+// elements and text keep their original order.
+func maskJUnitAssertionText(credentials redact.Redactor, text string, spans []junitTextSpan, replace func(int64, int64, string)) {
+	type edit struct {
+		start, end  int
+		replacement string
+	}
+	var edits []edit
+	credentials.VisitAssertionKeyReplacements(text, func(start, end int, replacement string) {
+		edits = append(edits, edit{start, end, replacement})
+	})
+	for i, span := range spans {
+		if len(edits) == 0 {
+			break
+		}
+		spanEnd := len(text)
+		if i+1 < len(spans) {
+			spanEnd = spans[i+1].decodedStart
+		}
+		var masked strings.Builder
+		cursor := span.decodedStart
+		for len(edits) > 0 && edits[0].start < spanEnd {
+			current := edits[0]
+			if current.start >= span.decodedStart {
+				masked.WriteString(text[cursor:current.start])
+				masked.WriteString(current.replacement)
+			}
+			cursor = min(current.end, spanEnd)
+			if current.end > spanEnd {
+				break
+			}
+			edits = edits[1:]
+		}
+		if cursor > span.decodedStart {
+			masked.WriteString(text[cursor:spanEnd])
+			replace(span.start, span.end, masked.String())
+		}
+	}
 }
 
 func loadLatestReportEnvelope(runsDir string, latest runartifact.Latest) (map[string]any, error) {
@@ -811,7 +1213,7 @@ func loadLatestReportEnvelope(runsDir string, latest runartifact.Latest) (map[st
 	return map[string]any{
 		"latest": latest,
 		"run":    runMeta,
-		"result": result,
+		"result": result.MaskAssertionKeys(),
 	}, nil
 }
 
@@ -1425,6 +1827,7 @@ func writeWatchStoppedEvent(ctx context.Context, runID int, result testreport.Ru
 }
 
 func writeWatchStoppedEventWithReason(reason string, runID int, result testreport.Run, w io.Writer) error {
+	result = result.MaskAssertionKeys()
 	return writeJSONLine(w, map[string]any{
 		"schemaVersion": watch.WatchEventSchemaVersion,
 		"event":         "watch.stopped",

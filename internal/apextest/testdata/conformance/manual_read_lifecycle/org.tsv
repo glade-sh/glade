@@ -25,3 +25,224 @@ manual_read_api62_committed_revoked	62.0	istest	true	Failed	observe=Fail System.
 manual_read_api62_committed_revoked	67.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	67.0	n/a	n/a
 manual_read_api62_anonymous_revoked	62.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
 manual_read_api62_anonymous_revoked	67.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	50.0	n/a	n/a
+manual_read	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	51.0	n/a	n/a
+manual_read	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	52.0	n/a	n/a
+manual_read	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	53.0	n/a	n/a
+manual_read	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	54.0	n/a	n/a
+manual_read	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	55.0	n/a	n/a
+manual_read	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	56.0	n/a	n/a
+manual_read	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	57.0	n/a	n/a
+manual_read	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	58.0	n/a	n/a
+manual_read	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	59.0	n/a	n/a
+manual_read	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	60.0	n/a	n/a
+manual_read	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	61.0	n/a	n/a
+manual_read	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	63.0	n/a	n/a
+manual_read	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	64.0	n/a	n/a
+manual_read	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	65.0	n/a	n/a
+manual_read	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	66.0	n/a	n/a
+manual_read	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: denied:row=1:read=false:query=0|granted:row=1:read=true:query=1|revoked:row=1:read=false:query=0	68.0	n/a	n/a
+manual_read_committed_denied	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	50.0	n/a	n/a
+manual_read_anonymous_denied	50.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	51.0	n/a	n/a
+manual_read_anonymous_denied	51.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	52.0	n/a	n/a
+manual_read_anonymous_denied	52.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	53.0	n/a	n/a
+manual_read_anonymous_denied	53.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	54.0	n/a	n/a
+manual_read_anonymous_denied	54.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	55.0	n/a	n/a
+manual_read_anonymous_denied	55.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	56.0	n/a	n/a
+manual_read_anonymous_denied	56.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	57.0	n/a	n/a
+manual_read_anonymous_denied	57.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	58.0	n/a	n/a
+manual_read_anonymous_denied	58.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	59.0	n/a	n/a
+manual_read_anonymous_denied	59.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	60.0	n/a	n/a
+manual_read_anonymous_denied	60.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	61.0	n/a	n/a
+manual_read_anonymous_denied	61.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	63.0	n/a	n/a
+manual_read_anonymous_denied	63.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	64.0	n/a	n/a
+manual_read_anonymous_denied	64.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	65.0	n/a	n/a
+manual_read_anonymous_denied	65.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	66.0	n/a	n/a
+manual_read_anonymous_denied	66.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_denied	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	68.0	n/a	n/a
+manual_read_anonymous_denied	68.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_granted	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	50.0	n/a	n/a
+manual_read_anonymous_granted	50.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	51.0	n/a	n/a
+manual_read_anonymous_granted	51.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	52.0	n/a	n/a
+manual_read_anonymous_granted	52.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	53.0	n/a	n/a
+manual_read_anonymous_granted	53.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	54.0	n/a	n/a
+manual_read_anonymous_granted	54.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	55.0	n/a	n/a
+manual_read_anonymous_granted	55.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	56.0	n/a	n/a
+manual_read_anonymous_granted	56.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	57.0	n/a	n/a
+manual_read_anonymous_granted	57.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	58.0	n/a	n/a
+manual_read_anonymous_granted	58.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	59.0	n/a	n/a
+manual_read_anonymous_granted	59.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	60.0	n/a	n/a
+manual_read_anonymous_granted	60.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	61.0	n/a	n/a
+manual_read_anonymous_granted	61.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	63.0	n/a	n/a
+manual_read_anonymous_granted	63.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	64.0	n/a	n/a
+manual_read_anonymous_granted	64.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	65.0	n/a	n/a
+manual_read_anonymous_granted	65.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	66.0	n/a	n/a
+manual_read_anonymous_granted	66.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_granted	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	68.0	n/a	n/a
+manual_read_anonymous_granted	68.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_committed_revoked	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	50.0	n/a	n/a
+manual_read_anonymous_revoked	50.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	51.0	n/a	n/a
+manual_read_anonymous_revoked	51.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	52.0	n/a	n/a
+manual_read_anonymous_revoked	52.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	53.0	n/a	n/a
+manual_read_anonymous_revoked	53.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	54.0	n/a	n/a
+manual_read_anonymous_revoked	54.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	55.0	n/a	n/a
+manual_read_anonymous_revoked	55.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	56.0	n/a	n/a
+manual_read_anonymous_revoked	56.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	57.0	n/a	n/a
+manual_read_anonymous_revoked	57.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	58.0	n/a	n/a
+manual_read_anonymous_revoked	58.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	59.0	n/a	n/a
+manual_read_anonymous_revoked	59.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	60.0	n/a	n/a
+manual_read_anonymous_revoked	60.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	61.0	n/a	n/a
+manual_read_anonymous_revoked	61.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	63.0	n/a	n/a
+manual_read_anonymous_revoked	63.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	64.0	n/a	n/a
+manual_read_anonymous_revoked	64.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	65.0	n/a	n/a
+manual_read_anonymous_revoked	65.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	66.0	n/a	n/a
+manual_read_anonymous_revoked	66.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_committed_revoked	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	68.0	n/a	n/a
+manual_read_anonymous_revoked	68.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	50.0	n/a	n/a
+manual_read_api62_anonymous_denied	50.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	51.0	n/a	n/a
+manual_read_api62_anonymous_denied	51.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	52.0	n/a	n/a
+manual_read_api62_anonymous_denied	52.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	53.0	n/a	n/a
+manual_read_api62_anonymous_denied	53.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	54.0	n/a	n/a
+manual_read_api62_anonymous_denied	54.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	55.0	n/a	n/a
+manual_read_api62_anonymous_denied	55.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	56.0	n/a	n/a
+manual_read_api62_anonymous_denied	56.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	57.0	n/a	n/a
+manual_read_api62_anonymous_denied	57.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	58.0	n/a	n/a
+manual_read_api62_anonymous_denied	58.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	59.0	n/a	n/a
+manual_read_api62_anonymous_denied	59.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	60.0	n/a	n/a
+manual_read_api62_anonymous_denied	60.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	61.0	n/a	n/a
+manual_read_api62_anonymous_denied	61.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	63.0	n/a	n/a
+manual_read_api62_anonymous_denied	63.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	64.0	n/a	n/a
+manual_read_api62_anonymous_denied	64.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	65.0	n/a	n/a
+manual_read_api62_anonymous_denied	65.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	66.0	n/a	n/a
+manual_read_api62_anonymous_denied	66.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_denied	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	68.0	n/a	n/a
+manual_read_api62_anonymous_denied	68.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_granted	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	50.0	n/a	n/a
+manual_read_api62_anonymous_granted	50.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	51.0	n/a	n/a
+manual_read_api62_anonymous_granted	51.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	52.0	n/a	n/a
+manual_read_api62_anonymous_granted	52.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	53.0	n/a	n/a
+manual_read_api62_anonymous_granted	53.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	54.0	n/a	n/a
+manual_read_api62_anonymous_granted	54.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	55.0	n/a	n/a
+manual_read_api62_anonymous_granted	55.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	56.0	n/a	n/a
+manual_read_api62_anonymous_granted	56.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	57.0	n/a	n/a
+manual_read_api62_anonymous_granted	57.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	58.0	n/a	n/a
+manual_read_api62_anonymous_granted	58.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	59.0	n/a	n/a
+manual_read_api62_anonymous_granted	59.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	60.0	n/a	n/a
+manual_read_api62_anonymous_granted	60.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	61.0	n/a	n/a
+manual_read_api62_anonymous_granted	61.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	63.0	n/a	n/a
+manual_read_api62_anonymous_granted	63.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	64.0	n/a	n/a
+manual_read_api62_anonymous_granted	64.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	65.0	n/a	n/a
+manual_read_api62_anonymous_granted	65.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	66.0	n/a	n/a
+manual_read_api62_anonymous_granted	66.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_granted	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=true:query=1	68.0	n/a	n/a
+manual_read_api62_anonymous_granted	68.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=true	n/a	n/a	0
+manual_read_api62_committed_revoked	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	50.0	n/a	n/a
+manual_read_api62_anonymous_revoked	50.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	51.0	n/a	n/a
+manual_read_api62_anonymous_revoked	51.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	52.0	n/a	n/a
+manual_read_api62_anonymous_revoked	52.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	53.0	n/a	n/a
+manual_read_api62_anonymous_revoked	53.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	54.0	n/a	n/a
+manual_read_api62_anonymous_revoked	54.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	55.0	n/a	n/a
+manual_read_api62_anonymous_revoked	55.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	56.0	n/a	n/a
+manual_read_api62_anonymous_revoked	56.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	57.0	n/a	n/a
+manual_read_api62_anonymous_revoked	57.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	58.0	n/a	n/a
+manual_read_api62_anonymous_revoked	58.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	59.0	n/a	n/a
+manual_read_api62_anonymous_revoked	59.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	60.0	n/a	n/a
+manual_read_api62_anonymous_revoked	60.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	61.0	n/a	n/a
+manual_read_api62_anonymous_revoked	61.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	63.0	n/a	n/a
+manual_read_api62_anonymous_revoked	63.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	64.0	n/a	n/a
+manual_read_api62_anonymous_revoked	64.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	65.0	n/a	n/a
+manual_read_api62_anonymous_revoked	65.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	66.0	n/a	n/a
+manual_read_api62_anonymous_revoked	66.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0
+manual_read_api62_committed_revoked	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: row=1:read=false:query=0	68.0	n/a	n/a
+manual_read_api62_anonymous_revoked	68.0	anonymous	true	false	System.AssertException: Assertion Failed: row=1:read=false	n/a	n/a	0

@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+trig_single	50.0	anonymous	True	True	T042B&#124;trig_single&#124;ok=true&#124;err=&#124;logs=A1=1,B1=1,RA=1,	n/a	50.0	cleaned:4
+trig_single	62.0	anonymous	True	True	T042B&#124;trig_single&#124;ok=true&#124;err=&#124;logs=A1=1,B1=1,RA=1,	n/a	62.0	cleaned:4
+trig_single	67.0	anonymous	True	True	T042B&#124;trig_single&#124;ok=true&#124;err=&#124;logs=A1=1,B1=1,RA=1,	n/a	67.0	cleaned:4
+trig_single	68.0	anonymous	True	True	T042B&#124;trig_single&#124;ok=true&#124;err=&#124;logs=A1=1,B1=1,RA=1,	n/a	68.0	cleaned:4
+trig_bulk	50.0	anonymous	True	True	T042B&#124;trig_bulk&#124;ok=true&#124;err=&#124;logs=A3=3,B3=3,RA=3,	n/a	50.0	cleaned:12
+trig_bulk	62.0	anonymous	True	True	T042B&#124;trig_bulk&#124;ok=true&#124;err=&#124;logs=A3=3,B3=3,RA=3,	n/a	62.0	cleaned:12
+trig_bulk	67.0	anonymous	True	True	T042B&#124;trig_bulk&#124;ok=true&#124;err=&#124;logs=A3=3,B3=3,RA=3,	n/a	67.0	cleaned:12
+trig_bulk	68.0	anonymous	True	True	T042B&#124;trig_bulk&#124;ok=true&#124;err=&#124;logs=A3=3,B3=3,RA=3,	n/a	68.0	cleaned:12

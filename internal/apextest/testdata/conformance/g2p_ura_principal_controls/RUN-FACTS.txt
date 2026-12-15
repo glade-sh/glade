@@ -1,0 +1,11 @@
+Source: native Salesforce in one fresh disposable scratch org.
+Capture date: 2026-12-02 UTC.
+Versions: each API from 50.0 through 68.0.
+Setup: seed-user.apex and seed-record.apex ran in separate transactions. The Standard User was created inactive. The Account belonged to the current administrator.
+Apex and Visualforce: observe.apex queries the same Account first for the current active user and then for the inactive user. Each observation gives the row count followed by every returned row's read/edit flags.
+Anonymous: ran observe.apex and transported String.join(parts,'|') in an ORIOLE| assertion on the versioned Tooling REST executeAnonymous endpoint.
+Named: deployed a with-sharing controller per version from controller.cls.template with OBSERVE_BODY replaced by observe.apex and API replaced by the version number in its class name. Called the getter from the matching endpoint.
+Visualforce: deployed marker.page.template with the matching controller, name and page API. Fetched the page using PageReference.getContent() on the matching endpoint and transported the text between ORIOLE_START and ORIOLE_END.
+Deleted principal setup: delete-user.apex attempted Database.delete against the inactive User. Native rejected this operation at every tested version. There was consequently no deleted User to query.
+
+After capture, the Dev Hub confirmed deletion of the scratch org.

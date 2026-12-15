@@ -30,7 +30,7 @@ func TestSharedStylesheetCyclesNativeBrowser(t *testing.T) {
 	reader := csv.NewReader(f)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 11 {
+	if err != nil || len(rows) != 96 {
 		t.Fatalf("native rows %d: %v", len(rows), err)
 	}
 	for _, row := range rows[1:] {

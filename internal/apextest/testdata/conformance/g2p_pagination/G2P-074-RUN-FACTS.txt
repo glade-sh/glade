@@ -1,0 +1,18 @@
+platform=Salesforce disposable Developer scratch org
+capture_date_utc=2026-12-02
+metadata_transport=Metadata API 68.0, single-package ApexClass deployment, NoTestRun, isolated component outcomes with rollback disabled
+source_api=ApexClass apiVersion pinned for each class, 49.0 for the below-floor controls and 50.0 through 68.0 inclusive for the sweep
+runtime_transport=Tooling executeAnonymous at each helper's declared API, ordinary transaction, unqualified Database.getPaginationCursorWithBinds
+source=independent synthetic Apex; the source and invocation columns contain the exact class and caller
+control=both access modes and an independent wrong-arity control for every source shape and version
+projection=compiled from terminal componentSuccesses, compile-error plus exact message from componentFailures, ran from compiled=true and success=true for the non-null assertion
+original_observations=292 deployed components; 195 accepted and 97 rejected; 40 successful invocations
+original_oracle=g2p-074.tsv lines 1–333 sha256 2301e052d6b028537887799cc23f3d51d3c50f8e8e00a2b693857504655ee2d3
+original_cleanup=Scratch org deletion verified against the Dev Hub with zero matching ActiveScratchOrg records
+
+Supplemental fresh scratch capture for rows 334–374. Started 2026-12-02T22:03:10.522934+00:00.
+Each synthetic saved class was deployed at its declared API 49.0 through 68.0. Metadata component results supplied the compiler output; Tooling ApexClass queries verified persisted source versions for successes and absence for rejections. At API 60.0 the final control used the existing initializer body with an empty Map and Integer access argument.
+supplement_observations=41 deployments, 20 accepted and 21 rejected
+oracle=g2p-074.tsv sha256 84e3fac0f765ccdb467dea8aab0fe1717ae6b37c70e9615b34ea9a24f717b98e
+
+The disposable scratch org used for the independent 2026-12-02 capture was deleted. The Dev Hub returned zero matching ActiveScratchOrg records after deletion.

@@ -1,0 +1,4 @@
+Captured 2026-12-06 UTC in a Developer scratch org.
+Rest query route, using the requested API endpoint for each observation.
+New API versions: 50.0–61.0, 63.0–66.0, 68.0.
+Selected the seven existing Profile.Permissions fields and the eight profiles represented in the original table. Boolean values are recorded as 0 or 1.

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
@@ -29,15 +30,8 @@ type innerReceiverCase struct {
 // The native matrix pins receiver binding, compile acceptance, and runtime
 // observations. A rejection must reproduce a captured root diagnostic, rather
 // than pass because of an unrelated error elsewhere in the helper project.
-func TestInnerTypeReceiverNativeConformance(t *testing.T) {
-	testInnerTypeReceivers(t, false)
-}
-
-func TestInnerTypeReceiverNativeConformance67(t *testing.T) {
-	testInnerTypeReceivers(t, true)
-}
-
-func testInnerTypeReceivers(t *testing.T, api67 bool) {
+func checkInnerTypeReceiver(t *testing.T, route string, versions apexversion.Range) {
+	t.Helper()
 	const dir = "testdata/conformance/inner_type_receivers"
 	raw, err := os.ReadFile(filepath.Join(dir, "cases.json"))
 	if err != nil {
@@ -94,7 +88,7 @@ func testInnerTypeReceivers(t *testing.T, api67 bool) {
 	}
 	for i, row := range rows {
 		key := strings.Join(row[:3], "/")
-		if (row[1] == "67.0") != api67 {
+		if row[2] != route || !versions.Allows(row[1]) {
 			continue
 		}
 		c := byID[row[0]]

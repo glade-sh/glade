@@ -10,9 +10,10 @@ func TestPopulatedSObjectHashNativeConformance(t *testing.T) {
 		family string
 		class  string
 		keys   []string
+		apis   []string
 	}{
-		{"empty_sobject_hash", "EmptyHashProbeTest", []string{"H01", "H03", "H04"}},
-		{"adjacent_empty_sobject_hash", "HashAdjacent62Test", []string{"H02"}},
+		{"empty_sobject_hash", "EmptyHashProbeTest", []string{"H01", "H03", "H04"}, conformanceAPIs50Through68()},
+		{"adjacent_empty_sobject_hash", "HashAdjacent62Test", []string{"H02"}, adjacentEmptySObjectHashAPIs},
 	} {
 		t.Run(fixture.family, func(t *testing.T) {
 			runInnerTypeNativeConformanceWithComparison(t, fixture.family, fixture.class, func(t *testing.T, got, want any) {
@@ -27,7 +28,7 @@ func TestPopulatedSObjectHashNativeConformance(t *testing.T) {
 						t.Errorf("%s = %v; native = %v", key, gm[key], wm[key])
 					}
 				}
-			}, "62.0", "67.0")
+			}, fixture.apis...)
 		})
 	}
 }

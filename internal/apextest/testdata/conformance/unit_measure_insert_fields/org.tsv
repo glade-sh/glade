@@ -35,3 +35,105 @@ insert_period	62.0	anonymous	psa	true	false	System.AssertException	Assertion Fai
 insert_period	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
 insert_invalid	62.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
 insert_invalid	67.0	anonymous	psa	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	50.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	51.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	52.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	53.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	54.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	55.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	56.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	57.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	58.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	59.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	60.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	61.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	63.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	64.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	65.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	66.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind
+unitofmeasure_type	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|nillable=false|defaulted=false
+unitofmeasure_category	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|field absent
+insert_missing	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|REQUIRED_FIELD_MISSING|Required fields are missing: [Type]
+insert_custom	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Custom
+insert_period	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=Period
+insert_invalid	68.0	anonymous	dev	true	false	System.AssertException	Assertion Failed: OBS|inserted=UnknownUnitKind

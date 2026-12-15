@@ -1,7 +1,6 @@
 package sema
 
 import (
-	"encoding/json"
 	"path/filepath"
 	"testing"
 
@@ -104,18 +103,19 @@ func TestReceiverSplitUncapturedNamedFluent(t *testing.T) {
 	}
 }
 
-func TestReceiverSplitUncapturedAPI68(t *testing.T) {
+// API 68.0 captures for statement_before_dot and dot_statement require exact diagnostics.
+func TestReceiverSplitAPI68(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "ReceiverProbe.cls")
 	writeSemaFile(t, path, "public class ReceiverProbe { public static String value() { return 'ok'; } }")
 	index := typesys.Build(project.Project{Root: root, SourceAPIVersion: "68.0", ApexFiles: []string{path}}, schema.Schema{})
-	for _, source := range []string{"ReceiverProbe\n.value();", "ReceiverProbe.\nvalue();"} {
-		data, err := json.Marshal(AnalyzeAnonymous(index, source, "68.0").Diagnostics)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if string(data) != "null" {
-			t.Errorf("source %q: got %s, want origin/main null", source, data)
+	for _, tc := range []struct{ source, want string }{
+		{"ReceiverProbe\n.value();", "Variable does not exist: ReceiverProbe"},
+		{"ReceiverProbe.\nvalue();", "Invalid type: ReceiverProbe."},
+	} {
+		diagnostics := AnalyzeAnonymous(index, tc.source, "68.0").Diagnostics
+		if len(diagnostics) != 1 || diagnostics[0].NativeMessage != tc.want {
+			t.Errorf("source %q: got %v, want only %q", tc.source, diagnostics, tc.want)
 		}
 	}
 }

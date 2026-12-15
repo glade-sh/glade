@@ -110,9 +110,8 @@ export class GladeHomeController implements vscode.Disposable {
       }
       await this.options.executeCommand(parsed.command);
       this.update();
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      this.options.onError?.(`Glade Home message failed: ${detail}`);
+    } catch {
+      this.options.onError?.("Glade Home action failed");
     }
   }
 }

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,9 +16,12 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// The sender table contains the header, 108 v0.3.16 rows and three
-// captured int4 neighbors (the two copy recipient routes and the future).
-const absentOrgWideEmailRowCount = 1 + 108 + 3
+var absentOrgWideEmailAPIs = conformanceAPIs50Through68()
+
+// The original neighbors ran at 67.0 and the 13 supplemental APIs.
+const absentOrgWideEmailNeighborAPICount = 14
+
+var absentOrgWideEmailRowCount = 1 + 18*len(absentOrgWideEmailAPIs) + 3*absentOrgWideEmailNeighborAPICount
 
 // NATIVE: testdata/conformance/absent_org_wide_email/org.tsv.
 func TestAbsentOrgWideEmailNativeConformance(t *testing.T) {
@@ -48,7 +52,7 @@ func TestAbsentOrgWideEmailNativeConformance(t *testing.T) {
 			t.Fatalf("duplicate row %s", key)
 		}
 		seen[key] = true
-		if (id != "direct" && id != "lookup") || (api != "62.0" && api != "63.0" && api != "64.0" && api != "65.0" && api != "66.0" && api != "67.0") || (route != "anonymous" && route != "istest") {
+		if (id != "direct" && id != "lookup") || !slices.Contains(absentOrgWideEmailAPIs, api) || (route != "anonymous" && route != "istest") {
 			t.Fatalf("unexpected row: %q", row)
 		}
 		t.Run(key, func(t *testing.T) {
@@ -141,7 +145,7 @@ func TestAbsentOrgWideEmailNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range absentOrgWideEmailAPIs {
 		for _, route := range []string{"anonymous", "istest"} {
 			for _, id := range []string{"direct", "lookup"} {
 				key := id + "/" + api + "/" + route
@@ -181,7 +185,7 @@ func TestAbsentOrgWideEmailShapesNativeConformance(t *testing.T) {
 			t.Fatalf("duplicate row %s", key)
 		}
 		seen[key] = true
-		if (id != "shape0" && id != "shape1" && id != "shape2" && id != "shape3") || (api != "62.0" && api != "63.0" && api != "64.0" && api != "65.0" && api != "66.0" && api != "67.0") || (route != "anonymous" && route != "istest") {
+		if (id != "shape0" && id != "shape1" && id != "shape2" && id != "shape3") || !slices.Contains(absentOrgWideEmailAPIs, api) || (route != "anonymous" && route != "istest") {
 			t.Fatalf("unexpected row: %q", row)
 		}
 		t.Run(key, func(t *testing.T) {
@@ -271,7 +275,7 @@ func TestAbsentOrgWideEmailShapesNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range absentOrgWideEmailAPIs {
 		for _, route := range []string{"anonymous", "istest"} {
 			for _, id := range []string{"shape0", "shape1", "shape2", "shape3"} {
 				key := id + "/" + api + "/" + route
@@ -315,7 +319,7 @@ func TestAbsentOrgWideEmailTriggerNativeConformance(t *testing.T) {
 			continue
 		}
 		key := api + "/" + route
-		if seen[key] || row[0] != "direct" || (api != "62.0" && api != "63.0" && api != "64.0" && api != "65.0" && api != "66.0" && api != "67.0") {
+		if seen[key] || row[0] != "direct" || !slices.Contains(absentOrgWideEmailAPIs, api) {
 			t.Fatalf("unexpected row: %q", row)
 		}
 		seen[key] = true
@@ -401,7 +405,7 @@ func TestAbsentOrgWideEmailTriggerNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range absentOrgWideEmailAPIs {
 		for _, route := range []string{"trigger_anonymous", "trigger_istest"} {
 			if !seen[api+"/"+route] {
 				t.Fatalf("missing %s/%s", api, route)

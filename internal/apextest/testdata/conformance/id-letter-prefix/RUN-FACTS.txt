@@ -11,3 +11,7 @@ and the shape fingerprint is
 9306345101b8b8ab3e6e5554889fcebf4f49c41ec089366b7581759b8436a721.
 The native debug stream encodes the pipe delimiter as &#124;. The
 oracle masks Account-shaped synthetic strings as <id>.
+
+Native replay on a Developer scratch org. Source APIs 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0.
+Replayed VersionProbed7c4dfe42fd6.probe as saved Apex with the original three classes compiled at each source API.
+Captured the saved test's single OBS debug message and applied the existing synthetic Account ID normalization.

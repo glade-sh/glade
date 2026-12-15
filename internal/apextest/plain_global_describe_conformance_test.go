@@ -1,9 +1,13 @@
 package apextest
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -30,12 +34,6 @@ var plainGlobalDescribeTestOmissions = map[string][]string{
 	"67": {"activityrecurrence2", "activityrecurrence2exception", "activityrecurrence2exceptionshare", "activityrecurrence2share", "aidatadefinition", "aierror", "aiinsightreasonmlmodelfactor", "aimodel", "aimodeldefinition", "aimodelgraph", "aipredictiondefinition", "aistate", "backgroundopoutcomeevent", "backgroundopstatusevent", "dataassetusagetrackinginfo", "directmessagefeed", "directmessagemember", "engagementevent", "experiencediagnosticevent", "filebaseddataimport", "filebaseddataimportshare", "flowappvlproccmplevent", "mcptaskprogressevent", "mlmigration", "mlpipelineevent", "s2xeventmap", "tenantscristgnrmdnplan", "tenantscristgnrmdnplanitem", "tenantsecurityanomaly", "tenantsecurityfieldclsfn", "tenantsecurityfinding", "tenantsecurityimpactedinst", "tenantsecurityinvestigation", "tenantsecurityistgnfinding", "tenantsecurityistgntmlnentry", "tenantsecuritymetricdetail", "tenantsecuritypolicychangelog", "tenantsecuritytenantchangelog", "tenantsecuritytmlnentry", "tenantusagetypemultiplierdef", "workforecastdemogrun", "workforecastrun", "workforecastrunshare"},
 }
 
-// global_describe_changeevent_full/org.tsv (anonymous, 62.0 to 68.0, a fresh
-// Developer org with deployed custom objects) lists this key on the anonymous
-// route; plain_global_describe lists it on isTest only. Glade keeps the
-// change event table's answer.
-const plainGlobalDescribeConflictingKey = "collabtemplatemetricchangeevent"
-
 func plainGlobalDescribeKeys(t *testing.T, name string) map[string]bool {
 	t.Helper()
 	body, err := os.ReadFile(filepath.Join(plainGlobalDescribeFixture, name))
@@ -59,6 +57,28 @@ private class PlainKeysTest {
     @IsTest static void privacyMembership() {
         System.assert(false, 'OBS|' + Schema.getGlobalDescribe().containsKey('PrivacyRTBFRequest'));
     }
+    @IsTest static void describeInventory() {
+        Map<String,Schema.SObjectType> inventory = Schema.getGlobalDescribe();
+        Integer described = 0;
+        List<String> failures = new List<String>();
+        for (Schema.SObjectType token : inventory.values()) {
+            try {
+                if (!String.isBlank(token.getDescribe().getName())) described++;
+            } catch (Exception e) {
+                failures.add(String.valueOf(token) + ': ' + e.getMessage());
+            }
+        }
+        System.assert(failures.isEmpty(), String.join(failures, ', '));
+        System.assertEquals(inventory.size(), described);
+        System.assert(false, 'OBS|' + JSON.serialize(new Map<String,Object>{
+            'size' => inventory.size(), 'described' => described, 'failures' => failures.size(),
+            'asyncName' => inventory.get('AsyncOperationEvent').getDescribe().getName()
+        }));
+    }
+    @IsTest static void eventMembership() {
+        ` + plainGlobalEventMembershipBody + `
+        System.assert(false, 'OBS|' + JSON.serialize(out));
+    }
 }`
 
 func plainGlobalDescribeProject(t *testing.T, api, definition string) typesys.Index {
@@ -79,11 +99,11 @@ func plainGlobalDescribeProject(t *testing.T, api, definition string) typesys.In
 	return index
 }
 
-func plainGlobalDescribeAnonymous(t *testing.T, index typesys.Index, api string) map[string]bool {
+func plainGlobalDescribeAnonymous(t *testing.T, index typesys.Index, api string, checks ...string) map[string]bool {
 	t.Helper()
 	org := capturedFixtureOrg(t, index, api)
 	runner := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, LinkProject: true})
-	program, err := vm.CompileAnonymousWithOptions("for (String k : Schema.getGlobalDescribe().keySet()) System.debug(LoggingLevel.ERROR, 'KEY|' + k);", vm.CompileOptions{APIVersion: api})
+	program, err := vm.CompileAnonymousWithOptions(strings.Join(checks, "\n")+"\nfor (String k : Schema.getGlobalDescribe().keySet()) System.debug(LoggingLevel.ERROR, 'KEY|' + k);", vm.CompileOptions{APIVersion: api})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,12 +141,12 @@ func plainGlobalDescribeIsTest(t *testing.T, index typesys.Index) map[string]boo
 	return out
 }
 
-func plainGlobalDescribeCompare(t *testing.T, major string, isTest bool, want, got map[string]bool, allowExtra map[string]bool) {
+func plainGlobalDescribeCompare(t *testing.T, major string, isTest bool, want, got map[string]bool) {
 	t.Helper()
 	omitted := map[string]bool{}
-	omissions := plainGlobalDescribeCatalogOmissions[major]
+	var omissions []string
 	if isTest {
-		omissions = append(append([]string(nil), omissions...), plainGlobalDescribeTestOmissions[major]...)
+		omissions = append(append([]string(nil), plainGlobalDescribeCatalogOmissions[major]...), plainGlobalDescribeTestOmissions[major]...)
 	}
 	for _, key := range omissions {
 		omitted[key] = true
@@ -141,7 +161,7 @@ func plainGlobalDescribeCompare(t *testing.T, major string, isTest bool, want, g
 		}
 	}
 	for key := range got {
-		if !want[key] && !allowExtra[key] {
+		if !want[key] {
 			extra = append(extra, key)
 		}
 	}
@@ -173,12 +193,15 @@ func TestPlainGlobalDescribeNativeConformance(t *testing.T) {
 		for _, shape := range []string{"plain", "settings"} {
 			t.Run(api+"/"+shape, func(t *testing.T) {
 				index := plainGlobalDescribeProject(t, api, shapes[shape])
-				var allowExtra map[string]bool
-				if major == "67" {
-					allowExtra = map[string]bool{plainGlobalDescribeConflictingKey: true}
+				plainGlobalDescribeCompare(t, major, false, anonymous, plainGlobalDescribeAnonymous(t, index, api))
+				namedKeys := plainGlobalDescribeIsTest(t, index)
+				if shape == "plain" {
+					if !maps.Equal(namedKeys, isTest) {
+						t.Errorf("saved test inventory differs from the complete native API %s key set", api)
+					}
+				} else {
+					plainGlobalDescribeCompare(t, major, true, isTest, namedKeys)
 				}
-				plainGlobalDescribeCompare(t, major, false, anonymous, plainGlobalDescribeAnonymous(t, index, api), allowExtra)
-				plainGlobalDescribeCompare(t, major, true, isTest, plainGlobalDescribeIsTest(t, index), nil)
 			})
 		}
 	}
@@ -189,10 +212,10 @@ func TestPlainGlobalDescribeNativeConformance(t *testing.T) {
 func TestPlainGlobalDescribeUncapturedShapesKeepCatalog(t *testing.T) {
 	native := plainGlobalDescribeKeys(t, "keys-anonymous-67.txt")
 	for name, definition := range map[string]string{
-		"unspecified": "",
-		"feature":     `{"edition":"Developer","features":["Communities"],"settings":{"communitiesSettings":{"enableNetworksEnabled":true}}}`,
-		"setting":     `{"edition":"Developer","settings":{"quoteSettings":{"enableQuote":true}}}`,
-		"enterprise":  `{"edition":"Enterprise"}`,
+		"unspecified":        "",
+		"feature":            `{"edition":"Developer","features":["Communities"],"settings":{"communitiesSettings":{"enableNetworksEnabled":true}}}`,
+		"setting":            `{"edition":"Developer","settings":{"quoteSettings":{"enableQuote":true}}}`,
+		"enterprise-feature": `{"edition":"Enterprise","features":["Communities"]}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			index := plainGlobalDescribeProject(t, "67.0", definition)
@@ -214,6 +237,15 @@ func TestPlainGlobalDescribeUncapturedShapesKeepCatalog(t *testing.T) {
 			}
 		})
 	}
+	t.Run("plain Enterprise", func(t *testing.T) {
+		const api = "67.0"
+		index := plainGlobalDescribeProject(t, api, `{"edition":"Enterprise"}`)
+		want := plainGlobalDescribeKeys(t, "../../native-capture/whatid_targets_fresh/keys-enterprise-67.txt")
+		if got := plainGlobalDescribeAnonymous(t, index, api); !maps.Equal(got, want) {
+			t.Fatal("plain Enterprise global describe differs from the complete native API 67.0 key set")
+		}
+	})
+
 }
 
 const plainPrivacyProbe = `Map<String, Object> out = new Map<String, Object>();
@@ -325,20 +357,105 @@ func TestPlainPrivacyRTBFRequestNativeConformance(t *testing.T) {
 }
 
 func TestHistoricalPrivacyRTBFRequestNativeConformance(t *testing.T) {
-	// INT6 chunk 01, fixture-a6d6208a39fc57a3df92, LaneHProbe67Test.taskWhat.
-	for _, tc := range []struct {
-		api     string
-		present bool
-	}{{"50.0", false}, {"58.0", false}, {"59.0", true}} {
-		t.Run(tc.api, func(t *testing.T) {
-			index := plainGlobalDescribeProject(t, tc.api, `{"edition":"Developer"}`)
-			if got := plainGlobalDescribeIsTest(t, index)["privacyrtbfrequest"]; got != tc.present {
-				t.Fatalf("PrivacyRTBFRequest present = %t, native %t", got, tc.present)
+	// Independent native observations: fixture-a6d6208a39fc57a3df92, LaneHProbe67Test.taskWhat.
+	anchors := map[string]bool{"50.0": false, "58.0": false, "59.0": true}
+	native := map[string]bool{}
+	for _, row := range readNativeTSV(t, filepath.Join(plainGlobalDescribeFixture, "org.tsv")) {
+		if row["route"] != "isTest" || row["shape"] != "plain" || row["probe"] != "privacyRTBFRequest" {
+			continue
+		}
+		api := row["api"]
+		var observation struct{ Present *bool }
+		if err := json.Unmarshal([]byte(row["observation"]), &observation); err != nil || observation.Present == nil {
+			t.Fatalf("API %s missing privacy membership in %q", api, row["observation"])
+		}
+		if anchor, ok := anchors[api]; ok && *observation.Present != anchor {
+			t.Fatalf("API %s Lane H membership %t disagrees with INT6 membership %t", api, *observation.Present, anchor)
+		}
+		native[api] = *observation.Present
+	}
+	for _, api := range releaseGateAPIs() {
+		present, captured := native[api]
+		if !captured {
+			t.Fatalf("missing plain privacy membership at API %s", api)
+		}
+		t.Run(api, func(t *testing.T) {
+			index := plainGlobalDescribeProject(t, api, `{"edition":"Developer"}`)
+			if got := plainGlobalDescribeIsTest(t, index)["privacyrtbfrequest"]; got != present {
+				t.Fatalf("PrivacyRTBFRequest present = %t, native %t", got, present)
 			}
 			run := Run(index, Options{SelectedClasses: []string{"PlainKeysTest"}, SelectedMethod: "privacyMembership", NoDiskCache: true, Parallelism: 1})
-			want := "Assertion Failed: OBS|" + strconv.FormatBool(tc.present)
+			want := "Assertion Failed: OBS|" + strconv.FormatBool(present)
 			if got := firstRunProblem(run); got != want {
 				t.Fatalf("PrivacyRTBFRequest membership: Glade %q, native %q", got, want)
+			}
+		})
+	}
+}
+
+func TestPlainGlobalDescribeCaptureMatrix(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(plainGlobalDescribeFixture, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	byAPI := map[string]map[string]bool{}
+	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+		fields := strings.SplitN(line, "\t", 5)
+		if len(fields) != 5 {
+			t.Fatal("malformed global describe row")
+		}
+		api, key := fields[0], strings.Join(fields[1:4], "\t")
+		if byAPI[api] == nil {
+			byAPI[api] = map[string]bool{}
+		}
+		if byAPI[api][key] {
+			t.Fatalf("duplicate capture %s %s", api, key)
+		}
+		byAPI[api][key] = true
+	}
+	apis := releaseGateAPIs()
+	if len(byAPI) != len(apis) || len(byAPI["62.0"]) != 31 {
+		t.Fatalf("captured %d APIs and %d original cases", len(byAPI), len(byAPI["62.0"]))
+	}
+	for _, api := range apis {
+		if !maps.Equal(byAPI["62.0"], byAPI[api]) {
+			t.Errorf("API %s lacks the original plain and settings case set", api)
+		}
+	}
+}
+
+// The complete key-set digests come directly from the anonymous inventories
+// captured alongside the WhatId globalCount rows. Counts alone cannot detect
+// substituting one object for another.
+func TestWhatIDAnonymousGlobalInventoryNative(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("testdata", "native-capture", "whatid_targets_fresh", "global-key-digests.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(b)), "\n")
+	if len(lines) != 1+2*19 || lines[0] != "edition\tapi\tsha256" {
+		t.Fatal("incomplete native inventory digest table")
+	}
+	seen := map[string]bool{}
+	for _, line := range lines[1:] {
+		columns := strings.Split(line, "\t")
+		if len(columns) != 3 || (columns[0] != "Developer" && columns[0] != "Enterprise") {
+			t.Fatalf("malformed inventory digest %q", line)
+		}
+		edition, api, digest := columns[0], columns[1], columns[2]
+		id := edition + "/" + api
+		if seen[id] {
+			t.Fatalf("duplicate native inventory %s", id)
+		}
+		seen[id] = true
+		t.Run(id, func(t *testing.T) {
+			index := plainGlobalDescribeProject(t, api, `{"edition":"`+edition+`"}`)
+			observed := plainGlobalDescribeAnonymous(t, index, api,
+				`System.assertEquals('FeedSignal', String.valueOf(Schema.getGlobalDescribe().get('feedsignal')));`)
+			keys := slices.Sorted(maps.Keys(observed))
+			got := fmt.Sprintf("%x", sha256.Sum256([]byte(strings.Join(keys, "\n")+"\n")))
+			if got != digest {
+				t.Fatalf("global describe returned %d keys, digest %s; native digest %s", len(keys), got, digest)
 			}
 		})
 	}

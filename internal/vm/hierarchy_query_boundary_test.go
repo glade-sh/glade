@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestHierarchyQueryBoundaryDirectVMNativeRows(t *testing.T) {
@@ -26,7 +27,7 @@ func TestHierarchyQueryBoundaryDirectVMNativeRows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 15 {
+	if len(rows) != 1+2*len(testutil.ApexCaptureAPIs())+2 {
 		t.Fatal("incomplete native matrix")
 	}
 	for _, row := range rows[1:] {

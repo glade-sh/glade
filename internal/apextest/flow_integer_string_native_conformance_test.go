@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,7 +21,7 @@ func TestFlowIntegerStringAssignmentNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(rows) != 7 || rows[0] != "source_api\troute\tobservation" {
+	if len(rows) != 39 || rows[0] != "source_api\troute\tobservation" {
 		t.Fatal("incomplete native observations")
 	}
 	anonymous, err := os.ReadFile(filepath.Join(directory, "anonymous.apex"))
@@ -34,7 +35,7 @@ func TestFlowIntegerStringAssignmentNativeConformance(t *testing.T) {
 			t.Fatal("invalid native observation")
 		}
 		api, route := columns[0], columns[1]
-		if (api != "62.0" && api != "67.0" && api != "68.0") || (route != "anonymous" && route != "istest") || seen[api+route] {
+		if (route != "anonymous" && route != "istest") || seen[api+route] {
 			t.Fatal("unknown or duplicate native observation")
 		}
 		seen[api+route] = true
@@ -99,5 +100,13 @@ func TestFlowIntegerStringAssignmentNativeConformance(t *testing.T) {
 				t.Fatalf("native=%s; Glade=%s", columns[2], payload)
 			}
 		})
+	}
+	for version := 50; version <= 68; version++ {
+		for _, route := range []string{"anonymous", "istest"} {
+			api := fmt.Sprintf("%d.0", version)
+			if !seen[api+route] {
+				t.Fatalf("missing native observation for %s/%s", api, route)
+			}
+		}
 	}
 }

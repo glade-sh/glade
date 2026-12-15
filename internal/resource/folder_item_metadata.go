@@ -11,17 +11,39 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// FolderItemMetadataFiles is the input set for the project runtime snapshot.
-func FolderItemMetadataFiles(p project.Project) []string {
-	files := append([]string(nil), p.FolderFiles...)
+// FolderItemMetadataFiles returns the folder inputs and the best-effort
+// Document inputs for the runtime snapshot. The loader validates Document pairs.
+func FolderItemMetadataFiles(p project.Project) (files, documents []string) {
+	files = append([]string(nil), p.FolderFiles...)
 	files = append(files, p.ReportFiles...)
 	files = append(files, p.DashboardFiles...)
-	for _, dep := range p.ManagedPackageDependencies {
-		if dep.Status == "loaded" && dep.Project != nil {
-			files = append(files, FolderItemMetadataFiles(*dep.Project)...)
+	for _, folder := range p.FolderFiles {
+		if folderTypeFromPath(folder) != "Document" {
+			continue
+		}
+		directory := filepath.Join(filepath.Dir(folder), folderDeveloperName(folder))
+		entries, err := p.ReadDir(directory)
+		if err != nil {
+			continue
+		}
+		for _, entry := range entries {
+			if entry.IsDir() || !hasSuffixFold(entry.Name(), "-meta.xml") {
+				continue
+			}
+			sidecar := filepath.Join(directory, entry.Name())
+			if body, err := documentContentPath(sidecar, entries); err == nil {
+				documents = append(documents, sidecar, body)
+			}
 		}
 	}
-	return files
+	for _, dep := range p.ManagedPackageDependencies {
+		if dep.Status == "loaded" && dep.Project != nil {
+			dependencyFiles, dependencyDocuments := FolderItemMetadataFiles(*dep.Project)
+			files = append(files, dependencyFiles...)
+			documents = append(documents, dependencyDocuments...)
+		}
+	}
+	return files, documents
 }
 
 // applyProjectFolderItems indexes each discovered file even if its parent

@@ -20,7 +20,7 @@ func ApexCaptureAPIs() []string {
 
 func BodyCaptureAPIs(dir string) []string {
 	switch filepath.Base(dir) {
-	case "conditional_reachability", "query_keyword_comments":
+	case "conditional_reachability", "query_keyword_comments", "query_keyword_locals":
 		return ApexCaptureAPIs()
 	default:
 		return []string{"62.0", "67.0"}
@@ -63,6 +63,34 @@ func ReadCaptureTSV(t *testing.T, path string) [][]string {
 		t.Fatalf("invalid capture %s: %v", path, err)
 	}
 	return rows
+}
+
+// NeighborProbeProject builds the API 50–61 G6-23 projects from the saved
+// API 62 fixture. Those captures vary only the API and class name.
+func NeighborProbeProject(t *testing.T, table, id, api string) string {
+	t.Helper()
+	version := "v" + strings.TrimSuffix(api, ".0")
+	dir := filepath.Dir(table)
+	if id != "G6-23" || api < "50.0" || api >= "62.0" {
+		return filepath.Join(dir, version)
+	}
+	root := t.TempDir()
+	replace := strings.NewReplacer("G6Map23V62", "G6Map23V"+version[1:], "g6-23/v62", "g6-23/"+version, "62.0", api)
+	const class = "force-app/main/default/classes/G6Map23V62.cls"
+	for _, file := range []string{"sfdx-project.json", class, class + "-meta.xml"} {
+		body, err := os.ReadFile(filepath.Join(dir, "v62", file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(root, replace.Replace(file))
+		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(replace.Replace(string(body))), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
 }
 
 func RequireAssignmentCaptureRows(t *testing.T, fixture string, rows [][]string) {

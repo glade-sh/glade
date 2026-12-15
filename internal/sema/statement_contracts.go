@@ -23,9 +23,16 @@ func checkCustomExceptionNames(index typesys.Index, model *semaTypeMemberView) [
 }
 
 func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member typesys.MemberSymbol, instructions []ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
-	nativeReachability := typeUsesAPIVersionAtLeast(typ, 62)
 	nativeReturnReachability := typeUsesAPIVersionAtLeast(typ, 50)
 	anonymous := scope.anonymous
+	// Saved class methods and anonymous Apex use the native throw and try exit
+	// rules at API 50. See testdata/conformance/throw_reachability/org.tsv in
+	// internal/apextest and testdata/throw_successor/org.tsv.
+	nativeReachability := typeUsesAPIVersionAtLeast(typ, 62) ||
+		nativeReturnReachability && (anonymous || typ.Kind == apexast.DeclarationClass &&
+			member.Kind == apexast.DeclarationMethod && len(member.Accessors) == 0)
+	// The API 40 and 41 scratch controls accept a direct throw successor.
+	nativeThrowReachability := nativeReachability && apexversion.AtLeast(cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion), 50)
 	var getterAPI int
 	if !anonymous {
 		getterAPI = semaGetterSourceAPI(typ, member)
@@ -230,9 +237,8 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 					terminates = false
 				}
 			}
-			if terminates && (nativeReachability || inst.Op != ir.OpThrow) {
+			if terminates && (inst.Op != ir.OpThrow || nativeThrowReachability) {
 				// The return and conditional-return controls cover API 50 onward.
-				// Try/finally and throw retain their independently captured gates.
 				nativeExit = nativeReachability || nativeReturnReachability && (inst.Op == ir.OpReturn || inst.Op == ir.OpIf)
 				terminated = !anonymous || !nativeExit || (inst.Op == ir.OpThrow && context.blockDepth > 1)
 			}

@@ -17,7 +17,7 @@ Catalog edits
   * a serialized key with no catalog property becomes a property added at 68.0
     (type from the 68.0 compile probe), declared on the highest ancestor whose
     probe compiles;
-  * a catalog property whose probe says "removed after version N" gets until N.
+  * a catalog property whose probe says "removed after version N" gets the exclusive upper bound N + 1.
 
 Top-level "jsonProfiles" (one row per type whose native serialization differs from
 the default: every property that is not removed, ascending by name, null as null):
@@ -74,7 +74,7 @@ def parse_probe(message):
         return ("since", int(m[1]))
     m = re.match(r"Property was removed after version (\d+)\.0: ", message)
     if m:
-        return ("until", int(m[1]))
+        return ("until", int(m[1]) + 1)
     m = re.match(r"Illegal assignment from (.*) to Blob", message)
     if m:
         return ("ok", m[1])
@@ -107,8 +107,13 @@ for (typ, prop), row in probes.items():
             continue
         removed = [parse_probe(row[a]) for a in ("api62", "api67", "api68")]
         until = [v for k, v in removed if k == "until"]
-        if until and not entry.get("until"):
-            entry["until"] = until[-1]
+        if until:
+            upper = until[-1]
+            # Older generated rows used the last readable version as the
+            # exclusive bound. Correct it when the probe typed the member there.
+            last_read = parse_probe(row.get(f"api{upper - 1}", ""))[0] == "ok"
+            if not entry.get("until") or (entry["until"] == upper - 1 and last_read):
+                entry["until"] = upper
 
 # 2. serialized keys the catalog lacks
 added = 0

@@ -38,7 +38,9 @@ func valueCollectionCallDiagnostic(d diagnostic.Diagnostic, receiver, method str
 	}
 	displayArgs := append([]string(nil), args...)
 	for i, arg := range displayArgs {
-		if strings.EqualFold(arg, "null") {
+		if base == "Map" && strings.EqualFold(method, "put") && semaGovernorType(arg, model) == "System.LoggingLevel" {
+			displayArgs[i] = "System.LoggingLevel"
+		} else if strings.EqualFold(arg, "null") {
 			displayArgs[i] = "NULL"
 		}
 		// NATIVE Set.addAll(Iterable) names the System type

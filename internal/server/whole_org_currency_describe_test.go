@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -24,7 +25,8 @@ func TestWholeOrgCurrencyRESTDescribeNativeConformance(t *testing.T) {
 	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, "MultiCurrency"})
 	handler := New(&org)
 	defer handler.Close()
-	for _, version := range []string{"62.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		version := fmt.Sprintf("%d.0", major)
 		for _, object := range []string{"FinanceTransaction", "DigestProbe__c"} {
 			t.Run(version+"/"+object, func(t *testing.T) {
 				field := readRESTCurrencyField(t, handler, "/services/data/v"+version+"/sobjects/"+object+"/describe")

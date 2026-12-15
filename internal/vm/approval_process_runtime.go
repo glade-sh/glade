@@ -113,20 +113,37 @@ func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value
 			return approvalSubmitFailureResult(allOrNone, "ALREADY_IN_PROCESS", "This record is currently in an approval process. A record can be in only one approval process at a time.", nil)
 		}
 	}
-	if storageStringField(definition, "GladeApprovalRouting") == "owner" {
+	routing := storageStringField(definition, "GladeApprovalRouting")
+	if routing == "owner" || routing == "adhoc" {
 		record, exists := vm.approvalRecordByID(objectName, storage.ID(objectIDText))
 		owner := record.System.OwnerID
 		if owner == "" {
 			owner = storage.ID(storageStringField(record, "OwnerId"))
 		}
 		submitter := approvalRequestID(request, "SubmitterId")
-		if !exists || !storage.IDsEqual(owner, storage.ID(vm.currentUserID())) || (submitter.Kind != ValueNull && !storage.IDsEqual(storage.ID(scalarText(submitter)), storage.ID(vm.currentUserID()))) || len(approvalRequestIDList(request, "NextApproverIds")) != 0 {
+		if !exists || !storage.IDsEqual(owner, storage.ID(vm.currentUserID())) || (submitter.Kind != ValueNull && !storage.IDsEqual(storage.ID(scalarText(submitter)), storage.ID(vm.currentUserID()))) {
 			return Null, unsupportedCallError("Approval.process hosted approval engine routing")
 		}
 	}
-	actorID, err := vm.approvalSubmitActor(request, definition)
-	if err != nil {
-		return Null, err
+	var actorID storage.ID
+	if routing == "adhoc" {
+		_, approvers, _ := objectFieldValue(request, "NextApproverIds")
+		if len(approvers.List) != 1 {
+			return approvalSubmitFailureResult(allOrNone, "REQUIRED_FIELD_MISSING", "missing required field: [nextApproverIds]", []string{"nextApproverIds"})
+		}
+		text, ok := approvalValueIDText(approvers.List[0])
+		actorID = storage.ID(text)
+		if !ok || !storage.IDsEqual(actorID, storage.ID(vm.currentUserID())) {
+			if object, known := vm.approvalObjectNameForID(actorID); known && object != "User" {
+				return approvalSubmitFailureResult(allOrNone, "FIELD_INTEGRITY_EXCEPTION", "Actor ID: id value of incorrect type: "+text, []string{"ActorId"})
+			}
+			return Null, unsupportedCallError("Approval.process hosted approval engine routing")
+		}
+	} else {
+		actorID, err = vm.approvalSubmitActor(request, definition)
+		if err != nil {
+			return Null, err
+		}
 	}
 	instanceID, err := vm.approvalCreateProcessInstance(storage.ID(objectIDText), definition)
 	if err != nil {
@@ -138,7 +155,7 @@ func (vm *VM) approvalProcessSubmitRequest(request Value, allOrNone bool) (Value
 	}
 	vm.approvalCreateStep(instanceID, storage.ID(vm.currentUserID()), "Started", approvalRequestString(request, "Comments"))
 	vm.approvalStoreHistory(workitemID, instanceID, storage.ID(objectIDText), actorID, "Pending", "")
-	if storageStringField(definition, "GladeApprovalRouting") == "owner" {
+	if routing == "owner" {
 		vm.approvalSetRecordLocked(objectName, storage.ID(objectIDText), true)
 	}
 	result := approvalProcessResult(true, objectID, nil)
@@ -276,7 +293,10 @@ func (vm *VM) approvalProcessDefinitionForRequest(request Value, objectName stri
 				return storage.Record{}, false, unsupportedCallError("Approval.process hosted approval engine routing")
 			}
 		}
-		if routing := storageStringField(record, "GladeApprovalRouting"); routing != "" && routing != "owner" {
+		routing := storageStringField(record, "GladeApprovalRouting")
+		// The captured manual request selects its process and evaluates its entry criteria.
+		manual := routing == "adhoc" && nameOrID != "" && !skip
+		if routing != "" && routing != "owner" && !manual {
 			return storage.Record{}, false, unsupportedCallError("Approval.process hosted approval engine routing")
 		}
 		if found {
@@ -293,7 +313,8 @@ func approvalProcessDefinitionActive(record storage.Record) bool {
 }
 
 func (vm *VM) approvalSubmitActor(request Value, definition storage.Record) (storage.ID, error) {
-	if actorIDs := approvalRequestIDList(request, "NextApproverIds"); len(actorIDs) != 0 {
+	// Owner-assigned steps use their configured actor when a request includes approvers.
+	if actorIDs := approvalRequestIDList(request, "NextApproverIds"); len(actorIDs) != 0 && storageStringField(definition, "GladeApprovalRouting") != "owner" {
 		if len(actorIDs) != 1 || strings.HasPrefix(string(actorIDs[0]), "00G") {
 			return "", unsupportedCallError("Approval.process hosted approval engine routing")
 		}

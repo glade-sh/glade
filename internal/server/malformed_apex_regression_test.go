@@ -24,13 +24,16 @@ func TestToolingExecuteAnonymousSelfReferentialApexTerminates(t *testing.T) {
 		problem    string
 		column     int
 	}{
-		{"map cycle hashCode", "Map<String,Object> m = new Map<String,Object>(); m.put('a', m); m.hashCode();", true, "System.LimitException: Maximum stack depth reached: 1001", 0},
-		{"list cycle System.hashCode", "List<Object> a = new List<Object>(); List<Object> b = new List<Object>{ a }; a.add(b); System.hashCode(a);", true, "System.LimitException: Maximum stack depth reached: 1001", 0},
+		{"map cycle hashCode", "Map<String,Object> m = new Map<String,Object>(); m.put('a', m); m.hashCode();", true, "System.LimitException: Maximum stack depth reached: 1", 0},
+		{"list cycle System.hashCode", "List<Object> a = new List<Object>(); List<Object> b = new List<Object>{ a }; a.add(b); System.hashCode(a);", true, "System.LimitException: Maximum stack depth reached: 2", 0},
 		{"class extends itself", "class X extends X {}", false, "Circular definition: X", 7},
 		{"class extends itself constructed", "class X extends X {} new X();", false, "Circular definition: X", 7},
 		{"class extends cycle", "class A extends B {} class B extends A {}", false, "Circular definition: B", 7},
 		{"class extends cycle constructed", "class A extends B {} class B extends A {} new A();", false, "Circular definition: B", 7},
 		{"class implements itself", "class X implements X {} new X();", false, "", 0},
+		// Native g2p_panic_cycles/org.tsv, cyc-self-implements and cyc-ctl-missing.
+		{"self implements diagnostic", "class X implements X {}\nSystem.debug('after');", false, "Invalid interface: X", 20},
+		{"missing superclass diagnostic", "class Y extends Missing {}\nSystem.debug('after');", false, "Invalid type: Missing", 17},
 		{"override in superclass cycle", "class A extends B { public override void f() {} } class B extends A {}", false, "Circular definition: B", 7},
 		{"missing interface method in superclass cycle", "interface I { void f(); } class A extends B implements I {} class B extends A {}", false, "Circular definition: B", 33},
 	}

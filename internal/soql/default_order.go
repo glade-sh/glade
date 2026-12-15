@@ -6,62 +6,51 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Glade models the default name-index order observed in re_order_default.
-// The soql_filter_order differential (APIs 62.0 and 67.0) uses Id order
-// when LIKE begins with fewer than three literal characters. The modeled
-// name-index query shapes are:
-//
-//   - an Account query whose entire WHERE clause is Name LIKE 'prefix%' returns
-//     ascending Name when the projected parent fields are covered by the index;
-//   - an Account to Contacts child subquery whose entire WHERE clause is
-//     LastName LIKE 'prefix%' returns the contacts by descending LastName.
-//
-// Other LIKE predicates keep the Id order.
-
-// indexedNamePrefixField returns the canonical field name when the condition
-// is a single prefix LIKE on one of fields and is the whole WHERE clause.
-func indexedNamePrefixField(condition *Condition, objectName string, fields ...string) (string, bool) {
+// The original re_order_default and soql_filter_order captures used two
+// name-index orders for covered projections with at least three leading
+// literals. The g2p_soql_prefix selectivity probe also observed an ascending
+// range scan for a short prefix after inserting unrelated records.
+func singleNameLike(condition *Condition, objectName, field string) bool {
 	if condition == nil || condition.Not || len(condition.Or) > 0 || len(condition.And) > 0 {
-		return "", false
+		return false
 	}
-	if !strings.EqualFold(condition.Op, "LIKE") || condition.Subquery != nil || condition.Formula != nil {
-		return "", false
-	}
-	if !hasNameIndexPrefix(condition.Value.String) {
-		return "", false
+	if !strings.EqualFold(condition.Op, "LIKE") || condition.Subquery != nil || condition.Formula != nil || condition.Value.Kind != storage.ValueString {
+		return false
 	}
 	name := condition.Field
-	if prefix := objectName + "."; len(name) > len(prefix) && strings.EqualFold(name[:len(prefix)], prefix) {
-		name = name[len(prefix):]
+	if qualifier, unqualified, ok := strings.Cut(name, "."); ok && strings.EqualFold(qualifier, objectName) {
+		name = unqualified
 	}
-	for _, field := range fields {
-		if strings.EqualFold(name, field) {
-			return field, true
-		}
-	}
-	return "", false
+	return strings.EqualFold(name, field)
 }
 
-// hasNameIndexPrefix counts literal characters, including escaped wildcards.
-func hasNameIndexPrefix(pattern string) bool {
-	literals := 0
-	escaped := false
-	for i, char := range pattern {
-		if !escaped {
-			switch char {
-			case '%', '_':
-				return false
-			case '\\':
-				if i+1 < len(pattern) && strings.ContainsRune("\\%_", rune(pattern[i+1])) {
-					escaped = true
-					continue
-				}
-			}
+// The historical covering-index captures used plain ASCII prefixes. An escape
+// or a non-ASCII collation element in the first three positions does not
+// establish that order (g2p_soql_prefix, escaped and Unicode controls).
+func coveringNamePrefix(pattern string) bool {
+	if len(pattern) < 3 {
+		return false
+	}
+	for i := 0; i < 3; i++ {
+		c := pattern[i]
+		if c >= 0x80 || c == '\\' || c == '%' || c == '_' {
+			return false
 		}
-		escaped = false
-		literals++
-		if literals == 3 {
-			return true
+	}
+	return true
+}
+
+// A sole trailing wildcard makes the observed match count the size of the
+// whole prefix range, including ranges containing escaped literal wildcards.
+func fullNameRange(pattern string) bool {
+	for i := 0; i < len(pattern); i++ {
+		switch pattern[i] {
+		case '\\':
+			if i+1 < len(pattern) && strings.IndexByte(`\%_`, pattern[i+1]) >= 0 {
+				i++
+			}
+		case '%', '_':
+			return i > 0 && i == len(pattern)-1 && pattern[i] == '%'
 		}
 	}
 	return false
@@ -89,6 +78,48 @@ func defaultCPQLicenseLookup(where *Condition) bool {
 	return aa && standard
 }
 
+// nameRangeOrder uses the local counts for a pure prefix. Salesforce
+// publishes a standard-index selectivity threshold of 30% of the first
+// million rows plus 15% of the rest, capped at one million matches.
+// https://developer.salesforce.com/blogs/engineering/2013/07/maximizing-the-performance-of-force-com-soql-reports-and-list-views
+func nameRangeOrder(query Query, objectName, field string, candidates, matched int, context ExecutionContext, fallback []OrderSpec) []OrderSpec {
+	if len(query.Order) != 0 || matched < 2 || !singleNameLike(query.Where, objectName, field) {
+		return fallback
+	}
+	if !fullNameRange(query.Where.Value.String) {
+		return fallback
+	}
+	const million = 1_000_000
+	first := min(int64(candidates), million)
+	rest := int64(candidates) - first
+	// Compare in hundredths of a record to retain the fractional threshold
+	// for small populations.
+	threshold := min(30*first+15*rest, 100*million)
+	if 100*int64(matched) >= threshold {
+		// The broad committed prefixes in g2p_rest_prefix used a table scan.
+		// An Apex transaction's visible rows can omit the committed population.
+		// Isolated saved tests also observed an Id scan for a broad
+		// three-literal Account range (g2p_soql_prefix/org.tsv:1444).
+		if context.CommittedQueryPopulation || (context.IsolatedTestQuery &&
+			strings.EqualFold(objectName, "Account") && len(query.Where.Value.String) == 4) {
+			return nil
+		}
+		return fallback
+	}
+	if query.Offset != 0 {
+		return fallback
+	}
+	// A selective, covered Account range can stop after LIMIT rows from the
+	// same name index. The anonymous submission-sequence capture observes
+	// the field-ordered prefix of that scan for both one and two literals.
+	if query.HasLimit && query.Limit < matched {
+		if !strings.EqualFold(objectName, "Account") || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 || !accountNameIndexCoversFields(query.Fields) {
+			return fallback
+		}
+	}
+	return []OrderSpec{{Field: field}}
+}
+
 // defaultParentOrder supplies the captured lookup order without ORDER BY.
 func defaultParentOrder(query Query, objectName string) []OrderSpec {
 	if len(query.Order) > 0 {
@@ -103,20 +134,32 @@ func defaultParentOrder(query Query, objectName string) []OrderSpec {
 	if !strings.EqualFold(objectName, "Account") || queryHasAggregates(query) {
 		return query.Order
 	}
-	if field, ok := indexedNamePrefixField(query.Where, objectName, "Name"); ok {
+	const field = "Name"
+	if singleNameLike(query.Where, objectName, field) {
+		if !coveringNamePrefix(query.Where.Value.String) {
+			return query.Order
+		}
 		// The index covers Name and the row Id. A prefix query that reads
 		// record contents (e.g. Account.Description) retains the base order.
-		for _, selected := range query.Fields {
-			if qualifier, name, qualified := strings.Cut(selected, "."); qualified && strings.EqualFold(qualifier, objectName) {
-				selected = name
-			}
-			if !strings.EqualFold(selected, field) && !strings.EqualFold(selected, "Id") {
-				return query.Order
-			}
+		if !accountNameIndexCoversFields(query.Fields) {
+			return query.Order
 		}
 		return []OrderSpec{{Field: field}}
 	}
 	return query.Order
+}
+
+// The Account name index covers both the Name field and the row Id.
+func accountNameIndexCoversFields(fields []string) bool {
+	for _, selected := range fields {
+		if qualifier, name, qualified := strings.Cut(selected, "."); qualified && strings.EqualFold(qualifier, "Account") {
+			selected = name
+		}
+		if !strings.EqualFold(selected, "Name") && !strings.EqualFold(selected, "Id") {
+			return false
+		}
+	}
+	return true
 }
 
 // In created_date_id_limit the unfiltered Id-only lookup on a custom object
@@ -139,14 +182,22 @@ func latestCustomRecordIDQuery(query Query, definition storage.ObjectDefinition)
 		strings.HasSuffix(strings.ToLower(definition.APIName), "__c") && !storage.IsCustomSettingDefinition(definition)
 }
 
+func (q Query) singleParentLookup(matches int) bool {
+	return matches == 1 && q.Where != nil && q.Where.Op == "=" && !q.Where.Not &&
+		len(q.Where.And) == 0 && len(q.Where.Or) == 0
+}
+
 // defaultChildOrder is the order of a child subquery without ORDER BY. Only
 // Contact with a LastName prefix LIKE was captured.
 func defaultChildOrder(query Query, childObjectName string) []OrderSpec {
 	if len(query.Order) > 0 || !strings.EqualFold(childObjectName, "Contact") {
 		return query.Order
 	}
-	if field, ok := indexedNamePrefixField(query.Where, childObjectName, "LastName"); ok {
-		return []OrderSpec{{Field: field, Desc: true}}
+	const field = "LastName"
+	if singleNameLike(query.Where, childObjectName, field) {
+		if coveringNamePrefix(query.Where.Value.String) {
+			return []OrderSpec{{Field: field, Desc: true}}
+		}
 	}
 	return query.Order
 }

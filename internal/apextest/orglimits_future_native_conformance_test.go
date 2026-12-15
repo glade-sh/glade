@@ -109,7 +109,7 @@ func observeDeferredOrgLimitsFuture(t *testing.T, root, submit, observe string) 
 	index := loadTestIndex(t, root)
 	org := orgFromIndex(index)
 	machine := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org}).newMachine()
-	machine.SetSynchronousActionBoundary(true)
+	machine.EnableDeferredFutures()
 	run := func(source string) (vm.Result, error) {
 		t.Helper()
 		program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: "67.0"})
@@ -125,8 +125,8 @@ func observeDeferredOrgLimitsFuture(t *testing.T, root, submit, observe string) 
 	if result.Vars["immediate"].Int != 0 {
 		t.Errorf("native queues the future after anonymous execution; Glade ran it inline")
 	}
-	if err := machine.DrainAsync(&vm.Result{}); err != nil {
-		t.Fatal(err)
+	if ran, err := machine.DrainDeferredFutures(&vm.Result{}); !ran || err != nil {
+		t.Fatalf("deferred future drain: ran=%v, err=%v", ran, err)
 	}
 	_, err = run(observe)
 	return anonymousAssertionMessage(t, err)

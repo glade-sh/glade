@@ -13,3 +13,4 @@ The source-policy recapture covers all source APIs 50.0 through 68.0. The ungran
 Added 102 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
 
 The capture deployed the owned OrderingItem__c metadata and granted access to Rank__c. Anonymous Apex inserted Zulu, Alpha, Middle and null, then ran all six ORDER BY clauses using Id as the secondary key. The API 62 control reproduced the existing rows. APIs 50 through 65 show the legacy restricted-picklist null order. APIs 66 through 68 honor the explicit null ordering.
+2026-12-06. Ran anonymous Apex at matching source and transport APIs 50.0–61.0, 63.0–66.0 and 68.0. Deployed the owned restricted picklist and granted field read/write access. Inserted the original four values for each run and rolled back after selecting all six ordering clauses with Id ASC as the tie breaker.

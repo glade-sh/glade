@@ -1,0 +1,7 @@
+Capture date: 2026-12-07 UTC.
+APIs added: 50.0–61.0, 63.0–66.0, 68.0.
+The non-namespaced Developer scratch org had no installed package.
+Each of the ten anonymous sources ran independently at the recorded request API.
+The eight @IsTest sources ran together in a check-only deployment per API with
+matching class and request versions and NoTestRun. All cases reproduced the
+prior outcomes, including diagnostic positions.

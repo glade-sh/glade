@@ -61,3 +61,43 @@ func TestNeighborReceiverDiagnostics(t *testing.T) {
 		}
 	}
 }
+
+func TestObjectAddDaysDiagnosticOnFirstCall(t *testing.T) {
+	result := analyzeScopeProject(t, `public class Probe {
+    static void run() {
+        Object bad = Date.today();
+        Date good = Date.today();
+        List<Object> items = new List<Object>{bad.addDays(2), good.addDays(2)};
+    }
+}`)
+	if len(result.Diagnostics) != 1 {
+		t.Fatalf("expected one rejected call, got %+v", result.Diagnostics)
+	}
+	d := result.Diagnostics[0]
+	// The caret can coincide with the old statement scan when addDays is
+	// first. The parsed token must also be marked for native presentation.
+	if d.Code != "GLADESEMA008" || !d.HasNativeTokenRange || d.Range == nil ||
+		d.Range.Start.Line != 5 || d.Range.Start.Column != 51 ||
+		d.Range.End.Line != 5 || d.Range.End.Column != 58 {
+		t.Fatalf("expected the rejected addDays token at 5:51–5:58, got %+v at %v", d, d.Range)
+	}
+}
+
+func TestQualifiedConstructorDiagnosticSpansNewToken(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "NeighborG3Mid.cls")
+	writeSemaFile(t, path, "public class NeighborG3Mid {}")
+	index := typesys.Build(project.Project{Root: root, SourceAPIVersion: "62.0", ApexFiles: []string{path}}, schema.Schema{})
+	// NATIVE 03-namespace-anonymous, API 62.0, g2p_saved_compilation/org.tsv:44.
+	got := AnalyzeAnonymous(index, "Object pod = new NeighborG3Void.NeighborG3Mid();", "62.0").Diagnostics
+	if len(got) != 1 {
+		t.Fatalf("expected one compile failure, got %+v", got)
+	}
+	d := got[0]
+	if d.NativeMessage != "Invalid type: NeighborG3Void.NeighborG3Mid" ||
+		!d.HasNativeTokenRange || d.Range == nil ||
+		d.Range.Start.Line != 1 || d.Range.Start.Column != 14 ||
+		d.Range.End.Line != 1 || d.Range.End.Column != 17 {
+		t.Fatalf("expected range 1:14–1:17 covering new, got %+v at %v", d, d.Range)
+	}
+}

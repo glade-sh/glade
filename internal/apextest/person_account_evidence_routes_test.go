@@ -45,7 +45,7 @@ func TestPersonAccountEvidenceProjectRoutes(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 11 {
+	if err != nil || len(rows) != 11+17*6 {
 		t.Fatalf("native rows: %v, %d", err, len(rows))
 	}
 	for _, row := range rows[1:] {
@@ -53,8 +53,14 @@ func TestPersonAccountEvidenceProjectRoutes(t *testing.T) {
 			t.Fatal("native body or result changed")
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, shape := range shapes {
+			// The new native sweep used the scratch feature shape. Keep the
+			// existing alternative metadata layouts at both original APIs.
+			if api != "62.0" && api != "67.0" && shape.Name != "scratch-feature-list" {
+				continue
+			}
 			for _, route := range []string{"check", "anonymous", "named", "test-runner"} {
 				t.Run(api+"/"+shape.Name+"/"+route, func(t *testing.T) {
 					root := t.TempDir()

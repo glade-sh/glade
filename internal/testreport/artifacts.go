@@ -12,6 +12,7 @@ type HTMLReportOptions struct {
 }
 
 func WriteGitHubAnnotations(w io.Writer, run Run) error {
+	run = run.MaskAssertionKeys()
 	for _, suite := range run.Suites {
 		for _, testCase := range suite.Cases {
 			status := normalizeStatus(testCase.Status)
@@ -72,6 +73,9 @@ func writeExcludedClassAnnotations(w io.Writer, excluded []CompileExclusion) err
 				props = append(props, "file="+escapeGitHubAnnotationProperty(entry.File))
 				if problem.Line > 0 {
 					props = append(props, fmt.Sprintf("line=%d", problem.Line))
+					if problem.Column > 0 {
+						props = append(props, fmt.Sprintf("col=%d", problem.Column))
+					}
 				}
 			}
 			props = append(props, "title="+escapeGitHubAnnotationProperty("CompileError "+entry.ClassName))
@@ -84,6 +88,7 @@ func writeExcludedClassAnnotations(w io.Writer, excluded []CompileExclusion) err
 }
 
 func WriteHTML(w io.Writer, run Run, opts HTMLReportOptions) error {
+	run = run.MaskAssertionKeys()
 	title := strings.TrimSpace(opts.Title)
 	if title == "" {
 		title = "Glade Test Report"

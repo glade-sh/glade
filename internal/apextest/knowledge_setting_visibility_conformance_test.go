@@ -28,7 +28,7 @@ func TestKnowledgeDisabledSettingVisibilityConformance(t *testing.T) {
 	}
 	count := 0
 	for _, row := range rows[1:] {
-		if row[2] != "setting_disabled_visibility" && row[2] != "setting_omitted_visibility" {
+		if row[2] != "setting_disabled_visibility" && row[2] != "setting_omitted_visibility" && row[2] != "disabled_visibility" {
 			continue
 		}
 		count++
@@ -38,9 +38,13 @@ func TestKnowledgeDisabledSettingVisibilityConformance(t *testing.T) {
 			if row[2] == "setting_omitted_visibility" {
 				shapeFile = "feature_enabled_setting_omitted.json"
 			}
-			shape, err := os.ReadFile(filepath.Join(dir, shapeFile))
-			if err != nil {
-				t.Fatal(err)
+			shape := []byte(`{"edition":"Developer"}`)
+			if row[2] != "disabled_visibility" {
+				data, err := os.ReadFile(filepath.Join(dir, shapeFile))
+				if err != nil {
+					t.Fatal(err)
+				}
+				shape = data
 			}
 			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), string(shape))
 			p := project.Project{Root: root, SourceAPIVersion: row[0]}
@@ -76,7 +80,7 @@ func TestKnowledgeDisabledSettingVisibilityConformance(t *testing.T) {
 			t.Fatalf("native rejection %q absent: %v", row[3], result.Diagnostics)
 		})
 	}
-	if count != 8 {
-		t.Fatalf("expected eight native rows, got %d", count)
+	if count != 10+len(nativeAPIs50Through68()) {
+		t.Fatalf("incomplete native visibility observations, got %d rows", count)
 	}
 }
