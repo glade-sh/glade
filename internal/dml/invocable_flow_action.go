@@ -66,6 +66,37 @@ func (e *Engine) insertInvocableFlowRecord(record storage.Record) (storage.ID, e
 	return result.ID, nil
 }
 
+// insertInvocableFlowRecords saves the rows of one Create Records element
+// with one insert when the host offers InvocableFlowRecordsCreator, and row
+// by row otherwise. On failure it returns the index of the failed row.
+func (e *Engine) insertInvocableFlowRecords(records []storage.Record) (int, error) {
+	if len(records) == 0 {
+		return 0, nil
+	}
+	if e.InvocableFlowRecordsCreator == nil {
+		for i, record := range records {
+			if _, err := e.insertInvocableFlowRecord(record); err != nil {
+				return i, err
+			}
+		}
+		return 0, nil
+	}
+	var results []Result
+	err := e.WithSharedIDSequences(func() (err error) {
+		results, err = e.InvocableFlowRecordsCreator(records)
+		return err
+	})
+	if err != nil {
+		return 0, err
+	}
+	for i, result := range results {
+		if !result.Success {
+			return i, &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}, triggerException: result.TriggerException}
+		}
+	}
+	return 0, nil
+}
+
 func (e *Engine) updateInvocableFlowRecord(record storage.Record, targetCount int) (err error) {
 	if e.InvocableFlowRecordUpdater == nil {
 		if e.recordTriggeredFlow > 0 {

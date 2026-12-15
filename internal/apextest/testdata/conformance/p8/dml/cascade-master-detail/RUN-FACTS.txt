@@ -1,0 +1,22 @@
+Salesforce P8 CAP-NOW native DML capture
+APIs 50.0 through 68.0 inclusive. Two executions per API in one Developer
+scratch org with Communities enabled. Route is istest.
+
+Each IsTest class was saved at the matching API and executed through the
+versioned Tooling runTestsSynchronous endpoint.
+
+Row 27. The scratch metadata defines Parent__c, Child__c with a required
+master-detail to Parent__c, and Lookup__c with an optional SetNull lookup
+to Parent__c. The IsTest method inserts two parents, each with both types
+of child, then deletes one parent. The method queries the master-detail
+child with and without ALL ROWS and both lookup children after deletion.
+The reject control calls Database.insert with allOrNone=false on a
+Child__c with no master-detail parent.
+
+The TSV header follows the route-tagged lookup observations in
+lookup_id_writes/org.tsv. deleted_lookup/org.tsv also captures a
+SetNull lookup after deletion. The observation is emitted by a terminal
+assertion. Test isolation rolls back the fixture.
+
+The captured observations agreed on both repetitions at all 19 APIs.
+One row per API records the shared result.

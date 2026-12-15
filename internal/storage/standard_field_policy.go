@@ -702,7 +702,11 @@ func StandardFieldPolicyPreservesConfiguredField(definition ObjectDefinition, fi
 }
 
 func standardFieldPolicyPreservesConfiguredField(definition ObjectDefinition, field string) bool {
-	for remaining := definition.Metadata[standardConfiguredPolicyFields]; remaining != ""; {
+	return standardFieldSnapshotContains(definition.Metadata[standardConfiguredPolicyFields], field)
+}
+
+func standardFieldSnapshotContains(remaining, field string) bool {
+	for remaining != "" {
 		name, rest, _ := strings.Cut(remaining, ",")
 		if stringsEqualFold(field, name) {
 			return true

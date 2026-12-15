@@ -98,6 +98,7 @@ class Runner:
         self.env = {key: value for key, value in os.environ.items() if not key.startswith('CI_')}
         self.env.update(CGO_ENABLED='1', NO_COLOR='1', GOMAXPROCS='2', GLADE_LWC_BROWSER='1',
                         GLADE_HOME='', GLADE_ROOT=str(ROOT), XDG_DATA_HOME=str(root/'xdg-data'),
+                        GLADE_LWC_DEPS_DIR='',
                         GLADE_LWC_PLAYWRIGHT_MODULE=str(ROOT/'lwcruntime/node_modules/playwright'),
                         CI_LOCAL_RELEASE_ARTIFACT_DIR=str(root/'local-release'),
                         CI_GO_TEST_ARTIFACT_DIR=str(root/'go-test'),
@@ -127,7 +128,8 @@ class Runner:
                 with self.process_lock:
                     if self.cancelled.is_set():
                         return
-                    process = subprocess.Popen(command, cwd=ROOT, env={**self.env, **(env or {})}, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+                    process = subprocess.Popen(command, cwd=ROOT, env={**self.env, **(env or {})}, stdout=f,
+                                               stderr=subprocess.STDOUT, start_new_session=True, umask=0o022)
                     self.processes.add(process)
                 try:
                     rc = process.wait()
@@ -289,10 +291,22 @@ class Runner:
         go = (self.go, f'Go {self.go_version} toolchain')
         node = (self.node, 'Node 22 and npm')
         for prefix, label in [('third_party/lwc', 'lwc'), ('lwcruntime', 'runtime'), ('site', 'site'), ('internal/playground/web', 'playground')]:
-            self.command('npm-ci-'+label, ['npm', 'ci', '--prefix', prefix], prerequisites=[node])
+            self.command('npm-ci-'+label, ['npm', 'ci', '--include=dev', '--prefix', prefix], prerequisites=[node])
         def npm_dep(label):
             state, _ = self.results['npm-ci-'+label]
             return (state == 'PASS', 'npm ci '+label+' did not pass', state)
+        def browser_dep(prefix, label):
+            name = 'playwright-'+label
+            self.command(name, ['scripts/ci-install-playwright.sh', './'+prefix+'/node_modules/.bin/playwright',
+                                'install', 'chromium'], prerequisites=[node, npm_dep(label)])
+            state, log = self.results[name]
+            detail = 'Playwright Chromium for '+prefix
+            if state == 'PASS' and not self.browser_available(prefix):
+                state = 'FAIL'
+                with log.open('a') as output:
+                    print(f'Error: {detail} is unavailable after install', file=output)
+                self.results[name] = (state, log)
+            return (state == 'PASS', detail, state)
         candidate_files = ['third_party/lwc/compile.mjs', 'third_party/lwc/node_modules/@lwc/compiler',
                            'lwcruntime/src/shims/wire-adapter.mjs', 'lwcruntime/src/shims/lds-cache.mjs',
                            'lwcruntime/src/shell/app.mjs', 'lwcruntime/src/slds/slds-loader.mjs',
@@ -300,8 +314,8 @@ class Runner:
         candidate = (self.results['npm-ci-lwc'][0] != 'PASS' or all(self.dep(p) for p in candidate_files), 'candidate LWC toolchain incomplete', 'FAIL')
         lwc = npm_dep('lwc')
         runtime = npm_dep('runtime')
-        browser = (self.browser_available('lwcruntime'), 'Playwright Chromium for lwcruntime')
-        sitebrowser = (self.browser_available('site'), 'Playwright Chromium for site')
+        browser = browser_dep('lwcruntime', 'runtime')
+        sitebrowser = browser_dep('site', 'site')
         g = 'scripts/ci-go-test.sh'
         self.command('workflow-lint', ['bash','-c', f'scripts/ci-gofmt.sh && {g} lane workflow-lint && scripts/ci-actionlint.sh'], prerequisites=[go, (bool(shutil.which('actionlint')), 'actionlint')])
         self.command('vet', [g,'local-release-lane','vet'], prerequisites=[go])

@@ -8,9 +8,8 @@ import (
 )
 
 func init() {
-	// Every strict heap check in this package's tests must equal the full walk.
-	// GLADE_VM_HEAP_NO_VERIFY=1 times the tests without that comparison.
-	heapVerifyAgainstFullWalk = os.Getenv("GLADE_VM_HEAP_NO_VERIFY") == ""
+	// Release lanes require full walks even when the caller times ordinary tests with verification disabled.
+	heapVerifyAgainstFullWalk = os.Getenv("GLADE_VM_HEAP_VERIFY_ALL") == "1" || os.Getenv("GLADE_VM_HEAP_NO_VERIFY") == ""
 }
 
 func TestStrictHeapSetRemoveWithLiveIterator(t *testing.T) {
@@ -133,4 +132,29 @@ func TestHeapVerifierDetectsTransientMismatchAfter512Checks(t *testing.T) {
 	}()
 	machine.verifyHeapSize(total + 1)
 	machine.verifyHeapSize(total)
+}
+
+func TestHeapVerifierReleaseChecksEverySample(t *testing.T) {
+	if os.Getenv("GLADE_VM_HEAP_VERIFY_ALL") == "1" && !heapVerifyAgainstFullWalk {
+		t.Fatal("release VM started with full walks disabled")
+	}
+	for _, verifyAll := range []string{"", "1"} {
+		t.Run("verify-all="+verifyAll, func(t *testing.T) {
+			t.Setenv("GLADE_VM_HEAP_VERIFY_ALL", verifyAll)
+			t.Cleanup(SampleHeapVerificationForTest())
+			machine := New(nil)
+			total := machine.currentHeapSizeFullWalk()
+			machine.heapVerified = heapVerifyFullBudget
+			defer func() {
+				var want any
+				if verifyAll == "1" {
+					want = fmt.Sprintf("incremental heap size %d != full walk %d", total+1, total)
+				}
+				if got := recover(); got != want {
+					t.Fatalf("mismatch beyond sampling budget: got panic %v, want %v", got, want)
+				}
+			}()
+			machine.verifyHeapSize(total + 1)
+		})
+	}
 }

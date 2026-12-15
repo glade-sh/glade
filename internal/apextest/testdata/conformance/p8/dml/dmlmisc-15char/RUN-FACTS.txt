@@ -1,0 +1,21 @@
+Salesforce P8 CAP-NOW native DML capture
+APIs 50.0 through 68.0 inclusive. Two executions per API in one Developer
+scratch org with Communities enabled. Route is istest.
+
+Each IsTest class was saved at the matching API and executed through the
+versioned Tooling runTestsSynchronous endpoint.
+
+Row 18. The IsTest method inserts a Parent__c, converts its ID to a
+15-character String by taking the first 15 characters, and uses that String
+in the Parent__c lookup of a new Lookup__c. The same method repeats the
+insert with the full 18-character String and with 15 exclamation marks.
+A SOQL query reads the stored lookup after each successful insert. The
+stored ID is scrubbed as [id], and storedLength and matchesParent retain
+its observed representation and equality to the inserted parent's ID.
+
+The TSV header follows lookup_id_writes/org.tsv, using the requested
+lowercase istest route. The observation is emitted by a terminal assertion after the individual
+DML operations. Test isolation rolls back the fixture.
+
+The captured observations agreed on both repetitions at all 19 APIs.
+One row per API records the shared result.

@@ -306,12 +306,16 @@ func (vm *VM) updateProcessRecords(records []storage.Record, result *Result) ([]
 	}
 }
 
-// processFailureDMLResults turns a process failure into row results for the
-// records whose interviews failed. Native err rows: the row carries
-// CANNOT_EXECUTE_FLOW_TRIGGER and partial save retries the other rows.
+// processFailureDMLResults is the one mapping from a Flow- or
+// process-originated row failure (dml.FlowRowFailure) to the native DML
+// outcome: row results for the records whose interviews failed. The caller
+// throws them as the statement's DmlException (allOrNone) or retries the
+// other rows of a partial save. Native err rows: the row carries
+// CANNOT_EXECUTE_FLOW_TRIGGER and partial save retries the other rows;
+// NATIVE nested-flow-partial/org.tsv:2-17 for a Create Records row error.
 func processFailureDMLResults(op string, results []dml.Result, records []storage.Record, err error) ([]dml.Result, bool) {
-	var failure *dml.ProcessFailure
-	if !errors.As(err, &failure) {
+	failure, ok := dml.FlowRowFailure(err)
+	if !ok {
 		return nil, false
 	}
 	failed, rows := processFailureIdentities(failure)

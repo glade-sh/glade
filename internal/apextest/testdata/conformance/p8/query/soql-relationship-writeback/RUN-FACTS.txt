@@ -1,0 +1,81 @@
+P8 query capture, campaign row 52.
+Salesforce scratch org, anonymous Apex route, API 50.0 through 68.0 inclusive.
+Three independent trials per API, including the initial run and two repeats. Identical trials share one row. Distinct observations are listed in first-observed order.
+Column and route precedent: record_relationship_write/org.tsv.
+Metadata at API 50.0. Parent__c has text Name and text Secret__c. Child__c has text Name and optional lookup Parent__c with relationship Parent__r. Both objects use ReadWrite sharing.
+The scratch administrator received a permission set granting read and edit on the lookup and secret fields. A separate active user received the minimum-access Salesforce profile and no permission set granting the secret field.
+The writeback mutates only Name on the queried child. A separate child-only payload reads the parent field and updates a fresh Child__c containing only Id and Name. The accept control updates a child queried without its parent projection. The reject control reads the omitted projection. Savepoints roll back the synthetic records.
+The restricted user was created. Salesforce returned the runAs exception on the anonymous route before the body executed. Restricted writeback is NOT-CAPTURABLE on this route.
+All three trials agreed at each API.
+
+Anonymous Apex, admin.
+Map<String,Object> obs = new Map<String,Object>();
+Savepoint state = Database.setSavepoint();
+
+Parent__c p = new Parent__c(Name='P8 parent', Secret__c='P8 seed');
+insert p;
+Child__c seed = new Child__c(Name='P8 child', Parent__c=p.Id);
+insert seed;
+obs.put('parentFieldReadable', Schema.sObjectType.Parent__c.fields.Secret__c.isAccessible());
+
+{ String label = 'accept'; try {
+Child__c control = [SELECT Id, Name FROM Child__c WHERE Id=:seed.Id];
+control.Name='P8 accept'; update control;
+obs.put(label, [SELECT Name FROM Child__c WHERE Id=:seed.Id].Name);
+ } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+{ String label = 'admin'; try {
+Child__c child = [SELECT Id, Name, Parent__r.Secret__c FROM Child__c WHERE Id=:seed.Id];
+String parentValue = child.Parent__r.Secret__c;
+obs.put('parentFieldRead',parentValue);
+obs.put('queriedFields',new List<String>(child.getPopulatedFieldsAsMap().keySet()));
+child.Name='P8 updated'; update child;
+Child__c afterUpdate = [SELECT Name, Parent__c, Parent__r.Secret__c FROM Child__c WHERE Id=:seed.Id];
+obs.put(label,new Map<String,Object>{'childName'=>afterUpdate.Name,'parentUnchanged'=>afterUpdate.Parent__c==p.Id,'parentField'=>afterUpdate.Parent__r.Secret__c});
+ } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+{ String label = 'reject'; try { Child__c missing = [SELECT Id FROM Child__c WHERE Id=:seed.Id];
+obs.put(label,missing.Parent__r.Secret__c); } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+Database.rollback(state);
+System.debug(LoggingLevel.ERROR,'P8_RESULT|'+JSON.serialize(obs));
+
+Anonymous Apex, runAs.
+Map<String,Object> obs = new Map<String,Object>();
+User restricted = [SELECT Id FROM User WHERE LastName='P8QueryRestricted' LIMIT 1];
+{ String label = 'restricted'; try { System.runAs(restricted) {
+obs.put('parentFieldReadable',Schema.sObjectType.Parent__c.fields.Secret__c.isAccessible());
+Savepoint state = Database.setSavepoint();
+Parent__c parent = new Parent__c(Name='P8 parent',Secret__c='P8 seed'); insert parent;
+Child__c seed = new Child__c(Name='P8 child',Parent__c=parent.Id); insert seed;
+Child__c child = [SELECT Id, Name, Parent__r.Secret__c FROM Child__c WHERE Id=:seed.Id];
+obs.put('parentFieldRead', child.Parent__r.Secret__c);
+child.Name='P8 restricted updated'; update child;
+obs.put('childName',[SELECT Name FROM Child__c WHERE Id=:seed.Id].Name);
+Database.rollback(state);
+} } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+System.debug(LoggingLevel.ERROR,'P8_RESULT|'+JSON.serialize(obs));
+
+Anonymous Apex, child-only DML payload.
+Map<String,Object> obs = new Map<String,Object>();
+
+Savepoint state = Database.setSavepoint();
+Parent__c parent = new Parent__c(Name='P8 payload parent',Secret__c='P8 payload seed');
+insert parent;
+Child__c original = new Child__c(Name='P8 payload child',Parent__c=parent.Id);
+insert original;
+
+{ String label = 'idAndNameOnly'; try {
+Child__c queried = [SELECT Id, Parent__r.Secret__c FROM Child__c WHERE Id=:original.Id];
+String observedParent = queried.Parent__r.Secret__c;
+Child__c updatePayload = new Child__c(Id=queried.Id,Name='P8 payload updated');
+obs.put('payloadKeys',new List<String>(updatePayload.getPopulatedFieldsAsMap().keySet()));
+update updatePayload;
+Child__c updated = [SELECT Name, Parent__c, Parent__r.Secret__c FROM Child__c WHERE Id=:original.Id];
+obs.put(label,new Map<String,Object>{'childName'=>updated.Name,'parentUnchanged'=>updated.Parent__c==parent.Id,
+    'parentFieldUnchanged'=>updated.Parent__r.Secret__c==observedParent,'parentFieldRead'=>observedParent});
+ } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+Database.rollback(state);
+System.debug(LoggingLevel.ERROR,'P8_RESULT|'+JSON.serialize(obs));

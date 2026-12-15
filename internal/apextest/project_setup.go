@@ -1224,7 +1224,7 @@ func applyProjectProfileLicenseObjectPermissions(org *storage.OrgState, parentID
 		if key == "" || objectPermissionKeys[key] {
 			continue
 		}
-		id, err := generator.Next("ObjectPermissions")
+		id, err := generator.NextUnoccupied("ObjectPermissions", state.Records)
 		if err != nil {
 			continue
 		}
@@ -1316,7 +1316,7 @@ func applyProjectProfileLicense(org *storage.OrgState, profileID storage.ID, lic
 			return
 		}
 		var err error
-		licenseID, err = generator.Next("UserLicense")
+		licenseID, err = generator.NextUnoccupied("UserLicense", licenses.Records)
 		if err != nil {
 			return
 		}
@@ -1339,7 +1339,7 @@ func applyProjectProfileLicense(org *storage.OrgState, profileID storage.ID, lic
 }
 
 func addProjectProfileRecord(org *storage.OrgState, state *storage.ObjectState, generator *storage.IDGenerator, name string) {
-	id, err := generator.Next("Profile")
+	id, err := generator.NextUnoccupied("Profile", state.Records)
 	if err != nil {
 		return
 	}
@@ -1419,7 +1419,7 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 		}
 		id, exists := permissionSetID(state, name, "")
 		if !exists {
-			nextID, err := generator.Next("PermissionSet")
+			nextID, err := generator.NextUnoccupied("PermissionSet", state.Records)
 			if err != nil {
 				continue
 			}
@@ -1558,7 +1558,7 @@ func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, na
 		if _, exists := permissionSetID(state, name, namespace); exists {
 			continue
 		}
-		id, err := generator.Next("PermissionSet")
+		id, err := generator.NextUnoccupied("PermissionSet", state.Records)
 		if err != nil {
 			continue
 		}
@@ -1614,7 +1614,7 @@ func applyProjectGuestPermissionSetAssignment(org *storage.OrgState, permissionS
 			return
 		}
 	}
-	id, err := generator.Next("PermissionSetAssignment")
+	id, err := generator.NextUnoccupied("PermissionSetAssignment", state.Records)
 	if err != nil {
 		return
 	}
@@ -1708,7 +1708,7 @@ func applyPermissionSetObjectFieldGrants(org *storage.OrgState, metadata permiss
 			continue
 		}
 		ensurePermissionReferencedObject(org, objectName)
-		id, err := generator.Next("ObjectPermissions")
+		id, err := generator.NextUnoccupied("ObjectPermissions", objectState.Records)
 		if err != nil {
 			continue
 		}
@@ -1744,7 +1744,7 @@ func applyPermissionSetObjectFieldGrants(org *storage.OrgState, metadata permiss
 			continue
 		}
 		ensurePermissionReferencedObjectField(org, objectName, fieldName)
-		id, err := generator.Next("FieldPermissions")
+		id, err := generator.NextUnoccupied("FieldPermissions", fieldState.Records)
 		if err != nil {
 			continue
 		}
@@ -1852,7 +1852,7 @@ func applyProjectPermissionSetGroupRecords(org *storage.OrgState, p project.Proj
 		id, exists := recordFieldID(state, "DeveloperName", name)
 		if !exists {
 			var err error
-			id, err = generator.Next("PermissionSetGroup")
+			id, err = generator.NextUnoccupied("PermissionSetGroup", state.Records)
 			if err != nil {
 				continue
 			}
@@ -1869,7 +1869,7 @@ func applyProjectPermissionSetGroupRecords(org *storage.OrgState, p project.Proj
 		if recordFieldExists(permissionSets, "PermissionSetGroupId", string(id)) {
 			continue
 		}
-		permissionSetID, err := generator.Next("PermissionSet")
+		permissionSetID, err := generator.NextUnoccupied("PermissionSet", permissionSets.Records)
 		if err != nil {
 			continue
 		}

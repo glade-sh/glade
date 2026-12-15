@@ -165,6 +165,8 @@ var recordsReadOnlyCallees = map[string]bool{
 	"readIndexedDuplicateCandidates": true,
 	// emailRecipientMessageID does map lookups and a range only.
 	"emailRecipientMessageID": true,
+	// IDGenerator.NextUnoccupied only looks up the allocated ID.
+	"NextUnoccupied": true,
 	// ObjectState.SetRecords clones its argument (maps.Clone) and never writes it.
 	"SetRecords":     true,
 	"maps.EqualFunc": true, "sameRecordMap": true,

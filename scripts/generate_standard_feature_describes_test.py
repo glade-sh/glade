@@ -31,6 +31,14 @@ class FeatureDescribeGeneratorTest(unittest.TestCase):
                 self.assertNotEqual(error.exception.code, 0)
             self.assertEqual(output.read_bytes(), b'drift')
 
+    def test_rest_discovery_is_separate_from_startup(self):
+        import gzip
+        import json
+        with gzip.open(generator.OUTPUT, 'rt') as handle:
+            self.assertFalse('restCatalogs' in json.load(handle))
+        with gzip.open(generator.REST_CATALOGS_OUTPUT, 'rt') as handle:
+            self.assertEqual(json.load(handle), generator.rest_discovery_catalogs())
+
     def test_rest_only_captures_do_not_supply_apex_versions(self):
         import csv
         import gzip

@@ -1,0 +1,38 @@
+P8 CAP-NOW row 019 currency-iso-describe
+Native Salesforce scratch-org capture.
+Capture date UTC 2026-12-12.
+APIs 50.0 through 68.0 inclusive. Two passes per API.
+Route anonymous. TSV columns from org_feature_settings/org.tsv.
+One Developer scratch org was created and its deletion was verified on the provisioning Dev Hub.
+Identical passes share a TSV row. Any differing passes retain both observations with the pass number.
+Differing APIs none.
+Scratch definition uses the Developer edition and explicitly disables multiple currencies.
+Request GET /services/data/vNN.N/tooling/executeAnonymous with the Apex in anonymousBody.
+Account.Name is the accept control. P8MissingDescribe__c is the reject control.
+The observations include the organization currency setting, both currency field describes, and FinanceTransaction field count.
+The final assertion is a transport for the marked observation. Unmarked runtime and compile errors are retained as observed.
+The org reported single currency at every API.
+Account and FinanceTransaction both lacked CurrencyIsoCode at every API. FinanceTransaction itself was describable.
+
+Synthetic Apex
+Map<String, Object> values = new Map<String, Object>();
+Map<String, Schema.SObjectField> accountFields = Account.SObjectType.getDescribe().fields.getMap();
+values.put('Account.Name', accountFields.get('Name').getDescribe().getName());
+Schema.SObjectField currencyField = accountFields.get('CurrencyIsoCode');
+values.put('Account.CurrencyIsoCode', currencyField == null ? 'absent' : currencyField.getDescribe().getName());
+values.put('organizationMultiCurrency', UserInfo.isMultiCurrencyOrganization());
+for (String objectName : new List<String>{'FinanceTransaction', 'P8MissingDescribe__c'}) {
+    try {
+        Schema.DescribeSObjectResult described = Schema.describeSObjects(new List<String>{objectName})[0];
+        Map<String, Schema.SObjectField> fields = described.fields.getMap();
+        Schema.SObjectField isoField = fields.get('CurrencyIsoCode');
+        values.put(objectName, new Map<String, Object>{
+            'name' => described.getName(),
+            'fieldCount' => fields.size(),
+            'CurrencyIsoCode' => isoField == null ? 'absent' : isoField.getDescribe().getName()
+        });
+    } catch (Exception error) {
+        values.put(objectName, new Map<String, Object>{'type' => error.getTypeName(), 'message' => error.getMessage()});
+    }
+}
+System.assert(false, 'P8_NATIVE|' + JSON.serialize(values) + '|P8_END');

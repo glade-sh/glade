@@ -569,8 +569,25 @@ func (vm *VM) collectHeapStaticRootMaps(aliases map[string]map[string]Field) ([]
 	if aliases == nil {
 		seenClasses = heapStaticRootOwnersPool.Get().(map[string]struct{})
 	}
-	for name, class := range vm.classEntriesNoLazy() {
-		if class.PlatformType {
+	// The walk is read-only. Use the ranged base value on an overlay miss.
+	// A platform entry can only contribute if an overlay made it non-platform.
+	// Check that exception once up front, including aliases, without retaining
+	// any information across walks.
+	recheckPlatform := false
+	for name, next := range vm.classValueOverlay {
+		if !next.PlatformType && vm.Classes[name].PlatformType {
+			recheckPlatform = true
+			break
+		}
+	}
+	for name, class := range vm.Classes {
+		if class.PlatformType && !recheckPlatform {
+			continue
+		}
+		if next, exists := vm.classValueOverlay[name]; exists {
+			class = next
+		}
+		if class.lazy != nil || class.PlatformType {
 			continue
 		}
 		owner := runtimeClassName(class)

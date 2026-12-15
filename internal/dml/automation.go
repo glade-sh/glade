@@ -647,7 +647,7 @@ func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID) (bool, 
 		ruleChanged, err := e.applyAfterSaveFlowRule(rule, objectName, &record, object.Definition)
 		endCreateRule()
 		if err != nil {
-			return false, err
+			return false, withFlowRowSource(err, record.ID)
 		}
 		changed = changed || ruleChanged
 		if ruleChanged {
@@ -661,7 +661,7 @@ func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID) (bool, 
 	if err := e.storeFlowFieldUpdates(objectName, previous, record); err != nil {
 		var fault *flowElementFault
 		if errors.As(err, &fault) {
-			return false, flowCoreRecordTriggerError(changedRule, err)
+			return false, withFlowRowSource(flowCoreRecordTriggerError(changedRule, err), record.ID)
 		}
 		return false, err
 	}
@@ -2097,6 +2097,7 @@ func (e *Engine) executeFlowRecordCreateCollection(create storage.FlowRecordCrea
 		return 0, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record create %s targets unknown object %s", create.Name, create.ObjectName)
 	}
 	target := e.Org.Objects[targetName]
+	rows := make([]storage.Record, 0, len(records))
 	for _, source := range records {
 		record := source.Clone()
 		record.Object = targetName
@@ -2105,9 +2106,30 @@ func (e *Engine) executeFlowRecordCreateCollection(create storage.FlowRecordCrea
 		if record.ExplicitNulls == nil {
 			record.ExplicitNulls = make(map[string]bool)
 		}
-		if _, err := e.insertOne(record, nil); err != nil {
-			return 0, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record create %s failed: %v", create.Name, err)
-		}
+		rows = append(rows, record)
+	}
+	// The interviews of a save batch share one insert of their staged rows
+	// (CollectFlowCreates), as for a field-assignment create.
+	if len(rows) > 0 && e.stageFlowCreateRows(create, targetName, rows, true) {
+		return len(records), nil
+	}
+	// The created rows' triggers can query the rows staged so far (NATIVE
+	// r6c-probes org.tsv:2-5 p1_anon, p1n_anon 62.0 67.0).
+	if err := e.saveStagedFlowCreates(); err != nil {
+		return 0, err
+	}
+	// The collection saves with one insert through the host's Apex DML, so
+	// the created object's triggers see every row in one Trigger.new and its
+	// record-triggered Flows run (NATIVE
+	// internal/apextest/testdata/conformance/s043-flowcreate-input/org.tsv:4-5 fc_anon anonymous
+	// 62.0 67.0: Trigger.new.size() = 2).
+	// A failed row faults the Flow as a field-assignment create does: a
+	// fault connector handles it, and without one the triggering save fails
+	// with FIELD_CUSTOM_VALIDATION_EXCEPTION (NATIVE
+	// internal/apextest/testdata/conformance/s043-flowcreate-input/org.tsv:6-9
+	// ff_anon, fn_anon anonymous 62.0 67.0).
+	if _, err := e.insertInvocableFlowRecords(rows); err != nil {
+		return 0, e.flowCreateError(invocableFlowActionRecordCreateError(targetName, create.Name, err), err)
 	}
 	return len(records), nil
 }
@@ -2127,9 +2149,23 @@ func (e *Engine) executeFlowRecordCreateRecord(create storage.FlowRecordCreate, 
 	if record.ExplicitNulls == nil {
 		record.ExplicitNulls = make(map[string]bool)
 	}
-	createdID, err := e.insertOne(record, nil)
+	// Nothing reads the created Id (flowInputCreateBatchable), so the row
+	// joins the save batch's insert, as for a field-assignment create.
+	if e.stageFlowCreateRows(create, targetName, []storage.Record{record}, false) {
+		return "", nil
+	}
+	// The created row's triggers can query the rows staged so far (NATIVE
+	// r6c-probes org.tsv:2-5 p1_anon, p1n_anon 62.0 67.0).
+	if err := e.saveStagedFlowCreates(); err != nil {
+		return "", err
+	}
+	// Saved through the host's Apex DML, so the created object's triggers and
+	// record-triggered Flows run (NATIVE
+	// internal/apextest/testdata/conformance/s043-flowcreate-input/org.tsv:2-3 fv_anon anonymous
+	// 62.0 67.0).
+	createdID, err := e.insertInvocableFlowRecord(record)
 	if err != nil {
-		return "", dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow record create %s failed: %v", create.Name, err)
+		return "", e.flowCreateError(invocableFlowActionRecordCreateError(targetName, create.Name, err), err)
 	}
 	return createdID, nil
 }

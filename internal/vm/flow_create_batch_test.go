@@ -602,3 +602,36 @@ System.assertEquals(%[1]d, [SELECT COUNT() FROM Seen__c WHERE Name = 'B-%[1]d'],
 		})
 	}
 }
+
+// A later Flow's Create Records from a record variable or a record
+// collection joins the save batch after the earlier Flow's staged create,
+// so the created rows' trigger query sees that row (NATIVE
+// r6c-probes org.tsv:2-5 p1_anon, p1n_anon 62.0 67.0: seen=1).
+func TestFlowCreateFromRecordInputTriggerSeesStagedCreate(t *testing.T) {
+	for name, input := range map[string]string{"variable": "sv", "collection": "svs"} {
+		t.Run(name, func(t *testing.T) {
+			machine := flowCreateBatchVM(t)
+			flowCreateBatchSeen(t, machine, "Seen__c", triggerTimingBefore, "insert", `
+for (Seen__c s : Trigger.new) {
+	s.Name = String.valueOf([SELECT COUNT() FROM Child__c]);
+}
+`)
+			steps := []storage.FlowStep{
+				{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "SetName", Target: "sv.Name", Operator: "Assign", LiteralValue: "unset"}},
+			}
+			if input == "svs" {
+				steps = append(steps, storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "AddSeen", Target: "svs", Operator: "Add", SourceField: "sv"}})
+			}
+			steps = append(steps, storage.FlowStep{Kind: "recordCreate", RecordCreate: storage.FlowRecordCreate{Name: "MakeSeen", ObjectName: "Seen__c", InputReference: input}})
+			flowCreateBatchAddNamedRule(machine, storage.FlowRule{Name: "AcctSeenInput", Steps: steps, Variables: []storage.FlowVariable{
+				{Name: "sv", DataType: "SObject", ObjectType: "Seen__c"},
+				{Name: "svs", DataType: "SObject", ObjectType: "Seen__c", IsCollection: true},
+			}})
+			runNestedFlowAttribution(t, machine, `
+insert new Account(Name = 'One');
+System.assertEquals(1, [SELECT COUNT() FROM Child__c]);
+System.assertEquals('1', [SELECT Name FROM Seen__c].Name);
+`)
+		})
+	}
+}

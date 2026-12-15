@@ -1,0 +1,9 @@
+P8 CAP-NOW row 173 | formula-viewall
+Salesforce Developer scratch org. Captured 2026-12-12 UTC.
+Route anonymous. API 50.0 through 68.0 inclusive.
+Two runs per API. Identical observations share one row.
+TSV columns follow case289_followups/org.tsv.
+The Account formula concatenates the synthetic Account text field and a fixed suffix. The admin has explicit formula field read access. The restricted user has an assigned permission set with Account read and viewAllFields, with no explicit formula field grant.
+Salesforce rejects System.runAs in anonymous Apex. A runAs exception is the route observation. The in-block operation was unreachable when that exception occurred.
+The initial setup lacked administrator formula field read access. Administrator field permission was deployed before the matrix below.
+Scratch org deletion verified by successful deletion and absence from the Salesforce CLI auth inventory.

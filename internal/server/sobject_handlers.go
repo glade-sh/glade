@@ -224,6 +224,11 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 		applyKnowledgeRESTPicklists(payload, object.Definition, version)
 		profile, hasCapture := storage.StandardDescribeCaptureProfile(features)
 		capturedRESTVersion := api == "62.0" || api == "67.0"
+		capturedRESTFields := capturedRESTVersion && hasCapture && strings.HasPrefix(r.URL.Path, "/services/data/"+version+"/sobjects/")
+		var capturedFieldFacets map[string]storage.RESTFieldFacets
+		if capturedRESTFields {
+			capturedFieldFacets = storage.StandardRESTGeneratedFieldFacets(object.Definition, profile, api)
+		}
 		// REST membership uses its own captures, with shared Apex captures as fallback.
 		{
 			// The plain Developer Account describes at APIs 50 through 68
@@ -309,6 +314,13 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 					} else if (capturedInventory || capturedCurrency) && financeInventoryField(object.Definition, source) {
 						if key == name && source.DisplayType != "" {
 							field["type"] = strings.ToLower(source.DisplayType)
+						}
+					}
+					if facets, captured := capturedFieldFacets[name]; captured {
+						maps.Copy(field, facets.Scalars)
+						if facets.ReferenceTo != nil {
+							field["referenceTo"] = facets.ReferenceTo
+							field["referenceToInfos"] = describeReferenceToInfos(facets.ReferenceTo)
 						}
 					}
 					if capturedRESTVersion {

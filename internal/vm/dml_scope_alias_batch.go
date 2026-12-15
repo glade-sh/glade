@@ -412,12 +412,51 @@ func (vm *VM) tryPublishDMLScopeAliasBatch(targets []*Value, results []dml.Resul
 	return true
 }
 
-// The per-row publication fallback may still have a single flat list in the
+// The per-row publication fallback may still have a single large list in the
 // caller. Record its direct target slots once for this callback-free chunk.
 // Other roots and statics retain their ordinary per-row publication order.
 type dmlListAliases struct {
 	root      heapRootSig
 	positions map[uint64]int
+	nested    bool
+}
+
+// The list shortcut needs only the direct positions of this chunk's
+// targets. A nested object tree is safe if it cannot contain another
+// occurrence of any target. Check both the source rows and every incoming
+// value before publication. Population adds scalars and fresh boxed values.
+// Keep the stricter flat-record proof for the general graph publisher.
+func (index *dmlListAliases) independent(row Value, writes map[methodReturnAliasTargetKey]int) bool {
+	if dmlFlatRecord(row, writes) {
+		return true
+	}
+	if row.Kind != ValueObject || row.Ref == 0 {
+		return false
+	}
+	// Bound speculative work on cycles, shared subtrees and deep inputs.
+	index.nested = true
+	budget := 64
+	return dmlFieldsIndependent(row.Fields, writes, 2, &budget)
+}
+
+func dmlFieldsIndependent(fields map[string]Value, writes map[methodReturnAliasTargetKey]int, depth int, budget *int) bool {
+	if len(fields) > *budget {
+		return false
+	}
+	*budget -= len(fields)
+	for _, child := range fields {
+		if child.Kind != ValueObject {
+			if !valueCannotContainAliasRef(child, 0, ValueObject) {
+				return false
+			}
+			continue
+		}
+		if depth == 0 || writes[methodReturnAliasTargetKey{kind: ValueObject, ref: child.Ref}] != 0 ||
+			!dmlFieldsIndependent(child.Fields, writes, depth-1, budget) {
+			return false
+		}
+	}
+	return true
 }
 
 func prepareDMLListAliases(scope map[string]Value, targets []*Value) *dmlListAliases {
@@ -440,14 +479,15 @@ func prepareDMLListAliases(scope map[string]Value, targets []*Value) *dmlListAli
 		}
 		writes[methodReturnAliasTargetKey{kind: ValueObject, ref: t.Ref}] = 1
 	}
+	index := &dmlListAliases{root: heapRootSigOf(list)}
 	for _, t := range targets {
-		if !dmlFlatRecord(*t, writes) {
+		if !index.independent(*t, writes) {
 			return nil
 		}
 	}
-	index := &dmlListAliases{root: heapRootSigOf(list), positions: make(map[uint64]int, len(targets))}
+	index.positions = make(map[uint64]int, len(targets))
 	for i, row := range list.List {
-		if !dmlFlatRecord(row, writes) {
+		if !index.independent(row, writes) {
 			return nil
 		}
 		if _, hit := writes[methodReturnAliasTargetKey{kind: ValueObject, ref: row.Ref}]; hit {
@@ -471,6 +511,9 @@ func (index *dmlListAliases) replace(list Value, previous aliasSnapshot, updated
 	slot := &list.List[i]
 	if slot.Kind != ValueObject || slot.Ref != previous.ref || slot.Static != "" && slot.Static != updated.Static {
 		return false, false
+	}
+	if index.nested {
+		updated = aliasReplacementKeepingSlotView(*slot, updated)
 	}
 	*slot = updated
 	return true, true

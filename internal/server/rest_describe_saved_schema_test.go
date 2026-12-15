@@ -66,6 +66,7 @@ func TestRESTFilesTargetsKeepLegacySavedList(t *testing.T) {
 			state.Definition = state.Definition.Clone()
 			// Older saved schemas carry no field-origin markers.
 			delete(state.Definition.Metadata, "__glade_standard_configured_policy_fields")
+			delete(state.Definition.Metadata, "__glade_standard_rest_configured_fields")
 			saved := slices.Clone(state.Definition.Fields[tc.field].ReferenceTo)
 			org.Objects[tc.object] = state
 			var actual restDescribeFields
@@ -159,6 +160,93 @@ func TestRESTDescribeKeepsSavedSingleSelectOverCatalogMultiselect(t *testing.T) 
 			readRESTDescribe(t, &saved, api, object, &actual)
 			if got := string(actual.field(t, name)["type"]); !strings.EqualFold(got, `"picklist"`) {
 				t.Errorf("saved %s type = %s, want picklist", name, got)
+			}
+		})
+	}
+}
+
+func TestRESTDescribeKeepsEditedGeneratedFieldTypesAfterReload(t *testing.T) {
+	// P0 api62 and api67 default/describes.json.gz: the generated shapes are
+	// multipicklist, picklist and string, respectively.
+	// See g3fix_058_field_names/discovery/org.tsv:32–33 for bundle field membership
+	// and standard_field_supplement/org.tsv:524,2078 for BillingCity.
+	for _, tc := range []struct {
+		object, name string
+		fieldType    storage.FieldType
+	}{
+		{"ApptBundleConfig", "BundleStatusesToPropagate", storage.FieldPicklist},
+		{"ApptBundleConfig", "StatusOnRemovalFromBundle", storage.FieldMultiPicklist},
+		{"Account", "BillingCity", storage.FieldDate},
+	} {
+		t.Run(tc.object+"."+tc.name, func(t *testing.T) {
+			org := restDescribeProfileOrg(t, "P0")
+			storage.EnsureStandardObject(&org, tc.object)
+			state := org.Objects[tc.object]
+			state.Definition = state.Definition.Clone()
+			field, ok := state.Definition.Fields[tc.name]
+			if !ok {
+				t.Fatalf("generated schema omitted %s", tc.name)
+			}
+			field.Type = tc.fieldType
+			field.DisplayType = string(tc.fieldType)
+			state.Definition.Fields[tc.name] = field
+			org.Objects[tc.object] = state
+			saved := reloadRESTDescribeOrg(t, org)
+
+			for _, api := range []string{"62", "67"} {
+				t.Run(api, func(t *testing.T) {
+					var actual restDescribeFields
+					readRESTDescribe(t, &saved, api, tc.object, &actual)
+					if got, want := string(actual.field(t, tc.name)["type"]), `"`+string(tc.fieldType)+`"`; !strings.EqualFold(got, want) {
+						t.Errorf("saved type = %s, want %s", got, want)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestRESTFilesTargetsKeepEditedGeneratedTargetAfterReload(t *testing.T) {
+	// P0 api62 default/describes.json.gz: both field rows have 151 targets.
+	// Related native lookup rows: custom_platform_describe/org.tsv:1832 and
+	// nulls_order_contentversion_retry/org.tsv:2.
+	for _, tc := range []struct{ object, name string }{
+		{"ContentDocumentLink", "LinkedEntityId"},
+		{"ContentVersion", "FirstPublishLocationId"},
+	} {
+		t.Run(tc.object, func(t *testing.T) {
+			org := restDescribeProfileOrg(t, "P0")
+			storage.EnsureStandardObject(&org, tc.object)
+			state := org.Objects[tc.object]
+			state.Definition = state.Definition.Clone()
+			field, ok := state.Definition.Fields[tc.name]
+			if !ok {
+				t.Fatalf("generated schema omitted %s", tc.name)
+			}
+			field.ReferenceTo = []string{"Account"}
+			state.Definition.Fields[tc.name] = field
+			org.Objects[tc.object] = state
+			saved := reloadRESTDescribeOrg(t, org)
+
+			var actual restDescribeFields
+			readRESTDescribe(t, &saved, "62", tc.object, &actual)
+			got := actual.field(t, tc.name)
+			var targets []string
+			if err := json.Unmarshal(got["referenceTo"], &targets); err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(targets, []string{"Account"}) {
+				t.Errorf("referenceTo has %d targets, want [Account]", len(targets))
+			}
+			var infos []struct{ APIName string }
+			if err := json.Unmarshal(got["referenceToInfos"], &infos); err != nil {
+				t.Fatal(err)
+			}
+			if len(infos) != 1 || infos[0].APIName != "Account" {
+				t.Errorf("referenceToInfos has %d targets, want one entry for Account", len(infos))
+			}
+			if string(got["polymorphicForeignKey"]) != "false" {
+				t.Errorf("polymorphicForeignKey = %s, want false", got["polymorphicForeignKey"])
 			}
 		})
 	}

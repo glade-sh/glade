@@ -1,0 +1,11 @@
+Campaign P8 CAP-NOW, row 44a
+Case extends-missing
+Capture route anonymous
+TSV columns and route taken from inherited_outer_type/rejections/org.tsv.
+One Developer Edition scratch org. All class metadata and request API versions were matched.
+API versions 50.0 through 68.0 inclusive. Two passes at each version.
+The accepted P8X class extends a deployed virtual base and is instantiated by an anonymous caller. The rejected revision changes only the superclass to Missing. Record the Metadata compiler message, line and column for that revision.
+The broken revision was submitted with the Metadata API checkOnly option. The accepted revision was deployed and invoked via executeAnonymous.
+Both passes agreed on all observations.
+CAPTURED at every requested API version.
+The scratch org deletion was verified. The observations were scrubbed for credentials and org identifiers.

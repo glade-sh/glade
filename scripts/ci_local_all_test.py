@@ -27,6 +27,14 @@ runner = importlib.util.module_from_spec(spec)
 loader.exec_module(runner)
 
 
+# Hang guard for the apextest-shards.sh timeout fixtures. The dispatcher may
+# legitimately spend shard setup, the shard timeout and kill-after grace, the
+# wrapper's bounded detached cleanup (10s discovery plus a 2s snapshot) and its
+# own 15s+5s drain watchdog before it exits, so a guard near 20s fails on
+# loaded hosts before the script reaches its own deadlines.
+APEX_DISPATCHER_HANG_SECONDS = 60
+
+
 class LocalAllTest(unittest.TestCase):
     def test_required_mapping_tracks_workflow(self):
         required = runner.required_jobs((ROOT / '.github/workflows/ci.yml').read_text())
@@ -116,21 +124,64 @@ class LocalAllTest(unittest.TestCase):
             self.assertEqual(r.results['bad'][0], 'FAIL')
             self.assertIn('error: sample', runner.first_failure(r.results['bad'][1]))
 
-    def capture_plan(self, root):
+    def test_command_uses_gate_umask(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            r = runner.Runner(root, 1)
+            old = os.umask(0o077)
+            try:
+                r.command('umask', [sys.executable, '-c', 'import pathlib, sys; pathlib.Path(sys.argv[1]).touch()',
+                                    str(root / 'artifact')])
+            finally:
+                os.umask(old)
+            self.assertEqual(r.results['umask'][0], 'PASS')
+            self.assertEqual((root / 'artifact').stat().st_mode & 0o777, 0o644)
+
+    def capture_plan(self, root, statuses=None, browsers_missing=()):
         r = runner.Runner(root, 1)
         r.go = r.node = True
-        r.browser_available = lambda package: True
+        r.browser_available = lambda package: package not in browsers_missing
+        statuses = statuses or {}
         calls = {}
         def command(name, cmd, **kwargs):
             calls[name] = (cmd, kwargs)
             log = root / (name + '.log')
             log.write_text('fake pass\n')
-            r.results[name] = ('PASS', log)
+            r.results[name] = (statuses.get(name, 'PASS'), log)
         def shell(name, script, **kwargs):
             command(name, script, **kwargs)
         r.command, r.shell = command, shell
         r.run()
         return calls
+
+    def test_browser_setup_uses_candidate_lockfiles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            calls = self.capture_plan(pathlib.Path(directory), {'playwright-runtime': 'FAIL'})
+        for prefix, label in [('lwcruntime', 'runtime'), ('site', 'site')]:
+            install = 'playwright-' + label
+            npm = 'npm-ci-' + label
+            self.assertEqual(calls[npm][0], ['npm', 'ci', '--include=dev', '--prefix', prefix])
+            self.assertIn(install, calls)
+            self.assertLess(list(calls).index(npm), list(calls).index(install))
+            self.assertEqual(calls[install][0], [
+                'scripts/ci-install-playwright.sh', './' + prefix + '/node_modules/.bin/playwright', 'install', 'chromium',
+            ])
+            self.assertIn((True, 'npm ci ' + label + ' did not pass', 'PASS'), calls[install][1]['prerequisites'])
+        self.assertIn((False, 'Playwright Chromium for lwcruntime', 'FAIL'), calls['browser'][1]['prerequisites'])
+        self.assertIn((True, 'Playwright Chromium for site', 'PASS'), calls['site'][1]['prerequisites'])
+
+    def test_browser_setup_rejects_missing_executable_after_install(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            calls = self.capture_plan(root, browsers_missing=('lwcruntime',))
+            self.assertIn('Playwright Chromium for lwcruntime is unavailable after install',
+                          (root / 'playwright-runtime.log').read_text())
+            self.assertIn((False, 'Playwright Chromium for lwcruntime', 'FAIL'), calls['browser'][1]['prerequisites'])
+
+    def test_candidate_gate_clears_host_lwc_override(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.dict(os.environ, GLADE_LWC_DEPS_DIR='/stale-lwc'):
+            r = runner.Runner(pathlib.Path(directory), 1)
+        self.assertEqual(r.env.get('GLADE_LWC_DEPS_DIR'), '')
 
     def test_package_commands_match_workflow_jobs(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -559,11 +610,18 @@ signal.pause()
                 'GLADE_APEXTEST_SHARD_TIMEOUT_SECONDS': '60' if terminate or kill_wrapper else '1',
             }
             if not (terminate or kill_wrapper):
-                # Signal the real timeout at readiness and keep its kill-after grace.
+                # Signal the real timeout at readiness. Slow or blocked discovery
+                # keeps the dispatcher's one-second kill-after so the wrapper is
+                # killed mid-cleanup. The plain case checks that the wrapper's own
+                # TERM cleanup stops the worker, so a loaded host must not turn
+                # that into a race with the one-second grace. The duration must be
+                # nonzero: uutils timeout (Ubuntu 26.04) treats 0 as a plain wait
+                # with SIGALRM blocked, so the readiness signal would never fire.
+                kill_after = '"$1"' if discovery else '--kill-after=10s'
                 timeout = root / 'gtimeout'
                 timeout.write_text(
                     f'#!/bin/bash\nexport FIXTURE_TIMEOUT_PID=$$\n'
-                    f'exec {shlex.quote(real_timeout)} "$1" 0 "${{@:3}}"\n'
+                    f'exec {shlex.quote(real_timeout)} {kill_after} 3600 "${{@:3}}"\n'
                 )
                 timeout.chmod(0o755)
             if kill_wrapper:
@@ -598,7 +656,7 @@ fi
                                         release_sibling.touch()
                             else:
                                 proc.terminate()
-                            rc = proc.wait(timeout=20)
+                            rc = proc.wait(timeout=APEX_DISPATCHER_HANG_SECONDS)
                             state = subprocess.run(['ps', '-o', 'stat=', '-p', marker.read_text()],
                                                    capture_output=True, text=True).stdout.strip()
                         finally:
@@ -627,7 +685,8 @@ fi
                         self.assert_process_stopped(discovery_marker)
                     return
 
-                result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=20)
+                result = subprocess.run(command, env=env, capture_output=True, text=True,
+                                        timeout=APEX_DISPATCHER_HANG_SECONDS)
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertTrue(marker.is_file(), 'JSON worker did not publish its PID before timeout')
                 status = (evidence / 'shard-0' / 'exit-status.txt').read_text().strip()

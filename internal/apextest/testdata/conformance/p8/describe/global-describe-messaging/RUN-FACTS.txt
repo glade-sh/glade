@@ -1,0 +1,37 @@
+P8 CAP-NOW row 169 global-describe-messaging
+Native Salesforce scratch-org capture.
+Capture date UTC 2026-12-12.
+APIs 50.0 through 68.0 inclusive. Two passes per API.
+Route istest. TSV columns from plain_global_describe/org.tsv.
+One Developer scratch org was created and its deletion was verified on the provisioning Dev Hub.
+Identical passes share a TSV row. Any differing passes retain both observations with the pass number.
+Differing APIs none.
+Deploy one class per version named P8DescribeMessagingVNN with ApexClass apiVersion NN.0 and status Active.
+Wrap the source below in static void observe() in a private class. Apply the IsTest annotation to the method and class.
+Request POST /services/data/vNN.N/tooling/runTestsSynchronous with the versioned class and method observe.
+The accept control is Account. The reject control is P8MissingDescribe__c and preserves the native exception type and message.
+The observation includes the global key lookup and attempts targeted describe with sorted field names.
+The route is written istest as requested for this batch. The reference spells this route isTest.
+The final assertion is a transport for the marked observation. Unmarked runtime and compile errors are retained as observed.
+NOT-CAPTURABLE at all APIs. Salesforce did not expose MessagingCampaign in this scratch org.
+All 19 classes deployed. Each version returned the Account accept control and the invalid-object reject diagnostic.
+
+Synthetic Apex
+Map<String, Object> values = new Map<String, Object>();
+Map<String, Schema.SObjectType> globalObjects = Schema.getGlobalDescribe();
+values.put('Account', Schema.describeSObjects(new List<String>{'Account'})[0].getName());
+values.put('globalContainsMessagingCampaign', globalObjects.containsKey('MessagingCampaign'));
+for (String objectName : new List<String>{'MessagingCampaign', 'P8MissingDescribe__c'}) {
+    try {
+        Schema.DescribeSObjectResult described = Schema.describeSObjects(new List<String>{objectName})[0];
+        List<String> fields = new List<String>();
+        for (Schema.SObjectField field : described.fields.getMap().values()) {
+            fields.add(field.getDescribe().getName());
+        }
+        fields.sort();
+        values.put(objectName, new Map<String, Object>{'name' => described.getName(), 'fields' => fields});
+    } catch (Exception error) {
+        values.put(objectName, new Map<String, Object>{'type' => error.getTypeName(), 'message' => error.getMessage()});
+    }
+}
+System.assert(false, 'P8_NATIVE|' + JSON.serialize(values) + '|P8_END');

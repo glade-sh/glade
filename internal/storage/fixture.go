@@ -278,6 +278,8 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 					}
 					// Setup loaders publish low-ID counters. Task statuses and
 					// priorities scan the shared 01J prefix across all tables.
+					// Profile, permission and license loaders skip occupied IDs
+					// instead, so a later fixture can update the retried row.
 					if id[:3] == "01J" || slices.Contains([]string{
 						"Group", "QueueSobject", "UserRole", "Network",
 						"BusinessHours", "DuplicateRule", "ProcessDefinition",

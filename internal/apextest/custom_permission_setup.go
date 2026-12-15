@@ -58,7 +58,7 @@ func applyCustomPermissionRecordsInNamespace(org *storage.OrgState, p project.Pr
 		if _, exists := customPermissionID(state, name, namespace); exists {
 			continue
 		}
-		id, err := generator.Next("CustomPermission")
+		id, err := generator.NextUnoccupied("CustomPermission", state.Records)
 		if err != nil {
 			continue
 		}

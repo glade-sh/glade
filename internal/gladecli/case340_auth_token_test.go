@@ -112,7 +112,7 @@ func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 	t.Setenv("GLADE_SERVER_ALLOWED_HOSTS", "")
 	routes := http.NewServeMux()
 	routes.HandleFunc("GET /services/oauth2/userinfo", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, gladeUserinfoFixture)
 	})
 	routes.HandleFunc("POST /services/oauth2/token", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, `{"access_token":"fixture-issued-token"}`)
@@ -181,6 +181,9 @@ func installCase340LoginHelper(t *testing.T, root, bin, script string) {
 	t.Cleanup(func() { http.DefaultTransport = previous })
 	http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		body := `{}`
+		if r.URL.Path == "/services/oauth2/userinfo" {
+			body = gladeUserinfoFixture
+		}
 		if r.URL.Path == "/services/oauth2/token" {
 			body = `{"access_token":"issued-example"}`
 		}

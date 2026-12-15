@@ -1,0 +1,10 @@
+Campaign P8 CAP-NOW, row 44b
+Case hash-mutual-recursion
+Capture route anonymous
+TSV columns and route taken from stdlib_type_depth/org.tsv.
+One Developer Edition scratch org. All class metadata and request API versions were matched.
+API versions 50.0 through 68.0 inclusive. Two passes at each version.
+The control declares one Map<String,String> field. The mutual pair has one Map field per class whose value type is the other class. Both class files are in the same deploy ZIP. An anonymous caller reads the initialized empty maps when compilation succeeds. API 60.0, 65.0 and 66.0 are marked in the observations.
+Both passes agreed on all observations.
+CAPTURED at every requested API version.
+The scratch org deletion was verified. The observations were scrubbed for credentials and org identifiers.

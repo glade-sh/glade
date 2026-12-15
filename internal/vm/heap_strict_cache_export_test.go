@@ -1,5 +1,7 @@
 package vm
 
+import "os"
+
 // HeapChecksPricedForTest reports how many strict heap checks this machine
 // priced from its cached check.
 func (vm *VM) HeapChecksPricedForTest() int { return vm.heapCheck.priced }
@@ -19,6 +21,6 @@ func SetHeapStatementPlansOffForTest(off bool) (restore func()) {
 // verification budget and periodically checks the rest of a long scaling run.
 func SampleHeapVerificationForTest() (restore func()) {
 	previous := heapVerifySampled
-	heapVerifySampled = true
+	heapVerifySampled = os.Getenv("GLADE_VM_HEAP_VERIFY_ALL") != "1"
 	return func() { heapVerifySampled = previous }
 }

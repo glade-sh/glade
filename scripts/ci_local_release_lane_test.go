@@ -71,6 +71,7 @@ fi
 printf '%s\n' "$*" >> "$FIXTURE_DIR/calls"
 printf 'GOMAXPROCS=%s GOFLAGS=%s\n' "${GOMAXPROCS-unset}" "${GOFLAGS-unset}" >> "$FIXTURE_DIR/environment"
 printf '%s\n' "${GLADE_LWC_BROWSER-unset}" >> "$FIXTURE_DIR/browser-environment"
+printf '%s %s\n' "${GLADE_VM_HEAP_VERIFY_ALL-unset}" "$*" >> "$FIXTURE_DIR/heap-environment"
 if [[ "$1" == "vet" ]]; then exit "$FIXTURE_NATIVE_RC"; fi
 if [[ "$1" != "test" || "$2" != "-json" ]]; then exit 91; fi
 if [[ -s "$FIXTURE_DIR/events" ]]; then cat "$FIXTURE_DIR/events"; exit "$FIXTURE_NATIVE_RC"; fi
@@ -238,6 +239,38 @@ func TestCILocalReleaseLaneInheritsConcurrencyEnvironment(t *testing.T) {
 		if err != nil || string(data) != want {
 			t.Fatalf("inherited environment = %q / %v, want %q", data, err, want)
 		}
+	}
+}
+
+func TestCILocalReleaseForcesFullVMHeapVerification(t *testing.T) {
+	for _, args := range [][]string{{"local-release"}, {"local-release-lane", "remaining"}} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			out, err, _, artifacts := runLocalReleaseLaneFixture(t, args, localReleaseLaneFixture{
+				env: []string{"GLADE_VM_HEAP_VERIFY_ALL=0"},
+			})
+			if err != nil {
+				t.Fatalf("release lane: %v\n%s", err, out)
+			}
+			data, err := os.ReadFile(filepath.Join(filepath.Dir(artifacts), "heap-environment"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			vmCalls := 0
+			for _, call := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+				value, args, _ := strings.Cut(call, " ")
+				want := "0"
+				if strings.Contains(" "+args+" ", " ./internal/vm ") {
+					want = "1"
+					vmCalls++
+				}
+				if value != want {
+					t.Fatalf("verify-all=%q, want %q for %s", value, want, args)
+				}
+			}
+			if vmCalls != 1 {
+				t.Fatalf("got %d VM calls, want 1", vmCalls)
+			}
+		})
 	}
 }
 

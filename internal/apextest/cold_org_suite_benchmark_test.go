@@ -1,4 +1,4 @@
-package storage_test
+package apextest_test
 
 import (
 	"fmt"

@@ -17,7 +17,11 @@ type FlowCreateRow struct {
 	Source storage.ID
 	// Seq is the row's position in the batch's staging order: interview
 	// order, then element order within an interview.
-	Seq   int
+	Seq int
+	// group is shared by the rows of one record-collection Create Records,
+	// which save with one insert even when a later element saves them
+	// (saveStagedFlowCreates); 0 for a single row.
+	group int
 	fault func(Result) error
 	// wrap is the element's error for a row saved on its own.
 	wrap func(error) error
@@ -115,6 +119,13 @@ func (e *Engine) beginFlowCreateRule(rule storage.FlowRule) func() {
 // stageFlowCreate adds a Create Records row to the save's batch. It reports
 // false when the row must be saved at once.
 func (e *Engine) stageFlowCreate(create storage.FlowRecordCreate, targetName string, record storage.Record) bool {
+	return e.stageFlowCreateRows(create, targetName, []storage.Record{record}, false)
+}
+
+// stageFlowCreateRows adds the rows of one Create Records element to the
+// save's batch; collection marks the rows of a record collection, which
+// save together. It reports false when the rows must be saved at once.
+func (e *Engine) stageFlowCreateRows(create storage.FlowRecordCreate, targetName string, records []storage.Record, collection bool) bool {
 	if e.flowCreates == nil || e.flowCreateRule == nil || e.flowDepth != 1 || e.recordTriggeredFlow == 0 || e.InvocableFlowRecordCreator == nil || len(e.flowSourceRecords) == 0 || !e.flowCreateNames[flowFrameKey(create.Name)] {
 		return false
 	}
@@ -127,23 +138,34 @@ func (e *Engine) stageFlowCreate(create storage.FlowRecordCreate, targetName str
 		return e.flowCreateError(invocableFlowActionRecordCreateError(targetName, create.Name, cause), cause)
 	}
 	source := e.flowSourceRecords[len(e.flowSourceRecords)-1]
+	group := 0
+	if collection {
+		group = len(*e.flowCreates) + 1
+	}
+	for _, record := range records {
+		e.appendFlowCreateRow(rule, targetName, record, source, group, wrap)
+	}
+	return true
+}
+
+func (e *Engine) appendFlowCreateRow(rule storage.FlowRule, targetName string, record storage.Record, source storage.ID, group int, wrap func(error) error) {
 	*e.flowCreates = append(*e.flowCreates, FlowCreateRow{
 		Object: targetName,
 		Record: record.Clone(),
 		Source: source,
+		group:  group,
 		wrap:   wrap,
 		flushFault: func(cause error) error {
 			// Report the row as its own interview: its flow, its source record.
 			e.flowSourceRecords = append(e.flowSourceRecords, source)
 			defer func() { e.flowSourceRecords = e.flowSourceRecords[:len(e.flowSourceRecords)-1] }()
-			return &flowStagedCreateFailure{err: flowCoreRecordTriggerError(rule, wrap(cause))}
+			return &flowStagedCreateFailure{err: withFlowRowSource(flowCoreRecordTriggerError(rule, wrap(cause)), source)}
 		},
 		fault: func(result Result) error {
 			cause := &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}, triggerException: result.TriggerException}
-			return flowCoreRecordTriggerError(rule, wrap(cause))
+			return withFlowRowSource(flowCoreRecordTriggerError(rule, wrap(cause)), source)
 		},
 	})
-	return true
 }
 
 // saveStagedFlowCreates saves, one by one, every row staged so far, before
@@ -158,10 +180,30 @@ func (e *Engine) saveStagedFlowCreates() error {
 	}
 	pending := append([]FlowCreateRow(nil), (*e.flowCreates)...)
 	*e.flowCreates = (*e.flowCreates)[:0]
-	for _, row := range pending {
-		if _, err := e.insertInvocableFlowRecord(row.Record); err != nil {
-			return row.flushFault(err)
+	for i := 0; i < len(pending); {
+		end := i + 1
+		for pending[i].group != 0 && end < len(pending) && pending[end].group == pending[i].group {
+			end++
 		}
+		if end == i+1 {
+			if _, err := e.insertInvocableFlowRecord(pending[i].Record); err != nil {
+				return pending[i].flushFault(err)
+			}
+			i = end
+			continue
+		}
+		// A record collection's rows save with one insert, as when its
+		// element saved them (NATIVE
+		// internal/apextest/testdata/conformance/s043-flowcreate-input/org.tsv:4-5
+		// fc_anon anonymous 62.0 67.0: Trigger.new.size() = 2).
+		rows := make([]storage.Record, 0, end-i)
+		for _, row := range pending[i:end] {
+			rows = append(rows, row.Record)
+		}
+		if failed, err := e.insertInvocableFlowRecords(rows); err != nil {
+			return pending[i+failed].flushFault(err)
+		}
+		i = end
 	}
 	return nil
 }
@@ -215,7 +257,14 @@ func flowRuleBatchableCreates(rule storage.FlowRule) map[string]bool {
 	// Set when an element of any kind has a fault connector.
 	faulted := false
 	consider := func(create storage.FlowRecordCreate, fault bool) {
-		if fault || strings.TrimSpace(create.InputReference) != "" {
+		if fault {
+			return
+		}
+		if input := strings.TrimSpace(create.InputReference); input != "" {
+			if !flowInputCreateBatchable(rule, create, input) {
+				return
+			}
+			names[flowFrameKey(create.Name)] = true
 			return
 		}
 		if ref := strings.TrimSpace(create.AssignRecordIDToReference); ref != "" {
@@ -302,6 +351,131 @@ func flowRuleBatchableCreates(rule storage.FlowRule) map[string]bool {
 		}
 	}
 	return names
+}
+
+// flowInputCreateBatchable reports a record-variable or record-collection
+// Create Records whose rows may stage: nothing in the rule reads the created
+// Id, which a record variable and the element's output receive. A collection
+// gets no Ids back. Field assignments into the record variable write it and
+// do not read the Id.
+func flowInputCreateBatchable(rule storage.FlowRule, create storage.FlowRecordCreate, input string) bool {
+	var variable *storage.FlowVariable
+	for i := range rule.Variables {
+		if strings.EqualFold(strings.TrimSpace(rule.Variables[i].Name), input) {
+			variable = &rule.Variables[i]
+		}
+	}
+	if variable == nil || !strings.EqualFold(variable.DataType, "SObject") {
+		return false
+	}
+	reads := flowRuleReadText(flowRuleWithoutInputWrites(rule, input))
+	if flowTextReads(reads, create.Name) {
+		return false
+	}
+	if variable.IsCollection {
+		return true
+	}
+	if flowTextReads(reads, input) {
+		return false
+	}
+	// A variable created twice would save its second row with the first Id.
+	uses := 0
+	visitFlowRuleCreates(rule, func(other storage.FlowRecordCreate) {
+		if strings.EqualFold(strings.TrimSpace(other.InputReference), input) {
+			uses++
+		}
+	})
+	return uses == 1
+}
+
+// visitFlowRuleCreates calls fn for every Create Records element of rule.
+func visitFlowRuleCreates(rule storage.FlowRule, fn func(storage.FlowRecordCreate)) {
+	var walk func([]storage.FlowStep)
+	walk = func(steps []storage.FlowStep) {
+		for _, step := range steps {
+			if step.Kind == "recordCreate" {
+				fn(step.RecordCreate)
+			}
+			walk(step.FaultBranch)
+			walk(step.Loop.Steps)
+			for _, branch := range step.Branches {
+				walk(branch.Steps)
+			}
+		}
+	}
+	walk(rule.Steps)
+	for _, target := range rule.StepTargets {
+		walk(target)
+	}
+	for _, create := range rule.RecordCreates {
+		fn(create)
+	}
+	for _, branch := range rule.Branches {
+		walk(branch.Steps)
+		for _, create := range branch.RecordCreates {
+			fn(create)
+		}
+	}
+}
+
+// flowRuleWithoutInputWrites is a copy of rule without the references to
+// input that do not read a created Id: Create Records elements saving input
+// and assignments into one of its fields.
+func flowRuleWithoutInputWrites(rule storage.FlowRule, input string) storage.FlowRule {
+	fieldPrefix := strings.ToLower(input) + "."
+	stripCreates := func(creates []storage.FlowRecordCreate) []storage.FlowRecordCreate {
+		out := append([]storage.FlowRecordCreate(nil), creates...)
+		for i := range out {
+			if strings.EqualFold(strings.TrimSpace(out[i].InputReference), input) {
+				out[i].InputReference = ""
+			}
+		}
+		return out
+	}
+	var strip func([]storage.FlowStep) []storage.FlowStep
+	strip = func(steps []storage.FlowStep) []storage.FlowStep {
+		if steps == nil {
+			return nil
+		}
+		out := append([]storage.FlowStep(nil), steps...)
+		for i := range out {
+			step := &out[i]
+			if step.Kind == "recordCreate" && strings.EqualFold(strings.TrimSpace(step.RecordCreate.InputReference), input) {
+				step.RecordCreate.InputReference = ""
+			}
+			if step.Kind == "assignment" && strings.HasPrefix(strings.ToLower(strings.TrimSpace(step.Assignment.Target)), fieldPrefix) {
+				step.Assignment.Target = ""
+			}
+			step.FaultBranch = strip(step.FaultBranch)
+			step.Loop.Steps = strip(step.Loop.Steps)
+			if step.Branches != nil {
+				branches := append([]storage.FlowBranch(nil), step.Branches...)
+				for j := range branches {
+					branches[j].Steps = strip(branches[j].Steps)
+				}
+				step.Branches = branches
+			}
+		}
+		return out
+	}
+	rule.Steps = strip(rule.Steps)
+	if rule.StepTargets != nil {
+		targets := make(map[string][]storage.FlowStep, len(rule.StepTargets))
+		for name, steps := range rule.StepTargets {
+			targets[name] = strip(steps)
+		}
+		rule.StepTargets = targets
+	}
+	rule.RecordCreates = stripCreates(rule.RecordCreates)
+	if rule.Branches != nil {
+		branches := append([]storage.FlowBranch(nil), rule.Branches...)
+		for i := range branches {
+			branches[i].Steps = strip(branches[i].Steps)
+			branches[i].RecordCreates = stripCreates(branches[i].RecordCreates)
+		}
+		rule.Branches = branches
+	}
+	return rule
 }
 
 // flowRuleReadText is the rule's metadata without its variable declarations

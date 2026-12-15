@@ -1,0 +1,43 @@
+P8 query capture, campaign row 167.
+Salesforce scratch org, anonymous Apex route, API 50.0 through 68.0 inclusive.
+Three independent trials per API, including the initial run and two repeats. Identical trials share one row. Distinct observations are listed in first-observed order.
+Column and route precedent: query_locator_inline_bind/org.tsv.
+The positive control opens and reads one Account locator. The main probe opens 40 locators over the same nonempty one-row Account query. No locator in that set is opened for iteration until all 40 creation attempts finish.
+Attempt indices are one-based in creation order. Iteration calls iterator, hasNext and next. The row preserves the usable indices and exact creation or iteration errors with their indices. The attempted 40th-locator rejection is captured as successful when the handle remains usable.
+The related REST cursor registry and its limits use a separate route from Apex Database.QueryLocator.
+40 usable locators at APIs 50.0 through 68.0.
+Counts over 34 are recorded above.
+All three trials agreed at each API.
+
+Anonymous Apex, probe.
+Map<String,Object> obs = new Map<String,Object>();
+{ String label = 'accept'; try { Database.QueryLocator q = Database.getQueryLocator('SELECT Id FROM Account WHERE Name LIKE \'P8 Cursor Seed %\' LIMIT 1');
+Database.QueryLocatorIterator it = q.iterator();
+obs.put(label,it.hasNext()); if (it.hasNext()) it.next();
+ } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+
+List<Database.QueryLocator> locators = new List<Database.QueryLocator>();
+List<Integer> live = new List<Integer>();
+List<Object> createErrors = new List<Object>(), useErrors = new List<Object>();
+for (Integer i = 1; i <= 40; i++) {
+    try {
+        locators.add(Database.getQueryLocator('SELECT Id FROM Account WHERE Name LIKE \'P8 Cursor Seed %\' LIMIT 1'));
+    } catch (Exception e) {
+        locators.add(null);
+        createErrors.add(new Map<String,Object>{'index'=>i,'type'=>e.getTypeName(),'message'=>e.getMessage()});
+    }
+}
+for (Integer i = 0; i < locators.size(); i++) {
+    if (locators[i]==null) continue;
+    try {
+        Database.QueryLocatorIterator it=locators[i].iterator();
+        if (it.hasNext()) { it.next(); live.add(i+1); }
+    } catch (Exception e) {
+        useErrors.add(new Map<String,Object>{'index'=>i+1,'type'=>e.getTypeName(),'message'=>e.getMessage()});
+    }
+}
+obs.put('usableCount',live.size()); obs.put('usableIndices',live); obs.put('creationErrors',createErrors); obs.put('iterationErrors',useErrors);
+obs.put('fortiethUsable',live.contains(40));
+
+System.debug(LoggingLevel.ERROR,'P8_RESULT|'+JSON.serialize(obs));

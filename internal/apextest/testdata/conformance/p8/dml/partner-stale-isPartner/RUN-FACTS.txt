@@ -1,0 +1,22 @@
+Salesforce P8 CAP-NOW native DML capture
+APIs 50.0 through 68.0 inclusive. Two executions per API in one Developer
+scratch org with Communities enabled. Route is anonymous.
+
+The CLI invoked anonymous Apex with the matching API version.
+
+Row 151. The anonymous block inserts an Account and queries Id and IsPartner
+into a stale copy. A separate update sets IsPartner to true, and a fresh
+query reads the persisted flag. Updating only Name on the stale copy is
+followed by another fresh query of Name and IsPartner. The reject control
+attempts to set IsDeleted on the stale copy before calling update. Apex
+rejects the write during assignment. The body column holds the anonymous
+execution diagnostic fields exposed by the CLI. The CLI exposes no HTTP
+status or content-type for this execution, so those columns are empty.
+
+The TSV header follows partner_account_activation/updates/org.tsv, using
+the requested anonymous route. The anonymous transport assertion rolls
+back the synthetic Account and carries the observed result. UTC is the
+local completion time of the CLI response.
+
+The captured observations agreed on both repetitions at all 19 APIs.
+One row per API records the shared result.

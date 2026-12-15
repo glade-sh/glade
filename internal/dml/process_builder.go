@@ -874,12 +874,7 @@ func (e *Engine) runProcessElement(rule storage.FlowRule, objectName string, def
 				return &ProcessFailure{Result: first, Failed: failed, RowResults: rows}
 			}
 		}
-		for _, result := range results {
-			if !result.Success {
-				return newProcessFailure(processFailureMessage(rule, result.Error), failedIDs())
-			}
-		}
-		return nil
+		return flowCohortCreateFailure(rule, cohort, creates, results, failedIDs())
 	case step.Kind == "fieldUpdate" && !flowRuleIsProcess(rule) && e.ProcessRecordUpdater != nil:
 		return e.runProcessCollectedUpdate(rule, cohort, func(interview *processInterview) error {
 			_, err := e.applyFlowStep(rule.Name, objectName, &interview.record, definition, step, interview.frame)
@@ -1093,6 +1088,43 @@ func processFlowLabel(rule storage.FlowRule) string {
 	return rule.Name
 }
 
+// flowCohortCreateFailure fails the interviews whose created records the
+// save rejected, with the Create Records envelope that the record's own
+// interview reports (NATIVE nested-flow-partial/org.tsv:2-17 anonymous 50.0
+// 62.0 67.0 68.0): the record's code and the flow's process-failure text.
+// One record per interview names its interview; otherwise the cohort fails.
+func flowCohortCreateFailure(rule storage.FlowRule, cohort []*processInterview, creates []storage.Record, results []Result, cohortIDs []storage.ID) error {
+	failed := map[storage.ID]bool{}
+	rows := map[storage.ID]Result{}
+	var first Result
+	for i, result := range results {
+		if result.Success {
+			continue
+		}
+		code := result.StatusCode
+		if code == "" {
+			code = "CANNOT_EXECUTE_FLOW_TRIGGER"
+		}
+		message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: "+code+": "+result.Error+". You can look up ExceptionCode values in the SOAP API Developer Guide.")
+		row := Result{Success: false, Error: message, StatusCode: code, Errors: []Error{{Message: message, StatusCode: code}}}
+		if len(failed) == 0 {
+			first = row
+		}
+		if len(creates) != len(cohort) || i >= len(cohort) {
+			for _, id := range cohortIDs {
+				failed[id] = true
+			}
+			return &ProcessFailure{Result: first, Failed: failed}
+		}
+		failed[cohort[i].record.ID] = true
+		rows[cohort[i].record.ID] = row
+	}
+	if len(failed) == 0 {
+		return nil
+	}
+	return &ProcessFailure{Result: first, Failed: failed, RowResults: rows}
+}
+
 func processFailureMessage(rule storage.FlowRule, detail string) string {
 	return "We can't save this record because the “" + processFlowLabel(rule) + "” process failed. Give your Salesforce admin these details. " + detail
 }
@@ -1114,8 +1146,12 @@ func newProcessFailure(message string, failed []storage.ID) error {
 
 // processStepFailure keeps other element failures in their existing form; the
 // rows pin only the record-update message.
-func processStepFailure(rule storage.FlowRule, err error, _ ...storage.ID) error {
-	return flowCoreRecordTriggerError(rule, err)
+func processStepFailure(rule storage.FlowRule, err error, ids ...storage.ID) error {
+	err = flowCoreRecordTriggerError(rule, err)
+	if len(ids) == 1 {
+		err = withFlowRowSource(err, ids[0])
+	}
+	return err
 }
 
 func branchedDefinitions(org *storage.OrgState) map[string]storage.ObjectDefinition {

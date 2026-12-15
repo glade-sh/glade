@@ -934,11 +934,38 @@ func (e orgEndpoint) checkStatus(ctx context.Context, status orgStatus) orgStatu
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		if !isGladeUserinfo(resp.Body) {
+			status.Error = "response is not a Glade userinfo body"
+			return status
+		}
 		status.Status = "running"
 		return status
 	}
 	status.Error = resp.Status
 	return status
+}
+
+// isGladeUserinfo checks for a complete Glade userinfo document and an HTTP(S)
+// profile URL with the identity path /id/<org id>/<user id>.
+func isGladeUserinfo(body io.Reader) bool {
+	const maxUserinfoBytes = 64 * 1024
+	data, err := io.ReadAll(io.LimitReader(body, maxUserinfoBytes+1))
+	if err != nil || len(data) > maxUserinfoBytes {
+		return false
+	}
+
+	var payload struct {
+		OrganizationID string `json:"organization_id"`
+		UserID         string `json:"user_id"`
+		Profile        string `json:"profile"`
+	}
+	if err := json.Unmarshal(data, &payload); err != nil || payload.OrganizationID == "" || payload.UserID == "" {
+		return false
+	}
+	profile, err := url.Parse(payload.Profile)
+	return err == nil && (profile.Scheme == "http" || profile.Scheme == "https") &&
+		profile.Hostname() != "" && !strings.ContainsAny(payload.Profile, "?#") &&
+		profile.EscapedPath() == "/id/"+payload.OrganizationID+"/"+payload.UserID
 }
 
 func writeOrgJSON(w io.Writer, command string, value any) error {

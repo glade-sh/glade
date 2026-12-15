@@ -11,9 +11,12 @@ import (
 // view in both orders. In particular, two slice headers can have the same
 // Apex identity and different lengths.
 type heapStaticWalk struct {
-	total   int
-	views   map[uint64]heapStaticView
-	strings map[heapStringKey]struct{}
+	// describe holds the immutable token views of the first shared
+	// describe map. All subsequent records go into this walk's own views.
+	describe *heapStaticWalk
+	total    int
+	views    map[uint64]heapStaticView
+	strings  map[heapStringKey]struct{}
 	// maps and spans are the backings of the static containers; a write
 	// through another identity that shares one changes the static graph.
 	maps        map[uintptr]struct{}
@@ -77,6 +80,9 @@ func (s *heapStaticWalk) view(v Value, capture bool) (shared, compatible bool) {
 		return false, false
 	}
 	old, found := s.views[v.Ref]
+	if !found && s.describe != nil {
+		old, found = s.describe.views[v.Ref]
+	}
 	if !found && !capture {
 		return false, true
 	}

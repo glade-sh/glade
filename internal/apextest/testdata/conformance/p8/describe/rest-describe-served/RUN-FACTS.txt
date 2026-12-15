@@ -1,0 +1,19 @@
+P8 CAP-NOW row 161 rest-describe-served
+Native Salesforce scratch-org capture.
+Capture date UTC 2026-12-12.
+APIs 50.0 through 68.0 inclusive. Two passes per API.
+Route rest. TSV columns from page_error_rest_controls/org.tsv.
+One Developer scratch org was created and its deletion was verified on the provisioning Dev Hub.
+Identical passes share a TSV row. Any differing passes retain both observations with the pass number.
+Differing APIs none.
+Request GET /services/data/vNN.N/<relative path> for every path in observation, with Accept and Content-Type application/json.
+Use the scratch administrator and a separate scratch user provisioned with the Standard User profile.
+Account is the SObject accept control. ApexClass describe is the Tooling accept control.
+P8MissingDescribe__c is the reject control on both describe routes.
+Only HTTP status and Salesforce error codes are projected from each response.
+The request and profile are recorded in the observation map for each API.
+
+The admin and Standard User both received HTTP 200 for Account, Group and User at every API.
+Admin Scorecard describe returned HTTP 404 through 52.0 and HTTP 200 from 53.0 through 68.0.
+Standard User Scorecard describe returned HTTP 404 at every API.
+For example, Glade on the base does not serve Group describe at API 50.0.

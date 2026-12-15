@@ -186,6 +186,24 @@ func (g *IDGenerator) Next(objectName string) (ID, error) {
 	return ID(prefix + leftPadBase36(next+g.Offset, 12)), nil
 }
 
+// NextUnoccupied allocates the next ID that records does not already hold
+// in its 15- or 18-character form. Setup loaders write rows directly under
+// the allocated ID, and imported fixtures can occupy slots past the counter.
+func (g *IDGenerator) NextUnoccupied(objectName string, records map[ID]Record) (ID, error) {
+	for {
+		id, err := g.Next(objectName)
+		if err != nil {
+			return "", err
+		}
+		if _, short := records[id]; short {
+			continue
+		}
+		if _, long := records[ID(ID18(string(id)))]; !long {
+			return id, nil
+		}
+	}
+}
+
 func AssignDeterministicPrefixes(objectNames []string, explicit map[string]string) map[string]string {
 	out := copyStringMap(StandardKeyPrefixes())
 	// Resolve every requested standard identity before allocating custom ones.

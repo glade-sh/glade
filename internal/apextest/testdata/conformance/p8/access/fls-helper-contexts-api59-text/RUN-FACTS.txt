@@ -1,0 +1,8 @@
+P8 CAP-NOW row 172 | fls-helper-contexts-api59-text
+Salesforce Developer scratch org. Captured 2026-12-12 UTC.
+Route istest. API 50.0 through 68.0 inclusive.
+Two runs per API. Identical observations share one row.
+TSV columns follow g2p_fls/org.tsv.
+The API 59.0 helper calls isAccessible on the hidden Account text field. Each per-version test class calls the helper and also records its own direct describe under the admin and Standard User contexts.
+Each synchronous Apex test ran its own controls and returned their JSON in a deliberate assertion. Test DML rolled back.
+Scratch org deletion verified by successful deletion and absence from the Salesforce CLI auth inventory.

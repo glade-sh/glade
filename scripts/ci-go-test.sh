@@ -383,6 +383,24 @@ testlog_artifact() {
 	printf '%s/%s-%s.json\n' "${CI_GO_TEST_ARTIFACT_DIR:-ci-artifacts/go-test}" "${kind}" "${name}"
 }
 
+# A local-release parent publishes the one package inventory it just listed so
+# the Apex shard processes it starts do not list again. It is honored only
+# while the publishing process is alive and is one of our ancestors, so an
+# inventory from an earlier run can never be reused.
+shared_package_inventory_valid() {
+	local owner="${CI_LOCAL_RELEASE_INVENTORY_OWNER:-}"
+	[[ "${owner}" =~ ^[0-9]+$ && -n "${CI_LOCAL_RELEASE_INVENTORY_FILE:-}" && -f "${CI_LOCAL_RELEASE_INVENTORY_FILE}" ]] || return 1
+	local pid="$$"
+	while [[ -n "${pid}" && "${pid}" -gt 1 ]]; do
+		if [[ "${pid}" == "${owner}" ]]; then
+			kill -0 "${owner}" 2>/dev/null
+			return
+		fi
+		pid="$(ps -o ppid= -p "${pid}" 2>/dev/null | tr -d '[:space:]')"
+	done
+	return 1
+}
+
 load_package_lanes() {
 	if [[ -n "${package_lane_rows}" ]]; then
 		return
@@ -390,7 +408,11 @@ load_package_lanes() {
 	local go_command="${CI_GO_COMMAND:-go}"
 	package_map_temp="$(mktemp "${TMPDIR:-/tmp}/glade-ci-packages.XXXXXX")"
 	package_test_metadata_temp="$(mktemp "${TMPDIR:-/tmp}/glade-ci-package-tests.XXXXXX")"
-	(cd "${repo_root}" && "${go_command}" list -f '{{.ImportPath}}{{printf "\t"}}{{if or .TestGoFiles .XTestGoFiles}}has-tests{{else}}no-tests{{end}}' ./...) >"${package_test_metadata_temp}"
+	if shared_package_inventory_valid; then
+		cp -- "${CI_LOCAL_RELEASE_INVENTORY_FILE}" "${package_test_metadata_temp}"
+	else
+		(cd "${repo_root}" && "${go_command}" list -f '{{.ImportPath}}{{printf "\t"}}{{if or .TestGoFiles .XTestGoFiles}}has-tests{{else}}no-tests{{end}}' ./...) >"${package_test_metadata_temp}"
+	fi
 	awk -F '\t' 'NF == 2 && ($2 == "has-tests" || $2 == "no-tests") { print $1; next } { exit 1 }' "${package_test_metadata_temp}" >"${package_map_temp}"
 	package_lane_rows="$(cd "${repo_root}" && "${go_command}" run ./scripts/internal/cishard --package-manifest "${script_dir}/ci-package-lanes.json" --packages "${package_map_temp}")"
 }
@@ -900,8 +922,9 @@ with open(apex_gaps_path, encoding="utf-8") as f:
     apex_gaps = json.load(f)
 if not isinstance(apex_gaps, list) or len(apex_gaps) != len(set(apex_gaps)) or any(not isinstance(x, str) or "/" not in x for x in apex_gaps):
     raise ValueError("invalid Apex native gap inventory")
-native_boundaries.update({(module + "/internal/apextest", name):
-    "captured native observation has a known local gap" for name in apex_gaps})
+apex_gap_boundaries = {(module + "/internal/apextest", name):
+    "captured native observation has a known local gap" for name in apex_gaps}
+native_boundaries.update(apex_gap_boundaries)
 # The REST query capture replay in internal/server follows the same exact-leaf
 # rule. An absent inventory registers nothing, so every such skip is rejected.
 server_gaps_path = os.path.join(os.path.dirname(apex_gaps_path), "ci-server-native-gaps.json")
@@ -970,6 +993,8 @@ try:
                     test_output.setdefault(identity, []).append(event["Output"])
                 if action == "fail":
                     failed_tests.append(f"{package}/{test}")
+                if action == "pass" and identity in apex_gap_boundaries:
+                    summary["errors"].append(f"stale Apex native gap: {package}/{test} passed")
                 if action == "skip":
                     platform_cause = cli_ui_platform_skips.get(test) if package == module + "/internal/gladecli" else None
                     if platform_cause:
@@ -1164,6 +1189,9 @@ run_local_release_lane() {
 		local -x GLADE_LWC_BROWSER=1
 	fi
 	local label="$2"
+	if [[ "${lane}" == "remaining-go" ]]; then
+		local -x GLADE_VM_HEAP_VERIFY_ALL=1
+	fi
 	local timeout="$3"
 	local artifact_root="$4"
 	local skip_regex="${5:-}"
@@ -1423,7 +1451,8 @@ run_local_release_apex() {
 	while [[ "${next}" -lt "${shards}" || "${#active[@]}" -gt 0 ]]; do
 		while [[ "${failed}" -eq 0 && "${next}" -lt "${shards}" && "${#active[@]}" -lt "${jobs}" ]]; do
 			mkdir -p "${artifact_root}/apex-${next}"
-			CI_LOCAL_RELEASE_ARTIFACT_DIR="${artifact_root}" CI_LOCAL_RELEASE_APEX_SHARDS="${shards}" \
+			CI_LOCAL_RELEASE_INVENTORY_FILE="${package_test_metadata_temp}" CI_LOCAL_RELEASE_INVENTORY_OWNER="$$" \
+				CI_LOCAL_RELEASE_ARTIFACT_DIR="${artifact_root}" CI_LOCAL_RELEASE_APEX_SHARDS="${shards}" \
 				GOMAXPROCS="${gomaxprocs}" CI_LOCAL_RELEASE_APEX_TIMEOUT="${shard_timeout}" \
 				CI_TESTLOG_RENDERER="${testlog_renderer_path}" \
 				bash "${script_dir}/ci-go-test.sh" local-release-lane "apex-${next}" >"${artifact_root}/apex-${next}.log" 2>&1 &
@@ -1484,6 +1513,9 @@ run_local_release() {
 	mkdir -p "${artifact_root}"
 	printf '[ci] local release lanes: jobs=1 artifact_dir=%s\n' "${artifact_root}"
 	run_vet
+	# One package inventory for this invocation, handed only to the Apex shard
+	# launches; independent nested invocations list for themselves.
+	load_package_lanes
 	run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
 	local cliui_timeout
 	cliui_timeout="$(local_release_cliui_timeout)" || return 2
@@ -1895,6 +1927,17 @@ run_test_matrix_shard() {
 		run_json_with_heartbeat "go test ${label} shard ${index}" "${events}" "${test_args[@]}" -run "${regex}" "${package_arg}" || chunk_rc="$?"
 		if [[ "${chunk_rc}" -ne 0 && "${native_rc}" -eq 0 ]]; then native_rc="${chunk_rc}"; fi
 	done <"${chunks_file}"
+	if [[ "${native_rc}" -ne 0 ]]; then
+		# Passing events cannot qualify a shard when any test process failed.
+		local failure_summary
+		printf -v failure_summary '{"valid": false, "errors": ["test process exit %d"]}\n' "${native_rc}"
+		printf '%s' "${failure_summary}" >"${summary}"
+		if [[ -n "${package_summary_path}" ]]; then
+			printf '%s' "${failure_summary}" >"${package_summary_path}"
+		fi
+		render_failure_output "${events}" "${label}"
+		return "${native_rc}"
+	fi
 	if [[ -n "${package_summary_path}" ]]; then
 		# Successful discovery above establishes that this exact package has tests.
 		local shard_metadata="${artifact_dir}/package-test-metadata.tsv"
@@ -1904,11 +1947,8 @@ run_test_matrix_shard() {
 		CI_SHARD_SELECTION_FOR_SUMMARY="${selected}" validate_local_release_package_summary "${validation_lane}" "${label} shard ${index}" "${events}" "${package_summary_path}" "${shard_metadata}" "${package_arg}" || validation_rc="$?"
 	fi
 	validate_shard_results "${selected}" "${events}" "${summary}" "${package_name}" "${label}" "${package_summary_path}" || validation_rc="$?"
-	if [[ "${native_rc}" -ne 0 || "${validation_rc}" -ne 0 ]]; then
+	if [[ "${validation_rc}" -ne 0 ]]; then
 		render_failure_output "${events}" "${label}"
-	fi
-	if [[ "${native_rc}" -ne 0 ]]; then
-		return "${native_rc}"
 	fi
 	return "${validation_rc}"
 }

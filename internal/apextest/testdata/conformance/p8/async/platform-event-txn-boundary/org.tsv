@@ -1,0 +1,58 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+pe-txn-1-publisher-throws	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	50.0	50.0	n/a
+pe-txn-1-publisher-throws	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	51.0	51.0	n/a
+pe-txn-1-publisher-throws	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	52.0	52.0	n/a
+pe-txn-1-publisher-throws	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	53.0	53.0	n/a
+pe-txn-1-publisher-throws	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	54.0	54.0	n/a
+pe-txn-1-publisher-throws	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	55.0	55.0	n/a
+pe-txn-1-publisher-throws	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	56.0	56.0	n/a
+pe-txn-1-publisher-throws	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	57.0	57.0	n/a
+pe-txn-1-publisher-throws	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	58.0	58.0	n/a
+pe-txn-1-publisher-throws	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	59.0	59.0	n/a
+pe-txn-1-publisher-throws	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	60.0	60.0	n/a
+pe-txn-1-publisher-throws	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	61.0	61.0	n/a
+pe-txn-1-publisher-throws	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	62.0	62.0	n/a
+pe-txn-1-publisher-throws	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	63.0	63.0	n/a
+pe-txn-1-publisher-throws	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	64.0	64.0	n/a
+pe-txn-1-publisher-throws	65.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	65.0	65.0	n/a
+pe-txn-1-publisher-throws	66.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	66.0	66.0	n/a
+pe-txn-1-publisher-throws	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	67.0	67.0	n/a
+pe-txn-1-publisher-throws	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE1|publishOk=true subAccounts=1 asyncJobDelta=0	68.0	68.0	n/a
+pe-txn-2-subscriber-throws	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	50.0	50.0	n/a
+pe-txn-2-subscriber-throws	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	51.0	51.0	n/a
+pe-txn-2-subscriber-throws	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	52.0	52.0	n/a
+pe-txn-2-subscriber-throws	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	53.0	53.0	n/a
+pe-txn-2-subscriber-throws	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	54.0	54.0	n/a
+pe-txn-2-subscriber-throws	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	55.0	55.0	n/a
+pe-txn-2-subscriber-throws	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	56.0	56.0	n/a
+pe-txn-2-subscriber-throws	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	57.0	57.0	n/a
+pe-txn-2-subscriber-throws	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	58.0	58.0	n/a
+pe-txn-2-subscriber-throws	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	59.0	59.0	n/a
+pe-txn-2-subscriber-throws	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	60.0	60.0	n/a
+pe-txn-2-subscriber-throws	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	61.0	61.0	n/a
+pe-txn-2-subscriber-throws	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	62.0	62.0	n/a
+pe-txn-2-subscriber-throws	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	63.0	63.0	n/a
+pe-txn-2-subscriber-throws	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	64.0	64.0	n/a
+pe-txn-2-subscriber-throws	65.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	65.0	65.0	n/a
+pe-txn-2-subscriber-throws	66.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	66.0	66.0	n/a
+pe-txn-2-subscriber-throws	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	67.0	67.0	n/a
+pe-txn-2-subscriber-throws	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE2|publishOk=true pubAccounts=1 subAccounts=0 asyncJobDelta=0	68.0	68.0	n/a
+pe-txn-3-both-succeed	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	50.0	50.0	n/a
+pe-txn-3-both-succeed	51.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	51.0	51.0	n/a
+pe-txn-3-both-succeed	52.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	52.0	52.0	n/a
+pe-txn-3-both-succeed	53.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	53.0	53.0	n/a
+pe-txn-3-both-succeed	54.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	54.0	54.0	n/a
+pe-txn-3-both-succeed	55.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	55.0	55.0	n/a
+pe-txn-3-both-succeed	56.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	56.0	56.0	n/a
+pe-txn-3-both-succeed	57.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	57.0	57.0	n/a
+pe-txn-3-both-succeed	58.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	58.0	58.0	n/a
+pe-txn-3-both-succeed	59.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	59.0	59.0	n/a
+pe-txn-3-both-succeed	60.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	60.0	60.0	n/a
+pe-txn-3-both-succeed	61.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	61.0	61.0	n/a
+pe-txn-3-both-succeed	62.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	62.0	62.0	n/a
+pe-txn-3-both-succeed	63.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	63.0	63.0	n/a
+pe-txn-3-both-succeed	64.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	64.0	64.0	n/a
+pe-txn-3-both-succeed	65.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	65.0	65.0	n/a
+pe-txn-3-both-succeed	66.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	66.0	66.0	n/a
+pe-txn-3-both-succeed	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	67.0	67.0	n/a
+pe-txn-3-both-succeed	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: CAPPE3|publishOk=true pubAccounts=1 subAccounts=1 asyncJobDelta=0	68.0	68.0	n/a

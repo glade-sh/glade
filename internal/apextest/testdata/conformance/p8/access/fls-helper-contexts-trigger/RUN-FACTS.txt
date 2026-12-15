@@ -1,0 +1,8 @@
+P8 CAP-NOW row 172 | fls-helper-contexts-trigger
+Salesforce Developer scratch org. Captured 2026-12-12 UTC.
+Route istest. API 50.0 through 68.0 inclusive.
+Two runs per API. Identical observations share one row.
+TSV columns follow g2p_fls/org.tsv.
+A per-version Account before-insert trigger calls isAccessible on a hidden Account text field and writes that Boolean to Description on synthetic test records. The admin has explicit field access. The Standard User has no field grant.
+Each synchronous Apex test ran its own controls and returned their JSON in a deliberate assertion. Test DML rolled back.
+Scratch org deletion verified by successful deletion and absence from the Salesforce CLI auth inventory.

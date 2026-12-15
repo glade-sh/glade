@@ -134,6 +134,7 @@ func ensureStandardObjectFieldsForFeatures(definition *ObjectDefinition, feature
 		return
 	}
 	snapshotConfiguredStandardPolicyFields(definition)
+	snapshotConfiguredRESTFields(definition)
 	// Enrichment repairs API-name placeholders, but a configured optional
 	// field can explicitly use that same string as its label. Preserve it
 	// through every merge, including refresh of an existing overlay.

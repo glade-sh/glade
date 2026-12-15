@@ -2,8 +2,39 @@
 
 ## Unreleased
 
-- The home page draws the Glade contours on first paint and keeps them in
-  place until the animation is ready.
+<a name="v043"></a>
+
+## v0.4.3 - 2026-12-15
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v108`, `salesforce-platform-v85` and
+  `apextest-runtime-v71`, up from `apextest-runtime-v70` in v0.4.2.
+
+### Fixes
+
+- Record-triggered Flow Create Records from a record variable or record
+  collection saves through Apex DML, so triggers and record-triggered Flows on
+  the created object run. A collection saves as one insert, and rows batch
+  across the interviews of a save.
+- A row created by a Flow that fails validation or `addError`, with no fault
+  connector, fails the triggering save with a catchable `DmlException`
+  (`FIELD_CUSTOM_VALIDATION_EXCEPTION`). With partial-save DML
+  (`allOrNone=false`), only the row whose Flow interview failed fails, and its
+  siblings save.
+- Project setup loaders preserve fixture rows whose generated IDs were
+  reassigned after a collision.
+- SQLite delta saves honor cascade effects when an unrelated RESTRICT child
+  table is empty, and merged-snapshot saves preserve caller-added columns.
+- REST describes at APIs 62.0 and 67.0 return the captured scalar facets for
+  catalog fields in the covered Developer profiles, including appointment
+  bundle multiselects. At API 62.0, plain Developer describes return the
+  captured target order for `ContentDocumentLink.LinkedEntityId` and
+  `ContentVersion.FirstPublishLocationId`.
+- `glade org status` and `glade org auth` require a Glade userinfo response to
+  recognize a running local org, including after a redirect.
 
 <a name="v042"></a>
 

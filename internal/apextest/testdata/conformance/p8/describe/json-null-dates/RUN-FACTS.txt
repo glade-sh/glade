@@ -1,0 +1,42 @@
+P8 CAP-NOW row 033 json-null-dates
+Native Salesforce scratch-org capture.
+Capture date UTC 2026-12-12.
+APIs 50.0 through 68.0 inclusive. Two passes per API.
+Route anonymous. TSV columns from g2p_date_null_tz/org.tsv.
+One Developer scratch org was created and its deletion was verified on the provisioning Dev Hub.
+Identical passes share a TSV row. Any differing passes retain both observations with the pass number.
+Differing APIs none.
+Request GET /services/data/vNN.N/tooling/executeAnonymous with the Apex in anonymousBody.
+The valid ISO Datetime and Time strings are accept controls. The non-date string is the reject control for both root types.
+The zone controls use GMT and a fixed UTC instant. The requested named zone results retain the numeric offset.
+The final assertion is a transport for the marked observation. Unmarked runtime and compile errors are retained as observed.
+The quoted null string raised System.JSONException for both root types at all APIs.
+Each requested zone returned its local numeric offset. Glade on the base falls back to GMT for Pacific/Chatham and America/St_Johns.
+
+Synthetic Apex
+Map<String, Object> values = new Map<String, Object>();
+List<Object> results = new List<Object>();
+for (String sample : new List<String>{'null', '2024-01-15T12:34:56.789Z', '12:34:56.789Z', 'not-a-date'}) {
+    for (Type target : new List<Type>{Datetime.class, Time.class}) {
+        Map<String, Object> result = new Map<String, Object>{'sample' => sample, 'target' => String.valueOf(target)};
+        try {
+            result.put('value', JSON.deserialize(JSON.serialize(sample), target));
+        } catch (Exception error) {
+            result.put('type', error.getTypeName());
+            result.put('message', error.getMessage());
+        }
+        results.add(result);
+    }
+}
+values.put('json', results);
+Datetime instant = Datetime.newInstanceGmt(2024, 1, 15, 12, 34, 56);
+Map<String, Object> zones = new Map<String, Object>();
+for (String zone : new List<String>{'GMT', 'Pacific/Chatham', 'Asia/Kathmandu', 'America/St_Johns'}) {
+    try {
+        zones.put(zone, instant.format('yyyy-MM-dd HH:mm:ss Z', zone));
+    } catch (Exception error) {
+        zones.put(zone, new Map<String, Object>{'type' => error.getTypeName(), 'message' => error.getMessage()});
+    }
+}
+values.put('zones', zones);
+System.assert(false, 'P8_NATIVE|' + JSON.serialize(values) + '|P8_END');

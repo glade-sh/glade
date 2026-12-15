@@ -341,14 +341,9 @@ func sqliteTableForeignKeysRequireFullSave(tx *sql.Tx) (bool, error) {
 		if err := keys.Scan(&fk.schema, &fk.child, &fk.parent, &fk.onDelete, &fk.childIsSaved, &fk.parentIsSaved); err != nil {
 			return false, err
 		}
-		if fk.restrictsDelete() {
-			return false, nil
-		}
-		if !relevant {
-			relevant, err = fk.requiresFullSave(tx)
-			if err != nil {
-				return false, err
-			}
+		blocked, err := fk.inspect(tx, &relevant)
+		if err != nil || blocked {
+			return false, err
 		}
 	}
 	return relevant, keys.Err()
@@ -393,14 +388,9 @@ func sqliteDirectForeignKeyScope(tx *sql.Tx, schema, table string, childIsSaved 
 		if err := tx.QueryRow(`select ? collate nocase in `+sqliteSaveTables, fk.parent).Scan(&fk.parentIsSaved); err != nil {
 			return false, false, err
 		}
-		if fk.restrictsDelete() {
-			return false, true, nil
-		}
-		if !relevant {
-			relevant, err = fk.requiresFullSave(tx)
-			if err != nil {
-				return false, false, err
-			}
+		blocked, err := fk.inspect(tx, &relevant)
+		if err != nil || blocked {
+			return false, blocked, err
 		}
 	}
 	return relevant, false, keys.Err()
@@ -411,32 +401,45 @@ type sqliteSaveForeignKey struct {
 	childIsSaved, parentIsSaved     bool
 }
 
-func (fk sqliteSaveForeignKey) restrictsDelete() bool {
-	return fk.parentIsSaved && fk.onDelete == "RESTRICT"
+// An empty RESTRICT child cannot block a rewrite required by another key.
+func (fk sqliteSaveForeignKey) inspect(tx *sql.Tx, fullSave *bool) (blocked bool, err error) {
+	if fk.parentIsSaved && fk.onDelete == "RESTRICT" {
+		return fk.hasChildRows(tx)
+	}
+	if !*fullSave {
+		*fullSave, err = fk.requiresFullSave(tx)
+	}
+	return false, err
 }
 
 func (fk sqliteSaveForeignKey) requiresFullSave(tx *sql.Tx) (bool, error) {
-	if fk.childIsSaved || (fk.parentIsSaved && fk.onDelete != "CASCADE") {
+	if fk.childIsSaved {
 		return true, nil
 	}
 	if !fk.parentIsSaved {
 		return false, nil
 	}
 
-	// A foreign key resolves its parent in the child's schema. Save
-	// statements use unqualified names, so temp can shadow main.
-	var tempParent bool
-	err := tx.QueryRow(`select exists (
-		select 1 from temp.sqlite_schema where type in ('table', 'view') and name = ? collate nocase
-	)`, fk.parent).Scan(&tempParent)
-	if err != nil || tempParent != (fk.schema == "temp") {
-		return false, err
+	if fk.onDelete == "CASCADE" {
+		// A foreign key resolves its parent in the child's schema. Save
+		// statements use unqualified names, so temp can shadow main.
+		var tempParent bool
+		err := tx.QueryRow(`select exists (
+			select 1 from temp.sqlite_schema where type in ('table', 'view') and name = ? collate nocase
+		)`, fk.parent).Scan(&tempParent)
+		if err != nil || tempParent != (fk.schema == "temp") {
+			return false, err
+		}
 	}
 
-	// With no child rows, CASCADE cannot make the rewrite observable.
+	// An incoming foreign key from an empty external table needs no rewrite.
+	return fk.hasChildRows(tx)
+}
+
+func (fk sqliteSaveForeignKey) hasChildRows(tx *sql.Tx) (bool, error) {
 	child := `"` + strings.ReplaceAll(fk.child, `"`, `""`) + `"`
 	var populated bool
-	err = tx.QueryRow(`select exists (select 1 from ` + fk.schema + `.` + child + `)`).Scan(&populated)
+	err := tx.QueryRow(`select exists (select 1 from ` + fk.schema + `.` + child + `)`).Scan(&populated)
 	return populated, err
 }
 
@@ -560,7 +563,87 @@ func saveSQLiteMergedSnapshot(tx *sql.Tx, before, after OrgState, meta map[strin
 			current.IDSequences[name] = max(current.IDSequences[name], sequence)
 		}
 	}
-	return saveSQLiteOrg(tx, current, meta)
+	restore, err := preserveSQLiteSaveColumns(tx)
+	if err != nil {
+		return err
+	}
+	if err := saveSQLiteOrg(tx, current, meta); err != nil {
+		return err
+	}
+	return restore()
+}
+
+// Columns written by a save, in key order. Other columns belong to the caller.
+var sqliteSaveColumns = []struct {
+	table   string
+	columns []string
+}{
+	{"org_meta", []string{"key", "value"}},
+	{"object_definitions", []string{"name", "definition_json"}},
+	{"records", []string{"object_name", "id", "record_json"}},
+	{"id_sequences", []string{"object_name", "sequence"}},
+}
+
+// A merged snapshot deletes and reinserts every row, writing only the save
+// columns. The delta leaves untouched rows in place, so restore the other
+// columns of each row whose save columns the rewrite left unchanged.
+func preserveSQLiteSaveColumns(tx *sql.Tx) (func() error, error) {
+	quote := func(name string) string { return `"` + strings.ReplaceAll(name, `"`, `""`) + `"` }
+	var restores []string
+	for i, save := range sqliteSaveColumns {
+		// The PRAGMA statement cannot be shadowed by a table named
+		// pragma_table_info, and resolves the name as the save statements do.
+		rows, err := tx.Query(`pragma table_info(` + quote(save.table) + `)`)
+		if err != nil {
+			return nil, err
+		}
+		var extras []string
+		for rows.Next() {
+			var name string
+			var ignored any
+			if err := rows.Scan(&ignored, &name, &ignored, &ignored, &ignored, &ignored); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			if !slices.ContainsFunc(save.columns, func(column string) bool { return strings.EqualFold(column, name) }) {
+				extras = append(extras, quote(name))
+			}
+		}
+		if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+			return nil, err
+		}
+		if len(extras) == 0 {
+			continue
+		}
+		saved := fmt.Sprintf(`temp.glade_saved_columns_%d`, i)
+		if _, err := tx.Exec(`drop table if exists ` + saved); err != nil {
+			return nil, err
+		}
+		if _, err := tx.Exec(`create table ` + saved + ` as select * from ` + save.table); err != nil {
+			return nil, err
+		}
+		match := make([]string, len(save.columns))
+		for j, column := range save.columns {
+			match[j] = `saved.` + column + ` is ` + save.table + `.` + column
+		}
+		from := ` from ` + saved + ` as saved where ` + strings.Join(match, ` and `)
+		savedExtras := make([]string, len(extras))
+		for j, column := range extras {
+			savedExtras[j] = `saved.` + column
+		}
+		restores = append(restores,
+			`update `+save.table+` set (`+strings.Join(extras, `, `)+`) = (select `+strings.Join(savedExtras, `, `)+from+` limit 1)
+			where exists (select 1`+from+`)`,
+			`drop table `+saved)
+	}
+	return func() error {
+		for _, stmt := range restores {
+			if _, err := tx.Exec(stmt); err != nil {
+				return err
+			}
+		}
+		return nil
+	}, nil
 }
 
 func saveSQLiteObjectDelta(tx *sql.Tx, before, after map[string]ObjectState, developerGrants bool) error {

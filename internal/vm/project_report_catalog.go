@@ -152,22 +152,25 @@ func (vm *VM) projectReportTypeMetadata(report storage.ProjectReportMetadata) (V
 				definition.Fields[fieldName] = original
 			}
 		}
-		// The loader marker includes the custom fields just removed above;
+		// The loader markers include the custom fields just removed above;
 		// retain any standard-field entries as evidence of a real override.
-		var standardConfigured []string
-		for _, fieldName := range strings.Split(definition.Metadata[configuredKey], ",") {
-			if fieldName != "" && !strings.HasSuffix(strings.ToLower(fieldName), "__c") {
-				standardConfigured = append(standardConfigured, fieldName)
-			}
-		}
-		if strings.Join(standardConfigured, ",") == expected.Metadata[configuredKey] {
-			if _, exists := expected.Metadata[configuredKey]; exists {
-				if definition.Metadata == nil {
-					definition.Metadata = make(map[string]string)
+		// The REST facet marker records the same pre-overlay field names.
+		for _, markerKey := range []string{configuredKey, "__glade_standard_rest_configured_fields"} {
+			var standardConfigured []string
+			for _, fieldName := range strings.Split(definition.Metadata[markerKey], ",") {
+				if fieldName != "" && !strings.HasSuffix(strings.ToLower(fieldName), "__c") {
+					standardConfigured = append(standardConfigured, fieldName)
 				}
-				definition.Metadata[configuredKey] = expected.Metadata[configuredKey]
-			} else {
-				delete(definition.Metadata, configuredKey)
+			}
+			if strings.Join(standardConfigured, ",") == expected.Metadata[markerKey] {
+				if _, exists := expected.Metadata[markerKey]; exists {
+					if definition.Metadata == nil {
+						definition.Metadata = make(map[string]string)
+					}
+					definition.Metadata[markerKey] = expected.Metadata[markerKey]
+				} else {
+					delete(definition.Metadata, markerKey)
+				}
 			}
 		}
 		if !reflect.DeepEqual(definition, expected) {
