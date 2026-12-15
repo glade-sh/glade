@@ -20,22 +20,30 @@ func TestFlowUnhandledFaultCoverage(t *testing.T) {
 		name  string
 		fault *flowElementFault
 		want  bool
+		// record is the record-triggered result when it differs from want.
+		record *bool
 	}{
-		{"update", &flowElementFault{verb: "update", code: "STRING_TOO_LONG", text: "t"}, true},
-		{"delete", &flowElementFault{verb: "delete", code: "DELETE_FAILED", text: "t"}, true},
-		{"lookup", &flowElementFault{verb: "look up", text: "t"}, true},
-		{"create string too long", &flowElementFault{verb: "create", code: "STRING_TOO_LONG", text: "t"}, true},
-		{"create required field", &flowElementFault{verb: "create", code: "REQUIRED_FIELD_MISSING", text: "t"}, false},
-		{"create validation", &flowElementFault{verb: "create", code: "FIELD_CUSTOM_VALIDATION_EXCEPTION", text: "t"}, false},
-		{"create duplicate", &flowElementFault{verb: "create", code: "DUPLICATE_VALUE", text: "t"}, false},
-		{"create reference type", &flowElementFault{verb: "create", code: "FIELD_INTEGRITY_EXCEPTION", text: "t"}, false},
-		{"create malformed id", &flowElementFault{verb: "create", code: "MALFORMED_ID", text: "t"}, false},
-		{"no captured text", &flowElementFault{err: errors.New("x")}, false},
+		{"update", &flowElementFault{verb: "update", code: "STRING_TOO_LONG", text: "t"}, true, nil},
+		{"delete", &flowElementFault{verb: "delete", code: "DELETE_FAILED", text: "t"}, true, nil},
+		{"lookup", &flowElementFault{verb: "look up", text: "t"}, true, nil},
+		{"create string too long", &flowElementFault{verb: "create", code: "STRING_TOO_LONG", text: "t"}, true, nil},
+		{"create required field", &flowElementFault{verb: "create", code: "REQUIRED_FIELD_MISSING", text: "t"}, false, nil},
+		// Record-triggered: NATIVE conformance/s043-flowcreate-fault/org.tsv:2-5.
+		// Flow.Interview.start: uncaptured.
+		{"create validation", &flowElementFault{verb: "create", code: "FIELD_CUSTOM_VALIDATION_EXCEPTION", text: "t"}, false, &[]bool{true}[0]},
+		{"create duplicate", &flowElementFault{verb: "create", code: "DUPLICATE_VALUE", text: "t"}, false, nil},
+		{"create reference type", &flowElementFault{verb: "create", code: "FIELD_INTEGRITY_EXCEPTION", text: "t"}, false, nil},
+		{"create malformed id", &flowElementFault{verb: "create", code: "MALFORMED_ID", text: "t"}, false, nil},
+		{"no captured text", &flowElementFault{err: errors.New("x")}, false, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			if _, ok := flowUnhandledTriggerError(rule, c.fault); ok != c.want {
-				t.Fatalf("record-triggered: got %v, want %v", ok, c.want)
+			want := c.want
+			if c.record != nil {
+				want = *c.record
+			}
+			if _, ok := flowUnhandledTriggerError(rule, c.fault); ok != want {
+				t.Fatalf("record-triggered: got %v, want %v", ok, want)
 			}
 			if _, ok := FlowUnhandledDetail(c.fault); ok != c.want {
 				t.Fatalf("autolaunched: got %v, want %v", ok, c.want)

@@ -3595,7 +3595,14 @@ func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, o
 	engine.InvocableFlowRecordCreator = func(record storage.Record) (dml.Result, error) {
 		return vm.mutateFlowRecord("insert", record, false, options, result)
 	}
-	defer func() { engine.InvocableFlowRecordCreator = nil }()
+	engine.InvocableFlowRecordsCreator = func(records []storage.Record) ([]dml.Result, error) {
+		list := typedList("List<SObject>")
+		for _, record := range records {
+			list.List = append(list.List, flowRecordDMLValue(record))
+		}
+		return vm.applyDML("insert", list, false, "", options, result)
+	}
+	defer func() { engine.InvocableFlowRecordCreator, engine.InvocableFlowRecordsCreator = nil, nil }()
 	// The interviews of the batch stage their Create Records rows; each
 	// object's rows then save with one insert (dml.CollectFlowCreates).
 	finish := engine.CollectFlowCreates()

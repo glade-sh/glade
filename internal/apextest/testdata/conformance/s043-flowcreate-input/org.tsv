@@ -1,0 +1,11 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+fv_anon	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FV v1:V:T1:F	n/a	62.0	0
+fv_anon	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FV v1:V:T1:F	n/a	67.0	0
+fc_anon	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FC c1:C:T2:F c2:C:T2:F	n/a	62.0	0
+fc_anon	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FC c1:C:T2:F c2:C:T2:F	n/a	67.0	0
+ff_anon	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FF c1:C:T1:F fault:This error occurred when the flow tried to create records: FIELD_CUSTOM_VAL:T1:F	n/a	62.0	0
+ff_anon	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FF c1:C:T1:F fault:This error occurred when the flow tried to create records: FIELD_CUSTOM_VAL:T1:F	n/a	67.0	0
+fn_anon	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FN EX=System.DmlException:Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, We can't save this record because the “FCNoFault” process failed. Give  ACC=0	n/a	62.0	0
+fn_anon	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FN EX=System.DmlException:Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, We can't save this record because the “FCNoFault” process failed. Give  ACC=0	n/a	67.0	0
+fb_anon	62.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FB dml=2 rows=200 marks={T200}	n/a	62.0	0
+fb_anon	67.0	anonymous	True	False	System.AssertException: Assertion Failed: OBS=FB dml=2 rows=200 marks={T200}	n/a	67.0	0

@@ -230,7 +230,12 @@ const flowUnhandledGeneric = "An unhandled fault has occurred while processing t
 // automation_residual_paths) adds an Error ID outside tests.
 func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (error, bool) {
 	unavailableCreateField := fault.verb == "create" && fault.code == "INVALID_FIELD"
-	if !unavailableCreateField && !fault.unhandledCaptured() && !fault.requiredFieldCreateCaptured() {
+	// A row error of the created record (its trigger's addError or a
+	// validation rule) fails the triggering save with that code, catchable,
+	// nothing saved (NATIVE conformance/s043-flowcreate-fault/org.tsv:2-5
+	// fn_anon, fa_anon anonymous 62.0 67.0).
+	createdRowError := fault.verb == "create" && fault.code == "FIELD_CUSTOM_VALIDATION_EXCEPTION"
+	if !unavailableCreateField && !createdRowError && !fault.unhandledCaptured() && !fault.requiredFieldCreateCaptured() {
 		return nil, false
 	}
 	errorID := ""
@@ -257,7 +262,9 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		". You can look up ExceptionCode values in the SOAP API Developer Guide."
 	// A trigger exception keeps the plain link text at every API
 	// (nested-flow-partial/org.tsv:18-21, 50.0 to 68.0).
-	if fault.current && !fault.triggerException {
+	// So does a row error of the created record (s043-flowcreate-fault/
+	// org.tsv:2-5, 62.0 and 67.0).
+	if fault.current && !fault.triggerException && !createdRowError {
 		detail = fault.message
 	}
 	message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+detail+errorID)

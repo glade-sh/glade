@@ -82,6 +82,9 @@ type flowCoreRecordCreateFailure struct {
 	// triggerException marks a Create Records element whose record's
 	// trigger threw.
 	triggerException bool
+	// source is the triggering record whose interview failed
+	// (withFlowRowSource).
+	source storage.ID
 }
 
 func (e *flowCoreRecordCreateFailure) Error() string { return e.cause.Error() }

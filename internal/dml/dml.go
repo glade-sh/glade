@@ -91,6 +91,9 @@ type Engine struct {
 	// InvocableFlowRecordCreator routes scalar Create Records through
 	// the caller's Apex trigger orchestration. Other engines use insertOne.
 	InvocableFlowRecordCreator func(storage.Record) (Result, error)
+	// InvocableFlowRecordsCreator saves a record collection's Create Records
+	// with one Apex DML insert. Without it each row saves on its own.
+	InvocableFlowRecordsCreator func([]storage.Record) ([]Result, error)
 	// InvocableFlowRecordUpdater preserves Apex trigger re-entry for Flow DML.
 	InvocableFlowRecordUpdater func(storage.Record) (Result, error)
 	// InvocableFlow marks an Invocable.Action interview over unsaved caller
