@@ -18,6 +18,9 @@ func runPreviewScript(t *testing.T, dir, name string, env []string, args ...stri
 		t.Fatal(err)
 	}
 	cmd := exec.Command(script, args...)
+	if strings.HasSuffix(name, ".py") {
+		cmd = exec.Command("python3", append([]string{script}, args...)...)
+	}
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), env...)
 	out, err := cmd.CombinedOutput()
@@ -290,7 +293,7 @@ func TestReleasePromoteRefusals(t *testing.T) {
 			t.Fatal(err)
 		}
 		runGitSF(t, root, "commit", "-qam", "drop notes")
-		runGitSF(t, root, "tag", "-a", "v1.2.4-preview.3", "-m", "Glade-Tools-SHA: "+testToolsSHA)
+		runGitSF(t, root, "tag", "-a", "v1.2.4-preview.3", "-m", "Release v1.2.4-preview.3\n\nGlade-Tools-SHA: "+testToolsSHA)
 		out, err := exec.Command("git", "-C", root, "rev-parse", "HEAD").Output()
 		if err != nil {
 			t.Fatal(err)
