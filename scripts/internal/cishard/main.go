@@ -39,7 +39,7 @@ var specializedPackageLanes = map[string][]string{
 	"repoguard":             {"github.com/glade-sh/glade/internal/repoguard"},
 }
 
-var testNamePattern = regexp.MustCompile(`^Test[A-Za-z0-9_]*$`)
+var testNamePattern = regexp.MustCompile(`^(?:Test|Fuzz)[A-Za-z0-9_]*$`)
 var importPathPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._~/-]*$`)
 
 type historyTest struct {

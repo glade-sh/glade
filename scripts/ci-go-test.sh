@@ -1552,7 +1552,7 @@ trailers = 0
 with open(raw_path, encoding="utf-8") as source:
     for raw_line in source:
         line = raw_line.rstrip("\n")
-        if re.fullmatch(r"Test[A-Za-z0-9_]*", line):
+        if re.fullmatch(r"(?:Test|Fuzz)[A-Za-z0-9_]*", line):
             names.append(line)
         elif re.match(r"^ok\s+" + re.escape(package_name) + r"(?:\s|$)", line):
             trailers += 1
@@ -1608,7 +1608,7 @@ for expected_index, shard in enumerate(shards):
     tests = shard.get("tests")
     if not isinstance(tests, list) or not tests or tests != sorted(tests):
         raise SystemExit("planner returned empty or non-canonical shard")
-    if any(not isinstance(name, str) or not re.fullmatch(r"Test[A-Za-z0-9_]*", name) for name in tests):
+    if any(not isinstance(name, str) or not re.fullmatch(r"(?:Test|Fuzz)[A-Za-z0-9_]*", name) for name in tests):
         raise SystemExit("planner returned invalid test name")
     if not isinstance(shard.get("regex"), str) or not shard["regex"]:
         raise SystemExit("planner returned invalid regex")
@@ -1851,9 +1851,9 @@ run_test_matrix_shard() {
 
 	set +e
 	if [[ -n "${CI_TEST_BIN_DIR:-}" ]]; then
-		python3 "${script_dir}/ci-test-binary.py" test -trimpath -list '^Test' "${package_arg}"
+		python3 "${script_dir}/ci-test-binary.py" test -trimpath -list '^(Test|Fuzz)' "${package_arg}"
 	else
-		go test -vet=off -trimpath -list '^Test' "${package_arg}"
+		go test -vet=off -trimpath -list '^(Test|Fuzz)' "${package_arg}"
 	fi >"${discovery_raw}" 2>"${discovery_stderr}"
 	discovery_rc="$?"
 	set -e
@@ -2525,7 +2525,7 @@ run_sema_full() {
 		package_arg="${packages[0]}"
 	fi
 	set +e
-	go test -vet=off -trimpath -list '^Test' "${package_arg}" >"${discovery_raw}" 2>"${discovery_stderr}"
+	go test -vet=off -trimpath -list '^(Test|Fuzz)' "${package_arg}" >"${discovery_raw}" 2>"${discovery_stderr}"
 	discovery_rc="$?"
 	set -e
 	[[ ! -s "${discovery_stderr}" ]] || cat "${discovery_stderr}" >&2
@@ -2558,7 +2558,7 @@ validate_sema_equivalence() {
 	python3 - "${shard_zero}" "${shard_one}" "${full_dir}" "${output}" <<'PY'
 import json, os, re, sys
 PACKAGE = "github.com/glade-sh/glade/internal/sema"
-TEST = re.compile(r"Test[A-Za-z0-9_]*\Z")
+TEST = re.compile(r"(?:Test|Fuzz)[A-Za-z0-9_]*\Z")
 shards = sys.argv[1:3]
 full_dir, output = sys.argv[3:5]
 try:
