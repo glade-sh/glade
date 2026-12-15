@@ -141,6 +141,58 @@ archives are part of the release. Product CI does not check out Tools. The
 product release always binds the explicit `Glade-Tools-SHA` trailer, never a
 fallback to moving Tools `main`.
 
+## Preview releases and promotion
+
+A tag named `vX.Y.Z-preview.N` (N at least 1) publishes through the same
+Release workflow with channel `preview`. The channels and the rules for when a
+preview may be cut are in [RELEASE_POLICY.md](RELEASE_POLICY.md#release-channels).
+Cut it exactly like a stable tag: the same preflight, the same annotated tag and
+`Glade-Tools-SHA` trailer, and no empty trigger commit.
+
+```bash
+VERSION=vX.Y.Z-preview.N
+bash scripts/release-preflight.sh "$GLADE_SHA" "$TOOLS_SHA"
+git tag -a "$VERSION" "$GLADE_SHA" -m "Release $VERSION" -m "Glade-Tools-SHA: $TOOLS_SHA"
+git push origin "refs/tags/$VERSION"
+```
+
+For a preview the workflow:
+
+- creates the GitHub Release as a prerelease and never marks it latest;
+- writes `"channel": "preview"` into the manifests and the index row;
+- publishes the version directory and `index.json`, and leaves
+  `latest/release-manifest.json` and the index's `.latest` alone;
+- skips the site redeploy;
+- verifies in public that the index lists the version as `preview`, that `.latest`
+  is still a stable version, and that `latest/release-manifest.json` is not this
+  preview.
+
+Release notes come from a `## vX.Y.Z-preview.N` section when there is one and
+from the `## vX.Y.Z` section otherwise, with a preview banner on top.
+
+Verify a preview after distribution with
+`scripts/release-distribution-check.sh vX.Y.Z-preview.N` (pinned and
+`--channel preview` installs; latest unchanged) and
+`scripts/verify-release-download.sh vX.Y.Z-preview.N`.
+
+### Promote a preview
+
+When the full run and the full corpus gate have passed on the preview's exact
+commit, record the evidence in a file that names that commit, then:
+
+```bash
+git fetch --tags origin
+bash scripts/release-promote.sh vX.Y.Z-preview.N path/to/evidence.txt
+```
+
+The script checks that the preview tag is annotated, that `vX.Y.Z` exists
+nowhere yet, that the evidence names the commit, that the commit has the
+`vX.Y.Z` release notes, and that the same `Required CI` and Salesforce
+approvals as any stable tag hold for the pair. It then prints the
+`git tag -a vX.Y.Z <same commit> ...` and `git push` commands, using the
+preview's own `Glade-Tools-SHA`. It creates nothing. After the tag is pushed, the
+stable release follows [step 3](#3-verify-artifacts) and the rest of this runbook.
+
 ## 3. Verify artifacts
 
 Download one platform archive and `SHA256SUMS.txt` from the same GitHub Release.

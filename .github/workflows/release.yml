@@ -135,9 +135,14 @@ jobs:
               { printf '%s\n\n' "$warning"; cat release-notes.md; } > release-notes-with-codeql-warning.md
               mv release-notes-with-codeql-warning.md release-notes.md
             fi
+            channel_flags=()
+            if [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*$ ]]; then
+              channel_flags=(--prerelease --latest=false)
+            fi
             gh release create "$GITHUB_REF_NAME" \
               --target "$expected_target" \
               --draft \
+              ${channel_flags[@]+"${channel_flags[@]}"} \
               --title "$GITHUB_REF_NAME" \
               --notes-file release-notes.md
           fi
@@ -439,9 +444,16 @@ jobs:
           import glob
           import json
           import os
+          import re
           import shutil
 
           version = os.environ["VERSION"]
+          if re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", version):
+              channel = "stable"
+          elif re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*", version):
+              channel = "preview"
+          else:
+              raise SystemExit(f"release version is neither vX.Y.Z nor vX.Y.Z-preview.N: {version}")
           with open("required-ci-attestation.json", encoding="utf-8") as f:
               required_ci = json.load(f)
           with open("salesforce-release-authority.json", encoding="utf-8") as f:
@@ -456,7 +468,7 @@ jobs:
                   manifest = json.load(f)
               if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 2:
                   raise SystemExit(f"unsupported platform manifest schema: {path}")
-              if manifest.get("version") != version or manifest.get("channel") != "stable":
+              if manifest.get("version") != version or manifest.get("channel") != channel:
                   raise SystemExit(f"platform manifest release identity mismatch: {path}")
               manifests.append(manifest)
           if not manifests:
@@ -471,7 +483,7 @@ jobs:
 
           combined = {
               "schemaVersion": 2,
-              "channel": "stable",
+              "channel": channel,
               "version": version,
               "assets": assets,
               "installScript": "https://glade.sh/install.sh",
@@ -483,8 +495,10 @@ jobs:
               json.dump(combined, f, indent=2, sort_keys=True)
               f.write("\n")
 
-          os.makedirs("latest", exist_ok=True)
-          shutil.copyfile("release-manifest.json", "latest/release-manifest.json")
+          if channel == "stable":
+              # Only stable releases move latest/; a preview never does.
+              os.makedirs("latest", exist_ok=True)
+              shutil.copyfile("release-manifest.json", "latest/release-manifest.json")
           os.makedirs(version, exist_ok=True)
           shutil.copyfile("release-manifest.json", os.path.join(version, "release-manifest.json"))
           for path in glob.glob("glade_*"):
@@ -609,10 +623,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GLADE_TOOLS_SHA: ${{ inputs.glade_tools_sha }}
         run: |
-          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::static distribution requires a stable vX.Y.Z version, got '$VERSION'"
+          if [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            channel=stable
+          elif [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*$ ]]; then
+            channel=preview
+          else
+            echo "::error::static distribution requires vX.Y.Z or vX.Y.Z-preview.N, got '$VERSION'"
             exit 1
           fi
+          echo "RELEASE_CHANNEL=$channel" >> "$GITHUB_ENV"
           test "$(git cat-file -t "refs/tags/$VERSION")" = tag
           glade_sha="$(git rev-parse "refs/tags/$VERSION^{commit}")"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
@@ -678,7 +697,9 @@ jobs:
             cmp "$assets/$name" "dist/$VERSION/$name"
           done
           cmp "$assets/index.json" dist/index.json
-          cmp "$assets/release-manifest.json" dist/latest/release-manifest.json
+          if [[ "$RELEASE_CHANNEL" == stable ]]; then
+            cmp "$assets/release-manifest.json" dist/latest/release-manifest.json
+          fi
           (cd "dist/$VERSION" && sha256sum --check --strict SHA256SUMS.txt)
           for platform in darwin_amd64 darwin_arm64 linux_amd64 linux_arm64; do
             archive="glade_${VERSION}_${platform}.tar.gz"
@@ -712,12 +733,20 @@ jobs:
               --retry 5 --retry-all-errors --retry-delay 2 "$1" --output "$2"
           }
           fetch https://downloads.glade.sh/latest/release-manifest.json "$public/latest-release-manifest.json"
-          test "$(jq -er .version "$public/latest-release-manifest.json")" = "$VERSION"
-          cmp dist/latest/release-manifest.json "$public/latest-release-manifest.json"
           fetch "https://downloads.glade.sh/$VERSION/release-manifest.json" "$public/release-manifest.json"
           cmp "dist/$VERSION/release-manifest.json" "$public/release-manifest.json"
           fetch https://downloads.glade.sh/index.json "$public/index.json"
-          jq -e --arg version "$VERSION" '.latest == $version and any(.versions[]; .version == $version)' "$public/index.json" >/dev/null
+          if [[ "$RELEASE_CHANNEL" == stable ]]; then
+            test "$(jq -er .version "$public/latest-release-manifest.json")" = "$VERSION"
+            cmp dist/latest/release-manifest.json "$public/latest-release-manifest.json"
+            jq -e --arg version "$VERSION" '.latest == $version and any(.versions[]; .version == $version and .channel == "stable")' "$public/index.json" >/dev/null
+          else
+            # A preview must be listed, and must leave the stable pointers alone.
+            jq -e --arg version "$VERSION" '.latest != $version and any(.versions[]; .version == $version and .channel == "preview")' "$public/index.json" >/dev/null
+            test "$(jq -er .version "$public/latest-release-manifest.json")" != "$VERSION"
+            test "$(jq -er .channel "$public/latest-release-manifest.json")" = stable
+            test "$(jq -er .version "$public/latest-release-manifest.json")" = "$(jq -er .latest "$public/index.json")"
+          fi
           jq -er '.assets[].url' "dist/$VERSION/release-manifest.json" | while IFS= read -r url; do
             curl --proto '=https' --fail --silent --show-error --head --location \
               --retry 5 --retry-all-errors --retry-delay 2 "$url" >/dev/null
@@ -727,6 +756,10 @@ jobs:
         env:
           CF_PAGES_DEPLOY_HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
         run: |
+          if [[ "$RELEASE_CHANNEL" == preview ]]; then
+            echo "Preview release $VERSION does not change the site; skipping the Pages deployment"
+            exit 0
+          fi
           if [[ -z "$CF_PAGES_DEPLOY_HOOK" ]]; then
             echo "::error::Repository secret CF_PAGES_DEPLOY_HOOK is not set; add the glade-site Pages deploy hook, then rerun this job or dispatch distribute_only for $VERSION"
             exit 1

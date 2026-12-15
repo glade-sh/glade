@@ -9,7 +9,8 @@ import { publishRelease, previewBucket, releaseR2Fetch } from './release-publish
 const version = 'v1.2.3', sha = '1'.repeat(40), toolsSHA = '2'.repeat(40)
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 
-async function fixture(t, { legacy = false } = {}) {
+async function fixture(t, { legacy = false, tag = version, channel = 'stable', latest = null } = {}) {
+  const version = tag
   const root = await mkdtemp(path.join(os.tmpdir(), 'glade-publish-test-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   await mkdir(path.join(root, version))
@@ -21,7 +22,7 @@ async function fixture(t, { legacy = false } = {}) {
     await writeFile(path.join(root, version, `${name}.sha256`), `${hash(bytes)}  ./${name}\n`)
     await writeFile(path.join(root, version, `${name}.sbom.json`), '{}')
   }
-  const manifest = { schemaVersion: 2, channel: 'stable', version, assets }
+  const manifest = { schemaVersion: 2, channel, version, assets }
   const files = {
     'release-manifest.json': JSON.stringify(manifest),
     'required-ci-attestation.json': JSON.stringify({ schema_version: 1, repository: 'glade-sh/glade', sha, conclusion: 'success', event: 'push', run_id: 1, required_ci_job_id: 2 }),
@@ -32,7 +33,7 @@ async function fixture(t, { legacy = false } = {}) {
   const inventory = (await readdir(dir)).filter(name => !legacy || name.endsWith('.tar.gz'))
   const checksums = await Promise.all(inventory.map(async name => `${hash(await readFile(path.join(dir, name)))}  ./${name}\n`))
   await writeFile(path.join(dir, 'SHA256SUMS.txt'), checksums.join(''))
-  await writeFile(path.join(root, 'index.json'), JSON.stringify({ schemaVersion: 1, channel: 'stable', latest: version, versions: [{ version, manifest: `https://downloads.glade.sh/${version}/release-manifest.json` }] }))
+  await writeFile(path.join(root, 'index.json'), JSON.stringify({ schemaVersion: 1, channel: 'stable', latest: latest ?? version, versions: [{ version, channel, manifest: `https://downloads.glade.sh/${version}/release-manifest.json` }] }))
   const objects = new Map(), calls = []
   const bucket = {
     async get(key) {
@@ -155,4 +156,60 @@ test('rechecks both pointers when another publisher changes an initially identic
     return result
   }
   await assert.rejects(publishRelease(bucket, root, version, sha, toolsSHA, async () => {}), /final channel/)
+})
+
+const previewVersion = 'v1.2.4-preview.1'
+
+test('a preview publishes its directory and index but never moves latest', async t => {
+  const { root, bucket, objects, calls } = await fixture(t, { tag: previewVersion, channel: 'preview', latest: version })
+  const stableManifest = Buffer.from(JSON.stringify({ schemaVersion: 2, channel: 'stable', version }))
+  const stableIndex = Buffer.from(JSON.stringify({ schemaVersion: 1, channel: 'stable', latest: version, versions: [{ version, channel: 'stable', manifest: `https://downloads.glade.sh/${version}/release-manifest.json` }] }))
+  objects.set('latest/release-manifest.json', stableManifest)
+  objects.set('index.json', stableIndex)
+  await writeFile(path.join(root, 'index.json'), JSON.stringify({ schemaVersion: 1, channel: 'stable', latest: version, versions: [
+    { version: previewVersion, channel: 'preview', manifest: `https://downloads.glade.sh/${previewVersion}/release-manifest.json` },
+    { version, channel: 'stable', manifest: `https://downloads.glade.sh/${version}/release-manifest.json` },
+  ] }))
+  await publishRelease(bucket, root, previewVersion, sha, toolsSHA, async () => {})
+  const writes = calls.filter(([method]) => method === 'put').map(([, key]) => key)
+  assert.equal(writes.at(-1), 'index.json')
+  assert.equal(writes.includes('latest/release-manifest.json'), false)
+  assert.deepEqual(objects.get('latest/release-manifest.json'), stableManifest)
+  assert.equal(JSON.parse(objects.get('index.json')).latest, version)
+  assert.ok(objects.has(`${previewVersion}/release-manifest.json`))
+})
+
+test('a preview that would move latest is rejected before publication', async t => {
+  const { root, bucket, objects, calls } = await fixture(t, { tag: previewVersion, channel: 'preview', latest: previewVersion })
+  await assert.rejects(publishRelease(bucket, root, previewVersion, sha, toolsSHA, async () => {}), /stable latest/)
+  assert.equal(calls.some(([method]) => method === 'put'), false)
+  assert.equal(objects.size, 0)
+})
+
+test('a preview index must not replace the published stable latest', async t => {
+  const { root, bucket, objects, calls } = await fixture(t, { tag: previewVersion, channel: 'preview', latest: 'v1.2.5' })
+  objects.set('index.json', Buffer.from(JSON.stringify({ schemaVersion: 1, latest: version, versions: [] })))
+  await assert.rejects(publishRelease(bucket, root, previewVersion, sha, toolsSHA, async () => {}), /must not move the stable latest/)
+  assert.equal(calls.some(([method]) => method === 'put'), false)
+})
+
+test('a preview manifest must say preview and a stable manifest must say stable', async t => {
+  const wrongPreview = await fixture(t, { tag: previewVersion, channel: 'stable', latest: version })
+  await assert.rejects(publishRelease(wrongPreview.bucket, wrongPreview.root, previewVersion, sha, toolsSHA, async () => {}))
+  const wrongStable = await fixture(t, { channel: 'preview' })
+  await assert.rejects(publishRelease(wrongStable.bucket, wrongStable.root, version, sha, toolsSHA, async () => {}))
+})
+
+test('rejects malformed preview versions', async t => {
+  for (const bad of ['v1.2.4-preview.0', 'v1.2.4-preview', 'v1.2.4-rc.1', 'v1.2.4-preview.01']) {
+    const { root, bucket, calls } = await fixture(t)
+    await assert.rejects(publishRelease(bucket, root, bad, sha, toolsSHA, async () => {}), /vX\.Y\.Z/)
+    assert.equal(calls.length, 0)
+  }
+})
+
+test('a stable release is not replaced by an older one even when previews are indexed', async t => {
+  const { root, bucket, objects } = await fixture(t)
+  objects.set('index.json', Buffer.from(JSON.stringify({ latest: 'v1.2.4', versions: [{ version: previewVersion, channel: 'preview', manifest: 'x' }] })))
+  await assert.rejects(publishRelease(bucket, root, version, sha, toolsSHA, async () => {}), /newer/)
 })

@@ -2,7 +2,51 @@
 
 Glade releases are tagged as `vMAJOR.MINOR.PATCH`. The release workflow builds
 platform archives, CycloneDX SBOMs, and `SHA256SUMS.txt` from the tagged
-source.
+source. A candidate can also be published first as a preview, tagged
+`vMAJOR.MINOR.PATCH-preview.N` (N starts at 1); see
+[Release channels](#release-channels).
+
+## Release channels
+
+| Channel | Tag | GitHub Release | `downloads.glade.sh` | Default install |
+| --- | --- | --- | --- | --- |
+| stable | `vX.Y.Z` | latest release | version directory, `latest/`, index `.latest` | yes |
+| preview | `vX.Y.Z-preview.N` | marked prerelease, never latest | version directory and an index row with `"channel": "preview"` only | no |
+
+A preview runs the same Release workflow, with the same `Required CI`,
+Salesforce correctness, `Glade-Tools-SHA` tag trailer, provenance and SBOM
+checks as a stable release. It differs only in what it publishes. It does not
+touch `latest/release-manifest.json` or the index's `.latest`, so
+`install.sh` without options, `glade update` on a stable build, and the GitHub
+`releases/latest` fallback keep resolving the latest stable release. Previews
+sort below their release (`v0.4.3-preview.2` is older than `v0.4.3`).
+
+Previews are opt-in: `install.sh --channel preview` installs the newest one and
+`install.sh --version vX.Y.Z-preview.N` installs a specific one.
+
+### When a preview may be cut
+
+Cut a preview from a commit on `main` when all of these hold:
+
+- the release precheck passes on the exact commit;
+- the selected tests for the release's changes pass;
+- the tier S checks pass; and
+- a Fable review of the change set has no open blocking finding.
+
+A preview is not a release candidate by itself. It exists so testers can run
+the exact bits before the slower gates finish. Any change, however small,
+needs a new preview number on a new commit.
+
+### Promotion
+
+A preview is promoted to stable when the full run and the full corpus gate pass
+on the preview's exact commit. Promotion tags that same commit as `vX.Y.Z`; it
+does not rebuild from a different commit and it does not move or delete the
+preview tag. Use `scripts/release-promote.sh`
+(see [DISTRIBUTION_WORKFLOW.md](DISTRIBUTION_WORKFLOW.md#preview-releases-and-promotion)).
+If either gate fails, or any commit is needed, fix on `main` and cut the next
+preview. The `vX.Y.Z` release notes must be in the previewed commit, because
+promotion adds no commit.
 
 ## Release gate
 

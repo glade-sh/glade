@@ -32,6 +32,17 @@ curl -fsSL https://glade.sh/install.sh | env GLADE_INSTALL_DIR=/usr/local/bin GL
 curl -fsSL https://glade.sh/install.sh | env GLADE_VERSION=vX.Y.Z sh
 ```
 
+The default install is always the latest stable release. To try a preview
+(a `vX.Y.Z-preview.N` build published before its stable release), opt in:
+
+```bash
+curl -fsSL https://glade.sh/install.sh | sh -s -- --channel preview
+curl -fsSL https://glade.sh/install.sh | sh -s -- --version vX.Y.Z-preview.N
+```
+
+`glade update` on a preview build stays on the preview channel; run
+`glade update --channel stable` to return to stable.
+
 Then check the binary:
 
 ```bash
