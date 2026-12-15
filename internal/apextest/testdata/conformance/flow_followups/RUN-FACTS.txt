@@ -546,3 +546,7 @@ source_sha256:58.0:force-app/main/default/queues/FF_ProfileQueue.queue-meta.xml=
 source_sha256:58.0:force-app/main/default/queues/FF_UserQueue.queue-meta.xml=0e7562a7a1367e4d5ba34991540f64f7d2f262d7ed653beab4e95e1847d3969d
 source_sha256:58.0:other.apex=d2d3dc660125db1a19dec452f9ac014b45a86d65e8f3384bc184272eb98bb8dc
 source_sha256:58.0:sfdx-project.json=60bb1f57492f49a71339cd35e840f031f55b1e0ef4d046a14c0b917544e21008
+
+P8 API 68.0 (62 case and route pairs): NOT-CAPTURABLE. Salesforce CLI and campaign Dev Hub authentication are unavailable in this Cloud workspace. Scratch orgs created: 0. Scratch orgs deleted: 0.
+
+P8 retry 2026-12-13, API 68.0 (62 case and route pairs): NOT-CAPTURABLE. The campaign capture dry run exited before scratch creation because ops/v2/capture-v7-lib.py is absent from the ops snapshot. Dev Hubs listed: 28. Scratch orgs created: 0. Scratch orgs deleted: 0.
