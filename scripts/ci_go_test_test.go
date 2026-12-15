@@ -2762,11 +2762,24 @@ func semaPairFixture(t *testing.T) apexHistoryFixture {
 	fixture := newApexHistoryFixture(t, [2]float64{140, 139})
 	fixture.output = filepath.Join(fixture.root, "history", "sema-duration-history.json")
 	for _, dir := range fixture.shards {
-		for _, name := range []string{"plan.json", "events.json"} {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			name := entry.Name()
 			path := filepath.Join(dir, name)
 			data, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
+			}
+			// sema has Fuzz functions; model one as a top-level test through history refresh and equivalence.
+			data = bytes.ReplaceAll(data, []byte("TestHistory000"), []byte("FuzzHistory000"))
+			if name != "plan.json" && name != "events.json" {
+				if err := os.WriteFile(path, data, 0o600); err != nil {
+					t.Fatal(err)
+				}
+				continue
 			}
 			data = bytes.ReplaceAll(data, []byte(fixturePackage), []byte(semaFixturePackage))
 			if name == "events.json" {

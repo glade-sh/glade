@@ -2039,7 +2039,7 @@ PREFIX = sys.argv[3]
 EXPECTED_COUNT = int(sys.argv[4])
 SHARD_COUNT = int(sys.argv[5])
 SCRIPT = sys.argv[7]
-TEST_NAME = re.compile(r"Test[A-Za-z0-9_]*\Z")
+TEST_NAME = re.compile(r"(?:Test|Fuzz)[A-Za-z0-9_]*\Z")
 MAX_MILLIS = (1 << 63) - 1
 include_deferred = ((PACKAGE == "github.com/glade-sh/glade/internal/apextest"
                      and os.environ.get("CI_APEXTEST_HISTORY_COMPLETE") == "1")
