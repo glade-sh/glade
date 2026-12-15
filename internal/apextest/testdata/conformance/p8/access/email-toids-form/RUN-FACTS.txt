@@ -1,0 +1,9 @@
+P8 CAP-NOW row 49 | email-toids-form
+Salesforce Developer scratch org. Captured 2026-12-12 UTC.
+Route anonymous. API 50.0 through 68.0 inclusive.
+Two runs per API. Identical observations share one row.
+TSV columns follow email_relation_version_boundaries/org.tsv.
+The synchronous insert and matching-version Queueable use the EmailMessage constructor with ToIds typed as List<String>. Controls supply one address, one valid scratch user ID, and an empty list. ToAddress and FromAddress use synthetic reserved addresses. The Queueable writes its final insert result or exact caught exception to a synthetic result object.
+APIs 67.0 and 68.0 contain independently captured synchronous and Queueable results. Recipient and job IDs are represented by controls or excluded from emitted values.
+Queueable sampling at 67.0, 68.0 was repeated after granting the admin access to the synthetic result sink. The EmailMessage probe source and API remained the same.
+Scratch org deletion verified by successful deletion and absence from the Salesforce CLI auth inventory.

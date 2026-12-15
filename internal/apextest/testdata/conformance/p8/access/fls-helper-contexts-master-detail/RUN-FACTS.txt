@@ -1,0 +1,9 @@
+P8 CAP-NOW row 172 | fls-helper-contexts-master-detail
+Salesforce Developer scratch org. Captured 2026-12-12 UTC.
+Route istest. API 50.0 through 68.0 inclusive.
+Two runs per API. Identical observations share one row.
+TSV columns follow g2p_fls/org.tsv.
+A per-version before-insert trigger on the master-detail child calls isAccessible on the Account hidden field and on the child text field, in that order. The admin has explicit visibility on both fields. The Standard User has no field grants.
+Each synchronous Apex test ran its own controls and returned their JSON in a deliberate assertion. Test DML rolled back.
+The initial runs at 67.0 and 68.0 returned System.SecurityException: Access to entity 'P8Child__c' denied. A follow-up granted only the object access needed to reach the trigger, without any field grants, and repeated both APIs twice.
+Scratch org deletion verified by successful deletion and absence from the Salesforce CLI auth inventory.

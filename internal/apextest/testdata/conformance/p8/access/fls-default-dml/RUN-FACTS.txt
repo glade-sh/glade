@@ -1,0 +1,8 @@
+P8 CAP-NOW row 50 | fls-default-dml
+Salesforce Developer scratch org. Captured 2026-12-12 UTC.
+Route anonymous. API 50.0 through 68.0 inclusive.
+Two runs per API. Identical observations share one row.
+TSV columns follow dotfix_fls_followups/org.tsv.
+An Account text field receives no grant for the Standard User. The admin and restricted controls insert with Name only. The restricted candidate sets Name and the hidden text field. All inserts use default DML syntax.
+Salesforce rejects System.runAs in anonymous Apex. A runAs exception is the route observation. The in-block operation was unreachable when that exception occurred.
+Scratch org deletion verified by successful deletion and absence from the Salesforce CLI auth inventory.

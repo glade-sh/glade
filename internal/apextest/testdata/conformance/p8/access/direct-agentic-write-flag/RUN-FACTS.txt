@@ -1,0 +1,8 @@
+P8 CAP-NOW row 168 | direct-agentic-write-flag
+Salesforce Developer scratch org. Captured 2026-12-12 UTC.
+Route anonymous. API 50.0 through 68.0 inclusive.
+Two runs per API. Identical observations share one row.
+TSV columns follow object_permissions_schema_qualified_token/org.tsv.
+The probe checks both describe field maps for PermissionsAllowDirectAgenticWriteMode. PermissionSet.Name is the positive control and P8MadeUpPermissionFlag is the negative control.
+67.0 PermissionSet=False, Profile=False. 68.0 PermissionSet=True, Profile=True.
+Scratch org deletion verified by successful deletion and absence from the Salesforce CLI auth inventory.
