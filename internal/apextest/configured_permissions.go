@@ -201,7 +201,7 @@ func seedProjectMutingPermissionSet(org *storage.OrgState, p project.Project, na
 	}
 	generator := storage.NewStandardIDGenerator()
 	generator.Sequences = org.IDSequences
-	id, err := generator.Next("MutingPermissionSet")
+	id, err := generator.NextUnoccupied("MutingPermissionSet", state.Records)
 	if err != nil {
 		return "", false
 	}

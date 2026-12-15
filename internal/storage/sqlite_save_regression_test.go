@@ -59,6 +59,9 @@ func TestSQLiteSaveDeltaRewritesUntouchedRecordsWithDeleteEffects(t *testing.T) 
 		foreign key (object_name, id) references RECORDS(object_name, id) on delete cascade
 	);
 	insert into delete_effects select object_name, id from records`
+	const emptyRestrictDDL = `create table empty_restrict (
+		name text references object_definitions(name) on delete restrict
+	);`
 	for _, tc := range []struct {
 		name string
 		ddl  string
@@ -72,6 +75,16 @@ func TestSQLiteSaveDeltaRewritesUntouchedRecordsWithDeleteEffects(t *testing.T) 
 		{
 			name: "foreign key cascade with shadowed pragma",
 			ddl:  `create table pragma_foreign_key_list (unused); ` + cascadeDDL,
+			want: 0,
+		},
+		{
+			name: "foreign key cascade with empty restrict child",
+			ddl:  emptyRestrictDDL + cascadeDDL,
+			want: 0,
+		},
+		{
+			name: "foreign key cascade with empty restrict child and shadowed pragma",
+			ddl:  `create table pragma_foreign_key_list (unused); ` + cascadeDDL + `; ` + emptyRestrictDDL,
 			want: 0,
 		},
 		{
@@ -127,6 +140,11 @@ func TestSQLiteSaveDeltaRewritesUntouchedRecordsWithDeleteEffects(t *testing.T) 
 }
 
 func TestSQLiteSaveDeltaPreservesUntouchedRecords(t *testing.T) {
+	const emptyMixedChildDDL = `create table children (
+		object_name text, id text, name text,
+		foreign key (object_name, id) references records(object_name, id) on delete restrict,
+		foreign key (name) references object_definitions(name) on delete no action
+	);`
 	for _, tc := range []struct {
 		name          string
 		ddl           string
@@ -169,6 +187,21 @@ func TestSQLiteSaveDeltaPreservesUntouchedRecords(t *testing.T) {
 			);
 			insert into children select object_name, id from records`,
 		},
+		{
+			name: "empty restrict child without other foreign keys",
+			ddl: `create table children (
+				object_name text, id text,
+				foreign key (object_name, id) references RECORDS(object_name, id) on delete restrict
+			)`,
+		},
+		{
+			name: "empty restrict and no action child",
+			ddl:  emptyMixedChildDDL,
+		},
+		{
+			name: "empty restrict and no action child with shadowed pragma",
+			ddl:  `create table pragma_foreign_key_list (unused); ` + emptyMixedChildDDL,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			store := openSQLiteSaveTest(t, "")
@@ -204,6 +237,100 @@ func TestSQLiteSaveDeltaPreservesUntouchedRecords(t *testing.T) {
 				if children != 2 {
 					t.Fatalf("children after save = %d, want 2", children)
 				}
+			}
+		})
+	}
+}
+
+// A rewrite needed for a populated CASCADE child must still keep the values
+// of columns outside the save on untouched rows, as the delta does.
+func TestSQLiteSaveDeltaCascadeRewriteKeepsUntouchedColumns(t *testing.T) {
+	const cascadeDDL = `create table delete_effects (
+		object_name text, id text,
+		foreign key (object_name, id) references RECORDS(object_name, id) on delete cascade
+	);
+	insert into delete_effects select object_name, id from records`
+	const emptyRestrictDDL = `create table empty_restrict (
+		name text references object_definitions(name) on delete restrict
+	);`
+	for _, tc := range []struct{ name, ddl string }{
+		{name: "foreign key cascade", ddl: cascadeDDL},
+		{name: "foreign key cascade with empty restrict child", ddl: emptyRestrictDDL + cascadeDDL},
+		{
+			name: "foreign key cascade with empty restrict child and shadowed pragma",
+			ddl:  `create table pragma_foreign_key_list (unused); create table pragma_table_info (unused); ` + cascadeDDL + `; ` + emptyRestrictDDL,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := openSQLiteSaveTest(t, "")
+			if err := store.Save(sqliteBenchmarkOrg(2)); err != nil {
+				t.Fatal(err)
+			}
+			execSQLiteSaveTest(t, store, `alter table records add column custom_note text;
+				update records set custom_note = 'keep me';
+				alter table object_definitions add column "definition ""note""" text;
+				update object_definitions set "definition ""note""" = 'keep definition'`)
+			execSQLiteSaveTest(t, store, tc.ddl)
+
+			before, err := store.LoadForSave()
+			if err != nil {
+				t.Fatal(err)
+			}
+			after := before.Clone()
+			after.APIVersion = "67.0"
+			changed := sqliteBenchmarkRecord(1)
+			changed.Fields["Name"] = StringValue("Changed")
+			account := after.Objects["Account"]
+			account.PutRecord(changed.ID, changed)
+			after.Objects["Account"] = account
+			if err := store.SaveDelta(before, after); err != nil {
+				t.Fatal(err)
+			}
+			var effects int
+			if err := store.db.QueryRow(`select count(*) from delete_effects`).Scan(&effects); err != nil {
+				t.Fatal(err)
+			}
+			if effects != 0 {
+				t.Fatalf("delete effects table has %d rows, want 0", effects)
+			}
+			notes := make(map[string]sql.NullString)
+			rows, err := store.db.Query(`select id, custom_note from records`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rows.Close()
+			for rows.Next() {
+				var id string
+				var note sql.NullString
+				if err := rows.Scan(&id, &note); err != nil {
+					t.Fatal(err)
+				}
+				notes[id] = note
+			}
+			if err := rows.Err(); err != nil {
+				t.Fatal(err)
+			}
+			untouched := sqliteBenchmarkRecord(0).ID
+			if note := notes[string(untouched)]; len(notes) != 2 || !note.Valid || note.String != "keep me" {
+				t.Fatalf("custom notes = %v, want 'keep me' on untouched record %s", notes, untouched)
+			}
+			// The delta rewrites a changed record, dropping columns it does not own.
+			if note := notes[string(changed.ID)]; note.Valid {
+				t.Fatalf("changed record kept custom note %q", note.String)
+			}
+			var definitionNote sql.NullString
+			if err := store.db.QueryRow(`select "definition ""note""" from object_definitions where name = 'Account'`).Scan(&definitionNote); err != nil {
+				t.Fatal(err)
+			}
+			if !definitionNote.Valid || definitionNote.String != "keep definition" {
+				t.Fatalf("definition note = %#v, want 'keep definition'", definitionNote)
+			}
+			var version string
+			if err := store.db.QueryRow(`select value from org_meta where key = 'apiVersion'`).Scan(&version); err != nil {
+				t.Fatal(err)
+			}
+			if version != after.APIVersion {
+				t.Fatalf("API version = %q, want %q", version, after.APIVersion)
 			}
 		})
 	}

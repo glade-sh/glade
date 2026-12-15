@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Project setup loaders preserve fixture rows whose generated IDs were reassigned after a collision.
+- SQLite delta saves honor cascade effects when an unrelated RESTRICT child table is empty.
 - REST describes at APIs 62.0 and 67.0 return the captured scalar facets for
   catalog fields in the covered Developer profiles, including appointment
   bundle multiselects. At API 62.0, plain Developer describes return the

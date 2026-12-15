@@ -319,6 +319,155 @@ func TestApplyFixtureReservesIDsBeforeGenerating(t *testing.T) {
 	}
 }
 
+func TestSeedFixturesUpdatesRetriedProfileAcrossFiles(t *testing.T) {
+	const first = `{"objects":[
+		{"name":"Profile","records":[
+			{"id":"00e000000001001","fields":{"Name":{"kind":"string","string":"Occupied"}}},
+			{"alias":"linked","fields":{"Name":{"kind":"string","string":"Original"}}}
+		]},
+		{"name":"User","records":[{"id":"005000000000001","fieldRefs":{"ProfileId":"Profile.linked"}}]}
+	]}`
+	const second = `{"objects":[
+		{"name":"Profile","records":[
+			{"id":"00e000000001002","fields":{"Name":{"kind":"string","string":"Updated"}}}
+		]}
+	]}`
+	var fixtures []Fixture
+	for _, input := range []string{first, second} {
+		fixture, err := ReadFixture(strings.NewReader(input))
+		if err != nil {
+			t.Fatal(err)
+		}
+		fixtures = append(fixtures, fixture)
+	}
+	org := NewOrgState()
+	// Make the collision come from the first fixture, independent of seeded rows.
+	EnsureStandardObject(&org, "Profile")
+	org.IDSequences["Profile"] = 46_656 // Base-36 1000.
+	profileCount := len(org.Objects["Profile"].Records)
+	if index, err := SeedFixtures(&org, fixtures); err != nil {
+		t.Fatalf("fixture %d: %v", index, err)
+	}
+	profiles := org.Objects["Profile"].Records
+	profileID := org.Objects["User"].Records["005000000000001"].Fields["ProfileId"].ID
+	if name := profiles[profileID].Fields["Name"].String; profileID != "00e000000001002" || name != "Updated" {
+		t.Fatalf("user links to profile %q named %q, want updated profile 00e000000001002", profileID, name)
+	}
+	if got := len(profiles) - profileCount; got != 2 {
+		t.Fatalf("fixture added %d profiles, want 2", got)
+	}
+	if got := profiles["00e000000001001"].Fields["Name"].String; got != "Occupied" {
+		t.Fatalf("original occupant name = %q, want Occupied", got)
+	}
+	if got := org.IDSequences["Profile"]; got != 46_657 {
+		t.Fatalf("saved Profile sequence = %d, want 46657", got)
+	}
+}
+
+// Every setup object whose loader skips occupied IDs keeps the retried
+// fixture row on the next ID, so a later file can update it by that ID and
+// an alias reference follows the update (PermissionSetAssignment covers the
+// reference case).
+func TestSeedFixturesUpdatesRetriedSetupRowsAcrossFiles(t *testing.T) {
+	for _, objectName := range []string{
+		"CustomPermission", "FieldPermissions", "MutingPermissionSet", "ObjectPermissions",
+		"PermissionSet", "PermissionSetAssignment", "PermissionSetGroup", "UserLicense",
+	} {
+		t.Run(objectName, func(t *testing.T) {
+			prefix := StandardKeyPrefix(objectName)
+			occupied, updated := ID(prefix+"000000001001"), ID(prefix+"000000001002")
+			first := Fixture{Objects: []FixtureObject{{Name: objectName, Records: []FixtureRecord{
+				{ID: occupied, Fields: map[string]Value{"Description": StringValue("Occupied")}},
+				{Alias: "linked", Fields: map[string]Value{"Description": StringValue("Original")}},
+			}}}}
+			if objectName == "PermissionSet" {
+				first.Objects = append(first.Objects, FixtureObject{Name: "PermissionSetAssignment", Records: []FixtureRecord{
+					{ID: "0Pa000000000001", FieldRefs: map[string]string{"PermissionSetId": "PermissionSet.linked"}},
+				}})
+			}
+			second := Fixture{Objects: []FixtureObject{{Name: objectName, Records: []FixtureRecord{
+				{ID: updated, Fields: map[string]Value{"Description": StringValue("Updated")}},
+			}}}}
+			org := NewOrgState()
+			EnsureStandardObject(&org, objectName)
+			org.IDSequences[objectName] = 46_656 // Base-36 1000.
+			count := len(org.Objects[objectName].Records)
+			if index, err := SeedFixtures(&org, []Fixture{first, second}); err != nil {
+				t.Fatalf("fixture %d: %v", index, err)
+			}
+			records := org.Objects[objectName].Records
+			if got := records[updated].Fields["Description"].String; got != "Updated" {
+				t.Fatalf("retried row %q has description %q, want Updated", updated, got)
+			}
+			if got := len(records) - count; got != 2 {
+				t.Fatalf("fixtures added %d rows, want 2", got)
+			}
+			if got := records[occupied].Fields["Description"].String; got != "Occupied" {
+				t.Fatalf("original occupant description = %q, want Occupied", got)
+			}
+			if got := org.IDSequences[objectName]; got != 46_657 {
+				t.Fatalf("saved %s sequence = %d, want 46657", objectName, got)
+			}
+			if objectName == "PermissionSet" {
+				assignment := org.Objects["PermissionSetAssignment"].Records["0Pa000000000001"]
+				if got := assignment.Fields["PermissionSetId"].ID; got != updated {
+					t.Fatalf("assignment links to permission set %q, want updated %q", got, updated)
+				}
+			}
+		})
+	}
+}
+
+func TestFixtureRetriesPreserveSetupLoaderIDs(t *testing.T) {
+	for _, objectName := range []string{
+		"CustomPermission", "FieldPermissions", "MutingPermissionSet", "ObjectPermissions",
+		"PermissionSet", "PermissionSetAssignment", "PermissionSetGroup", "Profile", "UserLicense",
+	} {
+		t.Run(objectName, func(t *testing.T) {
+			org := NewOrgState()
+			EnsureStandardObject(&org, objectName)
+			// Start past the built-in seed IDs so the collision comes from
+			// the fixture and the next cursor is available to the loader.
+			org.IDSequences[objectName] = 50_000
+			loader := NewStandardIDGenerator()
+			loader.Sequences = copySequences(org.IDSequences)
+			first, err := loader.Next(objectName)
+			if err != nil {
+				t.Fatal(err)
+			}
+			retried, err := loader.Next(objectName)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fixture := Fixture{Objects: []FixtureObject{{Name: objectName, Records: []FixtureRecord{
+				{ID: first},
+				{Fields: map[string]Value{"Description": StringValue("Imported fixture row")}},
+			}}}}
+			if err := ApplyFixture(&org, fixture); err != nil {
+				t.Fatal(err)
+			}
+			object := org.Objects[objectName]
+			if got := object.Records[retried].Fields["Description"].String; got != "Imported fixture row" {
+				t.Fatalf("retried row %q has description %q, want the imported row", retried, got)
+			}
+			if got, want := org.IDSequences[objectName], uint64(50_001); got != want {
+				t.Fatalf("saved sequence = %d, want %d", got, want)
+			}
+
+			// Project setup loaders allocate from the saved cursor and write
+			// the new row directly under the allocated ID.
+			loader.Sequences = copySequences(org.IDSequences)
+			id, err := loader.NextUnoccupied(objectName, object.Records)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if IDsEqual(id, first) || IDsEqual(id, retried) {
+				t.Fatalf("setup loader allocated occupied ID %q", id)
+			}
+		})
+	}
+}
+
 func TestApplyFixtureKeepsReseededRecordType(t *testing.T) {
 	recordType := func(id ID, name string) FixtureObject {
 		return FixtureObject{Name: "RecordType", Records: []FixtureRecord{{ID: id, Fields: map[string]Value{"Name": StringValue(name)}}}}
