@@ -4238,15 +4238,27 @@ exit "$rc"
 	if err := os.WriteFile(renderer, []byte("#!/usr/bin/env bash\ncat >/dev/null\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	// The package inventory query goes straight to CI_GO_COMMAND. Record each
+	// one so tests can pin how many a single local-release invocation makes.
+	countingGo := filepath.Join(dir, "countinggo")
+	countingScript := `#!/usr/bin/env bash
+if [[ "$1" == list && "$2" == -f ]]; then echo query >> "$FIXTURE_LIST_QUERIES"; fi
+exec "$FIXTURE_REAL_GO" "$@"
+`
+	if err := os.WriteFile(countingGo, []byte(countingScript), 0o700); err != nil {
+		t.Fatal(err)
+	}
 	cmd := exec.Command("bash", "ci-go-test.sh", "local-release")
 	cmd.Env = append(os.Environ(),
 		"PATH="+dir+":"+os.Getenv("PATH"),
 		"FIXTURE_CALLS="+calls,
+		"FIXTURE_LIST_QUERIES="+filepath.Join(dir, "list-queries"),
+		"FIXTURE_REAL_GO="+realGoCommand(t),
 		"FIXTURE_FAIL_PACKAGE="+failPackage,
 		"FIXTURE_REPO_ROOT="+filepath.Clean(".."),
 		"FIXTURE_APEX_TESTS="+fixtureApexTests,
 		"FIXTURE_FAIL_APEX_TEST="+failApexTest,
-		"CI_GO_COMMAND="+realGoCommand(t),
+		"CI_GO_COMMAND="+countingGo,
 		"CI_TESTLOG_RENDERER="+renderer,
 		"CI_LOCAL_RELEASE_ARTIFACT_DIR="+artifacts,
 		"CI_GO_TEST_HEARTBEAT_SECONDS=1",
@@ -4260,10 +4272,41 @@ exit "$rc"
 	return string(out), err, string(callData), artifacts
 }
 
+// A nested local-release (for example the one the scripts package fixture
+// starts) must list packages itself, so the inventory may be handed only to
+// the Apex shard launches and never exported to every descendant.
+func TestCILocalReleaseInventoryScopedToApexShardLaunches(t *testing.T) {
+	data, err := os.ReadFile("ci-go-test.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := string(data)
+	if strings.Contains(script, "export CI_LOCAL_RELEASE_INVENTORY") {
+		t.Fatal("ci-go-test.sh exports the package inventory to every descendant")
+	}
+	start := strings.Index(script, "run_local_release_apex() {")
+	end := strings.Index(script, "run_local_release() {")
+	if start < 0 || end < start {
+		t.Fatal("cannot locate run_local_release_apex")
+	}
+	apex := script[start:end]
+	launch := strings.Index(apex, "CI_LOCAL_RELEASE_INVENTORY_FILE=")
+	child := strings.Index(apex, `bash "${script_dir}/ci-go-test.sh" local-release-lane`)
+	if launch < 0 || child < launch || !strings.Contains(apex[launch:child], "CI_LOCAL_RELEASE_INVENTORY_OWNER=") {
+		t.Fatal("apex shard launch does not scope the inventory to its own command")
+	}
+}
+
 func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 	out, err, calls, artifacts := runLocalReleaseFixture(t, "auto", "")
 	if err != nil {
 		t.Fatalf("local-release failed: %v\n%s", err, out)
+	}
+	// One invocation lists the packages once and shares that inventory with
+	// every lane and shard; the live list below is the independent check.
+	queries, readErr := os.ReadFile(filepath.Join(filepath.Dir(artifacts), "list-queries"))
+	if readErr != nil || strings.Count(string(queries), "query") != 1 {
+		t.Fatalf("package inventory queries = %q (%v), want exactly 1", queries, readErr)
 	}
 	packagesCommand := exec.Command("go", "list", "./...")
 	packagesCommand.Dir = filepath.Clean("..")

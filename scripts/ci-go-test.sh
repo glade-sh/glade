@@ -383,6 +383,24 @@ testlog_artifact() {
 	printf '%s/%s-%s.json\n' "${CI_GO_TEST_ARTIFACT_DIR:-ci-artifacts/go-test}" "${kind}" "${name}"
 }
 
+# A local-release parent publishes the one package inventory it just listed so
+# the Apex shard processes it starts do not list again. It is honored only
+# while the publishing process is alive and is one of our ancestors, so an
+# inventory from an earlier run can never be reused.
+shared_package_inventory_valid() {
+	local owner="${CI_LOCAL_RELEASE_INVENTORY_OWNER:-}"
+	[[ "${owner}" =~ ^[0-9]+$ && -n "${CI_LOCAL_RELEASE_INVENTORY_FILE:-}" && -f "${CI_LOCAL_RELEASE_INVENTORY_FILE}" ]] || return 1
+	local pid="$$"
+	while [[ -n "${pid}" && "${pid}" -gt 1 ]]; do
+		if [[ "${pid}" == "${owner}" ]]; then
+			kill -0 "${owner}" 2>/dev/null
+			return
+		fi
+		pid="$(ps -o ppid= -p "${pid}" 2>/dev/null | tr -d '[:space:]')"
+	done
+	return 1
+}
+
 load_package_lanes() {
 	if [[ -n "${package_lane_rows}" ]]; then
 		return
@@ -390,7 +408,11 @@ load_package_lanes() {
 	local go_command="${CI_GO_COMMAND:-go}"
 	package_map_temp="$(mktemp "${TMPDIR:-/tmp}/glade-ci-packages.XXXXXX")"
 	package_test_metadata_temp="$(mktemp "${TMPDIR:-/tmp}/glade-ci-package-tests.XXXXXX")"
-	(cd "${repo_root}" && "${go_command}" list -f '{{.ImportPath}}{{printf "\t"}}{{if or .TestGoFiles .XTestGoFiles}}has-tests{{else}}no-tests{{end}}' ./...) >"${package_test_metadata_temp}"
+	if shared_package_inventory_valid; then
+		cp -- "${CI_LOCAL_RELEASE_INVENTORY_FILE}" "${package_test_metadata_temp}"
+	else
+		(cd "${repo_root}" && "${go_command}" list -f '{{.ImportPath}}{{printf "\t"}}{{if or .TestGoFiles .XTestGoFiles}}has-tests{{else}}no-tests{{end}}' ./...) >"${package_test_metadata_temp}"
+	fi
 	awk -F '\t' 'NF == 2 && ($2 == "has-tests" || $2 == "no-tests") { print $1; next } { exit 1 }' "${package_test_metadata_temp}" >"${package_map_temp}"
 	package_lane_rows="$(cd "${repo_root}" && "${go_command}" run ./scripts/internal/cishard --package-manifest "${script_dir}/ci-package-lanes.json" --packages "${package_map_temp}")"
 }
@@ -1429,7 +1451,8 @@ run_local_release_apex() {
 	while [[ "${next}" -lt "${shards}" || "${#active[@]}" -gt 0 ]]; do
 		while [[ "${failed}" -eq 0 && "${next}" -lt "${shards}" && "${#active[@]}" -lt "${jobs}" ]]; do
 			mkdir -p "${artifact_root}/apex-${next}"
-			CI_LOCAL_RELEASE_ARTIFACT_DIR="${artifact_root}" CI_LOCAL_RELEASE_APEX_SHARDS="${shards}" \
+			CI_LOCAL_RELEASE_INVENTORY_FILE="${package_test_metadata_temp}" CI_LOCAL_RELEASE_INVENTORY_OWNER="$$" \
+				CI_LOCAL_RELEASE_ARTIFACT_DIR="${artifact_root}" CI_LOCAL_RELEASE_APEX_SHARDS="${shards}" \
 				GOMAXPROCS="${gomaxprocs}" CI_LOCAL_RELEASE_APEX_TIMEOUT="${shard_timeout}" \
 				CI_TESTLOG_RENDERER="${testlog_renderer_path}" \
 				bash "${script_dir}/ci-go-test.sh" local-release-lane "apex-${next}" >"${artifact_root}/apex-${next}.log" 2>&1 &
@@ -1490,6 +1513,9 @@ run_local_release() {
 	mkdir -p "${artifact_root}"
 	printf '[ci] local release lanes: jobs=1 artifact_dir=%s\n' "${artifact_root}"
 	run_vet
+	# One package inventory for this invocation, handed only to the Apex shard
+	# launches; independent nested invocations list for themselves.
+	load_package_lanes
 	run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
 	local cliui_timeout
 	cliui_timeout="$(local_release_cliui_timeout)" || return 2
