@@ -118,6 +118,9 @@ func TestJSONKeepsChildProcessDiagnosticsOnStderr(t *testing.T) {
 		t.Cleanup(func() { http.DefaultTransport = previous })
 		http.DefaultTransport = roundTripFunc(func(r *http.Request) (*http.Response, error) {
 			body := `{}`
+			if r.URL.Path == "/services/oauth2/userinfo" {
+				body = gladeUserinfoFixture
+			}
 			if r.URL.Path == "/services/oauth2/token" {
 				body = `{"access_token":"issued-example"}`
 			}

@@ -109,6 +109,11 @@ func TestCLIHelperRedirection(t *testing.T) {
 		}
 	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/services/oauth2/userinfo" {
+			// The org status probe requires the userinfo body a Glade server writes.
+			fmt.Fprint(w, `{"user_id":"fixture-user","organization_id":"fixture-org","profile":"http://127.0.0.1:1789/id/fixture-org/fixture-user"}`)
+			return
+		}
 		fmt.Fprintf(w, `{"access_token":%q}`, secret)
 	}))
 	defer srv.Close()

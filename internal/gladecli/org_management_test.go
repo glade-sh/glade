@@ -53,7 +53,7 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 		case "/services/oauth2/token":
 			_, _ = io.WriteString(w, `{"access_token":"fixture-issued-token"}`)
 		case "/services/oauth2/userinfo":
-			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, gladeUserinfoFixture)
 		default:
 			t.Errorf("unexpected management route %s", r.URL.Path)
 		}
@@ -156,7 +156,7 @@ func TestOrgManagementNegotiatesHTTP2(t *testing.T) {
 		case "/services/oauth2/token":
 			_, _ = w.Write([]byte(`{"access_token":"fixture"}`))
 		case "/services/oauth2/userinfo":
-			w.WriteHeader(http.StatusNoContent)
+			_, _ = io.WriteString(w, gladeUserinfoFixture)
 		default:
 			http.NotFound(w, r)
 		}

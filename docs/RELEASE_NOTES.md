@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `glade org status` and `glade org auth` require a Glade userinfo response to
+  recognize a running local org, including after a redirect.
 - The home page draws the Glade contours on first paint and keeps them in
   place until the animation is ready.
 
