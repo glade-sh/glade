@@ -15,6 +15,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestTuneExecGC(t *testing.T) {
@@ -151,13 +153,16 @@ func TestCLIHelperRedirection(t *testing.T) {
 				}
 				run := func(argv []string, env ...string) ([]byte, []byte) {
 					shell := append([]string{"-c", `: >output; ` + tc.redirect, "redirect"}, argv...)
-					cmd := exec.CommandContext(t.Context(), "/bin/sh", shell...)
+					ctx, cancel := context.WithTimeout(t.Context(), testutil.Deadline(20*time.Second))
+					defer cancel()
+					cmd := exec.CommandContext(ctx, "/bin/sh", shell...)
+					cmd.WaitDelay = time.Second
 					cmd.Dir = t.TempDir()
 					cmd.Env = append(cmd.Environ(), env...)
-					cmd.Env = append(cmd.Env, "PTY_RUN="+ptyRun)
+					cmd.Env = append(cmd.Env, "PTY_RUN="+ptyRun(testutil.Deadline(15*time.Second)))
 					pipe, err := cmd.CombinedOutput()
 					if err != nil {
-						t.Fatal(err)
+						t.Fatalf("redirected command: %v\n%s", err, pipe)
 					}
 					file, err := os.ReadFile(filepath.Join(cmd.Dir, "output"))
 					if err != nil {
@@ -183,13 +188,49 @@ func TestCLIHelperRedirection(t *testing.T) {
 	}
 }
 
+func TestPTYRunDeadline(t *testing.T) {
+	python, err := exec.LookPath("python3")
+	if err != nil || runtime.GOOS == "windows" {
+		t.Skip("pty fixture needs Unix and python3")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), testutil.Deadline(5*time.Second))
+	defer cancel()
+	child := `import signal; print("pty child ready", flush=True); signal.pause()`
+	cmd := exec.CommandContext(ctx, python, "-c", ptyRun(testutil.Deadline(time.Second)), python, "-c", child)
+	cmd.WaitDelay = time.Second
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 ||
+		!strings.Contains(string(out), "pty child ready") || !strings.Contains(string(out), "pty fixture deadline exceeded") {
+		t.Fatalf("pty runner did not report a deadline: %v\n%s", err, out)
+	}
+}
+
 // ptyRun runs argv on a fresh pty and exits with its status. It replaces
 // pty.spawn, which never returns on macOS system Python 3.9 when stdin is
 // already at EOF because its select loop keeps polling the closed stdin.
-const ptyRun = `import os, pty, sys
+func ptyRun(timeout time.Duration) string {
+	return fmt.Sprintf("fixture_timeout = %g\n", timeout.Seconds()) + ptyRunScript
+}
+
+const ptyRunScript = `import os, pty, signal, sys
 pid, fd = pty.fork()
 if pid == 0:
     os.execvp(sys.argv[1], sys.argv[1:])
+
+def deadline(*_):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        # The child may not have reached its new session yet.
+        try: os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+    try: os.waitpid(pid, 0)
+    except ChildProcessError: pass
+    sys.exit("pty fixture deadline exceeded")
+
+signal.signal(signal.SIGALRM, deadline)
+signal.setitimer(signal.ITIMER_REAL, fixture_timeout)
 while True:
     try:
         data = os.read(fd, 65536)
@@ -198,5 +239,7 @@ while True:
     if not data:
         break
     os.write(1, data)
-sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+_, status = os.waitpid(pid, 0)
+signal.setitimer(signal.ITIMER_REAL, 0)
+sys.exit(os.waitstatus_to_exitcode(status))
 `

@@ -28,6 +28,14 @@ with tempfile.TemporaryDirectory() as tmp:
    assert (r.returncode==0)==valid,(package,name,cause,r.stdout,r.stderr)
    if valid:
     data=json.loads(summary.read_text()); assert len(data['deferred'])==1 and data['deferred'][0]['test']==name,data
+ # A passing leaf is stale only when its exact identity is still in the ledger.
+ for name,valid in [(registered[0],False), (registered[0]+'/neighbor',True)]:
+  rows=[dict(Action='pass',Package=pkg,Test=name),dict(Action='pass',Package=pkg)]
+  events.write_text(''.join(json.dumps(row)+'\n' for row in rows)); metadata.write_text(pkg+'\thas-tests\n')
+  r=subprocess.run(['bash',str(script),'package-summary','apextest','fixture',str(events),str(summary),str(metadata),pkg],capture_output=True,text=True)
+  assert (r.returncode==0)==valid,(name,r.stdout,r.stderr)
+  if not valid:
+   assert 'stale Apex native gap' in r.stderr and name in r.stderr,r.stderr
  # With an empty live ledger no previously registered gap is accepted.
  ledger.write_text('[]')
  rows=[dict(Action='output',Package=pkg,Test=registered[0],Output='    fixture_test.go:23: '+reason+'\n'),dict(Action='skip',Package=pkg,Test=registered[0]),dict(Action='pass',Package=pkg)]

@@ -157,8 +157,9 @@ it alongside another broad suite on the same host.
 `scripts/ci-local-all` runs the jobs behind `Required CI` without GitHub
 Actions, with the same shard counts: apextest 16, vm 3, gladecli 2, sema 2,
 LWC compile 8 and Visualforce 4. It needs Go with CGO, Node 22, actionlint,
-the CodeQL CLI and Go query packs, and Playwright Chromium. A missing tool is
-`SKIP-ENV`, which exits nonzero. Shards run serially unless `--jobs N` is set.
+the CodeQL CLI and Go query packs, and the Playwright Chromium system libraries.
+The runner installs the matching Chromium and exits nonzero when it reports a
+missing tool as `SKIP-ENV`. Shards run serially unless `--jobs N` is set.
 
 ## Hosted CI
 

@@ -116,21 +116,64 @@ class LocalAllTest(unittest.TestCase):
             self.assertEqual(r.results['bad'][0], 'FAIL')
             self.assertIn('error: sample', runner.first_failure(r.results['bad'][1]))
 
-    def capture_plan(self, root):
+    def test_command_uses_gate_umask(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            r = runner.Runner(root, 1)
+            old = os.umask(0o077)
+            try:
+                r.command('umask', [sys.executable, '-c', 'import pathlib, sys; pathlib.Path(sys.argv[1]).touch()',
+                                    str(root / 'artifact')])
+            finally:
+                os.umask(old)
+            self.assertEqual(r.results['umask'][0], 'PASS')
+            self.assertEqual((root / 'artifact').stat().st_mode & 0o777, 0o644)
+
+    def capture_plan(self, root, statuses=None, browsers_missing=()):
         r = runner.Runner(root, 1)
         r.go = r.node = True
-        r.browser_available = lambda package: True
+        r.browser_available = lambda package: package not in browsers_missing
+        statuses = statuses or {}
         calls = {}
         def command(name, cmd, **kwargs):
             calls[name] = (cmd, kwargs)
             log = root / (name + '.log')
             log.write_text('fake pass\n')
-            r.results[name] = ('PASS', log)
+            r.results[name] = (statuses.get(name, 'PASS'), log)
         def shell(name, script, **kwargs):
             command(name, script, **kwargs)
         r.command, r.shell = command, shell
         r.run()
         return calls
+
+    def test_browser_setup_uses_candidate_lockfiles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            calls = self.capture_plan(pathlib.Path(directory), {'playwright-runtime': 'FAIL'})
+        for prefix, label in [('lwcruntime', 'runtime'), ('site', 'site')]:
+            install = 'playwright-' + label
+            npm = 'npm-ci-' + label
+            self.assertEqual(calls[npm][0], ['npm', 'ci', '--include=dev', '--prefix', prefix])
+            self.assertIn(install, calls)
+            self.assertLess(list(calls).index(npm), list(calls).index(install))
+            self.assertEqual(calls[install][0], [
+                'scripts/ci-install-playwright.sh', './' + prefix + '/node_modules/.bin/playwright', 'install', 'chromium',
+            ])
+            self.assertIn((True, 'npm ci ' + label + ' did not pass', 'PASS'), calls[install][1]['prerequisites'])
+        self.assertIn((False, 'Playwright Chromium for lwcruntime', 'FAIL'), calls['browser'][1]['prerequisites'])
+        self.assertIn((True, 'Playwright Chromium for site', 'PASS'), calls['site'][1]['prerequisites'])
+
+    def test_browser_setup_rejects_missing_executable_after_install(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            calls = self.capture_plan(root, browsers_missing=('lwcruntime',))
+            self.assertIn('Playwright Chromium for lwcruntime is unavailable after install',
+                          (root / 'playwright-runtime.log').read_text())
+            self.assertIn((False, 'Playwright Chromium for lwcruntime', 'FAIL'), calls['browser'][1]['prerequisites'])
+
+    def test_candidate_gate_clears_host_lwc_override(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.dict(os.environ, GLADE_LWC_DEPS_DIR='/stale-lwc'):
+            r = runner.Runner(pathlib.Path(directory), 1)
+        self.assertEqual(r.env.get('GLADE_LWC_DEPS_DIR'), '')
 
     def test_package_commands_match_workflow_jobs(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -54,6 +54,27 @@ sys.exit(7 if os.environ['FIXTURE_FAIL']=='true' and len(open(os.environ['FIXTUR
 			if (err != nil) != fail {
 				t.Fatalf("unexpected result: %v\n%s", err, out)
 			}
+			if fail {
+				if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 7 {
+					t.Fatalf("expected chunk exit 7, got %v\n%s", err, out)
+				}
+				for _, name := range []string{"validation-summary.json", "package-summary.json"} {
+					encoded, err := os.ReadFile(filepath.Join(artifacts, name))
+					if err != nil {
+						t.Fatal(err)
+					}
+					var summary struct {
+						Valid  *bool
+						Errors []string
+					}
+					if err := json.Unmarshal(encoded, &summary); err != nil {
+						t.Fatal(err)
+					}
+					if summary.Valid == nil || *summary.Valid || !strings.Contains(strings.Join(summary.Errors, "\n"), "exit 7") {
+						t.Fatalf("%s accepted failed chunk: %s", name, encoded)
+					}
+				}
+			}
 			b, err := os.ReadFile(calls)
 			if err != nil {
 				t.Fatal(err)
