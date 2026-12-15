@@ -739,7 +739,7 @@ jobs:
           if [[ "$RELEASE_CHANNEL" == stable ]]; then
             test "$(jq -er .version "$public/latest-release-manifest.json")" = "$VERSION"
             cmp dist/latest/release-manifest.json "$public/latest-release-manifest.json"
-            jq -e --arg version "$VERSION" '.latest == $version and any(.versions[]; .version == $version and .channel == "stable")' "$public/index.json" >/dev/null
+            jq -e --arg version "$VERSION" '.latest == $version and any(.versions[]; .version == $version and (.channel // "stable") == "stable")' "$public/index.json" >/dev/null
           else
             # A preview must be listed, and must leave the stable pointers alone.
             jq -e --arg version "$VERSION" '.latest != $version and any(.versions[]; .version == $version and .channel == "preview")' "$public/index.json" >/dev/null
@@ -769,6 +769,7 @@ jobs:
             --request POST "$CF_PAGES_DEPLOY_HOOK"
           echo "Requested a glade-site Pages deployment of main"
       - name: Wait for site release version
+        if: ${{ env.RELEASE_CHANNEL == 'stable' }}
         shell: bash
         run: |
           site_build="$RUNNER_TEMP/site-build.json"
@@ -802,10 +803,13 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/deployed-site" "$site_commit"
           echo "SITE_COMMIT=$site_commit" >> "$GITHUB_ENV"
       - name: Install site smoke dependencies
+        if: ${{ env.RELEASE_CHANNEL == 'stable' }}
         run: npm ci --prefix "$RUNNER_TEMP/deployed-site/site" --ignore-scripts
       - name: Install Playwright Chromium
+        if: ${{ env.RELEASE_CHANNEL == 'stable' }}
         working-directory: ${{ runner.temp }}/deployed-site/site
         run: ../scripts/ci-install-playwright.sh npx playwright install chromium
       - name: Smoke-test the deployed site
+        if: ${{ env.RELEASE_CHANNEL == 'stable' }}
         working-directory: ${{ runner.temp }}/deployed-site/site
         run: npm run smoke:postdeploy -- --base-url https://glade.sh --expected-commit "$SITE_COMMIT"

@@ -392,11 +392,16 @@ func TestReleaseWorkflowPublishesPreviewsWithoutMovingLatest(t *testing.T) {
 	verify := distribute.Steps[releaseWorkflowStepIndex(t, distribute, "Verify public downloads")].Run
 	for _, want := range []string{
 		`.latest != $version and any(.versions[]; .version == $version and .channel == "preview")`,
-		`.latest == $version and any(.versions[]; .version == $version and .channel == "stable")`,
+		`.latest == $version and any(.versions[]; .version == $version and (.channel // "stable") == "stable")`,
 		`test "$(jq -er .version "$public/latest-release-manifest.json")" != "$VERSION"`,
 	} {
 		if !strings.Contains(verify, want) {
 			t.Fatalf("public verification missing %q", want)
+		}
+	}
+	for _, name := range []string{"Wait for site release version", "Install site smoke dependencies", "Install Playwright Chromium", "Smoke-test the deployed site"} {
+		if step := distribute.Steps[releaseWorkflowStepIndex(t, distribute, name)]; step.If != "${{ env.RELEASE_CHANNEL == 'stable' }}" {
+			t.Fatalf("site step %q must be stable-only, if=%q", name, step.If)
 		}
 	}
 	redeploy := distribute.Steps[releaseWorkflowStepIndex(t, distribute, "Redeploy site")].Run
