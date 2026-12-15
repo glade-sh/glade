@@ -1,0 +1,62 @@
+P8 query capture, campaign row 158.
+Salesforce scratch org, anonymous Apex route, API 50.0 through 68.0 inclusive.
+Three independent trials per API, including the initial run and two repeats. Identical trials share one row. Distinct observations are listed in first-observed order.
+Column and route precedent: g10/batch_locator_fault_r3g6/org.tsv.
+Three Account records named P8 Cursor Seed followed by 0, 1, and 2 were seeded. Each fresh batch used scope size 1. The deployment set each batch class API to its corresponding anonymous API.
+The fresh control returns a new locator from start with no locator in instance state. The reject arm saves the locator returned by start in a stateful field and tries to submit it to a second batch in finish.
+The async status fields preserve the native job message. A separate traced rerun at each verified API supplies the exact exception class and message in tracedException. The events array records the separate batch error event trigger observations.
+The API 50.0 constructor-transport check separately enqueued a batch with a locator made in anonymous Apex. Its job also failed to serialize the locator. Completed-locator expiry is NOT-CAPTURABLE through these batch state boundaries.
+NATIVE-DIFF. Glade stateful batch dispatch carries its detached object state into later phases and copies query locator records into batch scope. The native serialization failure occurs before those phases.
+Exact exception trace verified at APIs 50.0 through 68.0.
+All three trials agreed at each API.
+
+Substitute the API major in CLASS_NAME and in the two enqueue calls. The batch error event trigger is API 50.0.
+Anonymous Apex and deployed class and trigger source.
+Database.executeBatch(new CLASS_NAME('fresh'),1);
+Database.executeBatch(new CLASS_NAME('retain'),1);
+Poll AsyncApexJob.Status, JobItemsProcessed, TotalJobItems, NumberOfErrors and ExtendedStatus. Query the synthetic finish and error markers for each job.
+
+public class CLASS_NAME implements Database.Batchable<SObject>, Database.Stateful, Database.RaisesPlatformEvents {
+    private String mode;
+    private Database.QueryLocator saved;
+    private Integer rowsProcessed = 0;
+    public CLASS_NAME(String mode) { this.mode = mode; }
+    public CLASS_NAME(Database.QueryLocator completed) {
+        mode = 'reused'; saved = completed;
+    }
+    public Database.QueryLocator start(Database.BatchableContext context) {
+        if (mode == 'reused') return saved;
+        Database.QueryLocator current = Database.getQueryLocator('SELECT Id FROM Account WHERE Name LIKE \'P8 Cursor Seed %\' ORDER BY Name');
+        if (mode == 'retain') saved = current;
+        return current;
+    }
+    public void execute(Database.BatchableContext context, List<SObject> scope) {
+        rowsProcessed += scope.size();
+    }
+    public void finish(Database.BatchableContext context) {
+        Map<String,Object> result = new Map<String,Object>{'mode'=>mode,'rowsProcessed'=>rowsProcessed};
+        if (mode == 'retain') {
+            try {
+                result.put('reusedJob',Database.executeBatch(new CLASS_NAME(saved),1));
+            } catch (Exception e) {
+                result.put('reuseError',new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()});
+            }
+        }
+        insert new Account(Name='P8 Batch Finish '+context.getJobId(),Description=JSON.serialize(result));
+    }
+}
+
+trigger P8BatchEvent on BatchApexErrorEvent (after insert) {
+    Set<Id> ids = new Set<Id>();
+    for (BatchApexErrorEvent event : Trigger.new) ids.add(event.AsyncApexJobId);
+    Set<Id> probeJobs = new Map<Id,AsyncApexJob>([
+        SELECT Id FROM AsyncApexJob WHERE Id IN :ids AND ApexClass.Name LIKE 'P8Locator%'
+    ]).keySet();
+    List<Account> reports = new List<Account>();
+    for (BatchApexErrorEvent event : Trigger.new) {
+        if (!probeJobs.contains(event.AsyncApexJobId)) continue;
+        reports.add(new Account(Name='P8 Batch Error '+event.AsyncApexJobId,
+            Description=JSON.serialize(new Map<String,Object>{'type'=>event.ExceptionType,'message'=>event.Message,'phase'=>event.Phase})));
+    }
+    insert reports;
+}

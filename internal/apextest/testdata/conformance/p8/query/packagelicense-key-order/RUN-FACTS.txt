@@ -1,0 +1,51 @@
+P8 query capture, campaign row 338.
+Salesforce scratch org, anonymous Apex route, API 50.0 through 68.0 inclusive.
+Three independent trials per API, including the initial run and two repeats. Identical trials share one row. Distinct observations are listed in first-observed order.
+Column and route precedent: setup_query_prerequisites/org.tsv.
+The scratch org used standard PackageLicense metadata and had no managed package installed. The accept control selects Id. The negative control selects a synthetic unknown field.
+The direct query selects NamespacePrefix, Id and Status without ORDER BY. It captures record iteration order and each populated field-map key sequence. The relationship query uses the native describe name when present and tries UserPackageLicenses when describe has a null name.
+An empty direct result records the observed empty order. A populated order requires license records. A missing child relationship name can also prevent the relationship subquery from returning results.
+All three trials agreed at each API.
+
+Anonymous Apex, probe.
+Map<String,Object> obs = new Map<String,Object>();
+String childName=null;
+Map<String,Schema.SObjectType> types = Schema.getGlobalDescribe();
+Boolean present=types.containsKey('PackageLicense');
+obs.put('objectPresent',present);
+if (present) {
+    List<String> childFields=new List<String>();
+    for (Schema.ChildRelationship rel : types.get('PackageLicense').getDescribe().getChildRelationships()) {
+        if (String.valueOf(rel.getChildSObject())=='UserPackageLicense') {
+            childName=rel.getRelationshipName();
+            childFields.add(String.valueOf(rel.getField()));
+        }
+    }
+    obs.put('childRelationship',childName);
+    obs.put('childLookupFields',childFields);
+}
+
+{ String label = 'accept'; try { List<SObject> rs=Database.query('SELECT Id FROM PackageLicense'); obs.put(label,rs.size()); } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+{ String label = 'plainOrder'; try {
+List<Object> rows=new List<Object>();
+for (SObject result : Database.query('SELECT NamespacePrefix, Id, Status FROM PackageLicense')) {
+    rows.add(new Map<String,Object>{'namespace'=>result.get('NamespacePrefix'),'status'=>result.get('Status'),'keys'=>new List<String>(result.getPopulatedFieldsAsMap().keySet())});
+}
+obs.put(label,rows);
+ } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+{ String label = 'relationshipOrder'; try {
+String relation=childName==null?'UserPackageLicenses':childName;
+List<Object> rows=new List<Object>();
+for (SObject result : Database.query('SELECT NamespacePrefix, Id, (SELECT UserId, Id FROM '+relation+') FROM PackageLicense')) {
+    List<Object> children=new List<Object>();
+    for (SObject child : result.getSObjects(relation)) children.add(new Map<String,Object>{'keys'=>new List<String>(child.getPopulatedFieldsAsMap().keySet())});
+    rows.add(new Map<String,Object>{'namespace'=>result.get('NamespacePrefix'),'keys'=>new List<String>(result.getPopulatedFieldsAsMap().keySet()),'children'=>children});
+}
+obs.put(label,rows);
+ } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+{ String label = 'reject'; try { obs.put(label,Database.query('SELECT P8UnknownField FROM PackageLicense').size()); } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+System.debug(LoggingLevel.ERROR,'P8_RESULT|'+JSON.serialize(obs));

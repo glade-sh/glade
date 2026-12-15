@@ -1,0 +1,24 @@
+P8 query capture, campaign row 183.
+Salesforce scratch org, anonymous Apex route, API 50.0 through 68.0 inclusive.
+Three independent trials per API, including the initial run and two repeats. Identical trials share one row. Distinct observations are listed in first-observed order.
+Column and route precedent: sosl_validation/org.tsv.
+The anonymous Apex builds an alternating OR and AND chain of 128 unique synthetic terms for dynamic Search.query. The short control uses the first three terms. The reject control prefixes an unmatched opening parenthesis to the 128-term chain.
+Each query uses IN ALL FIELDS RETURNING Account(Id). Outcomes preserve group and record counts or the exact exception. An accepted malformed input is a native result.
+All three trials agreed at each API.
+
+Anonymous Apex, probe.
+Map<String,Object> obs = new Map<String,Object>();
+
+List<String> terms = new List<String>{'p8term0'};
+for (Integer i=1; i<128; i++) terms.add((Math.mod(i,2)==0?' AND ':' OR ')+'p8term'+i);
+String shortChain=terms[0]+terms[1]+terms[2];
+String chain=String.join(terms,'');
+String suffix='} IN ALL FIELDS RETURNING Account(Id)';
+
+{ String label = 'accept'; try { List<List<SObject>> hits=Search.query('FIND {'+shortChain+suffix); obs.put(label,new Map<String,Object>{'groups'=>hits.size(),'records'=>hits.isEmpty()?0:hits[0].size()}); } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+{ String label = 'flat128'; try { List<List<SObject>> hits=Search.query('FIND {'+chain+suffix); obs.put(label,new Map<String,Object>{'groups'=>hits.size(),'records'=>hits.isEmpty()?0:hits[0].size()}); } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+{ String label = 'reject'; try { List<List<SObject>> hits=Search.query('FIND {'+'('+chain+suffix); obs.put(label,new Map<String,Object>{'groups'=>hits.size(),'records'=>hits.isEmpty()?0:hits[0].size()}); } catch (Exception e) { obs.put(label, new Map<String,Object>{'type'=>e.getTypeName(),'message'=>e.getMessage()}); } }
+
+System.debug(LoggingLevel.ERROR,'P8_RESULT|'+JSON.serialize(obs));
