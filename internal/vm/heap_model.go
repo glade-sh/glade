@@ -790,9 +790,10 @@ func approxHeapContainer(value Value, seen *heapVisitSet) int {
 		if seen.visited(value, heapMapBit) {
 			return 0
 		}
-		// A static walk needs each token's backing to recognize aliases.
-		// The indexed price holds only token references and sizes.
-		if len(value.Map) >= 32 && len(seen.describeShares) != 0 && !seen.sampleStrings && !seen.nativeSample && seen.staticWalk == nil {
+		// An immutable token map can also supply the first static root's
+		// object views. Mixed static graphs retain the ordinary walk.
+		if len(value.Map) >= 32 && len(seen.describeShares) != 0 && !seen.sampleStrings && !seen.nativeSample &&
+			(seen.staticWalk == nil || seen.canCaptureDescribeMap(value)) {
 			if size, ok := seen.sharedDescribeMapSize(value); ok {
 				return size
 			}
@@ -866,6 +867,7 @@ func heapConstructedRecord(value Value) bool {
 type describeMapHeap struct {
 	entries int
 	tokens  []describeHeapToken
+	static  heapStaticWalk
 }
 
 type describeHeapToken struct {
@@ -873,19 +875,38 @@ type describeHeapToken struct {
 	size int
 }
 
+// The map itself has already been visited. Only attach a read-only
+// layer before any other static identity has been recorded. A token
+// already seen in a local still causes a conflict in the visit below.
+func (s *heapVisitSet) canCaptureDescribeMap(value Value) bool {
+	w := s.staticWalk
+	return s.captureStatic && !s.conflict && value.Ref != 0 && w.describe == nil && len(w.views) == 1
+}
+
 func indexDescribeMapHeap(entries map[string]Value) *describeMapHeap {
 	out := &describeMapHeap{entries: heapHandleSize}
-	unique := make(map[uint64]int)
+	out.static.views = make(map[uint64]heapStaticView, len(entries))
+	unique := make(map[uint64]int, len(entries))
 	for key, token := range entries {
-		if token.Kind != ValueObject || token.Ref == 0 || token.classInstance || token.Type != "Schema.SObjectType" {
+		if token.Kind != ValueObject || token.Ref == 0 || token.classInstance || token.mapKeySetSource != nil || token.Type != "Schema.SObjectType" {
 			return &describeMapHeap{}
 		}
-		name := token.Fields["object"]
-		if len(token.Fields) != 1 || name.Kind != ValueString || len(name.Text) >= heapSharedStringMin {
+		// Inventory tokens can carry an extra spelling. Only independently
+		// charged short strings can be priced without visiting their spans.
+		if token.Fields["object"].Kind != ValueString || heapConstructedRecord(token) {
 			return &describeMapHeap{}
 		}
-		size := heapHandleSize + heapSlotSize + len("object") + len(name.Text)
+		size := heapHandleSize + heapSlotSize*len(token.Fields)
+		for field, item := range token.Fields {
+			if item.Kind != ValueString || len(item.Text) >= heapSharedStringMin {
+				return &describeMapHeap{}
+			}
+			size += len(field) + len(item.Text)
+		}
 		if prev, ok := unique[token.Ref]; ok && prev != size {
+			return &describeMapHeap{}
+		}
+		if _, compatible := out.static.view(token, true); !compatible {
 			return &describeMapHeap{}
 		}
 		unique[token.Ref] = size
@@ -909,10 +930,18 @@ func (s *heapVisitSet) sharedDescribeMapSize(value Value) (int, bool) {
 		}
 		share.mu.Unlock()
 		if price != nil && price.tokens != nil {
+			if s.staticWalk != nil {
+				if _, collision := price.static.views[value.Ref]; collision {
+					return 0, false
+				}
+				s.staticWalk.describe = &price.static
+			}
 			total := price.entries
 			for _, token := range price.tokens {
 				if !s.visitRef(token.ref, heapObjectBit) {
 					total += token.size
+				} else if s.captureStatic {
+					s.conflict = true
 				}
 			}
 			return total, true
