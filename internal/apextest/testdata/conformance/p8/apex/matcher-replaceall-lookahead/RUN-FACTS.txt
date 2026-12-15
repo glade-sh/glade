@@ -1,0 +1,10 @@
+Campaign P8 CAP-NOW, row 157
+Case matcher-replaceall-lookahead
+Capture route istest
+TSV columns and route taken from matcher-replace-all-utf16-cursor/org.tsv.
+One Developer Edition scratch org. All class metadata and request API versions were matched.
+API versions 50.0 through 68.0 inclusive. Two passes at each version.
+The accept method asserts both replacement paths using [a-z] on ab1. Independent reject methods pass an unclosed group to Pattern.compile and String.replaceAll. The three pattern methods use (?=.), (?=.)|$ and (?=.)| with replacement X over seven inputs, including empty text and line breaks. A tagged assertion carries the Matcher.replaceAll and String.replaceAll values in the test result. Its failure is the observation transport. The two malformed-pattern methods record failures directly.
+Both passes agreed on all observations.
+CAPTURED at every requested API version.
+The scratch org deletion was verified. The observations were scrubbed for credentials and org identifiers.

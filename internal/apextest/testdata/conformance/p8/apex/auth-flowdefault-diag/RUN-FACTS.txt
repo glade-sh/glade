@@ -1,0 +1,11 @@
+Campaign P8 CAP-NOW, row 17
+Case auth-flowdefault-diag
+Capture route anonymous
+TSV columns and route taken from auth_flow_default_positions/org.tsv.
+One Developer Edition scratch org. All class metadata and request API versions were matched.
+API versions 50.0 through 68.0 inclusive. Two passes at each version.
+The accepted class declares a String local and the anonymous caller checks its sentinel result. The rejected revision declares the same local as FlowDefaultP8Absent on line 3. Record the Metadata compiler message, line and column for that revision.
+The broken revision was submitted with the Metadata API checkOnly option. The accepted revision was deployed and invoked via executeAnonymous.
+Both passes agreed on all observations.
+CAPTURED at every requested API version.
+The scratch org deletion was verified. The observations were scrubbed for credentials and org identifiers.
