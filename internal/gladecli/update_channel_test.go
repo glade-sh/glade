@@ -46,6 +46,10 @@ func TestRunUpdateDryRunChannels(t *testing.T) {
 		if got := strings.Contains(stdout.String(), " update --channel preview"); got != tc.preview {
 			t.Errorf("%s %v: preview flag present = %v, want %v\n%s", tc.version, tc.args, got, tc.preview, stdout.String())
 		}
+		wantStable := tc.version == "v0.4.3-preview.1" && !tc.preview
+		if got := strings.Contains(stdout.String(), " update --channel stable"); got != wantStable {
+			t.Errorf("%s %v: stable flag present = %v, want %v\n%s", tc.version, tc.args, got, wantStable, stdout.String())
+		}
 		if !strings.Contains(stdout.String(), "glade "+tc.version) {
 			t.Errorf("update output omits the running version %s:\n%s", tc.version, stdout.String())
 		}

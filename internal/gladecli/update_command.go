@@ -44,6 +44,9 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	installCommand := updateInstallCommandForExecutable(executable)
 	if channel == "preview" {
 		installCommand += " --channel preview"
+	} else if parsed.String("channel") == "stable" {
+		// Explicit stable, e.g. from a preview build: keep it in the printed command.
+		installCommand += " --channel stable"
 	}
 	fmt.Fprintf(stdout, "glade %s\n", Version)
 	fmt.Fprintln(stdout, "update command:")
