@@ -1,0 +1,24 @@
+Salesforce P8 CAP-NOW native DML capture
+APIs 50.0 through 68.0 inclusive. Two executions per API in one Developer
+scratch org with Communities enabled. Route is anonymous.
+
+The CLI invoked anonymous Apex with the matching API version.
+
+Row 154. The anonymous Apex constructs three PrivacyPolicyDefinition
+records by global describe, with MasterLabel, inactive Status, rtbf Type
+and none RunFrequency. The middle record omits required DeveloperName.
+The probe calls Database.insert(policies, false) and captures the DML
+statement and row counters immediately before and after. It records each
+SaveResult in input order. APIs 50.0 through 56.0 lack the type in Apex global
+describe, and a separate anonymous typed declaration repeats the native
+compile result there. The compiled and success columns describe that typed
+declaration for those absent APIs. At APIs 57.0 through 68.0, even the
+complete rows return the object's DML refusal, so the field-validation
+and successful-insert outcomes are unavailable on this org shape.
+
+The TSV header follows privacy_policy_insert_limits/org.tsv. The anonymous
+transport assertion carries the captured values and rolls back the
+transaction if any DML succeeds.
+
+The captured observations agreed on both repetitions at all 19 APIs.
+One row per API records the shared result.

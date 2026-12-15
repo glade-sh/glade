@@ -1,0 +1,32 @@
+Salesforce P8 CAP-NOW native DML capture
+APIs 50.0 through 68.0 inclusive. Two executions per API in one Developer
+scratch org with Communities enabled. Route is rest.
+
+Job creation, polling and result requests used the matching API version.
+
+Row 142. Parent__c and its master-detail Child__c each have a unique
+text External_Key__c field. Each replay uses a new external key and a
+one-row CSV for each insert, update, upsert, and delete. The child CSV
+uses the ID returned by the parent insert. The update and delete use
+record IDs. The upsert includes the external ID. The reject control is
+an upsert whose CSV omits the External_Key__c column. A completed job
+can contain a failed input row. Bulk Query selects
+Id, Name and External_Key__c by the replay's key before deletion.
+The replay deletes the child before the parent.
+
+Parent insert jobs were created using sf api request rest. The remaining
+requests used the Salesforce CLI's authenticated REST transport. Each replay
+used the versioned jobs/ingest and jobs/query routes. The native Query
+results route ends in /results and is labeled queryResults in the observation.
+Recorded HTTP status, selected response headers, JSON keys and CSV field names
+are preserved. IDs and timestamps are scrubbed, and processing-time numbers
+are represented by 0 to compare response shapes across repetitions.
+The synthetic external key is normalized to P8-BULK-KEY.
+
+The TSV header follows the REST response observations in
+page_error_rest_controls/org.tsv. Glade returns HTTP 501 UNSUPPORTED_FEATURE
+for Bulk API 2.0 ingest job creation. TestBulkAPIJobsReturnStableErrors
+in internal/server/server_test.go covers that difference.
+
+The captured observations agreed on both repetitions at all 19 APIs.
+One row per API records the shared result.
