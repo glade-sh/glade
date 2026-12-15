@@ -20,7 +20,7 @@ import (
 // the same fixture so nothing leaves the machine.
 func installChannelRun(t *testing.T, versions []map[string]string, env []string, args ...string) (out string, requests []string, err error) {
 	t.Helper()
-	index, merr := json.Marshal(map[string]any{"schemaVersion": 1, "channel": "stable", "latest": "v1.2.3", "versions": versions})
+	index, merr := json.Marshal(map[string]any{"schemaVersion": 1, "channel": "stable", "latest": installChannelLatest, "versions": versions})
 	if merr != nil {
 		t.Fatal(merr)
 	}
@@ -62,6 +62,9 @@ os.execv(%q, [%q, *args])
 	return string(raw), append([]string(nil), requests...), err
 }
 
+// installChannelLatest is the stable the fixture index reports as latest.
+var installChannelLatest = "v1.2.3"
+
 var installChannelVersions = []map[string]string{
 	{"version": "v1.2.3", "channel": "stable"},
 	{"version": "v1.2.2-preview.30", "channel": "preview"},
@@ -101,6 +104,24 @@ func TestInstallerChannelSelection(t *testing.T) {
 			}
 			if got := firstManifest(requests); got != tc.want {
 				t.Fatalf("first manifest = %q, want %q\nrequests=%v\n%s", got, tc.want, requests, out)
+			}
+		})
+	}
+}
+
+func TestInstallerPreviewChannelFollowsNewerStable(t *testing.T) {
+	for _, tc := range []struct{ name, latest, want string }{
+		{"stable at the preview's version wins", "v1.2.4", "/v1.2.4/release-manifest.json"},
+		{"stable above the preview wins", "v1.3.0", "/v1.3.0/release-manifest.json"},
+		{"older stable keeps the preview", "v1.2.3", "/v1.2.4-preview.10/release-manifest.json"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			installChannelLatest = tc.latest
+			t.Cleanup(func() { installChannelLatest = "v1.2.3" })
+			versions := append([]map[string]string{{"version": tc.latest, "channel": "stable"}}, installChannelVersions...)
+			out, requests, _ := installChannelRun(t, versions, nil, "--channel", "preview")
+			if got := firstManifest(requests); got != tc.want {
+				t.Fatalf("first manifest = %q, want %q\n%s", got, tc.want, out)
 			}
 		})
 	}

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version label for artifact names, or the published vX.Y.Z tag to distribute.
+        description: Version label for artifact names, or the published vX.Y.Z or vX.Y.Z-preview.N tag to distribute.
         required: false
         default: dev
       glade_tools_sha:

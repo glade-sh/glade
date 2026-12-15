@@ -7,10 +7,14 @@
 #
 # The evidence file is the operator's record that the full run and the full
 # corpus gate passed on that exact commit. It must name the commit.
+#
+# Environment: PROMOTE_SKIP_REMOTE_CHECK=1 skips the check that the stable tag
+# is absent on origin (offline use and tests); the local check always runs.
 set -euo pipefail
 
 usage() {
   echo "usage: $0 vMAJOR.MINOR.PATCH-preview.N <evidence-file>" >&2
+  echo "  PROMOTE_SKIP_REMOTE_CHECK=1 skips the origin check that the stable tag is absent." >&2
   exit 2
 }
 

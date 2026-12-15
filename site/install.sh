@@ -537,18 +537,26 @@ resolve_preview_version() {
   python3 - "$index" <<'PY' || return 1
 import json, re, sys
 
-pattern = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)-preview\.([1-9][0-9]*)")
+pattern = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)(?:-preview\.([1-9][0-9]*))?")
 try:
     with open(sys.argv[1], encoding="utf-8") as source:
-        rows = json.load(source).get("versions", [])
+        index = json.load(source)
     found = []
-    for row in rows:
+    for row in index.get("versions", []):
         match = pattern.fullmatch(row.get("version", ""))
-        if match and row.get("channel") == "preview":
+        if match and match.group(4) and row.get("channel") == "preview":
             found.append((tuple(int(part) for part in match.groups()), row["version"]))
     if not found:
         raise ValueError("no preview release is published")
-    print(max(found)[1])
+    newest = max(found)
+    latest = index.get("latest", "")
+    match = pattern.fullmatch(latest) if isinstance(latest, str) else None
+    # A preview sorts below its own release, so a stable at or above the
+    # newest preview's version is newer; follow the stable release then.
+    if match and not match.group(4) and tuple(int(part) for part in match.groups()[:3]) >= newest[0][:3]:
+        print(latest)
+    else:
+        print(newest[1])
 except (OSError, ValueError, AttributeError, TypeError) as error:
     print(f"glade install: {error}", file=sys.stderr)
     sys.exit(1)
@@ -557,7 +565,7 @@ PY
 
 if [ "$channel" = preview ]; then
   version="$(resolve_preview_version)" || exit 1
-  echo "glade install: newest preview is $version"
+  echo "glade install: newest preview-channel release is $version"
 fi
 
 if try_static_release; then

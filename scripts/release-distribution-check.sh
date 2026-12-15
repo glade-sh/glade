@@ -43,11 +43,21 @@ for requested in "${installs[@]}"; do
   export GLADE_HOME="$XDG_DATA_HOME/glade"
   export GLADE_INSTALL_DIR="$stage/$requested/bin"
   if [[ "$requested" == preview ]]; then
-    # "--channel preview" must resolve the newest preview; it is only
-    # asserted to be this one when this is the newest preview in the index.
+    # "--channel preview" must resolve the newest preview unless a stable
+    # release at or above it is newer; assert that exact version.
+    expected="$(curl -fsSL --max-time 60 https://downloads.glade.sh/index.json | python3 -c '
+import json, re, sys
+pat = re.compile(r"v(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+))?")
+idx = json.load(sys.stdin)
+prev = [(tuple(map(int, m.groups())), r["version"]) for r in idx["versions"]
+        if r.get("channel") == "preview" and (m := pat.fullmatch(r["version"])) and m.group(4)]
+newest = max(prev)
+m = pat.fullmatch(idx["latest"])
+print(idx["latest"] if tuple(map(int, m.groups()[:3])) >= newest[0][:3] else newest[1])
+')"
     sh "$stage/install.sh" --channel preview
     installed="$("$GLADE_INSTALL_DIR/glade" version)"
-    [[ "$installed" == glade\ v*-preview.* ]] || { echo "preview channel installed a non-preview build: $installed" >&2; exit 1; }
+    [[ "$installed" == "glade $expected" ]] || { echo "preview channel installed $installed, expected glade $expected" >&2; exit 1; }
   else
     GLADE_VERSION="$requested" sh "$stage/install.sh"
     test "$("$GLADE_INSTALL_DIR/glade" version)" = "glade $version"

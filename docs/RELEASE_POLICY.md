@@ -21,7 +21,8 @@ touch `latest/release-manifest.json` or the index's `.latest`, so
 `releases/latest` fallback keep resolving the latest stable release. Previews
 sort below their release (`v0.4.3-preview.2` is older than `v0.4.3`).
 
-Previews are opt-in: `install.sh --channel preview` installs the newest one and
+Previews are opt-in: `install.sh --channel preview` installs the newest one (or the latest stable,
+once a stable at or above that preview's version exists) and
 `install.sh --version vX.Y.Z-preview.N` installs a specific one.
 
 ### When a preview may be cut
