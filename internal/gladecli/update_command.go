@@ -21,7 +21,12 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	parsed, err := flagparse.New("glade update").
 		Bool("dry-run", "").
 		Bool("json", "j").
+		String("channel", "").
 		Parse(args)
+	if err != nil {
+		return err
+	}
+	channel, err := updateChannel(parsed.String("channel"), Version)
 	if err != nil {
 		return err
 	}
@@ -37,6 +42,12 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	}
 
 	installCommand := updateInstallCommandForExecutable(executable)
+	if channel == "preview" {
+		installCommand += " --channel preview"
+	} else if parsed.String("channel") == "stable" {
+		// Explicit stable, e.g. from a preview build: keep it in the printed command.
+		installCommand += " --channel stable"
+	}
 	fmt.Fprintf(stdout, "glade %s\n", Version)
 	fmt.Fprintln(stdout, "update command:")
 	fmt.Fprintf(stdout, "  %s\n", installCommand)
@@ -50,9 +61,27 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	}
 
 	cmd := exec.CommandContext(ctx, "sh", "-c", updateInstaller)
-	cmd.Env = append(os.Environ(), "GLADE_INSTALL_DIR="+filepath.Dir(executable))
+	cmd.Env = append(os.Environ(), "GLADE_INSTALL_DIR="+filepath.Dir(executable), "GLADE_CHANNEL="+channel)
 	r := redact.New()
 	return r.DiagnosticError(runCapturedHelperWith(ctx, cmd, stdout, stderr, r.DiagnosticStream(stdout), r.DiagnosticStream(stderr)))
+}
+
+// updateChannel resolves the release channel glade update installs from. An
+// explicit --channel wins; otherwise a preview build (a vX.Y.Z-preview.N
+// version) stays on the preview channel and every other build follows stable.
+// Semver orders a pre-release below its release, so a stable release of the
+// same version is an upgrade for a preview build: pass --channel stable.
+func updateChannel(flag, version string) (string, error) {
+	switch flag {
+	case "stable", "preview":
+		return flag, nil
+	case "":
+		if strings.Contains(version, "-preview.") {
+			return "preview", nil
+		}
+		return "stable", nil
+	}
+	return "", fmt.Errorf("unknown update channel %q: use stable or preview", flag)
 }
 
 func isHomebrewUpdateExecutable(executable string) bool {

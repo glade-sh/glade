@@ -129,7 +129,8 @@ stops at the first failed check. It leaves the archive untouched.
 <!-- release-verifier:start -->
 ```sh
 #!/bin/sh
-# Verify one stable macOS/Linux release archive without extracting or running it.
+# Verify one macOS/Linux release archive (the latest stable one, or a pinned
+# vX.Y.Z or vX.Y.Z-preview.N given as the only argument) without extracting or running it.
 # Dependencies: curl, jq, gh, awk, mktemp, uname, and either shasum or
 # sha256sum. Leaves downloads for inspection.
 set -eu
@@ -138,6 +139,19 @@ fail() {
 	printf 'Glade verification stopped: %s\n' "$*" >&2
 	exit 1
 }
+
+requested=latest
+if [ "$#" -gt 1 ]; then
+	fail 'usage: verify-release-download.sh [vMAJOR.MINOR.PATCH|vMAJOR.MINOR.PATCH-preview.N]'
+elif [ "$#" -eq 1 ]; then
+	requested="$1"
+	case "$requested" in
+		v[0-9]*.[0-9]*.[0-9]*) ;;
+		*) fail 'usage: verify-release-download.sh [vMAJOR.MINOR.PATCH|vMAJOR.MINOR.PATCH-preview.N]' ;;
+	esac
+	printf '%s\n' "$requested" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-preview\.[1-9][0-9]*)?$' \
+		|| fail 'usage: verify-release-download.sh [vMAJOR.MINOR.PATCH|vMAJOR.MINOR.PATCH-preview.N]'
+fi
 
 for tool in curl jq gh awk mktemp uname; do
 	command -v "$tool" >/dev/null 2>&1 || fail "required tool not found: $tool"
@@ -179,9 +193,15 @@ fetch() {
 	try_fetch "$@" || fail "download failed: $1"
 }
 
-fetch 'https://downloads.glade.sh/latest/release-manifest.json' manifest.json 60
-version="$(jq -er '.version | select(type == "string") | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' manifest.json)" \
-	|| fail 'manifest must contain a stable vMAJOR.MINOR.PATCH version'
+fetch "https://downloads.glade.sh/${requested}/release-manifest.json" manifest.json 60
+version="$(jq -er '.version | select(type == "string") | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+(-preview\\.[1-9][0-9]*)?$"))' manifest.json)" \
+	|| fail 'manifest must contain a vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-preview.N version'
+[ "$requested" = latest ] || [ "$version" = "$requested" ] || fail 'manifest version does not match the requested version'
+channel="$(jq -r '.channel // "stable"' manifest.json)"
+case "$version" in
+	*-preview.*) [ "$channel" = preview ] || fail 'preview version in a non-preview manifest' ;;
+	*) [ "$channel" = stable ] || fail 'stable version in a non-stable manifest' ;;
+esac
 archive="glade_${version}_${os}_${arch}.tar.gz"
 base="https://downloads.glade.sh/${version}"
 
