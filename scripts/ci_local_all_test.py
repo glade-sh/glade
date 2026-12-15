@@ -614,12 +614,14 @@ signal.pause()
                 # keeps the dispatcher's one-second kill-after so the wrapper is
                 # killed mid-cleanup. The plain case checks that the wrapper's own
                 # TERM cleanup stops the worker, so a loaded host must not turn
-                # that into a race with the one-second grace.
+                # that into a race with the one-second grace. The duration must be
+                # nonzero: uutils timeout (Ubuntu 26.04) treats 0 as a plain wait
+                # with SIGALRM blocked, so the readiness signal would never fire.
                 kill_after = '"$1"' if discovery else '--kill-after=10s'
                 timeout = root / 'gtimeout'
                 timeout.write_text(
                     f'#!/bin/bash\nexport FIXTURE_TIMEOUT_PID=$$\n'
-                    f'exec {shlex.quote(real_timeout)} {kill_after} 0 "${{@:3}}"\n'
+                    f'exec {shlex.quote(real_timeout)} {kill_after} 3600 "${{@:3}}"\n'
                 )
                 timeout.chmod(0o755)
             if kill_wrapper:
