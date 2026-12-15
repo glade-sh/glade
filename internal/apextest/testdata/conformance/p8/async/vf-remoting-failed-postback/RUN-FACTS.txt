@@ -1,0 +1,1 @@
+No capture. Reason: no headless postback driver. A Visualforce postback needs a browser session driving the page; the capture tooling has no postback route and the brief forbids writing a browser driver. One NOT-CAPTURABLE row per API 50.0 through 68.0.

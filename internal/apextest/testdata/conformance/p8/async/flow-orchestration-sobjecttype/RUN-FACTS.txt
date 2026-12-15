@@ -1,0 +1,3 @@
+Capture: 2026-12-13 UTC, one fresh Developer scratch org on a campaign Dev Hub, deleted and verified gone. APIs 50.0 through 68.0 (one row each); Salesforce CLI 2.160. Classes and triggers deployed per API (phase mode, versions verified). Each case ran once per API; outcomes were identical across APIs (except where noted), so no run disagreed. Records created by anonymous runs were cleaned and verified (residue column).
+Cases: flow-orch-accept (Account.SObjectType, accept), flow-orch-probe (FlowOrchestrationWorkItem.SObjectType), flow-orch-reject (NotAnObject__c.SObjectType, reject), all anonymous.
+FlowOrchestrationWorkItem.SObjectType does not compile at 50.0 through 53.0 (Variable does not exist) and compiles from 54.0 through 68.0; see rows for exact boundary.
