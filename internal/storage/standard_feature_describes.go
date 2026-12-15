@@ -130,6 +130,7 @@ func StandardRESTCatalog(features []string, api string) map[string]RESTCatalogEn
 type standardFeatureDescribeBundle struct {
 	SavedDeveloperFieldDetails        map[string]map[string][]savedDeveloperFieldBand   `json:"savedDeveloperFieldDetails"`
 	RESTCatalogs                      map[string]map[string]RESTCatalogEntry            `json:"restCatalogs"`
+	RESTFieldFacets                   map[string]map[string]map[string]RESTFieldFacets  `json:"restFieldFacets"`
 	FeedParentTargets                 map[string][]string                               `json:"feedParentTargets"`
 	SavedObjectCreateDenied           map[string]map[string]bool                        `json:"savedObjectCreateDenied"`
 	MessagingLookupSchema             standardApexSchema                                `json:"messagingLookupSchema"`

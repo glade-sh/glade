@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- REST describes at APIs 62.0 and 67.0 return the captured scalar facets for
+  catalog fields in the covered Developer profiles, including appointment
+  bundle multiselects. At API 62.0, plain Developer describes return the
+  captured target order for `ContentDocumentLink.LinkedEntityId` and
+  `ContentVersion.FirstPublishLocationId`.
 - `glade org status` and `glade org auth` require a Glade userinfo response to
   recognize a running local org, including after a redirect.
 - The home page draws the Glade contours on first paint and keeps them in

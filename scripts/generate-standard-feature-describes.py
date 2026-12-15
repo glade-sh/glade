@@ -1033,6 +1033,45 @@ def rest_discovery_catalogs():
     return inventories
 
 
+def rest_field_facets():
+    # These are field facets for installed objects. Keep them separate from
+    # discovery entries, which can supply whole describes for uninstalled objects.
+    scalar = ("type", "length", "extraTypeInfo", "nameField", "namePointing", "filterable", "sortable")
+    files = {"ContentDocumentLink": "LinkedEntityId", "ContentVersion": "FirstPublishLocationId"}
+    output = {}
+    for profile in ("P0", "P2"):
+        for api in (62, 67):
+            path = CAPTURE.parent / profile / f"api{api}" / "default" / "describes.json.gz"
+            with gzip.open(path, "rt") as source:
+                describes = json.load(source)["describes"]
+
+            def add(object_name, fields, facets, reference_targets=False):
+                rows = output.setdefault(object_name.lower(), {}).setdefault(f"{profile}/{api}.0", {})
+                for field in fields:
+                    row = {"scalars": {facet: field[facet] for facet in facets}}
+                    if reference_targets:
+                        row["referenceTo"] = field["referenceTo"]
+                    rows[field["name"]] = row
+
+            account = describes["Account"]["fields"]
+            if profile == "P2":
+                add("Account", [f for f in account if f["name"] in ("FirstName", "LastName")], scalar)
+                continue
+            add("Account", account, scalar)
+            for object_name, field_name in {"Order": "Id", "Contact": "Email",
+                                            "AssetStatePeriodAttribute": "AttributeValue", **files}.items():
+                fields = [f for f in describes[object_name]["fields"] if f["name"] == field_name]
+                if len(fields) != 1:
+                    raise ValueError(f"missing or duplicate {object_name}.{field_name} in {profile}/api{api}")
+                facets = scalar
+                if object_name in files:
+                    facets += ("searchPrefilterable",)
+                add(object_name, fields, facets, reference_targets=object_name in files and api == 62)
+            add("ApptBundleConfig", [f for f in describes["ApptBundleConfig"]["fields"]
+                                     if f["type"] in ("picklist", "multipicklist")], ("type",))
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="verify output without writing")
@@ -1182,6 +1221,7 @@ def main():
     feed_targets, create_denied = pack_feed_parent_targets()
     payload = json.dumps({"savedDeveloperFieldDetails": pack_saved_developer_field_details(),
                           "restCatalogs": rest_discovery_catalogs(),
+                          "restFieldFacets": rest_field_facets(),
                           "feedParentTargets": feed_targets, "savedObjectCreateDenied": create_denied,
                           "apexSchema": apex_schema_capture, "apexSourceFieldVersions": apex_source_versions,
                           "apexDescribeFieldMaps": apex_orders, "apexDescribeSupplements": apex_supplements,
