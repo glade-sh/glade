@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -59,6 +60,11 @@ func marshalHistoricalSpreadBaseline(t *testing.T, org OrgState, completeSHA str
 	quantity.Precision, quantity.Scale, quantity.ScaleSpecified = 0, 0, false
 	item.Definition.Fields["Quantity"] = quantity
 	org.Objects["OpportunityLineItem"] = item
+
+	// The pins also predate the REST facet provenance marker. Check that it is
+	// recorded exactly on the installed objects with captured REST field facets,
+	// then compare every other byte against the original pins.
+	stripRESTFacetProvenance(t, org)
 
 	complete, err := marshalSpreadBaseline(t, org)
 	if err != nil {
@@ -123,6 +129,33 @@ func marshalHistoricalSourceSpreadBaseline(t *testing.T, org OrgState, completeS
 	org.Objects["WorkType"] = workType
 
 	return marshalHistoricalSpreadBaseline(t, org, completeSHA)
+}
+
+// stripRESTFacetProvenance removes the REST field facet provenance marker in
+// place. org.Objects must already be a clone owned by the caller. Each spread
+// object is installed by the standard overlay, so the snapshot must be empty
+// (the overlay supplied every field). Generated REST describes replay facets
+// only through StandardRESTGeneratedFieldFacets, which this marker gates.
+func stripRESTFacetProvenance(t *testing.T, org OrgState) {
+	t.Helper()
+	facets := loadStandardFeatureDescribes().RESTFieldFacets
+	for name, object := range org.Objects {
+		value, recorded := object.Definition.Metadata[standardRESTConfiguredFields]
+		_, captured := facets[strings.ToLower(name)]
+		_, overlaid := object.Definition.Metadata[standardFieldsOverlayMarker]
+		if recorded != (captured && overlaid) {
+			t.Fatalf("%s REST facet marker recorded=%t, want %t", name, recorded, captured && overlaid)
+		}
+		if !recorded {
+			continue
+		}
+		if value != "" {
+			t.Fatalf("%s REST facet marker = %q, want the empty overlay snapshot", name, value)
+		}
+		object.Definition.Metadata = maps.Clone(object.Definition.Metadata)
+		delete(object.Definition.Metadata, standardRESTConfiguredFields)
+		org.Objects[name] = object
+	}
 }
 
 func checkSpreadSupplement(t *testing.T, name string, got, want any) {
