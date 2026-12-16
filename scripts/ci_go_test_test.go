@@ -112,7 +112,7 @@ func runSemaShardFixture(t *testing.T, index, discovery, plan, events string, na
 		}
 	}
 	goScript := `#!/usr/bin/env bash
-if [[ "$*" == "test -vet=off -trimpath -list ^Test ./internal/sema" ]]; then cat "$FIXTURE_DISCOVERY"; exit 0; fi
+if [[ "$*" == "test -vet=off -trimpath -list ^(Test|Fuzz) ./internal/sema" ]]; then cat "$FIXTURE_DISCOVERY"; exit 0; fi
 if [[ "$1" == "test" && "$2" == "-json" ]]; then printf '%s\n' "$*" >>"$FIXTURE_CALLS"; cat "$FIXTURE_EVENTS"; exit "$FIXTURE_NATIVE_RC"; fi
 exit 97
 `
@@ -181,7 +181,7 @@ func runLWCCompileShardFixture(t *testing.T, index, discovery, plan, events stri
 		}
 	}
 	writeApexFixtureExecutable(t, filepath.Join(dir, "go"), `#!/usr/bin/env bash
-if [[ "$*" == "test -vet=off -trimpath -list ^Test ./internal/lwc/compile" ]]; then cat "$FIXTURE_ROOT/discovery"; exit 0; fi
+if [[ "$*" == "test -vet=off -trimpath -list ^(Test|Fuzz) ./internal/lwc/compile" ]]; then cat "$FIXTURE_ROOT/discovery"; exit 0; fi
 if [[ "$1" == "test" && "$2" == "-json" ]]; then
   printf '%s\n' "$*" >>"$FIXTURE_ROOT/calls"
   cat "$FIXTURE_ROOT/events"
@@ -2762,11 +2762,24 @@ func semaPairFixture(t *testing.T) apexHistoryFixture {
 	fixture := newApexHistoryFixture(t, [2]float64{140, 139})
 	fixture.output = filepath.Join(fixture.root, "history", "sema-duration-history.json")
 	for _, dir := range fixture.shards {
-		for _, name := range []string{"plan.json", "events.json"} {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			name := entry.Name()
 			path := filepath.Join(dir, name)
 			data, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
+			}
+			// sema has Fuzz functions; model one as a top-level test through history refresh and equivalence.
+			data = bytes.ReplaceAll(data, []byte("TestHistory000"), []byte("FuzzHistory000"))
+			if name != "plan.json" && name != "events.json" {
+				if err := os.WriteFile(path, data, 0o600); err != nil {
+					t.Fatal(err)
+				}
+				continue
 			}
 			data = bytes.ReplaceAll(data, []byte(fixturePackage), []byte(semaFixturePackage))
 			if name == "events.json" {
@@ -5421,5 +5434,23 @@ func TestCILocalReleaseApexSizing(t *testing.T) {
 		if out, err := cmd.CombinedOutput(); err == nil || !strings.Contains(string(out), "must be 2, 6, 12, or 16") {
 			t.Fatalf("shard count %s accepted: %v / %s", shards, err, out)
 		}
+	}
+}
+
+func TestCISemaShardCountsFuzzFunctionsAsTopLevelTests(t *testing.T) {
+	plan := `{"version":1,"package":"` + semaFixturePackage + `","historyUsed":false,"shards":[{"index":0,"tests":["FuzzAlpha","TestAlpha"],"estimatedDurationMillis":0,"regex":"^(?:FuzzAlpha|TestAlpha)$"},{"index":1,"tests":["TestBeta"],"estimatedDurationMillis":0,"regex":"^(?:TestBeta)$"}]}`
+	events := semaPassEvent("FuzzAlpha") + semaPassEvent("TestAlpha")
+	out, err, artifacts, _ := runSemaShardFixture(t, "0", "FuzzAlpha\nTestAlpha\nTestBeta\nok  \t"+semaFixturePackage+"\n", plan, events, 0)
+	if err != nil {
+		t.Fatalf("sema shard with Fuzz test failed: %v\n%s", err, out)
+	}
+	b, err := os.ReadFile(filepath.Join(artifacts, "validation-summary.json"))
+	if err != nil || !strings.Contains(string(b), `"valid": true`) && !strings.Contains(string(b), `"valid":true`) {
+		t.Fatalf("invalid sema summary %s err=%v", b, err)
+	}
+	// A Fuzz result that was not selected is still an extra result.
+	out, err, _, _ = runSemaShardFixture(t, "1", "FuzzAlpha\nTestAlpha\nTestBeta\nok  \t"+semaFixturePackage+"\n", plan, semaPassEvent("TestBeta")+semaPassEvent("FuzzAlpha"), 0)
+	if err == nil {
+		t.Fatalf("unselected Fuzz result accepted:\n%s", out)
 	}
 }

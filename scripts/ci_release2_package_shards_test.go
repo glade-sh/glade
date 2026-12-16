@@ -141,7 +141,7 @@ func runRelease2PackageShardFixture(t *testing.T, tc struct {
 	}
 	goScript := `#!/usr/bin/env bash
 set -u
-if [[ "$1" == "test" && "$*" == *" -list ^Test "* ]]; then cat "$FIXTURE_DISCOVERY"; exit 0; fi
+if [[ "$1" == "test" && "$*" == *" -list ^(Test|Fuzz) "* ]]; then cat "$FIXTURE_DISCOVERY"; exit 0; fi
 if [[ "$1" == "test" && "$2" == "-json" ]]; then printf '%s\n' "$*" >>"$FIXTURE_CALLS"; cat "$FIXTURE_EVENTS"; exit 0; fi
 echo "unexpected go invocation: $*" >&2
 exit 97

@@ -64,7 +64,7 @@ func runLocalReleaseLaneFixture(t *testing.T, args []string, fixture localReleas
 if [[ "$1" == "list" ]]; then cat "$FIXTURE_DIR/metadata"; exit 0; fi
 if [[ "$1" == "run" ]]; then cat "$FIXTURE_DIR/rows"; exit 0; fi
 if [[ "$*" == "env GOOS" ]]; then printf "%s\n" "${GOOS:-linux}"; exit 0; fi
-if [[ "$*" == "test -vet=off -trimpath -list ^Test ./internal/apextest" ]]; then
+if [[ "$*" == "test -vet=off -trimpath -list ^(Test|Fuzz) ./internal/apextest" ]]; then
   cat "$FIXTURE_DIR/discovery"
   exit 0
 fi
