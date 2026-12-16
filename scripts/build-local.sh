@@ -11,7 +11,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="${VERSION:-$(git -C "${ROOT}" describe --tags --always --dirty 2>/dev/null || echo dev)}"
 DIST_DIR="${DIST_DIR:-${ROOT}/dist}"
-LDFLAGS="-s -w -X github.com/glade-sh/glade/internal/gladecli.Version=${VERSION}"
+# Keep debug info (symbol table and DWARF) by default for local debugging;
+# set STRIP=1 to strip it for a smaller binary.
+LDFLAGS="-X github.com/glade-sh/glade/internal/gladecli.Version=${VERSION}"
+if [[ "${STRIP:-0}" == "1" ]]; then
+  LDFLAGS="-s -w ${LDFLAGS}"
+fi
 
 goos="$(go env GOOS)"
 goarch="$(go env GOARCH)"
