@@ -46,7 +46,7 @@ func TestWriteConsoleOmitsLastFailedSuggestionWhenRunPasses(t *testing.T) {
 	}
 
 	got := out.String()
-	if !bytes.Contains([]byte(got), []byte("glade test --watch")) {
+	if !bytes.Contains([]byte(got), []byte("glade dev watch")) {
 		t.Fatalf("console output missing watch suggestion:\n%s", got)
 	}
 	if bytes.Contains([]byte(got), []byte("glade test failed")) {

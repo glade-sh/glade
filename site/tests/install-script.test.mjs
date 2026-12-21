@@ -66,19 +66,23 @@ test("install script upgrades the binary and replaces only packaged toolchain di
   await writeFile(join(gladeHome, "third_party", "stale.txt"), "old third party\n");
   await writeFile(join(gladeHome, "lwcruntime", "stale.txt"), "old runtime\n");
 
-  const result = spawnSync("sh", [installScript], {
+  const install = (binDir, path = `${commands}:${process.env.PATH}`) => spawnSync("sh", [installScript], {
     cwd: repoRoot,
     env: {
       ...process.env,
-      PATH: `${commands}:${process.env.PATH}`,
+      PATH: path,
       HOME: root,
       XDG_DATA_HOME: join(root, "xdg"),
       GLADE_DOWNLOAD_BASE: pathToFileURL(host).href,
       GLADE_HOME: gladeHome,
-      GLADE_INSTALL_DIR: installDir
+      GLADE_INSTALL_DIR: binDir
     },
     encoding: "utf8"
   });
+  const nextStep = "Next: open your Salesforce project folder and run: glade test\n";
+
+  // The folder is not on PATH yet, so the last lines say how to add it.
+  const result = install(installDir);
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.match(result.stdout, /glade v9\.9\.9/);
   assert.ok(existsSync(join(installDir, "glade")));
@@ -87,6 +91,32 @@ test("install script upgrades the binary and replaces only packaged toolchain di
   assert.equal(existsSync(join(gladeHome, "lwcruntime", "stale.txt")), false);
   assert.ok(existsSync(join(gladeHome, "third_party", "lwc", "compile.mjs")));
   assert.ok(existsSync(join(gladeHome, "lwcruntime", "src", "shell", "app.mjs")));
+  assert.ok(result.stdout.endsWith([
+    "",
+    "Your terminal cannot find glade yet. Run this line:",
+    '  export PATH="$HOME/bin:$PATH"',
+    "To keep it, add the same line to your shell profile, such as ~/.zshrc or ~/.bashrc.",
+    "",
+    nextStep
+  ].join("\n")), result.stdout);
+
+  // On PATH, a first install only needs the next step. An update needs nothing.
+  const readyDir = join(root, "ready");
+  const readyPath = `${readyDir}:${commands}:${process.env.PATH}`;
+  const first = install(readyDir, readyPath);
+  assert.equal(first.status, 0, first.stderr + first.stdout);
+  assert.ok(first.stdout.endsWith(`\n\n${nextStep}`), first.stdout);
+  assert.doesNotMatch(first.stdout, /export PATH/);
+  const update = install(readyDir, readyPath);
+  assert.equal(update.status, 0, update.stderr + update.stdout);
+  assert.doesNotMatch(update.stdout, /export PATH|Next:/);
+
+  // A folder name the shell would change is named, not put in a command.
+  const oddDir = join(root, "odd$name");
+  const odd = install(oddDir);
+  assert.equal(odd.status, 0, odd.stderr + odd.stdout);
+  assert.match(odd.stdout, /Your terminal cannot find glade yet\. Add this folder to your PATH:\n  .*odd\$name\n/);
+  assert.doesNotMatch(odd.stdout, /export PATH/);
 });
 
 function releaseOS() {
