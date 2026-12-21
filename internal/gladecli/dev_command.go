@@ -912,7 +912,7 @@ var savedConsoleHeader = regexp.MustCompile(`^Glade test\r?\n\r?\n[0-9]+ selecte
 var savedConsoleFooter = regexp.MustCompile(
 	`(?:\r?\n(?:\r?\n  (?:` + savedApexFrame + `))+(?:\r?\n\r?\n  [^\r\n]+:[0-9]+)?)?(?:\r?\n)*` +
 		`(?:(?:\r?\n){3}Artifacts:\r?\n  Report  ([^\r\n]+)\r?\nReport: ([^\r\n]+))?` +
-		`(\r?\n\r?\nNext:)(?:\r?\n  glade test (?:--watch|failed))+\r?\n?$`)
+		`(\r?\n\r?\nNext:)(?:\r?\n  glade (?:test (?:--watch|failed)|dev watch))+\r?\n?$`)
 
 func recoverMarkdownReport(data []byte) []byte {
 	problem := savedConsoleProblem.FindSubmatchIndex(data)

@@ -1144,7 +1144,7 @@ clear-cache removes the project-local startup and semantic caches.
 | `--progress-json` | Print NDJSON progress events to stderr. |
 | `--no-progress, --quiet` | Disable progress. |
 | `--debug` | Run one DAP snapshot session after tests. |
-| `--watch` | Watch source files and emit NDJSON events. |
+| `--watch` | Watch source files and emit NDJSON events for tools. To watch yourself, use glade dev watch. |
 | `--watch-once` | Run one watch cycle and exit. |
 | `--changed-since <ref>` | Select tests affected since a git ref. |
 | `--since <ref>` | Git ref for glade test changed (default HEAD). |

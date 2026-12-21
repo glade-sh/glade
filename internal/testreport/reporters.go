@@ -148,7 +148,7 @@ func (entry CompileExclusion) rootProblems() []CompileProblem {
 }
 
 func NextCommands(summary Summary) []string {
-	commands := []string{"glade test --watch"}
+	commands := []string{"glade dev watch"}
 	if !summary.OK() {
 		commands = append(commands, "glade test failed")
 	}

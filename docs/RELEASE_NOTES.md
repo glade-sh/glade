@@ -20,6 +20,8 @@
   has no Salesforce project and no Apex, instead of passing with no tests.
 - `glade dev watch` shows each test result when the run ends, and shows watch
   errors, instead of one report after Ctrl-C.
+- Test reports and help suggest `glade dev watch` to people. `glade test
+  --watch` stays for tools that read JSON lines.
 
 <a name="v043"></a>
 

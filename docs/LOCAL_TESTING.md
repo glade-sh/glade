@@ -679,9 +679,16 @@ the full suite runs automatically.
 
 ### Watch mode for editor-style feedback
 
-Watch mode re-runs on save and streams newline-delimited JSON (NDJSON) events.
-The first run covers the full set, or the explicit class/method selection; later
-runs select affected tests.
+To watch tests yourself, run `glade dev watch`. It shows each result when the
+run ends, and saves the run files when you stop it with Ctrl-C.
+
+```bash
+glade dev watch --project .
+```
+
+For tools that read JSON lines, `glade test --watch` re-runs on save and streams
+newline-delimited JSON (NDJSON) events. The first run covers the full set, or the
+explicit class/method selection; later runs select affected tests.
 
 ```bash
 glade test --project . --watch          # run continuously
