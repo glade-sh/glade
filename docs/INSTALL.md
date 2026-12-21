@@ -489,12 +489,17 @@ proxy.
 
 ### Owner credentials
 
-Private local listeners print `Owner credentials` followed by the path to an
-owner-only JSON file. A ready file also provides the path in `credentialsFile`.
-Open the listener URL in a browser and sign in with username `glade` and the
-file's `capability` as the password. Use the reported URL, which includes the
-bound loopback IP and port. Starting the listener again generates a new
-credential.
+`glade dev lwc`, `glade dev vf`, `glade playground` and `glade db ui` print a
+`Sign-in link`. Open it in a browser, or start the command with `--open`. The
+link signs that browser in and works once. Starting the command again makes a
+new link.
+
+Private local listeners also print `Owner credentials` followed by the path to
+an owner-only JSON file. A ready file also provides the path in
+`credentialsFile`. Use it for scripts, for `glade server`, or for a second
+browser: open the listener URL and sign in with username `glade` and the file's
+`capability` as the password. Use the reported URL, which includes the bound
+loopback IP and port. Starting the listener again generates a new credential.
 
 Leave the server running. In a second terminal at the project root, set
 `GLADE_CREDENTIALS` to the file path it printed. The helper uses `jq` to send

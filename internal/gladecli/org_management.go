@@ -92,7 +92,7 @@ func startOrgManagement(handler http.Handler, key orgListenerKey, owner listener
 	managementRoutes.Handle("POST /services/oauth2/token", handler)
 	managementRoutes.Handle("GET /services/oauth2/userinfo", handler)
 	httpServer := &http.Server{
-		Handler:           server.GuardHTTPAuthorityWithOptions(managementRoutes, address, owner.options),
+		Handler:           server.GuardHTTPAuthorityWithOptions(managementRoutes, address, owner.managementOptions()),
 		ReadHeaderTimeout: localHTTPReadHeaderTimeout,
 		ReadTimeout:       localHTTPReadTimeout,
 		TLSConfig:         &tls.Config{Certificates: []tls.Certificate{certificate}, MinVersion: tls.VersionTLS12},

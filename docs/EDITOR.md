@@ -147,7 +147,7 @@ Start the preview servers from a terminal:
 ```bash
 glade dev lwc --project . --open
 glade dev lwc --project . --context accountRecord --open
-glade dev vf --project . --port 8080
+glade dev vf --project . --port 8080 --open
 ```
 
 LWC opens the Workbench Console, also available at `/lwc`. Component Lab
@@ -157,8 +157,8 @@ factors. Page Workbench groups discovered tab, app, home, record, Flow, action,
 utility, and community routes. The debug dock records Console, Apex, LDS Cache,
 Network, Events, and Issues, including recent save and rebuild runs. Raw
 preview routes use `/lwc/preview/...`. Builder mode is `/lwc/builder`.
-Visualforce routes use `/apex/<Page>`. Visualforce HTML preview needs
-`GLADE_VISUALFORCE_HTML_USER_ID` set to an existing local `User` Id.
+Visualforce routes use `/apex/<Page>` and render as the seeded local user. Set
+`GLADE_VISUALFORCE_HTML_USER_ID` to use another local `User` Id.
 
 ## Plugin actions and findings
 

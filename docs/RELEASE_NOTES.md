@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Improvements
+
+- `glade dev lwc`, `glade dev vf`, `glade playground` and `glade db ui` print a
+  one-time sign-in link, and `--open` uses it, so the browser no longer asks
+  for a user name and password. The link works once, on this computer only, and
+  the owner credentials file still works. Other local programs and websites
+  still have no access.
+- `glade dev vf --open` opens the project's page, or a list when the project
+  has more than one. The list is at `/apex`.
+- `glade dev vf` and `glade dev lwc` render Visualforce pages as the seeded
+  local user. Set `GLADE_VISUALFORCE_HTML_USER_ID` only to use another user.
+- `glade dev lwc` says at startup when Node.js is missing and how to fix it.
+
 <a name="v043"></a>
 
 ## v0.4.3 - 2026-12-15

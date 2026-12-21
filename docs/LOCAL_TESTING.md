@@ -314,7 +314,7 @@ Visualforce local rendering is a preview feature. It gives useful local
 Start the Visualforce dev server from a Salesforce-shaped project:
 
 ```bash
-glade dev vf --project . --addr 127.0.0.1:8080
+glade dev vf --project . --addr 127.0.0.1:8080 --open
 ```
 
 The `testdata/local-tests/visualforce-rendering` project produces this
@@ -327,11 +327,13 @@ Pages: 1 available
 Watching ... for .page, .component, .cls, aura, lwc, and static resource changes.
 ```
 
-Rendering HTML needs an execution user. Set `GLADE_VISUALFORCE_HTML_USER_ID`
-to the Id of an existing local `User` row. Without it, `/apex` routes return
-`Visualforce HTML execution user is not configured`.
+Pages render as the seeded local user. To render as someone else, set
+`GLADE_VISUALFORCE_HTML_USER_ID` to the Id of an existing local `User` row.
+`glade server` and public demos have no default user: without the variable,
+their `/apex` routes return `Visualforce HTML execution user is not configured`.
 
-Open the listed `/apex/<PageName>` route in a browser and sign in when prompted.
+Open the sign-in link that the command prints, or add `--open`. It goes to the
+project's page, or to a list at `/apex` when there is more than one.
 Render diagnostics use a local HTML overlay with the page file and Visualforce
 expression when Glade can pin the source. The same server exposes the current
 standard-component support rows as local JSON. Use the same credential with the

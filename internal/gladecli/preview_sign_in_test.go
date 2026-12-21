@@ -3,13 +3,18 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
+	"net/http/httptest"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/server"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 var signInLinkLine = regexp.MustCompile(`(?m)^Sign-in link +(http://\S+)$`)
@@ -158,5 +163,95 @@ func TestDevVFRendersAsTheSeededUserByDefault(t *testing.T) {
 	}
 	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "Preview for 005000000000aBL") {
 		t.Fatalf("page without a configured user returned %d: %s", resp.StatusCode, body)
+	}
+}
+
+func TestDevVFOpensTheSignInLink(t *testing.T) {
+	root := writePreviewProject(t)
+	for _, tc := range []struct{ name, extraPage, target string }{
+		{"one page", "", "/apex/SignInProbe"},
+		{"several pages", "Another.page", "/apex"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.extraPage != "" {
+				writeTestFile(t, filepath.Join(root, "force-app/main/default/pages", tc.extraPage), `<apex:page>Second</apex:page>`)
+			}
+			opened := ""
+			stop := errors.New("stop after opening")
+			err := runDevVFWithOpenURL(t.Context(), []string{"--project", root, "--addr", "127.0.0.1:0", "--no-progress", "--open"}, io.Discard, io.Discard, func(url string) error {
+				opened = url
+				return stop
+			})
+			if !errors.Is(err, stop) {
+				t.Fatalf("error = %v, want the opener's error", err)
+			}
+			if !regexp.MustCompile(`^http://127\.0\.0\.1:\d+/glade/open/[\w-]{43}` + regexp.QuoteMeta(tc.target) + `$`).MatchString(opened) {
+				t.Fatalf("opened %q, want a sign-in link for %s", opened, tc.target)
+			}
+		})
+	}
+}
+
+func TestPreviewServerUserDefaults(t *testing.T) {
+	for _, tc := range []struct {
+		name, configured string
+		publicDemo       bool
+		want             string
+	}{
+		{"private preview", "", false, storage.DefaultUserID},
+		{"configured user", "005000000000001AAA", false, "005000000000001AAA"},
+		{"public demo", "", true, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("GLADE_VISUALFORCE_HTML_USER_ID", tc.configured)
+			org := storage.NewOrgState()
+			handler := server.New(&org)
+			t.Cleanup(func() { _ = handler.Close() })
+			configurePreviewServer(handler, tc.publicDemo)
+			if string(handler.VisualforceHTMLUserID) != tc.want || handler.PublicDemo != tc.publicDemo {
+				t.Fatalf("user = %q, public demo = %v", handler.VisualforceHTMLUserID, handler.PublicDemo)
+			}
+		})
+	}
+}
+
+func TestDevLWCSaysWhenNodeIsMissing(t *testing.T) {
+	root := writePreviewProject(t)
+	t.Setenv("GLADE_NODE", "")
+	t.Setenv("PATH", t.TempDir())
+	_, output := startPreview(t, "dev", "lwc", "--project", root)
+	if !strings.Contains(output, "LWC previews cannot compile: Node.js not found: install Node.js 22 or 24, or set GLADE_NODE") {
+		t.Fatalf("startup output does not explain the missing Node.js:\n%s", output)
+	}
+}
+
+func TestOrgManagementRefusesTheBrowserSignInLink(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	const addr = "127.0.0.1:1789"
+	owner, err := newListenerOwner(addr, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(owner.close)
+	link, err := owner.signInURL("http://" + addr + "/services/oauth2/userinfo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pageListener := server.GuardHTTPAuthorityWithOptions(http.NotFoundHandler(), addr, owner.options)
+	req := httptest.NewRequest(http.MethodGet, link, nil)
+	req.Header.Set("Sec-Fetch-Site", "none")
+	rec := httptest.NewRecorder()
+	pageListener.ServeHTTP(rec, req)
+	if rec.Code != http.StatusSeeOther || len(rec.Result().Cookies()) != 1 {
+		t.Fatalf("page listener returned %d", rec.Code)
+	}
+	management := server.GuardHTTPAuthorityWithOptions(http.NotFoundHandler(), addr, owner.managementOptions())
+	req = httptest.NewRequest(http.MethodGet, "http://"+addr+"/services/oauth2/userinfo", nil)
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	req.AddCookie(rec.Result().Cookies()[0])
+	rec = httptest.NewRecorder()
+	management.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("management listener accepted the browser session: %d", rec.Code)
 	}
 }

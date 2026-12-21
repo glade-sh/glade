@@ -555,6 +555,10 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 	}
 	defer owner.close()
 	url := playgroundURL(actualAddr, exampleID)
+	openTarget, err := owner.signInURL(url)
+	if err != nil {
+		return err
+	}
 	fmt.Fprintln(w, "Glade playground")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Started local browser workbench")
@@ -584,7 +588,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 	}
 	renderer.Finish(cliui.Result{OK: true, Label: "playground ready"})
 	if openBrowser {
-		_ = openURL(url)
+		_ = openURL(openTarget)
 	}
 	return serveHTTPWithListener(ctx, listener, playgroundListenerHandler(handler, actualAddr, addr, owner.options))
 }

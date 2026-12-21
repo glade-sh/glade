@@ -418,6 +418,10 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		s.handleLWCShell(w, r, nil)
 		return
 	}
+	if len(parts) == 1 && parts[0] == "apex" && r.Method == http.MethodGet {
+		s.handleVisualforcePageList(w)
+		return
+	}
 	if len(parts) >= 2 && parts[0] == "apex" {
 		s.handleVisualforcePage(w, r, parts[1:])
 		return

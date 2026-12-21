@@ -82,7 +82,7 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	if store != nil {
 		handler = server.NewWithStoreAndSource(&org, store, state.source)
 	}
-	handler.PublicDemo = opts.publicDemo
+	configurePreviewServer(handler, opts.publicDemo)
 	defer handler.Close()
 	handler.SetProjectRuntime(state.index, state.runtime, state.runtimeErr)
 	if root, err := gladehome.EnsureRoot(); err != nil {
@@ -108,6 +108,12 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		return err
 	}
 	defer owner.close()
+	openTarget, err := owner.signInURL(opts.openTargetURL(baseURL, selectedURL))
+	if err != nil {
+		_ = listener.Close()
+		renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
+		return err
+	}
 	if opts.readyFile != "" {
 		if err := writeDevLWCReadyFile(opts.readyFile, actualAddr, p, selection, owner.file); err != nil {
 			_ = listener.Close()
@@ -116,7 +122,6 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		}
 	}
 	if opts.open {
-		openTarget := opts.openTargetURL(baseURL, selectedURL)
 		if err := opener(openTarget); err != nil {
 			_ = listener.Close()
 			renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
@@ -127,6 +132,9 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev lwc", Label: "Shell ready", Current: 6, Total: 6})
 	renderer.Finish(cliui.Result{OK: true, Label: "dev lwc ready"})
 	printDevLWCStartupSummary(w, actualAddr, p, selection)
+	if _, err := gladehome.NodeExecutable(); err != nil {
+		fmt.Fprintf(w, "LWC previews cannot compile: %v\n", err)
+	}
 	owner.print(w)
 	go func() {
 		<-ctx.Done()
