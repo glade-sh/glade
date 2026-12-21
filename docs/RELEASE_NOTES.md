@@ -14,6 +14,8 @@
 - `glade dev vf` and `glade dev lwc` render Visualforce pages as the seeded
   local user. Set `GLADE_VISUALFORCE_HTML_USER_ID` only to use another user.
 - `glade dev lwc` says at startup when Node.js is missing and how to fix it.
+- The installer ends by saying how to put `glade` on your PATH, when your
+  terminal cannot find it, and what to run first.
 
 <a name="v043"></a>
 

@@ -112,6 +112,11 @@ test("install script upgrades the binary and replaces only packaged toolchain di
   assert.equal(update.status, 0, update.stderr + update.stdout);
   assert.doesNotMatch(update.stdout, /export PATH|Next:/);
 
+  // Another glade earlier on PATH is named, so the message stays true.
+  const shadowed = install(installDir, readyPath);
+  assert.equal(shadowed.status, 0, shadowed.stderr + shadowed.stdout);
+  assert.match(shadowed.stdout, /Your terminal finds another glade first, at .*ready\/glade\. Run this line:\n  export PATH="\$HOME\/bin:\$PATH"\n/);
+
   // A folder name the shell would change is named, not put in a command.
   const oddDir = join(root, "odd$name");
   const odd = install(oddDir);
