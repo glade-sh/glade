@@ -25,6 +25,9 @@ Built-in commands use the following exit codes.
 100  Apex test failure, including a selected test invalidated by a dependency signature
 ```
 
+`glade test` and `glade dev watch` return `1` in a folder that has no
+`sfdx-project.json` or `glade.yml`, here or above, and no Apex files.
+
 Scripts should use the process exit code and inspect command diagnostics.
 Installed plugins can return their own statuses. See the
 [exit-code reference](../site/docs-src/guide/exit-codes.md).

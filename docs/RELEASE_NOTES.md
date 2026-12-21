@@ -16,6 +16,8 @@
 - `glade dev lwc` says at startup when Node.js is missing and how to fix it.
 - The installer ends by saying how to put `glade` on your PATH, when your
   terminal cannot find it, and what to run first.
+- `glade test` and `glade dev watch` now fail with exit code 1 in a folder that
+  has no Salesforce project and no Apex, instead of passing with no tests.
 
 <a name="v043"></a>
 

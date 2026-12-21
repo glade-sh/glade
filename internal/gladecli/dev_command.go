@@ -402,6 +402,9 @@ func writeDevTestArtifacts(outRoot, projectRoot string, result testreport.Run, e
 }
 
 func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apextest.Options, w io.Writer) (testreport.Run, error) {
+	if err := requireTestProject(root); err != nil {
+		return testreport.Run{}, err
+	}
 	p, index, err := loadProjectIndex(root)
 	if err != nil {
 		return testreport.Run{}, err
