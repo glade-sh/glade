@@ -18,6 +18,8 @@
   terminal cannot find it, and what to run first.
 - `glade test` and `glade dev watch` now fail with exit code 1 in a folder that
   has no Salesforce project and no Apex, instead of passing with no tests.
+- `glade dev watch` shows each test result when the run ends, and shows watch
+  errors, instead of one report after Ctrl-C.
 
 <a name="v043"></a>
 

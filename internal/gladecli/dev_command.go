@@ -420,8 +420,14 @@ func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apex
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Press Ctrl-C to stop.")
 	fmt.Fprintln(w)
+	var live io.Writer
+	if !once {
+		live = w
+		fmt.Fprintln(w, "Running all tests once, then waiting for changes.")
+		fmt.Fprintln(w)
+	}
 	var events bytes.Buffer
-	result, runErr := runWatchTests(ctx, root, p, index, opts, watch.Config{Root: root}, once, &events)
+	result, runErr := runWatchTestsReporting(ctx, root, p, index, opts, watch.Config{Root: root}, once, &events, live)
 	stopped := ctx.Err() != nil && errors.Is(runErr, ctx.Err())
 	if runErr != nil && !stopped {
 		return result, runErr
@@ -434,6 +440,26 @@ func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apex
 		return result, err
 	}
 	return result, testreport.WriteConsoleWithOptions(w, result, testreport.ConsoleOptions{ReportPath: run.Path("summary.md")})
+}
+
+// writeLiveWatchResult shows one finished run while the watch goes on. The
+// next commands belong to the report that ends the session.
+func writeLiveWatchResult(live io.Writer, result testreport.Run) error {
+	if live == nil {
+		return nil
+	}
+	if err := testreport.WriteConsoleWithOptions(live, result, testreport.ConsoleOptions{OmitNext: true}); err != nil {
+		return err
+	}
+	_, err := fmt.Fprint(live, "\nWaiting for changes. Press Ctrl-C to stop.\n\n")
+	return err
+}
+
+func reportWatchError(events, live io.Writer, root string, watchErr error) {
+	_ = writeJSONLine(events, watch.NewErrorEvent(time.Now().UTC(), watchErr.Error(), root))
+	if live != nil {
+		fmt.Fprintf(live, "Watch error: %v\n", watchErr)
+	}
 }
 
 func watchDisplayRoot(root string) string {
@@ -1304,6 +1330,12 @@ func testRunSnapshot(result testreport.Run) dap.Snapshot {
 }
 
 func runWatchTests(ctx context.Context, root string, p project.Project, index typesys.Index, opts apextest.Options, cfg watch.Config, once bool, w io.Writer) (testreport.Run, error) {
+	return runWatchTestsReporting(ctx, root, p, index, opts, cfg, once, w, nil)
+}
+
+// runWatchTestsReporting also writes each finished run and each watch error to
+// live, for a person who is watching. A nil live writes only the events.
+func runWatchTestsReporting(ctx context.Context, root string, p project.Project, index typesys.Index, opts apextest.Options, cfg watch.Config, once bool, w, live io.Writer) (testreport.Run, error) {
 	if cfg.Root == "" {
 		cfg.Root = root
 	}
@@ -1374,6 +1406,9 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 						return result, err
 					}
 				}
+				if err := writeLiveWatchResult(live, result); err != nil {
+					return result, err
+				}
 			}
 			if next.Started {
 				if err := writeJSONLine(w, watch.NewRunStartedEvent(time.Now().UTC(), next.RunID, next.Selection.TestClasses)); err != nil {
@@ -1388,7 +1423,7 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 				}
 				return result, nil
 			}
-			_ = writeJSONLine(w, watch.NewErrorEvent(time.Now().UTC(), err.Error(), root))
+			reportWatchError(w, live, root, err)
 		case changes, ok := <-watcher.Changes():
 			if !ok {
 				if ctx.Err() != nil {
@@ -1416,7 +1451,7 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 					allowAuthoritativeGraphRefresh = false
 				}
 				if err != nil {
-					_ = writeJSONLine(w, watch.NewErrorEvent(time.Now().UTC(), err.Error(), root))
+					reportWatchError(w, live, root, err)
 					continue
 				}
 				reload = !update.reusable
@@ -1433,7 +1468,7 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 				var loadErr error
 				replacement, loadErr = prepareLocalWatchReplacementRetry(ctx, root, cfg, requestedBackend, scopeProject, watch.CaptureScope)
 				if loadErr != nil {
-					_ = writeJSONLine(w, watch.NewErrorEvent(time.Now().UTC(), loadErr.Error(), root))
+					reportWatchError(w, live, root, loadErr)
 					continue
 				}
 				oldWatcher := watcher

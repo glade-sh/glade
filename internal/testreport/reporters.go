@@ -22,6 +22,9 @@ func (f ReporterFunc) Write(w io.Writer, run Run) error {
 
 type ConsoleOptions struct {
 	ReportPath string
+	// OmitNext leaves out the suggested commands, for a report written while
+	// a command is still running.
+	OmitNext bool
 }
 
 // consoleDetailLimit caps per-test listing on large runs so result formatting
@@ -84,9 +87,11 @@ func WriteConsoleWithOptions(w io.Writer, run Run, opts ConsoleOptions) error {
 		fmt.Fprintf(&out, "  Report  %s\n", opts.ReportPath)
 		fmt.Fprintf(&out, "Report: %s\n", opts.ReportPath)
 	}
-	out.WriteString("\nNext:\n")
-	for _, command := range NextCommands(summary) {
-		fmt.Fprintf(&out, "  %s\n", command)
+	if !opts.OmitNext {
+		out.WriteString("\nNext:\n")
+		for _, command := range NextCommands(summary) {
+			fmt.Fprintf(&out, "  %s\n", command)
+		}
 	}
 	_, err := io.WriteString(w, out.String())
 	return err
