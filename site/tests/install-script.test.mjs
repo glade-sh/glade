@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { arch, platform, tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 
@@ -66,7 +66,8 @@ test("install script upgrades the binary and replaces only packaged toolchain di
   await writeFile(join(gladeHome, "third_party", "stale.txt"), "old third party\n");
   await writeFile(join(gladeHome, "lwcruntime", "stale.txt"), "old runtime\n");
 
-  const install = (binDir, path = `${commands}:${process.env.PATH}`) => spawnSync("sh", [installScript], {
+  const systemPath = process.env.PATH.split(delimiter).filter((dir) => !existsSync(join(dir, "glade"))).join(delimiter);
+  const install = (binDir, path = `${commands}:${systemPath}`) => spawnSync("sh", [installScript], {
     cwd: repoRoot,
     env: {
       ...process.env,
@@ -102,7 +103,7 @@ test("install script upgrades the binary and replaces only packaged toolchain di
 
   // On PATH, a first install only needs the next step. An update needs nothing.
   const readyDir = join(root, "ready");
-  const readyPath = `${readyDir}:${commands}:${process.env.PATH}`;
+  const readyPath = `${readyDir}:${commands}:${systemPath}`;
   const first = install(readyDir, readyPath);
   assert.equal(first.status, 0, first.stderr + first.stdout);
   assert.ok(first.stdout.endsWith(`\n\n${nextStep}`), first.stdout);
