@@ -2940,6 +2940,9 @@ func TestRunDevStatus(t *testing.T) {
 			t.Fatalf("stdout missing %q:\n%s", want, got)
 		}
 	}
+	if strings.Contains(got, "rerun last failures") {
+		t.Fatalf("stdout promises a rerun of earlier failures that nothing does:\n%s", got)
+	}
 }
 
 func TestRunDevTestWritesArtifacts(t *testing.T) {
@@ -2989,6 +2992,9 @@ func TestRunDevWatchOnceUsesHumanOutput(t *testing.T) {
 	}
 	if strings.Contains(got, `"event":"watch.started"`) {
 		t.Fatalf("dev watch leaked raw NDJSON:\n%s", got)
+	}
+	if strings.Contains(got, "rerun last failures") {
+		t.Fatalf("dev watch promises a rerun of earlier failures that nothing does:\n%s", got)
 	}
 }
 
