@@ -271,10 +271,10 @@ glade test --project . --json
 ```
 
 The project source default, per-class metadata, LWC bundle version, and local
-HTTP route version are independent. The supported window is Apex 62.0–68.0
-and LWC and Visualforce 59.0–67.0. For older Apex sources, Glade preserves
-declarations from 50.0 onward and reports an advisory when it runs an earlier
-declaration at 50.0. The LWC compiler accepts explicit bundle versions
+HTTP route version are independent. The supported window is Salesforce API
+50.0–68.0 for Apex, LWC and Visualforce. Glade reports an advisory when it runs
+an Apex declaration below 50.0 at 50.0. `glade doctor` still warns when the
+project Apex default is 50.0–61.0. The LWC compiler accepts explicit bundle versions
 49.0–68.0 and uses 58.0 semantics for 49.0–57.0. Keep the project's declared
 Salesforce metadata when checking local results. Glade does not log in, deploy,
 check hosted permissions or services, or replace final Salesforce validation.

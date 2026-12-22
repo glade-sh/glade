@@ -103,8 +103,10 @@ or [Choose a Glade workflow](https://glade.sh/guide/workflows).
 - Supported local behavior is not blanket Salesforce parity. Hosted services,
   live auth, deployment, exact Lightning Experience behavior, and final
   production validation remain with Salesforce.
-- The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
-  Apex source API below 62.0 is unsupported, even when a project loads.
+- The supported window is Salesforce API 50.0-68.0 for Apex, LWC and
+  Visualforce. LWC bundles below 58.0 are compiled with 58.0 semantics, and
+  `glade doctor` still warns for an Apex default below 62.0. Apex source API
+  below 50.0 is unsupported, even when a project loads.
   Execute Anonymous admits Tooling GET at API 38.0–68.0, Tooling POST at 65.0–68.0,
   and native Apex SOAP at 38.0–68.0 (legacy SOAP has its own routing rules). Checked HTTP endpoints are 60.0 and 65.0–68.0 (default 65.0).
   CLI `glade exec` preserves project source versions without the HTTP gate.

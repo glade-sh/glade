@@ -3,7 +3,7 @@
 Start with the [Quickstart](https://glade.sh/guide/quickstart) and check the
 [known limitations](https://glade.sh/guide/known-limitations) for your project.
 
-The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
+The supported window is Salesforce API 50.0-68.0 for Apex, LWC and Visualforce.
 Glade supports local DataWeave scripts, Apex Slack SDK tests and previews,
 and selected ConnectApi workflows. See [RELEASE_POLICY.md](RELEASE_POLICY.md#salesforce-api-versions)
 for endpoint versions and Execute Anonymous eligibility.

@@ -92,9 +92,8 @@ provenance in the format its consumer expects.
    and the expected result once captured. Routes are anonymous Apex, an
    `@IsTest` class, the project test runner, the server, and the hosts
    (Visualforce, LWC) that reach the code. Capture at the applicable current
-   supported version (68.0 for Apex, 67.0 for LWC and Visualforce) and the
-   floor (62.0 Apex, 59.0 LWC and Visualforce). Include 67.0 for Apex when
-   relevant to the change. Give each "accepts" case a "rejects" twin
+   supported version (68.0) and the floor (50.0) for Apex, LWC and Visualforce.
+   Include 67.0 for Apex when relevant to the change. Give each "accepts" case a "rejects" twin
    and a boundary row. Example for a rule that rejects a negative scale: one
    row that accepts scale 2, one that rejects scale -1 with the exception type
    and message, and one boundary row at scale 0.
@@ -479,7 +478,7 @@ consumer (see section 3.3). Scrub org ids, aliases, usernames and personal paths
   `@IsTest` class, the project test runner, the server API, a Visualforce or
   LWC host.
 - Route twin: the same case on another route.
-- Floor: the lowest supported API version, 62.0 for Apex and 59.0 for LWC and
+- Floor: the lowest supported API version, 50.0 for Apex, LWC and
   Visualforce.
 - Golden: the committed expected result of a real-project run.
 - Change class: section 4.

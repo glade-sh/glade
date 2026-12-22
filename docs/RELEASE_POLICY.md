@@ -71,11 +71,20 @@ source tree, not broad promises that every Salesforce behavior is implemented.
 
 ## Salesforce API versions
 
-The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
-Apex source API below 62.0, including legacy 24.0, 29.0, 36.0, 39.0, and 40.0
+The supported window is Salesforce API 50.0-68.0 for Apex, LWC and Visualforce.
+This has limits:
+
+- LWC bundles at 50.0–57.0 are compiled with 58.0 compiler semantics. Native
+  captures establish which of these bundles Salesforce admits, not how they run.
+- `glade doctor` still reports a checked source-version window of 62.0–68.0 and
+  warns when the project Apex default is 50.0–61.0.
+- Generated support reports are built from the 62.0–68.0 release inventory.
+- A supported version is not full Salesforce parity. Feature rows and
+  [known issues](KNOWN-ISSUES.md) state what is covered.
+
+Apex source API below 50.0, including legacy 24.0, 29.0, 36.0, 39.0, and 40.0
 behavior, is unsupported. The loader preserves well-formed historical declarations
 from 50.0 onward. Earlier declarations receive an advisory and run at 50.0.
-Behavior at 50.0-61.0 is kept for compatibility and sits outside the supported window.
 Malformed and future source versions fail explicitly.
 
 The ordinary REST versions are 60.0, 65.0, 66.0, 67.0, and 68.0. The project
@@ -90,7 +99,8 @@ Admission or preservation alone does not establish supported behavior.
 Source version, HTTP endpoint version, org profile, and LWC bundle metadata are
 independent. An endpoint version never changes source semantics. Explicit LWC
 bundle `apiVersion` values must be whole versions from 49.0 through 68.0.
-Bundles at 49.0–57.0 use 58.0 compiler semantics. Unversioned bundles use the
+Bundles at 49.0–57.0 use 58.0 compiler semantics; 49.0 is accepted but sits
+outside the supported window. Unversioned bundles use the
 compiler default of 68.0. Module availability follows the effective version.
 
 The opt-in DataWeave runtime covers CSV input, typed Apex record output and

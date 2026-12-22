@@ -68,8 +68,9 @@ does not block Apex check or test; packaged releases include it for LWC
 compilation and Lightning runtime routes, including Visualforce Lightning Out.
 
 Doctor reports the project Apex API default. Individual class metadata can set
-a different effective source version. Doctor distinguishes the accepted local
-range, 50.0–68.0, from the Salesforce release inventory, 62.0–68.0. Glade also
+a different effective source version. The supported window is 50.0–68.0.
+Doctor still labels its checked source-version window with the release
+inventory, 62.0–68.0, and warns for a 50.0–61.0 default. Glade also
 preserves older whole versions when loading a project. Use Salesforce to validate deployment, org
 permissions, and hosted services.
 
