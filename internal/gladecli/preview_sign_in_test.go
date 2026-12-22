@@ -39,6 +39,13 @@ export default class SignInProbe extends LightningElement {}`)
 // readiness details and startup output.
 func startPreview(t *testing.T, args ...string) (devLWCReadyFile, string) {
 	t.Helper()
+	return startPreviewWithProgress(t, io.Discard, append(args, "--no-progress")...)
+}
+
+// startPreviewWithProgress is startPreview for a test that reads the progress
+// lines. They are complete once the startup output has been returned.
+func startPreviewWithProgress(t *testing.T, progress io.Writer, args ...string) (devLWCReadyFile, string) {
+	t.Helper()
 	for _, name := range []string{"GLADE_SERVER_CAPABILITY", "GLADE_SERVER_ALLOWED_HOSTS", "GLADE_SERVER_PROXY_ORIGINS", "GLADE_VISUALFORCE_HTML_USER_ID"} {
 		t.Setenv(name, "")
 	}
@@ -47,7 +54,7 @@ func startPreview(t *testing.T, args ...string) (devLWCReadyFile, string) {
 	reader, writer := io.Pipe()
 	done := make(chan int, 1)
 	go func() {
-		code := Run(ctx, append(args, "--addr", "127.0.0.1:0", "--ready-file", readyPath, "--no-progress"), writer, io.Discard)
+		code := Run(ctx, append(args, "--addr", "127.0.0.1:0", "--ready-file", readyPath), writer, progress)
 		_ = writer.Close()
 		done <- code
 	}()
