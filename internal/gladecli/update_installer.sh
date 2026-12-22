@@ -95,7 +95,8 @@ release_install_lock() {
     if [ "$owner_ready" = 1 ]; then set_install_marker D || true; owner_ready=0; fi
     exec 3>&-
     kill "$lock_pid" 2>/dev/null || true
-    wait "$lock_pid" || true
+    # The redirect drops only the shell's own "Terminated" line for this job.
+    wait "$lock_pid" 2>/dev/null || true
     lock_pid=""
   fi
 }
