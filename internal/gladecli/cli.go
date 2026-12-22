@@ -2378,6 +2378,9 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	); err != nil {
 		return sema.Result{}, err
 	}
+	if err := requireProject(opts.root); err != nil {
+		return sema.Result{}, err
+	}
 	stopProfile, err := startCLIProfiler(opts.cpuProfilePath, opts.memProfilePath, nil)
 	if err != nil {
 		return sema.Result{}, err

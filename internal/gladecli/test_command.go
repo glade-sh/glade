@@ -928,7 +928,7 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 
 	// Only a run that stays in this process needs a local project: a test
 	// server holds its own.
-	if err := requireTestProject(root); err != nil {
+	if err := requireProject(root); err != nil {
 		return testreport.Run{}, err
 	}
 
@@ -1507,10 +1507,11 @@ func writeTestJSONEnvelope(w io.Writer, result testreport.Run, junitPath string)
 	return writeTestJSONEnvelopeWithStop(w, result, junitPath, testRunStopReason(context.Background(), result, nil))
 }
 
-// requireTestProject stops a test run in a folder that holds no project and no
-// Apex, so that a wrong folder does not look like a passing run. The project is
-// loaded only when no manifest is found, and a load error is left to the run.
-func requireTestProject(root string) error {
+// requireProject stops a test run or a check in a folder that holds no project
+// and no Apex, so that a wrong folder does not look like a passing one. The
+// project is loaded only when no manifest is found, and a load error is left to
+// the command.
+func requireProject(root string) error {
 	dir, err := filepath.Abs(root)
 	if err != nil {
 		return err
