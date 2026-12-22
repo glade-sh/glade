@@ -13,13 +13,21 @@
   has more than one. The list is at `/apex`.
 - `glade dev vf` and `glade dev lwc` render Visualforce pages as the seeded
   local user. Set `GLADE_VISUALFORCE_HTML_USER_ID` only to use another user.
-- `glade dev lwc` says at startup when Node.js is missing and how to fix it.
+- `glade dev lwc` says at startup when Node.js is missing and how to fix it. It
+  no longer calls the shell ready, and the browser shows the same words instead
+  of a JSON error.
 - The installer ends by saying how to put `glade` on your PATH, when your
   terminal cannot find it, and what to run first.
 - `glade test` and `glade dev watch` now fail with exit code 1 in a folder that
   has no Salesforce project and no Apex, instead of passing with no tests.
 - `glade dev watch` shows each test result when the run ends, and shows watch
   errors, instead of one report after Ctrl-C.
+- `glade check` now fails with exit code 1 in a folder that has no Salesforce
+  project and no Apex, instead of reporting no diagnostics.
+- `glade playground --project` now loads in a project that never ran the
+  playground. It creates `.glade/playground` for its database.
+- Ctrl-C on a `glade dev watch` that is waiting says where the run files are,
+  instead of repeating the report and printing an error.
 - `glade dev` and `glade dev watch` no longer say they rerun the last failures.
   They do not. `glade test failed` does.
 - On Linux, the first install, test run and preview print less noise when your

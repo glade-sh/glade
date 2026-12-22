@@ -54,7 +54,8 @@ glade check --project .
 glade test --project .
 ```
 
-`glade check` parses and type-checks the project. `glade test` discovers
+`glade check` parses and type-checks the project. Like `glade test`, it fails in
+a folder with no project and no Apex. `glade test` discovers
 `@IsTest` classes and runs them locally. Add `--json` for machine-readable
 output and `--junit reports/glade-junit.xml` for CI reports. Create the
 `reports/` directory first on a fresh runner. Add `--code-coverage` for Apex
@@ -681,7 +682,8 @@ the full suite runs automatically.
 ### Watch mode for editor-style feedback
 
 To watch tests yourself, run `glade dev watch`. It shows each result when the
-run ends, and saves the run files when you stop it with Ctrl-C.
+run ends, and saves the run files when you stop it with Ctrl-C. A stop between
+runs says where those files are.
 
 ```bash
 glade dev watch --project .

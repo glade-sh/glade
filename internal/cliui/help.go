@@ -1196,7 +1196,7 @@ With --json, stdout contains one JSON document, including on failure.
 Progress and human diagnostics go to stderr.
 Compile-only and unsupported test runs return 1.
 A zero-test run can return 0. Inspect selected and executed test counts.
-A test run outside a project, where no Apex is found, returns 1.
+A test run or check outside a project, where no Apex is found, returns 1.
 Plugins may return their own process status.
 `)
 	_, err := fmt.Fprintln(w, body)

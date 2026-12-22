@@ -44,7 +44,8 @@ the project and its surroundings. Exactly `1` permits discovery beside the
 executable and in project ancestors, including executable preparation scripts.
 Use Node.js 22 or 24 LTS. Glade finds `node` on PATH unless `GLADE_NODE`
 names an absolute path to a Node executable. The Homebrew launcher defaults
-to its Node 24 dependency.
+to its Node 24 dependency. Without a usable Node.js, `glade dev lwc` starts but
+says that previews cannot compile, in the terminal and in the browser.
 
 Toolchain roots are an authority decision, not an ownership or permission
 check. Glade trusts the installed user share and explicitly selected roots;
