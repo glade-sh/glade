@@ -240,6 +240,8 @@ full suite. So does a pull request from a `train/*` or `release/*` branch
 fast lane. Any other pull request runs only the fast lane over the union of
 its changed packages, and Required CI requires both the `pr-tests` matrix and
 the `pr-guards` worker, so a missing or skipped worker fails the check.
+The Apex shards of the fast lane get 120 minutes and four CPUs. A pull request
+that reaches `internal/apextest` therefore takes over an hour.
 Superseded PR runs
 are cancelled, so push once and let the run finish; do not close and reopen a
 PR to retrigger CI, which cancels the run in flight. For a
