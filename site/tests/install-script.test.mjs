@@ -67,7 +67,7 @@ test("install script upgrades the binary and replaces only packaged toolchain di
   await writeFile(join(gladeHome, "lwcruntime", "stale.txt"), "old runtime\n");
 
   const systemPath = process.env.PATH.split(delimiter).filter((dir) => !existsSync(join(dir, "glade"))).join(delimiter);
-  const install = (binDir, path = `${commands}:${systemPath}`) => spawnSync("sh", [installScript], {
+  const install = (binDir, path = `${commands}:${systemPath}`, shell = "sh") => spawnSync(shell, [installScript], {
     cwd: repoRoot,
     env: {
       ...process.env,
@@ -111,6 +111,14 @@ test("install script upgrades the binary and replaces only packaged toolchain di
   const update = install(readyDir, readyPath);
   assert.equal(update.status, 0, update.stderr + update.stdout);
   assert.doesNotMatch(update.stdout, /export PATH|Next:/);
+
+  // Stopping the install lock helper is silent. dash, the sh of many Linux
+  // systems, reports a job it kills unless the script says otherwise.
+  if (existsSync("/bin/dash")) {
+    const dash = install(readyDir, readyPath, "/bin/dash");
+    assert.equal(dash.status, 0, dash.stderr + dash.stdout);
+    assert.doesNotMatch(dash.stdout + dash.stderr, /Terminated/);
+  }
 
   // Another glade earlier on PATH is named, so the message stays true.
   const shadowed = install(installDir, readyPath);
