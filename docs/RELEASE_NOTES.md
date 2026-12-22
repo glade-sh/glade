@@ -27,8 +27,9 @@
 - Test reports and help suggest `glade dev watch` to people. `glade test
   --watch` stays for tools that read JSON lines.
 - The supported Salesforce API window is now 50.0-68.0 for Apex, LWC and
-  Visualforce. LWC bundles below 58.0 are compiled with 58.0 semantics, and
-  `glade doctor` still warns for an Apex default below 62.0.
+  Visualforce. LWC bundles below 58.0 are compiled with 58.0 semantics.
+  `glade doctor` follows the new window and no longer warns for an Apex default
+  of 50.0-61.0.
 
 <a name="v043"></a>
 

@@ -76,8 +76,6 @@ This has limits:
 
 - LWC bundles at 50.0–57.0 are compiled with 58.0 compiler semantics. Native
   captures establish which of these bundles Salesforce admits, not how they run.
-- `glade doctor` still reports a checked source-version window of 62.0–68.0 and
-  warns when the project Apex default is 50.0–61.0.
 - Generated support reports are built from the 62.0–68.0 release inventory.
 - A supported version is not full Salesforce parity. Feature rows and
   [known issues](KNOWN-ISSUES.md) state what is covered.
