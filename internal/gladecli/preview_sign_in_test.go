@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -122,13 +123,20 @@ func TestPreviewSignInLinkOpensWithoutCredentials(t *testing.T) {
 
 			browser := newBrowser(t)
 			resp, body := openInBrowser(t, browser, link)
-			if resp.StatusCode != http.StatusOK || resp.Request.URL.Path != tc.target || !strings.Contains(body, tc.want) {
-				t.Fatalf("sign-in link landed on %s with status %d, want %s with %q", resp.Request.URL, resp.StatusCode, tc.target, tc.want)
+			status, want := http.StatusOK, tc.want
+			// Without the LWC compiler the signed-in browser reaches the page and
+			// gets the compile error there. Sign-in is what this test covers.
+			if _, err := os.Stat(filepath.Join("..", "..", "third_party", "lwc", "node_modules")); err != nil &&
+				tc.command == "lwc" && resp.StatusCode == http.StatusNotImplemented {
+				status, want = http.StatusNotImplemented, `"errorCode":"UNSUPPORTED_FEATURE"`
 			}
-			if resp, _ := openInBrowser(t, browser, ready.URL+tc.target); resp.StatusCode != http.StatusOK {
+			if resp.StatusCode != status || resp.Request.URL.Path != tc.target || !strings.Contains(body, want) {
+				t.Fatalf("sign-in link landed on %s with status %d, want %s with %q", resp.Request.URL, resp.StatusCode, tc.target, want)
+			}
+			if resp, _ := openInBrowser(t, browser, ready.URL+tc.target); resp.StatusCode != status {
 				t.Fatalf("signed-in browser got %d for %s", resp.StatusCode, tc.target)
 			}
-			if resp, _ := openInBrowser(t, browser, link); resp.StatusCode != http.StatusOK {
+			if resp, _ := openInBrowser(t, browser, link); resp.StatusCode != status {
 				t.Fatalf("signed-in browser got %d when it opened the link again", resp.StatusCode)
 			}
 
