@@ -14,7 +14,8 @@ import (
 
 // A project on a volume whose root is group-writable must not use a
 // project-local discovery directory. The daemon falls back to the per-user
-// cache directory, created 0700, with one warning.
+// cache directory, created 0700. When this user owns that volume and group write
+// is the only problem, it does so without a warning.
 func TestCase361GroupWritableVolumeRootFallsBackToUserCache(t *testing.T) {
 	volume, err := os.MkdirTemp("/tmp", "r361")
 	if err != nil {
@@ -45,8 +46,8 @@ func TestCase361GroupWritableVolumeRootFallsBackToUserCache(t *testing.T) {
 	if err != nil || !strings.HasPrefix(socket, filepath.Join(userCache, "glade")+string(filepath.Separator)) {
 		t.Fatalf("socket %s is not under the user cache %s (%v)", socket, userCache, err)
 	}
-	if strings.Count(warn.String(), "\n") != 1 {
-		t.Fatalf("want exactly one warning line, got %q", warn.String())
+	if warn.Len() != 0 {
+		t.Fatalf("warning for group write on a volume this user owns: %q", warn.String())
 	}
 	root, err := openPrivateDaemonDir(privateServeDirBase(t, project))
 	if err != nil {
