@@ -476,7 +476,7 @@ func TestRunDoctorReportsParser(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
 	out := stdout.String()
-	for _, want := range []string{"Glade doctor", "Project", "LWC tools", "Parser", "Apex default", "checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", "), "Salesforce", "not contacted", "Next:", "glade check --project", "glade test --project"} {
+	for _, want := range []string{"Glade doctor", "Project", "LWC tools", "Parser", "Apex default", "checked window: 50.0 to 68.0", "Salesforce", "not contacted", "Next:", "glade check --project", "glade test --project"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("doctor output missing %q:\n%s", want, out)
 		}
