@@ -20,6 +20,8 @@
   has no Salesforce project and no Apex, instead of passing with no tests.
 - `glade dev watch` shows each test result when the run ends, and shows watch
   errors, instead of one report after Ctrl-C.
+- `glade dev` and `glade dev watch` no longer say they rerun the last failures.
+  They do not. `glade test failed` does.
 - Test reports and help suggest `glade dev watch` to people. `glade test
   --watch` stays for tools that read JSON lines.
 
