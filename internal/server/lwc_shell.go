@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"io"
 	"net/http"
 	"net/url"
 	"path/filepath"
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/gladehome"
 	"github.com/glade-sh/glade/internal/lwc"
 	"github.com/glade-sh/glade/internal/lwcbrowser"
 	"github.com/glade-sh/glade/internal/lwcshell"
@@ -32,7 +34,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 	if len(parts) == 0 || (len(parts) == 1 && parts[0] == "preview") || (len(parts) == 1 && parts[0] == "builder") {
 		cfg, ok, err := s.lightningBootstrapConfigLocked(r.Context())
 		if err != nil {
-			writeSalesforceError(w, errUnsupportedFeature, err.Error())
+			writeLWCCompileError(w, r, err)
 			return
 		}
 		if !ok {
@@ -83,7 +85,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 	}
 	cfg, ok, err := s.lightningBootstrapConfigLocked(r.Context())
 	if err != nil {
-		writeSalesforceError(w, errUnsupportedFeature, err.Error())
+		writeLWCCompileError(w, r, err)
 		return
 	}
 	if !ok {
@@ -99,6 +101,25 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 	setLWCShellResourceMIMEPolicy(w, r)
 	setDevNoStore(w)
 	_, _ = w.Write([]byte(renderLWCShellDocument(s.Source.Project, *cfg, shell, r.URL.RequestURI(), s.lwcShellSampleRecordID("Account"), s.lwcShellMetadata())))
+}
+
+// writeLWCCompileError answers a preview whose modules did not compile. A
+// person who opens one without a usable Node.js reads the reason the terminal
+// gave. Every other request keeps the Salesforce error body.
+func writeLWCCompileError(w http.ResponseWriter, r *http.Request, err error) {
+	_, nodeErr := gladehome.NodeExecutable()
+	if nodeErr == nil || !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		writeSalesforceError(w, errUnsupportedFeature, err.Error())
+		return
+	}
+	setDevNoStore(w)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	w.WriteHeader(serverErrorSpecs[errUnsupportedFeature].status)
+	_, _ = io.WriteString(w, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>LWC preview needs Node.js</title></head><body><main><h1>LWC preview needs Node.js</h1><p>`+
+		html.EscapeString("LWC previews cannot compile: "+nodeErr.Error())+`</p></main></body></html>`)
 }
 
 // Captured empty/converted stylesheet URLs reject HTML under strict MIME

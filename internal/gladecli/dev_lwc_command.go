@@ -129,11 +129,16 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		}
 	}
 	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
-	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev lwc", Label: "Shell ready", Current: 6, Total: 6})
-	renderer.Finish(cliui.Result{OK: true, Label: "dev lwc ready"})
+	_, nodeErr := gladehome.NodeExecutable()
+	shell, finished := "Shell ready", "dev lwc ready"
+	if nodeErr != nil {
+		shell, finished = "Shell started without previews", "dev lwc started without Node.js"
+	}
+	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev lwc", Label: shell, Current: 6, Total: 6})
+	renderer.Finish(cliui.Result{OK: true, Label: finished})
 	printDevLWCStartupSummary(w, actualAddr, p, selection)
-	if _, err := gladehome.NodeExecutable(); err != nil {
-		fmt.Fprintf(w, "LWC previews cannot compile: %v\n", err)
+	if nodeErr != nil {
+		fmt.Fprintf(w, "LWC previews cannot compile: %v\n", nodeErr)
 	}
 	owner.print(w)
 	go func() {
