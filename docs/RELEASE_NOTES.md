@@ -22,6 +22,8 @@
   errors, instead of one report after Ctrl-C.
 - `glade dev` and `glade dev watch` no longer say they rerun the last failures.
   They do not. `glade test failed` does.
+- On Linux, the first install, test run and preview print less noise when your
+  project folder is group-writable, as many systems make it.
 - Test reports and help suggest `glade dev watch` to people. `glade test
   --watch` stays for tools that read JSON lines.
 
