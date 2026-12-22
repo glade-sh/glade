@@ -23,8 +23,8 @@ func TestCIPRGuardWorkerRunsRepositoryGuards(t *testing.T) {
 	if needs := prLaneNeeds(t, guards); len(needs) != 0 {
 		t.Errorf("pr-guards needs = %v, want none so the guards start immediately", needs)
 	}
-	if guards.TimeoutMinutes != 45 {
-		t.Errorf("pr-guards timeout-minutes = %d, want 45", guards.TimeoutMinutes)
+	if guards.TimeoutMinutes != "45" {
+		t.Errorf("pr-guards timeout-minutes = %q, want 45", guards.TimeoutMinutes)
 	}
 	for name, want := range map[string]string{"CGO_ENABLED": "1", "GOMAXPROCS": "2", "NO_COLOR": "1"} {
 		if got := guards.Env[name]; got != want {

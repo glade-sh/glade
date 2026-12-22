@@ -22,7 +22,7 @@ type prLaneStep struct {
 type prLaneJob struct {
 	If             string            `yaml:"if"`
 	Needs          yaml.Node         `yaml:"needs"`
-	TimeoutMinutes int               `yaml:"timeout-minutes"`
+	TimeoutMinutes string            `yaml:"timeout-minutes"` // a number or an expression
 	Env            map[string]string `yaml:"env"`
 	Steps          []prLaneStep      `yaml:"steps"`
 }
