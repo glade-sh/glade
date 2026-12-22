@@ -755,9 +755,6 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 		}
 		return writeResult(result, testRunStopReason(ctx, result, nil))
 	}
-	if err := requireTestProject(root); err != nil {
-		return testreport.Run{}, err
-	}
 	stopProfile, err := startCLIProfiler(cpuProfilePath, memProfilePath, artifacts)
 	if err != nil {
 		return testreport.Run{}, err
@@ -927,6 +924,12 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 			}
 			return writeResult(result, reason)
 		}
+	}
+
+	// Only a run that stays in this process needs a local project: a test
+	// server holds its own.
+	if err := requireTestProject(root); err != nil {
+		return testreport.Run{}, err
 	}
 
 	if gcFloorRouteEligible(daemonMode, watchMode, debug, connectMode) {
