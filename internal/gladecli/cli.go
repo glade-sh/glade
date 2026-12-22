@@ -414,6 +414,9 @@ func runCommand(ctx context.Context, args []string, stdout, stderr io.Writer, fa
 		return code
 	case "dev":
 		result, ranTests, err := runDev(ctx, args[1:], stdout, stderr)
+		if errors.Is(err, errDevWatchStoppedWaiting) {
+			return 1
+		}
 		if err != nil {
 			return fail(err)
 		}

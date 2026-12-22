@@ -432,6 +432,11 @@ func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apex
 	}
 	run, err := writeDevTestArtifacts(outRoot, root, result, events.Bytes())
 	if stopped {
+		// Every result of a watch that was waiting is already on the screen.
+		if errors.Is(runErr, errDevWatchStoppedWaiting) && err == nil {
+			_, printErr := fmt.Fprintf(w, "Stopped. Run files are in %s.\n", filepath.ToSlash(filepath.Dir(run.Path("summary.md"))))
+			return result, errors.Join(errDevWatchStoppedWaiting, printErr)
+		}
 		return result, errors.Join(runErr, err, writeTestStoppedResult(w, result, "console", "", ctx.Err().Error()))
 	}
 	if err != nil {
@@ -439,6 +444,10 @@ func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apex
 	}
 	return result, testreport.WriteConsoleWithOptions(w, result, testreport.ConsoleOptions{ReportPath: run.Path("summary.md")})
 }
+
+// errDevWatchStoppedWaiting marks a watch that was stopped between runs, after
+// it showed every result. The command line exits 1 without an error line.
+var errDevWatchStoppedWaiting = errors.New("dev watch stopped while waiting")
 
 // writeLiveWatchResult shows one finished run while the watch goes on. The
 // next commands belong to the report that ends the session.
@@ -1385,10 +1394,20 @@ func runWatchTestsReporting(ctx context.Context, root string, p project.Project,
 			return result, nil
 		}
 	}
+	// stop ends the watch. It is waiting when it reports live and no run is
+	// active, so there is nothing left to show.
+	stop := func() (testreport.Run, error) {
+		waiting := live != nil && coordinator.Done() == nil
+		stopped, err := stopWatchTests(ctx, coordinator, result, w)
+		if waiting {
+			err = errors.Join(err, errDevWatchStoppedWaiting)
+		}
+		return stopped, err
+	}
 	for {
 		select {
 		case <-ctx.Done():
-			return stopWatchTests(ctx, coordinator, result, w)
+			return stop()
 		case finished := <-runDone:
 			if ctx.Err() != nil {
 				return finishStoppedWatchTests(ctx, finished, w)
@@ -1417,7 +1436,7 @@ func runWatchTestsReporting(ctx context.Context, root string, p project.Project,
 		case err, ok := <-watcher.Errors():
 			if !ok {
 				if ctx.Err() != nil {
-					return stopWatchTests(ctx, coordinator, result, w)
+					return stop()
 				}
 				return result, nil
 			}
@@ -1425,7 +1444,7 @@ func runWatchTestsReporting(ctx context.Context, root string, p project.Project,
 		case changes, ok := <-watcher.Changes():
 			if !ok {
 				if ctx.Err() != nil {
-					return stopWatchTests(ctx, coordinator, result, w)
+					return stop()
 				}
 				return result, nil
 			}
