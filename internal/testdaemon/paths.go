@@ -57,27 +57,42 @@ func servePaths(projectRoot string) (socket string, pid string) {
 // writable. Otherwise the daemon uses a hashed directory under the per-user
 // cache directory (0700, checked the same way), and the temp root only when
 // the cache directory cannot be determined or fails its check. A rejected
-// location prints one warning per process.
+// location prints a warning, at most one per process. The exception: when the
+// project-local directory is refused only for group write on folders the user
+// owns (a umask of 002 does that to every project) and the cache directory
+// passes, nothing is printed.
 func privateServeDir(projectRoot string) (base, relative string) {
 	projectRoot = absoluteIfClimbing(projectRoot)
 	localDir := filepath.Join(projectRoot, serveDir)
 	localSocket := filepath.Join(localDir, "serve.sock")
+	// refused is the project-local directory until it has been reported.
+	refused := ""
 	if len(localSocket) <= maxUnixSocketPathLen {
 		if discoveryLocationTrusted(localDir) {
 			return projectRoot, filepath.FromSlash(serveDir)
 		}
-		warnUntrustedDiscovery(localDir)
+		refused = localDir
+	}
+	reportRefused := func() {
+		if refused != "" {
+			warnUntrustedDiscovery(refused)
+		}
 	}
 	sum := sha256.Sum256([]byte(filepath.Clean(projectRoot)))
 	name := "glade-test-serve-" + hex.EncodeToString(sum[:8])
 	if cache, err := os.UserCacheDir(); err == nil && cache != "" {
 		if abs, err := filepath.Abs(cache); err == nil && ensureTrustedCacheBase(abs) {
 			if discoveryLocationTrusted(filepath.Join(abs, "glade", name)) {
+				if refused != "" && !quietLocalRefusal(projectRoot, refused) {
+					reportRefused()
+				}
 				return abs, filepath.Join("glade", name)
 			}
+			reportRefused()
 			warnUntrustedDiscovery(filepath.Join(abs, "glade", name))
 		}
 	}
+	reportRefused()
 	tmp := os.TempDir()
 	if !discoveryLocationTrusted(filepath.Join(tmp, name)) {
 		// All three locations failed. Return the temp path anyway: it is
@@ -98,6 +113,18 @@ func warnUntrustedDiscovery(dir string) {
 	discoveryWarnOnce.Do(func() {
 		fmt.Fprintf(discoveryWarnWriter, "glade: refusing daemon directory %s (not owned by you or writable by others); using the per-user cache directory\n", redact.New().DiagnosticText(dir))
 	})
+}
+
+// quietLocalRefusal reports whether the refusal of the project-local directory
+// needs no warning: group write on the user's own folders is the only reason,
+// and neither discovery directory level is a symlink.
+func quietLocalRefusal(projectRoot, localDir string) bool {
+	for _, dir := range []string{filepath.Join(projectRoot, filepath.Dir(serveDir)), localDir} {
+		if info, err := os.Lstat(dir); err == nil && info.Mode()&os.ModeSymlink != 0 {
+			return false
+		}
+	}
+	return discoveryOnlyOwnGroupWrite(localDir)
 }
 
 // discoveryLocationTrusted reports whether dir, or the nearest existing
