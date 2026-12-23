@@ -2,13 +2,32 @@
 
 ## Unreleased
 
+<a name="v044"></a>
+
+## v0.4.4 - 2026-12-22
+
+### Behavior changes / upgrading
+
+- `glade test`, `glade check`, `glade dev test` and `glade dev watch` now fail
+  with exit code 1 in a folder that has no Salesforce project and no Apex,
+  instead of passing. A folder that holds only metadata counts as having no
+  project. Scripts and CI jobs that relied on a pass there must run in the
+  project folder or pass it with `--project`. Folders with `sfdx-project.json`
+  or `glade.yml`, there or above, or with Apex files run as before.
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v109`, `salesforce-platform-v85` and
+  `apextest-runtime-v72`, up from `sema-v108` and `apextest-runtime-v71` in
+  v0.4.3.
+
 ### Improvements
 
 - `glade dev lwc`, `glade dev vf`, `glade playground` and `glade db ui` print a
   one-time sign-in link, and `--open` uses it, so the browser no longer asks
   for a user name and password. The link works once, on this computer only, and
-  the owner credentials file still works. Other local programs and websites
-  still have no access.
+  the owner credentials file still works. Browsers send a sign-in cookie to
+  every port on 127.0.0.1, so while a preview runs, do not open a local server
+  that you do not trust in the same browser.
 - `glade dev vf --open` opens the project's page, or a list when the project
   has more than one. The list is at `/apex`.
 - `glade dev vf` and `glade dev lwc` render Visualforce pages as the seeded
@@ -18,12 +37,8 @@
   of a JSON error.
 - The installer ends by saying how to put `glade` on your PATH, when your
   terminal cannot find it, and what to run first.
-- `glade test` and `glade dev watch` now fail with exit code 1 in a folder that
-  has no Salesforce project and no Apex, instead of passing with no tests.
 - `glade dev watch` shows each test result when the run ends, and shows watch
   errors, instead of one report after Ctrl-C.
-- `glade check` now fails with exit code 1 in a folder that has no Salesforce
-  project and no Apex, instead of reporting no diagnostics.
 - `glade playground --project` now loads in a project that never ran the
   playground. It creates `.glade/playground` for its database.
 - Ctrl-C on a `glade dev watch` that is waiting says where the run files are,
