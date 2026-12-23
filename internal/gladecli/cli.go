@@ -414,6 +414,9 @@ func runCommand(ctx context.Context, args []string, stdout, stderr io.Writer, fa
 		return code
 	case "dev":
 		result, ranTests, err := runDev(ctx, args[1:], stdout, stderr)
+		if errors.Is(err, errDevWatchStoppedWaiting) {
+			return 1
+		}
 		if err != nil {
 			return fail(err)
 		}
@@ -1135,12 +1138,11 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 		if floorNotice := apexversion.SourceFloorNotice(requestedVersion, loadedProject.SourceAPIVersion); floorNotice != "" {
 			info.SourceAPIStatus = loadedProject.SourceAPIVersion + " (requested " + requestedVersion + ")"
 			info.Advisories = append(info.Advisories, floorNotice)
-		} else if _, versionErr := apexversion.ResolveSource(loadedProject.SourceAPIVersion); versionErr == nil {
-			info.SourceAPIInCheckedWindow = true
-			info.SourceAPIStatus = loadedProject.SourceAPIVersion + " (in checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", ") + ")"
 		} else {
-			info.SourceAPIStatus = loadedProject.SourceAPIVersion + " (preserved historical source; checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", ") + ")"
-			info.Advisories = append(info.Advisories, "Historical Apex source is preserved, but it is outside Glade's checked source-version window.")
+			// Project load has already raised the version to the floor or
+			// rejected it, so it is inside the window here.
+			info.SourceAPIInCheckedWindow = true
+			info.SourceAPIStatus = loadedProject.SourceAPIVersion + " (in checked window: " + apexversion.CheckedWindow() + ")"
 		}
 		if loadedProject.Test.HasEnvironment() {
 			env := loadedProject.Test.EffectiveEnvironment()
@@ -2374,6 +2376,9 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	if err := validateDistinctCLIArtifactDestinations(
 		append(profileDestinations, cliArtifactDestination{Name: "--output", Path: opts.outputPath})...,
 	); err != nil {
+		return sema.Result{}, err
+	}
+	if err := requireProject(opts.root); err != nil {
 		return sema.Result{}, err
 	}
 	stopProfile, err := startCLIProfiler(opts.cpuProfilePath, opts.memProfilePath, nil)

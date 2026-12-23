@@ -73,6 +73,12 @@ func ResolveSource(raw string) (string, error) {
 // floor are not parity-checked and receive an advisory diagnostic.
 const MinSourceMajor = 50
 
+// CheckedWindow names that window, from the floor to the latest known source
+// version.
+func CheckedWindow() string {
+	return fmt.Sprintf("%d.0 to %s", MinSourceMajor, SupportedSourceAPIVersions[len(SupportedSourceAPIVersions)-1])
+}
+
 // NormalizeSource canonicalizes a source version without applying the floor.
 func NormalizeSource(raw string) (string, error) {
 	requested := strings.TrimSpace(raw)

@@ -46,6 +46,10 @@ func visualforceDigestRootIsPrivate(root string) bool {
 		return true
 	}
 	visualforceDigestUnsafeRootWarning.Do(func() {
+		if semanticcache.DigestDirectoryOnlyGroupWritable(root) {
+			fmt.Fprintf(os.Stderr, "warning: Visualforce digest cache is off, so each start is slower: project root %q is group-writable. In that folder run: chmod g-w .\n", redact.New().DiagnosticText(root))
+			return
+		}
 		fmt.Fprintf(os.Stderr, "warning: Visualforce digest cache disabled: cannot verify project root %q is a private directory owned by the current user (it may be group or world writable); use a private project directory, or on POSIX remove group and other write permission with chmod go-w\n", redact.New().DiagnosticText(root))
 	})
 	return false

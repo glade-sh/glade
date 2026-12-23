@@ -345,7 +345,8 @@ func TestHistoricalZIPRedactsReportsIndependently(t *testing.T) {
 		}
 		writeTestFile(t, run.Path("results.json"), "{")
 		for _, summary := range []string{problem + "\n\n" + labels + "  glade test failed\n",
-			"Glade test\n\n1 selected, 0 passed, 1 failed\n" + problem + "\n\n\n" + labels + "  glade test --watch\n  glade test failed\n"} {
+			"Glade test\n\n1 selected, 0 passed, 1 failed\n" + problem + "\n\n\n" + labels + "  glade test --watch\n  glade test failed\n",
+			"Glade test\n\n1 selected, 0 passed, 1 failed\n" + problem + "\n\n\n" + labels + "  glade dev watch\n  glade test failed\n"} {
 			writeTestFile(t, run.Path("summary.md"), summary)
 			if exportRunFiles(t, root, io.Discard)["summary.md"] != strings.ReplaceAll(summary, key, "[REDACTED]") {
 				t.Error("ZIP retained an assertion key in a complete artifact footer lookalike")

@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+### Improvements
+
+- `glade dev lwc`, `glade dev vf`, `glade playground` and `glade db ui` print a
+  one-time sign-in link, and `--open` uses it, so the browser no longer asks
+  for a user name and password. The link works once, on this computer only, and
+  the owner credentials file still works. Other local programs and websites
+  still have no access.
+- `glade dev vf --open` opens the project's page, or a list when the project
+  has more than one. The list is at `/apex`.
+- `glade dev vf` and `glade dev lwc` render Visualforce pages as the seeded
+  local user. Set `GLADE_VISUALFORCE_HTML_USER_ID` only to use another user.
+- `glade dev lwc` says at startup when Node.js is missing and how to fix it. It
+  no longer calls the shell ready, and the browser shows the same words instead
+  of a JSON error.
+- The installer ends by saying how to put `glade` on your PATH, when your
+  terminal cannot find it, and what to run first.
+- `glade test` and `glade dev watch` now fail with exit code 1 in a folder that
+  has no Salesforce project and no Apex, instead of passing with no tests.
+- `glade dev watch` shows each test result when the run ends, and shows watch
+  errors, instead of one report after Ctrl-C.
+- `glade check` now fails with exit code 1 in a folder that has no Salesforce
+  project and no Apex, instead of reporting no diagnostics.
+- `glade playground --project` now loads in a project that never ran the
+  playground. It creates `.glade/playground` for its database.
+- Ctrl-C on a `glade dev watch` that is waiting says where the run files are,
+  instead of repeating the report and printing an error.
+- `glade dev` and `glade dev watch` no longer say they rerun the last failures.
+  They do not. `glade test failed` does.
+- On Linux, the first install, test run and preview print less noise when your
+  project folder is group-writable, as many systems make it.
+- Test reports and help suggest `glade dev watch` to people. `glade test
+  --watch` stays for tools that read JSON lines.
+- The supported Salesforce API window is now 50.0-68.0 for Apex, LWC and
+  Visualforce. LWC bundles below 58.0 are compiled with 58.0 semantics.
+  `glade doctor` follows the new window and no longer warns for an Apex default
+  of 50.0-61.0.
+
 <a name="v043"></a>
 
 ## v0.4.3 - 2026-12-15

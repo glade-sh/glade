@@ -85,6 +85,7 @@ tmpdir="$(mktemp -d)"
 download_error="$tmpdir/download-error"
 lock_pid=""
 transaction=""
+had_binary=0
 marker_active=0
 owner_ready=0
 
@@ -93,7 +94,8 @@ release_install_lock() {
     if [ "$owner_ready" = 1 ]; then set_install_marker D || true; owner_ready=0; fi
     exec 3>&-
     kill "$lock_pid" 2>/dev/null || true
-    wait "$lock_pid" || true
+    # The redirect drops only the shell's own "Terminated" line for this job.
+    wait "$lock_pid" 2>/dev/null || true
     lock_pid=""
   fi
 }
@@ -699,6 +701,7 @@ if [ -d "$tmpdir/share/glade" ]; then
 fi
 if [ -e "$install_dir/glade" ] || [ -L "$install_dir/glade" ]; then
   : > "$transaction/had-binary"
+  had_binary=1
 fi
 : > "$transaction/started"
 set_install_marker S
@@ -745,3 +748,42 @@ echo "glade installed to $install_dir/glade"
 release_install_lock
 "$install_dir/glade" version
 "$install_dir/glade" toolchain status || echo "glade install: active toolchain status unavailable" >&2
+
+# Say how to reach glade and what to run first. "glade update" runs this script,
+# so a replaced binary that is already on PATH needs no more output.
+next_step="Next: open your Salesforce project folder and run: glade test"
+found="$(command -v glade || true)"
+if [ -n "$found" ] && [ "$found" -ef "$install_dir/glade" ]; then
+  if [ "$had_binary" = 0 ]; then
+    printf '\n%s\n' "$next_step"
+  fi
+else
+  if [ -n "$found" ]; then
+    lead="Your terminal finds another glade first, at $found."
+  else
+    lead="Your terminal cannot find glade yet."
+  fi
+  # install_dir is physical, so compare it with the physical home folder.
+  home="$(cd "${HOME:-/}" 2>/dev/null && pwd -P || true)"
+  rest="$install_dir"
+  prefix=""
+  if [ -n "$home" ] && [ "$home" != / ]; then
+    case "$install_dir" in
+      "$home"/*)
+        rest="${install_dir#"$home"}"
+        prefix='$HOME'
+        ;;
+    esac
+  fi
+  case "$rest" in
+    # The shell would change these inside quotes, or PATH would split the name.
+    *'$'* | *'`'* | *'"'* | *\\* | *'!'* | *:*)
+      printf '\n%s Add this folder to your PATH:\n  %s\n' "$lead" "$install_dir"
+      ;;
+    *)
+      printf '\n%s Run this line:\n  export PATH="%s:$PATH"\n' "$lead" "$prefix$rest"
+      printf '%s\n' "To keep it, add the same line to your shell profile, such as ~/.zshrc or ~/.bashrc."
+      ;;
+  esac
+  printf '\n%s\n' "$next_step"
+fi

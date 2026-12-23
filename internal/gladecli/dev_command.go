@@ -64,7 +64,7 @@ Usage:
   glade dev [--project <root>]
   glade dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]
   glade dev watch [--project <root>] [--out <runs-dir>]
-  glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
+  glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>] [--open]
   glade dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]
 
 Test selectors:
@@ -125,7 +125,6 @@ func runDevStatus(args []string, w io.Writer) error {
 	fmt.Fprintf(w, "Last run      %s\n", devLastRun(filepath.Join(p.Root, ".glade", "runs")))
 	fmt.Fprint(w, "\nOn change:\n")
 	fmt.Fprint(w, "  run changed tests\n")
-	fmt.Fprint(w, "  rerun last failures\n")
 	fmt.Fprint(w, "  write artifacts to .glade/runs\n")
 	fmt.Fprint(w, "\nNext:\n")
 	fmt.Fprintf(w, "  glade dev test --project %s\n", shellPathArg(root))
@@ -402,6 +401,9 @@ func writeDevTestArtifacts(outRoot, projectRoot string, result testreport.Run, e
 }
 
 func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apextest.Options, w io.Writer) (testreport.Run, error) {
+	if err := requireProject(root); err != nil {
+		return testreport.Run{}, err
+	}
 	p, index, err := loadProjectIndex(root)
 	if err != nil {
 		return testreport.Run{}, err
@@ -412,25 +414,59 @@ func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apex
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "On change:")
 	fmt.Fprintln(w, "  run changed tests")
-	fmt.Fprintln(w, "  rerun last failures")
 	fmt.Fprintf(w, "  write artifacts to %s\n", filepath.ToSlash(outRoot))
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Press Ctrl-C to stop.")
 	fmt.Fprintln(w)
+	var live io.Writer
+	if !once {
+		live = w
+		fmt.Fprintln(w, "Running all tests once, then waiting for changes.")
+		fmt.Fprintln(w)
+	}
 	var events bytes.Buffer
-	result, runErr := runWatchTests(ctx, root, p, index, opts, watch.Config{Root: root}, once, &events)
+	result, runErr := runWatchTestsReporting(ctx, root, p, index, opts, watch.Config{Root: root}, once, &events, live)
 	stopped := ctx.Err() != nil && errors.Is(runErr, ctx.Err())
 	if runErr != nil && !stopped {
 		return result, runErr
 	}
 	run, err := writeDevTestArtifacts(outRoot, root, result, events.Bytes())
 	if stopped {
+		// Every result of a watch that was waiting is already on the screen.
+		if errors.Is(runErr, errDevWatchStoppedWaiting) && err == nil {
+			_, printErr := fmt.Fprintf(w, "Stopped. Run files are in %s.\n", filepath.ToSlash(filepath.Dir(run.Path("summary.md"))))
+			return result, errors.Join(errDevWatchStoppedWaiting, printErr)
+		}
 		return result, errors.Join(runErr, err, writeTestStoppedResult(w, result, "console", "", ctx.Err().Error()))
 	}
 	if err != nil {
 		return result, err
 	}
 	return result, testreport.WriteConsoleWithOptions(w, result, testreport.ConsoleOptions{ReportPath: run.Path("summary.md")})
+}
+
+// errDevWatchStoppedWaiting marks a watch that was stopped between runs, after
+// it showed every result. The command line exits 1 without an error line.
+var errDevWatchStoppedWaiting = errors.New("dev watch stopped while waiting")
+
+// writeLiveWatchResult shows one finished run while the watch goes on. The
+// next commands belong to the report that ends the session.
+func writeLiveWatchResult(live io.Writer, result testreport.Run) error {
+	if live == nil {
+		return nil
+	}
+	if err := testreport.WriteConsoleWithOptions(live, result, testreport.ConsoleOptions{OmitNext: true}); err != nil {
+		return err
+	}
+	_, err := fmt.Fprint(live, "\nWaiting for changes. Press Ctrl-C to stop.\n\n")
+	return err
+}
+
+func reportWatchError(events, live io.Writer, root string, watchErr error) {
+	_ = writeJSONLine(events, watch.NewErrorEvent(time.Now().UTC(), watchErr.Error(), root))
+	if live != nil {
+		fmt.Fprintf(live, "Watch error: %v\n", watchErr)
+	}
 }
 
 func watchDisplayRoot(root string) string {
@@ -883,7 +919,7 @@ var savedConsoleHeader = regexp.MustCompile(`^Glade test\r?\n\r?\n[0-9]+ selecte
 var savedConsoleFooter = regexp.MustCompile(
 	`(?:\r?\n(?:\r?\n  (?:` + savedApexFrame + `))+(?:\r?\n\r?\n  [^\r\n]+:[0-9]+)?)?(?:\r?\n)*` +
 		`(?:(?:\r?\n){3}Artifacts:\r?\n  Report  ([^\r\n]+)\r?\nReport: ([^\r\n]+))?` +
-		`(\r?\n\r?\nNext:)(?:\r?\n  glade test (?:--watch|failed))+\r?\n?$`)
+		`(\r?\n\r?\nNext:)(?:\r?\n  glade (?:test (?:--watch|failed)|dev watch))+\r?\n?$`)
 
 func recoverMarkdownReport(data []byte) []byte {
 	problem := savedConsoleProblem.FindSubmatchIndex(data)
@@ -1301,6 +1337,12 @@ func testRunSnapshot(result testreport.Run) dap.Snapshot {
 }
 
 func runWatchTests(ctx context.Context, root string, p project.Project, index typesys.Index, opts apextest.Options, cfg watch.Config, once bool, w io.Writer) (testreport.Run, error) {
+	return runWatchTestsReporting(ctx, root, p, index, opts, cfg, once, w, nil)
+}
+
+// runWatchTestsReporting also writes each finished run and each watch error to
+// live, for a person who is watching. A nil live writes only the events.
+func runWatchTestsReporting(ctx context.Context, root string, p project.Project, index typesys.Index, opts apextest.Options, cfg watch.Config, once bool, w, live io.Writer) (testreport.Run, error) {
 	if cfg.Root == "" {
 		cfg.Root = root
 	}
@@ -1352,10 +1394,20 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 			return result, nil
 		}
 	}
+	// stop ends the watch. It is waiting when it reports live and no run is
+	// active, so there is nothing left to show.
+	stop := func() (testreport.Run, error) {
+		waiting := live != nil && coordinator.Done() == nil
+		stopped, err := stopWatchTests(ctx, coordinator, result, w)
+		if waiting {
+			err = errors.Join(err, errDevWatchStoppedWaiting)
+		}
+		return stopped, err
+	}
 	for {
 		select {
 		case <-ctx.Done():
-			return stopWatchTests(ctx, coordinator, result, w)
+			return stop()
 		case finished := <-runDone:
 			if ctx.Err() != nil {
 				return finishStoppedWatchTests(ctx, finished, w)
@@ -1371,6 +1423,9 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 						return result, err
 					}
 				}
+				if err := writeLiveWatchResult(live, result); err != nil {
+					return result, err
+				}
 			}
 			if next.Started {
 				if err := writeJSONLine(w, watch.NewRunStartedEvent(time.Now().UTC(), next.RunID, next.Selection.TestClasses)); err != nil {
@@ -1381,15 +1436,15 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 		case err, ok := <-watcher.Errors():
 			if !ok {
 				if ctx.Err() != nil {
-					return stopWatchTests(ctx, coordinator, result, w)
+					return stop()
 				}
 				return result, nil
 			}
-			_ = writeJSONLine(w, watch.NewErrorEvent(time.Now().UTC(), err.Error(), root))
+			reportWatchError(w, live, root, err)
 		case changes, ok := <-watcher.Changes():
 			if !ok {
 				if ctx.Err() != nil {
-					return stopWatchTests(ctx, coordinator, result, w)
+					return stop()
 				}
 				return result, nil
 			}
@@ -1413,7 +1468,7 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 					allowAuthoritativeGraphRefresh = false
 				}
 				if err != nil {
-					_ = writeJSONLine(w, watch.NewErrorEvent(time.Now().UTC(), err.Error(), root))
+					reportWatchError(w, live, root, err)
 					continue
 				}
 				reload = !update.reusable
@@ -1430,7 +1485,7 @@ func runWatchTests(ctx context.Context, root string, p project.Project, index ty
 				var loadErr error
 				replacement, loadErr = prepareLocalWatchReplacementRetry(ctx, root, cfg, requestedBackend, scopeProject, watch.CaptureScope)
 				if loadErr != nil {
-					_ = writeJSONLine(w, watch.NewErrorEvent(time.Now().UTC(), loadErr.Error(), root))
+					reportWatchError(w, live, root, loadErr)
 					continue
 				}
 				oldWatcher := watcher

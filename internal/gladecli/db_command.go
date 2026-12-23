@@ -352,6 +352,12 @@ func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer
 		return err
 	}
 	defer owner.close()
+	openTarget, err := owner.signInURL(url)
+	if err != nil {
+		_ = listener.Close()
+		renderer.Finish(cliui.Result{OK: false, Label: "db ui failed"})
+		return err
+	}
 	if opts.readyFile != "" {
 		if err := writeDBUIReadyFile(opts.readyFile, actualAddr, dbPath, opts.root, opts.envName, owner.file); err != nil {
 			_ = listener.Close()
@@ -360,7 +366,7 @@ func runDBUIWithOpenURLAndListen(ctx context.Context, args []string, w io.Writer
 		}
 	}
 	if opts.open {
-		if err := opener(url); err != nil {
+		if err := opener(openTarget); err != nil {
 			_ = listener.Close()
 			renderer.Finish(cliui.Result{OK: false, Label: "db ui failed"})
 			return err

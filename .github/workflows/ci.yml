@@ -2138,7 +2138,10 @@ jobs:
     if: ${{ !cancelled() && needs.pr-select.result == 'success' && needs.history-input.result == 'success' && needs.test-binaries-apextest.result == 'success' && needs.test-binaries.result == 'success' && (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') && !startsWith(github.head_ref, 'release/')) }}
     needs: [pr-select, history-input, test-binaries-apextest, test-binaries]
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # The Apex shards (0-11) need over an hour each: the suite measures about
+    # 47,000 s of shard time, and the run's job cap leaves room for 12 shards,
+    # not the full suite's 16.
+    timeout-minutes: ${{ matrix.shard < 12 && 120 || 45 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.pr-select.outputs.matrix) }}
@@ -2318,6 +2321,12 @@ jobs:
             chmod +x "$RUNNER_TEMP/pr-browser-bin/npm"
             echo "$RUNNER_TEMP/pr-browser-bin" >> "$GITHUB_PATH"
           fi
+      # The same CPU and memory limits as the full apextest job.
+      - name: Raise Go limits for Apex shards
+        if: ${{ matrix.shard < 12 }}
+        run: |
+          echo "GOMAXPROCS=4" >> "$GITHUB_ENV"
+          echo "GOMEMLIMIT=12GiB" >> "$GITHUB_ENV"
       - name: Build and run selected packages
         env:
           SHARD: ${{ matrix.shard }}

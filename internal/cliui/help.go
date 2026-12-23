@@ -380,7 +380,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--no-progress", Description: "Disable progress."},
 			{Name: "--quiet", Description: "Alias for --no-progress."},
 			{Name: "--debug", Description: "Run one DAP snapshot session after tests."},
-			{Name: "--watch", Description: "Watch source files and emit NDJSON events."},
+			{Name: "--watch", Description: "Watch source files and emit NDJSON events for tools. To watch yourself, use glade dev watch."},
 			{Name: "--watch-once", Description: "Run one watch cycle and exit."},
 			{Name: "--changed-since", Value: "<ref>", Description: "Select tests affected since a git ref."},
 			{Name: "--since", Value: "<ref>", Description: "Git ref for glade test changed. Defaults to HEAD."},
@@ -416,10 +416,10 @@ var commandReferences = []CommandHelp{
 	{
 		Name:        "dev",
 		Description: "Run the human-focused local development cockpit.",
-		Usage:       []string{"glade dev [--project <root>]", "glade dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]", "glade dev watch [--project <root>] [--out <runs-dir>]", "glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]", "glade dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]"},
+		Usage:       []string{"glade dev [--project <root>]", "glade dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]", "glade dev watch [--project <root>] [--out <runs-dir>]", "glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>] [--open]", "glade dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]"},
 		Subcommands: []SubcommandHelp{
 			{Name: "test", Description: "Run a saved human-friendly test workflow."},
-			{Name: "watch", Description: "Watch and save run artifacts."},
+			{Name: "watch", Description: "Rerun affected tests on each change, show results and save run artifacts."},
 			{Name: "vf", Description: "Preview features: Visualforce local rendering server."},
 			{Name: "lwc", Description: "Preview features: LWC local shell."},
 		},
@@ -1196,6 +1196,7 @@ With --json, stdout contains one JSON document, including on failure.
 Progress and human diagnostics go to stderr.
 Compile-only and unsupported test runs return 1.
 A zero-test run can return 0. Inspect selected and executed test counts.
+A test run or check outside a project, where no Apex is found, returns 1.
 Plugins may return their own process status.
 `)
 	_, err := fmt.Fprintln(w, body)
@@ -1258,7 +1259,8 @@ Common flags:
   --progress-json           Print NDJSON progress events to stderr.
   --no-progress, --quiet    Disable progress.
   --debug                   Run one DAP snapshot session after tests.
-  --watch                   Watch source files and emit NDJSON events.
+  --watch                   Watch source files and emit NDJSON events for tools.
+                            To watch yourself, use glade dev watch.
   --watch-once              Run one watch cycle and exit.
   --changed-since <ref>     Select tests affected since a git ref.
   --since <ref>             Git ref for glade test changed (default HEAD).

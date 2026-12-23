@@ -275,7 +275,7 @@ Run the human-focused local development cockpit.
 glade dev [--project <root>]
 glade dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]
 glade dev watch [--project <root>] [--out <runs-dir>]
-glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
+glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>] [--open]
 glade dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]
 ```
 
@@ -312,7 +312,7 @@ Start a local Visualforce preview development server with hot reload.
 **Usage**
 
 ```text
-glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
+glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>] [--open]
 ```
 
 **Listener and progress flags**
@@ -323,6 +323,7 @@ glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file
 | `--port <port>` | Port on 127.0.0.1. |
 | `--addr <host:port>` | Bind address. Network-reachable binds require GLADE_SERVER_PUBLIC=1. |
 | `--ready-file <path>` | Write listener readiness details as JSON. |
+| `--open` | Open the page in your browser, already signed in. |
 | `--allow-public-demo` | Allow access to a network-exposed disposable demo without a capability or issued credential. |
 | `--progress` | Show progress on stderr. |
 | `--progress-json` | Print NDJSON progress events to stderr. |
@@ -332,11 +333,13 @@ glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file
 
 Useful local /apex rendering for development. Not full hosted Salesforce
 chrome, lifecycle, component-edge, getContent*, or PDF parity.
+Pages render as the seeded local user. Set GLADE_VISUALFORCE_HTML_USER_ID to
+use another User Id.
 
 **Examples**
 
 ```text
-glade dev vf --project .
+glade dev vf --project . --open
 glade dev vf --port 8080
 glade dev vf --addr 127.0.0.1:0 --ready-file /tmp/glade-vf-ready.json
 ```
@@ -1141,7 +1144,7 @@ clear-cache removes the project-local startup and semantic caches.
 | `--progress-json` | Print NDJSON progress events to stderr. |
 | `--no-progress, --quiet` | Disable progress. |
 | `--debug` | Run one DAP snapshot session after tests. |
-| `--watch` | Watch source files and emit NDJSON events. |
+| `--watch` | Watch source files and emit NDJSON events for tools. To watch yourself, use glade dev watch. |
 | `--watch-once` | Run one watch cycle and exit. |
 | `--changed-since <ref>` | Select tests affected since a git ref. |
 | `--since <ref>` | Git ref for glade test changed (default HEAD). |

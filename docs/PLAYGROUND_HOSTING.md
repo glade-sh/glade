@@ -29,9 +29,9 @@ port only to loopback, as shown: this option is for local validation, not hosted
 deployments. It is ignored for configured trusted proxies and App Platform;
 HTTPS and non-loopback URL hosts still receive Secure cookies.
 
-For a private `glade playground` listener, sign in with the
-[owner credentials](INSTALL.md#owner-credentials) when the browser prompts.
-Use `glade_curl` from the same guide to check local HTTP readiness.
+For a private `glade playground` listener, open the sign-in link it prints, or
+start it with `--open`. Use `glade_curl` from
+[Owner credentials](INSTALL.md#owner-credentials) to check local HTTP readiness.
 
 ```bash
 glade_curl /healthz

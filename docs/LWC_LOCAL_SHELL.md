@@ -18,10 +18,10 @@ Release installs include the toolchain. Verify it before opening LWC routes:
 glade toolchain status
 ```
 
-Explicit LWC bundle versions are whole numbers; the compiler accepts 59.0–68.0
-and defaults an unversioned bundle to 68.0. The bundle version is independent of
+Explicit LWC bundle versions are whole numbers; the compiler accepts 49.0–68.0,
+compiles 49.0–57.0 with 58.0 semantics, and defaults an unversioned bundle to 68.0. The bundle version is independent of
 the Apex project default and the local HTTP endpoint version. Do not raise it
-merely to make local preview compile. The supported target is 59.0–67.0;
+merely to make local preview compile. The supported target is 50.0–68.0;
 retaining an accepted version is not a parity claim.
 
 Compilation and runtime assets use the installed toolchain or a root explicitly
@@ -44,7 +44,8 @@ the project and its surroundings. Exactly `1` permits discovery beside the
 executable and in project ancestors, including executable preparation scripts.
 Use Node.js 22 or 24 LTS. Glade finds `node` on PATH unless `GLADE_NODE`
 names an absolute path to a Node executable. The Homebrew launcher defaults
-to its Node 24 dependency.
+to its Node 24 dependency. Without a usable Node.js, `glade dev lwc` starts but
+says that previews cannot compile, in the terminal and in the browser.
 
 Toolchain roots are an authority decision, not an ownership or permission
 check. Glade trusts the installed user share and explicitly selected roots;

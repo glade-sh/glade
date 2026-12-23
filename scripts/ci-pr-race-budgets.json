@@ -3,11 +3,11 @@
   "samples": [
     {
       "package": "github.com/glade-sh/glade/internal/apextest",
-      "testSeconds": 362.777,
-      "multiplier": 3,
+      "testSeconds": 2929,
+      "multiplier": 1,
       "setupSeconds": 200,
       "marginSeconds": 60,
-      "basis": "Nightly race run 44796271423: 46 selected tests; the later pilot selected one additional test."
+      "basis": "Local race run on two CPUs: 61 selected tests passed. Hosted runners were about a third faster over the same first tests."
     },
     {
       "package": "github.com/glade-sh/glade/internal/gladecli",

@@ -82,7 +82,7 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 	if store != nil {
 		handler = server.NewWithStoreAndSource(&org, store, state.source)
 	}
-	handler.PublicDemo = opts.publicDemo
+	configurePreviewServer(handler, opts.publicDemo)
 	defer handler.Close()
 	handler.SetProjectRuntime(state.index, state.runtime, state.runtimeErr)
 	if root, err := gladehome.EnsureRoot(); err != nil {
@@ -108,6 +108,12 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		return err
 	}
 	defer owner.close()
+	openTarget, err := owner.signInURL(opts.openTargetURL(baseURL, selectedURL))
+	if err != nil {
+		_ = listener.Close()
+		renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
+		return err
+	}
 	if opts.readyFile != "" {
 		if err := writeDevLWCReadyFile(opts.readyFile, actualAddr, p, selection, owner.file); err != nil {
 			_ = listener.Close()
@@ -116,7 +122,6 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		}
 	}
 	if opts.open {
-		openTarget := opts.openTargetURL(baseURL, selectedURL)
 		if err := opener(openTarget); err != nil {
 			_ = listener.Close()
 			renderer.Finish(cliui.Result{OK: false, Label: "dev lwc failed"})
@@ -124,9 +129,17 @@ func runDevLWCWithOpenURLAndListen(ctx context.Context, args []string, w io.Writ
 		}
 	}
 	httpServer := &http.Server{Addr: opts.addr, Handler: server.GuardHTTPAuthorityWithOptions(handler, actualAddr, owner.options, opts.addr), ReadHeaderTimeout: localHTTPReadHeaderTimeout, ReadTimeout: localHTTPReadTimeout}
-	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev lwc", Label: "Shell ready", Current: 6, Total: 6})
-	renderer.Finish(cliui.Result{OK: true, Label: "dev lwc ready"})
+	_, nodeErr := gladehome.NodeExecutable()
+	shell, finished := "Shell ready", "dev lwc ready"
+	if nodeErr != nil {
+		shell, finished = "Shell started without previews", "dev lwc started without Node.js"
+	}
+	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "dev lwc", Label: shell, Current: 6, Total: 6})
+	renderer.Finish(cliui.Result{OK: true, Label: finished})
 	printDevLWCStartupSummary(w, actualAddr, p, selection)
+	if nodeErr != nil {
+		fmt.Fprintf(w, "LWC previews cannot compile: %v\n", nodeErr)
+	}
 	owner.print(w)
 	go func() {
 		<-ctx.Done()

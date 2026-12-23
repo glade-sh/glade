@@ -271,10 +271,9 @@ glade test --project . --json
 ```
 
 The project source default, per-class metadata, LWC bundle version, and local
-HTTP route version are independent. The supported window is Apex 62.0–68.0
-and LWC and Visualforce 59.0–67.0. For older Apex sources, Glade preserves
-declarations from 50.0 onward and reports an advisory when it runs an earlier
-declaration at 50.0. The LWC compiler accepts explicit bundle versions
+HTTP route version are independent. The supported window is Salesforce API
+50.0–68.0 for Apex, LWC and Visualforce. Glade reports an advisory when it runs
+an Apex declaration below 50.0 at 50.0. The LWC compiler accepts explicit bundle versions
 49.0–68.0 and uses 58.0 semantics for 49.0–57.0. Keep the project's declared
 Salesforce metadata when checking local results. Glade does not log in, deploy,
 check hosted permissions or services, or replace final Salesforce validation.
@@ -489,12 +488,17 @@ proxy.
 
 ### Owner credentials
 
-Private local listeners print `Owner credentials` followed by the path to an
-owner-only JSON file. A ready file also provides the path in `credentialsFile`.
-Open the listener URL in a browser and sign in with username `glade` and the
-file's `capability` as the password. Use the reported URL, which includes the
-bound loopback IP and port. Starting the listener again generates a new
-credential.
+`glade dev lwc`, `glade dev vf`, `glade playground` and `glade db ui` print a
+`Sign-in link`. Open it in a browser, or start the command with `--open`. The
+link signs that browser in and works once. Starting the command again makes a
+new link.
+
+Private local listeners also print `Owner credentials` followed by the path to
+an owner-only JSON file. A ready file also provides the path in
+`credentialsFile`. Use it for scripts, for `glade server`, or for a second
+browser: open the listener URL and sign in with username `glade` and the file's
+`capability` as the password. Use the reported URL, which includes the bound
+loopback IP and port. Starting the listener again generates a new credential.
 
 Leave the server running. In a second terminal at the project root, set
 `GLADE_CREDENTIALS` to the file path it printed. The helper uses `jq` to send

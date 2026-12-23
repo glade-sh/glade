@@ -926,6 +926,12 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 		}
 	}
 
+	// Only a run that stays in this process needs a local project: a test
+	// server holds its own.
+	if err := requireProject(root); err != nil {
+		return testreport.Run{}, err
+	}
+
 	if gcFloorRouteEligible(daemonMode, watchMode, debug, connectMode) {
 		startTestGCFloorIfEnabled()
 	}
@@ -1499,6 +1505,31 @@ func preRunPerfSnapshot(phases apextest.PreRunPhaseDurations) apextest.PerfCount
 
 func writeTestJSONEnvelope(w io.Writer, result testreport.Run, junitPath string) error {
 	return writeTestJSONEnvelopeWithStop(w, result, junitPath, testRunStopReason(context.Background(), result, nil))
+}
+
+// requireProject stops a test run or a check in a folder that holds no project
+// and no Apex, so that a wrong folder does not look like a passing one. The
+// project is loaded only when no manifest is found, and a load error is left to
+// the command.
+func requireProject(root string) error {
+	dir, err := filepath.Abs(root)
+	if err != nil {
+		return err
+	}
+	for at := dir; ; at = filepath.Dir(at) {
+		for _, marker := range []string{"sfdx-project.json", "glade.yml"} {
+			if _, err := os.Stat(filepath.Join(at, marker)); err == nil {
+				return nil
+			}
+		}
+		if at == filepath.Dir(at) {
+			break
+		}
+	}
+	if p, err := project.Load(root); err != nil || len(p.ApexFiles) > 0 {
+		return nil
+	}
+	return fmt.Errorf("no Salesforce project found in %s; open the folder that has sfdx-project.json, or pass it with --project", dir)
 }
 
 // A per-test timeout does not stop a run: subsequent tests can still finish.

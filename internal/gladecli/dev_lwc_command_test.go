@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -520,7 +521,9 @@ func TestRunDevLWCOpenErrorReleasesAdvertisedAddress(t *testing.T) {
 		t.Fatalf("error = %v, want %v", err, wantErr)
 	}
 	parsed, err := url.Parse(opened)
-	if err != nil || parsed.Scheme != "http" || parsed.Host == "" || parsed.Path != "/lwc" {
+	// --open passes the one-time sign-in link for the page, not the page itself.
+	if err != nil || parsed.Scheme != "http" || parsed.Host == "" ||
+		!regexp.MustCompile(`^/glade/open/[A-Za-z0-9_-]+/lwc$`).MatchString(parsed.Path) {
 		t.Fatalf("opener URL = %q, parse error = %v", opened, err)
 	}
 	listener, err := net.Listen("tcp", parsed.Host)

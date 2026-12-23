@@ -72,7 +72,7 @@ func TestCIPRRaceMeasuredBudgets(t *testing.T) {
 	if err := json.Unmarshal(out, &matrix); err != nil {
 		t.Fatal(err)
 	}
-	if len(matrix.Include) != 3 || matrix.Include[0].Package != "github.com/glade-sh/glade/internal/apextest" || matrix.Include[1].Package != "github.com/glade-sh/glade/internal/gladecli" || matrix.Include[2].Package != "github.com/glade-sh/glade/internal/storage" || matrix.Include[0].TestMinutes != 19 || matrix.Include[0].JobMinutes != 24 || matrix.Include[1].TestMinutes != 16 || matrix.Include[1].JobMinutes != 21 || matrix.Include[2].TestMinutes != 9 || matrix.Include[2].JobMinutes != 11 {
+	if len(matrix.Include) != 3 || matrix.Include[0].Package != "github.com/glade-sh/glade/internal/apextest" || matrix.Include[1].Package != "github.com/glade-sh/glade/internal/gladecli" || matrix.Include[2].Package != "github.com/glade-sh/glade/internal/storage" || matrix.Include[0].TestMinutes != 49 || matrix.Include[0].JobMinutes != 54 || matrix.Include[1].TestMinutes != 16 || matrix.Include[1].JobMinutes != 21 || matrix.Include[2].TestMinutes != 9 || matrix.Include[2].JobMinutes != 11 {
 		t.Fatalf("unexpected measured budgets: %s", out)
 	}
 	data, err := os.ReadFile("../.github/workflows/race-pr.yml")

@@ -107,7 +107,7 @@ It prints a `glade playground` command with the current project, data root,
 workspace, examples, public mode, limits, and browser choice reflected in the
 flags you provided.
 
-When the private playground opens, sign in with the
+The private playground opens already signed in. For another browser, use the
 [owner credentials](INSTALL.md#owner-credentials) printed by that listener.
 
 ## Package artifacts

@@ -476,7 +476,7 @@ func TestRunDoctorReportsParser(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
 	out := stdout.String()
-	for _, want := range []string{"Glade doctor", "Project", "LWC tools", "Parser", "Apex default", "checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", "), "Salesforce", "not contacted", "Next:", "glade check --project", "glade test --project"} {
+	for _, want := range []string{"Glade doctor", "Project", "LWC tools", "Parser", "Apex default", "checked window: 50.0 to 68.0", "Salesforce", "not contacted", "Next:", "glade check --project", "glade test --project"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("doctor output missing %q:\n%s", want, out)
 		}
@@ -2940,6 +2940,9 @@ func TestRunDevStatus(t *testing.T) {
 			t.Fatalf("stdout missing %q:\n%s", want, got)
 		}
 	}
+	if strings.Contains(got, "rerun last failures") {
+		t.Fatalf("stdout promises a rerun of earlier failures that nothing does:\n%s", got)
+	}
 }
 
 func TestRunDevTestWritesArtifacts(t *testing.T) {
@@ -2989,6 +2992,9 @@ func TestRunDevWatchOnceUsesHumanOutput(t *testing.T) {
 	}
 	if strings.Contains(got, `"event":"watch.started"`) {
 		t.Fatalf("dev watch leaked raw NDJSON:\n%s", got)
+	}
+	if strings.Contains(got, "rerun last failures") {
+		t.Fatalf("dev watch promises a rerun of earlier failures that nothing does:\n%s", got)
 	}
 }
 

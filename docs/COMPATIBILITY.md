@@ -14,7 +14,9 @@ with one of these statuses:
 Silent wrong behavior is a release blocker for any feature marked `supported`.
 Unsupported behavior should fail loudly and predictably.
 
-The supported window is Apex 62.0–68.0 and LWC and Visualforce 59.0–67.0.
+The supported window is Salesforce API 50.0–68.0 for Apex, LWC and Visualforce.
+[Limits](RELEASE_POLICY.md#salesforce-api-versions) apply, including LWC bundles
+below 58.0, which are compiled with 58.0 semantics.
 Individual feature rows identify their evidence and version boundaries.
 Glade supports DataWeave script execution with an opt-in local engine,
 [Apex Slack SDK testing and preview](https://glade.sh/guide/local-api-server#preview-an-apex-slack-app),
