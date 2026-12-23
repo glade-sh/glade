@@ -1,8 +1,8 @@
-# Glade v0.4.3 known issues
+# Glade v0.4.4 known issues
 
 ## DataWeave
 
-v0.4.3 runs DataWeave scripts locally. Execution requires the
+v0.4.4 runs DataWeave scripts locally. Execution requires the
 [native Go helper](INSTALL.md), installed with
 `glade toolchain install dataweave`; no JDK is required. The local engine
 supports a subset of DataWeave modules and formats. Confirm scripts that rely
@@ -58,9 +58,9 @@ ApexClass, User, custom object and metadata queries. The
 
 ## Windows
 
-v0.4.3 ships native archives for macOS and Linux on amd64 and arm64. There is
+v0.4.4 ships native archives for macOS and Linux on amd64 and arm64. There is
 no native Windows archive or Windows installer. A source checkout can also
 fail on a Windows filesystem because an Apex test fixture has a directory
 named `aux`, a reserved Windows device name. For a source trial under WSL,
-keep the checkout on the Linux filesystem. The v0.4.3 walkthrough has not
+keep the checkout on the Linux filesystem. The v0.4.4 walkthrough has not
 been verified on Windows or WSL.
