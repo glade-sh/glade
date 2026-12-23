@@ -1,6 +1,7 @@
 package dml
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -19,9 +20,94 @@ func hasActiveCustomRecordTypes(definition storage.ObjectDefinition) bool {
 	return false
 }
 
+// ScratchUngrantedRecordTypesKey names, in an object definition's metadata,
+// the record types project setup found ungranted in the captured Developer
+// scratch shape (standard_recordtype_routes): no profile deployed and no
+// assigned permission set grants them. The value lists developer names
+// separated by spaces.
+const ScratchUngrantedRecordTypesKey = "scratchUngrantedRecordTypes"
+
+// ScratchUngrantedRecordType reports whether project setup marked the record
+// type as ungranted in the captured scratch shape.
+func ScratchUngrantedRecordType(definition storage.ObjectDefinition, recordType storage.RecordTypeInfo) bool {
+	for _, name := range strings.Fields(definition.Metadata[ScratchUngrantedRecordTypesKey]) {
+		if strings.EqualFold(name, recordType.DeveloperName) {
+			return true
+		}
+	}
+	return false
+}
+
+// WithoutScratchUngrantedRecordTypes returns the definition with its
+// scratch-ungranted record types at their baseline availability. Callers
+// outside the captured APIs use it, so only captured shapes see those record
+// types as unavailable.
+func WithoutScratchUngrantedRecordTypes(definition storage.ObjectDefinition) storage.ObjectDefinition {
+	marked := definition.Metadata[ScratchUngrantedRecordTypesKey]
+	if marked == "" {
+		return definition
+	}
+	definition.RecordTypes = WithoutScratchUngrantedRecordTypeInfos(marked, definition.RecordTypes)
+	return definition
+}
+
+// WithoutScratchUngrantedRecordTypeInfos clears Unavailable on the record
+// types named in marked (a ScratchUngrantedRecordTypesKey value).
+func WithoutScratchUngrantedRecordTypeInfos(marked string, recordTypes []storage.RecordTypeInfo) []storage.RecordTypeInfo {
+	names := strings.Fields(marked)
+	if len(names) == 0 {
+		return recordTypes
+	}
+	copied := false
+	for i, recordType := range recordTypes {
+		if !recordType.Unavailable || !slices.ContainsFunc(names, func(name string) bool { return strings.EqualFold(name, recordType.DeveloperName) }) {
+			continue
+		}
+		if !copied {
+			recordTypes = slices.Clone(recordTypes)
+			copied = true
+		}
+		recordTypes[i].Unavailable = false
+	}
+	return recordTypes
+}
+
+// apexRecordTypeDefinition is the definition an Apex insert or update checks
+// record types against: scratch-ungranted record types are unavailable only
+// at the captured APIs.
+func (e *Engine) apexRecordTypeDefinition(definition storage.ObjectDefinition) storage.ObjectDefinition {
+	if e.Options.ApexScratchUngrantedRecordTypes {
+		return definition
+	}
+	return WithoutScratchUngrantedRecordTypes(definition)
+}
+
+// apexRecordTypeCheckDefinition is the definition an Apex insert or update
+// checks an explicit RecordTypeId against: scratch-ungranted record types are
+// unavailable only when the whole chain is at the captured APIs
+// (ApexScratchUngrantedRecordTypeChecks).
+func (e *Engine) apexRecordTypeCheckDefinition(definition storage.ObjectDefinition) storage.ObjectDefinition {
+	if e.Options.ApexScratchUngrantedRecordTypeChecks {
+		return definition
+	}
+	return WithoutScratchUngrantedRecordTypes(definition)
+}
+
 // UsesImplicitMasterRecordType reports when omitting RecordTypeId keeps the
 // Master mapping instead of selecting a declared record type.
 func UsesImplicitMasterRecordType(definition storage.ObjectDefinition) bool {
+	if strings.EqualFold(definition.APIName, "BusinessLicenseApplication") {
+		// standard_recordtype_routes/org.tsv: when every record type is
+		// scratch-ungranted and still unavailable, an omitted RecordTypeId
+		// keeps Master and gets no record-type picklist default. A record type
+		// hidden any other way (a profile, another edition) keeps the baseline.
+		for _, recordType := range definition.RecordTypes {
+			if recordType.Default || !recordType.Unavailable || !ScratchUngrantedRecordType(definition, recordType) {
+				return false
+			}
+		}
+		return len(definition.RecordTypes) != 0
+	}
 	if strings.EqualFold(definition.APIName, "Account") {
 		// An ungranted business record type cannot supply the omitted default.
 		for _, recordType := range definition.RecordTypes {
@@ -68,6 +154,7 @@ func hasExplicitNullRecordTypeInput(record storage.Record) bool {
 }
 
 func (e *Engine) validateApexRecordTypeInsert(definition storage.ObjectDefinition, record storage.Record, explicitPersonType bool) error {
+	definition = e.apexRecordTypeCheckDefinition(definition)
 	mode := e.Options.ApexRecordTypeInsertMode
 	// person_account_profile_routes/org.tsv captures statement insert/upsert
 	// and scalar/list Database.insert, including options and explicit modes.
@@ -117,6 +204,7 @@ func (e *Engine) validateApexRecordTypeInsert(definition storage.ObjectDefinitio
 // running user's profile does not see fails (record_type_visibility update
 // rows); SYSTEM_MODE keeps it.
 func (e *Engine) validateApexRecordTypeUpdate(definition storage.ObjectDefinition, record, existing storage.Record) error {
+	definition = e.apexRecordTypeCheckDefinition(definition)
 	if e.Options.ApexRecordTypeUpdateMode != "USER_MODE" || !hasActiveRealRecordTypes(definition) {
 		return nil
 	}

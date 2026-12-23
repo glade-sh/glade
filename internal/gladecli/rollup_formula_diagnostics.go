@@ -8,14 +8,13 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/project"
-	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // Metadata deployment rejects a summary of a hierarchy-setting formula. When
 // the request also deploys the referenced setting field, Salesforce reports
 // the derived-values dependency on the formula itself.
-func withRollupFormulaDiagnostics(result sema.Result, index typesys.Index, p project.Project) sema.Result {
+func rollupFormulaDiagnostics(index typesys.Index, p project.Project) []diagnostic.Diagnostic {
 	// The merged index also retains source paths from installed dependencies.
 	deployedFiles := make(map[string]bool, len(p.ObjectFiles)+len(p.FieldFiles))
 	for _, file := range p.ObjectFiles {
@@ -85,9 +84,5 @@ func withRollupFormulaDiagnostics(result sema.Result, index typesys.Index, p pro
 			}
 		}
 	}
-	if len(diagnostics) > 0 {
-		result.Diagnostics = append(slices.Clone(result.Diagnostics), diagnostics...)
-		result.Summary.Diagnostics += len(diagnostics)
-	}
-	return result
+	return diagnostics
 }

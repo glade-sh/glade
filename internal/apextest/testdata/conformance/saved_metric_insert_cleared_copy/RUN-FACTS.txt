@@ -1,0 +1,26 @@
+Saved metric insert of a deep-copied cleared scan summary
+
+Salesforce ran two @IsTest probes in a plain Developer scratch org as the
+default administrator. Each probe class is `without sharing` and saved at
+the row API. The supplied export includes no capture time. Trigger API and
+residue are n/a. No trigger or flow targets OrgMetricScanSummary. No extra
+metadata was deployed.
+
+Both probes use the scan_cleared_deep_clone shape from
+saved_metric_insert_cleared: an OrgMetricScanSummary built with
+newSObject(null, true), put('OrgMetricId', null), clear(), then insert of
+new List<SObject>{item}.deepClone() from a private helper of the test
+method. Each probe ends with an assertion that cannot pass, so every row is
+Failed. The failure text is the outcome.
+
+scan_copy_catch_all catches Exception instead of DmlException.
+scan_copy_start_test runs the helper between Test.startTest() and
+Test.stopTest().
+
+Both probes ended the test with System.UnexpectedException and the message
+in org.tsv at 62.0, 67.0 and 68.0. The catch (Exception) handler did not
+run, so the assertion after it was never reached. Test.startTest() and
+Test.stopTest() around the helper did not change the outcome.
+
+The probe sources are the .cls files in this directory. cases.tsv maps
+each case to its source and APIs.

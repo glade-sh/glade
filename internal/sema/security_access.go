@@ -256,7 +256,7 @@ func (a *Analyzer) securityAccessFieldMessage(name string, scope irSemaScope, mo
 	// C015: a declared custom object has a closed static field-token surface.
 	if len(parts) == 2 && strings.HasSuffix(normalizeName(parts[0]), "__c") {
 		if members, _, ok := semaLookupTypeMembers(model, parts[0]); ok && members.sobject && !members.partialSObject {
-			if _, ok := semaResolveFieldFromMembers(model, members, normalizeName(parts[1]), parts[1], map[string]bool{}); !ok {
+			if _, ok := semaResolveFieldFromMembers(model, members, normalizeName(parts[1]), semaBehindType, map[string]bool{}); !ok {
 				return "Variable does not exist: " + strings.Join(parts, ".")
 			}
 		}

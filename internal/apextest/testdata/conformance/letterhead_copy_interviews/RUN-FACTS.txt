@@ -1,0 +1,26 @@
+Salesforce saved Apex tests, route istest, probe API 68.0.
+The supplied export contains nine rows and 24 method results. It does
+not include a run timestamp, org identity or a deployment inventory.
+The request specifies a plain Developer org. Each row records the probe
+class API. The replay uses the requested class and Flow metadata.
+
+cases.tsv names the probes in classes/. Each runs with the support
+classes and the autolaunched Flows in flows/. The interviews call Apex
+in the current transaction. The action or a synchronous helper calls
+List.deepClone on a list containing a cleared, default-loaded
+EnhancedLetterhead whose only populated field is Name.
+
+Rows 2-9 report System.AssertException for all 20 comparisons of the
+caught exception type and message. The assertion output shows identical
+expected and actual text. It establishes the failed comparison and the
+displayed text, but does not preserve the raw characters at the end of
+the message. The setup failure is reported on the dependent test.
+
+Row 10 uses a default insert statement on List<SObject>. The request
+metadata set PaperBridge to 60.0, but the capture tool deploys every
+class of a case with its apiVersion set to the row API, and class_api
+reports 68.0 for the classes the case ran. PaperBridge therefore ran at
+68.0, like the writer and the test, and its metadata here says 68.0.
+No row covers a bridge at another API. All four methods end before
+their assertions. Compare the exception type, error label
+and both copies of the error code. The incident number varies.

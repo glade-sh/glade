@@ -1,0 +1,1 @@
+public virtual class Nev extends Nex { public virtual class Deep { } }

@@ -872,6 +872,22 @@ def build_policy(root, combinations=None):
         if not any(gate["object"] == "PricebookEntry" and gate["field"]["name"] == field
                    for gate in gates):
             gates.append({"object": "PricebookEntry", "features": commerce_features, "field": facets[0]})
+    # The isolated settings matrix identifies both required settings. The P5
+    # combined profile supplies the reference facets for the two fields.
+    for obj, name in (("Order", "QuoteId"), ("OrderItem", "QuoteLineItemId")):
+        for profile in ("neither", "quotes-only", "orders-only", "quotes-and-orders"):
+            for api in APIS:
+                for route in ("anonymous", "named", "test-runner"):
+                    sample = next(row for row in combination_rows if row["profile"] == profile
+                                  and row["api"] == api and row["route"] == route and row["case"] == "fields")
+                    present = profile == "quotes-and-orders" and route != "anonymous"
+                    if json.loads(sample["observation"])[f"{obj}.{name}"] != present:
+                        raise ValueError(f"inconsistent quote/order membership: {obj}.{name} {profile} {route} {api}")
+        facets = [next(field for field in snapshots["P5"][api]["describes"][obj]["fields"]
+                       if field["name"] == name) for api in APIS]
+        if facets[0] != facets[1]:
+            raise ValueError(f"P5 quote/order describe facets differ: {obj}.{name}")
+        gates.append({"object": obj, "features": ["OrdersEnabled", "Quotes"], "field": facets[0]})
     # Preserve existing gates without expanding their metadata or attribution.
     # Settings-group and HealthCloud observations remain separate evidence.
     for obj, field, feature in (("Account", "IsActive", "HealthCloud"),

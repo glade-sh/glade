@@ -206,11 +206,15 @@ func TestStrictHeapShapesMatchFullWalk(t *testing.T) {
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("seed %d cap %d: priced outcome differs from full walk:\n got  %+v\n want %+v\n%s", seed, cap, got, want, source)
 			}
+			vm.SkipHeapChecksForTest(func() { got, _, _ = fixture.run(t, source, c, false) })
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("seed %d cap %d: outcome with skipped checks differs from full walk:\n got  %+v\n want %+v\n%s", seed, cap, got, want, source)
+			}
 			totalPriced += priced
 			if cap != 0 && strings.Contains(want.err, "Too many heapSize: ") {
 				totalStopped++
 			}
-			if cap == 0 && priced < walked {
+			if cap == 0 && priced < walked && !vm.HeapBoundSkipsForTest() {
 				t.Errorf("seed %d: priced %d checks, walked %d; shapes should mostly price", seed, priced, walked)
 			}
 		}

@@ -1,0 +1,1 @@
+List<Object> x=new List<Object>();for(Integer i=0;i<300;i++)x.add(new Map<String,Object>{'k'+i=>'v'.repeat(500)});String s=JSON.serialize(x);Object o=JSON.deserializeUntyped(s);System.assert(false,'R2|'+R2Work.note);

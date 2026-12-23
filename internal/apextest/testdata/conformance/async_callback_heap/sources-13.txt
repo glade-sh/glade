@@ -1,0 +1,52 @@
+-- T6PT --
+@IsTest private class T6PT { @IsTest static void sta(){ T6Pa.st(); } @IsTest static void stb(){ T6Pb.st(); } @IsTest static void stc(){ T6Pc.st(); } @IsTest static void std(){ T6Pd.st(); } @IsTest static void ste(){ T6Pe.st(); } @IsTest static void stf(){ T6Pf.st(); } @IsTest static void stg(){ T6Pg.st(); } @IsTest static void sth(){ T6Ph.st(); } @IsTest static void sti(){ T6Pi.st(); } @IsTest static void stj(){ T6Pj.st(); } @IsTest static void stk(){ T6Pk.st(); } @IsTest static void stl(){ T6Pl.st(); } @IsTest static void ra(){ new T6Ra().go(); } @IsTest static void rb(){ T6Ra.st(); } @IsTest static void rc(){ new T6Ra().s2(); } @IsTest static void rd(){ new T6Ra().self(); } @IsTest static void re(){ new T6Ra().ct(); } @IsTest static void rf(){ T6Ra.sc(); } @IsTest static void rg(){ new T6Rb().arg(new T6Ra()); } @IsTest static void rh(){ new T6Re(1); } @IsTest static void ri(){ new T6Rf(); } @IsTest static void rj(){ new T6Rg(); } @IsTest static void rk(){ new T6Rh(); } @IsTest static void rl(){ new T6Ri(); } @IsTest static void rm(){ new T6Rk(); } @IsTest static void rn(){ new T6Rl(); } @IsTest static void ro(){ T6Rb o=new T6Rb(); T6Rb p=new T6Rb(); o.go(); } @IsTest static void rp(){ T6Rb o=new T6Rb(); T6Rb p=o; p.go(); } }
+-- T6PU --
+@IsTest private class T6PU { @IsTest static void a(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } private class Inr { void go(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } } @IsTest static void b(){ new Inr().go(); } enum En { A } }
+-- T6Pa --
+public class T6Pa { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public interface Ifc { } }
+-- T6Pb --
+public class T6Pb { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public enum Enm { A, B } }
+-- T6Pc --
+public class T6Pc { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public class LongerName { } }
+-- T6Pd --
+public class T6Pd { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public class Ab { } public class LongerName { } public class C { } }
+-- T6Pe --
+public class T6Pe { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } private class Prv { } }
+-- T6Pf --
+public class T6Pf { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public class MyException extends Exception { } }
+-- T6Pg --
+public class T6Pg { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer a; }
+-- T6Ph --
+public class T6Ph { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get;set;} }
+-- T6Pi --
+public class T6Pi { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer bcdef {get;set;} }
+-- T6Pj --
+public class T6Pj { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get{return 1;} set;} }
+-- T6Pk --
+public class T6Pk { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public static Integer b {get;set;} }
+-- T6Pl --
+public class T6Pl { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get;set;} public Integer c {get;set;} }
+-- T6Ra --
+public class T6Ra { public void go(){ new T6Rb().go(); } public static void st(){ new T6Rb().go(); } public void s2(){ T6Rc.st(); } public void self(){ go2(); } void go2(){ new T6Rb().go(); } public void ct(){ new T6Rd(); } public static void sc(){ new T6Rd(); } }
+-- T6Rb --
+public class T6Rb { public void go(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void arg(T6Ra x){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6Rc --
+public class T6Rc { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6Rd --
+public class T6Rd { public T6Rd(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6Re --
+public class T6Re { public T6Re(){} public T6Re(Integer x){ this(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6Rf --
+public class T6Rf { public T6Rf(){ this(1); } public T6Rf(Integer x){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6Rg --
+public class T6Rg { public T6Rg(){ T6Rc.st(); } }
+-- T6Rh --
+public class T6Rh { public T6Rh(){ new T6Rb().go(); } }
+-- T6Ri --
+public class T6Ri { public T6Ri(){ new T6Rd(); } }
+-- T6Rj --
+public virtual class T6Rj { public T6Rj(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6Rk --
+public class T6Rk extends T6Rj { public T6Rk(){ super(); } }
+-- T6Rl --
+public class T6Rl extends T6Rj { }

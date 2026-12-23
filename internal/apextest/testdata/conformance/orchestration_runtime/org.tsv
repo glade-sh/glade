@@ -1,0 +1,19 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+StepFilter	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: 2, Actual: 0	62.0	n/a	n/a
+StepFilter	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: 2, Actual: 0	67.0	n/a	n/a
+StepFilter	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: 2, Actual: 0	68.0	n/a	n/a
+StepRead	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: Invalid type: DelaySequence, Actual: rows 2	62.0	n/a	n/a
+StepRead	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: Invalid type: DelaySequence, Actual: rows 2	67.0	n/a	n/a
+StepRead	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: Invalid type: DelaySequence, Actual: rows 2	68.0	n/a	n/a
+RepeatStart	62.0	istest	true	Failed	probe=Fail System.FlowException: Interview already started.	62.0	n/a	n/a
+RepeatStart	67.0	istest	true	Failed	probe=Fail System.FlowException: Interview already started.	67.0	n/a	n/a
+RepeatStart	68.0	istest	true	Failed	probe=Fail System.FlowException: Interview already started.	68.0	n/a	n/a
+InputRead	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+InputRead	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+InputRead	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+SetupStart	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: null, Actual: <id:FlowOrchestrationInstance>	62.0	n/a	n/a
+SetupStart	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: null, Actual: <id:FlowOrchestrationInstance>	67.0	n/a	n/a
+SetupStart	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: null, Actual: <id:FlowOrchestrationInstance>	68.0	n/a	n/a
+StageDelta	62.0	anonymous	True	True	OBS 2	n/a	n/a	0
+StageDelta	67.0	anonymous	True	True	OBS 2	n/a	n/a	0
+StageDelta	68.0	anonymous	True	True	OBS 2	n/a	n/a	0

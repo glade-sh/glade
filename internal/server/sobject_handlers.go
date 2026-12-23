@@ -152,6 +152,84 @@ func (s *Server) handleRecent(w http.ResponseWriter, r *http.Request, version st
 	writeJSON(w, http.StatusOK, recentAllPayload(*s.Org, version, limit))
 }
 
+// The P5 and PU captures include both ends of the quote references. PU
+// also describes the read-only change events under the same field grants.
+// The return value reports whether a relationship was added for sorting.
+func (s *Server) applyOrderQuoteRESTGrant(payload map[string]any, def storage.ObjectDefinition, r *http.Request, profile string, capturedVersion bool) bool {
+	object := def.APIName
+	var child, reference string
+	switch object {
+	case "Quote", "Order", "OrderChangeEvent":
+		child, reference = "Order", "QuoteId"
+	case "QuoteLineItem", "OrderItem", "OrderItemChangeEvent":
+		child, reference = "OrderItem", "QuoteLineItemId"
+	default:
+		return false
+	}
+	event := object == storage.ChangeEventAPIName(child)
+	captured := capturedVersion && (profile == "PU" || profile == "P5" && !event)
+	if object != child && !captured ||
+		!s.Org.HasFeatureReadOnly("Quotes") || !s.Org.HasFeatureReadOnly("OrdersEnabled") ||
+		storage.StandardFieldPolicyPreservesConfiguredField(s.Org.Objects[child].Definition, reference) {
+		return false
+	}
+
+	// Matching a compound field grant can resolve a lazy child definition.
+	view := s.Org.CloneObjectsShallow(0)
+	granted := vm.HasAssignedFieldReadGrant(&view, s.currentUser(r, ""), child, reference)
+	if object != child && !event {
+		relationships := payload["childRelationships"].([]map[string]any)
+		relationships = slices.DeleteFunc(relationships, func(row map[string]any) bool {
+			return row["childSObject"] == child && row["field"] == reference
+		})
+		if granted {
+			relationships = append(relationships, map[string]any{
+				"cascadeDelete": false, "childSObject": child, "deprecatedAndHidden": false,
+				"field": reference, "junctionIdListNames": []string{}, "junctionReferenceTo": []string{},
+				"relationshipName": child + "s", "restrictedDelete": false,
+			})
+		}
+		payload["childRelationships"] = relationships
+		return granted
+	}
+	fields := payload["fields"].([]map[string]any)
+	for i, field := range fields {
+		if field["name"] != reference {
+			continue
+		}
+		if !granted {
+			payload["fields"] = slices.Delete(fields, i, i+1)
+		} else if captured {
+			for _, key := range []string{"accessible", "apiName", "compound", "compoundComponentName", "controllingFields", "dataType", "reference", "referenceToInfos", "required"} {
+				delete(field, key)
+			}
+			source := def.Fields[reference]
+			// P5 and PU return these keys even when their values are false or null.
+			applyCatalogRESTFieldFacets(field, source, map[string]any{
+				"aiPredictionField": false, "autoNumber": false, "calculatedFormula": nil,
+				"cascadeDelete": false, "defaultValue": nil, "defaultValueFormula": nil,
+				"dependentPicklist": false, "digits": 0, "displayLocationInDecimal": false,
+				"formulaTreatNullNumberAsZero": false, "highScaleNumber": false, "mask": nil,
+				"maskType": nil, "namePointing": false, "queryByDistance": false,
+				"relationshipOrder": nil, "restrictedDelete": false,
+			}, nil)
+			field["type"] = "reference"
+			field["byteLength"] = source.Length
+			field["soapType"] = "tns:ID"
+			field["searchPrefilterable"] = object == "Order"
+			field["writeRequiresMasterRead"] = source.WriteRequiresMasterRead
+			if event {
+				field["createable"], field["updateable"] = false, false
+				field["filterable"], field["sortable"] = false, false
+				field["aggregatable"], field["groupable"], field["permissionable"] = false, false, false
+				field["relationshipName"] = nil
+			}
+		}
+		break
+	}
+	return false
+}
+
 func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version string, parts []string) {
 	objectName := parts[0]
 	switch {
@@ -433,6 +511,9 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 		} else {
 			storage.VisitVersionedPlatformChildRelationships(object.Definition.APIName, version, appendRelationship)
 		}
+		payload["childRelationships"] = relationships
+		added = s.applyOrderQuoteRESTGrant(payload, object.Definition, r, profile, capturedRESTVersion) || added
+		relationships = payload["childRelationships"].([]map[string]any)
 		if added {
 			sort.SliceStable(relationships, func(i, j int) bool {
 				left, right := relationships[i], relationships[j]

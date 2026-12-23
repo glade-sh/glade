@@ -1,0 +1,6 @@
+id	route	file	api
+PswHarLow	istest	PswHarLowTest	51.0 54.0
+PswHarMid	istest	PswHarMidTest	56.0 58.0 60.0
+PswEdge66	istest	PswEdge66Test	66.0
+PswEdge67	istest	PswEdge67Test	67.0
+PswEdge68	istest	PswEdge68Test	68.0

@@ -83,7 +83,9 @@ func newRouteRowsFixture(t *testing.T, dir, api string, configure ...func(root s
 // projectErrors lists the error diagnostics of the saved project.
 func (f *routeRowsFixture) projectErrors() []diagnostic.Diagnostic {
 	var out []diagnostic.Diagnostic
-	for _, d := range append(append([]diagnostic.Diagnostic{}, f.index.Diagnostics...), sema.Analyze(f.index).Diagnostics...) {
+	deployed, _ := sema.AnalyzeDeployment(f.index, sema.AnalyzeOptions{Diagnostics: true})
+	analyzed := deployed.Diagnostics
+	for _, d := range append(append([]diagnostic.Diagnostic{}, f.index.Diagnostics...), sema.DeployedSourcePositions(f.index, nil, analyzed)...) {
 		if d.Severity == diagnostic.Error {
 			out = append(out, d)
 		}

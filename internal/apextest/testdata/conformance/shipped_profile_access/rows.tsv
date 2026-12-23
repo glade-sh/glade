@@ -1,0 +1,151 @@
+profile	object	flags
+Analytics Cloud Integration User	Account	100010
+Analytics Cloud Integration User	Campaign	100010
+Analytics Cloud Integration User	Case	100010
+Analytics Cloud Integration User	Contact	100010
+Analytics Cloud Integration User	Lead	100010
+Analytics Cloud Integration User	Opportunity	100010
+Analytics Cloud Integration User	Pricebook2	100010
+Analytics Cloud Integration User	Product2	100010
+Analytics Cloud Security User	Account	100010
+Analytics Cloud Security User	Campaign	100010
+Analytics Cloud Security User	Case	100010
+Analytics Cloud Security User	Contact	100010
+Analytics Cloud Security User	Lead	100010
+Analytics Cloud Security User	Opportunity	100010
+Analytics Cloud Security User	Pricebook2	100010
+Analytics Cloud Security User	Product2	100010
+Authenticated Website	Pricebook2	100000
+Authenticated Website	Product2	100000
+B2B Reordering Portal Buyer Profile	Account	100000
+B2B Reordering Portal Buyer Profile	Contact	100000
+CPQ Integration User	Account	100010
+CPQ Integration User	Contact	100010
+CPQ Integration User	Opportunity	111111
+CPQ Integration User	Pricebook2	100010
+CPQ Integration User	Product2	100010
+Company Communities User	Account	111100
+Company Communities User	Case	111100
+Company Communities User	Contact	111100
+Company Communities User	Product2	100000
+Contract Manager	Account	111100
+Contract Manager	Campaign	100000
+Contract Manager	Case	111000
+Contract Manager	Contact	111100
+Contract Manager	Lead	111100
+Contract Manager	Opportunity	111100
+Contract Manager	Pricebook2	100000
+Contract Manager	Product2	100000
+Cross Org Data Proxy User	Account	111100
+Cross Org Data Proxy User	Contact	111100
+Customer Community Login User	Account	101000
+Customer Community Login User	Case	111000
+Customer Community Login User	Contact	111000
+Customer Community Login User	Pricebook2	100000
+Customer Community Login User	Product2	100000
+Customer Community Plus Login User	Account	111000
+Customer Community Plus Login User	Case	111000
+Customer Community Plus Login User	Contact	111000
+Customer Community Plus Login User	Pricebook2	100000
+Customer Community Plus Login User	Product2	100000
+Customer Community Plus User	Account	111000
+Customer Community Plus User	Case	111000
+Customer Community Plus User	Contact	111000
+Customer Community Plus User	Pricebook2	100000
+Customer Community Plus User	Product2	100000
+Customer Community User	Account	101000
+Customer Community User	Case	111000
+Customer Community User	Contact	111000
+Customer Community User	Pricebook2	100000
+Customer Community User	Product2	100000
+Customer Portal Manager Custom	Account	111000
+Customer Portal Manager Custom	Case	111000
+Customer Portal Manager Custom	Contact	111000
+Customer Portal Manager Custom	Pricebook2	100000
+Customer Portal Manager Custom	Product2	100000
+Customer Portal Manager Standard	Account	101000
+Customer Portal Manager Standard	Case	111000
+Customer Portal Manager Standard	Contact	100000
+Customer Portal Manager Standard	Pricebook2	100000
+Customer Portal Manager Standard	Product2	100000
+External Apps Login User	Account	100000
+External Apps Login User	Contact	100000
+External Identity User	Account	101000
+External Identity User	Contact	111000
+Force.com - App Subscription User	Account	111111
+Force.com - App Subscription User	Contact	111111
+Gold Partner User	Account	111000
+Gold Partner User	Campaign	100000
+Gold Partner User	Case	111000
+Gold Partner User	Contact	111000
+Gold Partner User	Lead	111000
+Gold Partner User	Opportunity	111000
+Gold Partner User	Pricebook2	100000
+Gold Partner User	Product2	100000
+High Volume Customer Portal	Account	101000
+High Volume Customer Portal	Case	111000
+High Volume Customer Portal	Contact	111000
+High Volume Customer Portal	Pricebook2	100000
+High Volume Customer Portal	Product2	100000
+High Volume Customer Portal User	Account	101000
+High Volume Customer Portal User	Case	111000
+High Volume Customer Portal User	Contact	111000
+High Volume Customer Portal User	Pricebook2	100000
+High Volume Customer Portal User	Product2	100000
+Marketing User	Account	111100
+Marketing User	Campaign	111100
+Marketing User	Case	111000
+Marketing User	Contact	111100
+Marketing User	Lead	111100
+Marketing User	Opportunity	111100
+Marketing User	Pricebook2	100000
+Marketing User	Product2	100000
+Partner App Subscription User	Account	111111
+Partner App Subscription User	Contact	111111
+Partner Community Login User	Account	111000
+Partner Community Login User	Campaign	100000
+Partner Community Login User	Case	111000
+Partner Community Login User	Contact	111000
+Partner Community Login User	Lead	111000
+Partner Community Login User	Opportunity	111000
+Partner Community Login User	Pricebook2	100000
+Partner Community Login User	Product2	100000
+Partner Community User	Account	111000
+Partner Community User	Campaign	100000
+Partner Community User	Case	111000
+Partner Community User	Contact	111000
+Partner Community User	Lead	111000
+Partner Community User	Opportunity	111000
+Partner Community User	Pricebook2	100000
+Partner Community User	Product2	100000
+Silver Partner User	Account	101000
+Silver Partner User	Campaign	100000
+Silver Partner User	Contact	100000
+Silver Partner User	Lead	111000
+Silver Partner User	Product2	100000
+Solution Manager	Account	111100
+Solution Manager	Campaign	100000
+Solution Manager	Case	111000
+Solution Manager	Contact	111100
+Solution Manager	Lead	111100
+Solution Manager	Opportunity	111100
+Solution Manager	Pricebook2	100000
+Solution Manager	Product2	100000
+Standard Platform User	Account	111100
+Standard Platform User	Contact	111100
+Standard User	Account	111100
+Standard User	Campaign	100000
+Standard User	Case	111000
+Standard User	Contact	111100
+Standard User	Lead	111100
+Standard User	Opportunity	111100
+Standard User	Pricebook2	100000
+Standard User	Product2	100000
+System Administrator	Account	111111
+System Administrator	Campaign	111111
+System Administrator	Case	111111
+System Administrator	Contact	111111
+System Administrator	Lead	111111
+System Administrator	Opportunity	111111
+System Administrator	Pricebook2	111111
+System Administrator	Product2	111111

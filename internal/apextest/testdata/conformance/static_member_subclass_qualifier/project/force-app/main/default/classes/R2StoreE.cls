@@ -1,0 +1,1 @@
+public virtual class R2StoreE { public class EventBus extends R2Inner {} }

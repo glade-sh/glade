@@ -1,0 +1,22 @@
+Stock outbound engagement template view, two native runs in Developer
+scratch orgs with LiveAgent and LiveMessage (project-scratch-def.json). Each
+org was created on a campaign Dev Hub for one day and deleted after the run.
+
+Run 1 (org.tsv lines 2-11), 2026-12-19, APIs 63.0 and 68.0, istest only.
+Cases OtvDmlProbe, OtvRowProbe, OtvContextProbe, OtvIsolatedProbe and
+OtvSharingProbe. Rename mode: every class ran as a per-version copy, so a
+probe and the helper OtvRowHelper shared one API.
+
+Run 2 (org.tsv lines 12-29), 2026-12-19, APIs 62.0, 63.0 and 68.0, istest
+and anonymous. Cases OtvAxisProbe, OtvWithoutSharingProbe,
+OtvInheritedSharingProbe, OtvIsolatedAxisProbe, OtvIsolatedWithSharingProbe
+and OtvAnonymousProbe. Phase mode: the classes and the Account trigger were
+deployed at each API in turn, and the org reported that version for each.
+
+Every istest probe asserts the value an earlier local build returned, so
+Pass means Salesforce agreed with that value and Fail records the native
+value after "Actual:". The anonymous probe prints its value after "OBS".
+The test transactions rolled back. The anonymous runs show residue 0.
+
+The countQuery outcome records the exception type only. The runs did not
+record the ExternalObjectException message.

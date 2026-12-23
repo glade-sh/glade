@@ -21,6 +21,8 @@ REVIEWED = {
     'Existing Customer - Downgrade', 'Existing Customer - Replacement',
     'Existing Customer - Upgrade', 'New Customer', 'Partner Referral',
     'Phone Inquiry', 'Purchased List',
+    'BetweenShifts', 'BreakTime', 'DriveTime', 'IdleTime', 'MandatoryBreakTime', 'MealTime',
+    'MeetingTime', 'OtherAuto', 'OtherManual', 'SpreadTime', 'UnpaidVacation', 'WorkTime',
 }
 
 

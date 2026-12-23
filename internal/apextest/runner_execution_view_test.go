@@ -86,11 +86,15 @@ func TestRuntimeStructuralValidatorMatchesCloneOracle(t *testing.T) {
 	validTemplate := vm.NewRestoredRuntimeTemplate(storage.NewOrgState(), vm.New(nil))
 	cyclicExpr := ir.Expr{Kind: ir.ExprUnary, Operator: "-"}
 	cyclicExpr.Left = &cyclicExpr
-	deepExpr := ir.Expr{Kind: ir.ExprLiteral}
-	for range 600 {
-		nested := deepExpr
-		deepExpr = ir.Expr{Kind: ir.ExprUnary, Operator: "-", Left: &nested}
+	nestedExpr := func(levels int) ir.Expr {
+		expr := ir.Expr{Kind: ir.ExprLiteral}
+		for range levels {
+			nested := expr
+			expr = ir.Expr{Kind: ir.ExprUnary, Operator: "-", Left: &nested}
+		}
+		return expr
 	}
+	longConcatenation, deepExpr := nestedExpr(600), nestedExpr(runtimeExprMaxDepth+1)
 
 	deepInstruction := ir.Instruction{Op: ir.OpReturn}
 	for range 300 {
@@ -143,6 +147,13 @@ func TestRuntimeStructuralValidatorMatchesCloneOracle(t *testing.T) {
 			Methods: map[string]vm.Method{"Generic.run": {
 				Name:    "run",
 				Program: ir.Program{Instructions: []ir.Instruction{{Op: ir.OpReturn, Expr: cyclicExpr}}},
+			}},
+			restored: validTemplate,
+		}},
+		{name: "long concatenation", entry: runtimeCacheEntry{
+			Methods: map[string]vm.Method{"Generic.run": {
+				Name:    "run",
+				Program: ir.Program{Instructions: []ir.Instruction{{Op: ir.OpReturn, Expr: longConcatenation}}},
 			}},
 			restored: validTemplate,
 		}},

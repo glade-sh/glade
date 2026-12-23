@@ -1,0 +1,1579 @@
+source_api	type	component	file	line	column	diagnostic
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	4	5	Illegal assignment from List<SObject> to Zed__c
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	5	5	Invalid type: Zed__c
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	6	5	Illegal assignment from List<SObject> to List<Zed__c>
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	8	5	Illegal assignment from SObject to Zed__c
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	9	5	Illegal assignment from String to Zed__c
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	10	5	Illegal assignment from Zed__c to SObject
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	11	12	Illegal assignment from Zed__c to String
+50.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	12	5	Illegal assignment from List<SObject> to List<Zed__c>
+50.0	ApexClass	DaBatch	DaBatch.cls	1	33	Invalid type: Zed__c
+50.0	ApexClass	DaBind	DaBind.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaBind	DaBind.cls	4	59	Variable does not exist: z
+50.0	ApexClass	DaBind	DaBind.cls	5	59	Variable does not exist: z.Parent__r
+50.0	ApexClass	DaBind	DaBind.cls	5	86	Variable does not exist: z
+50.0	ApexClass	DaBind	DaBind.cls	6	60	Invalid type: Zed__c
+50.0	ApexClass	DaCast	DaCast.cls	4	17	Invalid type: Zed__c
+50.0	ApexClass	DaCast	DaCast.cls	5	17	Invalid type: Zed__c
+50.0	ApexClass	DaCast	DaCast.cls	6	16	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	5	16	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	6	16	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	6	34	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	7	16	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	8	48	Invalid type: Zed__c
+50.0	ApexClass	DaCollInit	DaCollInit.cls	8	69	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaDescribe	DaDescribe.cls	3	12	Variable does not exist: Schema.SObjectType.Zed__c
+50.0	ApexClass	DaDescribe	DaDescribe.cls	4	38	Variable does not exist: Zed__c.SObjectType
+50.0	ApexClass	DaDescribe	DaDescribe.cls	5	16	Variable does not exist: Zed__c.Name
+50.0	ApexClass	DaDml	DaDml.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaDml	DaDml.cls	4	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaDml	DaDml.cls	5	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaDml	DaDml.cls	6	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaDml	DaDml.cls	7	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaDml	DaDml.cls	8	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaDml	DaDml.cls	9	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaDml	DaDml.cls	10	14	Method does not exist or incorrect signature: void insert(Zed__c) from the type Database
+50.0	ApexClass	DaDml	DaDml.cls	11	14	Method does not exist or incorrect signature: void update(Zed__c, Boolean) from the type Database
+50.0	ApexClass	DaExpr	DaExpr.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaExpr	DaExpr.cls	5	17	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	5	33	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	6	22	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	7	20	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	7	29	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	8	5	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	8	5	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	9	5	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	10	21	Variable does not exist: Parent__r
+50.0	ApexClass	DaExpr	DaExpr.cls	11	15	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	12	12	Variable does not exist: z
+50.0	ApexClass	DaExpr	DaExpr.cls	13	28	Variable does not exist: z
+50.0	ApexClass	DaField	DaField.cls	2	10	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	3	18	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	4	17	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	4	17	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	5	17	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	5	17	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	6	26	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	6	26	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	7	28	Invalid type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	7	61	Variable does not exist: one
+50.0	ApexClass	DaField	DaField.cls	7	80	Variable does not exist: one
+50.0	ApexClass	DaField	DaField.cls	7	94	Variable does not exist: prop
+50.0	ApexClass	DaField	DaField.cls	7	117	Variable does not exist: many
+50.0	ApexClass	DaField	DaField.cls	7	130	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	7	142	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaField	DaField.cls	7	159	DML requires SObject or SObject list type: List<Zed__c>
+50.0	ApexClass	DaFieldOnly	DaFieldOnly.cls	2	10	Invalid type: Zed__c
+50.0	ApexClass	DaForEach	DaForEach.cls	4	10	Invalid type: Zed__c
+50.0	ApexClass	DaForEach	DaForEach.cls	5	20	Variable does not exist: z
+50.0	ApexClass	DaForEach	DaForEach.cls	7	10	Invalid type: Zed__c
+50.0	ApexClass	DaForEach	DaForEach.cls	7	21	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaForEach	DaForEach.cls	8	20	Variable does not exist: q
+50.0	ApexClass	DaForEach	DaForEach.cls	10	10	Invalid type: Zed__c
+50.0	ApexClass	DaForEach	DaForEach.cls	10	28	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaForEach	DaForEach.cls	11	20	Variable does not exist: qs
+50.0	ApexClass	DaIface	DaIface.cls	2	19	Invalid type: Zed__c
+50.0	ApexClass	DaIface	DaIface.cls	3	10	Invalid type: Zed__c
+50.0	ApexClass	DaIface	DaIface.cls	3	33	Invalid type: Zed__c
+50.0	ApexClass	DaImpl	DaImpl.cls	1	44	Invalid type: Zed__c
+50.0	ApexClass	DaImpl	DaImpl.cls	3	27	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	3	12	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	4	25	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	4	25	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	5	27	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	6	23	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	7	19	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	11	14	Variable does not exist: b.item.When__c
+50.0	ApexClass	DaInner	DaInner.cls	12	16	Variable does not exist: b.item
+50.0	ApexClass	DaInner	DaInner.cls	13	12	Illegal assignment from Zed__c to Object
+50.0	ApexClass	DaInner	DaInner.cls	14	16	Variable does not exist: b.item.Parent__r
+50.0	ApexClass	DaInner	DaInner.cls	15	17	Variable does not exist: b.items
+50.0	ApexClass	DaInner	DaInner.cls	16	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	17	5	Invalid type: Zed__c
+50.0	ApexClass	DaInner	DaInner.cls	18	18	Method does not exist or incorrect signature: void get() from the type DaInner.Box
+50.0	ApexClass	DaInnerOnly	DaInnerOnly.cls	2	29	Invalid type: Zed__c
+50.0	ApexClass	DaInsertNew	DaInsertNew.cls	3	12	Invalid type: Zed__c
+50.0	ApexClass	DaInsertNew	DaInsertNew.cls	4	12	Invalid type: Zed__c
+50.0	ApexClass	DaInsertNew	DaInsertNew.cls	4	30	Invalid type: Zed__c
+50.0	ApexClass	DaInsertNew	DaInsertNew.cls	5	21	Invalid type: Zed__c
+50.0	ApexClass	DaLocalArray	DaLocalArray.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalArray	DaLocalArray.cls	4	5	Variable does not exist: zs
+50.0	ApexClass	DaLocalArray	DaLocalArray.cls	5	5	DML requires SObject or SObject list type: List<Zed__c>
+50.0	ApexClass	DaLocalBare	DaLocalBare.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalBare	DaLocalBare.cls	4	5	Variable does not exist: z
+50.0	ApexClass	DaLocalBare	DaLocalBare.cls	5	16	Variable does not exist: z
+50.0	ApexClass	DaLocalBare	DaLocalBare.cls	6	12	Illegal assignment from Zed__c to Object
+50.0	ApexClass	DaLocalList	DaLocalList.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalList	DaLocalList.cls	4	5	Variable does not exist: zs
+50.0	ApexClass	DaLocalList	DaLocalList.cls	4	12	Invalid type: Zed__c
+50.0	ApexClass	DaLocalList	DaLocalList.cls	5	11	Variable does not exist: Name
+50.0	ApexClass	DaLocalList	DaLocalList.cls	6	22	Variable does not exist: Name
+50.0	ApexClass	DaLocalList	DaLocalList.cls	7	17	Variable does not exist: zs
+50.0	ApexClass	DaLocalList	DaLocalList.cls	8	5	DML requires SObject or SObject list type: List<Zed__c>
+50.0	ApexClass	DaLocalList	DaLocalList.cls	9	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalMap	DaLocalMap.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalMap	DaLocalMap.cls	4	16	Variable does not exist: zs
+50.0	ApexClass	DaLocalMap	DaLocalMap.cls	5	5	Variable does not exist: zs
+50.0	ApexClass	DaLocalMap	DaLocalMap.cls	6	17	Variable does not exist: zs
+50.0	ApexClass	DaLocalNew	DaLocalNew.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalNew	DaLocalNew.cls	4	5	Variable does not exist: z
+50.0	ApexClass	DaLocalNew	DaLocalNew.cls	5	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	DaLocalNew	DaLocalNew.cls	6	12	Variable does not exist: z
+50.0	ApexClass	DaLocalNull	DaLocalNull.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalNull	DaLocalNull.cls	4	12	Method does not exist or incorrect signature: void debug(Zed__c) from the type System
+50.0	ApexClass	DaLocalNull	DaLocalNull.cls	5	18	Variable does not exist: z
+50.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	4	18	Variable does not exist: z.Parent__r
+50.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	5	18	Variable does not exist: z.Parent__r.Parent__r
+50.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	6	18	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	DaMethods	DaMethods.cls	4	5	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	5	5	Variable does not exist: z.Name
+50.0	ApexClass	DaMethods	DaMethods.cls	6	5	Variable does not exist: z.Name
+50.0	ApexClass	DaMethods	DaMethods.cls	7	5	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	8	5	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	9	20	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	10	12	Method does not exist or incorrect signature: void valueOf(Zed__c) from the type String
+50.0	ApexClass	DaMethods	DaMethods.cls	11	20	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	12	5	Variable does not exist: z.Kids__r
+50.0	ApexClass	DaMethods	DaMethods.cls	13	5	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	14	5	Method does not exist or incorrect signature: void nope(Zed__c) from the type DaMethods
+50.0	ApexClass	DaMethods	DaMethods.cls	15	10	Variable does not exist: z
+50.0	ApexClass	DaMethods	DaMethods.cls	16	10	Method does not exist or incorrect signature: void nope(Zed__c) from the type System.Math
+50.0	ApexClass	DaObjectList	DaObjectList.cls	3	24	Invalid type: Zed__c
+50.0	ApexClass	DaObjectNew	DaObjectNew.cls	3	17	Invalid type: Zed__c
+50.0	ApexClass	DaPropOnly	DaPropOnly.cls	2	17	Invalid type: Zed__c
+50.0	ApexClass	DaPropOnly	DaPropOnly.cls	2	17	Invalid type: Zed__c
+50.0	ApexClass	DaQuery	DaQuery.cls	3	17	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaQuery	DaQuery.cls	4	26	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaQuery	DaQuery.cls	5	16	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaQuery	DaQuery.cls	6	18	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaQuery	DaQuery.cls	7	9	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaQuery	DaQuery.cls	8	23	Id IN (SELECT Account__c FROM Zed__c)\n                              ^\nERROR at Row:1:Column:60\nsObject type 'Zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	DaQuery	DaQuery.cls	9	12	Invalid type: Schema.Zed__c
+50.0	ApexClass	DaQuery	DaQuery.cls	10	29	sObject type 'zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	DaQueryBind	DaQueryBind.cls	3	17	Variable does not exist: nope
+50.0	ApexClass	DaQueryBind	DaQueryBind.cls	4	61	Variable does not exist: nope
+50.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	2	30	Invalid type: Zed__c
+50.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	3	17	Illegal conversion from List<SObject> to List<Zed__c>
+50.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	4	17	Illegal conversion from List<SObject> to List<Zed__c>
+50.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	5	5	Illegal conversion from List<SObject> to List<Zed__c>
+50.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	2	24	Invalid type: Zed__c
+50.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	3	17	Illegal conversion from List<SObject> to Zed__c
+50.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	5	17	Illegal conversion from SObject to Zed__c
+50.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	6	24	Invalid type: Zed__c
+50.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	7	5	Illegal conversion from String to Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	2	24	Invalid type: Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	3	30	Invalid type: Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	4	39	Invalid type: Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	5	34	Invalid type: Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	5	50	Variable does not exist: z
+50.0	ApexClass	DaSig	DaSig.cls	5	67	Method does not exist or incorrect signature: void other(Zed__c) from the type DaSig
+50.0	ApexClass	DaSig	DaSig.cls	6	41	Invalid type: Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	6	58	Invalid type: Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	6	80	Variable does not exist: Name
+50.0	ApexClass	DaSig	DaSig.cls	6	86	Variable does not exist: y
+50.0	ApexClass	DaSig	DaSig.cls	7	45	Method does not exist or incorrect signature: void make() from the type DaSig
+50.0	ApexClass	DaSig	DaSig.cls	7	65	Method does not exist or incorrect signature: void make() from the type DaSig
+50.0	ApexClass	DaSig	DaSig.cls	7	90	Method does not exist or incorrect signature: void many(NULL) from the type DaSig
+50.0	ApexClass	DaSig	DaSig.cls	7	109	Invalid type: Zed__c
+50.0	ApexClass	DaSig	DaSig.cls	7	140	Method does not exist or incorrect signature: void make() from the type DaSig
+50.0	ApexClass	DaSig	DaSig.cls	8	23	Invalid type: Zed__c
+50.0	ApexClass	DaSig2	DaSig2.cls	2	17	Invalid type: Zed__c
+50.0	ApexClass	DaSig2	DaSig2.cls	3	10	Invalid type: Zed__c
+50.0	ApexClass	DaSig2	DaSig2.cls	4	34	Invalid type: Zed__c
+50.0	ApexClass	DaSig2	DaSig2.cls	5	24	Invalid type: Zed__c
+50.0	ApexClass	DaSig2	DaSig2.cls	6	27	Invalid type: Zed__c
+50.0	ApexClass	DaSig2	DaSig2.cls	7	17	Invalid type: Zed__c
+50.0	ApexClass	DaToken	DaToken.cls	3	28	Variable does not exist: Zed__c
+50.0	ApexClass	DaToken	DaToken.cls	4	28	Variable does not exist: Schema.Zed__c
+50.0	ApexClass	DaToken	DaToken.cls	5	29	Variable does not exist: Zed__c
+50.0	ApexClass	DaToken	DaToken.cls	6	57	Variable does not exist: Zed__c
+50.0	ApexClass	DaToken	DaToken.cls	7	16	Variable does not exist: Schema.SObjectType.Zed__c
+50.0	ApexClass	DaToken	DaToken.cls	8	36	Variable does not exist: Schema.SObjectType.Zed__c.fields
+50.0	ApexClass	DaToken	DaToken.cls	9	14	Invalid type: Zed__c
+50.0	ApexClass	DaToken	DaToken.cls	10	14	Invalid type: Zed__c
+50.0	ApexClass	DaTrig	DaTrig.cls	3	10	Invalid type: Zed__c
+50.0	ApexClass	DaTrig	DaTrig.cls	3	21	Invalid type: Zed__c
+50.0	ApexClass	DaTrig	DaTrig.cls	3	51	Variable does not exist: z
+50.0	ApexClass	DaTrig	DaTrig.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	DaTrig	DaTrig.cls	5	5	Variable does not exist: old
+50.0	ApexClass	DaUse	DaUse.cls	2	76	Variable does not exist: f.one
+50.0	ApexClass	DaVirt	DaVirt.cls	2	13	Invalid type: Zed__c
+50.0	ApexClass	DaVirt	DaVirt.cls	3	35	Invalid type: Zed__c
+50.0	ApexClass	DaVirtSub	DaVirtSub.cls	2	36	Invalid type: Zed__c
+50.0	ApexClass	DaVirtSub	DaVirtSub.cls	2	61	Variable does not exist: rec
+50.0	ApexClass	DbPlain	DbPlain.cls	3	5	Invalid type: Zork
+50.0	ApexClass	DbPlain	DbPlain.cls	4	5	Variable does not exist: z
+50.0	ApexClass	DbPlain	DbPlain.cls	5	16	Variable does not exist: z
+50.0	ApexClass	DbPlain	DbPlain.cls	6	5	Variable does not exist: Zork
+50.0	ApexClass	DbPlain	DbPlain.cls	7	12	Illegal assignment from Zork to Object
+50.0	ApexClass	DbPlain	DbPlain.cls	8	5	DML requires SObject or SObject list type: Zork
+50.0	ApexClass	DbPlain	DbPlain.cls	9	5	Invalid type: Zork
+50.0	ApexClass	DbPlain	DbPlain.cls	10	5	Variable does not exist: zs
+50.0	ApexClass	DbPlain	DbPlain.cls	11	16	Invalid type: Zork
+50.0	ApexClass	DbPlain	DbPlain.cls	12	16	Invalid type: Zork
+50.0	ApexClass	DbPlain	DbPlain.cls	13	5	Method does not exist or incorrect signature: void nope(Zork) from the type DbPlain
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	2	3	Invalid type: Zork
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	15	Invalid type: Zork
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	25	Invalid type: Zork
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	30	Variable does not exist: z
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	23	Variable does not exist: f
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	36	Variable does not exist: f
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	55	Variable does not exist: f
+50.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	63	Method does not exist or incorrect signature: void make(NULL) from the type DbPlainSig
+50.0	ApexClass	DcKinds	DcKinds.cls	3	5	Invalid type: Zed__e
+50.0	ApexClass	DcKinds	DcKinds.cls	4	14	Method does not exist or incorrect signature: void publish(Zed__e) from the type EventBus
+50.0	ApexClass	DcKinds	DcKinds.cls	5	22	Invalid type: Zed__e
+50.0	ApexClass	DcKinds	DcKinds.cls	6	5	Invalid type: Zed__mdt
+50.0	ApexClass	DcKinds	DcKinds.cls	7	16	Variable does not exist: m
+50.0	ApexClass	DcKinds	DcKinds.cls	8	5	Invalid type: Zed__Share
+50.0	ApexClass	DcKinds	DcKinds.cls	9	5	Invalid type: Zed__History
+50.0	ApexClass	DcKinds	DcKinds.cls	10	5	Invalid type: Zed__c
+50.0	ApexClass	DcKinds	DcKinds.cls	11	5	Variable does not exist: Zed__c
+50.0	ApexClass	DcKinds	DcKinds.cls	12	5	Invalid type: Zed__x
+50.0	ApexClass	DePortal	DePortal.cls	3	14	Field does not exist: IsPortalEnabled on User
+50.0	ApexClass	DePortal	DePortal.cls	3	14	Field does not exist: PortalRole on User
+50.0	ApexClass	DePortal	DePortal.cls	4	7	Variable does not exist: IsPortalEnabled
+50.0	ApexClass	DePortal	DePortal.cls	5	50	Variable does not exist: IsPortalEnabled
+50.0	ApexClass	DePortal	DePortal.cls	5	76	Variable does not exist: PortalRole
+50.0	ApexClass	DePortal	DePortal.cls	5	106	Variable does not exist: PortalRole
+50.0	ApexClass	DePortal	DePortal.cls	6	34	Variable does not exist: IsPortalEnabled
+50.0	ApexClass	DePortal	DePortal.cls	7	39	Variable does not exist: IsPortalEnabled
+50.0	ApexClass	EaCall	EaCall.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	EaCall	EaCall.cls	4	11	Method does not exist or incorrect signature: void put(String, String) from the type Zed__c
+50.0	ApexClass	EaCall	EaCall.cls	5	11	Method does not exist or incorrect signature: void getSObjectType() from the type Zed__c
+50.0	ApexClass	EaCall	EaCall.cls	6	11	Variable does not exist: Parent__r.Name
+50.0	ApexClass	EaCall	EaCall.cls	7	20	Variable does not exist: nope
+50.0	ApexClass	EaCall	EaCall.cls	8	5	Invalid type: Zed__c
+50.0	ApexClass	EaCall	EaCall.cls	9	5	Variable does not exist: m
+50.0	ApexClass	EaCall	EaCall.cls	10	5	Variable does not exist: m
+50.0	ApexClass	EaCall	EaCall.cls	12	12	Illegal assignment from Zed__c to Object
+50.0	ApexClass	EaCall	EaCall.cls	13	9	Variable does not exist: m
+50.0	ApexClass	EaCall	EaCall.cls	14	15	Variable does not exist: Name
+50.0	ApexClass	EaCall	EaCall.cls	14	28	Variable does not exist: Name
+50.0	ApexClass	EaCall	EaCall.cls	15	12	Variable does not exist: nope
+50.0	ApexClass	EaCall	EaCall.cls	16	5	Illegal assignment from Map<Id,List<Zed__c>> to Object
+50.0	ApexClass	EaCall	EaCall.cls	17	17	Variable does not exist: m
+50.0	ApexClass	EaCall	EaCall.cls	19	13	Invalid type: Zed__c
+50.0	ApexClass	EaCall	EaCall.cls	20	5	Illegal assignment from String to Zed__c
+50.0	ApexClass	EaCall	EaCall.cls	21	10	Unary postfix increment/decrement can only be applied to numeric expressions: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	5	25	Variable does not exist: nope
+50.0	ApexClass	EcCast	EcCast.cls	6	27	Variable does not exist: nope
+50.0	ApexClass	EcCast	EcCast.cls	7	16	Incompatible types since an instance of Zed__c is never an instance of SObject
+50.0	ApexClass	EcCast	EcCast.cls	8	16	Incompatible types since an instance of Zed__c is never an instance of Object
+50.0	ApexClass	EcCast	EcCast.cls	9	16	Incompatible types since an instance of Zed__c is never an instance of String
+50.0	ApexClass	EcCast	EcCast.cls	10	17	Invalid type: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	11	17	Operation instanceof is always false since an instance of Zed__c is never an instance of Account
+50.0	ApexClass	EcCast	EcCast.cls	12	17	Invalid type: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	13	17	Invalid type: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	14	17	Invalid type: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	15	16	Invalid type: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	16	17	Invalid type: Zork
+50.0	ApexClass	EcCast	EcCast.cls	17	14	Invalid type: Zork
+50.0	ApexClass	EcCast	EcCast.cls	18	17	Invalid type: Zed__c
+50.0	ApexClass	EcCast	EcCast.cls	19	16	Incompatible types since an instance of Zed__c is never an instance of Account
+50.0	ApexClass	EdCmp	EdCmp.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	EdCmp	EdCmp.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	EdCmp	EdCmp.cls	6	17	Comparison arguments must be compatible types: Zed__c, String
+50.0	ApexClass	EdCmp	EdCmp.cls	7	17	Comparison arguments must be compatible types: Zed__c, Integer
+50.0	ApexClass	EdCmp	EdCmp.cls	9	17	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	EdCmp	EdCmp.cls	10	17	Unary negation must use a numeric argument
+50.0	ApexClass	EdCmp	EdCmp.cls	11	17	! operator can only be applied to boolean expressions
+50.0	ApexClass	EdCmp	EdCmp.cls	12	17	Logical operator can only be applied to Boolean
+50.0	ApexClass	EdCmp	EdCmp.cls	13	12	Illegal assignment from Zed__c to Object
+50.0	ApexClass	EdCmp	EdCmp.cls	14	12	Illegal assignment from Zed__c to Object
+50.0	ApexClass	EdCmp	EdCmp.cls	15	16	Incompatible types in ternary operator: Zed__c, String
+50.0	ApexClass	EdCmp	EdCmp.cls	16	12	Illegal assignment from Zed__c to Object
+50.0	ApexClass	EdCmp	EdCmp.cls	18	26	Variable does not exist: z
+50.0	ApexClass	EdCmp	EdCmp.cls	19	9	Condition expression must be of type Boolean: Zed__c
+50.0	ApexClass	EdCmp	EdCmp.cls	20	12	Condition expression must be of type Boolean: Zed__c
+50.0	ApexClass	EdCmp	EdCmp.cls	21	17	Inequality operator not allowed for this type: Zed__c
+50.0	ApexClass	EdCmp	EdCmp.cls	23	30	Variable does not exist: z
+50.0	ApexClass	EdCmp	EdCmp.cls	24	5	Invalid type: Zed__c
+50.0	ApexClass	EeStmt	EeStmt.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	EeStmt	EeStmt.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	EeStmt	EeStmt.cls	5	5	Invalid loop variable type expected Zed__c was SObject
+50.0	ApexClass	EeStmt	EeStmt.cls	6	5	Invalid loop variable type expected Zed__c was Object
+50.0	ApexClass	EeStmt	EeStmt.cls	7	10	Invalid type: Zork
+50.0	ApexClass	EeStmt	EeStmt.cls	7	25	Variable does not exist: q
+50.0	ApexClass	EeStmt	EeStmt.cls	8	10	Invalid type: Zed__c
+50.0	ApexClass	EeStmt	EeStmt.cls	9	10	Invalid type: Zed__c
+50.0	ApexClass	EeStmt	EeStmt.cls	9	21	Variable does not exist: nope
+50.0	ApexClass	EeStmt	EeStmt.cls	10	29	Variable does not exist: zs
+50.0	ApexClass	EeStmt	EeStmt.cls	10	53	Variable does not exist: Name
+50.0	ApexClass	EeStmt	EeStmt.cls	11	10	Invalid type: Zed__c
+50.0	ApexClass	EeStmt	EeStmt.cls	11	47	Variable does not exist: q
+50.0	ApexClass	EeStmt	EeStmt.cls	12	10	Variable does not exist: z
+50.0	ApexClass	EeStmt	EeStmt.cls	12	33	Variable does not exist: z
+50.0	ApexClass	EeStmt	EeStmt.cls	13	5	Throw expression must be of type exception: Zed__c
+50.0	ApexClass	EfStmt	EfStmt.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	EfStmt	EfStmt.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	EfStmt	EfStmt.cls	5	11	Variable does not exist: z
+50.0	ApexClass	EfStmt	EfStmt.cls	5	42	Invalid type: Zork
+50.0	ApexClass	EfStmt	EfStmt.cls	5	44	Variable does not exist: e
+50.0	ApexClass	EfStmt	EfStmt.cls	7	31	Invalid type: Zed__c
+50.0	ApexClass	EfStmt	EfStmt.cls	7	31	Zed__c value in when expression cannot be implicitly converted to the SObject type in switch expression
+50.0	ApexClass	EfStmt	EfStmt.cls	8	15	Zed__c is not a valid switch expression type
+50.0	ApexClass	EfStmt	EfStmt.cls	9	15	Variable does not exist: z
+50.0	ApexClass	EfStmt	EfStmt.cls	10	23	Variable does not exist: z
+50.0	ApexClass	EfStmt	EfStmt.cls	11	5	Invalid type: Zed__c
+50.0	ApexClass	EfStmt	EfStmt.cls	12	5	Invalid type: Zed__c
+50.0	ApexClass	EfStmt	EfStmt.cls	13	11	Invalid type: Zed__c
+50.0	ApexClass	EfStmt	EfStmt.cls	14	5	Variable does not exist: fz
+50.0	ApexClass	EfStmt	EfStmt.cls	15	5	Invalid type: Zork
+50.0	ApexClass	EgDml	EgDml.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	5	5	Merge requires a concrete SObject type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	6	5	Merge requires a concrete SObject type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	8	5	Invalid type for duplicate records
+50.0	ApexClass	EgDml	EgDml.cls	9	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	10	5	DML requires SObject or SObject list type: List<Zed__c>
+50.0	ApexClass	EgDml	EgDml.cls	11	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	12	5	DML requires SObject or SObject list type: List<Zed__c>
+50.0	ApexClass	EgDml	EgDml.cls	13	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	14	5	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	15	12	Invalid type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	16	12	Incompatible types since an instance of List<Zed__c> is never an instance of List<SObject>
+50.0	ApexClass	EgDml	EgDml.cls	17	12	Initial expression is of incorrect type, expected: SObject but was: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	18	5	Invalid type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	19	12	Variable does not exist: m
+50.0	ApexClass	EgDml	EgDml.cls	20	12	Variable does not exist: m
+50.0	ApexClass	EgDml	EgDml.cls	21	12	Variable does not exist: z
+50.0	ApexClass	EgDml	EgDml.cls	22	14	Method does not exist or incorrect signature: void insert(List<Zed__c>, Boolean) from the type Database
+50.0	ApexClass	EgDml	EgDml.cls	23	14	Method does not exist or incorrect signature: void update(Zed__c) from the type Database
+50.0	ApexClass	EgDml	EgDml.cls	24	21	Invalid type: Zed__c
+50.0	ApexClass	EgDml	EgDml.cls	25	38	Method does not exist or incorrect signature: void insert(Zed__c) from the type Database
+50.0	ApexClass	EgDml	EgDml.cls	26	14	Method does not exist or incorrect signature: void merge(Zed__c, Zed__c) from the type Database
+50.0	ApexClass	EgDml	EgDml.cls	27	14	Method does not exist or incorrect signature: void lock(Zed__c) from the type Approval
+50.0	ApexClass	EhBind	EhBind.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	5	23	Invalid bind expression type of Zed__c for column of type Id
+50.0	ApexClass	EhBind	EhBind.cls	6	9	Invalid bind expression type of Zed__c for column of type Id
+50.0	ApexClass	EhBind	EhBind.cls	7	51	Variable does not exist: Id
+50.0	ApexClass	EhBind	EhBind.cls	8	45	Method does not exist or incorrect signature: void mk() from the type EhBind
+50.0	ApexClass	EhBind	EhBind.cls	9	45	Method does not exist or incorrect signature: void mk() from the type EhBind
+50.0	ApexClass	EhBind	EhBind.cls	10	40	Variable does not exist: zs
+50.0	ApexClass	EhBind	EhBind.cls	11	50	Variable does not exist: z
+50.0	ApexClass	EhBind	EhBind.cls	12	52	Variable does not exist: z
+50.0	ApexClass	EhBind	EhBind.cls	13	9	Invalid type: Schema.Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	14	57	Variable does not exist: z
+50.0	ApexClass	EhBind	EhBind.cls	15	16	Invalid type: Schema.Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	16	9	Invalid type: Schema.Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	17	10	Invalid type: Schema.Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	18	5	Illegal assignment from List<Account> to List<Zed__c>
+50.0	ApexClass	EhBind	EhBind.cls	19	5	Illegal assignment from List<Account> to Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	20	22	Invalid type: Schema.Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	21	22	Invalid type: Schema.Zed__c
+50.0	ApexClass	EhBind	EhBind.cls	22	16	Variable does not exist: z
+50.0	ApexClass	EhBind	EhBind.cls	23	9	sObject type 'zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	EhBind	EhBind.cls	25	17	Invalid type: Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	3	16	Variable does not exist: Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	4	9	Variable does not exist: Zed__c.fields
+50.0	ApexClass	EiToken	EiToken.cls	5	9	Variable does not exist: Zed__c.SObjectType
+50.0	ApexClass	EiToken	EiToken.cls	6	9	Variable does not exist: Schema.Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	7	9	Variable does not exist: Schema.Zed__c.fields.Name
+50.0	ApexClass	EiToken	EiToken.cls	8	9	Variable does not exist: SObjectType.Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	9	9	Variable does not exist: Schema.SObjectType.Zed__c.fields.Name
+50.0	ApexClass	EiToken	EiToken.cls	10	9	Variable does not exist: Schema.SObjectType.Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	11	9	Variable does not exist: Schema.SObjectType.Zed__c.fields
+50.0	ApexClass	EiToken	EiToken.cls	12	9	Variable does not exist: Schema.SObjectType.Zed__c.fieldSets.Fs
+50.0	ApexClass	EiToken	EiToken.cls	14	9	Variable does not exist: Zork
+50.0	ApexClass	EiToken	EiToken.cls	15	9	Variable does not exist: Zork.Inner
+50.0	ApexClass	EiToken	EiToken.cls	16	9	Variable does not exist: Zork.Inner
+50.0	ApexClass	EiToken	EiToken.cls	17	5	Invalid type: Zork.Inner
+50.0	ApexClass	EiToken	EiToken.cls	18	5	Variable does not exist: q
+50.0	ApexClass	EiToken	EiToken.cls	19	9	Invalid type: Zork.Inner
+50.0	ApexClass	EiToken	EiToken.cls	20	9	Invalid type: Schema.Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	21	5	Invalid type: Schema.Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	22	5	Variable does not exist: w
+50.0	ApexClass	EiToken	EiToken.cls	23	5	DML requires SObject or SObject list type: Schema.Zed__c
+50.0	ApexClass	EiToken	EiToken.cls	24	16	Variable does not exist: Zed__Share.RowCause
+50.0	ApexClass	EiToken	EiToken.cls	25	9	Variable does not exist: Schema.Zed__Share.RowCause
+50.0	ApexClass	EjDecl	EjDecl.cls	2	10	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	3	3	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	4	16	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	5	14	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	6	14	Invalid type: Schema.Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	7	17	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	7	17	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	8	10	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	9	3	Invalid type: Zork
+50.0	ApexClass	EjDecl	EjDecl.cls	10	12	Variable does not exist: c
+50.0	ApexClass	EjDecl	EjDecl.cls	10	26	Invalid type: Zed__c
+50.0	ApexClass	EjDecl	EjDecl.cls	10	36	Variable does not exist: l
+50.0	ApexClass	EjDecl	EjDecl.cls	11	5	Variable does not exist: a
+50.0	ApexClass	EjDecl	EjDecl.cls	12	14	Variable does not exist: c
+50.0	ApexClass	EjDecl	EjDecl.cls	13	27	Illegal conversion from Zed__c to Object
+50.0	ApexClass	EjDecl	EjDecl.cls	14	34	Variable does not exist: f
+50.0	ApexClass	EjDecl	EjDecl.cls	15	16	Invalid type: Zork
+50.0	ApexClass	EkBatchOne	EkBatchOne.cls	1	36	Invalid type: Zed__c
+50.0	ApexClass	EkBatchOne	EkBatchOne.cls	3	27	Invalid type: Zed__c
+50.0	ApexClass	EkBatchTwo	EkBatchTwo.cls	1	14	Class EkBatchTwo must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+50.0	ApexClass	EkCmp	EkCmp.cls	1	31	Invalid type: Zed__c
+50.0	ApexClass	EkExt	EkExt.cls	1	28	Invalid type: Zork
+50.0	ApexClass	EkImpl	EkImpl.cls	1	32	Invalid type: Zork
+50.0	ApexClass	EkInner	EkInner.cls	2	22	Invalid type: Zed__c
+50.0	ApexClass	EkInner	EkInner.cls	3	19	Invalid type: Zork
+50.0	ApexClass	EkInner	EkInner.cls	4	13	Invalid type: Zed__c
+50.0	ApexClass	EkInner	EkInner.cls	4	50	Variable does not exist: b.h
+50.0	ApexClass	EkInner	EkInner.cls	4	68	Method does not exist or incorrect signature: void zip() from the type EkInner.B
+50.0	ApexClass	EkInner	EkInner.cls	5	3	Invalid type: Zed__c
+50.0	ApexClass	EkInner	EkInner.cls	6	27	Variable does not exist: nope
+50.0	ApexClass	EkInner	EkInner.cls	6	48	Variable does not exist: a.g
+50.0	ApexClass	EkIter	EkIter.cls	1	32	Invalid type: Zed__c
+50.0	ApexClass	EkIter	EkIter.cls	3	27	Invalid type: Zed__c
+50.0	ApexClass	EkIterator	EkIterator.cls	1	36	Invalid type: Zed__c
+50.0	ApexClass	EkIterator	EkIterator.cls	3	17	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	2	33	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	3	39	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	7	35	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	8	23	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	9	23	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	11	5	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	12	5	Invalid type: Zed__c
+50.0	ApexClass	ElOwn	ElOwn.cls	15	5	Ambiguous method signature: void one(NULL)
+50.0	ApexClass	ElOwn	ElOwn.cls	16	5	Method does not exist or incorrect signature: void one(Account) from the type ElOwn
+50.0	ApexClass	ElOwn	ElOwn.cls	17	5	Method does not exist or incorrect signature: void obj(Zed__c) from the type ElOwn
+50.0	ApexClass	ElOwn	ElOwn.cls	18	5	Method does not exist or incorrect signature: void sob(Zed__c) from the type ElOwn
+50.0	ApexClass	ElOwn	ElOwn.cls	19	5	Method does not exist or incorrect signature: void sobs(List<Zed__c>) from the type ElOwn
+50.0	ApexClass	ElOwn	ElOwn.cls	20	5	Method does not exist or incorrect signature: void str(Zed__c, Integer) from the type ElOwn
+50.0	ApexClass	ElOwn	ElOwn.cls	22	9	Variable does not exist: z
+50.0	ApexClass	ElOwn	ElOwn.cls	25	9	Constructor not defined: [ElOwn].<Constructor>(Zed__c, String)
+50.0	ApexClass	ElOwn	ElOwn.cls	28	11	Method does not exist or incorrect signature: void obj(Zed__c) from the type ElOwn
+50.0	ApexClass	ElOwn	ElOwn.cls	29	7	Method does not exist or incorrect signature: void nope(Zed__c) from the type ElOwn
+50.0	ApexClass	ElOwn	ElOwn.cls	30	25	Method does not exist or incorrect signature: void add(Zed__c) from the type List<SObject>
+50.0	ApexClass	ElOwn	ElOwn.cls	31	24	Method does not exist or incorrect signature: void addAll(List<Zed__c>) from the type List<Object>
+50.0	ApexClass	ElOwn	ElOwn.cls	32	10	Method does not exist or incorrect signature: void serialize(List<Zed__c>) from the type System.JSON
+50.0	ApexClass	ElOwn	ElOwn.cls	33	12	Method does not exist or incorrect signature: void assertEquals(NULL, Zed__c) from the type System
+50.0	ApexClass	ElOwn	ElOwn.cls	34	12	Method does not exist or incorrect signature: void assert(Boolean, Zed__c) from the type System
+50.0	ApexClass	ElOwn	ElOwn.cls	35	12	Method does not exist or incorrect signature: void join(List<Zed__c>, String) from the type String
+50.0	ApexClass	ElOwn	ElOwn.cls	36	10	Method does not exist or incorrect signature: void max(Zed__c, Integer) from the type System.Math
+50.0	ApexClass	ElOwn	ElOwn.cls	38	12	Method does not exist or incorrect signature: void make() from the type DaSig2
+50.0	ApexClass	ElOwn	ElOwn.cls	40	18	Method does not exist or incorrect signature: void giv() from the type DaSig2
+50.0	ApexClass	ElOwn	ElOwn.cls	41	18	Variable does not exist: fld
+50.0	ApexClass	ElOwn	ElOwn.cls	42	5	Variable does not exist: DaSig2.sf
+50.0	ApexClass	ElOwn	ElOwn.cls	43	12	Illegal assignment from Zed__c to Object
+50.0	ApexClass	ElOwn	ElOwn.cls	44	9	Variable does not exist: DaSig2.sf
+50.0	ApexClass	ElOwn	ElOwn.cls	45	5	Variable does not exist: DaSig2.sf
+50.0	ApexClass	EmTest	EmTest.cls	2	29	Invalid type: Zed__c
+50.0	ApexClass	EmTest	EmTest.cls	2	54	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	EmTest	EmTest.cls	2	89	Variable does not exist: z
+50.0	ApexClass	EmTest	EmTest.cls	2	127	Variable does not exist: z
+50.0	ApexClass	FaHead	FaHead.cls	1	29	Invalid type: Zork
+50.0	ApexClass	FaRead	FaRead.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	FaRead	FaRead.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	FaRead	FaRead.cls	5	22	Variable does not exist: Parent__r
+50.0	ApexClass	FaRead	FaRead.cls	6	15	Variable does not exist: Parent__r.Gr__r
+50.0	ApexClass	FaRead	FaRead.cls	7	9	Variable does not exist: m
+50.0	ApexClass	FaRead	FaRead.cls	8	16	Method does not exist or incorrect signature: void valueOf(List<Zed__c>) from the type String
+50.0	ApexClass	FaRead	FaRead.cls	9	15	Variable does not exist: Parent__r
+50.0	ApexClass	FaRead	FaRead.cls	10	22	Variable does not exist: Name
+50.0	ApexClass	FaRead	FaRead.cls	11	11	Variable does not exist: Name
+50.0	ApexClass	FaRead	FaRead.cls	12	11	Variable does not exist: Parent__r
+50.0	ApexClass	FaRead	FaRead.cls	14	5	Illegal assignment from String to Zed__c
+50.0	ApexClass	FaRead	FaRead.cls	15	13	Variable does not exist: Name
+50.0	ApexClass	FaRead	FaRead.cls	16	23	Variable does not exist: Kids__r
+50.0	ApexClass	FaRead	FaRead.cls	17	10	Invalid type: Zed__c
+50.0	ApexClass	FaRead	FaRead.cls	17	27	Variable does not exist: Kids__r
+50.0	ApexClass	FaRead	FaRead.cls	17	38	Variable does not exist: k
+50.0	ApexClass	FaRead	FaRead.cls	18	27	Variable does not exist: Kids__r
+50.0	ApexClass	FaRead	FaRead.cls	18	42	Variable does not exist: nope
+50.0	ApexClass	FaRead	FaRead.cls	19	13	Variable does not exist: Count__c
+50.0	ApexClass	FaUse	FaUse.cls	2	53	Method does not exist or incorrect signature: void go() from the type FaHead
+50.0	ApexClass	FaUse	FaUse.cls	2	61	Variable does not exist: go
+50.0	ApexClass	FaUse	FaUse.cls	2	78	Variable does not exist: name
+50.0	ApexClass	FaUse	FaUse.cls	2	95	Constructor not defined: [FaHead].<Constructor>()
+50.0	ApexClass	FaUse	FaUse.cls	2	130	Method does not exist or incorrect signature: void st() from the type FaHead
+50.0	ApexClass	FaUse2	FaUse2.cls	2	53	Method does not exist or incorrect signature: void go() from the type FaHead
+50.0	ApexClass	FaUse2	FaUse2.cls	2	72	Variable does not exist: name
+50.0	ApexClass	FaUse2	FaUse2.cls	2	89	Constructor not defined: [FaHead].<Constructor>()
+50.0	ApexClass	FaUse2	FaUse2.cls	2	124	Method does not exist or incorrect signature: void st() from the type FaHead
+50.0	ApexClass	GuOver	GuOver.cls	2	22	Invalid type: Zork
+50.0	ApexClass	GuOver	GuOver.cls	4	22	Invalid type: Zork
+50.0	ApexClass	GuVar	GuVar.cls	5	5	Invalid type: Zork
+50.0	ApexClass	GuVar	GuVar.cls	7	22	Invalid type: Zork
+50.0	ApexClass	HaProp	HaProp.cls	2	10	Invalid type: Zed__c
+50.0	ApexClass	HaProp	HaProp.cls	3	35	Variable does not exist: z
+50.0	ApexClass	HaProp	HaProp.cls	3	49	Illegal conversion from Zed__c to Integer
+50.0	ApexClass	HaProp	HaProp.cls	3	67	Illegal assignment from Integer to Zed__c
+50.0	ApexClass	HaProp	HaProp.cls	4	34	Illegal conversion from Zed__c to String
+50.0	ApexClass	HaProp	HaProp.cls	5	28	Invalid type: Zork
+50.0	ApexClass	HaProp	HaProp.cls	9	7	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	10	9	Method does not exist or incorrect signature: void st() from the type HaProp.Inn
+50.0	ApexClass	HaProp	HaProp.cls	11	7	Method does not exist or incorrect signature: void zip() from the type HaProp.Inn
+50.0	ApexClass	HaProp	HaProp.cls	12	19	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	13	16	Invalid type: Zork
+50.0	ApexClass	HaProp	HaProp.cls	14	5	Invalid type: Zork
+50.0	ApexClass	HaProp	HaProp.cls	15	5	Illegal assignment from Zed__c to HaProp.Inn
+50.0	ApexClass	HaProp	HaProp.cls	17	17	Invalid type: Zork
+50.0	ApexClass	HaProp	HaProp.cls	18	9	Comparison arguments must be compatible types: HaProp.Inn, Zed__c
+50.0	ApexClass	HaProp	HaProp.cls	19	5	Method does not exist or incorrect signature: void take(HaProp.Inn) from the type HaProp
+50.0	ApexClass	HaProp	HaProp.cls	20	7	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	21	7	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	22	11	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	23	13	Variable does not exist: sf
+50.0	ApexClass	HaProp	HaProp.cls	24	9	Constructor not defined: [HaProp.Inn].<Constructor>(Integer)
+50.0	ApexClass	HaProp	HaProp.cls	26	13	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	27	7	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	27	7	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	28	15	Variable does not exist: w
+50.0	ApexClass	HaProp	HaProp.cls	29	19	Variable does not exist: w
+50.0	ApexTrigger	DgMiss	DgMiss.trigger	1	9	Invalid type: Schema.Zed__c
+50.0	ApexTrigger	GuTrig	GuTrig.trigger	4	5	Invalid type: Zork
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	4	5	Illegal assignment from List<SObject> to Zed__c
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	5	5	Invalid type: Zed__c
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	6	5	Illegal assignment from List<SObject> to List<Zed__c>
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	8	5	Illegal assignment from SObject to Zed__c
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	9	5	Illegal assignment from String to Zed__c
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	10	5	Illegal assignment from Zed__c to SObject
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	11	12	Illegal assignment from Zed__c to String
+62.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	12	5	Illegal assignment from List<SObject> to List<Zed__c>
+62.0	ApexClass	DaBatch	DaBatch.cls	1	33	Invalid type: Zed__c
+62.0	ApexClass	DaBind	DaBind.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaBind	DaBind.cls	4	59	Variable does not exist: z
+62.0	ApexClass	DaBind	DaBind.cls	5	59	Variable does not exist: z.Parent__r
+62.0	ApexClass	DaBind	DaBind.cls	5	86	Variable does not exist: z
+62.0	ApexClass	DaBind	DaBind.cls	6	60	Invalid type: Zed__c
+62.0	ApexClass	DaCast	DaCast.cls	4	17	Invalid type: Zed__c
+62.0	ApexClass	DaCast	DaCast.cls	5	17	Invalid type: Zed__c
+62.0	ApexClass	DaCast	DaCast.cls	6	16	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	5	16	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	6	16	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	6	34	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	7	16	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	8	48	Invalid type: Zed__c
+62.0	ApexClass	DaCollInit	DaCollInit.cls	8	69	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaDescribe	DaDescribe.cls	3	12	Variable does not exist: Schema.SObjectType.Zed__c
+62.0	ApexClass	DaDescribe	DaDescribe.cls	4	38	Variable does not exist: Zed__c.SObjectType
+62.0	ApexClass	DaDescribe	DaDescribe.cls	5	16	Variable does not exist: Zed__c.Name
+62.0	ApexClass	DaDml	DaDml.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaDml	DaDml.cls	4	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaDml	DaDml.cls	5	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaDml	DaDml.cls	6	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaDml	DaDml.cls	7	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaDml	DaDml.cls	8	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaDml	DaDml.cls	9	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaDml	DaDml.cls	10	14	Method does not exist or incorrect signature: void insert(Zed__c) from the type Database
+62.0	ApexClass	DaDml	DaDml.cls	11	14	Method does not exist or incorrect signature: void update(Zed__c, Boolean) from the type Database
+62.0	ApexClass	DaExpr	DaExpr.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaExpr	DaExpr.cls	5	17	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	5	33	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	6	22	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	7	20	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	7	29	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	8	5	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	8	5	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	9	5	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	10	21	Variable does not exist: Parent__r
+62.0	ApexClass	DaExpr	DaExpr.cls	11	15	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	12	12	Variable does not exist: z
+62.0	ApexClass	DaExpr	DaExpr.cls	13	28	Variable does not exist: z
+62.0	ApexClass	DaField	DaField.cls	2	10	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	3	18	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	4	17	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	4	17	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	5	17	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	5	17	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	6	26	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	6	26	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	7	28	Invalid type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	7	61	Variable does not exist: one
+62.0	ApexClass	DaField	DaField.cls	7	80	Variable does not exist: one
+62.0	ApexClass	DaField	DaField.cls	7	94	Variable does not exist: prop
+62.0	ApexClass	DaField	DaField.cls	7	117	Variable does not exist: many
+62.0	ApexClass	DaField	DaField.cls	7	130	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	7	142	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaField	DaField.cls	7	159	DML requires SObject or SObject list type: List<Zed__c>
+62.0	ApexClass	DaFieldOnly	DaFieldOnly.cls	2	10	Invalid type: Zed__c
+62.0	ApexClass	DaForEach	DaForEach.cls	4	10	Invalid type: Zed__c
+62.0	ApexClass	DaForEach	DaForEach.cls	5	20	Variable does not exist: z
+62.0	ApexClass	DaForEach	DaForEach.cls	7	10	Invalid type: Zed__c
+62.0	ApexClass	DaForEach	DaForEach.cls	7	21	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaForEach	DaForEach.cls	8	20	Variable does not exist: q
+62.0	ApexClass	DaForEach	DaForEach.cls	10	10	Invalid type: Zed__c
+62.0	ApexClass	DaForEach	DaForEach.cls	10	28	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaForEach	DaForEach.cls	11	20	Variable does not exist: qs
+62.0	ApexClass	DaIface	DaIface.cls	2	19	Invalid type: Zed__c
+62.0	ApexClass	DaIface	DaIface.cls	3	10	Invalid type: Zed__c
+62.0	ApexClass	DaIface	DaIface.cls	3	33	Invalid type: Zed__c
+62.0	ApexClass	DaImpl	DaImpl.cls	1	44	Invalid type: Zed__c
+62.0	ApexClass	DaImpl	DaImpl.cls	3	27	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	3	12	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	4	25	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	4	25	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	5	27	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	6	23	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	7	19	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	11	14	Variable does not exist: b.item.When__c
+62.0	ApexClass	DaInner	DaInner.cls	12	16	Variable does not exist: b.item
+62.0	ApexClass	DaInner	DaInner.cls	13	12	Illegal assignment from Zed__c to Object
+62.0	ApexClass	DaInner	DaInner.cls	14	16	Variable does not exist: b.item.Parent__r
+62.0	ApexClass	DaInner	DaInner.cls	15	17	Variable does not exist: b.items
+62.0	ApexClass	DaInner	DaInner.cls	16	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	17	5	Invalid type: Zed__c
+62.0	ApexClass	DaInner	DaInner.cls	18	18	Method does not exist or incorrect signature: void get() from the type DaInner.Box
+62.0	ApexClass	DaInnerOnly	DaInnerOnly.cls	2	29	Invalid type: Zed__c
+62.0	ApexClass	DaInsertNew	DaInsertNew.cls	3	12	Invalid type: Zed__c
+62.0	ApexClass	DaInsertNew	DaInsertNew.cls	4	12	Invalid type: Zed__c
+62.0	ApexClass	DaInsertNew	DaInsertNew.cls	4	30	Invalid type: Zed__c
+62.0	ApexClass	DaInsertNew	DaInsertNew.cls	5	21	Invalid type: Zed__c
+62.0	ApexClass	DaLocalArray	DaLocalArray.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalArray	DaLocalArray.cls	4	5	Variable does not exist: zs
+62.0	ApexClass	DaLocalArray	DaLocalArray.cls	5	5	DML requires SObject or SObject list type: List<Zed__c>
+62.0	ApexClass	DaLocalBare	DaLocalBare.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalBare	DaLocalBare.cls	4	5	Variable does not exist: z
+62.0	ApexClass	DaLocalBare	DaLocalBare.cls	5	16	Variable does not exist: z
+62.0	ApexClass	DaLocalBare	DaLocalBare.cls	6	12	Illegal assignment from Zed__c to Object
+62.0	ApexClass	DaLocalList	DaLocalList.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalList	DaLocalList.cls	4	5	Variable does not exist: zs
+62.0	ApexClass	DaLocalList	DaLocalList.cls	4	12	Invalid type: Zed__c
+62.0	ApexClass	DaLocalList	DaLocalList.cls	5	11	Variable does not exist: Name
+62.0	ApexClass	DaLocalList	DaLocalList.cls	6	22	Variable does not exist: Name
+62.0	ApexClass	DaLocalList	DaLocalList.cls	7	17	Variable does not exist: zs
+62.0	ApexClass	DaLocalList	DaLocalList.cls	8	5	DML requires SObject or SObject list type: List<Zed__c>
+62.0	ApexClass	DaLocalList	DaLocalList.cls	9	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalMap	DaLocalMap.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalMap	DaLocalMap.cls	4	16	Variable does not exist: zs
+62.0	ApexClass	DaLocalMap	DaLocalMap.cls	5	5	Variable does not exist: zs
+62.0	ApexClass	DaLocalMap	DaLocalMap.cls	6	17	Variable does not exist: zs
+62.0	ApexClass	DaLocalNew	DaLocalNew.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalNew	DaLocalNew.cls	4	5	Variable does not exist: z
+62.0	ApexClass	DaLocalNew	DaLocalNew.cls	5	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	DaLocalNew	DaLocalNew.cls	6	12	Variable does not exist: z
+62.0	ApexClass	DaLocalNull	DaLocalNull.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalNull	DaLocalNull.cls	4	12	Method does not exist or incorrect signature: void debug(Zed__c) from the type System
+62.0	ApexClass	DaLocalNull	DaLocalNull.cls	5	18	Variable does not exist: z
+62.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	4	18	Variable does not exist: z.Parent__r
+62.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	5	18	Variable does not exist: z.Parent__r.Parent__r
+62.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	6	18	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	DaMethods	DaMethods.cls	4	5	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	5	5	Variable does not exist: z.Name
+62.0	ApexClass	DaMethods	DaMethods.cls	6	5	Variable does not exist: z.Name
+62.0	ApexClass	DaMethods	DaMethods.cls	7	5	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	8	5	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	9	20	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	10	12	Method does not exist or incorrect signature: void valueOf(Zed__c) from the type String
+62.0	ApexClass	DaMethods	DaMethods.cls	11	20	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	12	5	Variable does not exist: z.Kids__r
+62.0	ApexClass	DaMethods	DaMethods.cls	13	5	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	14	5	Method does not exist or incorrect signature: void nope(Zed__c) from the type DaMethods
+62.0	ApexClass	DaMethods	DaMethods.cls	15	10	Variable does not exist: z
+62.0	ApexClass	DaMethods	DaMethods.cls	16	10	Method does not exist or incorrect signature: void nope(Zed__c) from the type System.Math
+62.0	ApexClass	DaObjectList	DaObjectList.cls	3	24	Invalid type: Zed__c
+62.0	ApexClass	DaObjectNew	DaObjectNew.cls	3	17	Invalid type: Zed__c
+62.0	ApexClass	DaPropOnly	DaPropOnly.cls	2	17	Invalid type: Zed__c
+62.0	ApexClass	DaPropOnly	DaPropOnly.cls	2	17	Invalid type: Zed__c
+62.0	ApexClass	DaQuery	DaQuery.cls	3	17	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaQuery	DaQuery.cls	4	26	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaQuery	DaQuery.cls	5	16	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaQuery	DaQuery.cls	6	18	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaQuery	DaQuery.cls	7	9	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaQuery	DaQuery.cls	8	23	Id IN (SELECT Account__c FROM Zed__c)\n                              ^\nERROR at Row:1:Column:60\nsObject type 'Zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	DaQuery	DaQuery.cls	9	12	Invalid type: Schema.Zed__c
+62.0	ApexClass	DaQuery	DaQuery.cls	10	29	sObject type 'zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	DaQueryBind	DaQueryBind.cls	3	17	Variable does not exist: nope
+62.0	ApexClass	DaQueryBind	DaQueryBind.cls	4	61	Variable does not exist: nope
+62.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	2	30	Invalid type: Zed__c
+62.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	3	17	Illegal conversion from List<SObject> to List<Zed__c>
+62.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	4	17	Illegal conversion from List<SObject> to List<Zed__c>
+62.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	5	5	Illegal conversion from List<SObject> to List<Zed__c>
+62.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	2	24	Invalid type: Zed__c
+62.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	3	17	Illegal conversion from List<SObject> to Zed__c
+62.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	5	17	Illegal conversion from SObject to Zed__c
+62.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	6	24	Invalid type: Zed__c
+62.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	7	5	Illegal conversion from String to Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	2	24	Invalid type: Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	3	30	Invalid type: Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	4	39	Invalid type: Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	5	34	Invalid type: Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	5	50	Variable does not exist: z
+62.0	ApexClass	DaSig	DaSig.cls	5	67	Method does not exist or incorrect signature: void other(Zed__c) from the type DaSig
+62.0	ApexClass	DaSig	DaSig.cls	6	41	Invalid type: Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	6	58	Invalid type: Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	6	80	Variable does not exist: Name
+62.0	ApexClass	DaSig	DaSig.cls	6	86	Variable does not exist: y
+62.0	ApexClass	DaSig	DaSig.cls	7	45	Method does not exist or incorrect signature: void make() from the type DaSig
+62.0	ApexClass	DaSig	DaSig.cls	7	65	Method does not exist or incorrect signature: void make() from the type DaSig
+62.0	ApexClass	DaSig	DaSig.cls	7	90	Method does not exist or incorrect signature: void many(NULL) from the type DaSig
+62.0	ApexClass	DaSig	DaSig.cls	7	109	Invalid type: Zed__c
+62.0	ApexClass	DaSig	DaSig.cls	7	140	Method does not exist or incorrect signature: void make() from the type DaSig
+62.0	ApexClass	DaSig	DaSig.cls	8	23	Invalid type: Zed__c
+62.0	ApexClass	DaSig2	DaSig2.cls	2	17	Invalid type: Zed__c
+62.0	ApexClass	DaSig2	DaSig2.cls	3	10	Invalid type: Zed__c
+62.0	ApexClass	DaSig2	DaSig2.cls	4	34	Invalid type: Zed__c
+62.0	ApexClass	DaSig2	DaSig2.cls	5	24	Invalid type: Zed__c
+62.0	ApexClass	DaSig2	DaSig2.cls	6	27	Invalid type: Zed__c
+62.0	ApexClass	DaSig2	DaSig2.cls	7	17	Invalid type: Zed__c
+62.0	ApexClass	DaToken	DaToken.cls	3	28	Variable does not exist: Zed__c
+62.0	ApexClass	DaToken	DaToken.cls	4	28	Variable does not exist: Schema.Zed__c
+62.0	ApexClass	DaToken	DaToken.cls	5	29	Variable does not exist: Zed__c
+62.0	ApexClass	DaToken	DaToken.cls	6	57	Variable does not exist: Zed__c
+62.0	ApexClass	DaToken	DaToken.cls	7	16	Variable does not exist: Schema.SObjectType.Zed__c
+62.0	ApexClass	DaToken	DaToken.cls	8	36	Variable does not exist: Schema.SObjectType.Zed__c.fields
+62.0	ApexClass	DaToken	DaToken.cls	9	14	Invalid type: Zed__c
+62.0	ApexClass	DaToken	DaToken.cls	10	14	Invalid type: Zed__c
+62.0	ApexClass	DaTrig	DaTrig.cls	3	10	Invalid type: Zed__c
+62.0	ApexClass	DaTrig	DaTrig.cls	3	21	Invalid type: Zed__c
+62.0	ApexClass	DaTrig	DaTrig.cls	3	51	Variable does not exist: z
+62.0	ApexClass	DaTrig	DaTrig.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	DaTrig	DaTrig.cls	5	5	Variable does not exist: old
+62.0	ApexClass	DaUse	DaUse.cls	2	76	Variable does not exist: f.one
+62.0	ApexClass	DaVirt	DaVirt.cls	2	13	Invalid type: Zed__c
+62.0	ApexClass	DaVirt	DaVirt.cls	3	35	Invalid type: Zed__c
+62.0	ApexClass	DaVirtSub	DaVirtSub.cls	2	36	Invalid type: Zed__c
+62.0	ApexClass	DaVirtSub	DaVirtSub.cls	2	61	Variable does not exist: rec
+62.0	ApexClass	DbPlain	DbPlain.cls	3	5	Invalid type: Zork
+62.0	ApexClass	DbPlain	DbPlain.cls	4	5	Variable does not exist: z
+62.0	ApexClass	DbPlain	DbPlain.cls	5	16	Variable does not exist: z
+62.0	ApexClass	DbPlain	DbPlain.cls	6	5	Variable does not exist: Zork
+62.0	ApexClass	DbPlain	DbPlain.cls	7	12	Illegal assignment from Zork to Object
+62.0	ApexClass	DbPlain	DbPlain.cls	8	5	DML requires SObject or SObject list type: Zork
+62.0	ApexClass	DbPlain	DbPlain.cls	9	5	Invalid type: Zork
+62.0	ApexClass	DbPlain	DbPlain.cls	10	5	Variable does not exist: zs
+62.0	ApexClass	DbPlain	DbPlain.cls	11	16	Invalid type: Zork
+62.0	ApexClass	DbPlain	DbPlain.cls	12	16	Invalid type: Zork
+62.0	ApexClass	DbPlain	DbPlain.cls	13	5	Method does not exist or incorrect signature: void nope(Zork) from the type DbPlain
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	2	3	Invalid type: Zork
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	15	Invalid type: Zork
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	25	Invalid type: Zork
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	30	Variable does not exist: z
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	23	Variable does not exist: f
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	36	Variable does not exist: f
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	55	Variable does not exist: f
+62.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	63	Method does not exist or incorrect signature: void make(NULL) from the type DbPlainSig
+62.0	ApexClass	DcKinds	DcKinds.cls	3	5	Invalid type: Zed__e
+62.0	ApexClass	DcKinds	DcKinds.cls	4	14	Method does not exist or incorrect signature: void publish(Zed__e) from the type EventBus
+62.0	ApexClass	DcKinds	DcKinds.cls	5	22	Invalid type: Zed__e
+62.0	ApexClass	DcKinds	DcKinds.cls	6	5	Invalid type: Zed__mdt
+62.0	ApexClass	DcKinds	DcKinds.cls	7	16	Variable does not exist: m
+62.0	ApexClass	DcKinds	DcKinds.cls	8	5	Invalid type: Zed__Share
+62.0	ApexClass	DcKinds	DcKinds.cls	9	5	Invalid type: Zed__History
+62.0	ApexClass	DcKinds	DcKinds.cls	10	5	Invalid type: Zed__c
+62.0	ApexClass	DcKinds	DcKinds.cls	11	5	Variable does not exist: Zed__c
+62.0	ApexClass	DcKinds	DcKinds.cls	12	5	Invalid type: Zed__x
+62.0	ApexClass	DePortal	DePortal.cls	3	14	Field does not exist: IsPortalEnabled on User
+62.0	ApexClass	DePortal	DePortal.cls	3	14	Field does not exist: PortalRole on User
+62.0	ApexClass	DePortal	DePortal.cls	4	7	Variable does not exist: IsPortalEnabled
+62.0	ApexClass	DePortal	DePortal.cls	5	50	Variable does not exist: IsPortalEnabled
+62.0	ApexClass	DePortal	DePortal.cls	5	76	Variable does not exist: PortalRole
+62.0	ApexClass	DePortal	DePortal.cls	5	106	Variable does not exist: PortalRole
+62.0	ApexClass	DePortal	DePortal.cls	6	34	Variable does not exist: IsPortalEnabled
+62.0	ApexClass	DePortal	DePortal.cls	7	39	Variable does not exist: IsPortalEnabled
+62.0	ApexClass	EaCall	EaCall.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	EaCall	EaCall.cls	4	11	Method does not exist or incorrect signature: void put(String, String) from the type Zed__c
+62.0	ApexClass	EaCall	EaCall.cls	5	11	Method does not exist or incorrect signature: void getSObjectType() from the type Zed__c
+62.0	ApexClass	EaCall	EaCall.cls	6	11	Variable does not exist: Parent__r.Name
+62.0	ApexClass	EaCall	EaCall.cls	7	20	Variable does not exist: nope
+62.0	ApexClass	EaCall	EaCall.cls	8	5	Invalid type: Zed__c
+62.0	ApexClass	EaCall	EaCall.cls	9	5	Variable does not exist: m
+62.0	ApexClass	EaCall	EaCall.cls	10	5	Variable does not exist: m
+62.0	ApexClass	EaCall	EaCall.cls	12	12	Illegal assignment from Zed__c to Object
+62.0	ApexClass	EaCall	EaCall.cls	13	9	Variable does not exist: m
+62.0	ApexClass	EaCall	EaCall.cls	14	15	Variable does not exist: Name
+62.0	ApexClass	EaCall	EaCall.cls	14	28	Variable does not exist: Name
+62.0	ApexClass	EaCall	EaCall.cls	15	12	Variable does not exist: nope
+62.0	ApexClass	EaCall	EaCall.cls	16	5	Illegal assignment from Map<Id,List<Zed__c>> to Object
+62.0	ApexClass	EaCall	EaCall.cls	17	17	Variable does not exist: m
+62.0	ApexClass	EaCall	EaCall.cls	19	13	Invalid type: Zed__c
+62.0	ApexClass	EaCall	EaCall.cls	20	5	Illegal assignment from String to Zed__c
+62.0	ApexClass	EaCall	EaCall.cls	21	10	Unary postfix increment/decrement can only be applied to numeric expressions: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	5	25	Variable does not exist: nope
+62.0	ApexClass	EcCast	EcCast.cls	6	27	Variable does not exist: nope
+62.0	ApexClass	EcCast	EcCast.cls	7	16	Incompatible types since an instance of Zed__c is never an instance of SObject
+62.0	ApexClass	EcCast	EcCast.cls	8	16	Incompatible types since an instance of Zed__c is never an instance of Object
+62.0	ApexClass	EcCast	EcCast.cls	9	16	Incompatible types since an instance of Zed__c is never an instance of String
+62.0	ApexClass	EcCast	EcCast.cls	10	17	Invalid type: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	11	17	Operation instanceof is always false since an instance of Zed__c is never an instance of Account
+62.0	ApexClass	EcCast	EcCast.cls	12	17	Invalid type: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	13	17	Invalid type: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	14	17	Invalid type: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	15	16	Invalid type: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	16	17	Invalid type: Zork
+62.0	ApexClass	EcCast	EcCast.cls	17	14	Invalid type: Zork
+62.0	ApexClass	EcCast	EcCast.cls	18	17	Invalid type: Zed__c
+62.0	ApexClass	EcCast	EcCast.cls	19	16	Incompatible types since an instance of Zed__c is never an instance of Account
+62.0	ApexClass	EdCmp	EdCmp.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	EdCmp	EdCmp.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	EdCmp	EdCmp.cls	6	17	Comparison arguments must be compatible types: Zed__c, String
+62.0	ApexClass	EdCmp	EdCmp.cls	7	17	Comparison arguments must be compatible types: Zed__c, Integer
+62.0	ApexClass	EdCmp	EdCmp.cls	9	17	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	EdCmp	EdCmp.cls	10	17	Unary negation must use a numeric argument
+62.0	ApexClass	EdCmp	EdCmp.cls	11	17	! operator can only be applied to boolean expressions
+62.0	ApexClass	EdCmp	EdCmp.cls	12	17	Logical operator can only be applied to Boolean
+62.0	ApexClass	EdCmp	EdCmp.cls	13	12	Illegal assignment from Zed__c to Object
+62.0	ApexClass	EdCmp	EdCmp.cls	14	12	Illegal assignment from Zed__c to Object
+62.0	ApexClass	EdCmp	EdCmp.cls	15	16	Incompatible types in ternary operator: Zed__c, String
+62.0	ApexClass	EdCmp	EdCmp.cls	16	12	Illegal assignment from Zed__c to Object
+62.0	ApexClass	EdCmp	EdCmp.cls	18	26	Variable does not exist: z
+62.0	ApexClass	EdCmp	EdCmp.cls	19	9	Condition expression must be of type Boolean: Zed__c
+62.0	ApexClass	EdCmp	EdCmp.cls	20	12	Condition expression must be of type Boolean: Zed__c
+62.0	ApexClass	EdCmp	EdCmp.cls	21	17	Inequality operator not allowed for this type: Zed__c
+62.0	ApexClass	EdCmp	EdCmp.cls	23	30	Variable does not exist: z
+62.0	ApexClass	EdCmp	EdCmp.cls	24	5	Invalid type: Zed__c
+62.0	ApexClass	EeStmt	EeStmt.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	EeStmt	EeStmt.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	EeStmt	EeStmt.cls	5	5	Invalid loop variable type expected Zed__c was SObject
+62.0	ApexClass	EeStmt	EeStmt.cls	6	5	Invalid loop variable type expected Zed__c was Object
+62.0	ApexClass	EeStmt	EeStmt.cls	7	10	Invalid type: Zork
+62.0	ApexClass	EeStmt	EeStmt.cls	7	25	Variable does not exist: q
+62.0	ApexClass	EeStmt	EeStmt.cls	8	10	Invalid type: Zed__c
+62.0	ApexClass	EeStmt	EeStmt.cls	9	10	Invalid type: Zed__c
+62.0	ApexClass	EeStmt	EeStmt.cls	9	21	Variable does not exist: nope
+62.0	ApexClass	EeStmt	EeStmt.cls	10	29	Variable does not exist: zs
+62.0	ApexClass	EeStmt	EeStmt.cls	10	53	Variable does not exist: Name
+62.0	ApexClass	EeStmt	EeStmt.cls	11	10	Invalid type: Zed__c
+62.0	ApexClass	EeStmt	EeStmt.cls	11	47	Variable does not exist: q
+62.0	ApexClass	EeStmt	EeStmt.cls	12	10	Variable does not exist: z
+62.0	ApexClass	EeStmt	EeStmt.cls	12	33	Variable does not exist: z
+62.0	ApexClass	EeStmt	EeStmt.cls	13	5	Throw expression must be of type exception: Zed__c
+62.0	ApexClass	EfStmt	EfStmt.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	EfStmt	EfStmt.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	EfStmt	EfStmt.cls	5	11	Variable does not exist: z
+62.0	ApexClass	EfStmt	EfStmt.cls	5	42	Invalid type: Zork
+62.0	ApexClass	EfStmt	EfStmt.cls	5	44	Variable does not exist: e
+62.0	ApexClass	EfStmt	EfStmt.cls	7	31	Invalid type: Zed__c
+62.0	ApexClass	EfStmt	EfStmt.cls	7	31	Zed__c value in when expression cannot be implicitly converted to the SObject type in switch expression
+62.0	ApexClass	EfStmt	EfStmt.cls	8	15	Zed__c is not a valid switch expression type
+62.0	ApexClass	EfStmt	EfStmt.cls	9	15	Variable does not exist: z
+62.0	ApexClass	EfStmt	EfStmt.cls	10	23	Variable does not exist: z
+62.0	ApexClass	EfStmt	EfStmt.cls	11	5	Invalid type: Zed__c
+62.0	ApexClass	EfStmt	EfStmt.cls	12	5	Invalid type: Zed__c
+62.0	ApexClass	EfStmt	EfStmt.cls	13	11	Invalid type: Zed__c
+62.0	ApexClass	EfStmt	EfStmt.cls	14	5	Variable does not exist: fz
+62.0	ApexClass	EfStmt	EfStmt.cls	15	5	Invalid type: Zork
+62.0	ApexClass	EgDml	EgDml.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	5	5	Merge requires a concrete SObject type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	6	5	Merge requires a concrete SObject type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	8	5	Invalid type for duplicate records
+62.0	ApexClass	EgDml	EgDml.cls	9	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	10	5	DML requires SObject or SObject list type: List<Zed__c>
+62.0	ApexClass	EgDml	EgDml.cls	11	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	12	5	DML requires SObject or SObject list type: List<Zed__c>
+62.0	ApexClass	EgDml	EgDml.cls	13	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	14	5	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	15	12	Invalid type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	16	12	Incompatible types since an instance of List<Zed__c> is never an instance of List<SObject>
+62.0	ApexClass	EgDml	EgDml.cls	17	12	Initial expression is of incorrect type, expected: SObject but was: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	18	5	Invalid type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	19	12	Variable does not exist: m
+62.0	ApexClass	EgDml	EgDml.cls	20	12	Variable does not exist: m
+62.0	ApexClass	EgDml	EgDml.cls	21	12	Variable does not exist: z
+62.0	ApexClass	EgDml	EgDml.cls	22	14	Method does not exist or incorrect signature: void insert(List<Zed__c>, Boolean) from the type Database
+62.0	ApexClass	EgDml	EgDml.cls	23	14	Method does not exist or incorrect signature: void update(Zed__c) from the type Database
+62.0	ApexClass	EgDml	EgDml.cls	24	21	Invalid type: Zed__c
+62.0	ApexClass	EgDml	EgDml.cls	25	38	Method does not exist or incorrect signature: void insert(Zed__c) from the type Database
+62.0	ApexClass	EgDml	EgDml.cls	26	14	Method does not exist or incorrect signature: void merge(Zed__c, Zed__c) from the type Database
+62.0	ApexClass	EgDml	EgDml.cls	27	14	Method does not exist or incorrect signature: void lock(Zed__c) from the type Approval
+62.0	ApexClass	EhBind	EhBind.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	5	23	Invalid bind expression type of Zed__c for column of type Id
+62.0	ApexClass	EhBind	EhBind.cls	6	9	Invalid bind expression type of Zed__c for column of type Id
+62.0	ApexClass	EhBind	EhBind.cls	7	51	Variable does not exist: Id
+62.0	ApexClass	EhBind	EhBind.cls	8	45	Method does not exist or incorrect signature: void mk() from the type EhBind
+62.0	ApexClass	EhBind	EhBind.cls	9	45	Method does not exist or incorrect signature: void mk() from the type EhBind
+62.0	ApexClass	EhBind	EhBind.cls	10	40	Variable does not exist: zs
+62.0	ApexClass	EhBind	EhBind.cls	11	50	Variable does not exist: z
+62.0	ApexClass	EhBind	EhBind.cls	12	52	Variable does not exist: z
+62.0	ApexClass	EhBind	EhBind.cls	13	9	Invalid type: Schema.Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	14	57	Variable does not exist: z
+62.0	ApexClass	EhBind	EhBind.cls	15	16	Invalid type: Schema.Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	16	9	Invalid type: Schema.Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	17	10	Invalid type: Schema.Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	18	5	Illegal assignment from List<Account> to List<Zed__c>
+62.0	ApexClass	EhBind	EhBind.cls	19	5	Illegal assignment from List<Account> to Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	20	22	Invalid type: Schema.Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	21	22	Invalid type: Schema.Zed__c
+62.0	ApexClass	EhBind	EhBind.cls	22	16	Variable does not exist: z
+62.0	ApexClass	EhBind	EhBind.cls	23	9	sObject type 'zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	EhBind	EhBind.cls	25	17	Invalid type: Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	3	16	Variable does not exist: Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	4	9	Variable does not exist: Zed__c.fields
+62.0	ApexClass	EiToken	EiToken.cls	5	9	Variable does not exist: Zed__c.SObjectType
+62.0	ApexClass	EiToken	EiToken.cls	6	9	Variable does not exist: Schema.Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	7	9	Variable does not exist: Schema.Zed__c.fields.Name
+62.0	ApexClass	EiToken	EiToken.cls	8	9	Variable does not exist: SObjectType.Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	9	9	Variable does not exist: Schema.SObjectType.Zed__c.fields.Name
+62.0	ApexClass	EiToken	EiToken.cls	10	9	Variable does not exist: Schema.SObjectType.Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	11	9	Variable does not exist: Schema.SObjectType.Zed__c.fields
+62.0	ApexClass	EiToken	EiToken.cls	12	9	Variable does not exist: Schema.SObjectType.Zed__c.fieldSets.Fs
+62.0	ApexClass	EiToken	EiToken.cls	14	9	Variable does not exist: Zork
+62.0	ApexClass	EiToken	EiToken.cls	15	9	Variable does not exist: Zork.Inner
+62.0	ApexClass	EiToken	EiToken.cls	16	9	Variable does not exist: Zork.Inner
+62.0	ApexClass	EiToken	EiToken.cls	17	5	Invalid type: Zork.Inner
+62.0	ApexClass	EiToken	EiToken.cls	18	5	Variable does not exist: q
+62.0	ApexClass	EiToken	EiToken.cls	19	9	Invalid type: Zork.Inner
+62.0	ApexClass	EiToken	EiToken.cls	20	9	Invalid type: Schema.Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	21	5	Invalid type: Schema.Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	22	5	Variable does not exist: w
+62.0	ApexClass	EiToken	EiToken.cls	23	5	DML requires SObject or SObject list type: Schema.Zed__c
+62.0	ApexClass	EiToken	EiToken.cls	24	16	Variable does not exist: Zed__Share.RowCause
+62.0	ApexClass	EiToken	EiToken.cls	25	9	Variable does not exist: Schema.Zed__Share.RowCause
+62.0	ApexClass	EjDecl	EjDecl.cls	2	10	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	3	3	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	4	16	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	5	14	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	6	14	Invalid type: Schema.Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	7	17	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	7	17	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	8	10	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	9	3	Invalid type: Zork
+62.0	ApexClass	EjDecl	EjDecl.cls	10	12	Variable does not exist: c
+62.0	ApexClass	EjDecl	EjDecl.cls	10	26	Invalid type: Zed__c
+62.0	ApexClass	EjDecl	EjDecl.cls	10	36	Variable does not exist: l
+62.0	ApexClass	EjDecl	EjDecl.cls	11	5	Variable does not exist: a
+62.0	ApexClass	EjDecl	EjDecl.cls	12	14	Variable does not exist: c
+62.0	ApexClass	EjDecl	EjDecl.cls	13	27	Illegal conversion from Zed__c to Object
+62.0	ApexClass	EjDecl	EjDecl.cls	14	34	Variable does not exist: f
+62.0	ApexClass	EjDecl	EjDecl.cls	15	16	Invalid type: Zork
+62.0	ApexClass	EkBatchOne	EkBatchOne.cls	1	36	Invalid type: Zed__c
+62.0	ApexClass	EkBatchOne	EkBatchOne.cls	3	27	Invalid type: Zed__c
+62.0	ApexClass	EkBatchTwo	EkBatchTwo.cls	1	14	Class EkBatchTwo must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+62.0	ApexClass	EkCmp	EkCmp.cls	1	31	Invalid type: Zed__c
+62.0	ApexClass	EkExt	EkExt.cls	1	28	Invalid type: Zork
+62.0	ApexClass	EkImpl	EkImpl.cls	1	32	Invalid type: Zork
+62.0	ApexClass	EkInner	EkInner.cls	2	22	Invalid type: Zed__c
+62.0	ApexClass	EkInner	EkInner.cls	3	19	Invalid type: Zork
+62.0	ApexClass	EkInner	EkInner.cls	4	13	Invalid type: Zed__c
+62.0	ApexClass	EkInner	EkInner.cls	4	50	Variable does not exist: b.h
+62.0	ApexClass	EkInner	EkInner.cls	4	68	Method does not exist or incorrect signature: void zip() from the type EkInner.B
+62.0	ApexClass	EkInner	EkInner.cls	5	3	Invalid type: Zed__c
+62.0	ApexClass	EkInner	EkInner.cls	6	27	Variable does not exist: nope
+62.0	ApexClass	EkInner	EkInner.cls	6	48	Variable does not exist: a.g
+62.0	ApexClass	EkIter	EkIter.cls	1	32	Invalid type: Zed__c
+62.0	ApexClass	EkIter	EkIter.cls	3	27	Invalid type: Zed__c
+62.0	ApexClass	EkIterator	EkIterator.cls	1	36	Invalid type: Zed__c
+62.0	ApexClass	EkIterator	EkIterator.cls	3	17	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	2	33	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	3	39	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	7	35	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	8	23	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	9	23	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	11	5	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	12	5	Invalid type: Zed__c
+62.0	ApexClass	ElOwn	ElOwn.cls	15	5	Ambiguous method signature: void one(NULL)
+62.0	ApexClass	ElOwn	ElOwn.cls	16	5	Method does not exist or incorrect signature: void one(Account) from the type ElOwn
+62.0	ApexClass	ElOwn	ElOwn.cls	17	5	Method does not exist or incorrect signature: void obj(Zed__c) from the type ElOwn
+62.0	ApexClass	ElOwn	ElOwn.cls	18	5	Method does not exist or incorrect signature: void sob(Zed__c) from the type ElOwn
+62.0	ApexClass	ElOwn	ElOwn.cls	19	5	Method does not exist or incorrect signature: void sobs(List<Zed__c>) from the type ElOwn
+62.0	ApexClass	ElOwn	ElOwn.cls	20	5	Method does not exist or incorrect signature: void str(Zed__c, Integer) from the type ElOwn
+62.0	ApexClass	ElOwn	ElOwn.cls	22	9	Variable does not exist: z
+62.0	ApexClass	ElOwn	ElOwn.cls	25	9	Constructor not defined: [ElOwn].<Constructor>(Zed__c, String)
+62.0	ApexClass	ElOwn	ElOwn.cls	28	11	Method does not exist or incorrect signature: void obj(Zed__c) from the type ElOwn
+62.0	ApexClass	ElOwn	ElOwn.cls	29	7	Method does not exist or incorrect signature: void nope(Zed__c) from the type ElOwn
+62.0	ApexClass	ElOwn	ElOwn.cls	30	25	Method does not exist or incorrect signature: void add(Zed__c) from the type List<SObject>
+62.0	ApexClass	ElOwn	ElOwn.cls	31	24	Method does not exist or incorrect signature: void addAll(List<Zed__c>) from the type List<Object>
+62.0	ApexClass	ElOwn	ElOwn.cls	32	10	Method does not exist or incorrect signature: void serialize(List<Zed__c>) from the type System.JSON
+62.0	ApexClass	ElOwn	ElOwn.cls	33	12	Method does not exist or incorrect signature: void assertEquals(NULL, Zed__c) from the type System
+62.0	ApexClass	ElOwn	ElOwn.cls	34	12	Method does not exist or incorrect signature: void assert(Boolean, Zed__c) from the type System
+62.0	ApexClass	ElOwn	ElOwn.cls	35	12	Method does not exist or incorrect signature: void join(List<Zed__c>, String) from the type String
+62.0	ApexClass	ElOwn	ElOwn.cls	36	10	Method does not exist or incorrect signature: void max(Zed__c, Integer) from the type System.Math
+62.0	ApexClass	ElOwn	ElOwn.cls	38	12	Method does not exist or incorrect signature: void make() from the type DaSig2
+62.0	ApexClass	ElOwn	ElOwn.cls	40	18	Method does not exist or incorrect signature: void giv() from the type DaSig2
+62.0	ApexClass	ElOwn	ElOwn.cls	41	18	Variable does not exist: fld
+62.0	ApexClass	ElOwn	ElOwn.cls	42	5	Variable does not exist: DaSig2.sf
+62.0	ApexClass	ElOwn	ElOwn.cls	43	12	Illegal assignment from Zed__c to Object
+62.0	ApexClass	ElOwn	ElOwn.cls	44	9	Variable does not exist: DaSig2.sf
+62.0	ApexClass	ElOwn	ElOwn.cls	45	5	Variable does not exist: DaSig2.sf
+62.0	ApexClass	EmTest	EmTest.cls	2	29	Invalid type: Zed__c
+62.0	ApexClass	EmTest	EmTest.cls	2	54	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	EmTest	EmTest.cls	2	89	Variable does not exist: z
+62.0	ApexClass	EmTest	EmTest.cls	2	127	Variable does not exist: z
+62.0	ApexClass	FaHead	FaHead.cls	1	29	Invalid type: Zork
+62.0	ApexClass	FaRead	FaRead.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	FaRead	FaRead.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	FaRead	FaRead.cls	5	22	Variable does not exist: Parent__r
+62.0	ApexClass	FaRead	FaRead.cls	6	15	Variable does not exist: Parent__r.Gr__r
+62.0	ApexClass	FaRead	FaRead.cls	7	9	Variable does not exist: m
+62.0	ApexClass	FaRead	FaRead.cls	8	16	Method does not exist or incorrect signature: void valueOf(List<Zed__c>) from the type String
+62.0	ApexClass	FaRead	FaRead.cls	9	15	Variable does not exist: Parent__r
+62.0	ApexClass	FaRead	FaRead.cls	10	22	Variable does not exist: Name
+62.0	ApexClass	FaRead	FaRead.cls	11	11	Variable does not exist: Name
+62.0	ApexClass	FaRead	FaRead.cls	12	11	Variable does not exist: Parent__r
+62.0	ApexClass	FaRead	FaRead.cls	14	5	Illegal assignment from String to Zed__c
+62.0	ApexClass	FaRead	FaRead.cls	15	13	Variable does not exist: Name
+62.0	ApexClass	FaRead	FaRead.cls	16	23	Variable does not exist: Kids__r
+62.0	ApexClass	FaRead	FaRead.cls	17	10	Invalid type: Zed__c
+62.0	ApexClass	FaRead	FaRead.cls	17	27	Variable does not exist: Kids__r
+62.0	ApexClass	FaRead	FaRead.cls	17	38	Variable does not exist: k
+62.0	ApexClass	FaRead	FaRead.cls	18	27	Variable does not exist: Kids__r
+62.0	ApexClass	FaRead	FaRead.cls	18	42	Variable does not exist: nope
+62.0	ApexClass	FaRead	FaRead.cls	19	13	Variable does not exist: Count__c
+62.0	ApexClass	FaUse	FaUse.cls	2	53	Method does not exist or incorrect signature: void go() from the type FaHead
+62.0	ApexClass	FaUse	FaUse.cls	2	61	Variable does not exist: go
+62.0	ApexClass	FaUse	FaUse.cls	2	78	Variable does not exist: name
+62.0	ApexClass	FaUse	FaUse.cls	2	95	Constructor not defined: [FaHead].<Constructor>()
+62.0	ApexClass	FaUse	FaUse.cls	2	130	Method does not exist or incorrect signature: void st() from the type FaHead
+62.0	ApexClass	FaUse2	FaUse2.cls	2	53	Method does not exist or incorrect signature: void go() from the type FaHead
+62.0	ApexClass	FaUse2	FaUse2.cls	2	72	Variable does not exist: name
+62.0	ApexClass	FaUse2	FaUse2.cls	2	89	Constructor not defined: [FaHead].<Constructor>()
+62.0	ApexClass	FaUse2	FaUse2.cls	2	124	Method does not exist or incorrect signature: void st() from the type FaHead
+62.0	ApexClass	GuOver	GuOver.cls	2	22	Invalid type: Zork
+62.0	ApexClass	GuOver	GuOver.cls	4	22	Invalid type: Zork
+62.0	ApexClass	GuVar	GuVar.cls	5	5	Invalid type: Zork
+62.0	ApexClass	GuVar	GuVar.cls	7	22	Invalid type: Zork
+62.0	ApexClass	HaProp	HaProp.cls	2	10	Invalid type: Zed__c
+62.0	ApexClass	HaProp	HaProp.cls	3	35	Variable does not exist: z
+62.0	ApexClass	HaProp	HaProp.cls	3	49	Illegal conversion from Zed__c to Integer
+62.0	ApexClass	HaProp	HaProp.cls	3	67	Illegal assignment from Integer to Zed__c
+62.0	ApexClass	HaProp	HaProp.cls	4	34	Illegal conversion from Zed__c to String
+62.0	ApexClass	HaProp	HaProp.cls	5	28	Invalid type: Zork
+62.0	ApexClass	HaProp	HaProp.cls	9	7	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	10	9	Method does not exist or incorrect signature: void st() from the type HaProp.Inn
+62.0	ApexClass	HaProp	HaProp.cls	11	7	Method does not exist or incorrect signature: void zip() from the type HaProp.Inn
+62.0	ApexClass	HaProp	HaProp.cls	12	19	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	13	16	Invalid type: Zork
+62.0	ApexClass	HaProp	HaProp.cls	14	5	Invalid type: Zork
+62.0	ApexClass	HaProp	HaProp.cls	15	5	Illegal assignment from Zed__c to HaProp.Inn
+62.0	ApexClass	HaProp	HaProp.cls	17	17	Invalid type: Zork
+62.0	ApexClass	HaProp	HaProp.cls	18	9	Comparison arguments must be compatible types: HaProp.Inn, Zed__c
+62.0	ApexClass	HaProp	HaProp.cls	19	5	Method does not exist or incorrect signature: void take(HaProp.Inn) from the type HaProp
+62.0	ApexClass	HaProp	HaProp.cls	20	7	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	21	7	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	22	11	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	23	13	Variable does not exist: sf
+62.0	ApexClass	HaProp	HaProp.cls	24	9	Constructor not defined: [HaProp.Inn].<Constructor>(Integer)
+62.0	ApexClass	HaProp	HaProp.cls	26	13	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	27	7	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	27	7	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	28	15	Variable does not exist: w
+62.0	ApexClass	HaProp	HaProp.cls	29	19	Variable does not exist: w
+62.0	ApexTrigger	DgMiss	DgMiss.trigger	1	9	Invalid type: Schema.Zed__c
+62.0	ApexTrigger	GuTrig	GuTrig.trigger	4	5	Invalid type: Zork
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	4	5	Illegal assignment from List<SObject> to Zed__c
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	5	5	Invalid type: Zed__c
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	6	5	Illegal assignment from List<SObject> to List<Zed__c>
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	8	5	Illegal assignment from SObject to Zed__c
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	9	5	Illegal assignment from String to Zed__c
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	10	5	Illegal assignment from Zed__c to SObject
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	11	12	Illegal assignment from Zed__c to String
+68.0	ApexClass	DaAssignDyn	DaAssignDyn.cls	12	5	Illegal assignment from List<SObject> to List<Zed__c>
+68.0	ApexClass	DaBatch	DaBatch.cls	1	33	Invalid type: Zed__c
+68.0	ApexClass	DaBind	DaBind.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaBind	DaBind.cls	4	59	Variable does not exist: z
+68.0	ApexClass	DaBind	DaBind.cls	5	59	Variable does not exist: z.Parent__r
+68.0	ApexClass	DaBind	DaBind.cls	5	86	Variable does not exist: z
+68.0	ApexClass	DaBind	DaBind.cls	6	60	Invalid type: Zed__c
+68.0	ApexClass	DaCast	DaCast.cls	4	17	Invalid type: Zed__c
+68.0	ApexClass	DaCast	DaCast.cls	5	17	Invalid type: Zed__c
+68.0	ApexClass	DaCast	DaCast.cls	6	16	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	5	16	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	6	16	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	6	34	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	7	16	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	8	48	Invalid type: Zed__c
+68.0	ApexClass	DaCollInit	DaCollInit.cls	8	69	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaDescribe	DaDescribe.cls	3	12	Variable does not exist: Schema.SObjectType.Zed__c
+68.0	ApexClass	DaDescribe	DaDescribe.cls	4	38	Variable does not exist: Zed__c.SObjectType
+68.0	ApexClass	DaDescribe	DaDescribe.cls	5	16	Variable does not exist: Zed__c.Name
+68.0	ApexClass	DaDml	DaDml.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaDml	DaDml.cls	4	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaDml	DaDml.cls	5	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaDml	DaDml.cls	6	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaDml	DaDml.cls	7	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaDml	DaDml.cls	8	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaDml	DaDml.cls	9	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaDml	DaDml.cls	10	14	Method does not exist or incorrect signature: void insert(Zed__c) from the type Database
+68.0	ApexClass	DaDml	DaDml.cls	11	14	Method does not exist or incorrect signature: void update(Zed__c, Boolean) from the type Database
+68.0	ApexClass	DaExpr	DaExpr.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaExpr	DaExpr.cls	5	17	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	5	33	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	6	22	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	7	20	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	7	29	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	8	5	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	8	5	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	9	5	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	10	21	Variable does not exist: Parent__r
+68.0	ApexClass	DaExpr	DaExpr.cls	11	15	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	12	12	Variable does not exist: z
+68.0	ApexClass	DaExpr	DaExpr.cls	13	28	Variable does not exist: z
+68.0	ApexClass	DaField	DaField.cls	2	10	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	3	18	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	4	17	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	4	17	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	5	17	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	5	17	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	6	26	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	6	26	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	7	28	Invalid type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	7	61	Variable does not exist: one
+68.0	ApexClass	DaField	DaField.cls	7	80	Variable does not exist: one
+68.0	ApexClass	DaField	DaField.cls	7	94	Variable does not exist: prop
+68.0	ApexClass	DaField	DaField.cls	7	117	Variable does not exist: many
+68.0	ApexClass	DaField	DaField.cls	7	130	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	7	142	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaField	DaField.cls	7	159	DML requires SObject or SObject list type: List<Zed__c>
+68.0	ApexClass	DaFieldOnly	DaFieldOnly.cls	2	10	Invalid type: Zed__c
+68.0	ApexClass	DaForEach	DaForEach.cls	4	10	Invalid type: Zed__c
+68.0	ApexClass	DaForEach	DaForEach.cls	5	20	Variable does not exist: z
+68.0	ApexClass	DaForEach	DaForEach.cls	7	10	Invalid type: Zed__c
+68.0	ApexClass	DaForEach	DaForEach.cls	7	21	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaForEach	DaForEach.cls	8	20	Variable does not exist: q
+68.0	ApexClass	DaForEach	DaForEach.cls	10	10	Invalid type: Zed__c
+68.0	ApexClass	DaForEach	DaForEach.cls	10	28	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaForEach	DaForEach.cls	11	20	Variable does not exist: qs
+68.0	ApexClass	DaIface	DaIface.cls	2	19	Invalid type: Zed__c
+68.0	ApexClass	DaIface	DaIface.cls	3	10	Invalid type: Zed__c
+68.0	ApexClass	DaIface	DaIface.cls	3	33	Invalid type: Zed__c
+68.0	ApexClass	DaImpl	DaImpl.cls	1	44	Invalid type: Zed__c
+68.0	ApexClass	DaImpl	DaImpl.cls	3	27	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	3	12	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	4	25	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	4	25	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	5	27	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	6	23	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	7	19	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	11	14	Variable does not exist: b.item.When__c
+68.0	ApexClass	DaInner	DaInner.cls	12	16	Variable does not exist: b.item
+68.0	ApexClass	DaInner	DaInner.cls	13	12	Illegal assignment from Zed__c to Object
+68.0	ApexClass	DaInner	DaInner.cls	14	16	Variable does not exist: b.item.Parent__r
+68.0	ApexClass	DaInner	DaInner.cls	15	17	Variable does not exist: b.items
+68.0	ApexClass	DaInner	DaInner.cls	16	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	17	5	Invalid type: Zed__c
+68.0	ApexClass	DaInner	DaInner.cls	18	18	Method does not exist or incorrect signature: void get() from the type DaInner.Box
+68.0	ApexClass	DaInnerOnly	DaInnerOnly.cls	2	29	Invalid type: Zed__c
+68.0	ApexClass	DaInsertNew	DaInsertNew.cls	3	12	Invalid type: Zed__c
+68.0	ApexClass	DaInsertNew	DaInsertNew.cls	4	12	Invalid type: Zed__c
+68.0	ApexClass	DaInsertNew	DaInsertNew.cls	4	30	Invalid type: Zed__c
+68.0	ApexClass	DaInsertNew	DaInsertNew.cls	5	21	Invalid type: Zed__c
+68.0	ApexClass	DaLocalArray	DaLocalArray.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalArray	DaLocalArray.cls	4	5	Variable does not exist: zs
+68.0	ApexClass	DaLocalArray	DaLocalArray.cls	5	5	DML requires SObject or SObject list type: List<Zed__c>
+68.0	ApexClass	DaLocalBare	DaLocalBare.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalBare	DaLocalBare.cls	4	5	Variable does not exist: z
+68.0	ApexClass	DaLocalBare	DaLocalBare.cls	5	16	Variable does not exist: z
+68.0	ApexClass	DaLocalBare	DaLocalBare.cls	6	12	Illegal assignment from Zed__c to Object
+68.0	ApexClass	DaLocalList	DaLocalList.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalList	DaLocalList.cls	4	5	Variable does not exist: zs
+68.0	ApexClass	DaLocalList	DaLocalList.cls	4	12	Invalid type: Zed__c
+68.0	ApexClass	DaLocalList	DaLocalList.cls	5	11	Variable does not exist: Name
+68.0	ApexClass	DaLocalList	DaLocalList.cls	6	22	Variable does not exist: Name
+68.0	ApexClass	DaLocalList	DaLocalList.cls	7	17	Variable does not exist: zs
+68.0	ApexClass	DaLocalList	DaLocalList.cls	8	5	DML requires SObject or SObject list type: List<Zed__c>
+68.0	ApexClass	DaLocalList	DaLocalList.cls	9	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalMap	DaLocalMap.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalMap	DaLocalMap.cls	4	16	Variable does not exist: zs
+68.0	ApexClass	DaLocalMap	DaLocalMap.cls	5	5	Variable does not exist: zs
+68.0	ApexClass	DaLocalMap	DaLocalMap.cls	6	17	Variable does not exist: zs
+68.0	ApexClass	DaLocalNew	DaLocalNew.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalNew	DaLocalNew.cls	4	5	Variable does not exist: z
+68.0	ApexClass	DaLocalNew	DaLocalNew.cls	5	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	DaLocalNew	DaLocalNew.cls	6	12	Variable does not exist: z
+68.0	ApexClass	DaLocalNull	DaLocalNull.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalNull	DaLocalNull.cls	4	12	Method does not exist or incorrect signature: void debug(Zed__c) from the type System
+68.0	ApexClass	DaLocalNull	DaLocalNull.cls	5	18	Variable does not exist: z
+68.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	4	18	Variable does not exist: z.Parent__r
+68.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	5	18	Variable does not exist: z.Parent__r.Parent__r
+68.0	ApexClass	DaLocalQuery	DaLocalQuery.cls	6	18	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	DaMethods	DaMethods.cls	4	5	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	5	5	Variable does not exist: z.Name
+68.0	ApexClass	DaMethods	DaMethods.cls	6	5	Variable does not exist: z.Name
+68.0	ApexClass	DaMethods	DaMethods.cls	7	5	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	8	5	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	9	20	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	10	12	Method does not exist or incorrect signature: void valueOf(Zed__c) from the type String
+68.0	ApexClass	DaMethods	DaMethods.cls	11	20	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	12	5	Variable does not exist: z.Kids__r
+68.0	ApexClass	DaMethods	DaMethods.cls	13	5	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	14	5	Method does not exist or incorrect signature: void nope(Zed__c) from the type DaMethods
+68.0	ApexClass	DaMethods	DaMethods.cls	15	10	Variable does not exist: z
+68.0	ApexClass	DaMethods	DaMethods.cls	16	10	Method does not exist or incorrect signature: void nope(Zed__c) from the type System.Math
+68.0	ApexClass	DaObjectList	DaObjectList.cls	3	24	Invalid type: Zed__c
+68.0	ApexClass	DaObjectNew	DaObjectNew.cls	3	17	Invalid type: Zed__c
+68.0	ApexClass	DaPropOnly	DaPropOnly.cls	2	17	Invalid type: Zed__c
+68.0	ApexClass	DaPropOnly	DaPropOnly.cls	2	17	Invalid type: Zed__c
+68.0	ApexClass	DaQuery	DaQuery.cls	3	17	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaQuery	DaQuery.cls	4	26	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaQuery	DaQuery.cls	5	16	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaQuery	DaQuery.cls	6	18	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaQuery	DaQuery.cls	7	9	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaQuery	DaQuery.cls	8	23	Id IN (SELECT Account__c FROM Zed__c)\n                              ^\nERROR at Row:1:Column:60\nsObject type 'Zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	DaQuery	DaQuery.cls	9	12	Invalid type: Schema.Zed__c
+68.0	ApexClass	DaQuery	DaQuery.cls	10	29	sObject type 'zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	DaQueryBind	DaQueryBind.cls	3	17	Variable does not exist: nope
+68.0	ApexClass	DaQueryBind	DaQueryBind.cls	4	61	Variable does not exist: nope
+68.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	2	30	Invalid type: Zed__c
+68.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	3	17	Illegal conversion from List<SObject> to List<Zed__c>
+68.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	4	17	Illegal conversion from List<SObject> to List<Zed__c>
+68.0	ApexClass	DaReturnDyn	DaReturnDyn.cls	5	5	Illegal conversion from List<SObject> to List<Zed__c>
+68.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	2	24	Invalid type: Zed__c
+68.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	3	17	Illegal conversion from List<SObject> to Zed__c
+68.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	5	17	Illegal conversion from SObject to Zed__c
+68.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	6	24	Invalid type: Zed__c
+68.0	ApexClass	DaReturnDynOne	DaReturnDynOne.cls	7	5	Illegal conversion from String to Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	2	24	Invalid type: Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	3	30	Invalid type: Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	4	39	Invalid type: Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	5	34	Invalid type: Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	5	50	Variable does not exist: z
+68.0	ApexClass	DaSig	DaSig.cls	5	67	Method does not exist or incorrect signature: void other(Zed__c) from the type DaSig
+68.0	ApexClass	DaSig	DaSig.cls	6	41	Invalid type: Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	6	58	Invalid type: Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	6	80	Variable does not exist: Name
+68.0	ApexClass	DaSig	DaSig.cls	6	86	Variable does not exist: y
+68.0	ApexClass	DaSig	DaSig.cls	7	45	Method does not exist or incorrect signature: void make() from the type DaSig
+68.0	ApexClass	DaSig	DaSig.cls	7	65	Method does not exist or incorrect signature: void make() from the type DaSig
+68.0	ApexClass	DaSig	DaSig.cls	7	90	Method does not exist or incorrect signature: void many(NULL) from the type DaSig
+68.0	ApexClass	DaSig	DaSig.cls	7	109	Invalid type: Zed__c
+68.0	ApexClass	DaSig	DaSig.cls	7	140	Method does not exist or incorrect signature: void make() from the type DaSig
+68.0	ApexClass	DaSig	DaSig.cls	8	23	Invalid type: Zed__c
+68.0	ApexClass	DaSig2	DaSig2.cls	2	17	Invalid type: Zed__c
+68.0	ApexClass	DaSig2	DaSig2.cls	3	10	Invalid type: Zed__c
+68.0	ApexClass	DaSig2	DaSig2.cls	4	34	Invalid type: Zed__c
+68.0	ApexClass	DaSig2	DaSig2.cls	5	24	Invalid type: Zed__c
+68.0	ApexClass	DaSig2	DaSig2.cls	6	27	Invalid type: Zed__c
+68.0	ApexClass	DaSig2	DaSig2.cls	7	17	Invalid type: Zed__c
+68.0	ApexClass	DaToken	DaToken.cls	3	28	Variable does not exist: Zed__c
+68.0	ApexClass	DaToken	DaToken.cls	4	28	Variable does not exist: Schema.Zed__c
+68.0	ApexClass	DaToken	DaToken.cls	5	29	Variable does not exist: Zed__c
+68.0	ApexClass	DaToken	DaToken.cls	6	57	Variable does not exist: Zed__c
+68.0	ApexClass	DaToken	DaToken.cls	7	16	Variable does not exist: Schema.SObjectType.Zed__c
+68.0	ApexClass	DaToken	DaToken.cls	8	36	Variable does not exist: Schema.SObjectType.Zed__c.fields
+68.0	ApexClass	DaToken	DaToken.cls	9	14	Invalid type: Zed__c
+68.0	ApexClass	DaToken	DaToken.cls	10	14	Invalid type: Zed__c
+68.0	ApexClass	DaTrig	DaTrig.cls	3	10	Invalid type: Zed__c
+68.0	ApexClass	DaTrig	DaTrig.cls	3	21	Invalid type: Zed__c
+68.0	ApexClass	DaTrig	DaTrig.cls	3	51	Variable does not exist: z
+68.0	ApexClass	DaTrig	DaTrig.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	DaTrig	DaTrig.cls	5	5	Variable does not exist: old
+68.0	ApexClass	DaUse	DaUse.cls	2	76	Variable does not exist: f.one
+68.0	ApexClass	DaVirt	DaVirt.cls	2	13	Invalid type: Zed__c
+68.0	ApexClass	DaVirt	DaVirt.cls	3	35	Invalid type: Zed__c
+68.0	ApexClass	DaVirtSub	DaVirtSub.cls	2	36	Invalid type: Zed__c
+68.0	ApexClass	DaVirtSub	DaVirtSub.cls	2	61	Variable does not exist: rec
+68.0	ApexClass	DbPlain	DbPlain.cls	3	5	Invalid type: Zork
+68.0	ApexClass	DbPlain	DbPlain.cls	4	5	Variable does not exist: z
+68.0	ApexClass	DbPlain	DbPlain.cls	5	16	Variable does not exist: z
+68.0	ApexClass	DbPlain	DbPlain.cls	6	5	Variable does not exist: Zork
+68.0	ApexClass	DbPlain	DbPlain.cls	7	12	Illegal assignment from Zork to Object
+68.0	ApexClass	DbPlain	DbPlain.cls	8	5	DML requires SObject or SObject list type: Zork
+68.0	ApexClass	DbPlain	DbPlain.cls	9	5	Invalid type: Zork
+68.0	ApexClass	DbPlain	DbPlain.cls	10	5	Variable does not exist: zs
+68.0	ApexClass	DbPlain	DbPlain.cls	11	16	Invalid type: Zork
+68.0	ApexClass	DbPlain	DbPlain.cls	12	16	Invalid type: Zork
+68.0	ApexClass	DbPlain	DbPlain.cls	13	5	Method does not exist or incorrect signature: void nope(Zork) from the type DbPlain
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	2	3	Invalid type: Zork
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	15	Invalid type: Zork
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	25	Invalid type: Zork
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	3	30	Variable does not exist: z
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	23	Variable does not exist: f
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	36	Variable does not exist: f
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	55	Variable does not exist: f
+68.0	ApexClass	DbPlainSig	DbPlainSig.cls	4	63	Method does not exist or incorrect signature: void make(NULL) from the type DbPlainSig
+68.0	ApexClass	DcKinds	DcKinds.cls	3	5	Invalid type: Zed__e
+68.0	ApexClass	DcKinds	DcKinds.cls	4	14	Method does not exist or incorrect signature: void publish(Zed__e) from the type EventBus
+68.0	ApexClass	DcKinds	DcKinds.cls	5	22	Invalid type: Zed__e
+68.0	ApexClass	DcKinds	DcKinds.cls	6	5	Invalid type: Zed__mdt
+68.0	ApexClass	DcKinds	DcKinds.cls	7	16	Variable does not exist: m
+68.0	ApexClass	DcKinds	DcKinds.cls	8	5	Invalid type: Zed__Share
+68.0	ApexClass	DcKinds	DcKinds.cls	9	5	Invalid type: Zed__History
+68.0	ApexClass	DcKinds	DcKinds.cls	10	5	Invalid type: Zed__c
+68.0	ApexClass	DcKinds	DcKinds.cls	11	5	Variable does not exist: Zed__c
+68.0	ApexClass	DcKinds	DcKinds.cls	12	5	Invalid type: Zed__x
+68.0	ApexClass	DePortal	DePortal.cls	3	14	Field does not exist: IsPortalEnabled on User
+68.0	ApexClass	DePortal	DePortal.cls	3	14	Field does not exist: PortalRole on User
+68.0	ApexClass	DePortal	DePortal.cls	4	7	Variable does not exist: IsPortalEnabled
+68.0	ApexClass	DePortal	DePortal.cls	5	50	Variable does not exist: IsPortalEnabled
+68.0	ApexClass	DePortal	DePortal.cls	5	76	Variable does not exist: PortalRole
+68.0	ApexClass	DePortal	DePortal.cls	5	106	Variable does not exist: PortalRole
+68.0	ApexClass	DePortal	DePortal.cls	6	34	Variable does not exist: IsPortalEnabled
+68.0	ApexClass	DePortal	DePortal.cls	7	39	Variable does not exist: IsPortalEnabled
+68.0	ApexClass	EaCall	EaCall.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	EaCall	EaCall.cls	4	11	Method does not exist or incorrect signature: void put(String, String) from the type Zed__c
+68.0	ApexClass	EaCall	EaCall.cls	5	11	Method does not exist or incorrect signature: void getSObjectType() from the type Zed__c
+68.0	ApexClass	EaCall	EaCall.cls	6	11	Variable does not exist: Parent__r.Name
+68.0	ApexClass	EaCall	EaCall.cls	7	20	Variable does not exist: nope
+68.0	ApexClass	EaCall	EaCall.cls	8	5	Invalid type: Zed__c
+68.0	ApexClass	EaCall	EaCall.cls	9	5	Variable does not exist: m
+68.0	ApexClass	EaCall	EaCall.cls	10	5	Variable does not exist: m
+68.0	ApexClass	EaCall	EaCall.cls	12	12	Illegal assignment from Zed__c to Object
+68.0	ApexClass	EaCall	EaCall.cls	13	9	Variable does not exist: m
+68.0	ApexClass	EaCall	EaCall.cls	14	15	Variable does not exist: Name
+68.0	ApexClass	EaCall	EaCall.cls	14	28	Variable does not exist: Name
+68.0	ApexClass	EaCall	EaCall.cls	15	12	Variable does not exist: nope
+68.0	ApexClass	EaCall	EaCall.cls	16	5	Illegal assignment from Map<Id,List<Zed__c>> to Object
+68.0	ApexClass	EaCall	EaCall.cls	17	17	Variable does not exist: m
+68.0	ApexClass	EaCall	EaCall.cls	19	13	Invalid type: Zed__c
+68.0	ApexClass	EaCall	EaCall.cls	20	5	Illegal assignment from String to Zed__c
+68.0	ApexClass	EaCall	EaCall.cls	21	10	Unary postfix increment/decrement can only be applied to numeric expressions: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	5	25	Variable does not exist: nope
+68.0	ApexClass	EcCast	EcCast.cls	6	27	Variable does not exist: nope
+68.0	ApexClass	EcCast	EcCast.cls	7	16	Incompatible types since an instance of Zed__c is never an instance of SObject
+68.0	ApexClass	EcCast	EcCast.cls	8	16	Incompatible types since an instance of Zed__c is never an instance of Object
+68.0	ApexClass	EcCast	EcCast.cls	9	16	Incompatible types since an instance of Zed__c is never an instance of String
+68.0	ApexClass	EcCast	EcCast.cls	10	17	Invalid type: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	11	17	Operation instanceof is always false since an instance of Zed__c is never an instance of Account
+68.0	ApexClass	EcCast	EcCast.cls	12	17	Invalid type: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	13	17	Invalid type: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	14	17	Invalid type: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	15	16	Invalid type: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	16	17	Invalid type: Zork
+68.0	ApexClass	EcCast	EcCast.cls	17	14	Invalid type: Zork
+68.0	ApexClass	EcCast	EcCast.cls	18	17	Invalid type: Zed__c
+68.0	ApexClass	EcCast	EcCast.cls	19	16	Incompatible types since an instance of Zed__c is never an instance of Account
+68.0	ApexClass	EdCmp	EdCmp.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	EdCmp	EdCmp.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	EdCmp	EdCmp.cls	6	17	Comparison arguments must be compatible types: Zed__c, String
+68.0	ApexClass	EdCmp	EdCmp.cls	7	17	Comparison arguments must be compatible types: Zed__c, Integer
+68.0	ApexClass	EdCmp	EdCmp.cls	9	17	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	EdCmp	EdCmp.cls	10	17	Unary negation must use a numeric argument
+68.0	ApexClass	EdCmp	EdCmp.cls	11	17	! operator can only be applied to boolean expressions
+68.0	ApexClass	EdCmp	EdCmp.cls	12	17	Logical operator can only be applied to Boolean
+68.0	ApexClass	EdCmp	EdCmp.cls	13	12	Illegal assignment from Zed__c to Object
+68.0	ApexClass	EdCmp	EdCmp.cls	14	12	Illegal assignment from Zed__c to Object
+68.0	ApexClass	EdCmp	EdCmp.cls	15	16	Incompatible types in ternary operator: Zed__c, String
+68.0	ApexClass	EdCmp	EdCmp.cls	16	12	Illegal assignment from Zed__c to Object
+68.0	ApexClass	EdCmp	EdCmp.cls	18	26	Variable does not exist: z
+68.0	ApexClass	EdCmp	EdCmp.cls	19	9	Condition expression must be of type Boolean: Zed__c
+68.0	ApexClass	EdCmp	EdCmp.cls	20	12	Condition expression must be of type Boolean: Zed__c
+68.0	ApexClass	EdCmp	EdCmp.cls	21	17	Inequality operator not allowed for this type: Zed__c
+68.0	ApexClass	EdCmp	EdCmp.cls	23	30	Variable does not exist: z
+68.0	ApexClass	EdCmp	EdCmp.cls	24	5	Invalid type: Zed__c
+68.0	ApexClass	EeStmt	EeStmt.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	EeStmt	EeStmt.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	EeStmt	EeStmt.cls	5	5	Invalid loop variable type expected Zed__c was SObject
+68.0	ApexClass	EeStmt	EeStmt.cls	6	5	Invalid loop variable type expected Zed__c was Object
+68.0	ApexClass	EeStmt	EeStmt.cls	7	10	Invalid type: Zork
+68.0	ApexClass	EeStmt	EeStmt.cls	7	25	Variable does not exist: q
+68.0	ApexClass	EeStmt	EeStmt.cls	8	10	Invalid type: Zed__c
+68.0	ApexClass	EeStmt	EeStmt.cls	9	10	Invalid type: Zed__c
+68.0	ApexClass	EeStmt	EeStmt.cls	9	21	Variable does not exist: nope
+68.0	ApexClass	EeStmt	EeStmt.cls	10	29	Variable does not exist: zs
+68.0	ApexClass	EeStmt	EeStmt.cls	10	53	Variable does not exist: Name
+68.0	ApexClass	EeStmt	EeStmt.cls	11	10	Invalid type: Zed__c
+68.0	ApexClass	EeStmt	EeStmt.cls	11	47	Variable does not exist: q
+68.0	ApexClass	EeStmt	EeStmt.cls	12	10	Variable does not exist: z
+68.0	ApexClass	EeStmt	EeStmt.cls	12	33	Variable does not exist: z
+68.0	ApexClass	EeStmt	EeStmt.cls	13	5	Throw expression must be of type exception: Zed__c
+68.0	ApexClass	EfStmt	EfStmt.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	EfStmt	EfStmt.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	EfStmt	EfStmt.cls	5	11	Variable does not exist: z
+68.0	ApexClass	EfStmt	EfStmt.cls	5	42	Invalid type: Zork
+68.0	ApexClass	EfStmt	EfStmt.cls	5	44	Variable does not exist: e
+68.0	ApexClass	EfStmt	EfStmt.cls	7	31	Invalid type: Zed__c
+68.0	ApexClass	EfStmt	EfStmt.cls	7	31	Zed__c value in when expression cannot be implicitly converted to the SObject type in switch expression
+68.0	ApexClass	EfStmt	EfStmt.cls	8	15	Zed__c is not a valid switch expression type
+68.0	ApexClass	EfStmt	EfStmt.cls	9	15	Variable does not exist: z
+68.0	ApexClass	EfStmt	EfStmt.cls	10	23	Variable does not exist: z
+68.0	ApexClass	EfStmt	EfStmt.cls	11	5	Invalid type: Zed__c
+68.0	ApexClass	EfStmt	EfStmt.cls	12	5	Invalid type: Zed__c
+68.0	ApexClass	EfStmt	EfStmt.cls	13	11	Invalid type: Zed__c
+68.0	ApexClass	EfStmt	EfStmt.cls	14	5	Variable does not exist: fz
+68.0	ApexClass	EfStmt	EfStmt.cls	15	5	Invalid type: Zork
+68.0	ApexClass	EgDml	EgDml.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	5	5	Merge requires a concrete SObject type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	6	5	Merge requires a concrete SObject type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	8	5	Invalid type for duplicate records
+68.0	ApexClass	EgDml	EgDml.cls	9	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	10	5	DML requires SObject or SObject list type: List<Zed__c>
+68.0	ApexClass	EgDml	EgDml.cls	11	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	12	5	DML requires SObject or SObject list type: List<Zed__c>
+68.0	ApexClass	EgDml	EgDml.cls	13	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	14	5	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	15	12	Invalid type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	16	12	Incompatible types since an instance of List<Zed__c> is never an instance of List<SObject>
+68.0	ApexClass	EgDml	EgDml.cls	17	12	Initial expression is of incorrect type, expected: SObject but was: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	18	5	Invalid type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	19	12	Variable does not exist: m
+68.0	ApexClass	EgDml	EgDml.cls	20	12	Variable does not exist: m
+68.0	ApexClass	EgDml	EgDml.cls	21	12	Variable does not exist: z
+68.0	ApexClass	EgDml	EgDml.cls	22	14	Method does not exist or incorrect signature: void insert(List<Zed__c>, Boolean) from the type Database
+68.0	ApexClass	EgDml	EgDml.cls	23	14	Method does not exist or incorrect signature: void update(Zed__c) from the type Database
+68.0	ApexClass	EgDml	EgDml.cls	24	21	Invalid type: Zed__c
+68.0	ApexClass	EgDml	EgDml.cls	25	38	Method does not exist or incorrect signature: void insert(Zed__c) from the type Database
+68.0	ApexClass	EgDml	EgDml.cls	26	14	Method does not exist or incorrect signature: void merge(Zed__c, Zed__c) from the type Database
+68.0	ApexClass	EgDml	EgDml.cls	27	14	Method does not exist or incorrect signature: void lock(Zed__c) from the type Approval
+68.0	ApexClass	EhBind	EhBind.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	5	23	Invalid bind expression type of Zed__c for column of type Id
+68.0	ApexClass	EhBind	EhBind.cls	6	9	Invalid bind expression type of Zed__c for column of type Id
+68.0	ApexClass	EhBind	EhBind.cls	7	51	Variable does not exist: Id
+68.0	ApexClass	EhBind	EhBind.cls	8	45	Method does not exist or incorrect signature: void mk() from the type EhBind
+68.0	ApexClass	EhBind	EhBind.cls	9	45	Method does not exist or incorrect signature: void mk() from the type EhBind
+68.0	ApexClass	EhBind	EhBind.cls	10	40	Variable does not exist: zs
+68.0	ApexClass	EhBind	EhBind.cls	11	50	Variable does not exist: z
+68.0	ApexClass	EhBind	EhBind.cls	12	52	Variable does not exist: z
+68.0	ApexClass	EhBind	EhBind.cls	13	9	Invalid type: Schema.Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	14	57	Variable does not exist: z
+68.0	ApexClass	EhBind	EhBind.cls	15	16	Invalid type: Schema.Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	16	9	Invalid type: Schema.Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	17	10	Invalid type: Schema.Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	18	5	Illegal assignment from List<Account> to List<Zed__c>
+68.0	ApexClass	EhBind	EhBind.cls	19	5	Illegal assignment from List<Account> to Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	20	22	Invalid type: Schema.Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	21	22	Invalid type: Schema.Zed__c
+68.0	ApexClass	EhBind	EhBind.cls	22	16	Variable does not exist: z
+68.0	ApexClass	EhBind	EhBind.cls	23	9	sObject type 'zed__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	EhBind	EhBind.cls	25	17	Invalid type: Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	3	16	Variable does not exist: Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	4	9	Variable does not exist: Zed__c.fields
+68.0	ApexClass	EiToken	EiToken.cls	5	9	Variable does not exist: Zed__c.SObjectType
+68.0	ApexClass	EiToken	EiToken.cls	6	9	Variable does not exist: Schema.Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	7	9	Variable does not exist: Schema.Zed__c.fields.Name
+68.0	ApexClass	EiToken	EiToken.cls	8	9	Variable does not exist: SObjectType.Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	9	9	Variable does not exist: Schema.SObjectType.Zed__c.fields.Name
+68.0	ApexClass	EiToken	EiToken.cls	10	9	Variable does not exist: Schema.SObjectType.Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	11	9	Variable does not exist: Schema.SObjectType.Zed__c.fields
+68.0	ApexClass	EiToken	EiToken.cls	12	9	Variable does not exist: Schema.SObjectType.Zed__c.fieldSets.Fs
+68.0	ApexClass	EiToken	EiToken.cls	14	9	Variable does not exist: Zork
+68.0	ApexClass	EiToken	EiToken.cls	15	9	Variable does not exist: Zork.Inner
+68.0	ApexClass	EiToken	EiToken.cls	16	9	Variable does not exist: Zork.Inner
+68.0	ApexClass	EiToken	EiToken.cls	17	5	Invalid type: Zork.Inner
+68.0	ApexClass	EiToken	EiToken.cls	18	5	Variable does not exist: q
+68.0	ApexClass	EiToken	EiToken.cls	19	9	Invalid type: Zork.Inner
+68.0	ApexClass	EiToken	EiToken.cls	20	9	Invalid type: Schema.Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	21	5	Invalid type: Schema.Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	22	5	Variable does not exist: w
+68.0	ApexClass	EiToken	EiToken.cls	23	5	DML requires SObject or SObject list type: Schema.Zed__c
+68.0	ApexClass	EiToken	EiToken.cls	24	16	Variable does not exist: Zed__Share.RowCause
+68.0	ApexClass	EiToken	EiToken.cls	25	9	Variable does not exist: Schema.Zed__Share.RowCause
+68.0	ApexClass	EjDecl	EjDecl.cls	2	10	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	3	3	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	4	16	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	5	14	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	6	14	Invalid type: Schema.Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	7	17	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	7	17	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	8	10	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	9	3	Invalid type: Zork
+68.0	ApexClass	EjDecl	EjDecl.cls	10	12	Variable does not exist: c
+68.0	ApexClass	EjDecl	EjDecl.cls	10	26	Invalid type: Zed__c
+68.0	ApexClass	EjDecl	EjDecl.cls	10	36	Variable does not exist: l
+68.0	ApexClass	EjDecl	EjDecl.cls	11	5	Variable does not exist: a
+68.0	ApexClass	EjDecl	EjDecl.cls	12	14	Variable does not exist: c
+68.0	ApexClass	EjDecl	EjDecl.cls	13	27	Illegal conversion from Zed__c to Object
+68.0	ApexClass	EjDecl	EjDecl.cls	14	34	Variable does not exist: f
+68.0	ApexClass	EjDecl	EjDecl.cls	15	16	Invalid type: Zork
+68.0	ApexClass	EkBatchOne	EkBatchOne.cls	1	36	Invalid type: Zed__c
+68.0	ApexClass	EkBatchOne	EkBatchOne.cls	3	27	Invalid type: Zed__c
+68.0	ApexClass	EkBatchTwo	EkBatchTwo.cls	1	14	Class EkBatchTwo must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+68.0	ApexClass	EkCmp	EkCmp.cls	1	31	Invalid type: Zed__c
+68.0	ApexClass	EkExt	EkExt.cls	1	28	Invalid type: Zork
+68.0	ApexClass	EkImpl	EkImpl.cls	1	32	Invalid type: Zork
+68.0	ApexClass	EkInner	EkInner.cls	2	22	Invalid type: Zed__c
+68.0	ApexClass	EkInner	EkInner.cls	3	19	Invalid type: Zork
+68.0	ApexClass	EkInner	EkInner.cls	4	13	Invalid type: Zed__c
+68.0	ApexClass	EkInner	EkInner.cls	4	50	Variable does not exist: b.h
+68.0	ApexClass	EkInner	EkInner.cls	4	68	Method does not exist or incorrect signature: void zip() from the type EkInner.B
+68.0	ApexClass	EkInner	EkInner.cls	5	3	Invalid type: Zed__c
+68.0	ApexClass	EkInner	EkInner.cls	6	27	Variable does not exist: nope
+68.0	ApexClass	EkInner	EkInner.cls	6	48	Variable does not exist: a.g
+68.0	ApexClass	EkIter	EkIter.cls	1	32	Invalid type: Zed__c
+68.0	ApexClass	EkIter	EkIter.cls	3	27	Invalid type: Zed__c
+68.0	ApexClass	EkIterator	EkIterator.cls	1	36	Invalid type: Zed__c
+68.0	ApexClass	EkIterator	EkIterator.cls	3	17	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	2	33	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	3	39	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	7	35	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	8	23	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	9	23	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	11	5	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	12	5	Invalid type: Zed__c
+68.0	ApexClass	ElOwn	ElOwn.cls	15	5	Ambiguous method signature: void one(NULL)
+68.0	ApexClass	ElOwn	ElOwn.cls	16	5	Method does not exist or incorrect signature: void one(Account) from the type ElOwn
+68.0	ApexClass	ElOwn	ElOwn.cls	17	5	Method does not exist or incorrect signature: void obj(Zed__c) from the type ElOwn
+68.0	ApexClass	ElOwn	ElOwn.cls	18	5	Method does not exist or incorrect signature: void sob(Zed__c) from the type ElOwn
+68.0	ApexClass	ElOwn	ElOwn.cls	19	5	Method does not exist or incorrect signature: void sobs(List<Zed__c>) from the type ElOwn
+68.0	ApexClass	ElOwn	ElOwn.cls	20	5	Method does not exist or incorrect signature: void str(Zed__c, Integer) from the type ElOwn
+68.0	ApexClass	ElOwn	ElOwn.cls	22	9	Variable does not exist: z
+68.0	ApexClass	ElOwn	ElOwn.cls	25	9	Constructor not defined: [ElOwn].<Constructor>(Zed__c, String)
+68.0	ApexClass	ElOwn	ElOwn.cls	28	11	Method does not exist or incorrect signature: void obj(Zed__c) from the type ElOwn
+68.0	ApexClass	ElOwn	ElOwn.cls	29	7	Method does not exist or incorrect signature: void nope(Zed__c) from the type ElOwn
+68.0	ApexClass	ElOwn	ElOwn.cls	30	25	Method does not exist or incorrect signature: void add(Zed__c) from the type List<SObject>
+68.0	ApexClass	ElOwn	ElOwn.cls	31	24	Method does not exist or incorrect signature: void addAll(List<Zed__c>) from the type List<Object>
+68.0	ApexClass	ElOwn	ElOwn.cls	32	10	Method does not exist or incorrect signature: void serialize(List<Zed__c>) from the type System.JSON
+68.0	ApexClass	ElOwn	ElOwn.cls	33	12	Method does not exist or incorrect signature: void assertEquals(NULL, Zed__c) from the type System
+68.0	ApexClass	ElOwn	ElOwn.cls	34	12	Method does not exist or incorrect signature: void assert(Boolean, Zed__c) from the type System
+68.0	ApexClass	ElOwn	ElOwn.cls	35	12	Method does not exist or incorrect signature: void join(List<Zed__c>, String) from the type String
+68.0	ApexClass	ElOwn	ElOwn.cls	36	10	Method does not exist or incorrect signature: void max(Zed__c, Integer) from the type System.Math
+68.0	ApexClass	ElOwn	ElOwn.cls	38	12	Method does not exist or incorrect signature: void make() from the type DaSig2
+68.0	ApexClass	ElOwn	ElOwn.cls	40	18	Method does not exist or incorrect signature: void giv() from the type DaSig2
+68.0	ApexClass	ElOwn	ElOwn.cls	41	18	Variable does not exist: fld
+68.0	ApexClass	ElOwn	ElOwn.cls	42	5	Variable does not exist: DaSig2.sf
+68.0	ApexClass	ElOwn	ElOwn.cls	43	12	Illegal assignment from Zed__c to Object
+68.0	ApexClass	ElOwn	ElOwn.cls	44	9	Variable does not exist: DaSig2.sf
+68.0	ApexClass	ElOwn	ElOwn.cls	45	5	Variable does not exist: DaSig2.sf
+68.0	ApexClass	EmTest	EmTest.cls	2	29	Invalid type: Zed__c
+68.0	ApexClass	EmTest	EmTest.cls	2	54	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	EmTest	EmTest.cls	2	89	Variable does not exist: z
+68.0	ApexClass	EmTest	EmTest.cls	2	127	Variable does not exist: z
+68.0	ApexClass	FaHead	FaHead.cls	1	29	Invalid type: Zork
+68.0	ApexClass	FaRead	FaRead.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	FaRead	FaRead.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	FaRead	FaRead.cls	5	22	Variable does not exist: Parent__r
+68.0	ApexClass	FaRead	FaRead.cls	6	15	Variable does not exist: Parent__r.Gr__r
+68.0	ApexClass	FaRead	FaRead.cls	7	9	Variable does not exist: m
+68.0	ApexClass	FaRead	FaRead.cls	8	16	Method does not exist or incorrect signature: void valueOf(List<Zed__c>) from the type String
+68.0	ApexClass	FaRead	FaRead.cls	9	15	Variable does not exist: Parent__r
+68.0	ApexClass	FaRead	FaRead.cls	10	22	Variable does not exist: Name
+68.0	ApexClass	FaRead	FaRead.cls	11	11	Variable does not exist: Name
+68.0	ApexClass	FaRead	FaRead.cls	12	11	Variable does not exist: Parent__r
+68.0	ApexClass	FaRead	FaRead.cls	14	5	Illegal assignment from String to Zed__c
+68.0	ApexClass	FaRead	FaRead.cls	15	13	Variable does not exist: Name
+68.0	ApexClass	FaRead	FaRead.cls	16	23	Variable does not exist: Kids__r
+68.0	ApexClass	FaRead	FaRead.cls	17	10	Invalid type: Zed__c
+68.0	ApexClass	FaRead	FaRead.cls	17	27	Variable does not exist: Kids__r
+68.0	ApexClass	FaRead	FaRead.cls	17	38	Variable does not exist: k
+68.0	ApexClass	FaRead	FaRead.cls	18	27	Variable does not exist: Kids__r
+68.0	ApexClass	FaRead	FaRead.cls	18	42	Variable does not exist: nope
+68.0	ApexClass	FaRead	FaRead.cls	19	13	Variable does not exist: Count__c
+68.0	ApexClass	FaUse	FaUse.cls	2	53	Method does not exist or incorrect signature: void go() from the type FaHead
+68.0	ApexClass	FaUse	FaUse.cls	2	61	Variable does not exist: go
+68.0	ApexClass	FaUse	FaUse.cls	2	78	Variable does not exist: name
+68.0	ApexClass	FaUse	FaUse.cls	2	95	Constructor not defined: [FaHead].<Constructor>()
+68.0	ApexClass	FaUse	FaUse.cls	2	130	Method does not exist or incorrect signature: void st() from the type FaHead
+68.0	ApexClass	FaUse2	FaUse2.cls	2	53	Method does not exist or incorrect signature: void go() from the type FaHead
+68.0	ApexClass	FaUse2	FaUse2.cls	2	72	Variable does not exist: name
+68.0	ApexClass	FaUse2	FaUse2.cls	2	89	Constructor not defined: [FaHead].<Constructor>()
+68.0	ApexClass	FaUse2	FaUse2.cls	2	124	Method does not exist or incorrect signature: void st() from the type FaHead
+68.0	ApexClass	GuOver	GuOver.cls	2	22	Invalid type: Zork
+68.0	ApexClass	GuOver	GuOver.cls	4	22	Invalid type: Zork
+68.0	ApexClass	GuVar	GuVar.cls	5	5	Invalid type: Zork
+68.0	ApexClass	GuVar	GuVar.cls	7	22	Invalid type: Zork
+68.0	ApexClass	HaProp	HaProp.cls	2	10	Invalid type: Zed__c
+68.0	ApexClass	HaProp	HaProp.cls	3	35	Variable does not exist: z
+68.0	ApexClass	HaProp	HaProp.cls	3	49	Illegal conversion from Zed__c to Integer
+68.0	ApexClass	HaProp	HaProp.cls	3	67	Illegal assignment from Integer to Zed__c
+68.0	ApexClass	HaProp	HaProp.cls	4	34	Illegal conversion from Zed__c to String
+68.0	ApexClass	HaProp	HaProp.cls	5	28	Invalid type: Zork
+68.0	ApexClass	HaProp	HaProp.cls	9	7	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	10	9	Method does not exist or incorrect signature: void st() from the type HaProp.Inn
+68.0	ApexClass	HaProp	HaProp.cls	11	7	Method does not exist or incorrect signature: void zip() from the type HaProp.Inn
+68.0	ApexClass	HaProp	HaProp.cls	12	19	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	13	16	Invalid type: Zork
+68.0	ApexClass	HaProp	HaProp.cls	14	5	Invalid type: Zork
+68.0	ApexClass	HaProp	HaProp.cls	15	5	Illegal assignment from Zed__c to HaProp.Inn
+68.0	ApexClass	HaProp	HaProp.cls	17	17	Invalid type: Zork
+68.0	ApexClass	HaProp	HaProp.cls	18	9	Comparison arguments must be compatible types: HaProp.Inn, Zed__c
+68.0	ApexClass	HaProp	HaProp.cls	19	5	Method does not exist or incorrect signature: void take(HaProp.Inn) from the type HaProp
+68.0	ApexClass	HaProp	HaProp.cls	20	7	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	21	7	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	22	11	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	23	13	Variable does not exist: sf
+68.0	ApexClass	HaProp	HaProp.cls	24	9	Constructor not defined: [HaProp.Inn].<Constructor>(Integer)
+68.0	ApexClass	HaProp	HaProp.cls	26	13	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	27	7	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	27	7	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	28	15	Variable does not exist: w
+68.0	ApexClass	HaProp	HaProp.cls	29	19	Variable does not exist: w
+68.0	ApexTrigger	DgMiss	DgMiss.trigger	1	9	Invalid type: Schema.Zed__c
+68.0	ApexTrigger	GuTrig	GuTrig.trigger	4	5	Invalid type: Zork

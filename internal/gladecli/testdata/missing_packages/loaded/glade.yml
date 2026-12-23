@@ -1,0 +1,4 @@
+project:
+  managedPackageDependencies:
+    - namespace: acme
+      sourceRoot: vendor/acme

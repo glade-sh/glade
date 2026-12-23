@@ -3,6 +3,8 @@ package vm
 import (
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/soql"
 )
 
 // All five additional construction forms are isolated local candidates. Native
@@ -58,15 +60,15 @@ func TestEmptyReferenceSumLocatorCriteriaFormsControls(t *testing.T) {
 				{"stringWrongType", "Set<Id> parents=new Set<Id>();", "Name = 'Synthetic'", "Database.getQueryLocator(text)", "", aggregateError},
 				{"orWrongOrder", "Set<Id> parents=new Set<Id>();", "(Amount > 100 OR CloseDate < TODAY)", "Database.getQueryLocator(text)", "", aggregateError},
 				{"orWrongOperator", "Set<Id> parents=new Set<Id>();", "(CloseDate < TODAY OR Amount < 100)", "Database.getQueryLocator(text)", "", aggregateError},
-				{"orMissingParentheses", "Set<Id> parents=new Set<Id>();", "CloseDate < TODAY OR Amount > 100", "Database.getQueryLocator(text)", "", aggregateError},
+				{"orMissingParentheses", "Set<Id> parents=new Set<Id>();", "CloseDate < TODAY OR Amount > 100", "Database.getQueryLocator(text)", "", "unexpected token: 'OR'"},
 				{"andUnsupported", "Set<Id> parents=new Set<Id>();", "(CloseDate < TODAY AND Amount > 100)", "Database.getQueryLocator(text)", "", aggregateError},
-				{"badField", "Set<Id> parents=new Set<Id>();", "MissingDate < TODAY", "Database.getQueryLocator(text)", "", aggregateError},
-				{"badLiteral", "Set<Id> parents=new Set<Id>();", "Amount < 'invalid'", "Database.getQueryLocator(text)", "", aggregateError},
+				{"badField", "Set<Id> parents=new Set<Id>();", "MissingDate < TODAY", "Database.getQueryLocator(text)", "", soql.MissingColumnMessage("MissingDate", "Opportunity")},
+				{"badLiteral", "Set<Id> parents=new Set<Id>();", "Amount < 'invalid'", "Database.getQueryLocator(text)", "", "value of filter criterion for field 'Amount' must be of type double and should not be enclosed in quotes"},
 				{"badSyntax", "Set<Id> parents=new Set<Id>();", "Amount <", "Database.getQueryLocator(text)", "", "queryException"},
 				{"cursor", "Set<Id> parents=new Set<Id>();", "Amount < 200", "Database.getCursor(text)", "", "Query contains aggregate expressions, these are not permitted in cursor queries"},
 				{"explicitAccess", "Set<Id> parents=new Set<Id>();", "Amount < 200", "Database.getQueryLocator(text,AccessLevel.SYSTEM_MODE)", "", aggregateError},
 				{"mapBinds", "Set<Id> parents=new Set<Id>();Map<String,Object> values=new Map<String,Object>{'parents'=>parents};", "Amount < 200", "Database.getQueryLocatorWithBinds(text,values,AccessLevel.SYSTEM_MODE)", "", aggregateError},
-				{"forUpdate", "Set<Id> parents=new Set<Id>();", "Amount < 200", "Database.getQueryLocator(text+' FOR UPDATE')", "", aggregateError},
+				{"forUpdate", "Set<Id> parents=new Set<Id>();", "Amount < 200", "Database.getQueryLocator(text+' FOR UPDATE')", "", "You cannot lock records in Batch Apex using FOR UPDATE"},
 			} {
 				t.Run(api+"/"+locatorPrecedenceRoute(named)+"/"+tc.name, func(t *testing.T) {
 					machine := emptyReferenceSumLocatorMachine(api)

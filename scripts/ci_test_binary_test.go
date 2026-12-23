@@ -1,11 +1,14 @@
 package scripts
 
 import (
+	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -79,6 +82,30 @@ func TestFailure(t *testing.T) { if os.Getenv("FIXTURE_FAIL")=="1" {t.Fatal("own
 			t.Fatalf("want three rows, two parents and package terminal: %s", after)
 		}
 		t.Logf("failure=%s: same 6 terminal assertions; go test %.3fs, shared binary %.3fs", failure, beforeTime.Seconds(), afterTime.Seconds())
+		// Several processes share an exact selection out. The stream still has
+		// each test once and ends with one result for the package.
+		selection := "^(?:TestFailure|TestRows)$"
+		one, oneErr, _ := run(append(env, "CI_TEST_BIN_DIR="+binaries), python, helper, "test", "-json", "-count=1", "-run", selection, ".")
+		many, manyErr, _ := run(append(env, "CI_TEST_BIN_DIR="+binaries, "CI_TEST_PROCESSES=4"), python, helper, "test", "-json", "-count=1", "-run", selection, ".")
+		want, got := terminal(one), terminal(many)
+		if len(got) != 6 || got[5] != want[5] || strings.Contains(got[5], "Test") {
+			t.Fatalf("package result with several processes: %v, want %v\n%s", got, want, many)
+		}
+		slices.Sort(want)
+		slices.Sort(got)
+		if (oneErr == nil) != (manyErr == nil) || !slices.Equal(want, got) {
+			t.Fatalf("several processes changed the outcome: %v %v, want %v %v", manyErr, got, oneErr, want)
+		}
+		if starts := strings.Count(string(many), `"Action":"start"`); starts != 1 {
+			t.Fatalf("the package starts %d times\n%s", starts, many)
+		}
+		// So do more processes than run at a time.
+		few, fewErr, _ := run(append(env, "CI_TEST_BIN_DIR="+binaries, "CI_TEST_PROCESSES=2", "CI_TESTS_PER_PROCESS=1"), python, helper, "test", "-json", "-count=1", "-run", "^(?:TestFailure|TestRows|TestMissing)$", ".")
+		got = terminal(few)
+		slices.Sort(got)
+		if (oneErr == nil) != (fewErr == nil) || !slices.Equal(want, got) || strings.Count(string(few), `"Action":"start"`) != 1 {
+			t.Fatalf("one test per process changed the outcome: %v %v, want %v %v\n%s", fewErr, got, oneErr, want, few)
+		}
 	}
 	before, err, _ := run(nil, realGoCommand(t), "test", "-list", "^Test", ".")
 	if err != nil {
@@ -221,5 +248,92 @@ func TestCISharedBinaryRemainingLaneKeepsOrdinaryGoExecution(t *testing.T) {
 	// This lane executes many packages and downloads no package binary artifact.
 	if strings.Contains(jobs["test"], "CI_TEST_BIN_DIR") || strings.Contains(jobs["test"], "download-artifact") {
 		t.Fatal("remaining-go has no shared artifact and must keep the ordinary multi-package Go runner")
+	}
+}
+
+// A shard's tests go to its processes by recorded duration, each test once.
+func TestCISharedBinaryProcessesShareTestsOut(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "testdata"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	table := `{"version":1,"tests":[{"name":"TestLong","durationMillis":900},{"name":"TestA","durationMillis":300},{"name":"TestB","durationMillis":300},{"name":"TestC","durationMillis":300}]}`
+	if err := os.WriteFile(filepath.Join(root, "testdata", "shard_durations.json"), []byte(table), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	share := func(processes, selection string) [][]string {
+		t.Helper()
+		out, err := exec.Command("python3", "-B", "-c", `import json, runpy, sys
+helper = runpy.run_path("ci-test-binary.py")
+processes, _, limit = sys.argv[1].partition("/")
+print(json.dumps(helper["share_out"](["-test.count=1", "-test.run=" + sys.argv[2]], sys.argv[3], int(processes), int(limit or 0))))
+`, processes, selection, root).CombinedOutput()
+		if err != nil {
+			t.Fatalf("share out: %v\n%s", err, out)
+		}
+		var groups [][]string
+		if err := json.Unmarshal(out, &groups); err != nil {
+			t.Fatal(err)
+		}
+		return groups
+	}
+	want := [][]string{{"-test.count=1", "-test.run=^(?:TestLong)$"}, {"-test.count=1", "-test.run=^(?:TestA|TestB|TestC)$"}}
+	if got := share("2", "^(?:TestA|TestB|TestC|TestLong)$"); !reflect.DeepEqual(got, want) {
+		t.Fatalf("two processes: %q, want %q", got, want)
+	}
+	if got := share("4", "^(?:TestNew|TestA)$"); len(got) != 2 {
+		t.Fatalf("two tests in %d processes", len(got))
+	}
+	// With a limit there are as many lists as it takes, the longest first.
+	want = [][]string{{"-test.count=1", "-test.run=^(?:TestC|TestLong)$"}, {"-test.count=1", "-test.run=^(?:TestA|TestNew)$"}, {"-test.count=1", "-test.run=^(?:TestB)$"}}
+	got := share("2/2", "^(?:TestA|TestB|TestC|TestLong|TestNew)$")
+	count := 0
+	for _, group := range got {
+		names := strings.Split(strings.TrimSuffix(strings.TrimPrefix(group[1], "-test.run=^(?:"), ")$"), "|")
+		count += len(names)
+		if len(names) > 2 {
+			t.Errorf("%d tests in one process", len(names))
+		}
+	}
+	if len(got) != 3 || count != 5 || !strings.Contains(got[0][1], "TestLong") {
+		t.Fatalf("two tests per process: %q, want lists like %q", got, want)
+	}
+	// A pattern that is not a list of exact names stays in one process.
+	for _, selection := range []string{"^Test", "^(?:TestA|TestB.*)$", "^(?:TestA)$|^TestB$"} {
+		if got := share("4", selection); len(got) != 1 || got[0][1] != "-test.run="+selection {
+			t.Errorf("%s became %q", selection, got)
+		}
+	}
+	if got := share("1", "^(?:TestA|TestB)$"); len(got) != 1 {
+		t.Errorf("one process became %q", got)
+	}
+}
+
+// When nobody reads the event stream any more, the processes are stopped and
+// the shard fails. It must not wait for a process that can no longer write.
+func TestCISharedBinaryProcessesStopWithTheirReader(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "python3", "-B", "-c", `import runpy
+helper = runpy.run_path("ci-test-binary.py")
+run_together = helper["run_together"]
+run_together.__globals__["converter"] = lambda package, path, flags: ["yes", '{"Action":"output","Test":"TestA","Output":"more"}']
+raise SystemExit(run_together("unused", "fixture", [["a"], ["b"], ["c"]], 2))
+`)
+	stream, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.ReadFull(stream, make([]byte, 100)); err != nil {
+		t.Fatal(err)
+	}
+	stream.Close()
+	if err := cmd.Wait(); ctx.Err() != nil {
+		t.Fatal("the run waits for processes nobody reads from")
+	} else if err == nil {
+		t.Fatal("a run without a reader passed")
 	}
 }

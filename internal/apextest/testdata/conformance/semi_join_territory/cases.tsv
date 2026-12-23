@@ -1,0 +1,10 @@
+case	apex
+aTerr	"List<SObject> r=[SELECT Id FROM Group WHERE RelatedId IN (SELECT Id FROM Territory2)]; System.debug('OBS|ok');"
+dTerr	"try { Database.query('SELECT Id FROM Group WHERE RelatedId IN (SELECT Id FROM Territory2)'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+aTerrRev	"List<SObject> r=[SELECT Id FROM Territory2 WHERE Id IN (SELECT RelatedId FROM Group)]; System.debug('OBS|ok');"
+dTerrRev	"try { Database.query('SELECT Id FROM Territory2 WHERE Id IN (SELECT RelatedId FROM Group)'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+aRole	"List<SObject> r=[SELECT Id FROM Group WHERE RelatedId IN (SELECT Id FROM UserRole)]; System.debug('OBS|ok');"
+dRole	"try { Database.query('SELECT Id FROM Group WHERE RelatedId IN (SELECT Id FROM UserRole)'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+aAcc	"List<SObject> r=[SELECT Id FROM Group WHERE RelatedId IN (SELECT Id FROM Account)]; System.debug('OBS|ok');"
+dAcc	"try { Database.query('SELECT Id FROM Group WHERE RelatedId IN (SELECT Id FROM Account)'); System.debug('OBS|ok'); } catch(Exception e){ System.debug('OBS|'+e.getTypeName()+'|'+e.getMessage()); }"
+aDesc	"System.debug('OBS|'+Group.RelatedId.getDescribe().getReferenceTo());"

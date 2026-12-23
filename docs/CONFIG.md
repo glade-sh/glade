@@ -587,7 +587,7 @@ and points to doctor for evidence. Doctor also scans projects without a
 | `Site.getBaseUrl()`, `Site.login()` and similar | `Sites` |
 | `CurrencyIsoCode`, `FROM CurrencyType`, `FROM DatedConversionRate`, `convertCurrency(` | `MultiCurrency` |
 | Queries, schema references, or typed uses of `Territory2`, `Territory2Model`, `Territory2Type`, territory associations, or `Opportunity.Territory2Id` | Reports Enterprise Territory Management as `not modelled`; no `org.features` line is suggested. |
-| A test class that uses `PermissionSetAssignment` and names a project permission set | `test.permissionSets: [Name]` |
+| A class that reads `PermissionSetAssignment` and names a project permission set that no such class inserts | `test.permissionSets: [Name]` |
 | A SOQL literal for `RecordType.DeveloperName`/`Name`, a direct `FROM RecordType` query with literal `SObjectType` and `DeveloperName`/`Name`, a record type describe-map lookup, or a `UserRole` name lookup whose metadata file is absent | Add matching `recordType-meta.xml` or `.role-meta.xml` metadata to a package directory. |
 | A feature in `config/project-scratch-def.json` | Shows the matching `glade.yml` `org.features` line when mapped, or `not modelled` when unsupported. |
 | A `dependency_missing` diagnostic for an SFDX package dependency | Keep the package under `packageDirectories[].dependencies` and add its containing directory to `project.dependencyPaths`. |
@@ -624,7 +624,8 @@ shown only when the project loader emits that diagnostic; it points to
 declaration in `sfdx-project.json`. Existing `org.features` and
 `test.permissionSets` entries are kept in suggested config blocks. A
 permission-set name counts only when a matching `.permissionset-meta.xml` exists
-in the project.
+in the project. A set that the tests insert themselves is not suggested: with it
+in `test.permissionSets`, that insert fails with `DUPLICATE_VALUE`.
 
 ### Anonymous execution and tests
 

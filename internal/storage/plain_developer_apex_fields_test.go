@@ -7,8 +7,8 @@ import (
 )
 
 func TestSavedFieldInventoryProjectProvenance(t *testing.T) {
-	// The field inventory always includes Id and excludes Category on the
-	// unconfigured org. A captured org shape can explicitly supply Category.
+	// Id is in every inventory, so it needs no provenance. A field the project
+	// declares, such as Category here, is recorded once.
 	d := ObjectDefinition{APIName: "TimeSheetEntry"}
 	RecordConfiguredSavedLookupInputs(&d, []string{"Id", "Custom__c", "Category", "category"})
 	if got := d.Metadata[configuredSavedLookupInputs]; got != ",category," {

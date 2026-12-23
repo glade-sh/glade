@@ -42,7 +42,7 @@ func CheckProjectKnowledgeDataCategories(index typesys.Index, p project.Project,
 		}
 		locator := newSemaSourceLocator(source)
 		for _, literal := range semaSOQLLiterals(source, newSemaCodeSpans(source)) {
-			query, err := soql.Parse(literal.text)
+			query, err := soql.ParseInline(literal.text)
 			if err != nil || query.DataCategoryGroup == "" {
 				continue
 			}

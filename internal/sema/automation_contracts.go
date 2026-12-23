@@ -43,13 +43,12 @@ func semaAutomationTypeMessage(typeName string, model *semaTypeMemberView) strin
 	return ""
 }
 
-func semaAutomationCallTypeMessage(typeName, method string, model *semaTypeMemberView) string {
+func semaAutomationCallTypeMessage(typeName string, model *semaTypeMemberView) string {
 	// Publishing is available only in a Knowledge-enabled org. Static receiver
 	// visibility remains separate from declaring a variable of this type, and
 	// ordinary member resolution still checks the method's argument types.
 	if model != nil && model.state != nil && model.state.base != nil && model.state.base.knowledgeEnabled &&
-		strings.EqualFold(typeName, "KbManagement.PublishingService") &&
-		(strings.EqualFold(method, "publishArticle") || strings.EqualFold(method, "archiveOnlineArticle") || strings.EqualFold(method, "assignDraftArticleTask") || strings.EqualFold(method, "editOnlineArticle")) {
+		strings.EqualFold(typeName, "KbManagement.PublishingService") {
 		return ""
 	}
 	return semaAutomationTypeMessage(typeName, model)
@@ -62,9 +61,9 @@ func semaAutomationChainedTypeMessage(expr ir.Expr, scope irSemaScope, model *se
 		if current.Kind != ir.ExprCall {
 			continue
 		}
-		receiver, method, qualified := splitSemaMethodPath(current.Callee)
+		receiver, _, qualified := splitSemaMethodPath(current.Callee)
 		if !qualified && current.Left != nil && current.Left.Kind == ir.ExprVariable {
-			receiver, method, qualified = current.Left.Name, current.Callee, true
+			receiver, qualified = current.Left.Name, true
 		}
 		if !qualified {
 			continue
@@ -73,7 +72,7 @@ func semaAutomationChainedTypeMessage(expr ir.Expr, scope irSemaScope, model *se
 		if _, scoped := scope.lookup(root); scoped {
 			continue
 		}
-		if message := semaAutomationCallTypeMessage(receiver, method, model); message != "" {
+		if message := semaAutomationCallTypeMessage(receiver, model); message != "" {
 			return message
 		}
 	}
@@ -128,7 +127,7 @@ func (a *Analyzer) semaAutomationCallMessage(receiverType, method string, args [
 	if semaAutomationSourceType(model, receiverType) {
 		return ""
 	}
-	if message := semaAutomationCallTypeMessage(receiverType, method, model); message != "" {
+	if message := semaAutomationCallTypeMessage(receiverType, model); message != "" {
 		return message
 	}
 	if strings.EqualFold(receiverType, "FSL.ScheduleService") {

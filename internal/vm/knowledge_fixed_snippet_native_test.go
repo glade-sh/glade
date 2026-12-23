@@ -33,7 +33,7 @@ System.assertEquals(null,found[0].getSnippet('Title'));
 				}
 				machine := New(nil)
 				machine.SetOrg(&org)
-				machine.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true)}})
+				machine.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}})
 				machine.EnableTestContext()
 				if _, err := machine.Execute(program); err != nil {
 					t.Fatal(err)

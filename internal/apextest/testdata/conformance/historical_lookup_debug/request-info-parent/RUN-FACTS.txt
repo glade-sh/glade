@@ -1,0 +1,7 @@
+# Saved request info parent lookup
+
+The observer and lookup helper ran at matching source APIs in a plain
+Developer scratch org. API 64 reports the object absent. APIs 65–68 write
+null and non-null ParentRequestInfoId values, read all three saved rows
+back and run six query orderings. The source-version describe details are
+in `../../saved_standard_field_inventory/details/org.tsv`.

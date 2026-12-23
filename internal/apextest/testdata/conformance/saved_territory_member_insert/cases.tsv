@@ -1,0 +1,7 @@
+id	route	source	apis
+MemberWithLateEnd	istest	MemberWithLateEnd.apex	62.0 67.0 68.0
+MemberWithNoStart	istest	MemberWithNoStart.apex	62.0 67.0 68.0
+MemberFromTrigger	istest	MemberFromTrigger.apex	68.0
+MemberViaOlderClass	istest	MemberViaOlderClass.apex	68.0
+MemberWithSharing	istest	MemberWithSharing.apex	62.0 67.0 68.0
+MemberWithNullResource	istest	MemberWithNullResource.apex	62.0 67.0 68.0

@@ -1,0 +1,11 @@
+id	route	file	api
+QCS_lit_two_part	istest	QCS_lit_two_part	50.0 66.0 67.0 68.0
+QCS_lit_two_part_assign	istest	QCS_lit_two_part_assign	50.0 66.0 67.0 68.0
+QCS_positions_instanceof	istest	QCS_positions_instanceof	50.0 66.0 67.0 68.0
+QCS_positions_cast	istest	QCS_positions_cast	50.0 66.0 67.0 68.0
+QCS_positions_generic	istest	QCS_positions_generic	50.0 66.0 67.0 68.0
+QCS_positions_extends	istest	QCS_positions_extends	50.0 66.0 67.0 68.0
+QCS_static_receiver	istest	QCS_static_receiver	50.0 66.0 67.0 68.0
+QCSA_lit_two_part	anonymous	QCSA_lit_two_part.apex	50.0 66.0 67.0 68.0
+QCSA_lit_two_part_eq	anonymous	QCSA_lit_two_part_eq.apex	50.0 66.0 67.0 68.0
+QCSA_positions_instanceof	anonymous	QCSA_positions_instanceof.apex	50.0 66.0 67.0 68.0

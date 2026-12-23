@@ -222,6 +222,10 @@ glade_curl /services/data/v65.0/glade/reset/data -X POST
 glade_curl '/services/data/v65.0/glade/reset?scope=users,limits,async' -X POST
 ```
 
+A posted fixture may have up to 6,000,000 bytes: 4,000,000 for your records and
+2,000,000 for the rows of the stock org that every export contains. A larger one
+is answered with 413; load it with `glade db seed`, which has no limit.
+
 `/glade/reset` with no scope performs the full deterministic reset. Scoped resets
 accept path segments, repeated or comma-separated `scope` query parameters, or a
 JSON body with `scope` or `scopes`. Supported scopes are `all`, `data`, `users`,

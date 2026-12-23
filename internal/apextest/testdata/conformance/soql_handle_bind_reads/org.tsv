@@ -1,0 +1,343 @@
+case	api	route	outcome
+agg/locN	50.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/loc	50.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/curN	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/cur	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pagN	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pag	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/qry	50.0	istest	ok/6
+agg/cqy	50.0	istest	System.QueryException:Use query() for non-count queries/3
+grp/locN	50.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/loc	50.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/curN	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/cur	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pagN	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pag	50.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/qry	50.0	istest	ok/6
+grp/cqy	50.0	istest	System.QueryException:Use query() for non-count queries/3
+lock/locN	50.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/loc	50.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/curN	50.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/cur	50.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pagN	50.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pag	50.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/qry	50.0	istest	ok/6
+lock/cqy	50.0	istest	System.QueryException:Use query() for non-count queries/3
+child/locN	50.0	istest	ok/8
+child/loc	50.0	istest	ok/8
+child/curN	50.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/cur	50.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pagN	50.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pag	50.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/qry	50.0	istest	ok/6
+child/cqy	50.0	istest	System.QueryException:Use query() for non-count queries/3
+cnt/locN	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/loc	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/curN	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cur	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pagN	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pag	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/qry	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cqy	50.0	istest	ok/6
+cntLock/locN	50.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/loc	50.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/curN	50.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cur	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pagN	50.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/pag	50.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/qry	50.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cqy	50.0	istest	System.QueryException:Count queries cannot specify row locking/0
+plain/locN	50.0	istest	ok/8
+plain/loc	50.0	istest	ok/8
+plain/curN	50.0	istest	ok/8
+plain/cur	50.0	istest	ok/8
+plain/pagN	50.0	istest	ok/8
+plain/pag	50.0	istest	ok/8
+plain/qry	50.0	istest	ok/6
+plain/cqy	50.0	istest	System.QueryException:Use query() for non-count queries/3
+aggTwo/locN	50.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/12
+agg/locN	57.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/loc	57.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/curN	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/cur	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pagN	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pag	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/qry	57.0	istest	ok/6
+agg/cqy	57.0	istest	System.QueryException:Use query() for non-count queries/3
+grp/locN	57.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/loc	57.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/curN	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/cur	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pagN	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pag	57.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/qry	57.0	istest	ok/6
+grp/cqy	57.0	istest	System.QueryException:Use query() for non-count queries/3
+lock/locN	57.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/loc	57.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/curN	57.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/cur	57.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pagN	57.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pag	57.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/qry	57.0	istest	ok/6
+lock/cqy	57.0	istest	System.QueryException:Use query() for non-count queries/3
+child/locN	57.0	istest	ok/8
+child/loc	57.0	istest	ok/8
+child/curN	57.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/cur	57.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pagN	57.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pag	57.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/qry	57.0	istest	ok/6
+child/cqy	57.0	istest	System.QueryException:Use query() for non-count queries/3
+cnt/locN	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/loc	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/curN	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cur	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pagN	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pag	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/qry	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cqy	57.0	istest	ok/6
+cntLock/locN	57.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/loc	57.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/curN	57.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cur	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pagN	57.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/pag	57.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/qry	57.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cqy	57.0	istest	System.QueryException:Count queries cannot specify row locking/0
+plain/locN	57.0	istest	ok/8
+plain/loc	57.0	istest	ok/8
+plain/curN	57.0	istest	ok/8
+plain/cur	57.0	istest	ok/8
+plain/pagN	57.0	istest	ok/8
+plain/pag	57.0	istest	ok/8
+plain/qry	57.0	istest	ok/6
+plain/cqy	57.0	istest	System.QueryException:Use query() for non-count queries/3
+aggTwo/locN	57.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/12
+agg/locN	62.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/loc	62.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/curN	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/cur	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pagN	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pag	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/qry	62.0	istest	ok/6
+agg/cqy	62.0	istest	System.QueryException:Use query() for non-count queries/3
+grp/locN	62.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/loc	62.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/curN	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/cur	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pagN	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pag	62.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/qry	62.0	istest	ok/6
+grp/cqy	62.0	istest	System.QueryException:Use query() for non-count queries/3
+lock/locN	62.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/loc	62.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/curN	62.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/cur	62.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pagN	62.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pag	62.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/qry	62.0	istest	ok/6
+lock/cqy	62.0	istest	System.QueryException:Use query() for non-count queries/3
+child/locN	62.0	istest	ok/8
+child/loc	62.0	istest	ok/8
+child/curN	62.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/cur	62.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pagN	62.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pag	62.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/qry	62.0	istest	ok/6
+child/cqy	62.0	istest	System.QueryException:Use query() for non-count queries/3
+cnt/locN	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/loc	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/curN	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cur	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pagN	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pag	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/qry	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cqy	62.0	istest	ok/6
+cntLock/locN	62.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/loc	62.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/curN	62.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cur	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pagN	62.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/pag	62.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/qry	62.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cqy	62.0	istest	System.QueryException:Count queries cannot specify row locking/0
+plain/locN	62.0	istest	ok/8
+plain/loc	62.0	istest	ok/8
+plain/curN	62.0	istest	ok/8
+plain/cur	62.0	istest	ok/8
+plain/pagN	62.0	istest	ok/8
+plain/pag	62.0	istest	ok/8
+plain/qry	62.0	istest	ok/6
+plain/cqy	62.0	istest	System.QueryException:Use query() for non-count queries/3
+aggTwo/locN	62.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/12
+agg/locN	66.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/loc	66.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/curN	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/cur	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pagN	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pag	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/qry	66.0	istest	ok/6
+agg/cqy	66.0	istest	System.QueryException:Use query() for non-count queries/3
+grp/locN	66.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/loc	66.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/curN	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/cur	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pagN	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pag	66.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/qry	66.0	istest	ok/6
+grp/cqy	66.0	istest	System.QueryException:Use query() for non-count queries/3
+lock/locN	66.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/loc	66.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/curN	66.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/cur	66.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pagN	66.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pag	66.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/qry	66.0	istest	ok/6
+lock/cqy	66.0	istest	System.QueryException:Use query() for non-count queries/3
+child/locN	66.0	istest	ok/8
+child/loc	66.0	istest	ok/8
+child/curN	66.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/cur	66.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pagN	66.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pag	66.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/qry	66.0	istest	ok/6
+child/cqy	66.0	istest	System.QueryException:Use query() for non-count queries/3
+cnt/locN	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/loc	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/curN	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cur	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pagN	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pag	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/qry	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cqy	66.0	istest	ok/6
+cntLock/locN	66.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/loc	66.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/curN	66.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cur	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pagN	66.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/pag	66.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/qry	66.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cqy	66.0	istest	System.QueryException:Count queries cannot specify row locking/0
+plain/locN	66.0	istest	ok/8
+plain/loc	66.0	istest	ok/8
+plain/curN	66.0	istest	ok/8
+plain/cur	66.0	istest	ok/8
+plain/pagN	66.0	istest	ok/8
+plain/pag	66.0	istest	ok/8
+plain/qry	66.0	istest	ok/6
+plain/cqy	66.0	istest	System.QueryException:Use query() for non-count queries/3
+aggTwo/locN	66.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/12
+agg/locN	67.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/loc	67.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/curN	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/cur	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pagN	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pag	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/qry	67.0	istest	ok/6
+agg/cqy	67.0	istest	System.QueryException:Use query() for non-count queries/6
+grp/locN	67.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/loc	67.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/curN	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/cur	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pagN	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pag	67.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/qry	67.0	istest	ok/6
+grp/cqy	67.0	istest	System.QueryException:Use query() for non-count queries/6
+lock/locN	67.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/loc	67.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/curN	67.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/cur	67.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pagN	67.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pag	67.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/qry	67.0	istest	ok/6
+lock/cqy	67.0	istest	System.QueryException:Use query() for non-count queries/6
+child/locN	67.0	istest	ok/8
+child/loc	67.0	istest	ok/8
+child/curN	67.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/cur	67.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pagN	67.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pag	67.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/qry	67.0	istest	ok/6
+child/cqy	67.0	istest	System.QueryException:Use query() for non-count queries/6
+cnt/locN	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/loc	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/curN	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cur	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pagN	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pag	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/qry	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/cqy	67.0	istest	ok/6
+cntLock/locN	67.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/loc	67.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/curN	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/cur	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pagN	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pag	67.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/qry	67.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cqy	67.0	istest	System.QueryException:Count queries cannot specify row locking/0
+plain/locN	67.0	istest	ok/8
+plain/loc	67.0	istest	ok/8
+plain/curN	67.0	istest	ok/8
+plain/cur	67.0	istest	ok/8
+plain/pagN	67.0	istest	ok/8
+plain/pag	67.0	istest	ok/8
+plain/qry	67.0	istest	ok/6
+plain/cqy	67.0	istest	System.QueryException:Use query() for non-count queries/6
+aggTwo/locN	67.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/12
+agg/locN	68.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/loc	68.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+agg/curN	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/cur	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pagN	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/pag	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+agg/qry	68.0	istest	ok/6
+agg/cqy	68.0	istest	System.QueryException:Use query() for non-count queries/6
+grp/locN	68.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/loc	68.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/6
+grp/curN	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/cur	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pagN	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/pag	68.0	istest	System.QueryException:egate expressions, these are not permitted in cursor queries/3
+grp/qry	68.0	istest	ok/6
+grp/cqy	68.0	istest	System.QueryException:Use query() for non-count queries/6
+lock/locN	68.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/loc	68.0	istest	System.QueryException:You cannot lock records in Batch Apex using FOR UPDATE/3
+lock/curN	68.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/cur	68.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pagN	68.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/pag	68.0	istest	System.QueryException:You cannot lock records with Cursor using FOR UPDATE/3
+lock/qry	68.0	istest	ok/6
+lock/cqy	68.0	istest	System.QueryException:Use query() for non-count queries/6
+child/locN	68.0	istest	ok/8
+child/loc	68.0	istest	ok/8
+child/curN	68.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/cur	68.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pagN	68.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/pag	68.0	istest	System.QueryException:ate relationships, these are not permitted in cursor queries/3
+child/qry	68.0	istest	ok/6
+child/cqy	68.0	istest	System.QueryException:Use query() for non-count queries/6
+cnt/locN	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/loc	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/curN	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/cur	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pagN	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/pag	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/3
+cnt/qry	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/6
+cnt/cqy	68.0	istest	ok/6
+cntLock/locN	68.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/loc	68.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/curN	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/cur	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pagN	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/pag	68.0	istest	System.QueryException:use countQuery() for [select count()...] queries/0
+cntLock/qry	68.0	istest	System.QueryException:Count queries cannot specify row locking/0
+cntLock/cqy	68.0	istest	System.QueryException:Count queries cannot specify row locking/0
+plain/locN	68.0	istest	ok/8
+plain/loc	68.0	istest	ok/8
+plain/curN	68.0	istest	ok/8
+plain/cur	68.0	istest	ok/8
+plain/pagN	68.0	istest	ok/8
+plain/pag	68.0	istest	ok/8
+plain/qry	68.0	istest	ok/6
+plain/cqy	68.0	istest	System.QueryException:Use query() for non-count queries/6
+aggTwo/locN	68.0	istest	System.QueryException:yMore(), use LIMIT to restrict the results to a single batch/12

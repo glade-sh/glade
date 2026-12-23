@@ -1,0 +1,91 @@
+bundle	source_api	type	component	file	line	column	diagnostic
+top-level	50.0	ApexClass	SnBad	SnBad.cls	4	24	Variable does not exist: foo
+top-level	50.0	ApexClass	SnBad	SnBad.cls	5	27	Variable does not exist: foo
+top-level	50.0	ApexClass	SnBad	SnBad.cls	6	24	Variable does not exist: NoSuchField
+top-level	50.0	ApexClass	SnBad	SnBad.cls	7	19	Method does not exist or incorrect signature: void run() from the type Account
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	5	15	Variable does not exist: Name
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	6	16	Variable does not exist: Name
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	7	15	Method does not exist or incorrect signature: void get(String) from the type Account
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	8	11	Method does not exist or incorrect signature: void none() from the type Account
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	10	18	Variable does not exist: Name
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	11	27	Variable does not exist: Name
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	12	27	Variable does not exist: Name
+top-level	50.0	ApexClass	SnMiss	SnMiss.cls	13	14	Method does not exist or incorrect signature: void none() from the type Account
+top-level	62.0	ApexClass	SnBad	SnBad.cls	4	24	Variable does not exist: foo
+top-level	62.0	ApexClass	SnBad	SnBad.cls	5	27	Variable does not exist: foo
+top-level	62.0	ApexClass	SnBad	SnBad.cls	6	24	Variable does not exist: NoSuchField
+top-level	62.0	ApexClass	SnBad	SnBad.cls	7	19	Method does not exist or incorrect signature: void run() from the type Account
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	5	15	Variable does not exist: Name
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	6	16	Variable does not exist: Name
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	7	15	Method does not exist or incorrect signature: void get(String) from the type Account
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	8	11	Method does not exist or incorrect signature: void none() from the type Account
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	10	18	Variable does not exist: Name
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	11	27	Variable does not exist: Name
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	12	27	Variable does not exist: Name
+top-level	62.0	ApexClass	SnMiss	SnMiss.cls	13	14	Method does not exist or incorrect signature: void none() from the type Account
+top-level	68.0	ApexClass	SnBad	SnBad.cls	4	24	Variable does not exist: foo
+top-level	68.0	ApexClass	SnBad	SnBad.cls	5	27	Variable does not exist: foo
+top-level	68.0	ApexClass	SnBad	SnBad.cls	6	24	Variable does not exist: NoSuchField
+top-level	68.0	ApexClass	SnBad	SnBad.cls	7	19	Method does not exist or incorrect signature: void run() from the type Account
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	5	15	Variable does not exist: Name
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	6	16	Variable does not exist: Name
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	7	15	Method does not exist or incorrect signature: void get(String) from the type Account
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	8	11	Method does not exist or incorrect signature: void none() from the type Account
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	10	18	Variable does not exist: Name
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	11	27	Variable does not exist: Name
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	12	27	Variable does not exist: Name
+top-level	68.0	ApexClass	SnMiss	SnMiss.cls	13	14	Method does not exist or incorrect signature: void none() from the type Account
+inner	50.0	ApexClass	SnInOwn	SnInOwn.cls	7	15	Variable does not exist: Name
+inner	50.0	ApexClass	SnInOwn	SnInOwn.cls	8	16	Variable does not exist: Name
+inner	50.0	ApexClass	SnInOwn	SnInOwn.cls	9	11	Method does not exist or incorrect signature: void none() from the type SnInOwn.Account
+inner	50.0	ApexClass	SnInOwn	SnInOwn.cls	11	18	Variable does not exist: Name
+inner	50.0	ApexClass	SnInOwn	SnInOwn.cls	12	14	Method does not exist or incorrect signature: void none() from the type SnInOwn.Account
+inner	62.0	ApexClass	SnInOwn	SnInOwn.cls	7	15	Variable does not exist: Name
+inner	62.0	ApexClass	SnInOwn	SnInOwn.cls	8	16	Variable does not exist: Name
+inner	62.0	ApexClass	SnInOwn	SnInOwn.cls	9	11	Method does not exist or incorrect signature: void none() from the type SnInOwn.Account
+inner	62.0	ApexClass	SnInOwn	SnInOwn.cls	11	18	Variable does not exist: Name
+inner	62.0	ApexClass	SnInOwn	SnInOwn.cls	12	14	Method does not exist or incorrect signature: void none() from the type SnInOwn.Account
+inner	68.0	ApexClass	SnInOwn	SnInOwn.cls	7	15	Variable does not exist: Name
+inner	68.0	ApexClass	SnInOwn	SnInOwn.cls	8	16	Variable does not exist: Name
+inner	68.0	ApexClass	SnInOwn	SnInOwn.cls	9	11	Method does not exist or incorrect signature: void none() from the type SnInOwn.Account
+inner	68.0	ApexClass	SnInOwn	SnInOwn.cls	11	18	Variable does not exist: Name
+inner	68.0	ApexClass	SnInOwn	SnInOwn.cls	12	14	Method does not exist or incorrect signature: void none() from the type SnInOwn.Account
+members	50.0	ApexClass	SrBadClass	SrBadClass.cls	3	17	Illegal assignment from Account to Account
+members	50.0	ApexClass	SrBadClass	SrBadClass.cls	4	16	Illegal assignment from User to String
+members	50.0	ApexClass	SrBadClass	SrBadClass.cls	5	20	Illegal assignment from String to Account.Nm
+members	50.0	ApexClass	SrMiss	SrMiss.cls	3	31	Variable does not exist: Name
+members	50.0	ApexClass	SrMiss	SrMiss.cls	4	24	Method does not exist or incorrect signature: void length() from the type Account.Nm
+members	50.0	ApexClass	SrMiss	SrMiss.cls	5	30	Variable does not exist: LastName
+members	50.0	ApexClass	SrMiss	SrMiss.cls	6	33	Variable does not exist: w
+members	62.0	ApexClass	SrBadClass	SrBadClass.cls	3	17	Illegal assignment from Account to Account
+members	62.0	ApexClass	SrBadClass	SrBadClass.cls	4	16	Illegal assignment from User to String
+members	62.0	ApexClass	SrBadClass	SrBadClass.cls	5	20	Illegal assignment from String to Account.Nm
+members	62.0	ApexClass	SrMiss	SrMiss.cls	3	31	Variable does not exist: Name
+members	62.0	ApexClass	SrMiss	SrMiss.cls	4	24	Method does not exist or incorrect signature: void length() from the type Account.Nm
+members	62.0	ApexClass	SrMiss	SrMiss.cls	5	30	Variable does not exist: LastName
+members	62.0	ApexClass	SrMiss	SrMiss.cls	6	33	Variable does not exist: w
+members	68.0	ApexClass	SrBadClass	SrBadClass.cls	3	17	Illegal assignment from Account to Account
+members	68.0	ApexClass	SrBadClass	SrBadClass.cls	4	16	Illegal assignment from User to String
+members	68.0	ApexClass	SrBadClass	SrBadClass.cls	5	20	Illegal assignment from String to Account.Nm
+members	68.0	ApexClass	SrMiss	SrMiss.cls	3	31	Variable does not exist: Name
+members	68.0	ApexClass	SrMiss	SrMiss.cls	4	24	Method does not exist or incorrect signature: void length() from the type Account.Nm
+members	68.0	ApexClass	SrMiss	SrMiss.cls	5	30	Variable does not exist: LastName
+members	68.0	ApexClass	SrMiss	SrMiss.cls	6	33	Variable does not exist: w
+private-members	50.0	ApexClass	SpMiss	SpMiss.cls	3	25	Variable is not visible: Account.Name
+private-members	50.0	ApexClass	SpMiss	SpMiss.cls	4	15	Variable is not visible: Account.Phone
+private-members	50.0	ApexClass	SpMiss	SpMiss.cls	5	14	Variable is not visible: Account.Phone
+private-members	62.0	ApexClass	SpMiss	SpMiss.cls	3	25	Variable is not visible: Account.Name
+private-members	62.0	ApexClass	SpMiss	SpMiss.cls	4	15	Variable is not visible: Account.Phone
+private-members	62.0	ApexClass	SpMiss	SpMiss.cls	5	14	Variable is not visible: Account.Phone
+private-members	68.0	ApexClass	SpMiss	SpMiss.cls	3	25	Variable is not visible: Account.Name
+private-members	68.0	ApexClass	SpMiss	SpMiss.cls	4	15	Variable is not visible: Account.Phone
+private-members	68.0	ApexClass	SpMiss	SpMiss.cls	5	14	Variable is not visible: Account.Phone
+final-members	50.0	ApexClass	SfMiss	SfMiss.cls	3	11	Final members can only be assigned in their declaration, init blocks, or constructors: Phone
+final-members	50.0	ApexClass	SfMiss	SfMiss.cls	4	11	Variable is not visible: Account.Site
+final-members	50.0	ApexClass	SfMiss	SfMiss.cls	5	17	Final members can only be assigned in their declaration, init blocks, or constructors: Name
+final-members	62.0	ApexClass	SfMiss	SfMiss.cls	3	11	Final members can only be assigned in their declaration, init blocks, or constructors: Phone
+final-members	62.0	ApexClass	SfMiss	SfMiss.cls	4	11	Variable is not visible: Account.Site
+final-members	62.0	ApexClass	SfMiss	SfMiss.cls	5	17	Final members can only be assigned in their declaration, init blocks, or constructors: Name
+final-members	68.0	ApexClass	SfMiss	SfMiss.cls	3	11	Final members can only be assigned in their declaration, init blocks, or constructors: Phone
+final-members	68.0	ApexClass	SfMiss	SfMiss.cls	4	11	Variable is not visible: Account.Site
+final-members	68.0	ApexClass	SfMiss	SfMiss.cls	5	17	Final members can only be assigned in their declaration, init blocks, or constructors: Name

@@ -250,7 +250,7 @@ func semaPlatformEventCallMessage(receiver, method, mode string, args []string, 
 	if !rejected {
 		return ""
 	}
-	return fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type %s", method, strings.Join(args, ","), display)
+	return fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type %s", method, semaVisualforceArgumentTypes(args), display)
 }
 
 func semaPlatformEventCallDiagnostics(typ typesys.TypeSymbol, message string, expr ir.Expr, start, bodyOffset int, source string) []diagnostic.Diagnostic {
@@ -260,6 +260,12 @@ func semaPlatformEventCallDiagnostics(typ typesys.TypeSymbol, message string, ex
 		len(expr.Args) == 1 && strings.EqualFold(expr.Args[0].Callee, "new:FileEvent") &&
 		len(expr.Args[0].Args)+len(expr.Args[0].NamedArgs) == 0
 	if message != reportEventPublishError && message != loginEventPublishError && !scalarFileEvent {
+		// savedCallDiagnostics places a missing method. A receiver with a space
+		// or a line break in it is another error, without a capture here.
+		if name := bodyOffset + expr.Pos; !strings.HasPrefix(message, missingMethodPrefix) && name <= len(source) &&
+			strings.HasSuffix(source[:name], expr.Callee[:strings.LastIndexByte(expr.Callee, '.')+1]) {
+			item = atExpressionToken(typ, item, source, bodyOffset, expr.Pos)
+		}
 		return []diagnostic.Diagnostic{item}
 	}
 	if tokenEnd := semaCallTokenEnd(source, bodyOffset+expr.Pos, "publish"); tokenEnd != 0 {
@@ -268,7 +274,8 @@ func semaPlatformEventCallDiagnostics(typ typesys.TypeSymbol, message string, ex
 	}
 	items := []diagnostic.Diagnostic{item}
 	if typ.File != "" {
-		items = append(items, semaPlatformEventDiagnostic(typ, "Argument must be a Platform Event sObject type.", start, end, source))
+		argument := semaPlatformEventDiagnostic(typ, "Argument must be a Platform Event sObject type.", start, end, source)
+		items = append(items, atExpressionToken(typ, argument, source, bodyOffset, expr.Pos))
 	}
 	return items
 }

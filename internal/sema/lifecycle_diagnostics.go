@@ -113,14 +113,15 @@ func nativeLifecycleDiagnostics(index typesys.Index, diagnostics []diagnostic.Di
 		}
 		// Native inner-type depth errors precede reserved type names. The name
 		// remains reserved in every legal declaration context (Q001-Q004).
-		if d.Code == "APEXPARSE002" && strings.HasPrefix(d.Message, "Identifier name is reserved:") {
+		// A saved class reports both, each at its own position (HoBodyInner).
+		if d.Code == "APEXPARSE002" && strings.HasPrefix(d.Message, "Identifier name is reserved:") && !savedApexType(owner) {
 			for _, typ := range index.Types {
 				depth := typ.NestingDepth
 				if hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
 					depth++
 				}
 				if typ.File == d.File && depth > 1 {
-					d.NativeMessage = "Inner types are not allowed to have inner types"
+					d.NativeMessage = InnerTypeNestingNativeMessage
 					line := typ.Range.Start.Line
 					d.NativeLine = &line
 					break
@@ -224,8 +225,8 @@ func nativeLifecycleDiagnostics(index typesys.Index, diagnostics []diagnostic.Di
 			if strings.Contains(d.Message, "cannot declare a static initializer") {
 				d.NativeMessage = "Inner types are not allowed to have static blocks"
 			}
-			if strings.Contains(d.Message, "nests deeper than one inner level") {
-				d.NativeMessage = "Inner types are not allowed to have inner types"
+			if isInnerTypeNestingDiagnostic(*d) {
+				d.NativeMessage = InnerTypeNestingNativeMessage
 			}
 			if hasModifier(owner.Modifiers, vm.AnonymousClassModifier) {
 				if d.Message == "classes are by default virtual" || d.Message == "Enclosing type for global fields in apex classes must be declared as global" {
@@ -261,7 +262,7 @@ func nativeLifecycleOverrideMessage(model *semaTypeMemberView, owner typesys.Typ
 	if parent, ok := model.lookup(normalizeName(parentName)); ok {
 		for _, inherited := range parent.methods[normalizeName(member.Name)] {
 			inherited = resolvedLifecycleMethod(model, parent.name, inherited)
-			if memberSignatureKey(inherited) == memberSignatureKey(member) {
+			if memberSignatureKey(inherited) == memberSignatureKey(member) && !hasModifier(inherited.Modifiers, "static") {
 				prefix = "Non-virtual, non-abstract methods cannot be overridden: "
 				break
 			}
@@ -297,9 +298,6 @@ func nativeLifecycleMissingMethodMessage(model *semaTypeMemberView, owner typesy
 		}
 	}
 	signature := nativeLifecycleSignature(methodOwner, required)
-	if declaringType, ok := model.lookupName(requirement.owner); ok && declaringType.platform && requirement.sourceKind == "abstract" {
-		signature = nativeLifecycleSignatureWithSeparator(methodOwner, required, ", ")
-	}
 	if requirement.sourceKind == "interface" {
 		for _, implementation := range owner.Members {
 			if implementation.Kind != apexast.DeclarationMethod {
@@ -332,15 +330,11 @@ func nativeLifecycleMissingMethodMessage(model *semaTypeMemberView, owner typesy
 }
 
 func nativeLifecycleSignature(owner string, member typesys.MemberSymbol) string {
-	return nativeLifecycleSignatureWithSeparator(owner, member, ",")
-}
-
-func nativeLifecycleSignatureWithSeparator(owner string, member typesys.MemberSymbol, separator string) string {
 	args := make([]string, len(member.Parameters))
 	for i, p := range member.Parameters {
 		args[i] = p.Type
 	}
-	return fmt.Sprintf("%s %s.%s(%s)", member.Type, owner, member.Name, strings.Join(args, separator))
+	return fmt.Sprintf("%s %s.%s(%s)", member.Type, owner, member.Name, strings.Join(args, ", "))
 }
 
 func nativeIRConstructorDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, display, target string, argTypes []string, namedCount int, ambiguous, platform bool, start, end int, source string) diagnostic.Diagnostic {
@@ -359,9 +353,9 @@ func nativeIRConstructorDiagnostic(typ typesys.TypeSymbol, member typesys.Member
 		}
 	}
 	if ambiguous {
-		d.NativeMessage = "Ambiguous method signature: void <init>(" + strings.Join(args, ",") + ")"
+		d.NativeMessage = "Ambiguous method signature: void <init>(" + strings.Join(args, ", ") + ")"
 	} else {
-		d.NativeMessage = "Constructor not defined: [" + target + "].<Constructor>(" + strings.Join(args, ",") + ")"
+		d.NativeMessage = "Constructor not defined: [" + target + "].<Constructor>(" + strings.Join(args, ", ") + ")"
 	}
 	return d
 }

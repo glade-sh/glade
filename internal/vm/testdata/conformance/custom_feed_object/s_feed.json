@@ -1,0 +1,1 @@
+{"name": "SzFeed", "class": "public class SzFeed { public static void f(String s, Id i, Integer n) { Sfb__Feed x = new Sfb__Feed(); List<Sfb__Feed> l = [SELECT Id, Body, ParentId FROM Sfb__Feed]; } }\n"}

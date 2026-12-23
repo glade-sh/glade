@@ -1,0 +1,870 @@
+apis	class	case	observation
+50 56 60 61 62 67 68	Ag7Text	f5_mixed	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c,D3__c;
+50 56 60 61 62 67 68	Ag7Text	f5_alldenied	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c,D3__c,D4__c,D5__c;
+50 56 60 61 62 67 68	Ag7Text	f6_types	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,DDate__c,DNum__c;
+50 56 60 61 62 67 68	Ag7Text	f5_eq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c,D3__c;
+50 56 60 61 62 67 68	Ag7Text	f5_orderdenied	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f4_orderdesc	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f4_order2	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f3_orderselected	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	f2_orderdenied_unselected	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	f3_limit	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f3_limit_offset	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f2_where_denied	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	f3_where_ok_denied_and	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f3_where_or	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f3_where_nonid	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f3_nowhere	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f1_nonid_where	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	f4_eq_3denied	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c,D3__c;
+50 56 60 61 62 67 68	Ag7Text	f2_where_self	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	f2_where_inlist	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	f3_where_number	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Text	f3_case	QueryException|No such column 'd1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	f3_format	QueryException|Invalid field: 'DNum__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	rel_parent_denied	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 56 60 61 62 67 68	Ag7Text	rel_parent_own_denied	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35IaP__c:PD1__c,PD2__c;V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	rel_parent_ok	ok 1
+50 56 60 61 62 67 68	Ag7Text	rel_deniedlookup	QueryException|No such column 'DParent__c' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 56 60 61 62 67 68	Ag7Text	rel_deniedlookup_name	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 56 60 61 62 67 68	Ag7Text	rel_where	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 56 60 61 62 67 68	Ag7Text	rel_order	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 56 60 61 62 67 68	Ag7Text	rel_object_denied	QueryException|Didn't understand relationship 'XRef__r' in field path|V35IaX__c:Name,XD__c;
+50 56 60 61 62 67 68	Ag7Text	rel_object_denied_ok	QueryException|Didn't understand relationship 'XRef__r' in field path|V35IaX__c:XOk__c;
+50 56 60 61 62 67 68	Ag7Text	rel_semijoin	QueryException|No such column 'D2__c' on entity 'V35Ia__c'|V35Ia__c:D2__c;
+50 56 60 61 62 67 68	Ag7Text	sub_child	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c;
+50 56 60 61 62 67 68	Ag7Text	sub_child_both	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35IaC__c:CD1__c,CD2__c;V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	sub_child_where	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c;
+50 56 60 61 62 67 68	Ag7Text	agg_count_field	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	agg_max	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Text	agg_group	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	agg_group2	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	agg_group_ok_sum_denied	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Text	agg_having	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Text	count_where_denied	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	count_ok	ok 0
+50 56 60 61 62 67 68	Ag7Text	lock_for_update	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	allrows	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	x_object_denied5	QueryException|sObject type 'V35IaX__c' is not supported|V35IaX__c:CreatedDate,Name,XD__c,XOk__c;
+50 56 60 61 62 67 68	Ag7Text	x_object_denied1	QueryException|sObject type 'V35IaX__c' is not supported|
+50 56 60 61 62 67 68	Ag7Text	acct_f6	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue,Description,Phone;
+50 56 60 61 62 67 68	Ag7Text	acct_f4	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue,Phone;
+50 56 60 61 62 67 68	Ag7Text	acct_rel	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue,Description;
+50 56 60 61 62 67 68	Ag7Text	acct_rel2	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue;
+50 56 60 61 62 67 68	Ag7Text	acct_rel_name	QueryException|No such column 'Phone' on entity 'Account'|Account:Phone;
+50 56 60 61 62 67 68	Ag7Text	acct_where	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue;
+50 56 60 61 62 67 68	Ag7Text	acct_ok	ok 1
+50 56 60 61 62 67 68	Ag7Text	opp_f7	QueryException|No such column 'Amount' on entity 'Opportunity'|Opportunity:Amount,LeadSource,NextStep;
+50 56 60 61 62 67 68	Ag7Text	opp_rel	QueryException|No such column 'Amount' on entity 'Opportunity'|Account:AnnualRevenue;Opportunity:Amount;
+50 56 60 61 62 67 68	Ag7Text	opp_rel_deep	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue;
+50 56 60 61 62 67 68	Ag7Text	opp_where	QueryException|No such column 'Amount' on entity 'Opportunity'|Opportunity:Amount;
+50 56 60 61 62 67 68	Ag7Text	opp_f4	QueryException|No such column 'Amount' on entity 'Opportunity'|Opportunity:Amount,Description;
+50 56 60 61 62 67 68	Ag7Text	typeof_when	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue,Description;
+50 56 60 61 62 67 68	Ag7Text	typeof_when_ok	ok 1
+50 56 60 61 62 67 68	Ag7Text	task_f4	QueryException|No such column 'Description' on entity 'Task'|Task:ActivityDate,Description;
+50 56 60 61 62 67 68	Ag7Text	m_where_then_order	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	m_order_select	QueryException|No such column 'D3__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c,D3__c;
+50 56 60 61 62 67 68	Ag7Text	m_rel_before_own	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	m_sub_before_own	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c;V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	m_rel_order_select	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	m_rel_where_own_where	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	m_dup_where_select	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	m_x_name_only	QueryException|sObject type 'V35IaX__c' is not supported|V35IaX__c:Name;
+50 56 60 61 62 67 68	Ag7Text	m_x_where	QueryException|sObject type 'V35IaX__c' is not supported|V35IaX__c:XD__c;
+50 56 60 61 62 67 68	Ag7Text	m_x_order	QueryException|sObject type 'V35IaX__c' is not supported|V35IaX__c:XD__c,XOk__c;
+50 56 60 61 62 67 68	Ag7Text	m_rel_x_where	QueryException|Didn't understand relationship 'XRef__r' in field path|V35IaX__c:XD__c;
+50 56 60 61 62 67 68	Ag7Text	m_denied_lookup_where	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 56 60 61 62 67 68	Ag7Text	m_denied_lookup_parent_denied	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:DParent__c;
+50 56 60 61 62 67 68	Ag7Text	m_agg_count_where	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	m_sub_child_order	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c;
+50 56 60 61 62 67 68	Ag7Text	m_sub_child_parent_field	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	m_antijoin	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|
+50 56 60 61 62 67 68	Ag7Text	m_owner_rel	ok 1
+50 56 60 61 62 67 68	Ag7Text	m_createdby_rel	ok 1
+50 56 60 61 62 67 68	Ag7Text	m_case_rel	QueryException|No such column 'pd1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 56 60 61 62 67 68	Ag7Text	m_child_to_parent_own	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c;V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	g_group_in	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	g_group_in_having	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Text	g_having_count	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	g_where_group	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	g_group_only	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	g_group_only_in	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	g_sum_in	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Text	g_group_in_having_both	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c,DNum__c;
+50 56 60 61 62 67 68	Ag7Text	g_min_two	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DDate__c,DNum__c;
+50 56 60 61 62 67 68	Ag7Text	g_group_two_in	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	g_group_order	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	o_where_group	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	o_where_having	QueryException|No such column 'D2__c' on entity 'V35Ia__c'|V35Ia__c:D2__c,DNum__c;
+50 56 60 61 62 67 68	Ag7Text	o_group_having	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c,D2__c;
+50 56 60 61 62 67 68	Ag7Text	o_where_semi_then_own	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	o_semi_then_where_own	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	o_child_select_where	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c,CD2__c;
+50 56 60 61 62 67 68	Ag7Text	o_child_where_then_order	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35IaC__c:CD1__c;V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Text	o_datefn	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Text	o_count_distinct	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cnt_us	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cnt_uq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cnt_ua	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cnt_gs	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cnt_gq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cnt_nq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cnt_bq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	sum_us	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	sum_uq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	sum_ua	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	sum_gs	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	sum_gq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	sum_nq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	sum_bq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	avg_us	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	avg_uq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	avg_ua	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	avg_gs	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	avg_gq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	avg_nq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	avg_bq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	min_us	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	min_uq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	min_ua	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	min_gs	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	min_gq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	min_nq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	min_bq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	max_us	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	max_uq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	max_ua	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	max_gs	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	max_gq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	max_nq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	max_bq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62 67 68	Ag7Agg	cd_us	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cd_uq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cd_ua	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cd_gs	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cd_gq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cd_nq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cd_bq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	mind_us	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Agg	mind_uq	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Agg	mind_ua	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Agg	mind_gs	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Agg	mind_gq	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Agg	mind_nq	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Agg	mind_bq	QueryException|Invalid field: 'DDate__c'|V35Ia__c:DDate__c;
+50 56 60 61 62 67 68	Ag7Agg	okcnt_us	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	okcnt_uq	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	okcnt_ua	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	okcnt_nq	ok 1 expr0=1
+50 56 60 61 62 67 68	Ag7Agg	okcnt_bq	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	oksum_us	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Agg	oksum_uq	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Agg	oksum_ua	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Agg	oksum_gs	ok 1 Ok1__c=a total=1.0
+50 56 60 61 62 67 68	Ag7Agg	oksum_gq	ok 1 Ok1__c=a total=1.0
+50 56 60 61 62 67 68	Ag7Agg	oksum_nq	ok 1 expr0=1.0
+50 56 60 61 62 67 68	Ag7Agg	oksum_bq	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Agg	cid_us	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	cid_uq	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	cid_ua	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	cid_gs	ok 1 Ok1__c=a total=1
+50 56 60 61 62 67 68	Ag7Agg	cid_gq	ok 1 Ok1__c=a total=1
+50 56 60 61 62 67 68	Ag7Agg	cid_nq	ok 1 expr0=1
+50 56 60 61 62 67 68	Ag7Agg	cid_bq	ok 1 total=1
+50 56 60 61 62 67 68	Ag7Agg	c0_us	ok 1
+50 56 60 61 62 67 68	Ag7Agg	c0_uq	ok 1
+50 56 60 61 62 67 68	Ag7Agg	c0_ua	ok 1
+50 56 60 61 62 67 68	Ag7Agg	cw_us	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cw_uq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cw_ua	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62 67 68	Ag7Agg	cok_us	ok 1
+50 56 60 61 62 67 68	Ag7Agg	cok_uq	ok 1
+50 56 60 61 62 67 68	Ag7Agg	cok_ua	ok 1
+50 56 60 61 62 67 68	Ag7Mode	sel_syss	ok 1
+50 56 60 61 62 67 68	Ag7Mode	sel_sysq	ok 1
+50 56 60 61 62	Ag7Mode	sel_nones	ok 1
+67 68	Ag7Mode	sel_nones	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	sel_noneq	ok 1
+67 68	Ag7Mode	sel_noneq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	sel_seq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7Mode	sel_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	sel_sysa	ok 1
+50 56 60 61 62 67 68	Ag7Mode	whr_syss	ok 1
+50 56 60 61 62 67 68	Ag7Mode	whr_sysq	ok 1
+50 56 60 61 62	Ag7Mode	whr_nones	ok 1
+67 68	Ag7Mode	whr_nones	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	whr_noneq	ok 1
+67 68	Ag7Mode	whr_noneq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	whr_seq	ok 1
+67 68	Ag7Mode	whr_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	whr_sysa	ok 1
+50 56 60 61 62 67 68	Ag7Mode	grp_syss	ok 1 D1__c=d1 c=1
+50 56 60 61 62 67 68	Ag7Mode	grp_sysq	ok 1 D1__c=d1 c=1
+50 56 60 61 62	Ag7Mode	grp_nones	ok 1 D1__c=d1 c=1
+67 68	Ag7Mode	grp_nones	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	grp_noneq	ok 1 D1__c=d1 c=1
+67 68	Ag7Mode	grp_noneq	QueryException|Invalid field: 'D1__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	grp_seq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7Mode	grp_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	grp_sysa	ok 1 D1__c=d1 c=1
+50 56 60 61 62 67 68	Ag7Mode	hav_syss	ok 1 Ok1__c=a c=1
+50 56 60 61 62 67 68	Ag7Mode	hav_sysq	ok 1 Ok1__c=a c=1
+50 56 60 61 62	Ag7Mode	hav_nones	ok 1 Ok1__c=a c=1
+67 68	Ag7Mode	hav_nones	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 56 60 61 62	Ag7Mode	hav_noneq	ok 1 Ok1__c=a c=1
+67 68	Ag7Mode	hav_noneq	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 56 60 61 62	Ag7Mode	hav_seq	ok 1 Ok1__c=a c=1
+67 68	Ag7Mode	hav_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	hav_sysa	ok 1 Ok1__c=a c=1
+50 56 60 61 62 67 68	Ag7Mode	ord_syss	ok 1
+50 56 60 61 62 67 68	Ag7Mode	ord_sysq	ok 1
+50 56 60 61 62	Ag7Mode	ord_nones	ok 1
+67 68	Ag7Mode	ord_nones	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	ord_noneq	ok 1
+67 68	Ag7Mode	ord_noneq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	ord_seq	ok 1
+67 68	Ag7Mode	ord_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	ord_sysa	ok 1
+50 56 60 61 62 67 68	Ag7Mode	rel_syss	ok 1
+50 56 60 61 62 67 68	Ag7Mode	rel_sysq	ok 1
+50 56 60 61 62	Ag7Mode	rel_nones	ok 1
+67 68	Ag7Mode	rel_nones	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 56 60 61 62	Ag7Mode	rel_noneq	ok 1
+67 68	Ag7Mode	rel_noneq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 56 60 61 62	Ag7Mode	rel_seq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7Mode	rel_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	rel_sysa	ok 1
+50 56 60 61 62 67 68	Ag7Mode	kid_syss	ok 1
+50 56 60 61 62 67 68	Ag7Mode	kid_sysq	ok 1
+50 56 60 61 62	Ag7Mode	kid_nones	ok 1
+67 68	Ag7Mode	kid_nones	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c;
+50 56 60 61 62	Ag7Mode	kid_noneq	ok 1
+67 68	Ag7Mode	kid_noneq	QueryException|No such column 'CD1__c' on entity 'V35IaC__c'|V35IaC__c:CD1__c;
+50 56 60 61 62	Ag7Mode	kid_seq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7Mode	kid_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	kid_sysa	ok 1
+50 56 60 61 62 67 68	Ag7Mode	obj_syss	ok 1
+50 56 60 61 62 67 68	Ag7Mode	obj_sysq	ok 1
+50 56 60 61 62	Ag7Mode	obj_nones	ok 1
+67 68	Ag7Mode	obj_nones	QueryException|sObject type 'V35IaX__c' is not supported|V35IaX__c:XD__c;
+50 56 60 61 62	Ag7Mode	obj_noneq	ok 1
+67 68	Ag7Mode	obj_noneq	QueryException|sObject type 'V35IaX__c' is not supported|V35IaX__c:XD__c;
+50 56 60 61 62	Ag7Mode	obj_seq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7Mode	obj_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	obj_sysa	ok 1
+50 56 60 61 62 67 68	Ag7Mode	sum_syss	ok 1 total=2.0
+50 56 60 61 62 67 68	Ag7Mode	sum_sysq	ok 1 total=2.0
+50 56 60 61 62	Ag7Mode	sum_nones	ok 1 total=2.0
+67 68	Ag7Mode	sum_nones	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62	Ag7Mode	sum_noneq	ok 1 total=2.0
+67 68	Ag7Mode	sum_noneq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62	Ag7Mode	sum_seq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7Mode	sum_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	sum_sysa	ok 1 total=2.0
+50 56 60 61 62 67 68	Ag7Mode	max_syss	ok 1 total=2
+50 56 60 61 62 67 68	Ag7Mode	max_sysq	ok 1 total=2
+50 56 60 61 62	Ag7Mode	max_nones	ok 1 total=2
+67 68	Ag7Mode	max_nones	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62	Ag7Mode	max_noneq	ok 1 total=2
+67 68	Ag7Mode	max_noneq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 56 60 61 62	Ag7Mode	max_seq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7Mode	max_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	max_sysa	ok 1 total=2
+50 56 60 61 62 67 68	Ag7Mode	oks_syss	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Mode	oks_sysq	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Mode	oks_nones	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Mode	oks_noneq	ok 1 total=1.0
+50 56 60 61 62	Ag7Mode	oks_seq	ok 1 total=1.0
+67 68	Ag7Mode	oks_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7Mode	oks_sysa	ok 1 total=1.0
+50 56 60 61 62 67 68	Ag7Mode	cnt_sysq	ok 1
+50 56 60 61 62 67 68	Ag7Mode	cnt_syss	ok 1
+50 56 60 61 62	Ag7Mode	cnt_noneq	ok 1
+67 68	Ag7Mode	cnt_noneq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	cnt_nones	ok 1
+67 68	Ag7Mode	cnt_nones	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 56 60 61 62	Ag7Mode	cnt_seq	ok 1
+67 68	Ag7Mode	cnt_seq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 57 60 61 62	Ag7Binds	sum_wb	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7Binds	oksum_wb	ok 1 t=1.0
+50 57 60 61 62	Ag7Binds	hav_wb	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7Binds	okhav_wb	ok 1 Ok1__c=a c=1
+50 57 60 61 62	Ag7Binds	grp_wb	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Binds	okgrp_wb	ok 1 c=1
+50 57 60 61 62	Ag7Binds	roll_wb	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Binds	fmt_wb	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7Binds	okfmt_wb	ok 1
+50 57 60 61 62	Ag7Binds	rel_wb	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 57 60 61 62	Ag7Binds	okrel_wb	ok 1
+50 57 60 61 62	Ag7Binds	relw_wb	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 57 60 61 62	Ag7Binds	semi_wb	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 57 60 61 62	Ag7Binds	oksemi_wb	ok 1
+50 57 60 61 62	Ag7Binds	sel_wb	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Binds	oksel_wb	ok 1
+50 57 60 61 62	Ag7Loc	sum_lq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7Loc	oksum_lq	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+50 57 60 61 62	Ag7Loc	hav_lq	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7Loc	okhav_lq	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+50 57 60 61 62	Ag7Loc	grp_lq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Loc	okgrp_lq	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+50 57 60 61 62	Ag7Loc	roll_lq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Loc	fmt_lq	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7Loc	okfmt_lq	ok 1
+50 57 60 61 62	Ag7Loc	rel_lq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 57 60 61 62	Ag7Loc	okrel_lq	ok 1
+50 57 60 61 62	Ag7Loc	relw_lq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 57 60 61 62	Ag7Loc	semi_lq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 57 60 61 62	Ag7Loc	oksemi_lq	ok 1
+50 57 60 61 62	Ag7Loc	sel_lq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Loc	oksel_lq	ok 1
+50 57 60 61 62	Ag7LocA	sum_la	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7LocA	oksum_la	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+50 57 60 61 62	Ag7LocA	hav_la	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7LocA	okhav_la	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+50 57 60 61 62	Ag7LocA	grp_la	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7LocA	okgrp_la	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+50 57 60 61 62	Ag7LocA	roll_la	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7LocA	fmt_la	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7LocA	okfmt_la	ok 1
+50 57 60 61 62	Ag7LocA	rel_la	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 57 60 61 62	Ag7LocA	okrel_la	ok 1
+50 57 60 61 62	Ag7LocA	relw_la	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+50 57 60 61 62	Ag7LocA	semi_la	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 57 60 61 62	Ag7LocA	oksemi_la	ok 1
+50 57 60 61 62	Ag7LocA	sel_la	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7LocA	oksel_la	ok 1
+50 57 60 61 62	Ag7Admin	sum_us	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7Admin	sum_uq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7Admin	sum_ua	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7Admin	sum_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	sum_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	oksum_us	QueryException|Invalid field: 'OkNum__c'|V35Ia__c:OkNum__c;
+50 57 60 61 62	Ag7Admin	oksum_uq	QueryException|Invalid field: 'OkNum__c'|V35Ia__c:OkNum__c;
+50 57 60 61 62	Ag7Admin	oksum_ua	QueryException|Invalid field: 'OkNum__c'|V35Ia__c:OkNum__c;
+50 57 60 61 62	Ag7Admin	oksum_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	oksum_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	hav_us	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:DNum__c,Ok1__c;
+50 57 60 61 62	Ag7Admin	hav_uq	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:DNum__c,Ok1__c;
+50 57 60 61 62	Ag7Admin	hav_ua	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:DNum__c,Ok1__c;
+50 57 60 61 62	Ag7Admin	hav_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	hav_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	okhav_us	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:Ok1__c,OkNum__c;
+50 57 60 61 62	Ag7Admin	okhav_uq	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:Ok1__c,OkNum__c;
+50 57 60 61 62	Ag7Admin	okhav_ua	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:Ok1__c,OkNum__c;
+50 57 60 61 62	Ag7Admin	okhav_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	okhav_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	grp_us	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	grp_uq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	grp_ua	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	grp_es	ok 1 c=1
+50 57 60 61 62	Ag7Admin	grp_eq	ok 1 c=1
+50 57 60 61 62	Ag7Admin	okgrp_us	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7Admin	okgrp_uq	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7Admin	okgrp_ua	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7Admin	okgrp_es	ok 1 c=1
+50 57 60 61 62	Ag7Admin	okgrp_eq	ok 1 c=1
+50 57 60 61 62	Ag7Admin	roll_us	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	roll_uq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	roll_ua	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	roll_es	ok 2 c=1
+50 57 60 61 62	Ag7Admin	roll_eq	ok 2 c=1
+50 57 60 61 62	Ag7Admin	fmt_us	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7Admin	fmt_uq	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7Admin	fmt_ua	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7Admin	fmt_es	ok 1
+50 57 60 61 62	Ag7Admin	fmt_eq	ok 1
+50 57 60 61 62	Ag7Admin	okfmt_us	QueryException|Invalid field: 'OkNum__c'|
+50 57 60 61 62	Ag7Admin	okfmt_uq	QueryException|Invalid field: 'OkNum__c'|
+50 57 60 61 62	Ag7Admin	okfmt_ua	QueryException|Invalid field: 'OkNum__c'|
+50 57 60 61 62	Ag7Admin	okfmt_es	ok 1
+50 57 60 61 62	Ag7Admin	okfmt_eq	ok 1
+50 57 60 61 62	Ag7Admin	rel_us	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	rel_uq	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	rel_ua	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	rel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	rel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	okrel_us	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:POk__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	okrel_uq	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:POk__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	okrel_ua	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:POk__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	okrel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	okrel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	relw_us	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	relw_uq	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	relw_ua	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	relw_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	relw_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	semi_us	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	semi_uq	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	semi_ua	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	semi_es	ok 0
+50 57 60 61 62	Ag7Admin	semi_eq	ok 0
+50 57 60 61 62	Ag7Admin	oksemi_us	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	oksemi_uq	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	oksemi_ua	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7Admin	oksemi_es	ok 1
+50 57 60 61 62	Ag7Admin	oksemi_eq	ok 1
+50 57 60 61 62	Ag7Admin	sel_us	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	sel_uq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	sel_ua	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7Admin	sel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	sel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	oksel_us	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7Admin	oksel_uq	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7Admin	oksel_ua	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7Admin	oksel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	oksel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7Admin	nm_uq	ok 1
+50 57 60 61 62	Ag7Admin	max_uq	ok 1 t=ia1
+50 57 60 61 62	Ag7Admin	relmax_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	sum_us	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7AdminPs	sum_uq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7AdminPs	sum_ua	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 57 60 61 62	Ag7AdminPs	sum_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	sum_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	oksum_us	QueryException|Invalid field: 'OkNum__c'|V35Ia__c:OkNum__c;
+50 57 60 61 62	Ag7AdminPs	oksum_uq	QueryException|Invalid field: 'OkNum__c'|V35Ia__c:OkNum__c;
+50 57 60 61 62	Ag7AdminPs	oksum_ua	QueryException|Invalid field: 'OkNum__c'|V35Ia__c:OkNum__c;
+50 57 60 61 62	Ag7AdminPs	oksum_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	oksum_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	hav_us	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:DNum__c,Ok1__c;
+50 57 60 61 62	Ag7AdminPs	hav_uq	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:DNum__c,Ok1__c;
+50 57 60 61 62	Ag7AdminPs	hav_ua	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:DNum__c,Ok1__c;
+50 57 60 61 62	Ag7AdminPs	hav_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	hav_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	okhav_us	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:Ok1__c,OkNum__c;
+50 57 60 61 62	Ag7AdminPs	okhav_uq	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:Ok1__c,OkNum__c;
+50 57 60 61 62	Ag7AdminPs	okhav_ua	QueryException|Invalid field: 'Ok1__c'|V35Ia__c:Ok1__c,OkNum__c;
+50 57 60 61 62	Ag7AdminPs	okhav_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	okhav_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	grp_us	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	grp_uq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	grp_ua	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	grp_es	ok 1 c=1
+50 57 60 61 62	Ag7AdminPs	grp_eq	ok 1 c=1
+50 57 60 61 62	Ag7AdminPs	okgrp_us	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7AdminPs	okgrp_uq	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7AdminPs	okgrp_ua	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7AdminPs	okgrp_es	ok 1 c=1
+50 57 60 61 62	Ag7AdminPs	okgrp_eq	ok 1 c=1
+50 57 60 61 62	Ag7AdminPs	roll_us	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	roll_uq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	roll_ua	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	roll_es	ok 2 c=1
+50 57 60 61 62	Ag7AdminPs	roll_eq	ok 2 c=1
+50 57 60 61 62	Ag7AdminPs	fmt_us	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7AdminPs	fmt_uq	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7AdminPs	fmt_ua	QueryException|Invalid field: 'DNum__c'|
+50 57 60 61 62	Ag7AdminPs	fmt_es	ok 1
+50 57 60 61 62	Ag7AdminPs	fmt_eq	ok 1
+50 57 60 61 62	Ag7AdminPs	okfmt_us	QueryException|Invalid field: 'OkNum__c'|
+50 57 60 61 62	Ag7AdminPs	okfmt_uq	QueryException|Invalid field: 'OkNum__c'|
+50 57 60 61 62	Ag7AdminPs	okfmt_ua	QueryException|Invalid field: 'OkNum__c'|
+50 57 60 61 62	Ag7AdminPs	okfmt_es	ok 1
+50 57 60 61 62	Ag7AdminPs	okfmt_eq	ok 1
+50 57 60 61 62	Ag7AdminPs	rel_us	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	rel_uq	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	rel_ua	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	rel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	rel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	okrel_us	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:POk__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	okrel_uq	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:POk__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	okrel_ua	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:POk__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	okrel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	okrel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	relw_us	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	relw_uq	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	relw_ua	QueryException|No such relation 'Parent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	relw_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	relw_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	semi_us	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	semi_uq	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	semi_ua	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	semi_es	ok 0
+50 57 60 61 62	Ag7AdminPs	semi_eq	ok 0
+50 57 60 61 62	Ag7AdminPs	oksemi_us	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	oksemi_uq	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	oksemi_ua	QueryException|No such column 'Parent__c' on entity 'V35Ia__c'|V35Ia__c:Parent__c;
+50 57 60 61 62	Ag7AdminPs	oksemi_es	ok 1
+50 57 60 61 62	Ag7AdminPs	oksemi_eq	ok 1
+50 57 60 61 62	Ag7AdminPs	sel_us	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	sel_uq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	sel_ua	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 57 60 61 62	Ag7AdminPs	sel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	sel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	oksel_us	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7AdminPs	oksel_uq	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7AdminPs	oksel_ua	QueryException|No such column 'Ok1__c' on entity 'V35Ia__c'|V35Ia__c:Ok1__c;
+50 57 60 61 62	Ag7AdminPs	oksel_es	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	oksel_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 57 60 61 62	Ag7AdminPs	nm_uq	ok 1
+50 57 60 61 62	Ag7AdminPs	max_uq	ok 1 t=ia1
+50 57 60 61 62	Ag7AdminPs	relmax_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+63 67 68	Ag7Loc	sum_lq	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+63 67 68	Ag7Loc	oksum_lq	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+63 67 68	Ag7Loc	hav_lq	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+63 67 68	Ag7Loc	okhav_lq	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+63 67 68	Ag7Loc	grp_lq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+63 67 68	Ag7Loc	okgrp_lq	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+63 67 68	Ag7Loc	roll_lq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+63 67 68	Ag7Loc	fmt_lq	QueryException|Invalid field: 'DNum__c'|
+63 67 68	Ag7Loc	okfmt_lq	ok 1
+63 67 68	Ag7Loc	rel_lq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+63 67 68	Ag7Loc	okrel_lq	ok 1
+63 67 68	Ag7Loc	relw_lq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+63 67 68	Ag7Loc	semi_lq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+63 67 68	Ag7Loc	oksemi_lq	ok 1
+63 67 68	Ag7Loc	sel_lq	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+63 67 68	Ag7Loc	oksel_lq	ok 1
+63 67 68	Ag7LocA	sum_la	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+63 67 68	Ag7LocA	oksum_la	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+63 67 68	Ag7LocA	hav_la	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+63 67 68	Ag7LocA	okhav_la	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+63 67 68	Ag7LocA	grp_la	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+63 67 68	Ag7LocA	okgrp_la	QueryException|Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch|
+63 67 68	Ag7LocA	roll_la	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+63 67 68	Ag7LocA	fmt_la	QueryException|Invalid field: 'DNum__c'|
+63 67 68	Ag7LocA	okfmt_la	ok 1
+63 67 68	Ag7LocA	rel_la	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+63 67 68	Ag7LocA	okrel_la	ok 1
+63 67 68	Ag7LocA	relw_la	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35IaP__c:PD1__c;
+63 67 68	Ag7LocA	semi_la	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+63 67 68	Ag7LocA	oksemi_la	ok 1
+63 67 68	Ag7LocA	sel_la	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+63 67 68	Ag7LocA	oksel_la	ok 1
+50 61 62 68	Ag7Dot	dot_par_us	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_par_uq	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_par_ua	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_dpar_us	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:DParent__c;
+50 61 62 68	Ag7Dot	dot_dpar_uq	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:DParent__c;
+50 61 62 68	Ag7Dot	dot_dpar_ua	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35IaP__c:PD1__c;V35Ia__c:DParent__c;
+50 61 62 68	Ag7Dot	dot_xref_us	QueryException|Didn't understand relationship 'XRef__r' in field path|V35IaX__c:XD__c;
+50 61 62 68	Ag7Dot	dot_xref_uq	QueryException|Didn't understand relationship 'XRef__r' in field path|V35IaX__c:XD__c;
+50 61 62 68	Ag7Dot	dot_xref_ua	QueryException|Didn't understand relationship 'XRef__r' in field path|V35IaX__c:XD__c;
+50 61 62 68	Ag7Dot	dot_cnt_us	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_cnt_uq	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_cnt_ua	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_ok_us	ok 1 t=a
+50 61 62 68	Ag7Dot	dot_ok_uq	ok 1 t=a
+50 61 62 68	Ag7Dot	dot_ok_ua	ok 1 t=a
+50 61 62 68	Ag7Dot	dot_dok_us	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 68	Ag7Dot	dot_dok_uq	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 68	Ag7Dot	dot_dok_ua	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 68	Ag7Dot	dot_grp_us	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_grp_uq	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_grp_ua	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;
+50 61 62 68	Ag7Dot	dot_grpo_us	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 61 62 68	Ag7Dot	dot_grpo_uq	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 61 62 68	Ag7Dot	dot_grpo_ua	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 61 62 68	Ag7Dot	dot_sum2_us	QueryException|Invalid field: 'DNum__c'|V35IaP__c:PD1__c;V35Ia__c:DNum__c;
+50 61 62 68	Ag7Dot	dot_sum2_uq	QueryException|Invalid field: 'DNum__c'|V35IaP__c:PD1__c;V35Ia__c:DNum__c;
+50 61 62 68	Ag7Dot	dot_sum2_ua	QueryException|Invalid field: 'DNum__c'|V35IaP__c:PD1__c;V35Ia__c:DNum__c;
+50 61 62 68	Ag7Dot	dot_mix_us	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;V35Ia__c:DNum__c;
+50 61 62 68	Ag7Dot	dot_mix_uq	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;V35Ia__c:DNum__c;
+50 61 62 68	Ag7Dot	dot_mix_ua	QueryException|Invalid field: 'Parent__r.PD1__c'|V35IaP__c:PD1__c;V35Ia__c:DNum__c;
+50 61 62	Ag7Dot	dot_par_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_par_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_dpar_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_dpar_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_xref_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_xref_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_cnt_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_cnt_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_ok_eq	ok 1 t=a
+68	Ag7Dot	dot_ok_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_dok_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_dok_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_grp_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_grp_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_grpo_eq	ok 1 c=1
+68	Ag7Dot	dot_grpo_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_sum2_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_sum2_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7Dot	dot_mix_eq	QueryException|Insufficient permissions: secure query included inaccessible field|
+68	Ag7Dot	dot_mix_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7Se	sel_ses	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 56 60 61 62	Ag7Se	whr_ses	ok 1
+50 56 60 61 62	Ag7Se	grp_ses	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 56 60 61 62	Ag7Se	hav_ses	ok 1 Ok1__c=a c=1
+50 56 60 61 62	Ag7Se	ord_ses	ok 1
+50 56 60 61 62	Ag7Se	rel_ses	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 56 60 61 62	Ag7Se	kid_ses	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 56 60 61 62	Ag7Se	obj_ses	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 56 60 61 62	Ag7Se	sum_ses	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 56 60 61 62	Ag7Se	max_ses	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 56 60 61 62	Ag7Se	oks_ses	ok 1 total=1.0
+50 56 60 61 62	Ag7Se	cnt_ses	ok 1
+50 56 60 61 62	Ag7SeAgg	cnt_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	cnt_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	cnt_gq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	cnt_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	avg_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	avg_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	avg_gq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	avg_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	min_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	min_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	min_gq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	min_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	cd_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	cd_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	cd_gq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	cd_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	mind_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	mind_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	mind_gq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	mind_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	sum_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	sum_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	sum_gq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	sum_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	max_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	max_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	max_gq	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	max_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	okc_q	ok 1 total=1
+67 68	Ag7SeAgg	okc_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	cid_q	ok 1 total=1
+67 68	Ag7SeAgg	cid_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	cid_gq	ok 1 Ok1__c=a total=1
+67 68	Ag7SeAgg	cid_gq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	hav_q	ok 1 Ok1__c=a total=1
+67 68	Ag7SeAgg	hav_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	date_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	date_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	fmt_q	ok 1
+67 68	Ag7SeAgg	fmt_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62 67 68	Ag7SeAgg	lab_q	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 56 60 61 62	Ag7SeAgg	relagg_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	relagg_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	relgrp_q	ok 1 total=1
+67 68	Ag7SeAgg	relgrp_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	relobj_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	relobj_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 56 60 61 62	Ag7SeAgg	rellook_q	QueryException|Insufficient permissions: secure query included inaccessible field|
+67 68	Ag7SeAgg	rellook_q	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62 68	Ag7SeB	np_rel_eq	QueryException|No such column 'Nope__c' on entity 'V35IaP__c'|
+50 61 62 68	Ag7SeB	np_maxrel_eq	QueryException|Invalid field: 'Parent__r.Nope__c'|
+50 61 62 68	Ag7SeB	np_sum_eq	QueryException|Invalid field: 'Nope__c'|
+50 61 62 68	Ag7SeB	np_deep_eq	QueryException|Didn't understand relationship 'Nope__r' in field path|
+50 61 62 68	Ag7SeB	np_sel_eq	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 68	Ag7SeB	np_max_eq	QueryException|Invalid field: 'Nope__c'|
+50 61 62	Ag7SeB	own_max_eq	ok 1 t=User User
+68	Ag7SeB	own_max_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	own_sel_eq	ok 1
+68	Ag7SeB	own_sel_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	own_cnt_eq	ok 1 t=1
+68	Ag7SeB	own_cnt_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	what_cnt_eq	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+68	Ag7SeB	what_cnt_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	what_sel_eq	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+68	Ag7SeB	what_sel_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	what_max_eq	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+68	Ag7SeB	what_max_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	ob_eq	ok 1
+68	Ag7SeB	ob_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	ob_rel	ok 1
+68	Ag7SeB	ob_rel	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	ob_sel	ok 1
+68	Ag7SeB	ob_sel	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeB	ob_grp	ok 1 Ok1__c=a c=1
+68	Ag7SeB	ob_grp	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62 68	Ag7SeB	lab_eq	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 68	Ag7SeB	lab_ok	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 68	Ag7SeB	lab_u	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62	Ag7SeAd	own_max_eq	ok 1 t=User User
+68	Ag7SeAd	own_max_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeAd	own_sel_eq	ok 1
+68	Ag7SeAd	own_sel_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeAd	own_cnt_eq	ok 1 t=1
+68	Ag7SeAd	own_cnt_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeAd	what_cnt_eq	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+68	Ag7SeAd	what_cnt_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeAd	what_sel_eq	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+68	Ag7SeAd	what_sel_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62	Ag7SeAd	what_max_eq	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+68	Ag7SeAd	what_max_eq	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62 68	Ag7SeAd	np_rel_eq	QueryException|No such column 'Nope__c' on entity 'V35IaP__c'|
+50 61 62 68	Ag7SeAd	np_maxrel_eq	QueryException|Invalid field: 'Parent__r.Nope__c'|
+50 61 62 68	Ag7SeAd	np_sum_eq	QueryException|Invalid field: 'Nope__c'|
+50 61 62 68	Ag7SeAd	np_deep_eq	QueryException|Didn't understand relationship 'Nope__r' in field path|
+50 61 62	Ag7Poly	what_type	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+50 61 62	Ag7Poly	who_sel	QueryException|Polymorphic field Who is not supported in query using WITH SECURITY_ENFORCED|
+50 61 62	Ag7Poly	who_type	QueryException|Polymorphic field Who is not supported in query using WITH SECURITY_ENFORCED|
+50 61 62	Ag7Poly	who_cnt	QueryException|Polymorphic field Who is not supported in query using WITH SECURITY_ENFORCED|
+50 61 62	Ag7Poly	what_whr	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+50 61 62	Ag7Poly	what_ord	QueryException|Polymorphic field What is not supported in query using WITH SECURITY_ENFORCED|
+50 61 62	Ag7Poly	who_whr	QueryException|Polymorphic field Who is not supported in query using WITH SECURITY_ENFORCED|
+50 61 62	Ag7Poly	cby_sel	ok 1
+50 61 62	Ag7Poly	lmb_sel	ok 1
+50 61 62	Ag7Poly	typeof	ok 1
+50 61 62	Ag7Poly	what_id	ok 1
+50 61 62	Ag7Poly	w_rel	ok 0
+50 61 62	Ag7Poly	w_relok	ok 1
+50 61 62	Ag7Poly	w_dlook	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 61 62	Ag7Poly	w_xref	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 61 62	Ag7Poly	o_dlook	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 61 62	Ag7Poly	o_xref	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 61 62	Ag7Poly	g_sel	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 61 62	Ag7Poly	g_dlook	QueryException|Insufficient permissions: secure query included inaccessible field|
+50 61 62 67 68	Ag7Np	n_rel	QueryException|No such column 'Nope__c' on entity 'V35IaP__c'|
+50 61 62 67 68	Ag7Np	n_rel_um	QueryException|No such column 'Nope__c' on entity 'V35IaP__c'|
+50 61 62 67 68	Ag7Np	n_rel_se	QueryException|No such column 'Nope__c' on entity 'V35IaP__c'|
+50 61 62 67 68	Ag7Np	n_maxrel	QueryException|Invalid field: 'Parent__r.Nope__c'|
+50 61 62 67 68	Ag7Np	n_maxrel_um	QueryException|Invalid field: 'Parent__r.Nope__c'|
+50 61 62 67 68	Ag7Np	n_maxrel_se	QueryException|Invalid field: 'Parent__r.Nope__c'|
+50 61 62 67 68	Ag7Np	n_sum	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_sum_um	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_sum_se	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_deep	QueryException|Didn't understand relationship 'Nope__r' in field path|
+50 61 62 67 68	Ag7Np	n_deep_um	QueryException|Didn't understand relationship 'Nope__r' in field path|
+50 61 62 67 68	Ag7Np	n_deep_se	QueryException|Didn't understand relationship 'Nope__r' in field path|
+50 61 62 67 68	Ag7Np	n_sel	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_sel_um	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_sel_se	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_max	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_max_um	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_max_se	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_cnt	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_cnt_um	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_cnt_se	QueryException|Invalid field: 'Nope__c'|
+50 61 62 67 68	Ag7Np	n_whr	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_whr_um	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62	Ag7Np	n_whr_se	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+67 68	Ag7Np	n_whr_se	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62 67 68	Ag7Np	n_ord	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_ord_um	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62	Ag7Np	n_ord_se	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+67 68	Ag7Np	n_ord_se	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62 67 68	Ag7Np	n_grp	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_grp_um	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62	Ag7Np	n_grp_se	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+67 68	Ag7Np	n_grp_se	QueryException|WITH SECURITY_ENFORCED is no longer supported, use WITH USER_MODE instead.|
+50 61 62 67 68	Ag7Np	n_mixed	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_mixed_um	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Np	n_mixed_se	QueryException|No such column 'Nope__c' on entity 'V35Ia__c'|
+50 61 62 67 68	Ag7Lab	t_ok	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_sys	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_um	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_denied	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_num	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_date	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_name	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_rel	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Lab	t_pick	ok 3
+50 61 62 67 68	Ag7Lab	t_ua	QueryException|only picklist fields, field history, or platform entity fields (or Record Type Name, Description in the SELECT list) support translation|
+50 61 62 67 68	Ag7Path	c_cur_u	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7Path	c_curok_u	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7Path	c_dl_u	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7Path	c_max_u	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7Path	d_grponly_u	QueryException|No such column 'PDate__c' on entity 'V35IaP__c'|
+50 61 62 67 68	Ag7Path	d_where_u	QueryException|No such column 'PDate__c' on entity 'V35IaP__c'|V35IaP__c:PDate__c;
+50 61 62 67 68	Ag7Path	d_year_u	QueryException|Invalid field: 'Parent__r.PDate__c'|V35IaP__c:PDate__c;
+50 61 62 67 68	Ag7Path	d_yeardl_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	d_yearok_u	ok 1 c=1 y=2026
+50 61 62 67 68	Ag7Path	f_cur_u	QueryException|Invalid field: 'Parent__r.PCur__c'|
+50 61 62 67 68	Ag7Path	f_date_u	QueryException|Invalid field: 'Parent__r.PDate__c'|
+50 61 62 67 68	Ag7Path	f_dl_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	f_id_u	QueryException|Invalid field: 'Parent__r.PNum__c'|
+50 61 62 67 68	Ag7Path	f_max_u	QueryException|Invalid field: 'Parent__r.PNum__c'|V35IaP__c:PNum__c;
+50 61 62 67 68	Ag7Path	f_maxok_u	ok 1 f=4
+50 61 62 67 68	Ag7Path	f_maxown_u	QueryException|Invalid field: 'DNum__c'|V35Ia__c:DNum__c;
+50 61 62 67 68	Ag7Path	f_noal_u	QueryException|No such column 'PNum__c' on entity 'V35IaP__c'|V35IaP__c:PNum__c;
+50 61 62 67 68	Ag7Path	f_num_u	QueryException|Invalid field: 'Parent__r.PNum__c'|
+50 61 62 67 68	Ag7Path	f_numok_u	ok 1
+50 61 62 67 68	Ag7Path	f_own_u	QueryException|Invalid field: 'DNum__c'|
+50 61 62 67 68	Ag7Path	f_x_u	QueryException|Didn't understand relationship 'XRef__r' in field path|
+50 61 62 67 68	Ag7Path	g_both_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	g_dl_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	g_dlid_u	QueryException|No such column 'DParent__c' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	g_own_u	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 61 62 67 68	Ag7Path	g_ownobj_u	QueryException|No such column 'DParent__c' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	g_ownplain_u	QueryException|No such column 'D1__c' on entity 'V35Ia__c'|V35Ia__c:D1__c;
+50 61 62 67 68	Ag7Path	g_par_u	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|
+50 61 62 67 68	Ag7Path	g_parok_u	ok 1 c=1
+50 61 62 67 68	Ag7Path	g_roll_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	g_seldl_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	g_two_u	QueryException|No such column 'PD1__c' on entity 'V35IaP__c'|V35Ia__c:D1__c;
+50 61 62 67 68	Ag7Path	g_x_u	QueryException|Didn't understand relationship 'XRef__r' in field path|
+50 61 62 67 68	Ag7Path	l_dl_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Path	l_pick_u	QueryException|Invalid field: 'Parent__r.PPick__c'|
+50 61 62 67 68	Ag7Path	l_pickok_u	ok 1
+50 61 62 67 68	Ag7Path	t_elsedeep_u	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue;
+50 61 62 67 68	Ag7Path	t_ok_u	ok 1
+50 61 62 67 68	Ag7Path	t_parname_u	ok 1
+50 61 62 67 68	Ag7Path	t_parrev_u	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue;
+50 61 62 67 68	Ag7Path	t_rev_u	QueryException|No such column 'AnnualRevenue' on entity 'Account'|Account:AnnualRevenue;
+50 61 62 67 68	Ag7PathS	c_cur_s	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7PathS	c_curok_s	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7PathS	c_dl_s	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7PathS	c_max_s	QueryException|currency conversion not supported in this organization|
+50 61 62 67 68	Ag7PathS	d_grponly_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	d_where_s	ok 1
+50 61 62 67 68	Ag7PathS	d_year_s	ok 1 c=1 y=2026
+50 61 62 67 68	Ag7PathS	d_yeardl_s	ok 1 c=1 y=2026
+50 61 62 67 68	Ag7PathS	d_yearok_s	ok 1 c=1 y=2026
+50 61 62 67 68	Ag7PathS	f_cur_s	ok 1
+50 61 62 67 68	Ag7PathS	f_date_s	ok 1
+50 61 62 67 68	Ag7PathS	f_dl_s	ok 1
+50 61 62 67 68	Ag7PathS	f_id_s	ok 1
+50 61 62 67 68	Ag7PathS	f_max_s	ok 1 f=3
+50 61 62 67 68	Ag7PathS	f_maxok_s	ok 1 f=4
+50 61 62 67 68	Ag7PathS	f_maxown_s	ok 1 f=2
+50 61 62 67 68	Ag7PathS	f_noal_s	ok 1
+50 61 62 67 68	Ag7PathS	f_num_s	ok 1
+50 61 62 67 68	Ag7PathS	f_numok_s	ok 1
+50 61 62 67 68	Ag7PathS	f_own_s	ok 1
+50 61 62 67 68	Ag7PathS	f_x_s	ok 1
+50 61 62 67 68	Ag7PathS	g_both_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_dl_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_dlid_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_own_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_ownobj_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_ownplain_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_par_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_parok_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_roll_s	ok 2 c=1
+50 61 62 67 68	Ag7PathS	g_seldl_s	ok 1 POk__c=a c=1
+50 61 62 67 68	Ag7PathS	g_two_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	g_x_s	ok 1 c=1
+50 61 62 67 68	Ag7PathS	l_dl_s	ok 1
+50 61 62 67 68	Ag7PathS	l_pick_s	ok 1
+50 61 62 67 68	Ag7PathS	l_pickok_s	ok 1
+50 61 62 67 68	Ag7PathS	t_elsedeep_s	ok 1
+50 61 62 67 68	Ag7PathS	t_ok_s	ok 1
+50 61 62 67 68	Ag7PathS	t_parname_s	ok 1
+50 61 62 67 68	Ag7PathS	t_parrev_s	ok 1
+50 61 62 67 68	Ag7PathS	t_rev_s	ok 1
+50 61 62 67 68	Ag7Mc	c_bare_u	QueryException|No such column 'PCur__c' on entity 'V35IaP__c'|V35IaP__c:PCur__c;
+50 61 62 67 68	Ag7Mc	c_cur_u	QueryException|Invalid field: 'Parent__r.PCur__c'|
+50 61 62 67 68	Ag7Mc	c_curok_u	ok 1
+50 61 62 67 68	Ag7Mc	c_dl_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Mc	c_fmt_u	QueryException|Invalid field: 'Parent__r.PCur__c'|
+50 61 62 67 68	Ag7Mc	c_fmtmax_u	QueryException|unexpected token: '('|
+50 61 62 67 68	Ag7Mc	c_max_u	QueryException|Invalid field: 'Parent__r.PCur__c'|V35IaP__c:PCur__c;
+50 61 62 67 68	Ag7Mc	c_own_u	QueryException|Invalid field: 'DCur__c'|
+50 61 62 67 68	Ag7Mc	d_dayonly_u	ok 1 c=1
+50 61 62 67 68	Ag7Mc	d_dlwhere_u	QueryException|No such relation 'DParent__r' on entity 'V35Ia__c'|V35Ia__c:DParent__c;
+50 61 62 67 68	Ag7Mc	d_owngrp_u	QueryException|No such column 'DDate__c' on entity 'V35Ia__c'|V35Ia__c:DDate__c;
+50 61 62 67 68	Ag7Mc	d_ownwhere_u	QueryException|No such column 'DDate__c' on entity 'V35Ia__c'|V35Ia__c:DDate__c;
+50 61 62 67 68	Ag7Mc	d_tz_u	ok 1 c=1 y=2026-12-23 00:00:00
+50 61 62 67 68	Ag7Mc	f_ownbare_u	QueryException|No such column 'DNum__c' on entity 'V35Ia__c'|V35Ia__c:DNum__c;
+50 61 62 67 68	Ag7Mc	l_own_u	QueryException|Invalid field: 'DPick__c'|
+50 61 62 67 68	Ag7Mc	l_ownagg_u	QueryException|Invalid field: 'DPick__c'|V35Ia__c:DPick__c;
+50 61 62 67 68	Ag7Mc	t_else_u	ok 1
+50 61 62 67 68	Ag7McS	c_bare_s	ok 1
+50 61 62 67 68	Ag7McS	c_cur_s	ok 1
+50 61 62 67 68	Ag7McS	c_curok_s	ok 1
+50 61 62 67 68	Ag7McS	c_dl_s	ok 1
+50 61 62 67 68	Ag7McS	c_fmt_s	ok 1
+50 61 62 67 68	Ag7McS	c_fmtmax_s	QueryException|unexpected token: '('|
+50 61 62 67 68	Ag7McS	c_max_s	ok 1 f=5.00
+50 61 62 67 68	Ag7McS	c_own_s	ok 1
+50 61 62 67 68	Ag7McS	d_dayonly_s	ok 1 c=1
+50 61 62 67 68	Ag7McS	d_dlwhere_s	ok 1
+50 61 62 67 68	Ag7McS	d_owngrp_s	ok 1 c=1
+50 61 62 67 68	Ag7McS	d_ownwhere_s	ok 1
+50 61 62 67 68	Ag7McS	d_tz_s	ok 1 c=1 y=2026-12-23 00:00:00
+50 61 62 67 68	Ag7McS	f_ownbare_s	ok 1
+50 61 62 67 68	Ag7McS	l_own_s	ok 1
+50 61 62 67 68	Ag7McS	l_ownagg_s	ok 1 c=1 f=one
+50 61 62 67 68	Ag7McS	t_else_s	ok 1

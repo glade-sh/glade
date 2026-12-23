@@ -1,0 +1,13 @@
+id	route	file	api
+ITP_ClassPrivate	istest	ItpClassPrivateTest	50.0 58.0 66.0 67.0 68.0
+ITP_ClassBare	istest	ItpClassBareTest	50.0 58.0 66.0 67.0 68.0
+ITP_ClassTwoMods	istest	ItpClassTwoModsTest	50.0 58.0 66.0 67.0 68.0
+ITP_Interface	istest	ItpInterfaceTest	50.0 58.0 66.0 67.0 68.0
+ITP_Enum	istest	ItpEnumTest	50.0 58.0 66.0 67.0 68.0
+ITP_SplitLine	istest	ItpSplitLineTest	50.0 58.0 66.0 67.0 68.0
+ITP_Annotated	istest	ItpAnnotatedTest	50.0 58.0 66.0 67.0 68.0
+ITP_Comment	istest	ItpCommentTest	50.0 58.0 66.0 67.0 68.0
+ITP_TwoDeep	istest	ItpTwoDeepTest	50.0 58.0 66.0 67.0 68.0
+ITP_ThreeDeep	istest	ItpThreeDeepTest	50.0 58.0 66.0 67.0 68.0
+ITP_StaticMod	istest	ItpStaticModTest	50.0 58.0 66.0 67.0 68.0
+ITP_ProtectedMod	istest	ItpProtectedModTest	50.0 58.0 66.0 67.0 68.0

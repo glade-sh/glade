@@ -210,6 +210,11 @@ func (vm *VM) addHeapCollectionSlots(owner Value, items []Value) {
 		vm.heapChanged = vm.heapWindow
 	}
 	if vm.heapAccount == nil || !vm.heapAccount.tracks(owner) {
+		if vm.hb.valid {
+			for _, item := range items {
+				vm.heapBoundGrow(owner, heapSlotSize, Value{}, item)
+			}
+		}
 		return
 	}
 	for _, item := range items {
@@ -236,6 +241,13 @@ func (vm *VM) setHeapMapEntry(owner Value, key string, item Value) (Value, bool)
 	previous, exists := owner.Map[key]
 	owner.Map[key] = item
 	if vm.heapAccount == nil {
+		if vm.hb.valid {
+			structural := 0
+			if !exists {
+				structural = heapMapEntrySize + heapMapKeySize(key)
+			}
+			vm.heapBoundGrow(owner, structural, previous, item)
+		}
 		vm.heapChanged = vm.heapWindow
 		return previous, exists
 	}

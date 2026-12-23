@@ -1,0 +1,20 @@
+Salesforce native run
+
+Source API versions: 50.0, 54.0, 58.0, 62.0, 67.0, 68.0 (rows kept: 50.0, 62.0, 68.0)
+Route: anonymous
+Captured at: 2026-12-22T23:27Z, Developer Edition scratch org, no features, deleted.
+
+Each row is one object of the sorted global describe. heapGrowth is the heap
+reading after minus before held.add(token.getDescribe()), held being a list.
+textLength adds the lengths of getLabel, getLabelPlural, getKeyPrefix,
+getAssociateEntityType and getAssociateParentEntity, 0 for null. The script
+reads the names in runs of 200. The first add of a run is 8 bytes larger, for
+the storage of the list.
+
+heapGrowth is 36 + textLength (32 and a 4-byte list slot) for every object but
+the first of a run, and PaymentMethod and its three implementations, which also
+keep the text of getImplementedBy or getImplementsInterfaces.
+
+The texts themselves are in internal/storage/seeddata/
+standard_object_describe_identity.tsv. They are equal at every version. 120
+objects are listed in a test only; their texts come from a run in a test.

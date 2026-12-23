@@ -54,11 +54,46 @@ func withSharingDeclarationDiagnostics(file File, source string) File {
 				break
 			}
 		}
-		if !replaced {
+		if !replaced && !sharingPairInNestedInnerType(file.Declarations, native) {
 			file.Diagnostics = append(file.Diagnostics, native)
 		}
 	}
 	return file
+}
+
+// sharingPairInNestedInnerType reports whether d is the with/without sharing
+// pair error on a parsed class declared inside an inner type. Salesforce
+// reports only "Inner types are not allowed to have inner types" there, at
+// depth 2, and nothing at depth 3; sema reports that error.
+//
+//	NATIVE depth-two-sharing-pair-single-error inner_type_nesting_modifiers/org.tsv:5-7 istest 45,58,68
+//	NATIVE depth-three-sharing-pair-no-error inner_type_nesting_modifiers/org.tsv:8-10 istest 45,58,68
+//
+// The inherited/with pair and the class-first form have no row and keep
+// their parse errors.
+func sharingPairInNestedInnerType(declarations []Declaration, d diagnostic.Diagnostic) bool {
+	if d.Message != "withSharing classes cannot be withoutSharing" || d.Range == nil {
+		return false
+	}
+	offset := d.Range.Start.Offset
+	var walk func(items []Declaration, depth int) bool
+	walk = func(items []Declaration, depth int) bool {
+		for _, item := range items {
+			if item.Kind != DeclarationClass && item.Kind != DeclarationInterface && item.Kind != DeclarationEnum {
+				continue
+			}
+			if offset < item.Range.Start.Offset || offset >= item.Range.End.Offset {
+				continue
+			}
+			if item.BodyRange == nil || offset < item.BodyRange.Start.Offset {
+				// The pair is in this declaration's own header.
+				return depth >= 2 && item.Kind == DeclarationClass
+			}
+			return walk(item.Members, depth+1)
+		}
+		return false
+	}
+	return walk(declarations, 0)
 }
 
 // sharingDeclarationCandidate reports whether sharingDeclarationPattern's

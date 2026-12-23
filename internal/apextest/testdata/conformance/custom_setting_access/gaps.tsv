@@ -1,0 +1,105 @@
+class	method	fact	apis
+SeHier	h00	enforced	50.0 51.0 52.0 53.0
+SeHier	h00	idUserMode	50.0 51.0 52.0 53.0
+SeHier	h00	stripCreate	50.0 51.0 52.0 53.0
+SeHier	h00	stripRead	50.0 51.0 52.0 53.0
+SeHier	h00	updateUser	50.0 51.0 52.0 53.0
+SeHier	h00	userMode	50.0 51.0 52.0 53.0
+SeHier	h01	enforced	50.0 51.0 52.0 53.0
+SeHier	h01	idUserMode	50.0 51.0 52.0 53.0
+SeHier	h01	stripCreate	50.0 51.0 52.0 53.0
+SeHier	h01	stripRead	50.0 51.0 52.0 53.0
+SeHier	h01	updateUser	50.0 51.0 52.0 53.0
+SeHier	h01	userMode	50.0 51.0 52.0 53.0
+SeHier	h02	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h02	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h03	enforced	50.0 51.0 52.0 53.0
+SeHier	h03	idUserMode	50.0 51.0 52.0 53.0
+SeHier	h03	stripCreate	50.0 51.0 52.0 53.0
+SeHier	h03	stripRead	50.0 51.0 52.0 53.0
+SeHier	h03	updateUser	50.0 51.0 52.0 53.0
+SeHier	h03	userMode	50.0 51.0 52.0 53.0
+SeHier	h04	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h04	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h05	enforced	50.0 51.0 52.0 53.0
+SeHier	h05	idUserMode	50.0 51.0 52.0 53.0
+SeHier	h05	stripCreate	50.0 51.0 52.0 53.0
+SeHier	h05	stripRead	50.0 51.0 52.0 53.0
+SeHier	h05	updateUser	50.0 51.0 52.0 53.0
+SeHier	h05	userMode	50.0 51.0 52.0 53.0
+SeHier	h06	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h06	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h07	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h07	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h09	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h09	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h10	enforced	50.0 51.0 52.0 53.0
+SeHier	h10	idUserMode	50.0 51.0 52.0 53.0
+SeHier	h10	stripCreate	50.0 51.0 52.0 53.0
+SeHier	h10	stripRead	50.0 51.0 52.0 53.0
+SeHier	h10	updateUser	50.0 51.0 52.0 53.0
+SeHier	h10	userMode	50.0 51.0 52.0 53.0
+SeHier	h11	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h11	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h12	enforced	50.0 51.0 52.0 53.0
+SeHier	h12	idUserMode	50.0 51.0 52.0 53.0
+SeHier	h12	stripCreate	50.0 51.0 52.0 53.0
+SeHier	h12	stripRead	50.0 51.0 52.0 53.0
+SeHier	h12	updateUser	50.0 51.0 52.0 53.0
+SeHier	h12	userMode	50.0 51.0 52.0 53.0
+SeHier	h13	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h13	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h15	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeHier	h15	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l00	enforced	50.0 51.0 52.0 53.0
+SeList	l00	idUserMode	50.0 51.0 52.0 53.0
+SeList	l00	stripCreate	50.0 51.0 52.0 53.0
+SeList	l00	stripRead	50.0 51.0 52.0 53.0
+SeList	l00	updateUser	50.0 51.0 52.0 53.0
+SeList	l00	userMode	50.0 51.0 52.0 53.0
+SeList	l01	enforced	50.0 51.0 52.0 53.0
+SeList	l01	idUserMode	50.0 51.0 52.0 53.0
+SeList	l01	stripCreate	50.0 51.0 52.0 53.0
+SeList	l01	stripRead	50.0 51.0 52.0 53.0
+SeList	l01	updateUser	50.0 51.0 52.0 53.0
+SeList	l01	userMode	50.0 51.0 52.0 53.0
+SeList	l02	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l02	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l03	enforced	50.0 51.0 52.0 53.0
+SeList	l03	idUserMode	50.0 51.0 52.0 53.0
+SeList	l03	stripCreate	50.0 51.0 52.0 53.0
+SeList	l03	stripRead	50.0 51.0 52.0 53.0
+SeList	l03	updateUser	50.0 51.0 52.0 53.0
+SeList	l03	userMode	50.0 51.0 52.0 53.0
+SeList	l04	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l04	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l05	enforced	50.0 51.0 52.0 53.0
+SeList	l05	idUserMode	50.0 51.0 52.0 53.0
+SeList	l05	stripCreate	50.0 51.0 52.0 53.0
+SeList	l05	stripRead	50.0 51.0 52.0 53.0
+SeList	l05	updateUser	50.0 51.0 52.0 53.0
+SeList	l05	userMode	50.0 51.0 52.0 53.0
+SeList	l06	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l06	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l07	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l07	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l09	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l09	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l10	enforced	50.0 51.0 52.0 53.0
+SeList	l10	idUserMode	50.0 51.0 52.0 53.0
+SeList	l10	stripCreate	50.0 51.0 52.0 53.0
+SeList	l10	stripRead	50.0 51.0 52.0 53.0
+SeList	l10	updateUser	50.0 51.0 52.0 53.0
+SeList	l10	userMode	50.0 51.0 52.0 53.0
+SeList	l11	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l11	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l12	enforced	50.0 51.0 52.0 53.0
+SeList	l12	idUserMode	50.0 51.0 52.0 53.0
+SeList	l12	stripCreate	50.0 51.0 52.0 53.0
+SeList	l12	stripRead	50.0 51.0 52.0 53.0
+SeList	l12	updateUser	50.0 51.0 52.0 53.0
+SeList	l12	userMode	50.0 51.0 52.0 53.0
+SeList	l13	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l13	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l15	deleteUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+SeList	l15	insertUser	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0

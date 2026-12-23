@@ -1,0 +1,8 @@
+capture: capd1 (lane D1), 2026-12-21, sf project deploy start --dry-run, one scratch org, deleted after the run
+apis: 50.0 62.0 68.0 (source API and class API are the same); the rows of the three APIs are identical
+org: plain Developer scratch org (no features, no settings). Contact has no field Nope__c or ContactId.
+bundles: Hb* Hc* Hd* (miss8), He* (mi1, mi2), Hn* (mi8)
+rows: every problem of every component in the project
+left out, answered by other rules or not modelled yet: a query with two LIMIT clauses or clauses in the wrong order and no subselect, a valid child query whose semi-join has a LIMIT, AND NOT without parentheses, an AND with no condition after it, FOR VIEW after the subselect, a field initializer that is not complete, a subselect in a trigger, and a column or type problem of the query that is left
+left out as well: HeR04 (a query in an if branch before its else), HeR14 (a query in do without braces) and HeV11 (a query in the selector of a switch); the parser there also loses the statement around the query
+left out as well: HeV08 (a query as the value of a bind, IN :[SELECT ...]); the SOQL parser does not read that bind yet

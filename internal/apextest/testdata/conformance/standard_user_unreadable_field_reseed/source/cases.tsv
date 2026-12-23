@@ -1,0 +1,3 @@
+id	route	file	api
+su_seeded_fls_rows	anonymous	synth_su_seeded_fls_rows.apex	50.0 62.0 68.0
+su_seeded_fls_runas	istest	SynthSuSeededFlsTest	50.0 62.0 68.0

@@ -37,7 +37,7 @@ func (err *UIActionError) StackTraceString() string {
 	for _, frame := range runtime.Stack {
 		line := apexStackFrameSymbol(frame.Symbol)
 		if frame.Line > 0 {
-			line += fmt.Sprintf(": line %d", frame.Line)
+			line += fmt.Sprintf(": line %d", frame.Line-frame.trimmedLines)
 			if frame.Column > 0 {
 				column := frame.Column
 				if strings.HasPrefix(line, "Class.") {

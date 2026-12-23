@@ -306,9 +306,9 @@ public class Child extends Base {
 // Native AO rows reject an abstract implementation without override at API
 // 62.0 (R001-R003, R007, R012) and 65.0 (R007, R012) on both routes. No named
 // explicit-access row exists at 63.0 or 64.0; the anonymous default-access
-// R006/R010 rows reject there. No row exists below 62.0, so 61.0 keeps the
-// exemption.
-func TestInheritanceContractsRequireAbstractImplementationOverrideFromAPIVersion62(t *testing.T) {
+// R006/R010 rows reject there. HoMustConc and FoMust2
+// (testdata/conformance/declaration_errors) reject at every version from 50.0.
+func TestInheritanceContractsRequireAbstractImplementationOverride(t *testing.T) {
 	files := map[string]string{
 		"Base.cls": `
 public abstract class Base {
@@ -325,7 +325,8 @@ public class Child extends Base {
 		apiVersion string
 		wantReject bool
 	}{
-		{apiVersion: "61.0", wantReject: false},
+		{apiVersion: "50.0", wantReject: true},
+		{apiVersion: "61.0", wantReject: true},
 		{apiVersion: "62.0", wantReject: true},
 		{apiVersion: "64.0", wantReject: true},
 		{apiVersion: "65.0", wantReject: true},

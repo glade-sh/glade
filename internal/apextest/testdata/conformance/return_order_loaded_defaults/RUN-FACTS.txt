@@ -1,0 +1,33 @@
+family: return_order_loaded_defaults
+org: fresh scratch org, edition Developer, no features, deleted after each run
+sf: @salesforce/cli/2.160.6
+script: capture-v7, rename mode (each class ran as a per-version copy at the row API)
+
+run 1
+started: 2026-12-19T05:46:40Z
+finished: 2026-12-19T05:48:20Z
+apis: 50.0 60.0 66.0 67.0 68.0
+routes: istest anonymous
+org.tsv lines 2-12
+source revision 1: RtoLoadedInsertTest used typed `new ProductServiceCampaignItem()`
+  in campaignItemPlainEmpty and no absent-type guard in loaded(). It did not
+  compile at 50.0 (line 2: Invalid type: ProductServiceCampaignItem).
+RtoAnon (lines 10-12) ran anonymous.apex. Residue tainted:unchecked-dml:2 marks
+  the Account and ReturnOrder rows the script inserted and committed; the
+  observations are the debug lines of that run.
+
+run 2 (repair of line 2)
+started: 2026-12-19T05:50:12Z
+finished: 2026-12-19T05:50:48Z
+apis: 50.0 55.0
+routes: istest
+org.tsv lines 13-14
+source revision 2: the committed force-app sources. loaded() and plain() look the
+  type up through Schema.getGlobalDescribe() and return 'absent' when the type
+  does not exist at the row API. campaignItemPlainEmpty uses dynamic newSObject().
+
+reading the rows
+Each istest outcome lists every test method as Pass, or as Fail with its
+assertion message. The assertions hold the values Glade returned before the
+capture, so a Fail message carries the native value after "Actual:".
+Record ids print as ID.

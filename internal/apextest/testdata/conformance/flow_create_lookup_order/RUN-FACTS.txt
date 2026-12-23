@@ -1,0 +1,20 @@
+Salesforce native run
+
+Captured: 2026-12-19T00:31:04Z to 00:32:13Z
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest method, default single-row insert
+Org: scratch Developer org on the campaign Dev Hub, deleted after the run
+Mode: rename. The test class ran as a per-version copy at each API. The
+flows are API 68.0.
+
+Two active after-save record-triggered flows on Contact create, each
+filtered on its own LastName, run a Create Records element for a Contact
+that sets AccountId and ReportsToId to $Record.OwnerId, a User id.
+PairCreateOne assigns ReportsToId first; PairCreateTwo assigns AccountId
+first. The probe inserts one Contact per flow and reads the field label
+between "create records: " and ": id value of incorrect type" in the
+DmlException message. It asserts FIELD_INTEGRITY_EXCEPTION: Account ID for
+both. The probe passed at every API: the reported field does not follow the
+assignment order.
+
+No Apex trigger is deployed.

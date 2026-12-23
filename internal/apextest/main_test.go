@@ -7,6 +7,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -24,6 +25,10 @@ func TestMain(m *testing.M) {
 		os.Exit(2)
 	}
 	code := m.Run()
+	if stale := storage.StaleSharedDefinition(); stale != "" {
+		fmt.Fprintf(os.Stderr, "apextest: a test changed the shared definition %s\n", stale)
+		code = 1
+	}
 	removeSharedDiskRuntimeIsolation()
 	os.Exit(code)
 }

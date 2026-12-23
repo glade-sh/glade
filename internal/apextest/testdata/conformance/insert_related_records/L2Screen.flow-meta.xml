@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <screens><name>Scr</name><label>Scr</label><locationX>50</locationX><locationY>50</locationY><allowBack>true</allowBack><allowFinish>true</allowFinish><allowPause>false</allowPause><fields><name>T</name><fieldText>hi</fieldText><fieldType>DisplayText</fieldType></fields><showFooter>true</showFooter><showHeader>true</showHeader></screens>
+    <interviewLabel>L2Screen</interviewLabel>
+    <label>L2Screen</label>
+    <processType>Flow</processType>
+    <start><locationX>10</locationX><locationY>10</locationY><connector><targetReference>Scr</targetReference></connector></start>
+    <status>Active</status>
+</Flow>

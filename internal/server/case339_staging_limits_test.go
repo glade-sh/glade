@@ -51,7 +51,7 @@ func TestCase339ReviewRouteStagingLimits(t *testing.T) {
 			{"POST", prefix + "/composite/batch", "", maxLocalRequestBodyBytes},
 			{"POST", prefix + "/glade/db-manager/objects/Account/records", "", maxLocalRequestBodyBytes},
 			{"PATCH", prefix + "/glade/db-manager/objects/Account/records/123", "", maxLocalRequestBodyBytes},
-			{"POST", prefix + "/glade/fixture", "", maxLocalRequestBodyBytes},
+			{"POST", prefix + "/glade/fixture", "", maxFixtureRequestBodyBytes},
 			{"POST", prefix + "/glade/reset", "", maxLocalRequestBodyBytes},
 			{"POST", prefix + "/tooling/executeAnonymous", "", maxLocalRequestBodyBytes},
 			{"PUT", prefix + "/jobs/ingest/synthetic/batches", "text/csv", 32 << 20},
@@ -244,7 +244,7 @@ func TestPublicDemoBulkJobRejectsAtRouteLimit(t *testing.T) {
 		{http.MethodPost, "/apex/Synthetic/remoteObjects", visualforce.MaxVisualforceRemotingRequestBytes, 400, "REQUEST_LIMIT_EXCEEDED", ""},
 		{http.MethodPost, "/services/data/v67.0/ui-api/records", maxLocalRequestBodyBytes, 413, "REQUEST_LIMIT_EXCEEDED", ""},
 		{http.MethodPost, "/lightning/wire/getPicklistValues", 1 << 20, 400, "MISSING_ARGUMENT", "{}"},
-		{http.MethodPost, "/services/data/v67.0/glade/fixture", maxLocalRequestBodyBytes, 400, "INVALID_FIXTURE", `{"objects":[{"name":"Account","records":[{"id":"invalid"}]}]}`},
+		{http.MethodPost, "/services/data/v67.0/glade/fixture", maxFixtureRequestBodyBytes, 400, "INVALID_FIXTURE", `{"objects":[{"name":"Account","records":[{"id":"invalid"}]}]}`},
 		{http.MethodPost, "/services/data/v67.0/glade/fixture", 32 << 20, 413, "REQUEST_LIMIT_EXCEEDED", "{}"},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
@@ -358,13 +358,13 @@ func TestPublicDemoPreservesPrefixErrors(t *testing.T) {
 		{"POST", "/apex/Synthetic", "multipart/form-data; boundary=x", "--x\r\nContent-Disposition: form-data; name=\"" + visualforce.ViewStateFormFieldName() + "\"\r\n\r\ninvalid\r\n--x--\r\n", visualforce.MaxVisualforceUploadBytes + visualforce.MaxVisualforceHeaderBytes, 501, "invalid view state"},
 		{"POST", "/lightning/wire/deleteListInfo", "", "{}", 1 << 20, 200, "INSUFFICIENT_ACCESS"},
 		{"POST", "/apex/Synthetic", "multipart/form-data; boundary=x", "--x--\r\n", visualforce.MaxVisualforceUploadBytes + visualforce.MaxVisualforceHeaderBytes, 501, "missing Visualforce view state"},
-		{"POST", "/services/data/v67.0/glade/fixture", "", `{"objects":[{"name":"Account","records":[{"id":"invalid"}]}]}`, maxLocalRequestBodyBytes, 400, "INVALID_FIXTURE"},
+		{"POST", "/services/data/v67.0/glade/fixture", "", `{"objects":[{"name":"Account","records":[{"id":"invalid"}]}]}`, maxFixtureRequestBodyBytes, 400, "INVALID_FIXTURE"},
 		{"POST", "/lightning/wire/getRecord", "", "{", 1 << 20, 200, "invalid getRecord wire request"},
 		{"POST", "/lightning/wire/getRecord", "", "", 1 << 20, 200, "invalid getRecord wire request"},
 		{"POST", "/lightning/wire/getRecord", "", "[]", 1 << 20, 200, "invalid getRecord wire request"},
 		{"POST", "/apex/Synthetic", "multipart/form-data", "", visualforce.MaxVisualforceUploadBytes + visualforce.MaxVisualforceHeaderBytes, 400, "no multipart boundary"},
 		{"DELETE", "/services/data/v67.0/composite/sobjects", "", "", maxLocalRequestBodyBytes, 400, "ids query parameter is required"},
-		{"POST", "/services/data/v67.0/glade/fixture?mode=invalid", "", "", maxLocalRequestBodyBytes, 400, "unknown fixture load mode"},
+		{"POST", "/services/data/v67.0/glade/fixture?mode=invalid", "", "", maxFixtureRequestBodyBytes, 400, "unknown fixture load mode"},
 		{"POST", "/lightning/wire/getObjectInfo", "", `{"objectApiName":"Missing__c"}`, 1 << 20, 200, "error"},
 		{"POST", "/lightning/wire/getObjectInfos", "", `{"objectApiNames":["Missing__c"]}`, 1 << 20, 200, `"statusCode":404`},
 		{"POST", "/lightning/wire/getPicklistValuesByRecordType", "", `{"objectApiName":"Missing__c"}`, 1 << 20, 200, "error"},
@@ -440,7 +440,7 @@ func TestPublicDemoShortBodyKeepsCompletedRouteError(t *testing.T) {
 }
 
 func TestPublicFixtureCountsTailBeforeSaving(t *testing.T) {
-	for _, size := range []int64{32 << 20, (32 << 20) + 1} {
+	for _, size := range []int64{maxFixtureRequestBodyBytes, maxFixtureRequestBodyBytes + 1, 32 << 20, (32 << 20) + 1} {
 		org := testOrg()
 		store := &memoryStore{}
 		s := NewWithStore(&org, store)
@@ -451,7 +451,7 @@ func TestPublicFixtureCountsTailBeforeSaving(t *testing.T) {
 		rec := httptest.NewRecorder()
 		s.ServeHTTP(rec, req)
 		wantStatus, wantSaves := http.StatusOK, 1
-		if size > 32<<20 {
+		if size > maxFixtureRequestBodyBytes {
 			wantStatus, wantSaves = http.StatusRequestEntityTooLarge, 0
 		}
 		if rec.Code != wantStatus || store.saves != wantSaves {

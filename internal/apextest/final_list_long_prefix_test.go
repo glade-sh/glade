@@ -9,7 +9,8 @@ import (
 )
 
 func TestFinalListLongPrefixResult(t *testing.T) {
-	diagnostic := regexp.MustCompile(`^Internal Salesforce Error: [0-9]+-[0-9]+ \(-224041831\) \(-224041831\)$`)
+	// The cause number differs between native runs of the same increment.
+	diagnostic := regexp.MustCompile(`^Internal Salesforce Error: [0-9]+-[0-9]+ (?:\(-224041831\) \(-224041831\)|\(1451946182\) \(1451946182\))$`)
 	for _, api := range nativeAPIs50Through68() {
 		for _, tc := range []struct {
 			name  string

@@ -1,0 +1,14 @@
+void f(SObject r){ update r; }
+void fu(SObject r){ update as user r; }
+void g(SObject r){ upsert r; }
+class H { void f(SObject r){ update r; } }
+String z='';
+Pricebook2 std=[SELECT Id FROM Pricebook2 WHERE IsStandard=true]; std.IsActive=true; update std; Id pb=std.Id; Product2 p=new Product2(Name='p',IsActive=true); insert p; PricebookEntry e=new PricebookEntry(Pricebook2Id=pb,Product2Id=p.Id,UnitPrice=1,IsActive=true); insert e; Opportunity a=new Opportunity(Name='a',StageName='Prospecting',CloseDate=Date.today(),Pricebook2Id=pb); insert a; insert new OpportunityLineItem(OpportunityId=a.Id,PricebookEntryId=e.Id,Quantity=1,UnitPrice=1); Id one=a.Id;
+try{ SObject got=((SObject)Database.query('SELECT Id,(SELECT Id,Description FROM OpportunityLineItems) FROM Opportunity WHERE Id=:one')[0]).getSObjects('OpportunityLineItems')[0]; got.put('Description','q'); update got; z+='top=ok | '; }catch(Exception e2){ z+='top='+e2.getTypeName()+':'+e2.getMessage().left(60)+' | '; }
+try{ SObject got=((SObject)Database.query('SELECT Id,(SELECT Id,Description FROM OpportunityLineItems) FROM Opportunity WHERE Id=:one')[0]).getSObjects('OpportunityLineItems')[0]; got.put('Description','q'); f(got); z+='fn=ok | '; }catch(Exception e2){ z+='fn='+e2.getTypeName()+':'+e2.getMessage().left(60)+' | '; }
+try{ SObject got=((SObject)Database.query('SELECT Id,(SELECT Id,Description FROM OpportunityLineItems) FROM Opportunity WHERE Id=:one')[0]).getSObjects('OpportunityLineItems')[0]; got.put('Description','q'); fu(got); z+='fnuser=ok | '; }catch(Exception e2){ z+='fnuser='+e2.getTypeName()+':'+e2.getMessage().left(60)+' | '; }
+try{ SObject got=((SObject)Database.query('SELECT Id,(SELECT Id,Description FROM OpportunityLineItems) FROM Opportunity WHERE Id=:one')[0]).getSObjects('OpportunityLineItems')[0]; got.put('Description','q'); g(got); z+='fnups=ok | '; }catch(Exception e2){ z+='fnups='+e2.getTypeName()+':'+e2.getMessage().left(60)+' | '; }
+try{ SObject got=((SObject)Database.query('SELECT Id,(SELECT Id,Description FROM OpportunityLineItems) FROM Opportunity WHERE Id=:one')[0]).getSObjects('OpportunityLineItems')[0]; got.put('Description','q'); new H().f(got); z+='local=ok | '; }catch(Exception e2){ z+='local='+e2.getTypeName()+':'+e2.getMessage().left(60)+' | '; }
+try{ SObject got=((SObject)Database.query('SELECT Id,(SELECT Id,Description FROM OpportunityLineItems) FROM Opportunity WHERE Id=:one')[0]).getSObjects('OpportunityLineItems')[0]; got.put('Description','q'); T7MCall.upd(got); z+='cls=ok | '; }catch(Exception e2){ z+='cls='+e2.getTypeName()+':'+e2.getMessage().left(60)+' | '; }
+try{ SObject got=((SObject)Database.query('SELECT Id,(SELECT Id,Description FROM OpportunityLineItems) FROM Opportunity WHERE Id=:one')[0]).getSObjects('OpportunityLineItems')[0]; got.put('Description','q'); T7MCall.ups(got); z+='clsups=ok | '; }catch(Exception e2){ z+='clsups='+e2.getTypeName()+':'+e2.getMessage().left(60)+' | '; }
+System.assert(false,z);

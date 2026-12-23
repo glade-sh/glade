@@ -29,7 +29,12 @@ func byteSet(chars string) [256]bool {
 
 // ContractError identifies a parsed query rejected by shared semantic
 // validation. Callers can preserve contract diagnostics without parsing text.
-type ContractError struct{ Err error }
+type ContractError struct {
+	Err error
+	// Query is the whole parsed query when Err is an aggregate or grouping
+	// rule. Native resolves every column before it applies those rules.
+	Query *Query
+}
 
 func (e *ContractError) Error() string { return e.Err.Error() }
 func (e *ContractError) Unwrap() error { return e.Err }
@@ -56,6 +61,8 @@ type QueryError struct {
 	MixedDateListOffset *int
 	// CompileSyntax distinguishes grammar recovery from semantic rejections.
 	CompileSyntax bool
+	// InlineMessage is the grammar error of the same query in brackets.
+	InlineMessage string
 	// Query handles expose a captured diagnostic for this shape. Other callers
 	// retain Error's parser text unless they explicitly handle this marker.
 	NonGroupedAggregateLimit bool
@@ -128,6 +135,28 @@ func unexpectedToken(text, detail string) error {
 		text = "<EOF>"
 	}
 	return querySyntaxError("unexpected token: '"+text+"'", detail)
+}
+
+// unexpectedClause is unexpectedToken for a clause that cannot follow the
+// query so far. A query in brackets reports the bracket it expected instead.
+// NATIVE soql_excerpt_columns/org.tsv tDupFor, tLateFor, iHav anonymous 50.0-68.0
+func (p *parser) unexpectedClause(text, detail string) error {
+	depth := 0
+	for _, tok := range p.tokens[:p.pos] {
+		switch tok.text {
+		case "(":
+			depth++
+		case ")":
+			depth--
+		}
+	}
+	closer := "]"
+	if depth > 0 {
+		closer = ")"
+	}
+	err := unexpectedToken(text, detail).(*QueryError)
+	err.InlineMessage = "Expecting '" + closer + "' but was: '" + text + "'"
+	return err
 }
 
 type token struct {
@@ -591,6 +620,10 @@ func BindColumns(input string) (map[int]BindColumn, error) {
 	if err != nil {
 		return nil, err
 	}
+	return bindColumnsOf(tokens)
+}
+
+func bindColumnsOf(tokens []token) (map[int]BindColumn, error) {
 	p := parser{tokens: tokens, now: time.Now(), fiscalYearStartMonth: 1,
 		dateLiteralTimeZoneID: "UTC", bindColumns: make(map[int]BindColumn)}
 	if _, err := p.parseQuery(); err != nil {
@@ -605,6 +638,7 @@ func BindColumns(input string) (map[int]BindColumn, error) {
 type parser struct {
 	bindColumns           map[int]BindColumn
 	bindObject            string
+	inSemiJoin            bool
 	tokens                []token
 	pos                   int
 	now                   time.Time
@@ -612,6 +646,8 @@ type parser struct {
 	dateLiteralTimeZoneID string
 	// firstWeekday starts week date literals; the zero value is Sunday.
 	firstWeekday time.Weekday
+	// withoutJoinRules leaves the structure of the semi-joins unchecked.
+	withoutJoinRules bool
 }
 
 func (p *parser) parseQuery() (Query, error) {
@@ -675,7 +711,7 @@ func (p *parser) parseQuery() (Query, error) {
 	checkClauseOrder := func(name string, rank int) error {
 		token := strings.Fields(name)[0]
 		if name != "FOR" && seenClauses[name] {
-			return unexpectedToken(token, fmt.Sprintf("duplicate %s clause", name))
+			return p.unexpectedClause(token, fmt.Sprintf("duplicate %s clause", name))
 		}
 		outOfOrder := rank < lastClauseRank
 		if name == "FOR" && seenClauses["ALL ROWS"] {
@@ -684,7 +720,7 @@ func (p *parser) parseQuery() (Query, error) {
 			outOfOrder = false
 		}
 		if outOfOrder {
-			return unexpectedToken(token, fmt.Sprintf("%s clause is out of order", name))
+			return p.unexpectedClause(token, fmt.Sprintf("%s clause is out of order", name))
 		}
 		if name != "FOR" {
 			seenClauses[name] = true
@@ -741,7 +777,7 @@ func (p *parser) parseQuery() (Query, error) {
 				return Query{}, err
 			}
 			if len(q.GroupBy) == 0 {
-				return Query{}, unexpectedToken("HAVING", "HAVING requires GROUP BY")
+				return Query{}, p.unexpectedClause("HAVING", "HAVING requires GROUP BY")
 			}
 			condition, err := p.parseOrCondition()
 			if err != nil {
@@ -859,6 +895,7 @@ func (p *parser) parseQuery() (Query, error) {
 			}
 			q.UsingScope = scope
 		case p.matchWord("WITH"):
+			withOffset := p.tokens[p.pos-1].offset
 			if err := checkClauseOrder("WITH", 3); err != nil {
 				return Query{}, err
 			}
@@ -886,9 +923,15 @@ func (p *parser) parseQuery() (Query, error) {
 			} else {
 				mode, err := p.parseSecurityMode()
 				if err != nil {
-					return Query{}, err
+					return Query{}, &RESTSyntaxError{Offset: withOffset, Message: "Invalid WITH Identifier: " + p.peek().text, Err: err}
 				}
-				q.SecurityMode = mode
+				if p.inSemiJoin {
+					// NATIVE a semi-join ends before any access mode
+					// soql_nested_access_mode/org.tsv EnfSemi, UserSemi, SysSemi 50.0-68.0
+					message := "unexpected token: '" + p.peek().text + "'"
+					return Query{}, &RESTSyntaxError{Offset: p.peek().offset - 1, Message: message, Err: &QueryError{Message: message, CompileSyntax: p.peek().text != ")", Err: ErrSemiJoinAccessMode}}
+				}
+				q.SecurityMode, q.SecurityModeOffset = mode, withOffset
 			}
 		default:
 			return Query{}, &QueryError{Message: "unexpected token: '" + p.peek().text + "'", Err: unsupportedSOQLErrorf("unsupported SOQL token %q", p.peek().text)}
@@ -901,11 +944,9 @@ func (p *parser) parseQuery() (Query, error) {
 			}
 		}
 	}
-	if err := validateAggregateQuery(q); err != nil {
-		return Query{}, &ContractError{Err: err}
-	}
-	if err := validateDateFunctionGrouping(q, storage.OrgState{}, nil); err != nil {
-		return Query{}, &ContractError{Err: err}
+	contract := validateAggregateQuery(q)
+	if contract == nil {
+		contract = validateDateFunctionGrouping(q, storage.OrgState{}, nil)
 	}
 	// Selected aggregate expressions order by the same stored result as exprN.
 	// Unselected expressions remain subject to the existing reference validator.
@@ -921,6 +962,13 @@ func (p *parser) parseQuery() (Query, error) {
 	if len(q.Order) > 0 {
 		q.OrderBy = q.Order[0].Field
 	}
+	if contract != nil {
+		return Query{}, &ContractError{Err: contract, Query: &q}
+	}
+	// The outer query checks the semi-joins of a semi-join subquery.
+	if p.withoutJoinRules || p.inSemiJoin {
+		return q, nil
+	}
 	if err := validateSemiAntiQuery(q); err != nil {
 		return Query{}, &ContractError{Err: err}
 	}
@@ -928,6 +976,9 @@ func (p *parser) parseQuery() (Query, error) {
 }
 
 func validateSemiAntiQuery(query Query) error {
+	if err := semiJoinSameObjectRejection(query.Object, query.Where); err != nil {
+		return err
+	}
 	joins, _, err := semiAntiConditions(query.Where)
 	if err != nil {
 		return err
@@ -941,7 +992,7 @@ func validateSemiAntiQuery(query Query) error {
 		}
 	}
 	for _, join := range joins {
-		if err := validateSemiAntiSubquery(query, *join.Subquery); err != nil {
+		if err := validateSemiAntiSubquery(*join.Subquery); err != nil {
 			return err
 		}
 	}
@@ -953,9 +1004,6 @@ func validateSemiAntiQuery(query Query) error {
 	for _, child := range query.ChildQueries {
 		if !queryHasSemiAntiJoin(child.Query) {
 			continue
-		}
-		if !semiJoinChildQuerySupported(query, child) {
-			return fmt.Errorf("soql: semi-join and anti-join subqueries are allowed only in the main WHERE clause")
 		}
 		// Parsed children have already been validated by the parser. The
 		// executor also accepts constructed Query values, which must apply
@@ -982,7 +1030,9 @@ func semiAntiConditions(condition *Condition) ([]Condition, bool, error) {
 			}
 			if negated && !(topLevelConjunct && groupedNegatedSemiAntiCondition(current)) {
 				message := "'NOT' operator cannot be combined with semi/anti join subqueries"
-				return queryError(message, message)
+				rejection := semiJoinError(message)
+				rejection.CompileField = current.Field
+				return rejection
 			}
 			joins = append(joins, *current)
 		}
@@ -1013,35 +1063,24 @@ func groupedNegatedSemiAntiCondition(condition *Condition) bool {
 		(strings.EqualFold(condition.Op, "IN") || strings.EqualFold(condition.Op, "NOT IN"))
 }
 
-func validateSemiAntiSubquery(main, subquery Query) error {
+func validateSemiAntiSubquery(subquery Query) error {
 	if len(subquery.Fields) != 1 || subquery.Count || len(subquery.Aggregates) > 0 {
 		return fmt.Errorf("soql: semi-join subquery must select exactly one field")
 	}
-	if strings.EqualFold(main.Object, subquery.Object) {
-		return queryError("The inner and outer selects should not be on the same object type", "semi-join and anti-join subqueries cannot query the same object as the outer query")
-	}
 	switch strings.ToLower(subquery.Object) {
 	case "activityhistory", "attachment", "attachments", "event", "note", "openactivity", "tag", "tags", "task", "tasks":
-		return fmt.Errorf("soql: %s is not supported in semi-join or anti-join subqueries", subquery.Object)
+		rejection := semiJoinError(SemiJoinInnerObjectMessage(subquery.Object))
+		rejection.CompileObject = subquery.Object
+		return rejection
 	}
 	field := strings.TrimSpace(subquery.Fields[0])
-	if strings.ContainsAny(field, ".()") {
+	if strings.ContainsAny(field, "()") {
 		return fmt.Errorf("soql: semi-join subquery must select a single ID or reference field")
 	}
 	if queryHasSemiAntiJoin(subquery) {
 		return semiJoinNestingRejection(subquery)
 	}
-	if len(subquery.Order) > 0 || subquery.OrderBy != "" || subquery.HasLimit || subquery.Limit != 0 || subquery.LimitBind != "" || subquery.ForUpdate {
-		clause := "FOR"
-		if subquery.HasLimit || subquery.Limit != 0 || subquery.LimitBind != "" {
-			clause = "LIMIT"
-		}
-		if len(subquery.Order) > 0 || subquery.OrderBy != "" {
-			clause = "ORDER"
-		}
-		return semiJoinWindowRejection(subquery, clause)
-	}
-	return nil
+	return semiJoinClauseRejection(subquery, false)
 }
 
 func queryHasSemiAntiJoin(query Query) bool {
@@ -2750,7 +2789,21 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 	return Condition{
 		Field: field, FieldSpan: span, Formula: formula, Op: op, Value: value, Value2: value2, Range: isRange,
 		CurrencyISO: currencyISO, DateLiteralTimeZoneID: p.dateLiteralTimeZoneID, ZeroWeekComparison: zeroWeekComparison,
+		laterThanToday: p.laterThanToday(value, isRange),
 	}, nil
+}
+
+func (p *parser) laterThanToday(value storage.Value, isRange bool) bool {
+	if isRange {
+		return value.Kind == storage.ValueDate && value.String > p.now.Format(time.DateOnly)
+	}
+	if value.Kind != storage.ValueDateTime {
+		return false
+	}
+	bound, ok := parseISODateTime(value.String)
+	// The parser's clock holds the user's local calendar in UTC fields.
+	now := time.Date(p.now.Year(), p.now.Month(), p.now.Day(), p.now.Hour(), p.now.Minute(), p.now.Second(), 0, dateLiteralLocation(p.dateLiteralTimeZoneID))
+	return ok && bound.Sub(now) > 24*time.Hour
 }
 
 func (p *parser) parseConditionField() (string, error) {
@@ -2884,7 +2937,10 @@ func (p *parser) parseInOperand() ([]storage.Value, []storage.Value, []bool, *Qu
 		return []storage.Value{value}, []storage.Value{value2}, []bool{isRange}, nil, nil
 	}
 	if strings.EqualFold(p.peek().text, "SELECT") {
+		outer := p.inSemiJoin
+		p.inSemiJoin = true
 		query, err := p.parseQuery()
+		p.inSemiJoin = outer
 		if err != nil {
 			return nil, nil, nil, nil, err
 		}
@@ -2951,7 +3007,8 @@ func (p *parser) parseInt() (int, error) {
 }
 
 func (p *parser) parseIntOrBind(clause string) (int, string, error) {
-	text := p.advance().text
+	item := p.advance()
+	text := item.text
 	if len(text) > 1 && text[0] == ':' {
 		return 0, text[1:], nil
 	}
@@ -2964,7 +3021,11 @@ func (p *parser) parseIntOrBind(clause string) (int, string, error) {
 			}
 			return 0, "", queryError(message, "expected non-negative integer or bind")
 		}
-		return 0, "", unexpectedToken(text, "expected non-negative integer or bind")
+		err := unexpectedToken(text, "expected non-negative integer or bind")
+		if text == "" {
+			return 0, "", err
+		}
+		return 0, "", &RESTSyntaxError{Offset: item.offset - 1, Message: "unexpected token: '" + text + "'", Err: err}
 	}
 	return value, "", nil
 }

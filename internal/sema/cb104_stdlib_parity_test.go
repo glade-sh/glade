@@ -161,7 +161,9 @@ func TestStringJoinSetKeepsNestedOverloadErrors(t *testing.T) {
 		want string
 	}{
 		{"values.containsKey('x')", prefix + "containsKey(String) from the type Map<Integer,Integer>"},
-		{"1", prefix + "containsAny(Integer) from the type String"},
+		// GmChain 12 (testdata/conformance/unknown_methods): a call of a failed
+		// call has no error of its own.
+		{"1", prefix + "join(Set<String>, String) from the type String"},
 	} {
 		t.Run(tc.arg, func(t *testing.T) {
 			source := "public class Probe {\n" +

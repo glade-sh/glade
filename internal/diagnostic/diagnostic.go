@@ -47,8 +47,10 @@ type Diagnostic struct {
 	Code     string   `json:"code,omitempty"`
 	Message  string   `json:"message"`
 	File     string   `json:"file,omitempty"`
-	Range    *Range   `json:"range,omitempty"`
-	Excerpt  string   `json:"excerpt,omitempty"`
+	// Component names the metadata component when File holds several of them.
+	Component string `json:"component,omitempty"`
+	Range     *Range `json:"range,omitempty"`
+	Excerpt   string `json:"excerpt,omitempty"`
 	// NativeMessage retains a measured Apex compiler diagnostic while Message
 	// keeps the richer local explanation for editors and existing consumers.
 	NativeMessage string `json:"nativeMessage,omitempty"`
@@ -57,6 +59,14 @@ type Diagnostic struct {
 	SavedCallRange *Range `json:"-"`
 	// HasNativeTokenRange marks a Range set to the token reported by the native compiler.
 	HasNativeTokenRange bool `json:"hasNativeTokenRange,omitempty"`
+	// NativeRow marks one row of the native deployment. The compiler repeats
+	// some rows, so an identical row is another error and not a duplicate.
+	NativeRow bool `json:"-"`
+	// UndeclaredPackage marks an error of a file that is only wrong because the
+	// project does not declare a managed package, or because the loaded source
+	// of a package lacks a type. A deployment without the package reports it. A
+	// test run of the project keeps the class.
+	UndeclaredPackage bool `json:"-"`
 	// CallTokenEnd identifies a body call independently of its displayed range.
 	CallTokenEnd int `json:"-"`
 	// NativeLineAbsolute marks a native line override in request coordinates.

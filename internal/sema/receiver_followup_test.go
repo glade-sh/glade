@@ -118,7 +118,11 @@ func TestReceiverFollowupRulesMatchFixtures(t *testing.T) {
 // neighbor is one small edit of the rule's fixture: an argument, another
 // member or type, a statement or member before it, a blank line at the break.
 // Its complete diagnostics at both captured API versions are the ones
-// origin/main serialized (testdata/receiver_split/followup-neighbors.json).
+// origin/main serialized (testdata/receiver_split/followup-neighbors.json),
+// with the text and position of member errors and the missing-method error that
+// testdata/conformance/declaration_errors and unknown_methods capture. A
+// call rule with a method the class does not have gives the text of the rule
+// itself: followup-missing-method.tsv.
 func TestReceiverFollowupNeighborsKeepMain(t *testing.T) {
 	raw, err := os.ReadFile("testdata/receiver_split/followup-neighbors.json")
 	if err != nil {

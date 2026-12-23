@@ -23,8 +23,9 @@ func TestIndustriesSchemaNativeFacts(t *testing.T) {
 			continue
 		}
 		api, route, name := columns[1], columns[2], columns[3]
+		absent := columns[4] == "field_absent"
 		result := strings.Split(columns[4], "|")
-		if len(result) != 3 {
+		if len(result) != 3 && !absent {
 			t.Fatalf("invalid captured row %q", scanner.Text())
 		}
 		parts := strings.Split(name, ".")
@@ -33,6 +34,16 @@ func TestIndustriesSchemaNativeFacts(t *testing.T) {
 		}
 		count++
 		t.Run(api+"/"+route+"/"+name, func(t *testing.T) {
+			// Definitions are API-independent; the Apex describe applies the
+			// captured field-map presence, which must match the native row.
+			if present, captured := CapturedApexDescribeOrder(parts[0], api).Presence[strings.ToLower(parts[1])]; captured && present == absent {
+				t.Fatalf("captured Apex field-map presence = %v, native %s", present, columns[4])
+			} else if absent && !captured {
+				t.Fatalf("native field_absent has no captured Apex field-map presence")
+			}
+			if absent {
+				return
+			}
 			d := ObjectDefinition{APIName: parts[0]}
 			EnsureStandardObjectFieldsForFeatures(&d, []string{"PublicSectorAccess", "OrderManagement", "B2BCommerce", "Communities", "ContactsToMultipleAccounts", "CommerceEnabled", "MiddleNameEnabled"})
 			field, ok := d.Fields[parts[1]]
@@ -53,8 +64,8 @@ func TestIndustriesSchemaNativeFacts(t *testing.T) {
 	if err := scanner.Err(); err != nil {
 		t.Fatal(err)
 	}
-	if count != 252 {
-		t.Fatalf("captured rows = %d, want 252", count)
+	if count != 342 {
+		t.Fatalf("captured rows = %d, want 342", count)
 	}
 }
 

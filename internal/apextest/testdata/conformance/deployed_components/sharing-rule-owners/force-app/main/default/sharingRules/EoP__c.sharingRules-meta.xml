@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>A</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>A</label>
+        <sharedTo>
+            <group>Nope</group>
+        </sharedTo>
+        <sharedFrom>
+            <group>Nope2</group>
+        </sharedFrom>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>B</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>B</label>
+        <sharedTo>
+            <group>Nope3</group>
+        </sharedTo>
+        <sharedFrom>
+            <group>Nope4</group>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>

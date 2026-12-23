@@ -279,7 +279,7 @@ func (vm *VM) jsonParserReadValueAs(receiver Value, typeArg Value, strict bool) 
 			return Null, receiver, err
 		}
 	}
-	value, err := vm.typedValueFromJSON(typeName, jsonTypedInput{value: raw, sObjectRecord: recordType}, strict)
+	value, err := vm.apexTypedValueFromJSON(typeName, jsonTypedInput{value: raw, sObjectRecord: recordType}, strict)
 	if err == nil {
 		receiver.Fields["cleared"] = Bool(true)
 	}

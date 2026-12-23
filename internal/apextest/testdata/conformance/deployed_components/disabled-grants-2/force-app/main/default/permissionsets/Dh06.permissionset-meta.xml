@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldPermissions>
+        <field>Account.Nope__c</field>
+        <readable>false</readable>
+        <editable>false</editable>
+    </fieldPermissions>
+    <classAccesses>
+        <apexClass>DhC</apexClass>
+        <enabled>false</enabled>
+    </classAccesses>
+
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Dh06</label>
+</PermissionSet>

@@ -50,7 +50,7 @@ G-53-54-06	54	68	run	apex/date_valueof.apex		DVO_SWP|2022-06-16 00:00:00
 G-53-54-06	50	68	run	apex/id_assign.apex		ID_SWP|fifteen=System.StringException:Invalid id: abc0000000000xyz|eighteen=System.StringException:Invalid id: abc0000000000xyzZZZ
 G-54-55-01	50	54	compile	compile/aura_overloads/		ok
 G-54-55-01	55	68	compile	compile/aura_overloads/		Overload of AuraEnabled method: ping overload is not permitted
-G-54-55-05	50	54	compile	compile/aura_scope/		AuraEnabled is only valid on methods, fields, and properties with supported property values
+G-54-55-05	50	54	compile	compile/aura_scope/		Annotation property, scope on AuraEnabled, must be in version 55 or higher
 G-54-55-05	55	68	compile	compile/aura_scope/		ok
 G-55-56-01	50	68	run	apex/assert_pilot.apex		ASSERT_SWP|all_ran
 G-57-58-01-main-fallback	50	60	compile	compile/child_depth/		cannot query aggregate relationships more than 1 level

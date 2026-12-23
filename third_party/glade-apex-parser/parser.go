@@ -718,7 +718,7 @@ func treeSitterAnnotations(node *tree_sitter.Node, source string, lineMap LineMa
 		if child.Kind() != "annotation" {
 			continue
 		}
-		text := strings.TrimSpace(nodeText(&child, source))
+		text := strings.TrimSpace(blankAnnotationComments(nodeText(&child, source)))
 		if text == "" || text[0] != '@' {
 			continue
 		}
@@ -747,6 +747,35 @@ func treeSitterAnnotations(node *tree_sitter.Node, source string, lineMap LineMa
 		annotations = append(annotations, annotation)
 	}
 	return annotations
+}
+
+// blankAnnotationComments replaces the comments of an annotation with spaces,
+// so that its arguments keep their positions.
+func blankAnnotationComments(text string) string {
+	out := []byte(text)
+	for i := 0; i < len(text); i++ {
+		end := i
+		switch {
+		case text[i] == '\'':
+			i = skipApexString(text, i) - 1
+			continue
+		case hasPrefixAt(text, i, "/*"):
+			end = skipBlockComment(text, i+2)
+		case hasPrefixAt(text, i, "//"):
+			for end < len(text) && text[end] != '\n' && text[end] != '\r' {
+				end++
+			}
+		default:
+			continue
+		}
+		for ; i < end; i++ {
+			if out[i] != '\n' && out[i] != '\r' {
+				out[i] = ' '
+			}
+		}
+		i--
+	}
+	return string(out)
 }
 
 type annotationArgumentText struct {

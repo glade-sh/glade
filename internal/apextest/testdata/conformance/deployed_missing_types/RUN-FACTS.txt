@@ -1,0 +1,6 @@
+capture: capd1 (lane D1), 2026-12-21, sf project deploy start --dry-run, one scratch org per run, deleted after the run
+apis: 50.0 62.0 68.0 (source API and class API are the same); the rows of the three APIs are identical
+org: plain Developer scratch org (no features, no settings). It has no object Zed__c and no type Zork.
+bundles: Da* Db* Dc* De* Dg* (miss1), Ea* to Em* (miss2), Fa* (miss3), HaProp (miss5), GuVar GuOver GuTrig (mg-u, a second run the same day)
+rows: every problem of every component in the project
+left out, answered by other rules: classes that also name an undeclared field of an existing object, a namespace the org does not have, a standard object the org does not have, or a plain class member that does not exist, and a class that is not valid syntax

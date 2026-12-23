@@ -1,0 +1,1 @@
+@IsTest private class R6Ups { @IsTest static void run() { String r='ok'; try { SObject b=Database.query('SELECT Id, Name FROM BusinessHours WHERE IsDefault = true LIMIT 1',AccessLevel.SYSTEM_MODE)[0]; upsert as user b; } catch(Exception p) { r=p.getTypeName()+'|'+p.getMessage(); } System.assert(false,'R6|'+r); } }

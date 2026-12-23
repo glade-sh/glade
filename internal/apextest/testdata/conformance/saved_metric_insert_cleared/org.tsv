@@ -1,0 +1,16 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+scan_cleared_value	62.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 1050416496-129116 (1709832719) (1709832719)	62.0	n/a	n/a
+scan_cleared_value	67.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 1737342153-141478 (1709832719) (1709832719)	67.0	n/a	n/a
+scan_cleared_value	68.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 1050416496-129174 (1709832719) (1709832719)	68.0	n/a	n/a
+scan_cleared_pair	62.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 516262951-7626 (1709832719) (1709832719)	62.0	n/a	n/a
+scan_cleared_pair	67.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 516262951-7627 (1709832719) (1709832719)	67.0	n/a	n/a
+scan_cleared_pair	68.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 1538831260-208541 (1709832719) (1709832719)	68.0	n/a	n/a
+scan_cleared_deep_clone	62.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	62.0	n/a	n/a
+scan_cleared_deep_clone	67.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	67.0	n/a	n/a
+scan_cleared_deep_clone	68.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	68.0	n/a	n/a
+scan_cleared_catch_all	62.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 1186369611-190638 (1709832719) (1709832719)	62.0	n/a	n/a
+scan_cleared_catch_all	67.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 1186369611-190640 (1709832719) (1709832719)	67.0	n/a	n/a
+scan_cleared_catch_all	68.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 1538831260-208555 (1709832719) (1709832719)	68.0	n/a	n/a
+scan_cleared_typed	62.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 516262951-7649 (1709832719) (1709832719)	62.0	n/a	n/a
+scan_cleared_typed	67.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 2126744821-275127 (1709832719) (1709832719)	67.0	n/a	n/a
+scan_cleared_typed	68.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 846904487-95204 (1709832719) (1709832719)	68.0	n/a	n/a

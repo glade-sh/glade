@@ -1,0 +1,1 @@
+for(Integer i=0;i<30;i++){insert new Contact(LastName='r'+i);}System.assert(false,'R2|'+R2Work.note);

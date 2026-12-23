@@ -1,0 +1,1 @@
+{"name": "SzFeedst", "class": "public class SzFeedst { public static void f(String s, Id i, Integer n) { SObjectType t = Sfb__Feed.SObjectType; } }\n"}

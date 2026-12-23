@@ -1,0 +1,17 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+metric_bulk_clone	62.0	istest	true	Passed	verifyInsert=Pass	62.0	n/a	n/a
+metric_bulk_clone	67.0	istest	true	Passed	verifyInsert=Pass	67.0	n/a	n/a
+metric_bulk_clone	68.0	istest	true	Passed	verifyInsert=Pass	68.0	n/a	n/a
+scan_cleared	62.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 2128786551-142940 (1709832719) (1709832719)	62.0	n/a	n/a
+scan_cleared	67.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 266187940-1493 (1709832719) (1709832719)	67.0	n/a	n/a
+scan_cleared	68.0	istest	true	Failed	verifyInsert=Fail Internal Salesforce Error: 325688588-173167 (1709832719) (1709832719)	68.0	n/a	n/a
+metric_factory_api	68.0	istest	true	Passed	verifyInsert=Pass	68.0	n/a	n/a
+metric_strip	62.0	istest	true	Passed	verifyInsert=Pass	62.0	n/a	n/a
+metric_strip	67.0	istest	true	Passed	verifyInsert=Pass	67.0	n/a	n/a
+metric_strip	68.0	istest	true	Passed	verifyInsert=Pass	68.0	n/a	n/a
+metric_test_setup	62.0	istest	true	Passed	verifySetup=Pass	62.0	n/a	n/a
+metric_test_setup	67.0	istest	true	Passed	verifySetup=Pass	67.0	n/a	n/a
+metric_test_setup	68.0	istest	true	Passed	verifySetup=Pass	68.0	n/a	n/a
+metric_options	62.0	istest	true	Passed	verifyInsert=Pass	62.0	n/a	n/a
+metric_options	67.0	istest	true	Passed	verifyInsert=Pass	67.0	n/a	n/a
+metric_options	68.0	istest	true	Passed	verifyInsert=Pass	68.0	n/a	n/a

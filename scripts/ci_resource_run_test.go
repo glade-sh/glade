@@ -228,12 +228,18 @@ func TestCIResourceTelemetryCoversAuthoritativeLanes(t *testing.T) {
 			t.Fatalf("resource telemetry changed runner policy with %q", forbidden)
 		}
 	}
-	if got := strings.Count(workflow, "GOMAXPROCS: \"4\""); got != 3 {
-		t.Fatalf("four-CPU jobs = %d, want the Apex matrix and the two shared binary builds only", got)
+	if got := strings.Count(workflow, "GOMAXPROCS: \"4\""); got != 2 {
+		t.Fatalf("jobs with one process on four CPUs = %d, want the two shared binary builds only", got)
 	}
-	for _, job := range []string{"apextest", "test-binaries", "test-binaries-apextest"} {
+	for _, job := range []string{"test-binaries", "test-binaries-apextest"} {
 		if !strings.Contains(jobs[job], "GOMAXPROCS: \"4\"") {
 			t.Errorf("%s does not use the runner's four CPUs", job)
+		}
+	}
+	// The Apex matrix fills them with four processes that share its tests out.
+	for _, setting := range []string{"CI_TEST_PROCESSES: \"4\"", "CI_TESTS_PER_PROCESS: \"20\"", "GOMAXPROCS: \"2\""} {
+		if !strings.Contains(jobs["apextest"], setting) {
+			t.Errorf("the Apex matrix lacks %s", setting)
 		}
 	}
 }

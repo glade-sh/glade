@@ -229,14 +229,23 @@ func (vm *VM) invokeInvocableFlowAction(action, invocation Value, executionResul
 	if !found {
 		return Null, false, &invocableMissingActionError{name: name}
 	}
-	return vm.runInvocableFlowAction(rule, invocation, executionResult, "")
+	if !vm.invocableFlowActionTreeSupported(rule) && !vm.invocableFlowNullLookupAssignmentAdmitted(rule, invocation) {
+		return Null, false, unsupportedCallError("Invocable.Action.invoke hosted Flow action " + rule.Name)
+	}
+	return vm.runAdmittedInvocableFlowAction(rule, invocation, executionResult, "")
 }
 
 func (vm *VM) runInvocableFlowAction(rule storage.FlowRule, invocation Value, executionResult *Result, interviewGUID string) (Value, bool, error) {
-	name := rule.Name
 	if !vm.invocableFlowActionTreeSupported(rule) {
-		return Null, false, unsupportedCallError("Invocable.Action.invoke hosted Flow action " + name)
+		return Null, false, unsupportedCallError("Invocable.Action.invoke hosted Flow action " + rule.Name)
 	}
+	return vm.runAdmittedInvocableFlowAction(rule, invocation, executionResult, interviewGUID)
+}
+
+// runAdmittedInvocableFlowAction runs a Flow action whose shape the caller
+// already admitted.
+func (vm *VM) runAdmittedInvocableFlowAction(rule storage.FlowRule, invocation Value, executionResult *Result, interviewGUID string) (Value, bool, error) {
+	name := rule.Name
 	// Validate before materializing input or executing the Flow. The captured
 	// one-Account unknown-name rejection has its own normal Result error.
 	for encoded, key := range invocation.MapKeys {
@@ -289,6 +298,7 @@ func (vm *VM) runInvocableFlowAction(rule storage.FlowRule, invocation Value, ex
 	}
 	engine := vm.newDMLEngine(executionResult)
 	engine.InvocableFlow = true
+	engine.RESTFlowAction = interviewGUID != ""
 	engine.InvocableFlowRecordCreator = func(record storage.Record) (dml.Result, error) {
 		return vm.insertInvocableFlowRecord(record, executionResult)
 	}

@@ -1,0 +1,29 @@
+Salesforce native run
+
+Source API versions: 50.0 to 68.0, every major version
+Captured at: 2026-12-19
+Observed outcomes: org.tsv
+Cases: cases.tsv
+
+Plain Developer scratch org with no features and no settings. Default
+administrator, no namespace, no custom objects. The org was deleted after
+the run. Every class and the trigger were deployed at the row's API before
+that API's cases ran.
+
+np_anon_map is anonymous Apex. It reads ThreatDetectionFeedback.UserId from
+the global describe field map and from Schema.describeSObjects, and prints
+isNamePointing() for each.
+
+np_anon_typed is anonymous Apex. It reads the same flag from the compiled
+token Schema.ThreatDetectionFeedback.UserId and from
+Schema.SObjectType.ThreatDetectionFeedback.fields.UserId.
+
+np_routes runs the @IsTest class NpRoutesTest. Each method asserts that the
+flag is true. The methods read it in the entry method, through
+describeSObjects, in a without-sharing, a with-sharing and an
+inherited-sharing helper, under runAs of the running user, under runAs of a
+new Standard User, in a before-insert Account trigger, in a queueable and in
+an @future method.
+
+Every row compiled. Every anonymous row printed true. Every test method
+passed at every API.

@@ -1,0 +1,441 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+stInstOther	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stInstOther	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stInstOther	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stInstOther	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stInstSame	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stInstSame	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stInstSame	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stInstSame	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stInstParentSpelling	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stInstParentSpelling	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stInstParentSpelling	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stInstParentSpelling	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stProtected	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stProtected	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stProtected	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stProtected	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stPrivate	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stPrivate	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stPrivate	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stPrivate	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stProperty	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stProperty	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stProperty	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stProperty	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stStatic	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stStatic	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stStatic	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stStatic	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stStaticParentSpelling	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stStaticParentSpelling	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stStaticParentSpelling	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stStaticParentSpelling	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stPrivateStatic	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stPrivateStatic	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stPrivateStatic	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stPrivateStatic	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stConst	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stConst	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stConst	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stConst	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stTwoUp	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stTwoUp	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stTwoUp	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stTwoUp	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stTwoUpPrivate	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stTwoUpPrivate	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stTwoUpPrivate	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stTwoUpPrivate	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stOwnProp	50.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stOwnProp	62.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stOwnProp	67.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stOwnProp	68.0	saved	True	True	s:own&#124;i:own&#124;own&#124;own&#124;own&#124;this:own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+stType	50.0	saved	True	True	5&#124;6&#124;4&#124;4&#124;40&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+stType	62.0	saved	True	True	5&#124;6&#124;4&#124;4&#124;40&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+stType	67.0	saved	True	True	5&#124;6&#124;4&#124;4&#124;40&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+stType	68.0	saved	True	True	5&#124;6&#124;4&#124;4&#124;40&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+pathThis	50.0	saved	True	True	top.inst	50.0	n/a	0
+pathThis	62.0	saved	True	True	top.inst	62.0	n/a	0
+pathThis	67.0	saved	True	True	top.inst	67.0	n/a	0
+pathThis	68.0	saved	True	True	top.inst	68.0	n/a	0
+pathSuper	50.0	saved	True	True	top.inst	50.0	n/a	0
+pathSuper	62.0	saved	True	True	top.inst	62.0	n/a	0
+pathSuper	67.0	saved	True	True	top.inst	67.0	n/a	0
+pathSuper	68.0	saved	True	True	top.inst	68.0	n/a	0
+pathCast	50.0	saved	True	True	top.inst	50.0	n/a	0
+pathCast	62.0	saved	True	True	top.inst	62.0	n/a	0
+pathCast	67.0	saved	True	True	top.inst	67.0	n/a	0
+pathCast	68.0	saved	True	True	top.inst	68.0	n/a	0
+pathVar	50.0	saved	True	True	top.inst	50.0	n/a	0
+pathVar	62.0	saved	True	True	top.inst	62.0	n/a	0
+pathVar	67.0	saved	True	True	top.inst	67.0	n/a	0
+pathVar	68.0	saved	True	True	top.inst	68.0	n/a	0
+pathClass	50.0	saved	True	True	own	50.0	n/a	0
+pathClass	62.0	saved	True	True	own	62.0	n/a	0
+pathClass	67.0	saved	True	True	own	67.0	n/a	0
+pathClass	68.0	saved	True	True	own	68.0	n/a	0
+writeInst	50.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+writeInst	62.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+writeInst	67.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+writeInst	68.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+writeStatic	50.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+writeStatic	62.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+writeStatic	67.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+writeStatic	68.0	saved	True	True	new&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+inInst	50.0	saved	True	True	7&#124;7&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+inInst	62.0	saved	True	True	7&#124;7&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+inInst	67.0	saved	True	True	7&#124;7&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+inInst	68.0	saved	True	True	7&#124;7&#124;7&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+inInstType	50.0	saved	True	True	7	50.0	n/a	0
+inInstType	62.0	saved	True	True	7	62.0	n/a	0
+inInstType	67.0	saved	True	True	7	67.0	n/a	0
+inInstType	68.0	saved	True	True	7	68.0	n/a	0
+inInstTypeParent	50.0	saved	false	false	ShwInInstTypeParent: Illegal assignment from Integer to String	50.0	n/a	n/a
+inInstTypeParent	62.0	saved	false	false	ShwInInstTypeParent: Illegal assignment from Integer to String	62.0	n/a	n/a
+inInstTypeParent	67.0	saved	false	false	ShwInInstTypeParent: Illegal assignment from Integer to String	67.0	n/a	n/a
+inInstTypeParent	68.0	saved	false	false	ShwInInstTypeParent: Illegal assignment from Integer to String	68.0	n/a	n/a
+inInstVar	50.0	saved	True	True	7	50.0	n/a	0
+inInstVar	62.0	saved	True	True	7	62.0	n/a	0
+inInstVar	67.0	saved	True	True	7	67.0	n/a	0
+inInstVar	68.0	saved	True	True	7	68.0	n/a	0
+inStat	50.0	saved	True	True	own&#124;own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+inStat	62.0	saved	True	True	own&#124;own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+inStat	67.0	saved	True	True	own&#124;own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+inStat	68.0	saved	True	True	own&#124;own&#124;top.inst,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+inStatStatic	50.0	saved	false	false	ShwInStatStatic: Variable does not exist: pubstat	50.0	n/a	n/a
+inStatStatic	62.0	saved	false	false	ShwInStatStatic: Variable does not exist: pubstat	62.0	n/a	n/a
+inStatStatic	67.0	saved	false	false	ShwInStatStatic: Variable does not exist: pubstat	67.0	n/a	n/a
+inStatStatic	68.0	saved	false	false	ShwInStatStatic: Variable does not exist: pubstat	68.0	n/a	n/a
+inStatStaticParent	50.0	saved	false	false	ShwInStatStaticParent: Variable does not exist: pubStat	50.0	n/a	n/a
+inStatStaticParent	62.0	saved	false	false	ShwInStatStaticParent: Variable does not exist: pubStat	62.0	n/a	n/a
+inStatStaticParent	67.0	saved	false	false	ShwInStatStaticParent: Variable does not exist: pubStat	67.0	n/a	n/a
+inStatStaticParent	68.0	saved	false	false	ShwInStatStaticParent: Variable does not exist: pubStat	68.0	n/a	n/a
+inStatSuper	50.0	saved	false	false	ShwInStatSuper: Cannot reference instance variables in a constructor invocation: pubstat	50.0	n/a	n/a
+inStatSuper	62.0	saved	false	false	ShwInStatSuper: Cannot reference instance variables in a constructor invocation: pubstat	62.0	n/a	n/a
+inStatSuper	67.0	saved	false	false	ShwInStatSuper: Cannot reference instance variables in a constructor invocation: pubstat	67.0	n/a	n/a
+inStatSuper	68.0	saved	false	false	ShwInStatSuper: Cannot reference instance variables in a constructor invocation: pubstat	68.0	n/a	n/a
+noneStatic	50.0	saved	false	false	ShwNoneStatic: Variable does not exist: pubInst	50.0	n/a	n/a
+noneStatic	62.0	saved	false	false	ShwNoneStatic: Variable does not exist: pubInst	62.0	n/a	n/a
+noneStatic	67.0	saved	false	false	ShwNoneStatic: Variable does not exist: pubInst	67.0	n/a	n/a
+noneStatic	68.0	saved	false	false	ShwNoneStatic: Variable does not exist: pubInst	68.0	n/a	n/a
+noneStat	50.0	saved	false	false	ShwNoneStat: Variable does not exist: pubstat	50.0	n/a	n/a
+noneStat	62.0	saved	false	false	ShwNoneStat: Variable does not exist: pubstat	62.0	n/a	n/a
+noneStat	67.0	saved	false	false	ShwNoneStat: Variable does not exist: pubstat	67.0	n/a	n/a
+noneStat	68.0	saved	false	false	ShwNoneStat: Variable does not exist: pubstat	68.0	n/a	n/a
+noneSuper	50.0	saved	false	false	ShwNoneSuper: Cannot reference instance variables in a constructor invocation: pubInst	50.0	n/a	n/a
+noneSuper	62.0	saved	false	false	ShwNoneSuper: Cannot reference instance variables in a constructor invocation: pubInst	62.0	n/a	n/a
+noneSuper	67.0	saved	false	false	ShwNoneSuper: Cannot reference instance variables in a constructor invocation: pubInst	67.0	n/a	n/a
+noneSuper	68.0	saved	false	false	ShwNoneSuper: Cannot reference instance variables in a constructor invocation: pubInst	68.0	n/a	n/a
+noneSuperStat	50.0	saved	True	True	top.stat	50.0	n/a	0
+noneSuperStat	62.0	saved	True	True	top.stat	62.0	n/a	0
+noneSuperStat	67.0	saved	True	True	top.stat	67.0	n/a	0
+noneSuperStat	68.0	saved	True	True	top.stat	68.0	n/a	0
+param	50.0	saved	True	True	par&#124;par,own&#124;par	50.0	n/a	0
+param	62.0	saved	True	True	par&#124;par,own&#124;par	62.0	n/a	0
+param	67.0	saved	True	True	par&#124;par,own&#124;par	67.0	n/a	0
+param	68.0	saved	True	True	par&#124;par,own&#124;par	68.0	n/a	0
+innerType	50.0	saved	True	True	own&#124;own	50.0	n/a	0
+innerType	62.0	saved	True	True	own&#124;own	62.0	n/a	0
+innerType	67.0	saved	True	True	own&#124;own	67.0	n/a	0
+innerType	68.0	saved	True	True	own&#124;own	68.0	n/a	0
+innerTypePath	50.0	saved	false	false	ShwInnerTypePath: Variable does not exist: ONE	50.0	n/a	n/a
+innerTypePath	62.0	saved	false	false	ShwInnerTypePath: Variable does not exist: ONE	62.0	n/a	n/a
+innerTypePath	67.0	saved	false	false	ShwInnerTypePath: Variable does not exist: ONE	67.0	n/a	n/a
+innerTypePath	68.0	saved	false	false	ShwInnerTypePath: Variable does not exist: ONE	68.0	n/a	n/a
+rPriS	50.0	saved	True	True	top.inst	50.0	n/a	0
+rPriS	62.0	saved	True	True	top.inst	62.0	n/a	0
+rPriS	67.0	saved	True	True	top.inst	67.0	n/a	0
+rPriS	68.0	saved	True	True	top.inst	68.0	n/a	0
+rPriSOwn	50.0	saved	True	True	top.inst	50.0	n/a	0
+rPriSOwn	62.0	saved	True	True	top.inst	62.0	n/a	0
+rPriSOwn	67.0	saved	True	True	top.inst	67.0	n/a	0
+rPriSOwn	68.0	saved	True	True	top.inst	68.0	n/a	0
+rPriSClass	50.0	saved	false	false	ShwRPriSClass: Variable is not visible: ShwKPriS.pubinst	50.0	n/a	n/a
+rPriSClass	62.0	saved	false	false	ShwRPriSClass: Variable is not visible: ShwKPriS.pubinst	62.0	n/a	n/a
+rPriSClass	67.0	saved	false	false	ShwRPriSClass: Variable is not visible: ShwKPriS.pubinst	67.0	n/a	n/a
+rPriSClass	68.0	saved	false	false	ShwRPriSClass: Variable is not visible: ShwKPriS.pubinst	68.0	n/a	n/a
+rPriSWrite	50.0	saved	True	True	w,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	50.0	n/a	0
+rPriSWrite	62.0	saved	True	True	w,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	62.0	n/a	0
+rPriSWrite	67.0	saved	True	True	w,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	67.0	n/a	0
+rPriSWrite	68.0	saved	True	True	w,top.pro,top.pri,top.prop,top.stat,top.pristat,top.con	68.0	n/a	0
+rPriSNew	50.0	saved	True	True	top.inst	50.0	n/a	0
+rPriSNew	62.0	saved	True	True	top.inst	62.0	n/a	0
+rPriSNew	67.0	saved	True	True	top.inst	67.0	n/a	0
+rPriSNew	68.0	saved	True	True	top.inst	68.0	n/a	0
+rPriSSafe	50.0	saved	True	True	top.inst	50.0	n/a	0
+rPriSSafe	62.0	saved	True	True	top.inst	62.0	n/a	0
+rPriSSafe	67.0	saved	True	True	top.inst	67.0	n/a	0
+rPriSSafe	68.0	saved	True	True	top.inst	68.0	n/a	0
+rPriSCall	50.0	saved	True	True	TOP.INST	50.0	n/a	0
+rPriSCall	62.0	saved	True	True	TOP.INST	62.0	n/a	0
+rPriSCall	67.0	saved	True	True	TOP.INST	67.0	n/a	0
+rPriSCall	68.0	saved	True	True	TOP.INST	68.0	n/a	0
+rPubS	50.0	saved	True	True	top.inst	50.0	n/a	0
+rPubS	62.0	saved	True	True	top.inst	62.0	n/a	0
+rPubS	67.0	saved	True	True	top.inst	67.0	n/a	0
+rPubS	68.0	saved	True	True	top.inst	68.0	n/a	0
+rPubSClass	50.0	saved	True	True	4	50.0	n/a	0
+rPubSClass	62.0	saved	True	True	4	62.0	n/a	0
+rPubSClass	67.0	saved	True	True	4	67.0	n/a	0
+rPubSClass	68.0	saved	True	True	4	68.0	n/a	0
+rPriI	50.0	saved	false	false	ShwRPriI: Variable is not visible: ShwKPriI.pubinst	50.0	n/a	n/a
+rPriI	62.0	saved	false	false	ShwRPriI: Variable is not visible: ShwKPriI.pubinst	62.0	n/a	n/a
+rPriI	67.0	saved	false	false	ShwRPriI: Variable is not visible: ShwKPriI.pubinst	67.0	n/a	n/a
+rPriI	68.0	saved	false	false	ShwRPriI: Variable is not visible: ShwKPriI.pubinst	68.0	n/a	n/a
+rPubI	50.0	saved	True	True	7	50.0	n/a	0
+rPubI	62.0	saved	True	True	7	62.0	n/a	0
+rPubI	67.0	saved	True	True	7	67.0	n/a	0
+rPubI	68.0	saved	True	True	7	68.0	n/a	0
+rStI	50.0	saved	True	True	7	50.0	n/a	0
+rStI	62.0	saved	True	True	7	62.0	n/a	0
+rStI	67.0	saved	True	True	7	67.0	n/a	0
+rStI	68.0	saved	True	True	7	68.0	n/a	0
+rStIClass	50.0	saved	false	false	ShwRStIClass: Variable does not exist: pubStat	50.0	n/a	n/a
+rStIClass	62.0	saved	false	false	ShwRStIClass: Variable does not exist: pubStat	62.0	n/a	n/a
+rStIClass	67.0	saved	false	false	ShwRStIClass: Variable does not exist: pubStat	67.0	n/a	n/a
+rStIClass	68.0	saved	false	false	ShwRStIClass: Variable does not exist: pubStat	68.0	n/a	n/a
+rOnlyStat	50.0	saved	false	false	ShwROnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	50.0	n/a	n/a
+rOnlyStat	62.0	saved	false	false	ShwROnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	62.0	n/a	n/a
+rOnlyStat	67.0	saved	false	false	ShwROnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	67.0	n/a	n/a
+rOnlyStat	68.0	saved	false	false	ShwROnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	68.0	n/a	n/a
+rOnlyInstClass	50.0	saved	false	false	ShwROnlyInstClass: Variable does not exist: proInst	50.0	n/a	n/a
+rOnlyInstClass	62.0	saved	false	false	ShwROnlyInstClass: Variable does not exist: proInst	62.0	n/a	n/a
+rOnlyInstClass	67.0	saved	false	false	ShwROnlyInstClass: Variable does not exist: proInst	67.0	n/a	n/a
+rOnlyInstClass	68.0	saved	false	false	ShwROnlyInstClass: Variable does not exist: proInst	68.0	n/a	n/a
+sPriS	50.0	saved	false	false	ShwSPriS: Variable is not visible: ShwKPriS.pubinst	50.0	n/a	n/a
+sPriS	62.0	saved	false	false	ShwSPriS: Variable is not visible: ShwKPriS.pubinst	62.0	n/a	n/a
+sPriS	67.0	saved	false	false	ShwSPriS: Variable is not visible: ShwKPriS.pubinst	67.0	n/a	n/a
+sPriS	68.0	saved	false	false	ShwSPriS: Variable is not visible: ShwKPriS.pubinst	68.0	n/a	n/a
+sPriSStatic	50.0	saved	false	false	ShwSPriSStatic: Variable does not exist: pubInst	50.0	n/a	n/a
+sPriSStatic	62.0	saved	false	false	ShwSPriSStatic: Variable does not exist: pubInst	62.0	n/a	n/a
+sPriSStatic	67.0	saved	false	false	ShwSPriSStatic: Variable does not exist: pubInst	67.0	n/a	n/a
+sPriSStatic	68.0	saved	false	false	ShwSPriSStatic: Variable does not exist: pubInst	68.0	n/a	n/a
+sPriSThis	50.0	saved	True	True	top.inst	50.0	n/a	0
+sPriSThis	62.0	saved	True	True	top.inst	62.0	n/a	0
+sPriSThis	67.0	saved	True	True	top.inst	67.0	n/a	0
+sPriSThis	68.0	saved	True	True	top.inst	68.0	n/a	0
+sPubS	50.0	saved	True	True	4	50.0	n/a	0
+sPubS	62.0	saved	True	True	4	62.0	n/a	0
+sPubS	67.0	saved	True	True	4	67.0	n/a	0
+sPubS	68.0	saved	True	True	4	68.0	n/a	0
+sPubSStatic	50.0	saved	false	false	ShwSPubSStatic: Variable does not exist: pubInst	50.0	n/a	n/a
+sPubSStatic	62.0	saved	false	false	ShwSPubSStatic: Variable does not exist: pubInst	62.0	n/a	n/a
+sPubSStatic	67.0	saved	false	false	ShwSPubSStatic: Variable does not exist: pubInst	67.0	n/a	n/a
+sPubSStatic	68.0	saved	false	false	ShwSPubSStatic: Variable does not exist: pubInst	68.0	n/a	n/a
+sPubSSuper	50.0	saved	True	True	top.inst	50.0	n/a	0
+sPubSSuper	62.0	saved	True	True	top.inst	62.0	n/a	0
+sPubSSuper	67.0	saved	True	True	top.inst	67.0	n/a	0
+sPubSSuper	68.0	saved	True	True	top.inst	68.0	n/a	0
+sPubSArg	50.0	saved	True	True	4	50.0	n/a	0
+sPubSArg	62.0	saved	True	True	4	62.0	n/a	0
+sPubSArg	67.0	saved	True	True	4	67.0	n/a	0
+sPubSArg	68.0	saved	True	True	4	68.0	n/a	0
+sPriSArg	50.0	saved	false	false	ShwSPriSArg: Variable is not visible: ShwKPriS.pubinst	50.0	n/a	n/a
+sPriSArg	62.0	saved	false	false	ShwSPriSArg: Variable is not visible: ShwKPriS.pubinst	62.0	n/a	n/a
+sPriSArg	67.0	saved	false	false	ShwSPriSArg: Variable is not visible: ShwKPriS.pubinst	67.0	n/a	n/a
+sPriSArg	68.0	saved	false	false	ShwSPriSArg: Variable is not visible: ShwKPriS.pubinst	68.0	n/a	n/a
+sPriI	50.0	saved	false	false	ShwSPriI: Variable is not visible: ShwKPriI.pubinst	50.0	n/a	n/a
+sPriI	62.0	saved	false	false	ShwSPriI: Variable is not visible: ShwKPriI.pubinst	62.0	n/a	n/a
+sPriI	67.0	saved	false	false	ShwSPriI: Variable is not visible: ShwKPriI.pubinst	67.0	n/a	n/a
+sPriI	68.0	saved	false	false	ShwSPriI: Variable is not visible: ShwKPriI.pubinst	68.0	n/a	n/a
+sPriIStatic	50.0	saved	false	false	ShwSPriIStatic: Variable does not exist: pubInst	50.0	n/a	n/a
+sPriIStatic	62.0	saved	false	false	ShwSPriIStatic: Variable does not exist: pubInst	62.0	n/a	n/a
+sPriIStatic	67.0	saved	false	false	ShwSPriIStatic: Variable does not exist: pubInst	67.0	n/a	n/a
+sPriIStatic	68.0	saved	false	false	ShwSPriIStatic: Variable does not exist: pubInst	68.0	n/a	n/a
+sStI	50.0	saved	True	True	7	50.0	n/a	0
+sStI	62.0	saved	True	True	7	62.0	n/a	0
+sStI	67.0	saved	True	True	7	67.0	n/a	0
+sStI	68.0	saved	True	True	7	68.0	n/a	0
+sStIStatic	50.0	saved	false	false	ShwSStIStatic: Variable does not exist: pubStat	50.0	n/a	n/a
+sStIStatic	62.0	saved	false	false	ShwSStIStatic: Variable does not exist: pubStat	62.0	n/a	n/a
+sStIStatic	67.0	saved	false	false	ShwSStIStatic: Variable does not exist: pubStat	67.0	n/a	n/a
+sStIStatic	68.0	saved	false	false	ShwSStIStatic: Variable does not exist: pubStat	68.0	n/a	n/a
+callList	50.0	saved	false	false	ShwCallList: Method does not exist or incorrect signature: void size() from the type String	50.0	n/a	n/a
+callList	62.0	saved	false	false	ShwCallList: Method does not exist or incorrect signature: void size() from the type String	62.0	n/a	n/a
+callList	67.0	saved	false	false	ShwCallList: Method does not exist or incorrect signature: void size() from the type String	67.0	n/a	n/a
+callList	68.0	saved	false	false	ShwCallList: Method does not exist or incorrect signature: void size() from the type String	68.0	n/a	n/a
+compound	50.0	saved	True	True	7	50.0	n/a	0
+compound	62.0	saved	True	True	7	62.0	n/a	0
+compound	67.0	saved	True	True	7	67.0	n/a	0
+compound	68.0	saved	True	True	7	68.0	n/a	0
+bind	50.0	saved	True	True	1&#124;1	50.0	n/a	0
+bind	62.0	saved	True	True	1&#124;1	62.0	n/a	0
+bind	67.0	saved	True	True	1&#124;1	67.0	n/a	0
+bind	68.0	saved	True	True	1&#124;1	68.0	n/a	0
+thisOnlyStat	50.0	saved	false	false	ShwThisOnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	50.0	n/a	n/a
+thisOnlyStat	62.0	saved	false	false	ShwThisOnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	62.0	n/a	n/a
+thisOnlyStat	67.0	saved	false	false	ShwThisOnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	67.0	n/a	n/a
+thisOnlyStat	68.0	saved	false	false	ShwThisOnlyStat: Static field cannot be referenced from a non static context: pubStat from the type ShwTop	68.0	n/a	n/a
+innerReads	50.0	saved	True	True	own	50.0	n/a	0
+innerReads	62.0	saved	True	True	own	62.0	n/a	0
+innerReads	67.0	saved	True	True	own	67.0	n/a	0
+innerReads	68.0	saved	True	True	own	68.0	n/a	0
+innerExtends	50.0	saved	True	True	own	50.0	n/a	0
+innerExtends	62.0	saved	True	True	own	62.0	n/a	0
+innerExtends	67.0	saved	True	True	own	67.0	n/a	0
+innerExtends	68.0	saved	True	True	own	68.0	n/a	0
+innerSuper	50.0	saved	True	True	own	50.0	n/a	0
+innerSuper	62.0	saved	True	True	own	62.0	n/a	0
+innerSuper	67.0	saved	True	True	own	67.0	n/a	0
+innerSuper	68.0	saved	True	True	own	68.0	n/a	0
+innerExtendsPri	50.0	saved	True	True	own	50.0	n/a	0
+innerExtendsPri	62.0	saved	True	True	own	62.0	n/a	0
+innerExtendsPri	67.0	saved	True	True	own	67.0	n/a	0
+innerExtendsPri	68.0	saved	True	True	own	68.0	n/a	0
+tvTest	50.0	istest	true	Passed	reads=Pass	50.0	n/a	n/a
+tvTest	62.0	istest	true	Passed	reads=Pass	62.0	n/a	n/a
+tvTest	67.0	istest	true	Passed	reads=Pass	67.0	n/a	n/a
+tvTest	68.0	istest	true	Passed	reads=Pass	68.0	n/a	n/a
+dInstCall	50.0	saved	True	True	top	50.0	n/a	0
+dInstCall	62.0	saved	True	True	top	62.0	n/a	0
+dInstCall	67.0	saved	True	True	top	67.0	n/a	0
+dInstCall	68.0	saved	True	True	top	68.0	n/a	0
+dStatCall	50.0	saved	True	True	own	50.0	n/a	0
+dStatCall	62.0	saved	True	True	own	62.0	n/a	0
+dStatCall	67.0	saved	True	True	own	67.0	n/a	0
+dStatCall	68.0	saved	True	True	own	68.0	n/a	0
+dArgCall	50.0	saved	false	false	ShwDArgCall: Cannot reference instance variables in a constructor invocation: box	50.0	n/a	n/a
+dArgCall	62.0	saved	false	false	ShwDArgCall: Cannot reference instance variables in a constructor invocation: box	62.0	n/a	n/a
+dArgCall	67.0	saved	false	false	ShwDArgCall: Cannot reference instance variables in a constructor invocation: box	67.0	n/a	n/a
+dArgCall	68.0	saved	false	false	ShwDArgCall: Cannot reference instance variables in a constructor invocation: box	68.0	n/a	n/a
+dInstField	50.0	saved	True	True	own	50.0	n/a	0
+dInstField	62.0	saved	True	True	own	62.0	n/a	0
+dInstField	67.0	saved	True	True	own	67.0	n/a	0
+dInstField	68.0	saved	True	True	own	68.0	n/a	0
+dStatField	50.0	saved	True	True	own	50.0	n/a	0
+dStatField	62.0	saved	True	True	own	62.0	n/a	0
+dStatField	67.0	saved	True	True	own	67.0	n/a	0
+dStatField	68.0	saved	True	True	own	68.0	n/a	0
+dArgField	50.0	saved	True	True	own	50.0	n/a	0
+dArgField	62.0	saved	True	True	own	62.0	n/a	0
+dArgField	67.0	saved	True	True	own	67.0	n/a	0
+dArgField	68.0	saved	True	True	own	68.0	n/a	0
+dInstOtherCase	50.0	saved	True	True	own	50.0	n/a	0
+dInstOtherCase	62.0	saved	True	True	own	62.0	n/a	0
+dInstOtherCase	67.0	saved	True	True	own	67.0	n/a	0
+dInstOtherCase	68.0	saved	True	True	own	68.0	n/a	0
+dInstSafe	50.0	saved	True	True	own	50.0	n/a	0
+dInstSafe	62.0	saved	True	True	own	62.0	n/a	0
+dInstSafe	67.0	saved	True	True	own	67.0	n/a	0
+dInstSafe	68.0	saved	True	True	own	68.0	n/a	0
+dInstSafeCall	50.0	saved	True	True	own	50.0	n/a	0
+dInstSafeCall	62.0	saved	True	True	own	62.0	n/a	0
+dInstSafeCall	67.0	saved	True	True	own	67.0	n/a	0
+dInstSafeCall	68.0	saved	True	True	own	68.0	n/a	0
+dInstParen	50.0	saved	True	True	own	50.0	n/a	0
+dInstParen	62.0	saved	True	True	own	62.0	n/a	0
+dInstParen	67.0	saved	True	True	own	67.0	n/a	0
+dInstParen	68.0	saved	True	True	own	68.0	n/a	0
+dInstParenField	50.0	saved	True	True	own	50.0	n/a	0
+dInstParenField	62.0	saved	True	True	own	62.0	n/a	0
+dInstParenField	67.0	saved	True	True	own	67.0	n/a	0
+dInstParenField	68.0	saved	True	True	own	68.0	n/a	0
+dInstWrite	50.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	50.0	n/a	0
+dInstWrite	62.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	62.0	n/a	0
+dInstWrite	67.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	67.0	n/a	0
+dInstWrite	68.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	68.0	n/a	0
+dInstWhole	50.0	saved	True	True	own	50.0	n/a	0
+dInstWhole	62.0	saved	True	True	own	62.0	n/a	0
+dInstWhole	67.0	saved	True	True	own	67.0	n/a	0
+dInstWhole	68.0	saved	True	True	own	68.0	n/a	0
+dInstPro	50.0	saved	True	True	own	50.0	n/a	0
+dInstPro	62.0	saved	True	True	own	62.0	n/a	0
+dInstPro	67.0	saved	True	True	own	67.0	n/a	0
+dInstPro	68.0	saved	True	True	own	68.0	n/a	0
+dInstPri	50.0	saved	True	True	own	50.0	n/a	0
+dInstPri	62.0	saved	True	True	own	62.0	n/a	0
+dInstPri	67.0	saved	True	True	own	67.0	n/a	0
+dInstPri	68.0	saved	True	True	own	68.0	n/a	0
+dInstPriCall	50.0	saved	false	false	ShwDInstPriCall: Variable is not visible: ShwBoxTop.priBox	50.0	n/a	n/a
+dInstPriCall	62.0	saved	false	false	ShwDInstPriCall: Variable is not visible: ShwBoxTop.priBox	62.0	n/a	n/a
+dInstPriCall	67.0	saved	false	false	ShwDInstPriCall: Variable is not visible: ShwBoxTop.priBox	67.0	n/a	n/a
+dInstPriCall	68.0	saved	false	false	ShwDInstPriCall: Variable is not visible: ShwBoxTop.priBox	68.0	n/a	n/a
+dInstProp	50.0	saved	True	True	own	50.0	n/a	0
+dInstProp	62.0	saved	True	True	own	62.0	n/a	0
+dInstProp	67.0	saved	True	True	own	67.0	n/a	0
+dInstProp	68.0	saved	True	True	own	68.0	n/a	0
+dInstIndex	50.0	saved	True	True	own	50.0	n/a	0
+dInstIndex	62.0	saved	True	True	own	62.0	n/a	0
+dInstIndex	67.0	saved	True	True	own	67.0	n/a	0
+dInstIndex	68.0	saved	True	True	own	68.0	n/a	0
+dInstListCall	50.0	saved	True	True	top	50.0	n/a	0
+dInstListCall	62.0	saved	True	True	top	62.0	n/a	0
+dInstListCall	67.0	saved	True	True	top	67.0	n/a	0
+dInstListCall	68.0	saved	True	True	top	68.0	n/a	0
+dArgIndex	50.0	saved	True	True	own	50.0	n/a	0
+dArgIndex	62.0	saved	True	True	own	62.0	n/a	0
+dArgIndex	67.0	saved	True	True	own	67.0	n/a	0
+dArgIndex	68.0	saved	True	True	own	68.0	n/a	0
+dInstLoop	50.0	saved	True	True	own	50.0	n/a	0
+dInstLoop	62.0	saved	True	True	own	62.0	n/a	0
+dInstLoop	67.0	saved	True	True	own	67.0	n/a	0
+dInstLoop	68.0	saved	True	True	own	68.0	n/a	0
+dInstIndexWrite	50.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	50.0	n/a	0
+dInstIndexWrite	62.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	62.0	n/a	0
+dInstIndexWrite	67.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	67.0	n/a	0
+dInstIndexWrite	68.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	68.0	n/a	0
+dOwnInst	50.0	saved	True	True	own	50.0	n/a	0
+dOwnInst	62.0	saved	True	True	own	62.0	n/a	0
+dOwnInst	67.0	saved	True	True	own	67.0	n/a	0
+dOwnInst	68.0	saved	True	True	own	68.0	n/a	0
+dOwnInstCall	50.0	saved	True	True	own	50.0	n/a	0
+dOwnInstCall	62.0	saved	True	True	own	62.0	n/a	0
+dOwnInstCall	67.0	saved	True	True	own	67.0	n/a	0
+dOwnInstCall	68.0	saved	True	True	own	68.0	n/a	0
+dOwnInstStatic	50.0	saved	false	false	ShwDOwnInstStatic: Variable does not exist: stbox	50.0	n/a	n/a
+dOwnInstStatic	62.0	saved	false	false	ShwDOwnInstStatic: Variable does not exist: stbox	62.0	n/a	n/a
+dOwnInstStatic	67.0	saved	false	false	ShwDOwnInstStatic: Variable does not exist: stbox	67.0	n/a	n/a
+dOwnInstStatic	68.0	saved	false	false	ShwDOwnInstStatic: Variable does not exist: stbox	68.0	n/a	n/a
+dMidStat	50.0	saved	True	True	top	50.0	n/a	0
+dMidStat	62.0	saved	True	True	top	62.0	n/a	0
+dMidStat	67.0	saved	True	True	top	67.0	n/a	0
+dMidStat	68.0	saved	True	True	top	68.0	n/a	0
+dMidStatCall	50.0	saved	True	True	mid	50.0	n/a	0
+dMidStatCall	62.0	saved	True	True	mid	62.0	n/a	0
+dMidStatCall	67.0	saved	True	True	mid	67.0	n/a	0
+dMidStatCall	68.0	saved	True	True	mid	68.0	n/a	0
+dInit	50.0	saved	True	True	own&#124;top	50.0	n/a	0
+dInit	62.0	saved	True	True	own&#124;top	62.0	n/a	0
+dInit	67.0	saved	True	True	own&#124;top	67.0	n/a	0
+dInit	68.0	saved	True	True	own&#124;top	68.0	n/a	0
+dThisArg	50.0	saved	True	True	own	50.0	n/a	0
+dThisArg	62.0	saved	True	True	own	62.0	n/a	0
+dThisArg	67.0	saved	True	True	own	67.0	n/a	0
+dThisArg	68.0	saved	True	True	own	68.0	n/a	0
+nInstField	50.0	saved	True	True	own	50.0	n/a	0
+nInstField	62.0	saved	True	True	own	62.0	n/a	0
+nInstField	67.0	saved	True	True	own	67.0	n/a	0
+nInstField	68.0	saved	True	True	own	68.0	n/a	0
+nInstCall	50.0	saved	True	True	top	50.0	n/a	0
+nInstCall	62.0	saved	True	True	top	62.0	n/a	0
+nInstCall	67.0	saved	True	True	top	67.0	n/a	0
+nInstCall	68.0	saved	True	True	top	68.0	n/a	0
+nInstWhole	50.0	saved	True	True	own	50.0	n/a	0
+nInstWhole	62.0	saved	True	True	own	62.0	n/a	0
+nInstWhole	67.0	saved	True	True	own	67.0	n/a	0
+nInstWhole	68.0	saved	True	True	own	68.0	n/a	0
+nInstThis	50.0	saved	True	True	top	50.0	n/a	0
+nInstThis	62.0	saved	True	True	top	62.0	n/a	0
+nInstThis	67.0	saved	True	True	top	67.0	n/a	0
+nInstThis	68.0	saved	True	True	top	68.0	n/a	0
+nInstWrite	50.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	50.0	n/a	0
+nInstWrite	62.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	62.0	n/a	0
+nInstWrite	67.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	67.0	n/a	0
+nInstWrite	68.0	saved	True	True	w&#124;top,toppro,toppri,topprop,(top),topst	68.0	n/a	0
+nOwn	50.0	saved	True	True	nest	50.0	n/a	0
+nOwn	62.0	saved	True	True	nest	62.0	n/a	0
+nOwn	67.0	saved	True	True	nest	67.0	n/a	0
+nOwn	68.0	saved	True	True	nest	68.0	n/a	0
+nOuterInherits	50.0	saved	false	false	ShwNOuterInherits: Variable does not exist: stBox	50.0	n/a	n/a
+nOuterInherits	62.0	saved	false	false	ShwNOuterInherits: Variable does not exist: stBox	62.0	n/a	n/a
+nOuterInherits	67.0	saved	false	false	ShwNOuterInherits: Variable does not exist: stBox	67.0	n/a	n/a
+nOuterInherits	68.0	saved	false	false	ShwNOuterInherits: Variable does not exist: stBox	68.0	n/a	n/a
+nOuterInstance	50.0	saved	True	True	top	50.0	n/a	0
+nOuterInstance	62.0	saved	True	True	top	62.0	n/a	0
+nOuterInstance	67.0	saved	True	True	top	67.0	n/a	0
+nOuterInstance	68.0	saved	True	True	top	68.0	n/a	0
+nOuterInstanceWhole	50.0	saved	True	True	top	50.0	n/a	0
+nOuterInstanceWhole	62.0	saved	True	True	top	62.0	n/a	0
+nOuterInstanceWhole	67.0	saved	True	True	top	67.0	n/a	0
+nOuterInstanceWhole	68.0	saved	True	True	top	68.0	n/a	0

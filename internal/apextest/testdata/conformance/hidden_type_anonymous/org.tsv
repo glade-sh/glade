@@ -1,0 +1,55 @@
+api	script	compiled	line	column	problem
+50.0	a01.apex	False	2	14	Type is not visible: UpcHost.Hid
+50.0	a02.apex	False	2	3	Type is not visible: UpcHost.Hid
+50.0	a03.apex	False	2	20	Type is not visible: UpcHost.Hid
+50.0	a04.apex	False	2	3	Method return type UpcHost.Hid is not visible for: UpcHost.Hid UpcHost.make()
+50.0	a05.apex	False	2	3	Method parameter type UpcHost.Hid is not visible for: void UpcHost.eat(UpcHost.Hid)
+50.0	a06.apex	False	2	1	Type is not visible: UpcHost.Hid
+50.0	a07.apex	True	-1	-1	None
+50.0	a08.apex	False	2	13	Type is not visible: UpcHost.Hid
+50.0	a09.apex	False	2	1	Type is not visible: UpcHost.Hid
+50.0	a10.apex	False	2	9	Type is not visible: UpcHost.Hid
+50.0	a11.apex	False	2	14	Variable is not visible: UpcHost.priv
+50.0	a12.apex	False	2	14	Method return type UpcHost.Hid is not visible for: UpcHost.Hid UpcHost.make()
+50.0	a13.apex	False	2	12	Type is not visible: UpcHost.Hid
+50.0	a14.apex	False	2	1	Type is not visible: UpcHost.Hid
+50.0	a15.apex	False	2	12	Type is not visible: UpcHost.Hid
+50.0	a16.apex	False	2	3	Method does not exist or incorrect signature: void pub() from the type UpcHost
+50.0	a17.apex	False	2	1	Type is not visible: UpcHost.Hid
+50.0	a18.apex	False	2	5	Type is not visible: UpcHost.Hid
+62.0	a01.apex	False	2	14	Type is not visible: UpcHost.Hid
+62.0	a02.apex	False	2	3	Type is not visible: UpcHost.Hid
+62.0	a03.apex	False	2	20	Type is not visible: UpcHost.Hid
+62.0	a04.apex	False	2	3	Method return type UpcHost.Hid is not visible for: UpcHost.Hid UpcHost.make()
+62.0	a05.apex	False	2	3	Method parameter type UpcHost.Hid is not visible for: void UpcHost.eat(UpcHost.Hid)
+62.0	a06.apex	False	2	1	Type is not visible: UpcHost.Hid
+62.0	a07.apex	True	-1	-1	None
+62.0	a08.apex	False	2	13	Type is not visible: UpcHost.Hid
+62.0	a09.apex	False	2	1	Type is not visible: UpcHost.Hid
+62.0	a10.apex	False	2	9	Type is not visible: UpcHost.Hid
+62.0	a11.apex	False	2	14	Variable is not visible: UpcHost.priv
+62.0	a12.apex	False	2	14	Method return type UpcHost.Hid is not visible for: UpcHost.Hid UpcHost.make()
+62.0	a13.apex	False	2	12	Type is not visible: UpcHost.Hid
+62.0	a14.apex	False	2	1	Type is not visible: UpcHost.Hid
+62.0	a15.apex	False	2	12	Type is not visible: UpcHost.Hid
+62.0	a16.apex	False	2	3	Method does not exist or incorrect signature: void pub() from the type UpcHost
+62.0	a17.apex	False	2	1	Type is not visible: UpcHost.Hid
+62.0	a18.apex	False	2	5	Type is not visible: UpcHost.Hid
+68.0	a01.apex	False	2	14	Type is not visible: UpcHost.Hid
+68.0	a02.apex	False	2	3	Type is not visible: UpcHost.Hid
+68.0	a03.apex	False	2	20	Type is not visible: UpcHost.Hid
+68.0	a04.apex	False	2	3	Method return type UpcHost.Hid is not visible for: UpcHost.Hid UpcHost.make()
+68.0	a05.apex	False	2	3	Method parameter type UpcHost.Hid is not visible for: void UpcHost.eat(UpcHost.Hid)
+68.0	a06.apex	False	2	1	Type is not visible: UpcHost.Hid
+68.0	a07.apex	True	-1	-1	None
+68.0	a08.apex	False	2	13	Type is not visible: UpcHost.Hid
+68.0	a09.apex	False	2	1	Type is not visible: UpcHost.Hid
+68.0	a10.apex	False	2	9	Type is not visible: UpcHost.Hid
+68.0	a11.apex	False	2	14	Variable is not visible: UpcHost.priv
+68.0	a12.apex	False	2	14	Method return type UpcHost.Hid is not visible for: UpcHost.Hid UpcHost.make()
+68.0	a13.apex	False	2	12	Type is not visible: UpcHost.Hid
+68.0	a14.apex	False	2	1	Type is not visible: UpcHost.Hid
+68.0	a15.apex	False	2	12	Type is not visible: UpcHost.Hid
+68.0	a16.apex	False	2	3	Method does not exist or incorrect signature: void pub() from the type UpcHost
+68.0	a17.apex	False	2	1	Type is not visible: UpcHost.Hid
+68.0	a18.apex	False	2	5	Type is not visible: UpcHost.Hid

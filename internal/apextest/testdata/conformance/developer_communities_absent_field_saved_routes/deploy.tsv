@@ -1,0 +1,49 @@
+source_api	component	line	column	diagnostic
+50.0	ZqAcctRoleTrigger	2	24	SELECT Id, PortalRole FROM UserRole LIMIT 1\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ZqPermTokenTest	6	47	Variable does not exist: PermissionsViewProductLimits
+50.0	ZqRoleChainTest	7	31	Variable does not exist: PortalRole
+50.0	ZqRoleDescTest	6	75	Variable does not exist: PortalRole
+50.0	ZqRoleGroupTest	6	35	SELECT PortalRole, COUNT(Id) c FROM UserRole\n       ^\nERROR at Row:1:Column:8\nInvalid field: 'PortalRole'
+50.0	ZqRoleInlineTest	6	54	Variable does not exist: PortalRole
+50.0	ZqRoleLabelTest	6	28	SELECT Id, toLabel(PortalRole) FROM UserRole LIMIT\n                   ^\nERROR at Row:1:Column:20\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ZqRoleOrderTest	6	28	SELECT Id FROM UserRole ORDER BY PortalRole LIMIT 1\n                                 ^\nERROR at Row:1:Column:34\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ZqRoleParentTest	6	28	SELECT Id, ParentRole.PortalRole FROM UserRole\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ZqRoleSoslTest	6	33	FIELDS RETURNING UserRole(Id, PortalRole)\n                              ^\nERROR at Row:1:Column:49\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ZqRoleTokenTest	6	42	Variable does not exist: PortalRole
+50.0	ZqRoleWriteTest	7	11	Variable does not exist: PortalRole
+66.0	ZqAcctRoleTrigger	2	24	SELECT Id, PortalRole FROM UserRole LIMIT 1\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	ZqPermTokenTest	6	47	Variable does not exist: PermissionsViewProductLimits
+66.0	ZqRoleChainTest	7	31	Variable does not exist: PortalRole
+66.0	ZqRoleDescTest	6	75	Variable does not exist: PortalRole
+66.0	ZqRoleGroupTest	6	35	SELECT PortalRole, COUNT(Id) c FROM UserRole\n       ^\nERROR at Row:1:Column:8\nInvalid field: 'PortalRole'
+66.0	ZqRoleInlineTest	6	54	Variable does not exist: PortalRole
+66.0	ZqRoleLabelTest	6	28	SELECT Id, toLabel(PortalRole) FROM UserRole LIMIT\n                   ^\nERROR at Row:1:Column:20\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	ZqRoleOrderTest	6	28	SELECT Id FROM UserRole ORDER BY PortalRole LIMIT 1\n                                 ^\nERROR at Row:1:Column:34\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	ZqRoleParentTest	6	28	SELECT Id, ParentRole.PortalRole FROM UserRole\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	ZqRoleSoslTest	6	33	FIELDS RETURNING UserRole(Id, PortalRole)\n                              ^\nERROR at Row:1:Column:49\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	ZqRoleTokenTest	6	42	Variable does not exist: PortalRole
+66.0	ZqRoleWriteTest	7	11	Variable does not exist: PortalRole
+67.0	ZqAcctRoleTrigger	2	24	SELECT Id, PortalRole FROM UserRole LIMIT 1\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	ZqPermTokenTest	6	47	Variable does not exist: PermissionsViewProductLimits
+67.0	ZqRoleChainTest	7	31	Variable does not exist: PortalRole
+67.0	ZqRoleDescTest	6	75	Variable does not exist: PortalRole
+67.0	ZqRoleGroupTest	6	35	SELECT PortalRole, COUNT(Id) c FROM UserRole\n       ^\nERROR at Row:1:Column:8\nInvalid field: 'PortalRole'
+67.0	ZqRoleInlineTest	6	54	Variable does not exist: PortalRole
+67.0	ZqRoleLabelTest	6	28	SELECT Id, toLabel(PortalRole) FROM UserRole LIMIT\n                   ^\nERROR at Row:1:Column:20\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	ZqRoleOrderTest	6	28	SELECT Id FROM UserRole ORDER BY PortalRole LIMIT 1\n                                 ^\nERROR at Row:1:Column:34\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	ZqRoleParentTest	6	28	SELECT Id, ParentRole.PortalRole FROM UserRole\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	ZqRoleSoslTest	6	33	FIELDS RETURNING UserRole(Id, PortalRole)\n                              ^\nERROR at Row:1:Column:49\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	ZqRoleTokenTest	6	42	Variable does not exist: PortalRole
+67.0	ZqRoleWriteTest	7	11	Variable does not exist: PortalRole
+68.0	ZqAcctRoleTrigger	2	24	SELECT Id, PortalRole FROM UserRole LIMIT 1\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ZqPermTokenTest	6	47	Variable does not exist: PermissionsViewProductLimits
+68.0	ZqRoleChainTest	7	31	Variable does not exist: PortalRole
+68.0	ZqRoleDescTest	6	75	Variable does not exist: PortalRole
+68.0	ZqRoleGroupTest	6	35	SELECT PortalRole, COUNT(Id) c FROM UserRole\n       ^\nERROR at Row:1:Column:8\nInvalid field: 'PortalRole'
+68.0	ZqRoleInlineTest	6	54	Variable does not exist: PortalRole
+68.0	ZqRoleLabelTest	6	28	SELECT Id, toLabel(PortalRole) FROM UserRole LIMIT\n                   ^\nERROR at Row:1:Column:20\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ZqRoleOrderTest	6	28	SELECT Id FROM UserRole ORDER BY PortalRole LIMIT 1\n                                 ^\nERROR at Row:1:Column:34\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ZqRoleParentTest	6	28	SELECT Id, ParentRole.PortalRole FROM UserRole\n           ^\nERROR at Row:1:Column:12\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ZqRoleSoslTest	6	33	FIELDS RETURNING UserRole(Id, PortalRole)\n                              ^\nERROR at Row:1:Column:49\nNo such column 'PortalRole' on entity 'UserRole'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ZqRoleTokenTest	6	42	Variable does not exist: PortalRole
+68.0	ZqRoleWriteTest	7	11	Variable does not exist: PortalRole

@@ -141,3 +141,95 @@ controls passed (org.tsv:6737–6747 and :6827–6837).
 
 The Dev Hub reported ScratchOrgInfo status Deleted and zero matching
 ActiveScratchOrg records at 2026-12-10T00:41:45Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T01:49:39Z, 2026-12-10T02:01:03Z
+Observed outcomes: org.tsv
+
+On one fresh Developer scratch org, Tooling verified each deployed class
+body, source API and empty namespace. Each class ran twice in separate
+synchronous whole-class requests at its source API.
+
+Rows 6914–8623 match rows 74–1783 in outcome, exception message and stack
+for both boundary variants, the zero-payload samples and all seven operand
+controls.
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T02:01:18Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T02:27:43Z, 2026-12-10T02:39:24Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org ran each saved class twice in separate
+synchronous requests at its source API. Tooling verified the deployed
+class bodies, API versions and empty namespaces.
+
+Rows 8624–10333 reproduce rows 1784–3493, including the passing controls,
+exception messages and stack frames. The cold field reads in One methods
+c02 through c05 passed at 66.0 and failed at 67.0 and 68.0. The adjacent
+cold controls c01 and c06 passed at all three APIs.
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T02:39:39Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T03:32:44Z, 2026-12-10T03:46:58Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org. Tooling verified the deployed class bodies,
+source API versions and empty namespaces against the synthetic sources.
+
+Rows 10334–12043 contain two independent synchronous whole-class submissions
+at each source and Tooling API. Both reproduced rows 74–1783, including every
+exception byte count and stack frame. At API 62.0, assigned measured 203
+bytes, booleanArgument measured 208 and prefixOperand measured 213 in both
+submissions (rows 11452–11455 and 11497–11500). The Boolean and the
+five-character prefix were both live at the sample.
+
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records
+at 2026-12-10T03:47:15Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T04:08:08Z, 2026-12-10T04:24:12Z
+Observed outcomes: org.tsv
+
+Rows 12044–13753 contain two independent synchronous whole-class submissions
+at each source and Tooling API from 50.0 through 68.0 on one fresh Developer
+scratch org. Tooling confirmed the saved class bodies, versions and empty
+namespaces. The One, Ext, Zero and Operands outcomes, exception byte counts
+and stack frames reproduced rows 74–1783 exactly.
+
+The Zero rows use the two-method H060EOne class. Two preliminary submissions
+per API also ran that body as H060EZero. Both returned the same absolute
+readings and source lines at every API, with H060EZero in both stack frames.
+
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T05:13:28Z, 2026-12-10T05:25:56Z
+Observed outcomes: org.tsv
+
+Rows 13754–15463 cover One, Ext, Zero and Operands at every source and
+Tooling API from 50.0 through 68.0. Each class ran twice in independent
+synchronous whole-class submissions on one fresh Developer scratch org.
+Tooling verified the deployed bodies, API versions and empty namespaces.
+Every outcome, message and stack frame matched rows 1784–3493.
+
+At API 62.0, assigned measured 1019 bytes, booleanArgument measured 1024
+and prefixOperand measured 1029 in both submissions. See rows 14872–14875
+and 14917–14920. The one-line startup control in the same org measured
+991 bytes at that API (../g2p_heap_setup_stages/org.tsv:3839–3840).
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T05:26:08Z.

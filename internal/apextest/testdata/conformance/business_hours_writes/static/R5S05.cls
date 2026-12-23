@@ -1,0 +1,1 @@
+@IsTest private class R5S05 { @IsTest static void run() { BusinessHours b=[SELECT Id, Name FROM BusinessHours WHERE IsDefault = true LIMIT 1]; List<BusinessHours> l=new List<BusinessHours>{b}; insert l; System.assert(false,'R5|ran'); } }

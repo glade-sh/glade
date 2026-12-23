@@ -1,0 +1,11 @@
+@isTest private class L2Drift {
+  static String b(Boolean x){ return x==null?'n':(x?'1':'0'); }
+  static void go(String o,String f){ List<String> r=new List<String>();
+    Schema.SObjectField t=Schema.getGlobalDescribe().get(o).getDescribe().fields.getMap().get(f);
+    if(t==null){ System.assert(false,'PV|'+o+'.'+f+' absent'); }
+    for(Schema.PicklistEntry p:t.getDescribe().getPicklistValues()) r.add(p.getValue()+'/'+p.getLabel()+'/'+b(p.isActive())+b(p.isDefaultValue()));
+    System.assert(false,'PV|'+o+'.'+f+'\n'+String.join(r,'\n')); }
+  @isTest static void cat(){ go('TimeSheetEntry','Category'); }
+  @isTest static void catEvent(){ go('TimeSheetEntryChangeEvent','Category'); }
+  @isTest static void histField(){ go('TimeSheetEntryHistory','Field'); }
+}

@@ -117,3 +117,38 @@ func TestCapturedStandardKeyPrefixPreservesLegacySharedOwner(t *testing.T) {
 		})
 	}
 }
+
+// Natively the first custom object of an org has the prefix a00 and the second
+// a01 (remaining-21729ffdd4ea997cdd7518f9 and remaining-7f9ab33dbb2885936e0cbaa9
+// read a00 in a parent Id at API 50.0 through 68.0). A standard object with no
+// captured prefix holds a local placeholder and must not take it, whether it
+// sorts before or after the custom object.
+func TestUnprefixedStandardObjectsLeaveCustomPrefixes(t *testing.T) {
+	const early, late = "AINaturalLangProcessRsltShare", "UserRecordAccess"
+	const template = "Knowledge__DataCategorySelection"
+	for _, name := range []string{early, late, template} {
+		if prefix := standardKeyPrefixForObject(name); prefix != "" {
+			t.Fatalf("%s has the captured prefix %q", name, prefix)
+		}
+	}
+	org := NewOrgState()
+	for name, prefix := range map[string]string{
+		early: "a00", late: "a01", template: "a00", "PrefixParent__c": "a00", "PrefixZChild__c": "a01",
+	} {
+		org.Objects[name] = ObjectState{Definition: ObjectDefinition{APIName: name, KeyPrefix: prefix}}
+	}
+	for round := 0; round < 2; round++ {
+		EnsureUniqueKeyPrefixes(&org)
+		if parent, child := org.Objects["PrefixParent__c"].Definition.KeyPrefix, org.Objects["PrefixZChild__c"].Definition.KeyPrefix; parent != "a00" || child != "a01" {
+			t.Fatalf("round %d: custom prefixes = %q, %q, want a00, a01", round, parent, child)
+		}
+		seen := map[string]string{}
+		for name, state := range org.Objects {
+			prefix := state.Definition.KeyPrefix
+			if other := seen[prefix]; other != "" || len(prefix) != 3 {
+				t.Fatalf("round %d: %s has prefix %q, also %q", round, name, prefix, other)
+			}
+			seen[prefix] = name
+		}
+	}
+}

@@ -1,0 +1,8 @@
+# Saved service territory member validation
+
+The saved lookup observer and helper ran at matching source APIs in a plain
+Developer scratch org. The unfilled resource does not hide the inactive
+service territory. The child insert reports INVALID_FIELD. The independent
+saved diagnostic records the affected field as ServiceTerritoryId in
+`docs/native-evidence/lookup_shape/historical-dml-diagnostics.tsv` at
+`99d96d13d0`.

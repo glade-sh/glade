@@ -63,7 +63,7 @@ func assertNamespaceAbsenceLocalRejections(t *testing.T, route string, ds []diag
 		// Each ordinary fixture type also appears in a field/return and
 		// parameter; retain their distinct diagnostics rather than accepting
 		// an arbitrary code or count for the reference.
-		if ref != "fooNs.X.Callback" && ref != "Account.Uncatalogued" {
+		if ref != "fooNs.X.Callback" && ref != "fooNs.X.CustomException" && ref != "Account.Uncatalogued" {
 			for _, code := range []string{"GLADESEMA002", "GLADESEMA004"} {
 				if !got[ref][code] {
 					t.Errorf("%s: %s missing %s: %v", route, ref, code, got[ref])
@@ -109,11 +109,29 @@ func TestNamespaceAbsenceProofRoutes(t *testing.T) {
 					ds := h.diagnosticsForDocument(uriFromPath(path))
 					if namespaceAbsenceRejectingFile(filepath.Base(path)) {
 						rejecting = append(rejecting, ds...)
+					} else if filepath.Base(path) == "NamespacePositionsTest.cls" {
+						// The test's own calls name methods whose return type is absent
+						// (absent_type_uses/rows.tsv NamespacePositionsTest).
+						for _, d := range ds {
+							if !strings.HasPrefix(d.NativeMessage, "Method does not exist or incorrect signature: void relay") ||
+								!strings.HasSuffix(d.NativeMessage, " from the type NamespacePositions") {
+								t.Errorf("NamespacePositionsTest.cls: %+v", d)
+							}
+						}
 					} else if len(ds) != 0 {
 						t.Errorf("%s: %+v", filepath.Base(path), ds)
 					}
 				}
-				assertNamespaceAbsenceLocalRejections(t, "fixture", rejecting, namespaceAbsenceLocalRejections(namespace))
+				// The errors that follow from these types are compared with the native
+				// rows in TestAbsentTypeUsesNativeConformance (internal/apextest).
+				rejecting = slices.DeleteFunc(rejecting, func(d diagnostic.Diagnostic) bool {
+					return !strings.HasPrefix(d.NativeMessage, "Invalid type: ")
+				})
+				want := namespaceAbsenceLocalRejections(namespace)
+				if namespace != "fooNs" {
+					want = append(want, "fooNs.X.CustomException")
+				}
+				assertNamespaceAbsenceLocalRejections(t, "fixture", rejecting, want)
 			})
 		}
 	}

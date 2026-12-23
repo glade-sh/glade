@@ -77,10 +77,8 @@ func (vm *VM) validateDataCategorySObject(value Value) error {
 }
 func (vm *VM) schemaDescribeTabs() Value {
 	vm.ensureMetadataCacheGeneration()
-	// The saved-test grant view depends on the current permission assignments.
-	restrictComponents := methodHasModifier(vm.currentMethod.Modifiers, "IsTest") && vm.testExecutionEntry != nil &&
-		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) && vm.defaultDeveloperFieldOrg() && vm.Org.Namespace == "" &&
-		slices.ContainsFunc(vm.Org.Metadata.Tabs, func(t storage.TabMetadata) bool { return t.ComponentBundleID != "" })
+	// The grant view depends on the current permission assignments.
+	restrictComponents := vm.componentTabGrantView()
 	if !restrictComponents && vm.describeTabsCache != nil {
 		return *vm.describeTabsCache
 	}
@@ -136,6 +134,41 @@ func (vm *VM) schemaDescribeTabs() Value {
 		vm.describeTabsCache = &value
 	}
 	return value
+}
+
+// componentTabGrantView reports whether describeTabs applies the running
+// user's app and tab grants to deployed Aura and LWC component tabs. The
+// native rows (docs/api68/api68-metadata-component-tab-relay.md) show the
+// filter in a plain Developer org with no namespace, in a saved test run (any
+// caller shape, sharing keyword, runAs user, trigger, Flow, Queueable, future,
+// batch, Schedulable or platform-event origin) and in synchronous anonymous
+// Apex, with every Apex frame saved at one API from 50.0 to 68.0. Other
+// routes (Visualforce, Lightning), async work and event subscribers after an
+// anonymous block, mixed-API chains, non-en_US users and namespaced orgs keep
+// the unfiltered view.
+func (vm *VM) componentTabGrantView() bool {
+	if vm.Org == nil || vm.Org.Namespace != "" || !developerFieldDescribeFeatures(vm.Org.Features) ||
+		!slices.ContainsFunc(vm.Org.Metadata.Tabs, func(t storage.TabMetadata) bool { return t.ComponentBundleID != "" }) {
+		return false
+	}
+	if vm.testExecutionEntry == nil && !(vm.anonymousEntry && vm.currentAsyncKind == "" &&
+		vm.platformEventSubscriberRoute == noPlatformEventSubscriber) {
+		return false
+	}
+	if !strings.EqualFold(vm.currentUserInfoField("LocaleSidKey", "en_US"), "en_US") ||
+		!strings.EqualFold(vm.currentUserInfoField("LanguageLocaleKey", "en_US"), "en_US") {
+		return false
+	}
+	api := vm.currentMethod.APIVersion
+	if !(apexversion.Range{Since: 50, Until: 69}).Allows(api) {
+		return false
+	}
+	for _, frame := range vm.callStack {
+		if frame.anonymousOtherAPICaller || (frame.APIVersion != "" && frame.APIVersion != api) {
+			return false
+		}
+	}
+	return true
 }
 
 func (vm *VM) componentTabGrants() (map[string]bool, map[string]bool) {

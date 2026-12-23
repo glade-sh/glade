@@ -120,6 +120,11 @@ func (vm *VM) resolveConstructorTypeName(typeName string, args []Value, namedArg
 // returns handled=false when typeName is not a collection type so the caller
 // continues with platform and user-class construction.
 func (vm *VM) constructCollectionValue(typeName string, args []Value, namedArgs map[string]Value, literalArgs bool) (Value, bool, error) {
+	if literalArgs {
+		if err := vm.numericSlotCollectionLiteral(typeName, args); err != nil {
+			return Null, true, err
+		}
+	}
 	switch {
 	case collectionBase(typeName) == "List":
 		if len(namedArgs) > 0 {
@@ -554,6 +559,15 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 		}
 		if err := vm.runInstanceInitializers(class, object, result, legacyCaller); err != nil {
 			return Null, err
+		}
+		if _, set := object.Fields["__messageSet"]; set && isExceptionType(typeName) {
+			// The constructor of Exception runs after the initializer blocks and
+			// clears a message that one of them set.
+			// NATIVE VmBlock internal/apextest/testdata/conformance/exception-own-message/org.tsv
+			for _, name := range []string{"message", "__messageSet"} {
+				vm.heapFieldChange(object, name, Value{})
+				delete(object.Fields, name)
+			}
 		}
 		if !passiveDTO {
 			delete(object.Fields, sobjectExplicitFieldsField)
@@ -1395,6 +1409,9 @@ func (vm *VM) constructValueWithOptions(typeName string, args []Value, namedArgs
 			if err := sObjectTypedIDAssignmentError(value, fieldDefinition); err != nil {
 				return Null, err
 			}
+			if _, err := vm.numericSlotFieldStore(objectType, field, value); err != nil {
+				return Null, err
+			}
 			value = coerceSObjectFieldRuntimeValue(value, fieldDefinition)
 			vm.setExplicitSObjectFieldValue(&object, field, value)
 		} else {
@@ -1829,7 +1846,16 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result,
 			if storageName == literal.name && vm.preserveSOQLBindShadowLiteral(class, object, literal.name, field) {
 				continue
 			}
-			object.Fields[storageName] = defaultValue(field.Type, field.InitialValue)
+			value := defaultValue(field.Type, field.InitialValue)
+			if methodHasModifier(field.Modifiers, "final") {
+				if err := vm.finalFieldWrite(field, runtimeClassName(class), object, object.Fields[storageName], value, true); err != nil {
+					return err
+				}
+			}
+			// An initializer body before this one can have shown the object to
+			// a statement check.
+			vm.heapBoundField(object, storageName, value)
+			object.Fields[storageName] = value
 		}
 		if i == len(class.InstanceInitializers) {
 			break
@@ -3581,6 +3607,9 @@ func (vm *VM) methodApplicable(candidate Method, args []Value) bool {
 		if declaredType == "" && value.Kind == ValueNull {
 			declaredType = value.Type
 		}
+		if slot := numericSlotType(value); slot != "" {
+			value = numericSlotStandIn(slot)
+		}
 		if !candidate.IsConstructor && declaredType != "" && !strings.EqualFold(canonicalRuntimePlatformType(declaredType), "Object") {
 			if _, known := vm.lookupClass(declaredType); known && !vm.typeAssignableTo(declaredType, paramType) {
 				return false
@@ -4307,7 +4336,7 @@ func annotateExceptionContext(value Value, stack []callFrame) Value {
 	if _, ok := value.Fields["__stackTrace"]; ok {
 		return value
 	}
-	value.Fields["__lineNumber"] = Int(int64(stack[len(stack)-1].Line))
+	value.Fields["__lineNumber"] = Int(int64(stack[len(stack)-1].Line - stack[len(stack)-1].trimmedLines))
 	value.Fields["__stackTrace"] = String(stackTraceString(stack))
 	// An exception raised below an anonymous caller carries that caller's
 	// line. How many AnonymousBlock frames follow depends on the type.
@@ -4370,7 +4399,7 @@ func apexStackTraceString(frames []StackFrame) string {
 			frame.Symbol = "AnonymousBlock"
 		}
 		if frame.Line > 0 {
-			line := apexStackFrameSymbol(frame.Symbol) + ": line " + strconv.Itoa(frame.Line)
+			line := apexStackFrameSymbol(frame.Symbol) + ": line " + strconv.Itoa(frame.Line-frame.trimmedLines)
 			line += ", column 1"
 			lines = append(lines, line)
 			if hasSuffixFold(frame.File, ".trigger") {
@@ -4982,10 +5011,36 @@ func exceptionToString(value Value) string {
 				fields = append(fields, name)
 			}
 		}
+		// A declared field named message is kept apart from the exception's text.
+		// The field of the class itself comes before that of a parent.
+		var own, ownName string
+		for slot := range value.Fields {
+			if !isInheritedInstanceFieldStorage(slot) {
+				continue
+			}
+			name := slot[strings.LastIndexByte(slot, ':')+1:]
+			if !strings.EqualFold(name, "message") {
+				continue
+			}
+			if slot == ownFieldSlot(value.Type, name) {
+				own, ownName = slot, name
+				break
+			}
+			if own == "" || slot < own {
+				own, ownName = slot, name
+			}
+		}
+		if own != "" {
+			fields = append(fields, ownName)
+		}
 		sort.Strings(fields)
 		parts := make([]string, 0, len(fields))
 		for _, name := range fields {
-			parts = append(parts, name+"="+valueStringWithSeen(value.Fields[name], map[uint64]bool{value.Ref: true}))
+			slot := name
+			if own != "" && name == ownName {
+				slot = own
+			}
+			parts = append(parts, name+"="+valueStringWithSeen(value.Fields[slot], map[uint64]bool{value.Ref: true}))
 		}
 		return typeName + ":[" + strings.Join(parts, ", ") + "]: " + message
 	}

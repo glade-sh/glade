@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-// All LIMIT cells have two differing observations at matching API, route,
-// and scratch configuration; the repetitions are retained in org.tsv.
+// At APIs 62.0 and 67.0 the repeated LIMIT probes captured differing rows
+// at matching API, route, and scratch configuration.
 func TestProfileEveryLimitCellHasVariableNativeObservation(t *testing.T) {
 	capture := setupRenderingCaptures[0]
 	rows := readSetupRenderingCaptures(t, capture)
@@ -25,20 +25,31 @@ func TestProfileEveryLimitCellHasVariableNativeObservation(t *testing.T) {
 	if err != nil || len(captures) == 0 || strings.Join(captures[0], ",") != "source_api,configuration,route,case_id,repetition,observation" {
 		t.Fatalf("invalid Profile limit recapture: %v", err)
 	}
-	counts := map[string]int{}
+	repetitions := map[string]map[string]bool{}
 	for _, row := range captures[1:] {
-		if len(row) != 6 || !json.Valid([]byte(row[5])) {
+		if len(row) != 6 || (row[0] != "62.0" && row[0] != "67.0") || row[3] != "limited" || !json.Valid([]byte(row[5])) {
 			t.Fatalf("invalid Profile recapture row: %v", row)
 		}
-		counts[strings.Join(row[:4], "/")]++
+		key := strings.Join(row[:4], "/")
+		if repetitions[key] == nil {
+			repetitions[key] = map[string]bool{}
+		}
+		if repetitions[key][row[4]] {
+			t.Fatalf("%s: duplicate repetition %s", key, row[4])
+		}
+		repetitions[key][row[4]] = true
+	}
+	if len(repetitions) != 12 {
+		t.Fatalf("repeated Profile cells = %d, want 12", len(repetitions))
 	}
 	variables := 0
 	for _, row := range rows {
-		if row[3] != "limited" {
+		if row[3] != "limited" || (row[0] != "62.0" && row[0] != "67.0") {
 			continue
 		}
-		if got := counts[strings.Join(row[:4], "/")]; got != 3 {
-			t.Fatalf("%v: got %d repeated observations, want 3", row[:4], got)
+		seen := repetitions[strings.Join(row[:4], "/")]
+		if len(seen) != 3 || !seen["1"] || !seen["2"] || !seen["3"] {
+			t.Fatalf("%v: incomplete repetitions: %v", row[:4], seen)
 		}
 		var original any
 		if err := json.Unmarshal([]byte(row[4]), &original); err != nil {

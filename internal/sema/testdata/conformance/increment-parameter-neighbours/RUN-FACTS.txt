@@ -1,0 +1,11 @@
+route=saved class deploy (RvValues also ran as an Apex test)
+api_first=50.0
+api_last=68.0
+observations=456
+source=native scratch org capture, 2026-12-21
+
+Each class in cases.json was deployed at every API. Ledger__c is a custom
+object with Number(18,0) Count__c, Number(16,2) Ratio__c, Currency Amount__c,
+Percent Rate__c and Text Note__c fields. ++ and -- compile on every numeric
+parameter and parameter field, whatever the sharing, access, annotations,
+nesting, parameters or return type. A Text field is rejected.

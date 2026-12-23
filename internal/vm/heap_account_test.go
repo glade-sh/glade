@@ -239,6 +239,7 @@ Integer heap = Limits.getHeapSize();`
 // it replaced. Statements that leave the frame every iteration must stop
 // rebuilding it, and a loop that keeps it must still take the deltas.
 func TestHeapAccountRebuildBackoff(t *testing.T) {
+	keepExactHeapChecks(t)
 	const discarded = `
 Account a = new Account(Name = 'x');
 List<Account> rows = new List<Account>{a};

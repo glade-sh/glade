@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Auto__c</fullName><label>Auto__c</label><type>AutoNumber</type><displayFormat>A-{0000}</displayFormat></CustomField>

@@ -1,0 +1,4 @@
+{
+  "name": "ITP_runas",
+  "class": "@IsTest private class ITP_runas {\n    @IsTest static void run() {\n        System.runAs(new User(Id = UserInfo.getUserId())) {\n            itpAbsentNs.ITPOuter.Pn v = new itpAbsentNs.ITPOuter.Pn(); System.assertEquals(3, v.y());\n        }\n    }\n}\n"
+}

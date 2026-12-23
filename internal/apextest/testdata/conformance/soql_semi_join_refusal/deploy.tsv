@@ -1,0 +1,178 @@
+source_api	type	component	file	line	column	diagnostic
+50.0	ApexClass	FqAnd	FqAnd.cls	3	27	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+50.0	ApexClass	FqAnti	FqAnti.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqAnti	FqAnti.cls	4	27	SELECT Id FROM Contact WHERE NOT (Id IN (SELECT ContactId FROM OpportunityContactRole))\n                                  ^\nERROR at Row:1:Column:35\n'NOT' operator cannot be combined with semi/anti join subqueries
+50.0	ApexClass	FqArg	FqArg.cls	3	22	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqArg	FqArg.cls	4	42	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+50.0	ApexClass	FqBind	FqBind.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqBind	FqBind.cls	4	69	Variable does not exist: missing
+50.0	ApexClass	FqBind	FqBind.cls	5	27	SELECT Nope__c FROM Contact WHERE Id IN\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	FqCount	FqCount.cls	3	21	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqCount	FqCount.cls	4	35	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqField	FqField.cls	2	23	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqField	FqField.cls	3	30	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+50.0	ApexClass	FqInner	FqInner.cls	3	43	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqInner	FqInner.cls	5	52	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqLoop	FqLoop.cls	3	26	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqLoop	FqLoop.cls	4	32	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqNested	FqNested.cls	3	27	WHERE Id IN (SELECT ContactId FROM Case))\n                                   ^\nERROR at Row:1:Column:102\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	FqNested	FqNested.cls	4	27	Id IN (SELECT ContactId FROM Case) OR LastName = 'a')\n                              ^\nERROR at Row:1:Column:103\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	FqOperand	FqOperand.cls	3	27	Contact WHERE Id IN (SELECT Id FROM Contact)\n                                    ^\nERROR at Row:1:Column:52\nThe inner and outer selects should not be on the same object type
+50.0	ApexClass	FqOperand	FqOperand.cls	4	27	SELECT Id FROM Contact WHERE Account.Owner.Id IN (SELECT OwnerId\n                             ^\nERROR at Row:1:Column:30\nThe left operand 'Account.Owner.Id' cannot have more than one level of relationships
+50.0	ApexClass	FqOperand	FqOperand.cls	5	27	semi join sub selects can only query id fields, cannot use: 'Name'
+50.0	ApexClass	FqOperandB	FqOperandB.cls	3	27	unexpected token: ','
+50.0	ApexClass	FqOperandB	FqOperandB.cls	4	27	The left operand field in the where expression for outer query should be an id field, cannot use: 'LastName'
+50.0	ApexClass	FqOperandB	FqOperandB.cls	5	27	Maximum 2 semi join sub-selects are allowed
+50.0	ApexClass	FqReturn	FqReturn.cls	3	16	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqReturn	FqReturn.cls	6	16	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+50.0	ApexClass	FqSpace	FqSpace.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqSpace	FqSpace.cls	4	27	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqSpace	FqSpace.cls	7	27	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+50.0	ApexClass	FqTest	FqTest.cls	3	41	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqTest	FqTest.cls	4	43	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqTwo	FqTwo.cls	2	34	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqTwo	FqTwo.cls	3	34	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	FqTwo	FqTwo.cls	3	155	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexTrigger	FqTrg	FqTrg.trigger	2	23	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqAnd	FqAnd.cls	3	27	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+62.0	ApexClass	FqAnti	FqAnti.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqAnti	FqAnti.cls	4	27	SELECT Id FROM Contact WHERE NOT (Id IN (SELECT ContactId FROM OpportunityContactRole))\n                                  ^\nERROR at Row:1:Column:35\n'NOT' operator cannot be combined with semi/anti join subqueries
+62.0	ApexClass	FqArg	FqArg.cls	3	22	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqArg	FqArg.cls	4	42	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+62.0	ApexClass	FqBind	FqBind.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqBind	FqBind.cls	4	69	Variable does not exist: missing
+62.0	ApexClass	FqBind	FqBind.cls	5	27	SELECT Nope__c FROM Contact WHERE Id IN\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	FqCount	FqCount.cls	3	21	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqCount	FqCount.cls	4	35	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqField	FqField.cls	2	23	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqField	FqField.cls	3	30	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+62.0	ApexClass	FqInner	FqInner.cls	3	43	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqInner	FqInner.cls	5	52	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqLoop	FqLoop.cls	3	26	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqLoop	FqLoop.cls	4	32	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqNested	FqNested.cls	3	27	WHERE Id IN (SELECT ContactId FROM Case))\n                                   ^\nERROR at Row:1:Column:102\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	FqNested	FqNested.cls	4	27	Id IN (SELECT ContactId FROM Case) OR LastName = 'a')\n                              ^\nERROR at Row:1:Column:103\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	FqOperand	FqOperand.cls	3	27	Contact WHERE Id IN (SELECT Id FROM Contact)\n                                    ^\nERROR at Row:1:Column:52\nThe inner and outer selects should not be on the same object type
+62.0	ApexClass	FqOperand	FqOperand.cls	4	27	SELECT Id FROM Contact WHERE Account.Owner.Id IN (SELECT OwnerId\n                             ^\nERROR at Row:1:Column:30\nThe left operand 'Account.Owner.Id' cannot have more than one level of relationships
+62.0	ApexClass	FqOperand	FqOperand.cls	5	27	semi join sub selects can only query id fields, cannot use: 'Name'
+62.0	ApexClass	FqOperandB	FqOperandB.cls	3	27	unexpected token: ','
+62.0	ApexClass	FqOperandB	FqOperandB.cls	4	27	The left operand field in the where expression for outer query should be an id field, cannot use: 'LastName'
+62.0	ApexClass	FqOperandB	FqOperandB.cls	5	27	Maximum 2 semi join sub-selects are allowed
+62.0	ApexClass	FqReturn	FqReturn.cls	3	16	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqReturn	FqReturn.cls	6	16	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+62.0	ApexClass	FqSpace	FqSpace.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqSpace	FqSpace.cls	4	27	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqSpace	FqSpace.cls	7	27	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+62.0	ApexClass	FqTest	FqTest.cls	3	41	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqTest	FqTest.cls	4	43	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqTwo	FqTwo.cls	2	34	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqTwo	FqTwo.cls	3	34	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexClass	FqTwo	FqTwo.cls	3	155	Semi join sub-selects are not allowed with the 'OR' operator
+62.0	ApexTrigger	FqTrg	FqTrg.trigger	2	23	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqAnd	FqAnd.cls	3	27	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+68.0	ApexClass	FqAnti	FqAnti.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqAnti	FqAnti.cls	4	27	SELECT Id FROM Contact WHERE NOT (Id IN (SELECT ContactId FROM OpportunityContactRole))\n                                  ^\nERROR at Row:1:Column:35\n'NOT' operator cannot be combined with semi/anti join subqueries
+68.0	ApexClass	FqArg	FqArg.cls	3	22	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqArg	FqArg.cls	4	42	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+68.0	ApexClass	FqBind	FqBind.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqBind	FqBind.cls	4	69	Variable does not exist: missing
+68.0	ApexClass	FqBind	FqBind.cls	5	27	SELECT Nope__c FROM Contact WHERE Id IN\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	FqCount	FqCount.cls	3	21	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqCount	FqCount.cls	4	35	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqField	FqField.cls	2	23	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqField	FqField.cls	3	30	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+68.0	ApexClass	FqInner	FqInner.cls	3	43	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqInner	FqInner.cls	5	52	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqLoop	FqLoop.cls	3	26	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqLoop	FqLoop.cls	4	32	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqNested	FqNested.cls	3	27	WHERE Id IN (SELECT ContactId FROM Case))\n                                   ^\nERROR at Row:1:Column:102\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	FqNested	FqNested.cls	4	27	Id IN (SELECT ContactId FROM Case) OR LastName = 'a')\n                              ^\nERROR at Row:1:Column:103\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	FqOperand	FqOperand.cls	3	27	Contact WHERE Id IN (SELECT Id FROM Contact)\n                                    ^\nERROR at Row:1:Column:52\nThe inner and outer selects should not be on the same object type
+68.0	ApexClass	FqOperand	FqOperand.cls	4	27	SELECT Id FROM Contact WHERE Account.Owner.Id IN (SELECT OwnerId\n                             ^\nERROR at Row:1:Column:30\nThe left operand 'Account.Owner.Id' cannot have more than one level of relationships
+68.0	ApexClass	FqOperand	FqOperand.cls	5	27	semi join sub selects can only query id fields, cannot use: 'Name'
+68.0	ApexClass	FqOperandB	FqOperandB.cls	3	27	unexpected token: ','
+68.0	ApexClass	FqOperandB	FqOperandB.cls	4	27	The left operand field in the where expression for outer query should be an id field, cannot use: 'LastName'
+68.0	ApexClass	FqOperandB	FqOperandB.cls	5	27	Maximum 2 semi join sub-selects are allowed
+68.0	ApexClass	FqReturn	FqReturn.cls	3	16	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqReturn	FqReturn.cls	6	16	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+68.0	ApexClass	FqSpace	FqSpace.cls	3	27	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqSpace	FqSpace.cls	4	27	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqSpace	FqSpace.cls	7	27	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+68.0	ApexClass	FqTest	FqTest.cls	3	41	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqTest	FqTest.cls	4	43	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqTwo	FqTwo.cls	2	34	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqTwo	FqTwo.cls	3	34	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexClass	FqTwo	FqTwo.cls	3	155	Semi join sub-selects are not allowed with the 'OR' operator
+68.0	ApexTrigger	FqTrg	FqTrg.trigger	2	23	Semi join sub-selects are not allowed with the 'OR' operator
+50.0	ApexClass	SjNestAssign	SjNestAssign.cls	2	8	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestBind	SjNestBind.cls	2	54	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                     ^\nERROR at Row:1:Column:155\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestBindAfter	SjNestBindAfter.cls	2	38	OpportunityId IN (SELECT Id FROM Opportunity WHERE Name = :n))) FROM\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestBlock	SjNestBlock.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestBreak	SjNestBreak.cls	2	22	Nesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestBreakAfter	SjNestBreakAfter.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity)))\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestComment	SjNestComment.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestDoubleSpace	SjNestDoubleSpace.cls	2	22	OpportunityId IN (SELECT Id FROM  Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestInner	SjNestInner.cls	3	46	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestLineComment	SjNestLineComment.cls	2	22	Nesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestLoop	SjNestLoop.cls	4	26	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestLower	SjNestLower.cls	2	22	OpportunityId in (select Id from  Opportunity))) from Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestLowerOnly	SjNestLowerOnly.cls	2	22	OpportunityId in (select Id from Opportunity))) from Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestMain	SjNestMain.cls	2	22	WHERE AccountId IN (SELECT Id FROM Account))\n                                   ^\nERROR at Row:1:Column:102\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestObjects	SjNestObjects.cls	2	22	WHERE ContactId IN (SELECT Id FROM Contact))) FROM Account\n                                   ^\nERROR at Row:1:Column:145\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestReturn	SjNestReturn.cls	3	16	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestShort	SjNestShort.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:130\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestSpace	SjNestSpace.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestTrail	SjNestTrail.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account WHERE\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestTwo	SjNestTwo.cls	3	27	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestTwo	SjNestTwo.cls	6	27	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexClass	SjNestTwoFields	SjNestTwoFields.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:140\nNesting of semi join sub-selects is not supported
+50.0	ApexTrigger	SjNestTrigger	SjNestTrigger.trigger	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+50.0	ApexTrigger	SjTwoTrigger	SjTwoTrigger.trigger	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestAssign	SjNestAssign.cls	2	8	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestBind	SjNestBind.cls	2	54	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                     ^\nERROR at Row:1:Column:155\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestBindAfter	SjNestBindAfter.cls	2	38	OpportunityId IN (SELECT Id FROM Opportunity WHERE Name = :n))) FROM\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestBlock	SjNestBlock.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestBreak	SjNestBreak.cls	2	22	Nesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestBreakAfter	SjNestBreakAfter.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity)))\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestComment	SjNestComment.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestDoubleSpace	SjNestDoubleSpace.cls	2	22	OpportunityId IN (SELECT Id FROM  Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestInner	SjNestInner.cls	3	46	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestLineComment	SjNestLineComment.cls	2	22	Nesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestLoop	SjNestLoop.cls	4	26	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestLower	SjNestLower.cls	2	22	OpportunityId in (select Id from  Opportunity))) from Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestLowerOnly	SjNestLowerOnly.cls	2	22	OpportunityId in (select Id from Opportunity))) from Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestMain	SjNestMain.cls	2	22	WHERE AccountId IN (SELECT Id FROM Account))\n                                   ^\nERROR at Row:1:Column:102\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestObjects	SjNestObjects.cls	2	22	WHERE ContactId IN (SELECT Id FROM Contact))) FROM Account\n                                   ^\nERROR at Row:1:Column:145\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestReturn	SjNestReturn.cls	3	16	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestShort	SjNestShort.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:130\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestSpace	SjNestSpace.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestTrail	SjNestTrail.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account WHERE\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestTwo	SjNestTwo.cls	3	27	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestTwo	SjNestTwo.cls	6	27	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexClass	SjNestTwoFields	SjNestTwoFields.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:140\nNesting of semi join sub-selects is not supported
+62.0	ApexTrigger	SjNestTrigger	SjNestTrigger.trigger	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+62.0	ApexTrigger	SjTwoTrigger	SjTwoTrigger.trigger	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestAssign	SjNestAssign.cls	2	8	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestBind	SjNestBind.cls	2	54	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                     ^\nERROR at Row:1:Column:155\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestBindAfter	SjNestBindAfter.cls	2	38	OpportunityId IN (SELECT Id FROM Opportunity WHERE Name = :n))) FROM\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestBlock	SjNestBlock.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestBreak	SjNestBreak.cls	2	22	Nesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestBreakAfter	SjNestBreakAfter.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity)))\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestComment	SjNestComment.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestDoubleSpace	SjNestDoubleSpace.cls	2	22	OpportunityId IN (SELECT Id FROM  Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestInner	SjNestInner.cls	3	46	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestLineComment	SjNestLineComment.cls	2	22	Nesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestLoop	SjNestLoop.cls	4	26	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestLower	SjNestLower.cls	2	22	OpportunityId in (select Id from  Opportunity))) from Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestLowerOnly	SjNestLowerOnly.cls	2	22	OpportunityId in (select Id from Opportunity))) from Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestMain	SjNestMain.cls	2	22	WHERE AccountId IN (SELECT Id FROM Account))\n                                   ^\nERROR at Row:1:Column:102\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestObjects	SjNestObjects.cls	2	22	WHERE ContactId IN (SELECT Id FROM Contact))) FROM Account\n                                   ^\nERROR at Row:1:Column:145\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestReturn	SjNestReturn.cls	3	16	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestShort	SjNestShort.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:130\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestSpace	SjNestSpace.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestTrail	SjNestTrail.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account WHERE\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestTwo	SjNestTwo.cls	3	27	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestTwo	SjNestTwo.cls	6	27	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexClass	SjNestTwoFields	SjNestTwoFields.cls	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:140\nNesting of semi join sub-selects is not supported
+68.0	ApexTrigger	SjNestTrigger	SjNestTrigger.trigger	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported
+68.0	ApexTrigger	SjTwoTrigger	SjTwoTrigger.trigger	2	22	OpportunityId IN (SELECT Id FROM Opportunity))) FROM Account\n                                 ^\nERROR at Row:1:Column:134\nNesting of semi join sub-selects is not supported

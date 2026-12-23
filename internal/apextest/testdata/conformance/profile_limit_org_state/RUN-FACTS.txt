@@ -1,0 +1,7 @@
+capture: Profile ORDER BY Name with small windows
+captured: 2026-12-21 UTC
+apis: 50.0 through 68.0, one class copy per version, versions run in ascending order
+orgs: three fresh default Developer scratch orgs, deleted after the run
+route: istest, synthetic classes with no fixture data
+case solo: SELECT Name, UserLicense.Name FROM Profile ORDER BY Name LIMIT 1 is the only query in the transaction
+case windows: several window sizes, column lists and the dynamic route in one transaction

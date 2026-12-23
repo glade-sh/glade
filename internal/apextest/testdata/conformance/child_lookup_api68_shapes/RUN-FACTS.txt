@@ -1,0 +1,15 @@
+capture: capreq api68-query-proj--child-lookup-L3 (API 68 denied child lookup: dynamic child clauses, inline for-loop shapes, record bind without __r on other routes)
+started: 2026-12-19T03:06:22Z
+finished: 2026-12-19T03:08:08Z
+rows: 5
+apis: 50.0 61.0 68.0 (per case in cases.tsv)
+routes: istest
+cases: 3 (cl3-dynamic-map-shape, cl3-forloop-shape, cl3-nosuffix-record-route)
+sf: @salesforce/cli/2.160.6
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+run mode: phase; every class and the trigger CLSignalProbeTrigger were deployed at the row API (class_api = ApexClass.ApiVersion, trigger_api = ApexTrigger.ApiVersion as reported by the org)
+source: project/force-app (probe classes, CL3DynUtil, CLProbeUtil, trigger CLSignalProbeTrigger with the forloop and nosuffix kinds, objects CLParent__c, CLChild__c, CLAcctChild__c, CLSignal__c, permission sets CLReader, CLLookupReader, CLSignalWriter)
+probe contract: each method builds "<exception type>: <message before ' in FROM'> | <getInaccessibleFields()>" and asserts the value Glade returned at the time of the request; Pass means Salesforce returned that value; Fail records the native value after "Actual: "
+running user: a Minimum Access - Salesforce user with CLReader (object read, no field permission on CLChild__c.Parent__c), inside System.runAs
+residue rows: n/a=5

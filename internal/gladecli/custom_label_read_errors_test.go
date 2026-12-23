@@ -22,7 +22,7 @@ func TestCheckCustomLabelsContinuesAfterUnreadableMetadata(t *testing.T) {
 </CustomLabels>`)
 
 	p := project.Project{LabelFiles: []string{missing, malformed, labels}}
-	result := withCustomLabelDescriptionDiagnostics(sema.Result{}, p)
+	result := withErrors(sema.Result{}, customLabelDescriptionDiagnostics(p))
 	var matched []diagnostic.Diagnostic
 	for _, d := range result.Diagnostics {
 		if d.File == labels {

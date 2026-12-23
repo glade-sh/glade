@@ -1,0 +1,101 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+RlyPlain	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlyPlain	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlyPlain	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlyPlain	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlyPlain	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+RlyPublic	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlyPublic	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlyPublic	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlyPublic	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlyPublic	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+RlySetup	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlySetup	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlySetup	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlySetup	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlySetup	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+RlySeeAll	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlySeeAll	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlySeeAll	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlySeeAll	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlySeeAll	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+RlyStartStop	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlyStartStop	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlyStartStop	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlyStartStop	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlyStartStop	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+RlyVirtual	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlyVirtual	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlyVirtual	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlyVirtual	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlyVirtual	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+RlyProperty	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlyProperty	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlyProperty	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlyProperty	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlyProperty	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+RlyFlow	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+RlyFlow	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+RlyFlow	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+RlyFlow	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+RlyFlow	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+TcrLegacy	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+TcrLegacy	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+TcrLegacy	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+TcrLegacy	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+TcrLegacy	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+TcrVisible	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+TcrVisible	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+TcrVisible	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+TcrVisible	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+TcrVisible	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+TcrAbstract	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+TcrAbstract	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+TcrAbstract	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+TcrAbstract	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+TcrAbstract	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+TcrTwoApps	50.0	istest	true	Passed	probe=Pass	50.0	50.0	n/a
+TcrTwoApps	58.0	istest	true	Passed	probe=Pass	58.0	58.0	n/a
+TcrTwoApps	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+TcrTwoApps	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+TcrTwoApps	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+TcrWith	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingHelper: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	50.0	50.0	n/a
+TcrWith	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingHelper: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	58.0	58.0	n/a
+TcrWith	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingHelper: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	62.0	62.0	n/a
+TcrWith	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingHelper: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	66.0	66.0	n/a
+TcrWith	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingHelper: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	68.0	68.0	n/a
+TcrRunAs	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS runAsSelf: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	50.0	50.0	n/a
+TcrRunAs	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS runAsSelf: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	58.0	58.0	n/a
+TcrRunAs	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS runAsSelf: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	62.0	62.0	n/a
+TcrRunAs	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS runAsSelf: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	66.0	66.0	n/a
+TcrRunAs	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS runAsSelf: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	68.0	68.0	n/a
+TcrDepth	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS depthTwo: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	50.0	50.0	n/a
+TcrDepth	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS depthTwo: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	58.0	58.0	n/a
+TcrDepth	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS depthTwo: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	62.0	62.0	n/a
+TcrDepth	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS depthTwo: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	66.0	66.0	n/a
+TcrDepth	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS depthTwo: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	68.0	68.0	n/a
+TcrInstance	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS instanceMethod: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	50.0	50.0	n/a
+TcrInstance	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS instanceMethod: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	58.0	58.0	n/a
+TcrInstance	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS instanceMethod: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	62.0	62.0	n/a
+TcrInstance	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS instanceMethod: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	66.0	66.0	n/a
+TcrInstance	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS instanceMethod: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	68.0	68.0	n/a
+TcrQueue	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS queueableOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	50.0	50.0	n/a
+TcrQueue	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS queueableOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	58.0	58.0	n/a
+TcrQueue	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS queueableOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	62.0	62.0	n/a
+TcrQueue	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS queueableOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	66.0	66.0	n/a
+TcrQueue	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS queueableOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	68.0	68.0	n/a
+TcrSharing	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingTestClass: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	50.0	50.0	n/a
+TcrSharing	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingTestClass: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	58.0	58.0	n/a
+TcrSharing	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingTestClass: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	62.0	62.0	n/a
+TcrSharing	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingTestClass: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	66.0	66.0	n/a
+TcrSharing	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS withSharingTestClass: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	68.0	68.0	n/a
+TcrTrigger	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS triggerOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	50.0	50.0	n/a
+TcrTrigger	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS triggerOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	58.0	58.0	n/a
+TcrTrigger	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS triggerOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	62.0	62.0	n/a
+TcrTrigger	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS triggerOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	66.0	66.0	n/a
+TcrTrigger	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS triggerOrigin: Expected: rly=2 other=1 two=1, Actual: rly=0 other=1 two=0	68.0	68.0	n/a
+TcrAnon	50.0	anonymous	True	True	OBS rly=0 other=1 two=0	50.0	50.0	0
+TcrAnon	58.0	anonymous	True	True	OBS rly=0 other=1 two=0	58.0	58.0	0
+TcrAnon	62.0	anonymous	True	True	OBS rly=0 other=1 two=0	62.0	62.0	0
+TcrAnon	66.0	anonymous	True	True	OBS rly=0 other=1 two=0	66.0	66.0	0
+TcrAnon	68.0	anonymous	True	True	OBS rly=0 other=1 two=0	68.0	68.0	0

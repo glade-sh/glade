@@ -1,0 +1,28 @@
+# Work Capacity insert boundary capture attempt
+
+Synthetic @IsTest probes ran in a Developer scratch org. Six of them ran at
+class APIs 62.0, 67.0 and 68.0 and inserted WorkCapacityUsage rows in one
+of these statement shapes:
+
+- blank_null: one row, explicit null ServiceTerritoryId, required fields omitted
+- deleted_territory: one complete row that references a deleted territory
+- long_input: one complete row, explicit null territory, oversized text value
+- omitted_first: a row that omits the territory, then an explicit-null row
+- one_territory: one complete row that references a live territory
+- two_errors: two complete explicit-null rows inserted as system
+
+A second capture ran four more probes. Three inserted complete rows as
+system at 62.0, 67.0 and 68.0:
+
+- capacity_pair: an explicit-null row, then one live territory
+- capacity_null_last: two live territories, then an explicit-null row
+- capacity_omitted_mix: an omitted territory, an explicit null, a live territory
+
+capacity_typed_early compiled a typed `ServiceTerritoryId = null`
+constructor argument at 55.0, 56.0 and 58.0.
+
+No probe compiled. The first set failed with `Unexpected token`; the second
+failed with `File name mismatch with class name`. org.tsv records each
+compile diagnostic. The capture gives no runtime or compile observation for
+any shape. Glade keeps the merge-base outcome for each shape.
+TestWorkCapacityInsertBoundary pins that outcome.

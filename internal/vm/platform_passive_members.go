@@ -266,7 +266,7 @@ func (vm *VM) autolaunchedFlowRule(name string) (storage.FlowRule, bool) {
 		return storage.FlowRule{}, false
 	}
 	for _, rule := range vm.Org.Metadata.Flows {
-		if strings.EqualFold(strings.TrimSpace(rule.Name), strings.TrimSpace(name)) {
+		if rule.ProcessType != "Orchestrator" && strings.EqualFold(strings.TrimSpace(rule.Name), strings.TrimSpace(name)) {
 			return rule, true
 		}
 	}
@@ -529,6 +529,15 @@ func (vm *VM) flowInterviewOutputValue(output dml.FlowInterviewOutput) Value {
 		set(name, List(items...))
 	}
 	return values
+}
+
+// setExceptionField stores what an exception's own setter was given. A class can
+// declare a method of the setter's name, and Apex inside it can call the setter
+// through super or without a receiver. Those calls look like calls of that
+// method to the heap checks, so the write reports itself.
+func (vm *VM) setExceptionField(exception Value, name string, value Value) {
+	vm.heapFieldChange(exception, name, value)
+	exception.Fields[name] = value
 }
 
 func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Value, result *Result) (value Value, updated Value, mutated bool, handled bool, err error) {
@@ -914,12 +923,12 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			if len(args) != 1 {
 				return Null, receiver, false, true, fmt.Errorf("%s.setMessage expects 1 argument", receiver.Type)
 			}
-			if args[0].Kind == ValueString || args[0].Kind == ValueNull {
-				receiver.Fields["message"] = args[0]
-			} else {
-				receiver.Fields["message"] = String(args[0].String())
+			message := args[0]
+			if message.Kind != ValueString && message.Kind != ValueNull {
+				message = String(message.String())
 			}
-			receiver.Fields["__messageSet"] = Bool(true)
+			vm.setExceptionField(receiver, "message", message)
+			vm.setExceptionField(receiver, "__messageSet", Bool(true))
 			return Null, receiver, true, true, nil
 		case "getNumDml":
 			if !exceptionHasDmlDetails(receiver.Type) {
@@ -1050,8 +1059,8 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 				}
 				return Null, receiver, false, true, newExceptionError("System.TypeException", "Cause has already been set")
 			}
-			receiver.Fields["__causeInitialized"] = Bool(true)
-			receiver.Fields["__cause"] = args[0]
+			vm.setExceptionField(receiver, "__causeInitialized", Bool(true))
+			vm.setExceptionField(receiver, "__cause", args[0])
 			return Null, receiver, true, true, nil
 		case "getDescription":
 			if exceptionTypeName(receiver.Type) != "PatternSyntaxException" {
@@ -1141,7 +1150,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 	if isIteratorValue(receiver) {
 		return callIteratorMember(receiver, method, args)
 	}
-	if value, updated, mutated, handled, err := callXmlStreamReaderMember(receiver, method, args); handled || err != nil {
+	if value, updated, mutated, handled, err := vm.callXmlStreamReaderMember(receiver, method, args); handled || err != nil {
 		return value, updated, mutated, true, err
 	}
 	if value, updated, mutated, handled, err := vm.callXmlStreamWriterMember(receiver, method, args); handled || err != nil {
@@ -1689,6 +1698,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			}
 			record := Object(objectName)
 			record.schemaBlankConstructor = len(args) == 0
+			record.schemaLoadedConstructor = len(args) == 2 && args[0].Kind == ValueNull && args[1].Bool
 			// A fresh record has no aliases yet; register it local-only exactly as
 			// `new` does so field writes skip the scope-wide alias scan until it
 			// escapes into a collection, field or static.
@@ -1765,7 +1775,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 						if _, _, exists := objectFieldValue(record, name); exists {
 							continue
 						}
-						if vm.standardFieldAbsentFromDeclaredBaseline(objectName, field) {
+						if vm.standardFieldAbsentFromDeclaredBaseline(objectName, field) || storage.StandardConstructorOmitsDefault(objectName, name) {
 							continue
 						}
 						// The saved lookup probes load the Technician default before inserting a crew.
@@ -2318,6 +2328,13 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			if objectName == "" || fieldName == "" {
 				return Bool(fieldAllowed), receiver, false, true, nil
 			}
+			// Like the object's flags, those of a custom object's field are the
+			// ones of the user who took the describe (contextSplit).
+			if vm.Org != nil {
+				if resolved, ok := storage.ResolveObjectName(*vm.Org, objectName); ok && hasSuffixFold(resolved, "__c") && !storage.IsCustomSettingDefinition(vm.Org.Objects[resolved].Definition) {
+					return Bool(fieldAllowed), receiver, false, true, nil
+				}
+			}
 			return Bool(fieldAllowed && vm.currentUserDescribeFieldPermission(objectName, fieldName, method)), receiver, false, true, nil
 		case "isAggregatable", "isFilterable", "isGroupable", "isPermissionable":
 			if len(args) != 0 {
@@ -2802,7 +2819,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 				// IANA rules, including its historical date-line change,
 				// without extending the modeled construction/display surface.
 				if !ok && zoneID == "Pacific/Kiritimati" {
-					if location, err := time.LoadLocation(zoneID); err == nil {
+					if location, err := storage.LoadTimeZone(zoneID); err == nil {
 						local, ok = t.In(location), true
 					}
 				}
@@ -3454,16 +3471,19 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 					return captured, receiver, false, true, nil
 				}
 			}
-			if method == "isAccessible" && vm.testContext != nil && vm.testContext.RunAsDepth > 0 && vm.Org != nil {
+			if vm.Org != nil {
+				// The flags are those of the user who took the describe, also
+				// when another user reads them (contextSplit, contextSplitDynamic
+				// object_permission_rows_taken/org.tsv:2-6 istest 50.0-68.0).
 				if resolved, ok := storage.ResolveObjectName(*vm.Org, name.Text); ok && hasSuffixFold(resolved, "__c") && !storage.IsCustomSettingDefinition(vm.Org.Objects[resolved].Definition) {
-					if captured, ok := receiver.Fields["accessible"]; ok {
+					if captured, ok := receiver.Fields[methodDescribeBoolField(method)]; ok && captured.Kind == ValueBool {
 						return captured, receiver, false, true, nil
 					}
 				}
 			}
 			if method == "isCreateable" || method == "isUpdateable" || method == "isDeletable" {
 				if vm.Org != nil {
-					if resolved, ok := storage.ResolveObjectName(*vm.Org, name.Text); ok && (storage.IsGeneratedHistoryObject(vm.Org.Objects[resolved].Definition) || storage.IsCustomMetadataDefinition(vm.Org.Objects[resolved].Definition)) {
+					if resolved, ok := storage.ResolveObjectName(*vm.Org, name.Text); ok && (storage.IsGeneratedHistoryObject(vm.Org.Objects[resolved].Definition) || method != "isDeletable" && storage.IsGeneratedFeedObject(vm.Org.Objects[resolved].Definition) || storage.IsCustomMetadataDefinition(vm.Org.Objects[resolved].Definition)) {
 						return Bool(false), receiver, false, true, nil
 					}
 				}
@@ -3497,7 +3517,9 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 				if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
 					user = vm.testContext.CurrentUser
 				}
-				if name := receiver.Fields["name"]; name.Kind == ValueString &&
+				if name := receiver.Fields["name"]; name.Kind == ValueString && vm.ordinaryCustomEvent(name.Text) {
+					return Bool(false), receiver, false, true, nil
+				} else if name.Kind == ValueString &&
 					(vm.profileHasCapturedAccountLicenseRestriction(stringField(user, "ProfileId"), name.Text) ||
 						vm.undeletableFollowsDeletable(user)) {
 					if !vm.currentUserObjectPermission(name.Text, "isDeletable") {
@@ -4161,6 +4183,13 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 				return Null, receiver, false, true, fmt.Errorf("Flow.Interview.start expects 0 arguments")
 			}
 			flowName := flowInterviewName(receiver)
+			if receiver.Fields[flowBackgroundOrchestrationField].Bool {
+				if err := vm.startBackgroundOrchestration(flowName, receiver.Fields["started"].Bool, result); err != nil {
+					return Null, receiver, false, true, err
+				}
+				receiver.Fields["started"] = Bool(true)
+				return Null, receiver, true, true, nil
+			}
 			rule, found := vm.interviewFlowRule(flowName)
 			if !found {
 				if declaration, ok := vm.flowDeclaration(flowName); ok && strings.EqualFold(declaration.ProcessType, "Flow") {
@@ -4175,9 +4204,13 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			if inputErr != nil {
 				return Null, receiver, false, true, inputErr
 			}
+			input.InterviewStart = true
 			engine := vm.newDMLEngine(result)
 			output, err := engine.RunAutolaunchedFlowWithOutput(rule, input)
 			if err != nil {
+				if detail, ok := dml.FlowInterviewApexFaultDetail(err); ok {
+					return Null, receiver, false, true, newExceptionError("System.FlowException", detail)
+				}
 				if detail, ok := dml.FlowUnhandledDetail(err); ok {
 					return Null, receiver, false, true, newExceptionError("System.FlowException", detail)
 				}

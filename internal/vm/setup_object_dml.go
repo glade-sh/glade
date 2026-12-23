@@ -118,7 +118,7 @@ func (vm *VM) setupObjectDMLRefusal(op string, records Value, allOrNone, idListI
 		}
 		objectName := vm.canonicalSObjectValueType(record)
 		if records.Kind == ValueObject && op == "insert" && !allOrNone && mode == "USER_MODE" && vm.explicitRunAsDMLContext() &&
-			(strings.EqualFold(objectName, "BusinessHours") || strings.EqualFold(objectName, "ContentDocument")) &&
+			strings.EqualFold(objectName, "ContentDocument") &&
 			!vm.currentUserObjectPermission(objectName, "isCreateable") {
 			if err := vm.chargeDMLStatement(len(input)); err != nil {
 				return nil, err
@@ -192,6 +192,10 @@ func (vm *VM) setupInsertRowDMLMessage(objectName, mode string) (string, bool) {
 		(apexversion.Range{Since: 50, Until: 53}).Allows(vm.currentMethod.APIVersion) {
 		return "DML operation INSERT not allowed on Profile", true
 	}
+	if strings.EqualFold(objectName, "BusinessHours") {
+		_, message := vm.businessHoursDMLDenial("insert", mode)
+		return message, true
+	}
 	message, denied := vm.setupObjectInsertDMLMessage(objectName)
 	if denied && mode == "USER_MODE" && vm.explicitRunAsDMLContext() &&
 		!vm.currentUserObjectPermission(objectName, "isAccessible") {
@@ -215,7 +219,7 @@ func (vm *VM) inactiveUserDeleteFailures(value Value) []dml.Result {
 		stored, found := vm.findOrgRecord("User", sObjectIDFromFields(row.Fields))
 		active, _ := stored.GetField("IsActive")
 		if !found || stored.System.IsDeleted || active.Kind != storage.ValueBoolean || active.Boolean ||
-			!vm.currentUserObjectPermission("User", "isAccessible") || !vm.currentUserBypassesRecordSharingWithPermissions("PermissionsManageUsers") {
+			!vm.currentUserObjectPermission("User", "isAccessible") || !vm.currentUserHasAnyPermission("PermissionsManageUsers") {
 			continue
 		}
 		if failures == nil {
@@ -382,7 +386,7 @@ func setupInsertRowChunkEnds(targets []*Value, runs map[*Value]int) []int {
 // Leave invalid references to normal DML validation and other group types to
 // their own membership rules.
 func (vm *VM) groupMemberInsertAccessFailures(records []storage.Record, failures []dml.Result) []dml.Result {
-	if vm.currentUserBypassesRecordSharingWithPermissions("PermissionsManageUsers") {
+	if vm.currentUserHasAnyPermission("PermissionsManageUsers") {
 		return failures
 	}
 	for i, record := range records {

@@ -1,0 +1,5 @@
+id	route	file	api
+WyRelayProbe	istest	WyRelayProbeTest	50.0 56.0 62.0 66.0
+WyAsyncProbe	istest	WyAsyncProbeTest	50.0 56.0 62.0 66.0
+WyHelperProbe	istest	WyHelperProbeTest	50.0 56.0 61.0
+WyHelperLateProbe	istest	WyHelperLateProbeTest	62.0 66.0

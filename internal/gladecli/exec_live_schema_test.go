@@ -58,7 +58,8 @@ func TestExecSQLiteOnlyAnonymousFieldAdmission(t *testing.T) {
 			if tc.granted && err != nil {
 				t.Fatalf("granted native SOQL should compile: %v", err)
 			}
-			if !tc.granted && (err == nil || err.Error() != "GLADESEMA_QUERY_FIELD: SOQL query references unknown field CapObj__c.Optional__c") {
+			// admin_optional_field_api_matrix/org.tsv anonNoPermSet soql.
+			if !tc.granted && (err == nil || !strings.Contains(err.Error(), "No such column 'Optional__c' on entity 'CapObj__c'.")) {
 				t.Fatalf("denied native SOQL should report the field at compile time: %v", err)
 			}
 			if err := runExec(t.Context(), []string{"--db", db, "--dry-run",
@@ -110,9 +111,9 @@ func TestExecFreshSQLiteRejectsUnassignedRecordTypeFieldGrant(t *testing.T) {
 		insert x;
 		System.debug([SELECT P__c FROM X__c WHERE Id = :x.Id].P__c);
 	`}, io.Discard)
-	const want = "GLADESEMA_QUERY_FIELD: SOQL query references unknown field X__c.P__c"
-	if err == nil || err.Error() != want {
-		t.Errorf("exec error = %v, want %q", err, want)
+	const want = "No such column 'P__c' on entity 'X__c'."
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("exec error = %v, want it to contain %q", err, want)
 	}
 	if _, err := os.Stat(filepath.Dir(db)); !os.IsNotExist(err) {
 		t.Errorf("stat database directory = %v, want no directory", err)

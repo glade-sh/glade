@@ -55,15 +55,18 @@ func newSourceDependencyScope(index typesys.Index, a *Analyzer) *sourceDependenc
 	return scope
 }
 
+// localResolutionCode reports the codes of the plain local-resolution misses.
+func localResolutionCode(code string) bool {
+	return code == "GLADESEMA006" || code == "GLADESEMA008" || code == "GLADESEMA009"
+}
+
 // localToFile reports that the diagnostic's source file never reaches a
 // loaded source dependency. It answers false whenever the source cannot be
 // read, so unattributable diagnostics keep the dependency downgrade.
 func (s *sourceDependencyScope) localToFile(d diagnostic.Diagnostic) bool {
 	// Only the plain local-resolution misses are attributable to a file's own
 	// names. Other codes carry uncertainty about the platform, not the package.
-	switch d.Code {
-	case "GLADESEMA006", "GLADESEMA008", "GLADESEMA009":
-	default:
+	if !localResolutionCode(d.Code) {
 		return false
 	}
 	if s == nil || s.sources == nil || d.File == "" || len(s.tokens) == 0 {

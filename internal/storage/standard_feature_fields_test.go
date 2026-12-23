@@ -232,7 +232,7 @@ func firstGroup(row featureFieldRow) []string {
 	return row.groups[0]
 }
 
-// NATIVE a plain Developer-edition org describes 148 of the 153 baseline fields and
+// NATIVE a plain Developer-edition org describes 150 of the 155 baseline fields and
 // lacks the five PermissionsViewProductLimits fields
 // internal/storage/testdata/standard_feature_fields/feature_fields.tsv anonymous 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
 // The developer column is "1" or "0" for the no-feature rows.
@@ -271,8 +271,8 @@ func TestStandardFeatureFieldsFollowEdition(t *testing.T) {
 			}
 		}
 	}
-	if present != 148 || absent != 5 {
-		t.Fatalf("Developer split %d present, %d absent; want 148 and 5", present, absent)
+	if present != 150 || absent != 5 {
+		t.Fatalf("Developer split %d present, %d absent; want 150 and 5", present, absent)
 	}
 }
 

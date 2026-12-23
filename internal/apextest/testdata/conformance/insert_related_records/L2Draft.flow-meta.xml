@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <assignments><name>Set</name><label>Set</label><locationX>50</locationX><locationY>50</locationY><assignmentItems><assignToReference>v</assignToReference><operator>Assign</operator><value><stringValue>x</stringValue></value></assignmentItems></assignments>
+    <interviewLabel>L2Draft</interviewLabel>
+    <label>L2Draft</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start><locationX>10</locationX><locationY>10</locationY><connector><targetReference>Set</targetReference></connector></start>
+    <status>Draft</status>
+    <variables><name>v</name><dataType>String</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+</Flow>

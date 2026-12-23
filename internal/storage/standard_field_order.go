@@ -73,8 +73,11 @@ func VisitStandardRESTDescribeFields(objectName, api string, features []string, 
 	if len(features) != 0 {
 		profile = orders["profile/"+canonicalFeatureSignature(features)]
 		if profile == "" {
-			// Keep the existing lookup for orgs using the earlier feature lists.
 			profile, _ = StandardAPI68DescribeProfile(features)
+			if profile == "" && hasCanonicalFeature(features, "OrdersEnabled") {
+				// The captured PU order can use the legacy signature.
+				profile, _ = StandardDescribeCaptureProfile(features)
+			}
 		}
 	}
 	key := api + "/" + objectName

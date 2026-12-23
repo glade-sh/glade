@@ -1,0 +1,1 @@
+@IsTest private class R4UraMin { @IsTest static void run() { User u=R4Bh.actor('Minimum Access - Salesforce'); Map<String,Object> o=new Map<String,Object>(); System.runAs(u) { o.put('inside',R4Bh.access(u.Id)); } o.put('outside',R4Bh.access(u.Id)); R4Bh.done(o); } }

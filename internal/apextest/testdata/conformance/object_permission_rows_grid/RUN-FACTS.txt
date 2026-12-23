@@ -1,0 +1,31 @@
+capture: oracle fast grid 2026-11-25 (native side of complete.jsonl), describe flags per permission parent
+rows: 19
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: istest
+classes: GridPermissionRowsTest (method observe)
+hub: campaign Dev Hub (scratch org)
+mode: live
+source: project/ (the probe packet with object, field, profile, permission set and class names replaced by synthetic names; logic unchanged); the class ran with its apiVersion set to the row's api
+probe contract: the deploying administrator runs the test. It reads GridParcel__c object describe isAccessible/isCreateable/isUpdateable and Flag__c field describe isAccessible/isCreateable/isUpdateable as itself (running), inside System.runAs of itself (running-id), then inside System.runAs of a new user on the deployed custom profile Grid Observer (no grants) after assigning in turn GridEmpty (no grants), GridObject (object CRUD, no field rows) and GridFull (object CRUD plus Flag__c read/edit); the project deploys no administrator profile metadata; a final assert fails with the PERMISSION_ROWS payload
+test_status: the native method status (every row fails by design at the final assert)
+scrub: no ids, usernames or org names in the payload
+row map (org.tsv line, grid key probe|api, complete.jsonl line):
+  org.tsv:2	remaining-ae7385c580b5da0ea0013a54|50.0	complete.jsonl:139176
+  org.tsv:3	remaining-ae7385c580b5da0ea0013a54|51.0	complete.jsonl:139177
+  org.tsv:4	remaining-ae7385c580b5da0ea0013a54|52.0	complete.jsonl:139178
+  org.tsv:5	remaining-ae7385c580b5da0ea0013a54|53.0	complete.jsonl:139179
+  org.tsv:6	remaining-ae7385c580b5da0ea0013a54|54.0	complete.jsonl:139180
+  org.tsv:7	remaining-ae7385c580b5da0ea0013a54|55.0	complete.jsonl:139181
+  org.tsv:8	remaining-ae7385c580b5da0ea0013a54|56.0	complete.jsonl:139182
+  org.tsv:9	remaining-ae7385c580b5da0ea0013a54|57.0	complete.jsonl:139183
+  org.tsv:10	remaining-ae7385c580b5da0ea0013a54|58.0	complete.jsonl:139184
+  org.tsv:11	remaining-ae7385c580b5da0ea0013a54|59.0	complete.jsonl:139185
+  org.tsv:12	remaining-ae7385c580b5da0ea0013a54|60.0	complete.jsonl:139186
+  org.tsv:13	remaining-ae7385c580b5da0ea0013a54|61.0	complete.jsonl:139187
+  org.tsv:14	remaining-ae7385c580b5da0ea0013a54|62.0	complete.jsonl:139188
+  org.tsv:15	remaining-ae7385c580b5da0ea0013a54|63.0	complete.jsonl:139189
+  org.tsv:16	remaining-ae7385c580b5da0ea0013a54|64.0	complete.jsonl:139190
+  org.tsv:17	remaining-ae7385c580b5da0ea0013a54|65.0	complete.jsonl:139191
+  org.tsv:18	remaining-ae7385c580b5da0ea0013a54|66.0	complete.jsonl:139192
+  org.tsv:19	remaining-ae7385c580b5da0ea0013a54|67.0	complete.jsonl:139193
+  org.tsv:20	remaining-ae7385c580b5da0ea0013a54|68.0	complete.jsonl:139194

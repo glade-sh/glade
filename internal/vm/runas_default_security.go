@@ -433,7 +433,7 @@ func (vm *VM) defaultRunAsSOQLDenial(query soql.Query) error {
 	if query.Count {
 		return newExceptionError("SecurityException", fmt.Sprintf("Access to entity '%s' denied", objectName))
 	}
-	return newExceptionError("QueryException", soql.MissingObjectMessage(objectName))
+	return newExceptionError("QueryException", vm.deniedObjectMessage(query.Object, objectName))
 }
 
 // Native api67leads rows: Database.delete(ids, false) without an access level
@@ -573,20 +573,17 @@ func runAsCountDenialShape(query soql.Query) bool {
 
 const accessLevelClauseConflictMessage = "Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level."
 
-// dynamicAccessLevelClauseConflict orders a WITH USER_MODE or WITH SYSTEM_MODE
-// clause against an AccessLevel argument. In runAs (sharing_access_modes u3
-// and sharing_access_follow f_u3; the int5 bucket c00d486db9 and the SamFollow
-// scratch recaptures extend them down to API 50), the clash raises
-// SecurityException. Both
-// runAs and anonymous callers report that conflict for an accessible child
-// projection with WITH USER_MODE (R4G2-3). Anonymous SYSTEM_MODE is rejected
-// first, with or without a clause.
-// For flat queries at API 50 and later, Database.query and
-// queryWithBinds first check a selected field the user cannot read: under a
-// USER_MODE clause the QueryException lists it, under a SYSTEM_MODE clause with
-// a USER_MODE argument the QueryException has no inaccessible map.
-// Database.countQuery with a USER_MODE argument always raises the clash. Two
-// SYSTEM_MODE selections and other contexts keep their existing routes.
+// dynamicAccessLevelClauseConflict returns the errors that come before the
+// conflict of a WITH USER_MODE or WITH SYSTEM_MODE clause with an AccessLevel
+// argument (accessLevelClauseConflict raises the conflict itself). Anonymous
+// SYSTEM_MODE is rejected first, with or without a clause. In runAs, for flat
+// queries at API 50 and later, Database.query and queryWithBinds first check a
+// selected field the user cannot read: under a USER_MODE clause the
+// QueryException lists it, under a SYSTEM_MODE clause with a USER_MODE argument
+// the QueryException has no inaccessible map (sharing_access_modes u3 and
+// sharing_access_follow f_u3; the int5 bucket c00d486db9 and the SamFollow
+// scratch recaptures extend them down to API 50). A child projection with WITH
+// USER_MODE follows the same order (R4G2-3).
 func (vm *VM) dynamicAccessLevelClauseConflict(route, queryText string, accessLevel Value) (error, bool) {
 	runAs := vm.testContext != nil && vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth
 	anonymous := vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger
@@ -609,21 +606,14 @@ func (vm *VM) dynamicAccessLevelClauseConflict(route, queryText string, accessLe
 		if err := vm.validateExplicitAccessLevel(accessLevel); err != nil {
 			return err, true
 		}
-		if clause == "USER_MODE" && (argument == "USER_MODE" || argument == "SYSTEM_MODE") && vm.enforceSOQLSecurity(query, "") == nil {
-			return newExceptionError("SecurityException", accessLevelClauseConflictMessage), true
+		if clause == "USER_MODE" && (argument == "USER_MODE" || argument == "SYSTEM_MODE") {
+			return vm.enforceSOQLSecurity(query, ""), true
 		}
 		return nil, false
 	}
 	if !runAs || !apexversion.AtLeast(version, 50) ||
 		(clause != "USER_MODE" && clause != "SYSTEM_MODE") || (clause == "SYSTEM_MODE" && argument != "USER_MODE") {
 		return nil, false
-	}
-	conflict := newExceptionError("SecurityException", accessLevelClauseConflictMessage)
-	if route == "Database.countQuery" {
-		if argument != "USER_MODE" {
-			return nil, false
-		}
-		return conflict, true
 	}
 	objectName, ok := vm.resolveObjectName(query.Object)
 	if !ok || !vm.currentUserObjectPermission(objectName, "isAccessible") || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 {
@@ -643,7 +633,7 @@ func (vm *VM) dynamicAccessLevelClauseConflict(route, queryText string, accessLe
 		}
 	}
 	if len(denied) == 0 {
-		return conflict, true
+		return nil, false
 	}
 	if clause == "USER_MODE" {
 		return userModeFieldException(objectName, denied, false), true

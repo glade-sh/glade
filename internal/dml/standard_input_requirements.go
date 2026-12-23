@@ -68,7 +68,7 @@ var standardInputRequirements = map[string]standardInputRequirement{
 		code:  "FIELD_INTEGRITY_EXCEPTION", message: "Specify the name, title, or both.",
 	},
 	"Order": {
-		anyOf: []string{"AccountId"}, onClear: true,
+		anyOf: []string{"AccountId", "ContractId"}, onClear: true,
 		code: "REQUIRED_FIELD_MISSING", message: "Select an account.",
 	},
 }
@@ -228,12 +228,6 @@ func (e *Engine) validateStandardInsertInputs(record storage.Record, duplicateRe
 				message = e.productIntegrityMessage(record, "Quantity", message)
 			}
 			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"Quantity"}, "%s", message)
-		}
-	case "AccountPartner":
-		opportunity, _ := record.GetField("OpportunityId")
-		account, _ := record.GetField("AccountFromId")
-		if idFromStorageValue(opportunity) != "" && idFromStorageValue(account) != "" {
-			return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"OpportunityId", "AccountFromId"}, "Cannot specify both Opportunity and AccountFrom")
 		}
 	case "AttributeDefinition":
 		dataType, _ := record.GetField("DataType")

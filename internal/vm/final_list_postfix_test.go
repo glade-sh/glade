@@ -7,7 +7,8 @@ import (
 )
 
 func TestFinalListIntegerPostfixResult(t *testing.T) {
-	diagnostic := regexp.MustCompile(`^Internal Salesforce Error: [0-9]+-[0-9]+ \(-224041831\) \(-224041831\)$`)
+	// The cause number differs between native runs of the same increment.
+	diagnostic := regexp.MustCompile(`^Internal Salesforce Error: [0-9]+-[0-9]+ (?:\(-224041831\) \(-224041831\)|\(1451946182\) \(1451946182\))$`)
 	for _, api := range []string{"50.0", "68.0"} {
 		for _, tc := range []struct {
 			name  string

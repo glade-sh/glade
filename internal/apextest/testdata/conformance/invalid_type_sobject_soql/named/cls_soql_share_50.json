@@ -1,0 +1,10 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/services/data/v{api}/tooling/sobjects/ApexClass",
+  "body": {
+   "Body": "public class GhostShare50 {\n    public static Integer count() {\n        return [SELECT COUNT() FROM Ghost__Share];\n    }\n}",
+   "ApiVersion": 50.0
+  }
+ }
+}

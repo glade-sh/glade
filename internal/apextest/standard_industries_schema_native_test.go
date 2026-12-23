@@ -9,8 +9,11 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/vm"
 )
+
+const combinedIndustriesScratchDefinition = `{"edition":"Enterprise","features":["PublicSectorAccess","OrderManagement","B2BCommerce","Communities","ContactsToMultipleAccounts"],"settings":{"orderManagementSettings":{"enableOrderManagement":true},"communitiesSettings":{"enableNetworksEnabled":true},"commerceSettings":{"commerceEnabled":true},"nameSettings":{"enableMiddleName":true}}}`
 
 func TestStandardIndustriesSchemaNativeRoutes(t *testing.T) {
 	f, err := os.Open("testdata/conformance/standard_industries_schema/org.tsv")
@@ -32,18 +35,22 @@ func TestStandardIndustriesSchemaNativeRoutes(t *testing.T) {
 		api, route, field := row[1], row[2], row[3]
 		parts := strings.Split(field, ".")
 		values := strings.Split(row[4], "|")
-		if len(parts) != 2 || len(values) != 3 {
+		if len(parts) != 2 || (len(values) != 3 && row[4] != "field_absent") {
 			t.Fatalf("invalid capture: %q", row)
 		}
 		count++
 		t.Run(api+"/"+route+"/"+field, func(t *testing.T) {
-			body := fmt.Sprintf(`Schema.DescribeFieldResult d = Schema.getGlobalDescribe().get('%s').getDescribe().fields.getMap().get('%s').getDescribe();
+			fields := fmt.Sprintf("Schema.getGlobalDescribe().get('%s').getDescribe().fields.getMap()", parts[0])
+			body := fmt.Sprintf("System.assertEquals(false, %s.containsKey('%s'));", fields, parts[1])
+			if row[4] != "field_absent" {
+				body = fmt.Sprintf(`Schema.DescribeFieldResult d = %s.get('%s').getDescribe();
 System.assertEquals('%s', String.valueOf(d.getType()).toUpperCase());
 System.assertEquals(%s, d.isNillable());
-System.assertEquals(%s, d.isDefaultedOnCreate());`, parts[0], parts[1], values[0], values[1], values[2])
+System.assertEquals(%s, d.isDefaultedOnCreate());`, fields, parts[1], values[0], values[1], values[2])
+			}
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Enterprise","features":["PublicSectorAccess","OrderManagement","B2BCommerce","Communities","ContactsToMultipleAccounts"],"settings":{"orderManagementSettings":{"enableOrderManagement":true},"communitiesSettings":{"enableNetworksEnabled":true},"commerceSettings":{"commerceEnabled":true},"nameSettings":{"enableMiddleName":true}}}`)
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), combinedIndustriesScratchDefinition)
 			source := "@IsTest private class IndustriesSchemaTest { @IsTest static void checkFields() {\n" + body + "\n} }"
 			if route == "named" {
 				source = "public class IndustriesSchemaTest { public static void checkFields() {\n" + body + "\n} }"
@@ -76,8 +83,44 @@ System.assertEquals(%s, d.isDefaultedOnCreate());`, parts[0], parts[1], values[0
 			}
 		})
 	}
-	if count != 252 {
-		t.Fatalf("captured rows = %d, want 252", count)
+	if count != 19*3*6 {
+		t.Fatalf("captured rows = %d, want 342", count)
+	}
+}
+
+// The original SchemaNativeTest.observe passed from API 55 onward. At APIs
+// 50–54 the absent ProductSellingModelId raised a null dereference, as recorded
+// in standard_industries_schema/RUN-FACTS.txt.
+func TestStandardIndustriesSchemaNativeTestOutcome(t *testing.T) {
+	source := readTestFile(t, "testdata/conformance/standard_industries_schema/SchemaNativeTest.cls")
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), combinedIndustriesScratchDefinition)
+			path := filepath.Join(root, "force-app/main/default/classes/SchemaNativeTest.cls")
+			writeFile(t, path, source)
+			writeFile(t, path+"-meta.xml", fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
+
+			index := loadTestIndex(t, root)
+			run := Run(index, Options{SelectedClasses: []string{"SchemaNativeTest"}, SelectedMethod: "observe", NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one executed test; Glade %+v", run.Summary())
+			}
+			result := run.Suites[0].Cases[0]
+			if major < 55 {
+				if result.Status != testreport.StatusFail || result.EntryNotRun || result.Problem == nil ||
+					result.Problem.Type != "System.NullPointerException" ||
+					result.Problem.ResultMessage() != "Attempt to de-reference a null object" {
+					t.Fatalf("native null dereference; Glade status %s, problem %+v", result.Status, result.Problem)
+				}
+				return
+			}
+			if result.Status != testreport.StatusPass || result.EntryNotRun || result.Problem != nil {
+				t.Fatalf("native pass; Glade status %s, problem %+v", result.Status, result.Problem)
+			}
+		})
 	}
 }
 
@@ -94,7 +137,7 @@ func TestStandardIndustriesSchemaNativeBehaviors(t *testing.T) {
 				t.Run(api+"/"+route+"/"+c.name, func(t *testing.T) {
 					root := t.TempDir()
 					writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-					writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Enterprise","features":["PublicSectorAccess","OrderManagement","B2BCommerce","Communities","ContactsToMultipleAccounts"],"settings":{"orderManagementSettings":{"enableOrderManagement":true},"communitiesSettings":{"enableNetworksEnabled":true},"commerceSettings":{"commerceEnabled":true},"nameSettings":{"enableMiddleName":true}}}`)
+					writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), combinedIndustriesScratchDefinition)
 					source := "@IsTest private class IndustriesBehaviorTest { @IsTest static void observe() {\n" + c.body + "\n} }"
 					if route == "named" {
 						source = "public class IndustriesBehaviorTest { public static void observe() {\n" + c.body + "\n} }"
@@ -152,8 +195,12 @@ func TestStandardIndustriesSchemaIsolatedRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
-		for profile, definition := range defs {
+	for profile, definition := range defs {
+		for major := 50; major <= 68; major++ {
+			if profile != "isolated-license" && profile != "isolated-commerce" && major != 62 && major != 67 {
+				continue
+			}
+			api := fmt.Sprintf("%d.0", major)
 			t.Run(api+"/"+profile, func(t *testing.T) {
 				body := "Map<String,Schema.SObjectType> allTypes = Schema.getGlobalDescribe();\n"
 				count := 0
@@ -165,8 +212,24 @@ func TestStandardIndustriesSchemaIsolatedRoutes(t *testing.T) {
 					if len(parts) != 2 {
 						t.Fatalf("bad row %q", row)
 					}
-					present := row[4] != "field_absent" && row[4] != "object_absent"
-					body += fmt.Sprintf("System.assertEquals(%t, allTypes.containsKey('%s') && allTypes.get('%s').getDescribe().fields.getMap().containsKey('%s'));\n", present, parts[0], parts[0], parts[1])
+					switch row[4] {
+					case "object_absent":
+						body += fmt.Sprintf("System.assertEquals(false, allTypes.containsKey('%s'));\n", parts[0])
+					case "field_absent":
+						body += fmt.Sprintf("System.assertEquals(false, allTypes.get('%s').getDescribe().fields.getMap().containsKey('%s'));\n", parts[0], parts[1])
+					default:
+						facets := strings.Split(row[4], "|")
+						if len(facets) != 3 {
+							t.Fatalf("invalid native field facets %q", row)
+						}
+						body += fmt.Sprintf(`{
+Schema.DescribeFieldResult field = allTypes.get('%s').getDescribe().fields.getMap().get('%s').getDescribe();
+System.assertEquals('%s', String.valueOf(field.getType()).toUpperCase());
+System.assertEquals(%s, field.isNillable());
+System.assertEquals(%s, field.isDefaultedOnCreate());
+}
+`, parts[0], parts[1], facets[0], facets[1], facets[2])
+					}
 					count++
 				}
 				if count != 3 {

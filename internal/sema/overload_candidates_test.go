@@ -67,8 +67,9 @@ func TestAnalyzeOverloadCandidates(t *testing.T) {
 				},
 			},
 			{
+				// The missing method keeps the compiler from the body
+				// (HoBodyFace, testdata/conformance/declaration_errors).
 				name:            "qualified interface rejection twin",
-				ambiguous:       true,
 				missingContract: true,
 				files: map[string]string{
 					"Left.cls":     `public class Left { public class Token {} }`,

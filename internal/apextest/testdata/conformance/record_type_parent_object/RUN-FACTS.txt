@@ -1,0 +1,11 @@
+capture: record type parent object, check-only Metadata API deploys
+observed: 2026-12-02 05:25-05:29 UTC
+source: rows of docs/native-evidence/fixture-companion-deployment/live-deploy.tsv (bundles recordtype and rtcontrol), copied unchanged except for the added route column
+scratch org shape: fresh Developer scratch org, default definition (no features, no settings); deleted after the run (Dev Hub confirmed)
+apis: 50.0-68.0, every integer version
+route: metadata-deploy (check-only, NoTestRun, transport API 68.0, package manifest at the source version under test)
+bundle recordtype: one RecordType, objects/BusinessLicenseApplication/recordTypes/RT.recordType-meta.xml, converted by the Salesforce CLI to objects/BusinessLicenseApplication.object; the bundle has no CustomObject or CustomField of its own for that object
+bundle rtcontrol: one RecordType, objects/Account/recordTypes/RT.recordType-meta.xml, same procedure
+columns: api, route, bundle, deployment_status, component_type, component, line, column, problem (empty problem and location = component succeeded)
+corroboration: the 2026-11-25 grid run deployed the same record type with an Apex class and a permission set in the default scratch definition at 50.0-68.0; every version returned the same RecordType problem at line 3, column 18, and the deploy failed
+not captured: other editions or features, a project that also declares the parent object or its fields, API versions below 50.0, other standard objects absent from the org

@@ -1,0 +1,1 @@
+Blob b=Blob.valueOf('x');for(Integer i=0;i<2000;i++){b=Crypto.generateDigest('SHA-256',b);}System.assert(false,'R2|'+R2Work.note);

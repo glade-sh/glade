@@ -1,0 +1,1 @@
+public virtual class R2StoreB { public class Bus extends R2Inner {} }

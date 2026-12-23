@@ -1,0 +1,24 @@
+Native Salesforce deploy diagnostics, captured 2026-12-21 on campaign scratch orgs.
+Each capture deploys its classes together (one deployment per API, every class
+at that API) and keeps every componentFailures row.
+APIs: 50.0 to 68.0, one deployment each. The rows are identical at all 19, so
+rows.tsv lists them once.
+org.tsv: the rows of class DxaU (d2-absent) as each of the 19 deployments gave them.
+classes.txt: "=== <capture> <class>" and the class source.
+rows.tsv: class, line, column, how many times the row repeats, problem text.
+A class without a row compiled without an error of its own.
+Synthetic code only; no org ids or usernames.
+Subject: every use of a type that does not exist (unqualified, custom object,
+unknown namespace), and a class file whose name differs from its class (DxMis*).
+The d2-trivia capture (Dt*, Url, Cookie, Type) puts comments between the tokens,
+and has saved classes named like platform classes. Its org has Digital
+Experiences enabled. Its class Hub is the one of d2-neigh.
+The d2-netorg capture (En*) uses the bare name Network in such an org: it is the
+SObject there, and only System.Network is the platform class.
+The d2-clash capture (Fk*) has saved classes named like nested and platform ones,
+and valid uses of the latter beside an absent type.
+The d2-misname capture (Gm*-Gs*, AmUser, ZmUser) has misnamed files beside invalid
+classes and users of both.
+The d2-pins capture (Pin*, Gt*, Gu*, OwnNs*) deploys shapes that tests pinned
+before a row existed: a mismatched initializer or query beside an absent type,
+an unknown namespace, and hidden types (Pin[ABCEGH]*).

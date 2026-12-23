@@ -1,0 +1,5 @@
+capture	class	method	apis	glade	reason
+2	anonymous	c18	50,62,66,67,68	175|189,175|189,175|189,175|194,175|194	an operand the anonymous body holds while the class it calls runs; not modelled
+3	anonymous	d4	50,62,66,67,68	175|190,175|190,175|190,175|200,175|200	a finished block's local in a called method that does not read the heap itself; not modelled
+3	anonymous	d6	50,62,66,67,68	175|198,175|198,175|198,175|208,175|208	an operand the anonymous body holds while the class it calls runs; not modelled
+3	anonymous	d10	50,62,66,67,68	175|250,175|250,175|250,175|260,175|260	a finished block's local in a called method that does not read the heap itself; not modelled

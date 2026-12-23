@@ -1,0 +1,9 @@
+# WorkCapacityUsage describe membership in anonymous Apex
+
+capacity_anon_describe.apex ran as anonymous Apex at APIs 55.0, 56.0 and
+58.0 in a Developer scratch org without the Work Capacity feature. It asks
+the global describe of WorkCapacityUsage for its field map and prints
+whether the map holds ServiceTerritoryId. Each run compiled, succeeded and
+printed `OBS true`. No typed field reference ran: the matching typed
+@IsTest probe did not compile because its file name did not match its class
+name, so the capture gives no row for compiled source before 59.

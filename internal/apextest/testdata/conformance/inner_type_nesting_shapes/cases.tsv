@@ -1,0 +1,7 @@
+id	route	file	api
+ITQ_Plain	istest	ItqPlainTest	45.0 49.0 68.0
+ITQ_SameLineAnnot	istest	ItqSameLineAnnotTest	45.0 49.0 68.0
+ITQ_CommentShapes	istest	ItqCommentShapesTest	45.0 49.0 68.0
+ITQ_DeepKinds	istest	ItqDeepKindsTest	45.0 49.0 68.0
+ITQ_DeepMods	istest	ItqDeepModsTest	45.0 49.0 68.0
+ITQ_DepthTwoMods	istest	ItqDepthTwoModsTest	45.0 49.0 68.0

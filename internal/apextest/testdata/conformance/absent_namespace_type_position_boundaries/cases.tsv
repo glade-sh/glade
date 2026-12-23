@@ -1,0 +1,4 @@
+id	route	file	api
+QCF_local_inner	istest	QCF_local_inner	50.0 66.0 67.0 68.0
+QCF_plain_class	istest	QCF_plain_class	50.0 66.0 67.0 68.0
+QCFA_local_inner	anonymous	QCFA_local_inner.apex	50.0 66.0 67.0 68.0

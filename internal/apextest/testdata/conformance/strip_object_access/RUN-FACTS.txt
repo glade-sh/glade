@@ -1,0 +1,5 @@
+Observed outcomes: org.tsv (one test run per API). For the administrator (ADMIN) and for a new user with the profile "Minimum Access - Salesforce" (MIN), each object lists its describe access (Read, Create, Update, Delete, Query) and the answer of Security.stripInaccessible for READABLE, CREATABLE, UPDATABLE and UPSERTABLE: ok, bare ("No access to entity") or named ("No access to entity: <object>").
+
+Setup: Developer Edition scratch org, no custom metadata.
+Source: N1Strip.cls (istest).
+Capture: 2026-12-23, scratch org deleted after the run.

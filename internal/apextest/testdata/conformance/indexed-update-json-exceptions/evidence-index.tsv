@@ -1,0 +1,41 @@
+id	api	prior_join_line	manifest_line	prior_native	prior_glade	tooling_row	tooling_result	soap_row	soap_result	comparison
+json-0d4967dd2230ca992d155c53	50.0		1110				not run	2	SOAP Server fault	blocked
+json-0d4967dd2230ca992d155c53	62.0		1110			2	HTTP 500 HTML	3	SOAP Server fault	blocked
+json-0d4967dd2230ca992d155c53	67.0		1110			3	HTTP 500 HTML	4	SOAP Server fault	blocked
+json-0d4967dd2230ca992d155c53	68.0	171715	1110	HTTP 500	System.AssertException	4	HTTP 500 HTML	5	SOAP Server fault	blocked
+json-0e4100326e0e19cda56a3add	50.0		1063				not run	6	SOAP Server fault	blocked
+json-0e4100326e0e19cda56a3add	62.0		1063			5	HTTP 500 HTML	7	SOAP Server fault	blocked
+json-0e4100326e0e19cda56a3add	67.0		1063			6	HTTP 500 HTML	8	SOAP Server fault	blocked
+json-0e4100326e0e19cda56a3add	68.0	171734	1063	HTTP 500	System.AssertException	7	HTTP 500 HTML	9	SOAP Server fault	blocked
+json-1ace62655d404236b05eb8db	50.0		1117				not run	10	SOAP UNKNOWN_EXCEPTION	blocked
+json-1ace62655d404236b05eb8db	62.0		1117			8	HTTP 500 UNKNOWN_EXCEPTION	11	SOAP UNKNOWN_EXCEPTION	blocked
+json-1ace62655d404236b05eb8db	67.0		1117			9	HTTP 500 UNKNOWN_EXCEPTION	12	SOAP UNKNOWN_EXCEPTION	blocked
+json-1ace62655d404236b05eb8db	68.0	171753	1117	HTTP 500	System.AssertException	10	HTTP 500 UNKNOWN_EXCEPTION	13	SOAP UNKNOWN_EXCEPTION	blocked
+json-1ffd7332159b918d393b9b25	50.0		935				not run	14	SOAP Server fault	blocked
+json-1ffd7332159b918d393b9b25	62.0		935			11	HTTP 500 HTML	15	SOAP Server fault	blocked
+json-1ffd7332159b918d393b9b25	67.0		935			12	HTTP 500 HTML	16	SOAP Server fault	blocked
+json-1ffd7332159b918d393b9b25	68.0	171772	935	HTTP 500	System.AssertException	13	HTTP 500 HTML	17	SOAP Server fault	blocked
+json-383eb2e028055f13e52984d4	50.0		1060				not run	18	SOAP Server fault	blocked
+json-383eb2e028055f13e52984d4	62.0		1060			14	HTTP 500 HTML	19	SOAP Server fault	blocked
+json-383eb2e028055f13e52984d4	67.0		1060			15	HTTP 500 HTML	20	SOAP Server fault	blocked
+json-383eb2e028055f13e52984d4	68.0	171791	1060	HTTP 500	System.AssertException	16	HTTP 500 HTML	21	SOAP Server fault	blocked
+json-4537eb675433929de48d305c	50.0		934				not run	22	SOAP Server fault	blocked
+json-4537eb675433929de48d305c	62.0		934			17	HTTP 500 HTML	23	SOAP Server fault	blocked
+json-4537eb675433929de48d305c	67.0		934			18	HTTP 500 HTML	24	SOAP Server fault	blocked
+json-4537eb675433929de48d305c	68.0	171810	934	HTTP 500	System.AssertException	19	HTTP 500 HTML	25	SOAP Server fault	blocked
+json-7f62a7985d7b98bac90f214e	50.0		933				not run	26	SOAP Server fault	blocked
+json-7f62a7985d7b98bac90f214e	62.0		933			20	HTTP 500 HTML	27	SOAP Server fault	blocked
+json-7f62a7985d7b98bac90f214e	67.0		933			21	HTTP 500 HTML	28	SOAP Server fault	blocked
+json-7f62a7985d7b98bac90f214e	68.0	171829	933	HTTP 500	System.AssertException	22	HTTP 500 HTML	29	SOAP Server fault	blocked
+json-b315251cc304805730ad2cc6	50.0		1111				not run	30	SOAP Server fault	blocked
+json-b315251cc304805730ad2cc6	62.0		1111			23	HTTP 500 HTML	31	SOAP Server fault	blocked
+json-b315251cc304805730ad2cc6	67.0		1111			24	HTTP 500 HTML	32	SOAP Server fault	blocked
+json-b315251cc304805730ad2cc6	68.0	171848	1111	HTTP 500	System.AssertException	25	HTTP 500 HTML	33	SOAP Server fault	blocked
+json-b91672484b491acce4018f1c	50.0		932				not run	34	SOAP Server fault	blocked
+json-b91672484b491acce4018f1c	62.0		932			26	HTTP 500 HTML	35	SOAP Server fault	blocked
+json-b91672484b491acce4018f1c	67.0		932			27	HTTP 500 HTML	36	SOAP Server fault	blocked
+json-b91672484b491acce4018f1c	68.0	171867	932	HTTP 500	System.AssertException	28	HTTP 500 HTML	37	SOAP Server fault	blocked
+json-b9b6c48da4da6f41a0e173df	50.0		1116				not run	38	SOAP Server fault	blocked
+json-b9b6c48da4da6f41a0e173df	62.0		1116			29	HTTP 500 HTML	39	SOAP Server fault	blocked
+json-b9b6c48da4da6f41a0e173df	67.0		1116			30	HTTP 500 HTML	40	SOAP Server fault	blocked
+json-b9b6c48da4da6f41a0e173df	68.0	171886	1116	HTTP 500	System.AssertException	31	HTTP 500 HTML	41	SOAP Server fault	blocked

@@ -554,3 +554,116 @@ func TestDBRefreshToleratesUnrelatedFlowDiagnostics(t *testing.T) {
 		})
 	}
 }
+
+// standard_field_policy_combinations/org.tsv, API 62: orders-only and quotes-and-orders.
+func TestDBRepairsSavedOrderQuoteReferences(t *testing.T) {
+	for _, mode := range []string{"missing", "excess"} {
+		t.Run(mode, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "org.sqlite")
+			store, err := storage.OpenSQLite(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			org := storage.NewOrgState()
+			features := []string{"Quotes"}
+			if mode == "missing" {
+				features = append(features, "OrdersEnabled")
+			}
+			storage.ApplyProjectOrgShape(&org, features)
+			projectOrg := org.Clone()
+			binding := storage.ProjectBinding{ProjectRoot: root, ProjectFeatures: org.Features}
+			for object, field := range map[string]string{"Order": "QuoteId", "OrderItem": "QuoteLineItemId"} {
+				storage.EnsureStandardObject(&org, object)
+				saved := org.Objects[object]
+				saved.Definition = saved.Definition.Clone()
+				if mode == "missing" {
+					delete(saved.Definition.Fields, field)
+				} else {
+					saved.Definition.Fields[field] = storage.Field{APIName: field, Type: storage.FieldReference}
+				}
+				id := storage.ID(saved.Definition.KeyPrefix + "000000000001")
+				saved.PutRecord(id, storage.Record{ID: id, Object: object})
+				org.Objects[object] = saved
+			}
+			if err := store.Save(org); err != nil {
+				t.Fatal(err)
+			}
+			if err := store.SetProjectBinding(binding); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := validateDBProjectBinding(store, path, root, binding, true, binding, org, projectOrg); err != nil {
+				t.Fatal(err)
+			}
+			saved, err := store.Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for object, field := range map[string]string{"Order": "QuoteId", "OrderItem": "QuoteLineItemId"} {
+				if _, exists := storage.ResolveFieldName(saved.Objects[object].Definition, "", field); exists != (mode == "missing") || len(saved.Objects[object].Records) != 1 {
+					t.Errorf("%s.%s present = %t, saved rows = %d", object, field, exists, len(saved.Objects[object].Records))
+				}
+			}
+		})
+	}
+}
+
+// A fixture's Orders request survives a temporary project override.
+func TestDBRefreshPreservesIndependentOrders(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "org.sqlite")
+	store, err := storage.OpenSQLite(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	org := storage.NewOrgState()
+	storage.ApplyProjectOrgShape(&org, []string{"OrdersEnabled", "Quotes"})
+	binding := storage.ProjectBinding{ProjectRoot: root, ProjectFeatures: slices.Clone(org.Features)}
+	if err := storage.ApplyFixture(&org, storage.Fixture{Org: storage.FixtureOrg{Features: []string{"ordersenabled"}}}); err != nil {
+		t.Fatal(err)
+	}
+	references := map[string]string{"Order": "QuoteId", "OrderItem": "QuoteLineItemId"}
+	for object := range references {
+		storage.EnsureStandardObject(&org, object)
+		storage.EnsureChangeEventObject(&org, storage.ChangeEventAPIName(object))
+	}
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetProjectBinding(binding); err != nil {
+		t.Fatal(err)
+	}
+	for _, disabled := range []bool{true, false} {
+		features := []string{"Quotes", project.UnspecifiedStandardFieldShape}
+		if disabled {
+			features = append(features, "__glade_orders_disabled")
+		}
+		projectOrg := storage.NewOrgState()
+		storage.ApplyProjectOrgShape(&projectOrg, features)
+		expected := storage.ProjectBinding{ProjectRoot: root, ProjectFeatures: projectOrg.Features}
+		if _, err := validateDBProjectBinding(store, path, root, binding, true, expected, org, projectOrg); err != nil {
+			t.Fatal(err)
+		}
+		org, err = store.Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := org.HasFeatureReadOnly("OrdersEnabled"); got == disabled {
+			t.Errorf("Orders after refresh %v = %t", features, got)
+		}
+		if exported := storage.FixtureFromOrg(org).Org.Features; !slices.Contains(exported, "OrdersEnabled") {
+			t.Errorf("fixture capability lost during refresh %v: %v", features, exported)
+		}
+		for object, field := range references {
+			for _, name := range []string{object, storage.ChangeEventAPIName(object)} {
+				_, present := storage.ResolveFieldName(org.Objects[name].Definition, "", field)
+				if present == disabled {
+					t.Errorf("%s.%s after refresh %v present=%t", name, field, features, present)
+				}
+			}
+		}
+		binding = expected
+	}
+}

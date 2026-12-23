@@ -1,3 +1,17 @@
+Native recapture 2026-12-02 UTC
+Edition: Developer disposable scratch org
+Probe: setup/probe-cases.json for capitalized-settings and setting-only, plus RtOrd.cls with assigned C09bOrderAccess for setting-only.
+Transport: Metadata SOAP deploy and Apex SOAP execution. Probes were pinned to each listed API; scratch configuration changes used the setup API.
+New rows by API: 50.0=26, 51.0=26, 52.0=26, 53.0=26, 54.0=26, 55.0=26, 56.0=26, 57.0=26, 58.0=26, 59.0=26, 60.0=26, 61.0=26, 63.0=26, 64.0=26, 65.0=26, 66.0=26, 68.0=26.
+At the end of the December 2 run, feature-only and feature-and-setting still needed 459 observations (27 cases at each of 17 APIs) on orgs created with OrderSaveBehaviorBoth.
+Both settings definitions generated identical Order.settings through the Salesforce CLI scratch-settings converter. Both were deployed and read back with Quote disabled and both Order flags enabled. The complete compile probes ran separately for each definition. Enhanced orders was already enabled. Salesforce rejected disabling it before these two runs.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+HUB LIMIT (2026-12-04 UTC, rechecked after the post-creation Communities capture): all eight configured Dev Hubs returned LIMIT_EXCEEDED on fresh scratch creation. No rows were added during that signup attempt.
+
+2026-12-04 UTC: Reopened on a fresh Developer org using definitions/feature-only.json. Read back enableOrders=true and enableEnhancedCommerceOrders=false. Version-pinned Metadata SOAP deployments of setup/probe-cases.json and setup/RtOrd.cls supplied nine compile observations at each of the 17 missing APIs (153 new rows). Rejected classes retain their native compilation diagnostics.
+On the same Developer org, deployed the feature-and-setting Order.settings and read back both settings as enabled. Assigned setup/C09bOrderAccess before running RtOrd. Version-pinned Metadata SOAP deployments and Apex SOAP runTests supplied 18 observations per requested API (306 rows). All four variants now cover their original cases at APIs 50.0 through 68.0. The creating Dev Hub verified ScratchOrgInfo.Status = Deleted.
+
+Rolling-line capture notes
 API 50.0 through 61.0, 63.0 through 66.0, and 68.0
 Salesforce Developer Edition scratch org with Orders and Enhanced Commerce Orders enabled.
 The setting-only and capitalized-settings definitions resolve to the same Salesforce settings. The deploy compile observations apply to both.

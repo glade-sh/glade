@@ -1,0 +1,85 @@
+-- T6Oa --
+public class T6Oa {  }
+-- T6Ob --
+public class T6Ob { public T6Ob(){} }
+-- T6Oc --
+public class T6Oc { public Integer f; }
+-- T6Od --
+public class T6Od { public Integer f; public T6Od(){ f=1; } }
+-- T6Oe --
+public class T6Oe { public T6Oe(Integer x){} }
+-- T6Of --
+public class T6Of { public Id f; public T6Of(Id x){ f=x; } }
+-- T6Og --
+public class T6Og { public void go(){} }
+-- T6Oh --
+public class T6Oh { public Integer f=1; }
+-- T6VT --
+@IsTest private class T6VT {
+ @IsTest static void va(){ T6Va.st(); }
+ @IsTest static void vb(){ T6Vb.st(); }
+ @IsTest static void vc(){ T6Vc.st(); }
+ @IsTest static void vd(){ T6Vd.st(); }
+ @IsTest static void ve(){ T6Ve.st(); }
+ @IsTest static void vf(){ T6Vf.st(); }
+ @IsTest static void vg(){ T6Vg.st(); }
+ @IsTest static void vh(){ T6Vh.st(); }
+ @IsTest static void vi(){ T6Vi.st(); }
+ @IsTest static void vj(){ T6Vj.st(); }
+ @IsTest static void vk(){ T6Vk.st(); }
+ @IsTest static void vl(){ T6Vl.st(); }
+ @IsTest static void vm(){ T6Vm.st(); }
+ @IsTest static void vn(){ T6Vn.st(); }
+ @IsTest static void vo(){ T6Vo.st(); }
+ @IsTest static void oa(){ T6Oa q=new T6Oa(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void da(){ new T6Oa(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void ob(){ T6Ob q=new T6Ob(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void db(){ new T6Ob(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void oc(){ T6Oc q=new T6Oc(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void dc(){ new T6Oc(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void od(){ T6Od q=new T6Od(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void dd(){ new T6Od(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void oe(){ T6Oe q=new T6Oe(1); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void de(){ new T6Oe(1); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void of(){ T6Of q=new T6Of('001000000000001AAA'); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void df(){ new T6Of('001000000000001AAA'); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void og(){ T6Og q=new T6Og(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void dg(){ new T6Og(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void oh(){ T6Oh q=new T6Oh(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void dh(){ new T6Oh(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void ogo(){ T6Og q=new T6Og(); q.go(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+ @IsTest static void o2(){ T6Ob q=new T6Ob(); T6Ob r=new T6Ob(); Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+}
+-- T6Va --
+public class T6Va { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get{return 1;} set{Integer z=value;}} }
+-- T6Vb --
+public class T6Vb { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get{return 1;} set;} public Integer c {get{return 1;} set;} }
+-- T6Vc --
+public class T6Vc { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get{return 1;}} }
+-- T6Vd --
+public class T6Vd { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get;} }
+-- T6Ve --
+public class T6Ve { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public String b {get;set;} }
+-- T6Vf --
+public class T6Vf { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public List<Account> b {get;set;} }
+-- T6Vg --
+public class T6Vg { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public static Integer b {get{return 1;} set;} }
+-- T6Vh --
+public class T6Vh { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get; private set;} }
+-- T6Vi --
+public class T6Vi { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get;set{b=value;}} }
+-- T6Vj --
+public class T6Vj { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {get;set;} public Integer cd {get{return 1;} set;} }
+-- T6Vk --
+public class T6Vk { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public class Inr { public Integer b {get;set;} } }
+-- T6Vl --
+public class T6Vl { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public virtual class Inr {} public Integer b {get;set;} }
+-- T6Vm --
+public class T6Vm { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer b {
+ get{
+ return 1; }
+ set;} }
+-- T6Vn --
+public class T6Vn { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } Integer b {get;set;} String longerName {get;set;} static Boolean x {get;set;} }
+-- T6Vo --
+public class T6Vo { public static void st(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public Integer bB {get;set;} }

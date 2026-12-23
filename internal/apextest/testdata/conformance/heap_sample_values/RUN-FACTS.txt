@@ -1,0 +1,15 @@
+captures (number used in the capture column, then the run):
+  1: started 2026-12-22T13:05:40Z, finished 2026-12-22T13:17:38Z
+  2: started 2026-12-22T14:02:49Z, finished 2026-12-22T14:08:15Z
+  3: started 2026-12-22T15:28:16Z, finished 2026-12-22T15:28:59Z
+  4: started 2026-12-22T15:45:58Z, finished 2026-12-22T15:49:05Z
+  5: started 2026-12-22T15:50:39Z, finished 2026-12-22T15:52:22Z
+  6: started 2026-12-22T15:45:57Z, finished 2026-12-22T15:47:04Z
+apis: 50.0 through 68.0, every case at each of the 19 versions; captures 3 to 6 at 50.0, 62.0, 66.0, 67.0 and 68.0 only
+routes: istest
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+script: capture-v7, rename mode (each class deployed as one copy per API version, class ApiVersion as listed)
+org.tsv: one row for each run of API versions with the same reading, first_api through last_api.
+outcome: the last Limits.getHeapSize() value the case puts in its assertion message.
+metadata/: the custom metadata types and records of capture 6.
+startup: the reading an empty test method gives in that org; every reading in the orgs of captures 2 and 4 starts 816 higher.

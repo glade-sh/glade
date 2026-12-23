@@ -9,6 +9,9 @@ type soqlProjectionMetadata struct {
 	references map[string]storage.ID
 	// getPopulatedFieldsAsMap omits null toLabel aliases on an AggregateResult.
 	nullLabelAliases map[string]struct{}
+	// heapQuery numbers the query whose rows share their parents, and
+	// heapLookupBytes prices the lookups it followed that the row does not show.
+	heapQuery, heapLookupBytes int
 }
 
 // Only an unchanged SOQL view of a live, SetNull lookup contributes this input

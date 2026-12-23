@@ -40,6 +40,13 @@ func indexSyntheticGrantParents(org *storage.OrgState) syntheticGrantParents {
 			index[object][parentID] = true
 		}
 	}
+	for _, denied := range storage.DeniedProfileObjects(org) {
+		object := strings.ToLower(denied.Object)
+		if index[object] == nil {
+			index[object] = make(map[string]bool)
+		}
+		index[object][string(denied.Set)] = true
+	}
 	return index
 }
 

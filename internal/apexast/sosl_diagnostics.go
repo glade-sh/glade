@@ -1,9 +1,11 @@
 package apexast
 
 import (
+	"cmp"
 	"strings"
 
 	external "github.com/glade-sh/apex-parser"
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/sosl"
 )
 
@@ -50,7 +52,7 @@ func (p *Parser) refineInlineSOSLDiagnostics(path, source string, items []extern
 		}
 		raw := source[start:end]
 		query, err := sosl.ParseInline(raw)
-		message := sosl.InlineCompileDiagnosticMessage(raw, query, err)
+		message := cmp.Or(sosl.InlineCompileDiagnosticMessage(raw, query, err), soql.SearchBindFault(raw))
 		if message != "" {
 			if len(raw) < len(validQuery) {
 				return items

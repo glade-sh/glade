@@ -34,7 +34,7 @@ func TestSQLiteRecordEqualMatchesPersistedComparison(t *testing.T) {
 		{System: SystemFields{IsDeleted: true}}, {System: SystemFields{HiddenFromSOQL: true}},
 		{Fields: map[string]Value{"List": {Kind: ValueList, List: []Value{StringValue("item")}}}},
 		{ExplicitNulls: map[string]bool{"Name": true}}, {Children: map[string][]Record{"Rows": {base}}},
-		{ID: ID("\xff")}, {ID: ID("\xfe")}, {ReadOnlyChildLookup: "Transient"},
+		{ID: ID("\xff")}, {ID: ID("\xfe")},
 	}
 	for i, a := range cases {
 		for j, b := range cases {

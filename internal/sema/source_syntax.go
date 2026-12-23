@@ -35,6 +35,11 @@ func sourceSyntaxDiagnostics(typ typesys.TypeSymbol, body string, bodyOffset int
 					if match[0] < query.queryOffset || match[1] > query.queryOffset+len(query.text) {
 						continue
 					}
+					// The mode of a child query or a semi-join has an error of its own.
+					// NATIVE soql_access_mode_order/org.tsv aTwoSysUser anonymous 50.0-68.0
+					if before := code[query.queryOffset:match[0]]; strings.Count(before, "(") > strings.Count(before, ")") {
+						continue
+					}
 					diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_SOURCE_SYNTAX", Message: "Cannot use SYSTEM_MODE access level in anonymous execution of Apex.", File: typ.File, Range: semaRange(source, bodyOffset+match[0], bodyOffset+match[1])})
 				}
 			}

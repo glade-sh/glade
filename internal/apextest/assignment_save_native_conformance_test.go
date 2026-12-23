@@ -539,7 +539,8 @@ func testAssignmentSaveNativeSelection(t *testing.T, fixture string, apis []stri
 
 func testAssignmentSaveDirectRoutes(t *testing.T, api string, index typesys.Index, own []TestCase, native map[string]map[string]map[string]any, routes []string) {
 	t.Helper()
-	org := orgFromIndex(index)
+	// The VM installs catalog objects on demand, as the product runner does.
+	org := orgFromIndexLazy(index)
 	org.APIVersion = api
 	runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 	triggers, triggerErrors := compileProjectTriggers(index)

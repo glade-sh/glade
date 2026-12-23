@@ -1,0 +1,163 @@
+grant	api	route	case	outcome
+none	62.0	anonymous	custom-column	State__c
+none	62.0	anonymous	standard-column	Rating
+none	62.0	anonymous	entity	MeadowEntry__c
+none	62.0	anonymous	filtered-groups	true
+none	62.0	anonymous	bare-column	State__c
+none	62.0	anonymous	bare-standard-column	Rating
+none	62.0	anonymous	bare-entity	MeadowEntry__c
+none	62.0	anonymous	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+none	62.0	anonymous	static-init	true
+none	66.0	anonymous	custom-column	State__c
+none	66.0	anonymous	standard-column	Rating
+none	66.0	anonymous	entity	MeadowEntry__c
+none	66.0	anonymous	filtered-groups	true
+none	66.0	anonymous	bare-column	State__c
+none	66.0	anonymous	bare-standard-column	Rating
+none	66.0	anonymous	bare-entity	MeadowEntry__c
+none	66.0	anonymous	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+none	66.0	anonymous	static-init	true
+none	67.0	anonymous	custom-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	anonymous	standard-column	Rating
+none	67.0	anonymous	entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	anonymous	filtered-groups	System.NullPointerException
+none	67.0	anonymous	bare-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	anonymous	bare-standard-column	Rating
+none	67.0	anonymous	bare-entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	anonymous	bare-groups	{}
+none	67.0	anonymous	static-init	EXC:System.NullPointerException:Attempt to de-reference a null object
+none	68.0	anonymous	custom-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	anonymous	standard-column	Rating
+none	68.0	anonymous	entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	anonymous	filtered-groups	System.NullPointerException
+none	68.0	anonymous	bare-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	anonymous	bare-standard-column	Rating
+none	68.0	anonymous	bare-entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	anonymous	bare-groups	{}
+none	68.0	anonymous	static-init	EXC:System.NullPointerException:Attempt to de-reference a null object
+none	62.0	istest	custom-column	State__c
+none	62.0	istest	standard-column	Rating
+none	62.0	istest	entity	MeadowEntry__c
+none	62.0	istest	filtered-groups	true
+none	62.0	istest	bare-column	State__c
+none	62.0	istest	bare-standard-column	Rating
+none	62.0	istest	bare-entity	MeadowEntry__c
+none	62.0	istest	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+none	62.0	istest	static-init	true
+none	66.0	istest	custom-column	State__c
+none	66.0	istest	standard-column	Rating
+none	66.0	istest	entity	MeadowEntry__c
+none	66.0	istest	filtered-groups	true
+none	66.0	istest	bare-column	State__c
+none	66.0	istest	bare-standard-column	Rating
+none	66.0	istest	bare-entity	MeadowEntry__c
+none	66.0	istest	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+none	66.0	istest	static-init	true
+none	67.0	istest	custom-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	istest	standard-column	Rating
+none	67.0	istest	entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	istest	filtered-groups	System.NullPointerException
+none	67.0	istest	bare-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	istest	bare-standard-column	Rating
+none	67.0	istest	bare-entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	67.0	istest	bare-groups	{}
+none	67.0	istest	static-init	EXC:System.NullPointerException:Attempt to de-reference a null object
+none	68.0	istest	custom-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	istest	standard-column	Rating
+none	68.0	istest	entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	istest	filtered-groups	System.NullPointerException
+none	68.0	istest	bare-column	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	istest	bare-standard-column	Rating
+none	68.0	istest	bare-entity	EXC:System.QueryException:List has no rows for assignment to SObject
+none	68.0	istest	bare-groups	{}
+none	68.0	istest	static-init	EXC:System.NullPointerException:Attempt to de-reference a null object
+MeadowAccess	50.0	anonymous	custom-column	State__c
+MeadowAccess	50.0	anonymous	standard-column	Rating
+MeadowAccess	50.0	anonymous	entity	MeadowEntry__c
+MeadowAccess	50.0	anonymous	filtered-groups	true
+MeadowAccess	50.0	anonymous	bare-column	State__c
+MeadowAccess	50.0	anonymous	bare-standard-column	Rating
+MeadowAccess	50.0	anonymous	bare-entity	MeadowEntry__c
+MeadowAccess	50.0	anonymous	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	50.0	anonymous	static-init	true
+MeadowAccess	62.0	anonymous	custom-column	State__c
+MeadowAccess	62.0	anonymous	standard-column	Rating
+MeadowAccess	62.0	anonymous	entity	MeadowEntry__c
+MeadowAccess	62.0	anonymous	filtered-groups	true
+MeadowAccess	62.0	anonymous	bare-column	State__c
+MeadowAccess	62.0	anonymous	bare-standard-column	Rating
+MeadowAccess	62.0	anonymous	bare-entity	MeadowEntry__c
+MeadowAccess	62.0	anonymous	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	62.0	anonymous	static-init	true
+MeadowAccess	66.0	anonymous	custom-column	State__c
+MeadowAccess	66.0	anonymous	standard-column	Rating
+MeadowAccess	66.0	anonymous	entity	MeadowEntry__c
+MeadowAccess	66.0	anonymous	filtered-groups	true
+MeadowAccess	66.0	anonymous	bare-column	State__c
+MeadowAccess	66.0	anonymous	bare-standard-column	Rating
+MeadowAccess	66.0	anonymous	bare-entity	MeadowEntry__c
+MeadowAccess	66.0	anonymous	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	66.0	anonymous	static-init	true
+MeadowAccess	67.0	anonymous	custom-column	State__c
+MeadowAccess	67.0	anonymous	standard-column	Rating
+MeadowAccess	67.0	anonymous	entity	MeadowEntry__c
+MeadowAccess	67.0	anonymous	filtered-groups	true
+MeadowAccess	67.0	anonymous	bare-column	State__c
+MeadowAccess	67.0	anonymous	bare-standard-column	Rating
+MeadowAccess	67.0	anonymous	bare-entity	MeadowEntry__c
+MeadowAccess	67.0	anonymous	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	67.0	anonymous	static-init	true
+MeadowAccess	68.0	anonymous	custom-column	State__c
+MeadowAccess	68.0	anonymous	standard-column	Rating
+MeadowAccess	68.0	anonymous	entity	MeadowEntry__c
+MeadowAccess	68.0	anonymous	filtered-groups	true
+MeadowAccess	68.0	anonymous	bare-column	State__c
+MeadowAccess	68.0	anonymous	bare-standard-column	Rating
+MeadowAccess	68.0	anonymous	bare-entity	MeadowEntry__c
+MeadowAccess	68.0	anonymous	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	68.0	anonymous	static-init	true
+MeadowAccess	50.0	istest	custom-column	State__c
+MeadowAccess	50.0	istest	standard-column	Rating
+MeadowAccess	50.0	istest	entity	MeadowEntry__c
+MeadowAccess	50.0	istest	filtered-groups	true
+MeadowAccess	50.0	istest	bare-column	State__c
+MeadowAccess	50.0	istest	bare-standard-column	Rating
+MeadowAccess	50.0	istest	bare-entity	MeadowEntry__c
+MeadowAccess	50.0	istest	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	50.0	istest	static-init	true
+MeadowAccess	62.0	istest	custom-column	State__c
+MeadowAccess	62.0	istest	standard-column	Rating
+MeadowAccess	62.0	istest	entity	MeadowEntry__c
+MeadowAccess	62.0	istest	filtered-groups	true
+MeadowAccess	62.0	istest	bare-column	State__c
+MeadowAccess	62.0	istest	bare-standard-column	Rating
+MeadowAccess	62.0	istest	bare-entity	MeadowEntry__c
+MeadowAccess	62.0	istest	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	62.0	istest	static-init	true
+MeadowAccess	66.0	istest	custom-column	State__c
+MeadowAccess	66.0	istest	standard-column	Rating
+MeadowAccess	66.0	istest	entity	MeadowEntry__c
+MeadowAccess	66.0	istest	filtered-groups	true
+MeadowAccess	66.0	istest	bare-column	State__c
+MeadowAccess	66.0	istest	bare-standard-column	Rating
+MeadowAccess	66.0	istest	bare-entity	MeadowEntry__c
+MeadowAccess	66.0	istest	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	66.0	istest	static-init	true
+MeadowAccess	67.0	istest	custom-column	State__c
+MeadowAccess	67.0	istest	standard-column	Rating
+MeadowAccess	67.0	istest	entity	MeadowEntry__c
+MeadowAccess	67.0	istest	filtered-groups	true
+MeadowAccess	67.0	istest	bare-column	State__c
+MeadowAccess	67.0	istest	bare-standard-column	Rating
+MeadowAccess	67.0	istest	bare-entity	MeadowEntry__c
+MeadowAccess	67.0	istest	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	67.0	istest	static-init	true
+MeadowAccess	68.0	istest	custom-column	State__c
+MeadowAccess	68.0	istest	standard-column	Rating
+MeadowAccess	68.0	istest	entity	MeadowEntry__c
+MeadowAccess	68.0	istest	filtered-groups	true
+MeadowAccess	68.0	istest	bare-column	State__c
+MeadowAccess	68.0	istest	bare-standard-column	Rating
+MeadowAccess	68.0	istest	bare-entity	MeadowEntry__c
+MeadowAccess	68.0	istest	bare-groups	{"Ready":["Ready"],"ReadyBare":["Ready"]}
+MeadowAccess	68.0	istest	static-init	true

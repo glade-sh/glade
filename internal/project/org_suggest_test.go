@@ -121,7 +121,7 @@ func TestSuggestOrgSetupPermissionSets(t *testing.T) {
 	writeFile(t, filepath.Join(root, "force-app/c/permissionsets/Synthetic_Access.permissionset-meta.xml"), "<PermissionSet/>")
 	writeFile(t, filepath.Join(root, "force-app/c/permissionsets/Other.permissionset-meta.xml"), "<PermissionSet/>")
 	writeFile(t, filepath.Join(root, "force-app/c/classes/PTest.cls"),
-		"@IsTest class PTest { static void s(Id u) { PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'Synthetic_Access']; insert new PermissionSetAssignment(AssigneeId = u, PermissionSetId = ps.Id); } }")
+		"@IsTest class PTest { static void s(Id u) { System.assertEquals(1, [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :u AND PermissionSet.Name = 'Synthetic_Access']); } }")
 	got := SuggestOrgSetup(root)
 	s := suggestionFor(t, got, "permissionSet")
 	if want := "test:\n  permissionSets: [Synthetic_Access]"; s.YAML != want || len(got) != 1 {
@@ -130,6 +130,51 @@ func TestSuggestOrgSetupPermissionSets(t *testing.T) {
 	writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: [Synthetic_Access]\n")
 	if got := SuggestOrgSetup(root); len(got) != 0 {
 		t.Fatalf("declared: %+v", got)
+	}
+}
+
+// A declared set is assigned before each test, so a test that inserts the same
+// assignment would fail with DUPLICATE_VALUE.
+func TestSuggestOrgSetupSkipsInsertedPermissionSets(t *testing.T) {
+	const read = "@IsTest class ReadTest { static void r() { System.assertEquals(1, [SELECT COUNT() FROM PermissionSetAssignment WHERE PermissionSet.Name = 'Access_A']); } }"
+	for _, tc := range []struct {
+		name    string
+		classes map[string]string
+		want    bool
+	}{
+		{"read only", map[string]string{"ReadTest": read}, true},
+		{"commented insert", map[string]string{"ReadTest": read + " // new PermissionSetAssignment()"}, true},
+		{"insert", map[string]string{"PTest": "@IsTest class PTest { static void s(Id u) { PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'Access_A']; insert new PermissionSetAssignment(AssigneeId = u, PermissionSetId = ps.Id); } }"}, false},
+		{"read in another class", map[string]string{
+			"ReadTest": read,
+			"PTest":    "@IsTest class PTest { static void s(Id u) { insert new permissionsetassignment (AssigneeId = u, PermissionSetId = [SELECT Id FROM PermissionSet WHERE Name = 'Access_A'].Id, x = PermissionSetAssignment.Id); } }",
+		}, false},
+		{"insert in a helper", map[string]string{
+			"Access":   "public class Access { public static void give(String name) { insert new PermissionSetAssignment(AssigneeId = UserInfo.getUserId(), PermissionSetId = [SELECT Id FROM PermissionSet WHERE Name = :name].Id); } }",
+			"ReadTest": "@IsTest class ReadTest { static void r() { access.give('Access_A'); PermissionSetAssignment a = [SELECT Id FROM PermissionSetAssignment LIMIT 1]; } }",
+		}, false},
+		{"unrelated insert", map[string]string{
+			"ReadTest": read,
+			"PTest":    "@IsTest class PTest { static void s(Id u) { insert new PermissionSetAssignment(AssigneeId = u, PermissionSetId = [SELECT Id FROM PermissionSet WHERE Name = 'Access_B'].Id); } }",
+		}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}]}`)
+			for _, set := range []string{"Access_A", "Access_B"} {
+				writeFile(t, filepath.Join(root, "force-app/c/permissionsets/"+set+".permissionset-meta.xml"), "<PermissionSet/>")
+			}
+			for class, source := range tc.classes {
+				writeFile(t, filepath.Join(root, "force-app/c/classes/"+class+".cls"), source)
+			}
+			var names []string
+			for _, suggestion := range SuggestOrgSetup(root) {
+				names = append(names, suggestion.Names...)
+			}
+			if tc.want != (len(names) == 1 && names[0] == "Access_A") || !tc.want && len(names) != 0 {
+				t.Errorf("suggested permission sets %v, want Access_A: %v", names, tc.want)
+			}
+		})
 	}
 }
 

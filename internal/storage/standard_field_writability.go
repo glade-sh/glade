@@ -111,12 +111,31 @@ func StandardFieldAssignmentRequiresNamedCode(objectName, fieldName string) bool
 		strings.EqualFold(objectName, "EventLogFile") && strings.EqualFold(fieldName, "LogDate")
 }
 
+// SavedDynamicPutReadOnly reports fields whose dynamic put fails in named
+// Apex from API 62 (apex_test_queue_insert/org.tsv:5-7). The captures cover
+// typed and dynamic records, null values, SeeAllData, triggers, APIs 62 to 68
+// and a saved class called from anonymous Apex
+// (apex_test_queue_route_matrix/org.tsv:11-29). A put written directly in
+// anonymous Apex and APIs before 62 are not captured.
+func SavedDynamicPutReadOnly(objectName, fieldName string) bool {
+	return strings.EqualFold(objectName, "ApexTestQueueItem") && strings.EqualFold(fieldName, "Status")
+}
+
+// A work step takes these lookups from its plan (cascade_undelete/org.tsv,
+// 50.0, 62.0 and 68.0).
+func workStepPlanLookup(fieldName string) bool {
+	return strings.EqualFold(fieldName, "ParentRecordId") || strings.EqualFold(fieldName, "WorkOrderId") ||
+		strings.EqualFold(fieldName, "WorkOrderLineItemId")
+}
+
 // Dynamic put rejects generated email domains and follows RTEM fields' describe
 // permissions even though their Apex setters accept assignment. Record identity
 // retains its ordinary rule.
 func StandardFieldDynamicPutReadOnly(objectName, fieldName string) bool {
 	if strings.EqualFold(objectName, "EmailServicesAddress") && strings.EqualFold(fieldName, "EmailDomainName") ||
-		strings.EqualFold(objectName, "PermissionSetAssignment") && strings.EqualFold(fieldName, "IsActive") {
+		strings.EqualFold(objectName, "PermissionSetAssignment") && strings.EqualFold(fieldName, "IsActive") ||
+		strings.EqualFold(objectName, "WorkStep") && workStepPlanLookup(fieldName) ||
+		platformChildColumnGenerated(objectName, fieldName) {
 		return true
 	}
 	if !standardRTEMEventAssignable(objectName) {

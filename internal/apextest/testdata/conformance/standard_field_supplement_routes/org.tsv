@@ -31,64 +31,199 @@ api	route	observation
 67.0	istest-direct-helper	order=missing-column | where=missing-column
 68.0	anonymous-direct-helper	order=missing-column | where=missing-column
 68.0	istest-direct-helper	order=missing-column | where=missing-column
+50.0	anonymous-bind-helper	order=ok | where=ok
+50.0	istest-bind-helper	order=ok | where=ok
+50.0	anonymous-direct-helper	order=ok | where=ok
+50.0	istest-direct-helper	order=ok | where=ok
+50.0	istest-inline-order	query=ok
+50.0	istest-inline-where	query=ok
+50.0	istest-inline-systemmode	query=ok
+50.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+50.0	istest-inline-explicitgrant	query=ok
 50.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 50.0	istest	query=true|boundary=true|rejection=true|type=DATE
 50.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 50.0	ui-rejection	false
+50.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+51.0	anonymous-bind-helper	order=ok | where=ok
+51.0	istest-bind-helper	order=ok | where=ok
+51.0	anonymous-direct-helper	order=ok | where=ok
+51.0	istest-direct-helper	order=ok | where=ok
+51.0	istest-inline-order	query=ok
+51.0	istest-inline-where	query=ok
+51.0	istest-inline-systemmode	query=ok
+51.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+51.0	istest-inline-explicitgrant	query=ok
 51.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 51.0	istest	query=true|boundary=true|rejection=true|type=DATE
 51.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 51.0	ui-rejection	false
+51.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+52.0	anonymous-bind-helper	order=ok | where=ok
+52.0	istest-bind-helper	order=ok | where=ok
+52.0	anonymous-direct-helper	order=ok | where=ok
+52.0	istest-direct-helper	order=ok | where=ok
+52.0	istest-inline-order	query=ok
+52.0	istest-inline-where	query=ok
+52.0	istest-inline-systemmode	query=ok
+52.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+52.0	istest-inline-explicitgrant	query=ok
 52.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 52.0	istest	query=true|boundary=true|rejection=true|type=DATE
 52.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 52.0	ui-rejection	false
+52.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+53.0	anonymous-bind-helper	order=ok | where=ok
+53.0	istest-bind-helper	order=ok | where=ok
+53.0	anonymous-direct-helper	order=ok | where=ok
+53.0	istest-direct-helper	order=ok | where=ok
+53.0	istest-inline-order	query=ok
+53.0	istest-inline-where	query=ok
+53.0	istest-inline-systemmode	query=ok
+53.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+53.0	istest-inline-explicitgrant	query=ok
 53.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 53.0	istest	query=true|boundary=true|rejection=true|type=DATE
 53.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 53.0	ui-rejection	false
+53.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+54.0	anonymous-bind-helper	order=ok | where=ok
+54.0	istest-bind-helper	order=ok | where=ok
+54.0	anonymous-direct-helper	order=ok | where=ok
+54.0	istest-direct-helper	order=ok | where=ok
+54.0	istest-inline-order	query=ok
+54.0	istest-inline-where	query=ok
+54.0	istest-inline-systemmode	query=ok
+54.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+54.0	istest-inline-explicitgrant	query=ok
 54.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 54.0	istest	query=true|boundary=true|rejection=true|type=DATE
 54.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 54.0	ui-rejection	false
+54.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+55.0	anonymous-bind-helper	order=ok | where=ok
+55.0	istest-bind-helper	order=ok | where=ok
+55.0	anonymous-direct-helper	order=ok | where=ok
+55.0	istest-direct-helper	order=ok | where=ok
+55.0	istest-inline-order	query=ok
+55.0	istest-inline-where	query=ok
+55.0	istest-inline-systemmode	query=ok
+55.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+55.0	istest-inline-explicitgrant	query=ok
 55.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 55.0	istest	query=true|boundary=true|rejection=true|type=DATE
 55.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 55.0	ui-rejection	false
+55.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+56.0	anonymous-bind-helper	order=ok | where=ok
+56.0	istest-bind-helper	order=ok | where=ok
+56.0	anonymous-direct-helper	order=ok | where=ok
+56.0	istest-direct-helper	order=ok | where=ok
+56.0	istest-inline-order	query=ok
+56.0	istest-inline-where	query=ok
+56.0	istest-inline-systemmode	query=ok
+56.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+56.0	istest-inline-explicitgrant	query=ok
 56.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 56.0	istest	query=true|boundary=true|rejection=true|type=DATE
 56.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 56.0	ui-rejection	false
+56.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+57.0	anonymous-bind-helper	order=ok | where=ok
+57.0	istest-bind-helper	order=ok | where=ok
+57.0	anonymous-direct-helper	order=ok | where=ok
+57.0	istest-direct-helper	order=ok | where=ok
+57.0	istest-inline-order	query=ok
+57.0	istest-inline-where	query=ok
+57.0	istest-inline-systemmode	query=ok
+57.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+57.0	istest-inline-explicitgrant	query=ok
 57.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 57.0	istest	query=true|boundary=true|rejection=true|type=DATE
 57.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 57.0	ui-rejection	false
+57.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+58.0	anonymous-bind-helper	order=ok | where=ok
+58.0	istest-bind-helper	order=ok | where=ok
+58.0	anonymous-direct-helper	order=ok | where=ok
+58.0	istest-direct-helper	order=ok | where=ok
+58.0	istest-inline-order	query=ok
+58.0	istest-inline-where	query=ok
+58.0	istest-inline-systemmode	query=ok
+58.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+58.0	istest-inline-explicitgrant	query=ok
 58.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 58.0	istest	query=true|boundary=true|rejection=true|type=DATE
 58.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 58.0	ui-rejection	false
+58.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+60.0	anonymous-bind-helper	order=ok | where=ok
+60.0	istest-bind-helper	order=ok | where=ok
+60.0	anonymous-direct-helper	order=ok | where=ok
+60.0	istest-direct-helper	order=ok | where=ok
+60.0	istest-inline-order	query=ok
+60.0	istest-inline-where	query=ok
+60.0	istest-inline-systemmode	query=ok
+60.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+60.0	istest-inline-explicitgrant	query=ok
 60.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 60.0	istest	query=true|boundary=true|rejection=true|type=DATE
 60.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 60.0	ui-rejection	false
+60.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+61.0	anonymous-bind-helper	order=ok | where=ok
+61.0	istest-bind-helper	order=ok | where=ok
+61.0	anonymous-direct-helper	order=ok | where=ok
+61.0	istest-direct-helper	order=ok | where=ok
+61.0	istest-inline-order	query=ok
+61.0	istest-inline-where	query=ok
+61.0	istest-inline-systemmode	query=ok
+61.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+61.0	istest-inline-explicitgrant	query=ok
 61.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 61.0	istest	query=true|boundary=true|rejection=true|type=DATE
 61.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 61.0	ui-rejection	false
+61.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+63.0	anonymous-bind-helper	order=ok | where=ok
+63.0	istest-bind-helper	order=ok | where=ok
+63.0	anonymous-direct-helper	order=ok | where=ok
+63.0	istest-direct-helper	order=ok | where=ok
+63.0	istest-inline-order	query=ok
+63.0	istest-inline-where	query=ok
+63.0	istest-inline-systemmode	query=ok
+63.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+63.0	istest-inline-explicitgrant	query=ok
 63.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 63.0	istest	query=true|boundary=true|rejection=true|type=DATE
 63.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 63.0	ui-rejection	false
+63.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+64.0	anonymous-bind-helper	order=ok | where=ok
+64.0	istest-bind-helper	order=ok | where=ok
+64.0	anonymous-direct-helper	order=ok | where=ok
+64.0	istest-direct-helper	order=ok | where=ok
+64.0	istest-inline-order	query=ok
+64.0	istest-inline-where	query=ok
+64.0	istest-inline-systemmode	query=ok
+64.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+64.0	istest-inline-explicitgrant	query=ok
 64.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 64.0	istest	query=true|boundary=true|rejection=true|type=DATE
 64.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 64.0	ui-rejection	false
+64.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
+65.0	anonymous-bind-helper	order=ok | where=ok
+65.0	istest-bind-helper	order=ok | where=ok
+65.0	anonymous-direct-helper	order=ok | where=ok
+65.0	istest-direct-helper	order=ok | where=ok
+65.0	istest-inline-order	query=ok
+65.0	istest-inline-where	query=ok
+65.0	istest-inline-systemmode	query=ok
+65.0	istest-inline-usermode	query=System.QueryException: No such column 'LastTransferDate' on entity 'Lead'.
+65.0	istest-inline-explicitgrant	query=ok
 65.0	anonymous	query=true|boundary=true|rejection=true|type=DATE
 65.0	istest	query=true|boundary=true|rejection=true|type=DATE
 65.0	ui-object-info	"{""Id"":{""apiName"":""Id"",""createable"":false,""dataType"":""String"",""label"":""Lead ID"",""required"":true,""updateable"":false},""LastTransferDate"":{""apiName"":""LastTransferDate"",""createable"":false,""dataType"":""Date"",""label"":""Last Transfer Date"",""required"":false,""updateable"":false}}"
 65.0	ui-rejection	false
-60.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
-61.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
-63.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
-64.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251
 65.0	visualforce	CASE251|Last Transfer Date|Lead ID|END251

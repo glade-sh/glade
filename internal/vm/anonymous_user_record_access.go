@@ -15,19 +15,6 @@ func (vm *VM) anonymousUserRecordAccessSystemModeError(level Value) error {
 	return vm.validateExplicitAccessLevel(level)
 }
 
-// R5G3-48: the overload rejects SYSTEM_MODE before resolving dynamic binds.
-func (vm *VM) validateAnonymousUserRecordAccessArgument(raw string, level Value) error {
-	denied := vm.anonymousUserRecordAccessSystemModeError(level)
-	if denied == nil {
-		return nil
-	}
-	query, err := vm.parseSOQLAt(raw)
-	if err == nil && strings.EqualFold(query.Object, "UserRecordAccess") && query.SecurityMode == "" {
-		return denied
-	}
-	return nil
-}
-
 // R5G3-48: WITH SYSTEM_MODE resolves binds and checks the direct query's
 // filters before enforcing the anonymous access level restriction.
 func (vm *VM) validateAnonymousUserRecordAccessClause(query soql.Query) error {

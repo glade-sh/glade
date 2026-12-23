@@ -1,0 +1,29 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+WispHelperInsert	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+WispHelperInsert	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+WispHelperInsert	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+WispRunAsAdmin	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+WispRunAsAdmin	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+WispRunAsAdmin	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+WispRunAsLocale	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+WispRunAsLocale	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+WispRunAsLocale	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+WispStatusAnon	62.0	anonymous	True	True	OBS EXC Field Status is not editable	62.0	62.0	0
+WispStatusAnon	67.0	anonymous	True	True	OBS EXC Field Status is not editable	67.0	67.0	0
+WispStatusAnon	68.0	anonymous	True	True	OBS EXC Field Status is not editable	68.0	68.0	0
+WispStatusTyped	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+WispStatusTyped	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+WispStatusTyped	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+WispStatusSeeAllData	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+WispStatusSeeAllData	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+WispStatusSeeAllData	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+WispStatusMidApi	63.0	istest	true	Passed	probe=Pass	63.0	63.0	n/a
+WispStatusMidApi	64.0	istest	true	Passed	probe=Pass	64.0	64.0	n/a
+WispStatusMidApi	65.0	istest	true	Passed	probe=Pass	65.0	65.0	n/a
+WispStatusMidApi	66.0	istest	true	Passed	probe=Pass	66.0	66.0	n/a
+WispStatusNull	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+WispStatusNull	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+WispStatusNull	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+WispStatusTrigger	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+WispStatusTrigger	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+WispStatusTrigger	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a

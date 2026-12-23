@@ -1,0 +1,22 @@
+@IsTest private class L2Drift {
+ static String b(Boolean v){ return v==null?'-':(v?'1':'0'); }
+ static Map<Id,String> lic(){ Map<Id,String> m=new Map<Id,String>(); for(UserLicense l:[SELECT Id,LicenseDefinitionKey FROM UserLicense]) m.put(l.Id,'U:'+l.LicenseDefinitionKey); for(PermissionSetLicense l:[SELECT Id,DeveloperName FROM PermissionSetLicense]) m.put(l.Id,'P:'+l.DeveloperName); return m; }
+ static void sets(Integer from_x,Integer to_x){ Map<Id,String> l=lic(); List<String> r=new List<String>(); Integer i=0,p=0,n=0;
+  for(PermissionSet s:Database.query('SELECT Id,Name,Label,Type,NamespacePrefix,IsCustom,IsOwnedByProfile,LicenseId FROM PermissionSet ORDER BY Id')){ i++; if(s.IsOwnedByProfile){ p++; continue; } if(n>=from_x&&n<to_x) r.add(i+'|'+s.Name+'|'+(s.Label==s.Name?'=':s.Label)+'|'+s.Type+'|'+s.NamespacePrefix+'|'+b(s.IsCustom)+'|'+l.get(s.LicenseId)); n++; }
+  System.assert(false,'SETS|all='+i+'|profile='+p+'|other='+n+'\n'+String.join(r,'\n')); }
+ static void one(String name){ List<String> fs=new List<String>(); for(String f:Schema.SObjectType.PermissionSet.fields.getMap().keySet()) fs.add(f); fs.sort();
+  List<SObject> found=Database.query('SELECT '+String.join(fs,',')+' FROM PermissionSet WHERE Name=:name'); List<String> r=new List<String>{'n='+found.size()};
+  for(SObject s:found){ Map<Id,String> l=lic(); for(String f:fs){ Object v=s.get(f); if(v==null||v==false) continue; if(v instanceof Id||v instanceof Datetime) v=(f=='licenseid'?l.get((Id)v):'set'); r.add(f+'='+v); } Id k=s.Id;
+   for(ObjectPermissions x:[SELECT SobjectType,PermissionsRead,PermissionsCreate,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:k ORDER BY SobjectType]) r.add('OP '+x.SobjectType+' '+b(x.PermissionsRead)+b(x.PermissionsCreate)+b(x.PermissionsEdit)+b(x.PermissionsDelete)+b(x.PermissionsViewAllRecords)+b(x.PermissionsModifyAllRecords));
+   for(FieldPermissions x:[SELECT Field,PermissionsRead,PermissionsEdit FROM FieldPermissions WHERE ParentId=:k ORDER BY Field]) r.add('FP '+x.Field+' '+b(x.PermissionsRead)+b(x.PermissionsEdit));
+   for(SetupEntityAccess x:[SELECT SetupEntityType,SetupEntityId FROM SetupEntityAccess WHERE ParentId=:k]) r.add('SE '+x.SetupEntityType);
+   for(PermissionSetTabSetting x:[SELECT Name,Visibility FROM PermissionSetTabSetting WHERE ParentId=:k ORDER BY Name]) r.add('TAB '+x.Name+' '+x.Visibility);
+   r.add('PSA='+[SELECT COUNT() FROM PermissionSetAssignment WHERE PermissionSetId=:k]); }
+  System.assert(false,'ONE|'+name+'\n'+String.join(r,'\n')); }
+ @IsTest static void w0(){ one('IdentityWasmRefAppC2CPermSet'); }
+ @IsTest static void w1(){ one('HeadlessToolkitManage'); }
+ @IsTest static void w2(){ one('PagesCreator'); }
+ @IsTest static void w3(){ one('PagesViewer'); }
+ @IsTest static void counts(){ List<String> r=new List<String>(); for(String q:new List<String>{'PermissionSet','PermissionSetAssignment','ObjectPermissions','FieldPermissions','UserLicense','PermissionSetLicense','Profile','SetupEntityAccess','PermissionSetTabSetting',
+   'ObjectPermissions WHERE SobjectType IN (\'Account\',\'Contact\')','ObjectPermissions WHERE SobjectType=\'TimeSheetEntry\'','FieldPermissions WHERE Field=\'TimeSheetEntry.Category\'','FieldPermissions WHERE Field=\'TimeSheetEntry.ReferenceRecordId\''}){ try { r.add(q+'='+Database.countQuery('SELECT COUNT() FROM '+q)); } catch(Exception e){ r.add(q+'='+e.getMessage()); } } System.assert(false,'COUNTS|'+String.join(r,'\n')); }
+}

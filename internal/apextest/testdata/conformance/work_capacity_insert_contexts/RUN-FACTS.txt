@@ -1,0 +1,54 @@
+# Work Capacity multi-row insert: shapes, callers and anonymous Apex
+
+capture: review capture request, run 20261220T064927Z
+apis: 55.0 56.0 57.0 58.0 59.0 62.0 67.0 68.0
+routes: istest anonymous
+org: default Developer scratch org without Work Capacity, deleted after the run
+mode: phase (the original classes and the trigger deployed per API;
+class_api and trigger_api are the versions the org reported)
+
+org.tsv holds the 23 rows the capture recorded, unchanged.
+
+Cases:
+
+- rvcap_shapes (istest, 55 58 62 67 68): a saved test calls a without
+  sharing helper that builds rows with newSObject(null, true), fills the
+  required fields, puts ServiceTerritoryId and runs `insert rows` inside
+  try/catch. The method name gives the object and the rows: N is an explicit
+  null, O an omitted field, L and H two live ServiceTerritory records.
+- rvcap_context (istest, 55 58 62 67 68): rows N, L, H of WorkCapacityLimit.
+  runAsAdmin runs the helper inside System.runAs for the running user.
+  withSharing inserts from a with sharing class. triggerOrigin runs the
+  helper from an Account after insert trigger. userMode runs
+  `insert as user` in the test method.
+- rvcap_anon_fields (anonymous, 55-59): put and get of
+  WorkCapacityLimit.ServiceTerritoryId on a newSObject() row, then a dynamic
+  query ordered by the field.
+- rvcap_anon_limit_nlh, rvcap_anon_limit_nl, rvcap_anon_avail_nlh
+  (anonymous): the helper's insert, called inside try/catch in the anonymous
+  body.
+
+Each istest method asserts the value Glade returned before this change, so
+`Failed` with an assertion message shows the native value as `Actual:`. An
+`Internal Salesforce Error` ends the test past the helper's catch block.
+
+The anonymous insert rows have empty compiled and success columns: the
+request itself failed with the SOAP fault in the outcome column, and the
+capture's automatic retry reproduced it. The capture tool counted those
+faults as failed cases and exited 6. All eight per-API deploys succeeded
+with no component error, so the rows stand.
+
+Limits of this fixture:
+
+- The probe sources were not kept with the rows. The replay test builds each
+  case from the committed helper in ../work_capacity_multirow_fault/classes
+  and from the statements listed above. wcap_anon_fields.apex is that
+  rebuild of rvcap_anon_fields.
+- The outcome column is cut at the capture tool's width. The WorkCapacityUsage
+  message ends mid-word.
+- A typed-construction case was removed from the request before the run. No
+  row covers typed rows, a relay through an older class, or an org with Work
+  Capacity.
+- A follow-up request for WorkCapacityAvailability callers, API 56 and 57
+  user mode, and inherited or undeclared sharing was refused: the daily
+  capture budget was spent. Those cells have no row.

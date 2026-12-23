@@ -205,6 +205,9 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 				d = receiverFreeDiagnosticAt(source, namespace, item, scopes, bodyModel, offset)
 				if d != nil {
 					d.File = file
+					if trigger == nil && d.Range != nil && strings.HasPrefix(d.NativeMessage, "Variable does not exist: ") {
+						*d = atNativeToken(typ, *d, source, d.Range.Start.Offset)
+					}
 				}
 			}
 			if d == nil {
@@ -278,12 +281,29 @@ func mergeReceiverNamedDiagnostics(existing []diagnostic.Diagnostic, replacement
 		return existing
 	}
 	out := make([]diagnostic.Diagnostic, 0, len(existing)+len(replacements))
+	placed := make([]bool, len(replacements))
 	for _, d := range existing {
 		replaced := false
 		if d.Range != nil && d.Severity == diagnostic.Error {
-			for _, r := range replacements {
-				if d.File == r.file && d.Range.Start.Offset >= r.start && d.Range.Start.Offset < r.end {
+			for i, r := range replacements {
+				within := func(at int) bool { return at >= r.start && at < r.end }
+				if d.File != r.file {
+					continue
+				}
+				if within(d.Range.Start.Offset) {
 					replaced = true
+					break
+				}
+				// The broken receiver of a platform call has no call error
+				// (dependent_columns/org.tsv Ag11RMbLinesGet, Ag11RXbDot). The
+				// range of the call error can be the whole statement; the error of
+				// the receiver takes its place.
+				if d.NativePosition != nil && strings.HasPrefix(r.diagnostic.NativeMessage, "Variable does not exist: ") && within(d.NativePosition.Offset) {
+					replaced = true
+					if !placed[i] {
+						placed[i] = true
+						out = append(out, r.diagnostic)
+					}
 					break
 				}
 			}
@@ -292,8 +312,10 @@ func mergeReceiverNamedDiagnostics(existing []diagnostic.Diagnostic, replacement
 			out = append(out, d)
 		}
 	}
-	for _, r := range replacements {
-		out = append(out, r.diagnostic)
+	for i, r := range replacements {
+		if !placed[i] {
+			out = append(out, r.diagnostic)
+		}
 	}
 	return out
 }

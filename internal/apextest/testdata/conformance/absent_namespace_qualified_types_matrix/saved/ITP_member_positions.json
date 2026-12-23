@@ -1,0 +1,4 @@
+{
+  "name": "ITP_member_positions",
+  "class": "@IsTest private class ITP_member_positions {\n    private class Relay {\n        private itpAbsentNs.ITPTone held;\n        public Relay(itpAbsentNs.ITPTone c) { held = c; }\n        private itpAbsentNs.ITPTone exposed() { return held; }\n    }\n    @IsTest static void run() {\n        System.assertEquals(null, new Relay(null).exposed());\n    }\n}\n"
+}

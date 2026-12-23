@@ -1,0 +1,16 @@
+id	api	class	line	column	problem
+ITR_DeepMoreMods	45.0	ItrDeepMoreModsTest	3	32	Inner types are not allowed to have inner types
+ITR_DeepSharing	45.0	ItrDeepSharingTest	3	32	Inner types are not allowed to have inner types
+ITR_DepthTwoFinal	45.0	ItrDepthTwoFinalTest	3	30	Inner types are not allowed to have inner types
+ITR_DepthTwoFinal	45.0	ItrDepthTwoFinalTest	3	65	Inner types are not allowed to have inner types
+ITR_DepthTwoSharing	45.0	ItrDepthTwoSharingTest	3	60	Inner types are not allowed to have inner types
+ITR_DeepMoreMods	58.0	ItrDeepMoreModsTest	3	32	Inner types are not allowed to have inner types
+ITR_DeepSharing	58.0	ItrDeepSharingTest	3	32	Inner types are not allowed to have inner types
+ITR_DepthTwoFinal	58.0	ItrDepthTwoFinalTest	3	30	Inner types are not allowed to have inner types
+ITR_DepthTwoFinal	58.0	ItrDepthTwoFinalTest	3	65	Inner types are not allowed to have inner types
+ITR_DepthTwoSharing	58.0	ItrDepthTwoSharingTest	3	60	Inner types are not allowed to have inner types
+ITR_DeepMoreMods	68.0	ItrDeepMoreModsTest	3	32	Inner types are not allowed to have inner types
+ITR_DeepSharing	68.0	ItrDeepSharingTest	3	32	Inner types are not allowed to have inner types
+ITR_DepthTwoFinal	68.0	ItrDepthTwoFinalTest	3	30	Inner types are not allowed to have inner types
+ITR_DepthTwoFinal	68.0	ItrDepthTwoFinalTest	3	65	Inner types are not allowed to have inner types
+ITR_DepthTwoSharing	68.0	ItrDepthTwoSharingTest	3	60	Inner types are not allowed to have inner types

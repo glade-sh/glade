@@ -1,0 +1,28 @@
+api	deploy	status	component	problem
+50.0	all-files	failed	FnmBodyErrFile	Illegal assignment from String to Integer
+50.0	all-files	compiled	FnmCallerUse	-
+50.0	all-files	compiled	FnmCallerUseTest	-
+50.0	all-files	failed	FnmDupFile	File name mismatch with class name: FnmDupTarget
+50.0	all-files	failed	FnmDupTarget	Type name already in use: FnmDupTarget
+50.0	all-files	failed	FnmSyntaxFile	Unexpected token ';'.
+50.0	all-files	failed	FnmUsedFile	File name mismatch with class name: FnmUsedDeclared
+50.0	without-failed	failed	FnmCallerUse	Variable does not exist: FnmUsedDeclared
+50.0	without-failed	failed	FnmCallerUseTest	Variable does not exist: FnmUsedDeclared
+67.0	all-files	failed	FnmBodyErrFile	Illegal assignment from String to Integer
+67.0	all-files	compiled	FnmCallerUse	-
+67.0	all-files	compiled	FnmCallerUseTest	-
+67.0	all-files	failed	FnmDupFile	File name mismatch with class name: FnmDupTarget
+67.0	all-files	failed	FnmDupTarget	Type name already in use: FnmDupTarget
+67.0	all-files	failed	FnmSyntaxFile	Unexpected token ';'.
+67.0	all-files	failed	FnmUsedFile	File name mismatch with class name: FnmUsedDeclared
+67.0	without-failed	failed	FnmCallerUse	Variable does not exist: FnmUsedDeclared
+67.0	without-failed	failed	FnmCallerUseTest	Variable does not exist: FnmUsedDeclared
+68.0	all-files	failed	FnmBodyErrFile	Illegal assignment from String to Integer
+68.0	all-files	compiled	FnmCallerUse	-
+68.0	all-files	compiled	FnmCallerUseTest	-
+68.0	all-files	failed	FnmDupFile	File name mismatch with class name: FnmDupTarget
+68.0	all-files	failed	FnmDupTarget	Type name already in use: FnmDupTarget
+68.0	all-files	failed	FnmSyntaxFile	Unexpected token ';'.
+68.0	all-files	failed	FnmUsedFile	File name mismatch with class name: FnmUsedDeclared
+68.0	without-failed	failed	FnmCallerUse	Variable does not exist: FnmUsedDeclared
+68.0	without-failed	failed	FnmCallerUseTest	Variable does not exist: FnmUsedDeclared

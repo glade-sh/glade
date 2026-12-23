@@ -81,18 +81,27 @@ function transformOptions(namespace, name, apiVersion, capabilities = []) {
   };
 }
 
+// Rejections of a template expression that deploys report under LWC1535.
+const envelopedExpressionCodes = new Set([1074, 1083, 1191, 1192, 1193, 1194, 1196, 1197, 1207, 1208, 1209, 1210]);
+
 function transformTemplate(source, filename, namespace, name, apiVersion, capabilities = []) {
   let result;
   try {
     result = transformSync(source, filename, transformOptions(namespace, name, apiVersion, capabilities));
   } catch (error) {
-    // Native call/optional/computed-expression version and quoting rejections use
-    // LWC1535. The c_error_value_computed case captures the computed variants at
-    // APIs 59-67, and the c_*_optional cases capture ChainExpression at 59/67.
-    // Preserve the complete inner diagnostic and source API.
-    const expressionDiagnostic = error.message?.match(/Invalid expression \{[^\r\n]+\} - LWC(?:(?:1208|1210): Template expression doesn't allow (?:CallExpression|ChainExpression)|(?:1207|1209): Template expression doesn't allow computed property access)[^\r\n]*$/);
-    if (expressionDiagnostic) {
-      throw withDeploymentEnvelope(error, `LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${expressionDiagnostic[0]}`);
+    // Salesforce puts LWC1535 around every rejection the compiler words as
+    // "Invalid expression {source} - LWCnnnn: ..." with one of the captured
+    // codes (testdata/conformance/template_expression_errors), whatever the
+    // expression kind. A parse failure stays a bare LWC1083; arrow parameter
+    // defaults (1189) have their own wording.
+    // Only the compiler's own opening words count: the message goes on to quote
+    // the expression, which can hold the same words in a string.
+    // Preserve the complete inner diagnostic and source API; an
+    // expression written over several lines is reported on one (mCall58).
+    const message = String(error.message ?? "");
+    if (envelopedExpressionCodes.has(error.code) && message.startsWith("Invalid expression {") ||
+        error.code === 1189 && message.startsWith("Unexpected compilation error: LWC1189: ")) {
+      throw withDeploymentEnvelope(error, `LWC1535: Unexpected plugin compilation error: Plugin - lwc, Hook - transform, Cause - ${message.replace(/\s*\r?\n\s*/g, " ")}`);
     }
     throw error;
   }

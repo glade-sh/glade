@@ -1,0 +1,58 @@
+The ten API 68.0 probes use exact synthetic anonymous drivers and saved
+classes. cases.tsv binds both source files by SHA-256. The default Developer
+scratch definition adds no custom objects, features, or seed data.
+The first two runs kept the original saved class names. Salesforce reported
+each saved class at the anonymous request API. The probes and controls perform
+no DML.
+
+The evidence index gives the historical API 68.0 join and input manifest
+line numbers. The native attempt columns give the one-based org.tsv line
+in each run receipt under the private capture request's out directory.
+
+tooling-priority used Tooling REST executeAnonymous at 62.0, 67.0, and 68.0.
+It ran from 2026-12-16T13:46:40Z to 2026-12-16T13:51:37Z.
+soap-priority used SOAP executeAnonymous on a fresh scratch org at 50.0,
+62.0, 67.0, and 68.0. It ran from 2026-12-16T13:51:48Z to 2026-12-16T13:55:20Z.
+Both runs followed a dry run. Both scratch org deletions were verified.
+At each attempted API the success control completed and the rejection
+control returned a compiled System.AssertException.
+
+Each exact probe received a transport-level or Salesforce server fault on
+both attempted transports. No exact probe supplied a native execution
+outcome. Those two attempts covered the four API versions above.
+
+Salesforce native run
+
+Source API versions: 67.0, 68.0
+Captured at: 2026-12-17T01:28:02Z, 2026-12-17T01:32:05Z
+Observed outcomes: org.tsv
+
+The retry capture (api68-json-retry, receipt org.tsv, unmodified) ran on one
+scratch org (1 day, deleted after the run) created from the campaign Dev Hub.
+It repeated all ten probes at 67.0 and 68.0 using SOAP executeAnonymous and
+saved @IsTest wrappers. The capture used per-version class copies for the
+retry probes. The saved classes and wrappers reported the requested API
+versions.
+
+org.tsv:2-41 records the retry. The receipt carries no org ids, usernames, or
+instance hosts, so it is committed byte for byte; the test binds it by SHA-256.
+Nine probes (every key except json-1ace62655d404236b05eb8db) fail on the
+anonymous route at both APIs with soapenv:Server
+apex.bytecodeinterpreter.InterpreterRuntimeException (Made lookup for method
+that does not exist on this type, List.setBytecode(Integer;Object)). This is
+a reproducible native interpreter runtime exception, not a gack.
+json-1ace62655d404236b05eb8db fails on the anonymous route at 67.0 and 68.0
+with sf:UNKNOWN_EXCEPTION, the Internal Salesforce Error gack; it is the only
+key listed in GACKS.txt. All twenty @IsTest runs compiled and reported
+Internal Salesforce Error. The Tooling controls at org.tsv:42-45 returned
+HTTP 200 at both APIs. The accept control succeeded and the reject control
+returned System.AssertException.
+
+The @IsTest route was captured on this one hub only. The tooling-priority and
+soap-priority runs above are recorded in evidence-index.tsv, but no receipts
+for them are kept here, so their hubs are not stated and are not counted as
+corroboration.
+
+grid-exclusions.tsv gives the API 68.0 grid dispositions by probe and version.
+Each row cites the two API 68.0 rows (anonymous and @IsTest) that support its
+exclusion. The grid exclusions apply only to API 68.0.

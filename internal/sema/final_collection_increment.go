@@ -126,7 +126,7 @@ func semaFinalCollectionRoot(name string, typ typesys.TypeSymbol, member typesys
 			}
 		}
 	case irSemaOriginField:
-		field, found := semaResolveFieldPath(model, typ.Name, name)
+		field, found := semaResolveFieldPathFor(model, typ.Name, name, semaBareName)
 		if !found || field.member.Kind != apexast.DeclarationField || !strings.EqualFold(field.owner, typ.Name) || !hasModifier(field.member.Modifiers, "final") {
 			return "", "", false
 		}

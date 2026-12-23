@@ -86,6 +86,8 @@ var (
 	}
 	suggestSuffixes          = []string{".flow-meta.xml", ".field-meta.xml", ".object-meta.xml", ".permissionset-meta.xml", ".app-meta.xml"}
 	permSetNameRE            = newSetupRegexp(`'([A-Za-z][A-Za-z0-9_]*)'`)
+	permSetInsertRE          = newSetupRegexp(`(?i)\b(?:new\s+(?:Schema\s*\.\s*)?PermissionSetAssignment\s*\(|PermissionSetAssignment\s*\.\s*SObjectType\s*\.\s*newSObject\b)`)
+	apexIdentifierRE         = newSetupRegexp(`[A-Za-z][A-Za-z0-9_]*`)
 	soqlBlockRE              = newSetupRegexp(`(?is)\[\s*SELECT\b([^\]]*)\]`)
 	fromObjectRE             = newSetupRegexp(`(?i)\bFROM\s+([A-Za-z_][A-Za-z0-9_]*)`)
 	recordTypeFilterRE       = newSetupRegexp(`(?i)\bRecordType\.(DeveloperName|Name)\s*=\s*'([^']+)'`)
@@ -126,7 +128,9 @@ func SuggestOrgSetup(root string) []OrgSetupSuggestion {
 
 	files := map[string][]string{}
 	permSets := map[string]bool{}
-	var permSetFiles []string
+	var permSetFiles []permSetFile
+	inserters := map[string]bool{}
+	var paths []string
 	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
@@ -144,38 +148,39 @@ func SuggestOrgSetup(root string) []OrgSetupSuggestion {
 		if !suggestScannable(name) {
 			return nil
 		}
-		info, err := d.Info()
-		if err != nil || info.Size() > suggestMaxFileBytes {
+		if info, err := d.Info(); err != nil || info.Size() > suggestMaxFileBytes {
 			return nil
 		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return nil
-		}
-		text := string(data)
-		if ext := strings.ToLower(filepath.Ext(name)); ext == ".cls" || ext == ".trigger" {
-			text = stripApexComments(text)
-		}
-		rel, relErr := filepath.Rel(root, path)
-		if relErr != nil {
-			rel = path
-		}
-		rel = filepath.ToSlash(rel)
-		scan := setupEvidenceScan{raw: text, metadata: strings.HasSuffix(name, ".xml")}
-		for _, rule := range featureEvidenceRules {
-			if anyDeclared(declared, rule.covered) {
-				continue
-			}
-			rule.customPersonFields = customPersonFields
-			if scan.matches(rule) {
-				files[rule.feature] = append(files[rule.feature], rel)
-			}
-		}
-		if strings.HasSuffix(name, ".cls") && strings.Contains(text, "PermissionSetAssignment") {
-			permSetFiles = append(permSetFiles, rel+"\x00"+text)
-		}
+		paths = append(paths, path)
 		return nil
 	})
+	rules := make([]featureEvidence, 0, len(featureEvidenceRules))
+	for _, rule := range featureEvidenceRules {
+		if !anyDeclared(declared, rule.covered) {
+			rule.customPersonFields = customPersonFields
+			rules = append(rules, rule)
+		}
+	}
+	for i, found := range scanSetupFiles(paths, rules, os.ReadFile) {
+		class := strings.ToLower(strings.TrimSuffix(filepath.Base(paths[i]), ".cls"))
+		if found.insertsAssignments {
+			inserters[class] = true
+		}
+		if len(found.features) == 0 && found.permissionSetSource == "" {
+			continue
+		}
+		rel, relErr := filepath.Rel(root, paths[i])
+		if relErr != nil {
+			rel = paths[i]
+		}
+		rel = filepath.ToSlash(rel)
+		for _, feature := range found.features {
+			files[feature] = append(files[feature], rel)
+		}
+		if found.permissionSetSource != "" {
+			permSetFiles = append(permSetFiles, permSetFile{path: rel, class: class, source: found.permissionSetSource})
+		}
+	}
 
 	var out []OrgSetupSuggestion
 	var newFeatures []string
@@ -217,13 +222,23 @@ func SuggestOrgSetup(root string) []OrgSetupSuggestion {
 	out = append(out, unsupportedSuggestions...)
 
 	needed := map[string][]string{}
-	for _, entry := range permSetFiles {
-		rel, text, _ := strings.Cut(entry, "\x00")
-		for _, m := range permSetNameRE.get().FindAllStringSubmatch(text, -1) {
-			if permSets[m[1]] && !assigned[m[1]] {
-				needed[m[1]] = append(needed[m[1]], rel)
+	inserted := map[string]bool{}
+	for _, file := range permSetFiles {
+		inserts := file.inserts(inserters)
+		for _, m := range permSetNameRE.get().FindAllStringSubmatch(file.source, -1) {
+			if !permSets[m[1]] || assigned[m[1]] {
+				continue
 			}
+			if inserts {
+				inserted[m[1]] = true
+			}
+			needed[m[1]] = append(needed[m[1]], file.path)
 		}
+	}
+	// A declared set is assigned before the test runs, so a test that inserts
+	// the same assignment fails with DUPLICATE_VALUE.
+	for name := range inserted {
+		delete(needed, name)
 	}
 	if len(needed) > 0 {
 		var names, hits []string
@@ -236,7 +251,7 @@ func SuggestOrgSetup(root string) []OrgSetupSuggestion {
 		list := dedupeStrings(append(append([]string{}, assignedSets...), names...))
 		out = append(out, OrgSetupSuggestion{
 			Kind: "permissionSet", Names: names,
-			Reason: "tests assign project permission sets by name; the running test user does not have them unless declared",
+			Reason: "tests read assignments of project permission sets by name; the running test user does not have them unless declared",
 			Files:  firstN(dedupeStrings(hits), 3),
 			YAML:   "test:\n  permissionSets: [" + strings.Join(list, ", ") + "]",
 		})
@@ -248,6 +263,25 @@ func SuggestOrgSetup(root string) []OrgSetupSuggestion {
 	}
 	out = append(out, scratchFeatureSuggestions(root)...)
 	return out
+}
+
+// permSetFile is a class that names PermissionSetAssignment.
+type permSetFile struct {
+	path, class, source string
+}
+
+// inserts reports whether the class builds assignments itself or names a
+// project class that does, such as a test data helper.
+func (f permSetFile) inserts(inserters map[string]bool) bool {
+	if len(inserters) == 0 || inserters[f.class] {
+		return len(inserters) != 0
+	}
+	for _, name := range apexIdentifierRE.get().FindAllString(f.source, -1) {
+		if inserters[strings.ToLower(name)] {
+			return true
+		}
+	}
+	return false
 }
 
 type setupNameReference struct {

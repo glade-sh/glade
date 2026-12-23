@@ -1,0 +1,14 @@
+Savepoint sp = Database.setSavepoint();
+List<String> names = new List<String>{'b','B','a','A','SERVICE','Service','service'};
+List<Account> rows = new List<Account>();
+for (String n : names) rows.add(new Account(Name = 'Tie ' + n));
+for (Account a : rows) insert a;
+Map<Id, String> tag = new Map<Id, String>();
+for (Integer i = 0; i < rows.size(); i++) tag.put(rows[i].Id, rows[i].Name.substring(4) + '#' + (i + 1));
+Set<Id> ids = tag.keySet();
+List<String> up = new List<String>();
+for (Account a : [SELECT Id, Name FROM Account WHERE Id IN :ids ORDER BY Name]) up.add(tag.get(a.Id));
+List<String> dsc = new List<String>();
+for (Account a : [SELECT Id, Name FROM Account WHERE Id IN :ids ORDER BY Name DESC]) dsc.add(tag.get(a.Id));
+Database.rollback(sp);
+System.debug('OBS asc=' + String.join(up, '|') + ' desc=' + String.join(dsc, '|'));

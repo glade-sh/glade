@@ -50,6 +50,7 @@ func flowShapeForContent(data []byte) (FlowVersionShape, bool) {
 		RunInMode:  strings.TrimSpace(parsed.RunInMode),
 		Subflows:   parsed.Subflows,
 	}
+	shape.APIVersionProblem, shape.APIVersionPosition = flowAPIVersionProblem(data)
 	for _, action := range parsed.Actions {
 		if len(action.NameSegments) > 0 {
 			shape.HasActionNameSegment = true
@@ -106,6 +107,8 @@ type FlowVersionRejection struct {
 // FlowVersionShape contains the Flow metadata used by version-dependent deploy checks.
 type FlowVersionShape struct {
 	APIVersion                     string
+	APIVersionProblem              string              `json:",omitempty"`
+	APIVersionPosition             diagnostic.Position `json:",omitzero"`
 	RunInMode                      string
 	ActionTransactionModelPosition diagnostic.Position  `json:",omitzero"`
 	HasEmailTransactionModel       bool                 `json:",omitempty"`
@@ -132,12 +135,18 @@ func FlowVersionShapes(p Project, read func(string) ([]byte, error)) map[string]
 	manifestVersion, _ := apexversion.NormalizeSource(p.RequestedSourceVersion())
 	checkSubflows := manifestVersion == "50.0"
 	var shapes map[string]FlowVersionShape
+	var callers []string
+	mayRefuse := false
 	for _, file := range p.FlowFiles {
 		if IsInstalledDependencyFile(file) {
 			continue
 		}
 		data, err := read(file)
-		if err != nil || (!bytes.Contains(data, []byte("runInMode")) &&
+		if err == nil && !checkSubflows && bytes.Contains(data, []byte("subflows")) {
+			callers = append(callers, file)
+		}
+		if err != nil || (!mayRefuseFlowAPIVersion(data) &&
+			!bytes.Contains(data, []byte("runInMode")) &&
 			!bytes.Contains(data, []byte("flowTransactionModel")) &&
 			!bytes.Contains(data, []byte("nameSegment")) &&
 			!bytes.Contains(data, []byte("offset")) &&
@@ -151,10 +160,22 @@ func FlowVersionShapes(p Project, read func(string) ([]byte, error)) map[string]
 		if shapes == nil {
 			shapes = make(map[string]FlowVersionShape)
 		}
+		mayRefuse = mayRefuse || shape.APIVersionProblem != "" || shape.RunInMode == "UserMode" || shape.ActionTransactionModelPosition.Line != 0 ||
+			shape.HasEmailTransactionModel || shape.HasActionNameSegment || shape.HasActionOffset
 		if !checkSubflows {
 			shape.Subflows = nil
 		}
 		shapes[file] = shape
+	}
+	// A flow that calls a refused one is refused too, at every deployment version.
+	if mayRefuse {
+		for _, file := range callers {
+			if data, err := read(file); err == nil {
+				if shape, ok := flowShapeForContent(data); ok {
+					shapes[file] = shape
+				}
+			}
+		}
 	}
 	return shapes
 }
@@ -168,6 +189,12 @@ func FlowVersionRejectionsFromShapes(p Project, shapes map[string]FlowVersionSha
 	for _, file := range p.FlowFiles {
 		shape, ok := shapes[file]
 		if !ok {
+			continue
+		}
+		if shape.APIVersionPosition.Line != 0 {
+			rejections = append(rejections, FlowVersionRejection{
+				Code: "GLADEFLOWPROPERTY001", File: file, Message: shape.APIVersionProblem, Position: shape.APIVersionPosition,
+			})
 			continue
 		}
 		// The source-directory deploy uses the project's version in package.xml.
@@ -201,6 +228,11 @@ func FlowVersionRejectionsFromShapes(p Project, shapes map[string]FlowVersionSha
 		major, err := strconv.ParseFloat(shape.APIVersion, 64)
 		// FLOW-DEPLOY-67-USERMODE and FLOW-DEPLOY-68 in api68_native.
 		if shape.RunInMode != "UserMode" || err != nil || major >= 68 {
+			// The run mode and property refusals come before this one
+			// (flow_api_version/deploy.tsv, ModeSet).
+			if shape.APIVersionProblem != "" && unsupportedActionProperty == "" {
+				rejections = append(rejections, FlowVersionRejection{Code: FlowAPIVersionCode, File: file, Message: shape.APIVersionProblem})
+			}
 			continue
 		}
 		name := flowVersionComponentName(file)
@@ -209,12 +241,17 @@ func FlowVersionRejectionsFromShapes(p Project, shapes map[string]FlowVersionSha
 			Message: fmt.Sprintf("We can't save the %q flow. The Explicit User Mode run mode requires API version 68 or later. Select API version 68 or later, or choose a different run mode.", name),
 		})
 	}
-	if manifestVersion == "50.0" && len(rejections) != 0 {
+	if len(rejections) != 0 {
 		rejections = appendSubflowVersionRejections(p.FlowFiles, shapes, rejections)
 	}
 	return rejections
 }
 
+// appendSubflowVersionRejections refuses the callers of refused flows. This
+// comes before a missing action of the caller, so it has the code that stops the
+// search for one (NATIVE
+// internal/apextest/testdata/conformance/flow_api_version/deploy.tsv
+// BothATSet BothSTSet BothATWord CallMode 50.0 55.0 62.0 68.0).
 func appendSubflowVersionRejections(files []string, shapes map[string]FlowVersionShape, rejections []FlowVersionRejection) []FlowVersionRejection {
 	type reference struct {
 		file string
@@ -233,9 +270,6 @@ func appendSubflowVersionRejections(files []string, shapes map[string]FlowVersio
 	}
 	for i := 0; i < len(rejections); i++ {
 		rejection := rejections[i]
-		if rejection.Code != "GLADEFLOWPROPERTY001" {
-			continue
-		}
 		name := strings.ToLower(flowVersionComponentName(rejection.File))
 		for _, ref := range dependents[name] {
 			if rejected[ref.file] {
@@ -243,7 +277,7 @@ func appendSubflowVersionRejections(files []string, shapes map[string]FlowVersio
 			}
 			rejected[ref.file] = true
 			rejections = append(rejections, FlowVersionRejection{
-				Code: rejection.Code, File: ref.file,
+				Code: "GLADEFLOWPROPERTY001", File: ref.file,
 				Message: fmt.Sprintf("%s (Subflow) - The flow %s doesn't exist.", ref.call.Name, ref.call.FlowName),
 			})
 		}

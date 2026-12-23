@@ -71,6 +71,9 @@ func TestMetadataQueryModesNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
+			// The capture assigned this permission set (RUN-FACTS.txt). Without it
+			// the user-mode query returned no rows.
+			writeCapturedAssignments(t, root, "MeadowAccess")
 			for _, route := range []string{"anonymous", "istest"} {
 				t.Run(route, func(t *testing.T) {
 					get := func(id string) string {
@@ -105,6 +108,7 @@ System.assertEquals(%s, [SELECT count() FROM MeadowGroup__mdt WHERE DeveloperNam
 					}
 					org := orgFromIndex(index)
 					org.APIVersion = api
+					assignCapturedPermissionSets(t, &org, "MeadowAccess")
 					runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 					if _, err := runner.execute(program); err != nil {
 						t.Fatalf("native anonymous assertions: %v", err)

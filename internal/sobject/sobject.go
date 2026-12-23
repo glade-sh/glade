@@ -254,7 +254,13 @@ func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
 	for _, name := range baseObjectNames {
 		explicitPrefixes[name] = basePrefixes[name]
 	}
-	prefixes := storage.AssignDeterministicPrefixes(objectNames(objects), explicitPrefixes)
+	// A feed type has no prefix of its own and takes none from the others.
+	isFeed := func(object schema.Object) bool { return object.GeneratedFeedParent != "" }
+	prefixed := objects
+	if slices.ContainsFunc(objects, isFeed) {
+		prefixed = slices.DeleteFunc(slices.Clone(objects), isFeed)
+	}
+	prefixes := storage.AssignDeterministicPrefixes(objectNames(prefixed), explicitPrefixes)
 
 	registry := DescribeRegistry{Objects: make(map[string]DescribeSObjectResult, len(objects))}
 	recordTypeIDs := storage.NewIDGenerator(map[string]string{"RecordType": storage.StandardKeyPrefix("RecordType")})
@@ -277,6 +283,19 @@ func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
 		}
 		if object.GeneratedHistoryParent != "" {
 			describe.Metadata = map[string]string{"kind": "generatedHistory", "parentObject": object.GeneratedHistoryParent}
+		}
+		if object.GeneratedFeedParent != "" {
+			// Native describe reports no key prefix: the rows carry FeedItem Ids.
+			describe.KeyPrefix = ""
+			describe.Metadata = map[string]string{"kind": "generatedFeed", "parentObject": object.GeneratedFeedParent}
+		}
+		// Custom objects only: an added key on a standard object turns off the
+		// captured report catalog, which compares the stock definitions.
+		if object.EnableFeeds && strings.HasSuffix(strings.ToLower(object.Name), "__c") {
+			if describe.Metadata == nil {
+				describe.Metadata = make(map[string]string)
+			}
+			describe.Metadata["feedEnabled"] = "true"
 		}
 		if strings.HasSuffix(object.Name, "__mdt") {
 			ensureDescribeField(describe.Fields, "DeveloperName", "Text", "Developer Name")
@@ -351,9 +370,12 @@ func BuildDescribeRegistry(s schema.Schema) DescribeRegistry {
 			var filterable, sortable, groupable, aggregatable *bool
 			picklistValues := storagePicklistValues(field.PicklistValues)
 			customAddress := field.CompoundFieldName != "" || schema.IsCustomAddressField(field)
-			if object.GeneratedHistoryParent != "" || field.GeneratedRecentAccess || customAddress {
+			if object.GeneratedHistoryParent != "" || object.GeneratedFeedParent != "" || field.GeneratedRecentAccess || customAddress {
 				createable, updateable = field.Createable, field.Updateable
 				nillable, defaultedOnCreate = field.Nillable, field.DefaultedOnCreate
+			}
+			if object.GeneratedFeedParent != "" {
+				filterable, sortable, groupable = field.Filterable, field.Sortable, field.Groupable
 			}
 			if customAddress {
 				filterable, sortable, groupable, aggregatable = field.Filterable, field.Sortable, field.Groupable, field.Aggregatable
@@ -679,6 +701,7 @@ func mergeSchemaObject(base, overlay schema.Object) schema.Object {
 	}
 	base.ApplySharingOverlay(overlay)
 	base.EnableHistory = base.EnableHistory || overlay.EnableHistory
+	base.EnableFeeds = base.EnableFeeds || overlay.EnableFeeds
 	// An appended reason must not write into capacity owned by the input.
 	base.SharingReasons = slices.Clip(base.SharingReasons)
 	for _, reason := range overlay.SharingReasons {
@@ -1224,6 +1247,8 @@ func storageFieldType(raw string) storage.FieldType {
 		return storage.FieldBoolean
 	case "number", "currency", "percent":
 		return storage.FieldDecimal
+	case "int":
+		return storage.FieldInteger
 	case "date":
 		return storage.FieldDate
 	case "datetime":

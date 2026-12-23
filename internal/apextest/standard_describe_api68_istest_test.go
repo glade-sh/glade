@@ -86,8 +86,8 @@ func TestProfilePermissionInventoryNativeConformance(t *testing.T) {
 				return
 			}
 			want := []string{
-				"R5|profile|name=System Administrator|count=439|nullCount=0|trues=" + strings.Join(enabled["Profile"], ","),
-				"R5|permset|owned=true|count=440|nullCount=1|trues=" + strings.Join(enabled["PermissionSet"], ","),
+				"R5|profile|name=System Administrator|count=445|nullCount=0|trues=" + strings.Join(enabled["Profile"], ","),
+				"R5|permset|owned=true|count=446|nullCount=1|trues=" + strings.Join(enabled["PermissionSet"], ","),
 			}
 			var inventory []string
 			for _, line := range debug {
@@ -100,7 +100,7 @@ func TestProfilePermissionInventoryNativeConformance(t *testing.T) {
 					summary, trues, _ := strings.Cut(line, "|trues=")
 					t.Logf("%s|trueCount=%d", summary, len(strings.Split(trues, ",")))
 				}
-				t.Fatal("inventory differs from captured rows (want Profile 439/0/221, PermissionSet 440/1/221; field/null/true counts)")
+				t.Fatal("inventory differs from captured rows (want Profile 445/0/221, PermissionSet 446/1/221; field/null/true counts)")
 			}
 			// The same body run anonymously at 68.0 returned the
 			// identical inventory.

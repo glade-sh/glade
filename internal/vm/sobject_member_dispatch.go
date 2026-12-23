@@ -50,6 +50,9 @@ func (vm *VM) callSObjectFieldValueAddError(root *Value, field string, args []Va
 	}
 	vm.clearFlatObjectAliasIndexes()
 	addSObjectError(root, message, []string{field}, true)
+	// A field-level call reaches here without callValueMember, so nothing
+	// else tells the heap bound that the record grew.
+	vm.heapBoundReach([]Value{*root})
 	vm.advanceAliasContainmentMutation()
 	return Null, true, nil
 }
@@ -421,7 +424,10 @@ func (vm *VM) isSObjectLikeType(typeName string) bool {
 	if strings.HasSuffix(strings.ToLower(strings.TrimSpace(typeName)), "changeevent") {
 		return true
 	}
-	return vm.isSObjectType(typeName)
+	if vm.isSObjectType(typeName) {
+		return true
+	}
+	return vm.outboundTemplateStockRowType(typeName)
 }
 func sObjectMemberCallShapeSupported(method string, args []Value) bool {
 	method = canonicalStdlibMemberName(method,
@@ -554,14 +560,13 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			return Null, true, fmt.Errorf("SObject.get expects field name String or Schema.SObjectField")
 		}
 		field := vm.resolveSObjectFieldName(receiver.Type, fieldArg)
-		// The int6 default Developer saved tests reject the dynamic read on
-		// an empty User at API 50–68 (anonfixture-bea58423aebb4518dad4ae6c).
-		if args[0].Kind == ValueString && strings.EqualFold(receiver.Type, "User") &&
-			strings.EqualFold(field, "IsPortalEnabled") && (apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) &&
-			vm.currentMethod.ClassName != "" && vm.currentAsyncKind == "" && vm.defaultDeveloperFieldTest() && !vm.testContext.Draining &&
-			sObjectIDFromFields(receiver.Fields) == "" && len(explicitSObjectFieldNamesInInsertionOrder(receiver)) == 0 {
-			return Null, true, newExceptionError("System.SObjectException", "Invalid field "+fieldArg+" for User")
+		// NATIVE request_dynamic_get saved_request_insert_shapes/org.tsv:22-25:
+		// only the captured read returns the assigned input.
+		if hasSavedReferenceInput(receiver, field) && !vm.queriedSObjectFieldsIncludes(receiver, field) &&
+			!savedReferenceReadCaptured(receiver, args[0]) {
+			return Null, true, newExceptionError("SObjectException", "Invalid field "+fieldArg+" for "+receiver.Type)
 		}
+
 		// Native named tests reject this dynamic Product2 field read at
 		// APIs 50 and 51; the same newSObject values expose it from API 52.
 		if args[0].Kind == ValueString && strings.EqualFold(receiver.Type, "Product2") &&
@@ -717,11 +722,18 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			return Null, true, fmt.Errorf("SObject.put expects field name String or Schema.SObjectField and value")
 		}
 		field := vm.resolveSObjectFieldName(receiver.Type, fieldArg)
+		input, supplemental := vm.savedReferenceInput(receiver.Type, field)
+		supplemental = supplemental && !receiver.classInstance && args[0].Kind == ValueString &&
+			sObjectIDFromFields(receiver.Fields) == "" && vm.savedReferenceValue(input, args[1])
+		if supplemental {
+			field = input.APIName
+		}
+
 		// Insert-only inputs are valid in typed Apex but aren't dynamic columns.
-		// Before API 54 the WorkPlan lookup also cannot be set through the string
+		// Before API 54 the WorkPlan and WorkStep lookup also cannot be set through the string
 		// overload; omitted lookups still reach insert validation.
 		if (!receiver.classInstance && storage.StandardObjectInsertInputFieldAllowed(receiver.Type, field)) ||
-			(args[0].Kind == ValueString && strings.EqualFold(receiver.Type, "WorkPlan") &&
+			(args[0].Kind == ValueString && (strings.EqualFold(receiver.Type, "WorkPlan") || strings.EqualFold(receiver.Type, "WorkStep")) &&
 				strings.EqualFold(field, "ParentRecordId") &&
 				(apexversion.Range{Since: 50, Until: 54}).Allows(vm.currentSourceExecutionPolicy().APIVersion)) {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
@@ -793,6 +805,16 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 				return Null, true, newExceptionError("SObjectException", "Field "+field+" is not editable")
 			}
 		}
+		if !receiver.classInstance && storage.SavedDynamicPutReadOnly(receiver.Type, field) {
+			major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
+			anonymous := vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger
+			if !anonymous && known && major >= 62 {
+				return Null, true, newExceptionError("SObjectException", "Field "+field+" is not editable")
+			}
+		}
+		if !receiver.classInstance && vm.loadedDefaultDynamicPutReadOnly(receiver, field) {
+			return Null, true, newExceptionError("SObjectException", "Field "+field+" is not editable")
+		}
 		if !receiver.classInstance && strings.EqualFold(receiver.Type, "AccountShare") &&
 			storage.AccountShareContactFieldReadOnly(field, vm.objectSharingModel("Contact")) {
 			return Null, true, newExceptionError("SObjectException", "Field ContactAccessLevel is not editable")
@@ -800,7 +822,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		// Both captured overloads reject writes to this calculated field.
 		_, _, featureReadOnly := storage.StandardFeatureReadOnlyField(receiver.Type, field)
 		newDocumentTitle := strings.EqualFold(receiver.Type, "ContentDocument") && strings.EqualFold(field, "Title") &&
-			sObjectIDFromFields(receiver.Fields) == "" && vm.Org.HasCapturedB2BCommerceShape() &&
+			sObjectIDFromFields(receiver.Fields) == "" &&
 			vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "Minimum Access - Salesforce"
 		if !receiver.classInstance && (featureReadOnly || newDocumentTitle || storage.StandardFieldDynamicPutReadOnly(receiver.Type, field)) {
 			return Null, true, newExceptionError("SObjectException", "Field "+field+" is not editable")
@@ -836,8 +858,8 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			}
 		}
 		// QuickActionName is a runtime-only SObject value, not a schema column.
-		if !receiver.classInstance && !strings.EqualFold(field, "QuickActionName") {
-			if err := vm.unknownSObjectFieldError(receiver, field); err != nil {
+		if !supplemental && !receiver.classInstance && !strings.EqualFold(field, "QuickActionName") {
+			if err := vm.unknownSObjectFieldError(receiver, field); err != nil && !vm.savedInventoryNullInput(receiver, args[0], args[1], field) {
 				return Null, true, err
 			}
 		}
@@ -846,7 +868,12 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			previous = Null
 		}
 		value := args[1]
-		if vm.Org != nil {
+		if supplemental {
+			if err := sObjectPutFieldConversionError(receiver, value, input); err != nil {
+				return Null, true, err
+			}
+			value = coerceSObjectFieldRuntimeValue(value, input)
+		} else if vm.Org != nil {
 			if _, definition, ok := vm.sObjectDefinitionForRead(receiver.Type); ok {
 				if definition, canonical, ok := vm.resolveDynamicField(definition, vm.Org.Namespace, actualField); ok {
 					actualField = canonical
@@ -856,7 +883,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 					// NATIVE master-detail dynamic put apex_release_gates/org.tsv anonymous 62.0 67.0
 					masterDetailLocked := !receiver.classInstance && fieldDef.MasterDetail && !fieldDef.ReparentableMasterDetail &&
 						sObjectIDFromFields(receiver.Fields) != ""
-					if strings.TrimSpace(fieldDef.Formula) != "" || fieldDef.Type == storage.FieldSummary || systemFieldDynamicPutReadOnly(canonical) || masterDetailLocked ||
+					if strings.TrimSpace(fieldDef.Formula) != "" || fieldDef.Type == storage.FieldSummary || systemFieldDynamicPutReadOnly(canonical) || masterDetailLocked || storage.IsGeneratedFeedObject(definition) ||
 						!receiver.classInstance && storage.StandardFeatureEnabledFieldDynamicPutReadOnly(definition, canonical) {
 						return Null, true, newExceptionError("System.SObjectException", "Field "+canonical+" is not editable")
 					}
@@ -896,8 +923,12 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			}
 		}
 		vm.setExplicitSObjectFieldValue(&receiver, actualField, value)
+		if supplemental {
+			vm.markUnorderedSObjectField(&receiver, sobjectSavedReferenceFields, actualField)
+		}
 		vm.rememberScaleZeroNumberDynamicInput(&receiver, actualField, args[0], args[1])
 		vm.markAssignedSObjectField(&receiver, actualField)
+		vm.markLoadedDynamicPut(&receiver, actualField)
 		if !vm.shouldElideRecordScopeWalk(receiverBefore, receiver) {
 			vm.propagateAliasSnapshotToScope(vm.Globals, previousReceiver, receiver)
 		}
@@ -1032,10 +1063,28 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			return Null, true, fmt.Errorf("cannot modify read-only %s", reason)
 		}
 		vm.heapClear(receiver)
+		_, deepCopy := receiver.Fields[sobjectLoadedDeepCopyChainField]
+		shape := loadedClearShape(receiver)
+		var clearMark Value
+		if receiver.schemaLoadedConstructor && !deepCopy {
+			clearMark = vm.letterheadClearMark(receiver)
+		}
 		for field := range receiver.Fields {
 			delete(receiver.Fields, field)
 		}
 		delete(receiver.Fields, sobjectExplicitFieldsField)
+		// A loaded record, original or shallow copy, is marked cleared. A
+		// deep copy anywhere in its clone chain keeps it a loaded record.
+		if receiver.schemaLoadedConstructor {
+			if deepCopy {
+				vm.setLoadedMarkField(&receiver, sobjectLoadedDeepCopyChainField, Bool(true))
+			} else {
+				vm.setLoadedMarkField(&receiver, sobjectClearedLoadedField, clearMark)
+			}
+			// The saved insert route distinguishes a cleared default-loaded
+			// record from an untouched one, and a prior write from none.
+			vm.setLoadedMarkField(&receiver, sobjectLoadedClearedField, String(shape))
+		}
 		vm.advanceAliasContainmentMutation()
 		return Null, true, nil
 	case "getPopulatedFieldsAsMap":
@@ -1194,6 +1243,9 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		}
 		typeName := runtimeObjectType(receiver)
 		token, ok := vm.sObjectTypeTokenForName(typeName)
+		if !ok && vm.outboundTemplateStockRowType(typeName) {
+			token, ok = sObjectTypeToken("OutboundEngagementTmplView"), true
+		}
 		if !ok {
 			return Null, false, nil
 		}
@@ -1316,6 +1368,32 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			deleteObjectField(cloned.Fields, "Id")
 			// Event publication identity follows preserveId.
 			delete(cloned.Fields, sobjectPublishedEventIDField)
+		}
+		// A clone inherits the deep-copy mark of its chain. A shallow clone
+		// of a cleared record, or of its shallow copy, is a shallow cleared
+		// copy. A deep clone is a cleared copy only of the cleared record.
+		clearMark, receiverCleared := receiver.Fields[sobjectClearedLoadedField]
+		receiverCopy := receiver.Fields[sobjectClearedCopyField].Text
+		delete(cloned.Fields, sobjectClearedLoadedField)
+		delete(cloned.Fields, sobjectClearedCopyField)
+		if cloned.schemaLoadedConstructor {
+			acrossAPIs := clearMark.Text == clearedAcrossAPIs || !vm.letterheadFramesShareAPI()
+			switch {
+			case deep:
+				cloned.Fields[sobjectLoadedDeepCopyChainField] = Bool(true)
+				switch {
+				case !receiverCleared:
+				case acrossAPIs:
+					cloned.Fields[sobjectClearedCopyField] = String(clearedDeepCloneAcrossAPIs)
+				default:
+					cloned.Fields[sobjectClearedCopyField] = String(clearedDeepClone)
+				}
+			case receiverCopy == clearedShallowCloneAcrossAPIs,
+				acrossAPIs && (receiverCleared || receiverCopy == clearedShallowClone):
+				cloned.Fields[sobjectClearedCopyField] = String(clearedShallowCloneAcrossAPIs)
+			case receiverCleared || receiverCopy == clearedShallowClone:
+				cloned.Fields[sobjectClearedCopyField] = String(clearedShallowClone)
+			}
 		}
 		vm.applySObjectCloneFieldOptions(&cloned, len(args) > 2 && args[2].Bool, len(args) > 3 && args[3].Bool)
 		deleteObjectField(cloned.Fields, sobjectErrorsField)

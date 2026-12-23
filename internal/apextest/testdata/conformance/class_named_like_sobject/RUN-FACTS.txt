@@ -1,0 +1,11 @@
+capture: sf project deploy start --dry-run, 2026-12-22, one plain Developer scratch org, deleted after the run
+apis: 50.0 62.0 68.0 (__API__ in the sources stands for the source API); the rows of the three APIs are identical
+deploy.tsv: every problem of every component of each bundle; a component without a row deploys
+top-level: classes Account, Contact, Profile, UserRole and ApexClass and an interface UserLicense. A relationship, a child relationship and a query row
+  lead to the SObject in every form (SnPath, SnCall, SnChild, SnRow, SnTrig have no row; SnBad: the SObject lacks the members of the class).
+  A name that the code writes means the class (SnOwn deploys, SnMiss).
+inner: the same with a class or an interface inside the reader
+members, private-members, final-members (second scratch org, same day): the classes Account, User and Contact have members with
+  the names of the SObject's fields and relationships, public, private, protected and final. A relationship and a query row still lead
+  to the SObject, also in the next steps of the path (every class without a row deploys: SrPath, SrWrite, SrDeep, SrChild, SrCall, SrRow,
+  SrTypes, SrArg, SrTrig, SpRead, SpRow, SpWrite, SfWrite, SfRead). A written name means the class (SrOwn deploys; SrMiss, SrBadClass, SpMiss, SfMiss).

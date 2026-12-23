@@ -1862,6 +1862,7 @@
       "id": "C017",
       "code": "Object r=[SELECT Id FROM Account WHERE Id IN (SELECT AccountId FROM Contact ORDER BY LastName)].size(); pq.out('C017',r);",
       "expected": "COMPILE_ERROR\tline 6: Unexpected token 'r'.",
+      "expectedSavedClass": "COMPILE_ERROR\tline 6: Missing ')' at 'ORDER'",
       "compile": true,
       "nativeNull": false
     },
@@ -1883,6 +1884,7 @@
       "id": "E002",
       "code": "Object result=[SELECT Id FROM Account WHERE Id IN (SELECT AccountId FROM Contact ORDER BY LastName)].size(); pq.out('E002',result);",
       "expected": "COMPILE_ERROR\tline 6: Unexpected token 'result'.",
+      "expectedSavedClass": "COMPILE_ERROR\tline 6: Missing ')' at 'ORDER'",
       "compile": true,
       "nativeNull": false
     }

@@ -1,0 +1,159 @@
+PermissionsAICreateInsightObjects	-	P11	50	68	
+PermissionsAIViewInsightObjects	-	P11	50	68	
+PermissionsAccessDispatchConsoleMap	-	P11	66	68	
+PermissionsAccountAddressManager	+	P10	50	68	Manage Account Addresses
+PermissionsAddAnalyticsRemoteConnections	+	PU	50	68	Add CRM Analytics Remote Connections
+PermissionsAddWaveNotificationRecipients	+	PU	50	68	Add Recipients to CRM Analytics Notifications
+PermissionsAgentforceSalesChatGPT	+	P11	65	68	Use Agentforce Sales ChatGPT App
+PermissionsAgentforceSchedulingSupervisorView	-	P11	64	68	
+PermissionsAllowEmailIC	-	P11	50	68	
+PermissionsAllowOCIAvailabilityAPIs	-	P11	65	68	
+PermissionsAuthorizePayments	-	P11	58	68	
+PermissionsAutomaticActivityCapture	+	PU	50	68	Use Einstein Activity Capture
+PermissionsB2BCommerceIntegrator	+	P10	50	68	Commerce Integrator User
+PermissionsB2BCommerceSuperUser	+	P10	50	68	B2B Commerce Super User
+PermissionsB2BCommerceUser	+	P10	50	68	Commerce User
+PermissionsB2CCommerceUser	+	P10	51	68	B2C Commerce User
+PermissionsBillingInvoiceSuperUser	-	P11	66	68	
+PermissionsBotManageBots	-	P11	50	68	
+PermissionsBotManageBotsTrainingData	-	P11	50	68	
+PermissionsBypassEmailApproval	+	P11	50	68	Bypass Email Approval
+PermissionsCanAccessCE	-	P11	50	68	
+PermissionsCanEditDataPrepRecipe	+	PU	50	68	Edit Dataset Recipes
+PermissionsCanInitiateMessagingSessions	-	P11	59	68	
+PermissionsCanManageMaps	+	PU	50	68	Manage CRM Analytics Custom Maps
+PermissionsCanSendInitialSMSToIndividual	-	P11	62	68	
+PermissionsCanViewDataPrepRecipe	+	PU	62	68	Recipes View Only
+PermissionsCaptureAndReversePayments	-	P11	58	68	
+PermissionsCodeBuilderUser	+	P11	59	68	Code Builder User
+PermissionsCombAuthAndCapPayments	-	P11	58	68	
+PermissionsCommerceEntitlementIntegrator	+	P10	55	68	Commerce Buyer and Entitlements Integrator
+PermissionsCommerceShipmentIntegrator	+	P10	52	68	Commerce Shipment User
+PermissionsContactInspectorUser	+	PU	60	68	Access Contact Intelligence View in Partner Sites
+PermissionsCreateWorkBadgeDefinition	-	P11	50	68	
+PermissionsCustomAppsOnFSMobile	-	P11	59	68	
+PermissionsCustomSidebarOnAllPages	-	P11	50	68	
+PermissionsDelegatedPortalUserAdmin	+	P4,P10,P11,PU	50	68	Delegated External User Administrator
+PermissionsEditRepricing	+	P8,PU	56	68	Edit Repricing Information
+PermissionsEmbeddedMessagingAgent	-	P11	58	68	
+PermissionsFieldServiceAccess	-	P11	50	68	
+PermissionsFieldServiceCopilotActions	-	P11	61	68	
+PermissionsFieldServiceDispatcher	-	P11	50	68	
+PermissionsFieldServiceLastMile	-	P11	50	68	
+PermissionsFieldServiceMobileApp	-	P11	50	68	
+PermissionsFieldServiceScheduling	-	P11	50	68	
+PermissionsFieldServiceVoiceToForm	-	P11	65	68	
+PermissionsFieldServiceVoiceToRecordEdit	-	P11	65	68	
+PermissionsGISMapsEnabled	-	P11	65	68	
+PermissionsInboundMigrationToolsUser	+	P11	50	68	Deploy Change Sets
+PermissionsInsightsAppAdmin	+	PU	50	68	Manage CRM Analytics
+PermissionsInsightsAppDashboardEditor	+	PU	50	68	Create and Edit CRM Analytics Dashboards
+PermissionsInsightsAppEltEditor	+	PU	50	68	Edit CRM Analytics Dataflows
+PermissionsInsightsAppUploadUser	+	PU	50	68	Upload External Data to CRM Analytics
+PermissionsInsightsAppUser	+	PU	50	68	Use CRM Analytics
+PermissionsInsightsCreateApplication	+	PU	50	68	Create CRM Analytics Apps
+PermissionsInviteBuyerToReorderPortal	+	P10	58	68	Invite Buyer to Reorder Portal
+PermissionsLeadInspectorUser	+	PU	60	68	Access Lead Intelligence View in Partner Sites
+PermissionsLifecycleManagementAPIUser	-	P11	50	68	
+PermissionsLightningOnFSMobile	-	P11	51	68	
+PermissionsMakePayments	-	P11	58	68	
+PermissionsManageC2CHighVolumePriming	-	P11	57	68	
+PermissionsManageChannelMarketingEligibility	+	P4,P10,PU	68	68	Manage Channel Marketing Eligibility
+PermissionsManageCssUsers	+	P4,P10,P11,PU	50	68	Manage Customer Users
+PermissionsManageDataMaskPolicies	-	P11	59	68	
+PermissionsManageEncryptionKeys	-	P11	50	68	
+PermissionsManageMobileAppSecurity	+	P4,P10,PU	50	68	Manage Enhanced Mobile App Security
+PermissionsManageMyExternalUsers	+	P4,P10,PU	63	68	Manage External Users (Limited)
+PermissionsManageOCIRecords	-	P11	65	68	
+PermissionsManagePartners	+	P4,P10,PU	50	68	Manage External Users
+PermissionsManageSALifecycle	-	P11	63	68	
+PermissionsManageSecurityCommandCenter	-	P11	50	68	
+PermissionsManageStores	+	P8,P10,PU	54	68	Manage Stores
+PermissionsManageTemplatedApp	+	PU	50	68	Manage CRM Analytics Templated Apps
+PermissionsManageTrustMeasures	+	P11	50	68	Manage Trust Measures
+PermissionsMicrobatching	+	P4,P10,PU	56	68	Use Micro-Batching to Create Records
+PermissionsMicrosoftTeamsAppV2User	+	PU	67	68	Use Salesforce Microsoft Teams App
+PermissionsMobileAppSecurity	+	P4,P10,PU	50	68	Enforce Enhanced Mobile App Security
+PermissionsMobileMessagingAgent	-	P11	62	68	
+PermissionsModerateNetworkFeeds	+	P4,P10,PU	50	68	Moderate Experience Cloud Site Feeds
+PermissionsModerateNetworkFiles	+	P4,P10,PU	50	68	Moderate Files in Experience Cloud Sites
+PermissionsModerateNetworkMessages	+	P4,P10,PU	50	68	Moderate Chatter Messages in Experience Cloud Sites
+PermissionsModifyTransactionSecurityPolicies	-	P11	67	68	
+PermissionsOmnichannelInventoryBasic	-	P11	59	68	
+PermissionsOmnichannelInventorySync	-	P11	52	68	
+PermissionsOptOutGeoLocationTracking	-	P11	50	68	
+PermissionsOrgPerformanceAccess	+	P11	58	68	Org Performance Access
+PermissionsOutboundMigrationToolsUser	+	P11	50	68	Create and Upload Change Sets
+PermissionsPRMChannelMgmtConsoleUser	+	P4,P10,PU	60	68	View Channel Management Console
+PermissionsPartnerEACUser	+	PU	68	68	Partner EAC User
+PermissionsPaymentsAPIUser	-	P11	50	68	
+PermissionsPerformanceAnalysisAccess	+	P11	58	68	Performance Analysis Access
+PermissionsPortalSuperUser	+	P4,P10,P11,PU	50	68	Portal Super User
+PermissionsPrmEnhancedPortalUser	+	P4,P10,PU	64	68	PRM Enhanced Portal User
+PermissionsProductAdmin	-	P11	54	68	
+PermissionsRebookWithAgentforceFromDispatchConsole	-	P11	64	68	
+PermissionsRefundPayments	-	P11	58	68	
+PermissionsRunGlobalOptimization	-	P11	67	68	
+PermissionsRunInDayOptimization	-	P11	67	68	
+PermissionsRunResourceScheduleOptimization	-	P11	67	68	
+PermissionsSalesforceIQInbox	+	PU	50	68	Use Inbox
+PermissionsSalesforceIQInternal	+	PU	50	68	Allows the Cloud Integration User to perform SalesforceIQ internal operations
+PermissionsScheduleJob	+	P11	50	68	Schedule Dashboards
+PermissionsSendExternalEmailAvailable	-	P11	50	68	
+PermissionsSetAdvancedOptimizationFilters	-	P11	67	68	
+PermissionsShareFilesWithNetworks	+	P4,P10,PU	50	68	Share Files with People in Experience Cloud sites
+PermissionsShowExplanationsForCandidateResults	-	P11	66	68	
+PermissionsShowPreWorkBriefGA	-	P11	60	68	
+PermissionsStdAutomaticActivityCapture	+	PU	50	68	Use Einstein Activity Capture Standard
+PermissionsTransactionSecurityExempt	-	P11	55	68	
+PermissionsUpdateReportTypeReferences	+	P11	56	68	Update Report Type References in Semantic Search
+PermissionsUseAddAdjustment	+	P8,PU	61	68	Add order item summary level adjustments.
+PermissionsUseAddOrderItemSummary	+	P8,PU	61	68	Add additional items to an order summary.
+PermissionsUseAddOrderItemSummaryAPIs	+	P8,PU	54	68	Use Order Management Add Order Item Summary APIs
+PermissionsUseAdvancedDeliveryEstimationAPI	+	P8,PU	62	68	Use Advanced Delivery Estimation Service APIs
+PermissionsUseCanCancelInProgressChange	-	P11	63	68	
+PermissionsUseCreateCreditMemo	-	P11	61	68	
+PermissionsUseCreateOrderSummary	-	P11	61	68	
+PermissionsUseDeliveryEstimationAPIs	+	P8,PU	62	68	Use Delivery Estimation Service APIs
+PermissionsUseEnsureFunds	-	P11	61	68	
+PermissionsUseExchangesAPIs	+	P8,PU	60	68	Use Order Management Exchange APIs
+PermissionsUseFulfillmentAPIs	+	P8,PU	50	68	Use Order Management Fulfillment APIs
+PermissionsUseFulfillmentRoutingAPIs	+	P8,PU	66	68	Use Order Management Fulfillment Routing APIs
+PermissionsUseInboxSchedulingOnBehalfOf	+	PU	64	68	Inbox Scheduling Proxy User
+PermissionsUseOMAnalytics	+	P8,PU	59	68	Use Order Management Analytics
+PermissionsUseOMSDROInteropAPIs	+	P8,PU	67	68	Use the Order Management DRO Integration APIs
+PermissionsUseOmnichannelInventoryAPIs	-	P11	51	68	
+PermissionsUseOrderEntry	+	P8,PU	52	68	Use Order Entry
+PermissionsUseOrderItemSummaryCancel	-	P11	61	68	
+PermissionsUseOrderItemSummaryReturn	-	P11	61	68	
+PermissionsUseOrderManagementSetupAPIs	-	P11	68	68	
+PermissionsUseOrderSummaryChangeAPIs	+	P8,PU	65	68	Use Order Management Order Summary Change APIs
+PermissionsUsePaymentCreditAPIs	+	P8,PU	65	68	Use Order Management Payment Credit APIs
+PermissionsUseRegisterGuestBuyerAPI	+	P8,PU	60	68	Use Register Guest Buyer API 
+PermissionsUseRepricing	+	P8,PU	54	68	Use Repricing Objects and APIs
+PermissionsUseReturnOrder	+	P8,PU	50	68	Use Order Management Return Order
+PermissionsUseReturnOrderAPIs	+	P8,PU	50	68	Use Order Management Return APIs
+PermissionsUseRouting	+	P8,PU	61	68	Access the Fulfillment Order routing APIs.
+PermissionsUseSubscriptionEmails	+	PU	50	68	Subscribe to CRM Analytics Assets
+PermissionsUseTemplatedApp	+	PU	50	68	Use CRM Analytics Templated Apps
+PermissionsViewAnomalyEvents	-	P11	50	68	
+PermissionsViewCaseInteraction	+	P11	50	68	Use Case Feed
+PermissionsViewChannelMarketingEligibility	+	P4,P10,PU	68	68	View Channel Marketing Eligibility
+PermissionsViewCustomerSentiment	+	P4,P10,PU	50	68	View Customer Insights
+PermissionsViewDataLeakageEvents	-	P11	50	68	
+PermissionsViewGlobalHeader	+	P4,P10,PU	50	68	View Global Header
+PermissionsViewLicenseUtilization	+	P11	65	68	View License Utilization
+PermissionsViewMLModels	-	P11	54	68	
+PermissionsViewOnlyEmbeddedAppUser	+	PU	50	68	Access to View-Only Licensed Templates and Apps
+PermissionsViewPayments	-	P11	58	68	
+PermissionsViewPlatformEvents	-	P11	50	68	
+PermissionsViewProductLimits	+	P11	67	68	View Product Limits
+PermissionsViewSALifecycle	-	P11	63	68	
+PermissionsViewShieldApp	-	P11	65	68	
+PermissionsViewTrustMeasures	+	P11	50	68	View Trust Measures
+PermissionsWaveCommunityUser	+	PU	50	68	View CRM Analytics on Experience Cloud site pages.
+PermissionsWaveManagePrivateAssetsUser	+	PU	50	68	Manage CRM Analytics Private Assets
+PermissionsWaveTabularDownload	+	PU	50	68	Download CRM Analytics Data
+PermissionsWorkCalibrationUser	-	P11	50	68	
+PermissionsWorkDotComUserPerm	-	P11	50	68	
+PermissionsYourAccountCDAPublishEvents	+	P11	61	68	Your Account Cache Durable Architecture Publish Events

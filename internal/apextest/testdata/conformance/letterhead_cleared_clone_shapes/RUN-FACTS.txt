@@ -1,0 +1,23 @@
+Native Salesforce saved @IsTest results for cleared clones of loaded-default
+letterheads. Route: istest. APIs: ccroutes and cclone at 62.0, 67.0 and
+68.0; ccorigin at 67.0 and 68.0; ccapis at 50.0, 55.0, 58.0, 60.0, 61.0,
+63.0, 64.0, 65.0 and 66.0. The org edition and capture timestamp were not
+supplied with the rows.
+
+Each probe is a complete @IsTest class in classes/. Every class deploys at
+the row API, LhCcFactory included: the request pinned it at 62.0, but the
+capture tool sets every class to the row API, and class_api, which
+reports a mismatch for any class of the case, equals the row API. cases.tsv maps
+each case to its class. Each method builds EnhancedLetterhead with
+newSObject(null, true), gives it a header, clones it, empties the copy with
+clear(), sets Name, inserts it, and asserts the sentinel 'INTERNAL_ERROR'.
+The outcome column lists each method's result.
+
+"Fail Internal Salesforce Error ..." means the insert raised a platform
+fault that the test could not catch. The scalar Database.insert(item,
+false) route reports error code (1133912313). The default-mode list insert
+statement reports (1709832719). The incident numbers differ per run.
+
+"Fail System.AssertException ... Actual: X" means the insert returned X.
+Only cclone.deep returned a value: a copy made with clone(false, true,
+false, false) and then cleared reports FIELD_INTEGRITY_EXCEPTION.

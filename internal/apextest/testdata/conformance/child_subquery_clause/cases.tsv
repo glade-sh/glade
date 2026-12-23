@@ -1,0 +1,4 @@
+id	route	file	apis
+cl4-child-clause-route	istest	CL4ClauseRouteProbe.cls	50.0 61.0 68.0
+cl5-child-clause-overload	istest	CL5ClauseOverloadProbe.cls	61.0 67.0 68.0
+cl6-child-clause-api	istest	CL6ClauseApiProbe.cls	50.0 55.0 62.0

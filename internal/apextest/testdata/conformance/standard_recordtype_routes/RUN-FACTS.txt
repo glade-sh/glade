@@ -1,0 +1,29 @@
+captures: capreq-api68-bla-rt (org.tsv lines 2-248, 13 cases) and
+capreq-api68-bla-rt-dml (org.tsv lines 249-381, 7 cases), 2026-12-17,
+each in its own scratch org (1 day, deleted after the run and verified gone)
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: anonymous (top-level source) and istest (the @IsTest class deployed at the row's API)
+sf: @salesforce/cli/2.160.6
+script: capture-v7
+run modes: capreq-api68-bla-rt in phase mode (the original classes, the
+BlaAcctProbe trigger and the RtDev__c formula field deployed per API;
+class_api and trigger_api are ApexClass.ApiVersion and ApexTrigger.ApiVersion
+as the org reported them); capreq-api68-bla-rt-dml in rename mode (every class
+ran as a per-version copy)
+Org: Developer scratch definition with features PublicSectorAccess and
+RecordTypes. Deployed: BusinessLicenseApplication record type RT (Category:
+License default, Permit), permission set RTP, formula field
+BusinessLicenseApplication.RtDev__c ($RecordType.DeveloperName), Account
+after-insert trigger BlaAcctProbe and the classes under project/. No profile
+deployed; no permission set assigned (RTP stays unassigned), so RT is not the
+running user's.
+Sources: the toplevel_*.apex files, BlaRtRouteTest.cls and project/ (the
+record type, RTP and BlaRtProbe come from standard_recordtype_unassigned/project).
+cases.tsv lists both requests; istest_bla_rt and istest_bla_nort run every
+BlaRtRouteTest method, so both methods report in each of those rows; the other
+istest rows report every method of their class.
+Scrub: record type ids are <rtid>; the record id in a DmlException message is
+<id>. No other ids, usernames or hosts are kept.
+residue: after each anonymous run the records created in the cleanup objects
+(Account, BusinessLicenseApplication, RegulatoryAuthorizationType) were found,
+deleted and verified; every row is 0, cleaned or n/a (istest rows), none tainted.

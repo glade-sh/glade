@@ -1,6 +1,16 @@
 case	api	status	message	fields	source
-missingParent	50.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ParentRecordId]	ParentRecordId	Developer scratch org, WorkPlan parent reference capture
-missingParentWithLine	50.0	REQUIRED_FIELD_MISSING	Required fields are missing: [ParentRecordId]	ParentRecordId	Developer scratch org, WorkPlan parent reference capture
+missingParent	50.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParent	53.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParent	54.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParent	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParent	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParent	68.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParentWithLine	50.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParentWithLine	53.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParentWithLine	54.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParentWithLine	62.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParentWithLine	67.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
+missingParentWithLine	68.0	SUCCESS			Developer scratch org, FieldService:1, Apex @IsTest
 lineOnOrderParent	58.0	FIELD_INTEGRITY_EXCEPTION	Leave the Work Order Line Item field blank	WorkOrderLineItemId	Developer scratch org, WorkPlan parent reference capture
 lineOnOrderParent	62.0	FIELD_INTEGRITY_EXCEPTION	Leave the Work Order Line Item field blank	WorkOrderLineItemId	Developer scratch org, WorkPlan parent reference capture
 lineOnOrderParent	68.0	FIELD_INTEGRITY_EXCEPTION	Leave the Work Order Line Item field blank	WorkOrderLineItemId	Developer scratch org, WorkPlan parent reference capture

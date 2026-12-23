@@ -171,13 +171,21 @@ type standardFeatureDescribeBundle struct {
 
 // The Salesforce Object Reference gives the introduction versions for these
 // lookups. The standard-lookup-field-membership capture records the older
-// callers that cannot see them. WorkCapacityLimit and WorkCapacityUsage
-// were introduced with their ServiceTerritoryId field in API 59.0.
+// callers that cannot see them. WorkCapacityLimit was introduced with its
+// ServiceTerritoryId field in API 59.0. Saved WorkCapacityUsage tests and
+// anonymous Apex describe ServiceTerritoryId from API 55.0
+// (standard-lookup-field-membership/org.tsv:27 at 54.0;
+// nulls_order_required_lookup/org.tsv:1614 at 55.0;
+// capacity_describe_membership/org.tsv:2-4 anonymous 55.0-58.0).
 var standardFieldIntroductions = map[string]map[string]int{
 	"PermissionSetAssignment": {"ExpirationDate": 52, "IsActive": 52, "IsRevoked": 57},
 	// Saved Profile and PermissionSet describe controls bracket API 65.
-	"Profile":       {"PermissionsAccessOrchestrationObjects": 65},
-	"PermissionSet": {"PermissionsAccessOrchestrationObjects": 65},
+	// NATIVE developer_permission_fields_by_shape/org.tsv enterprise anonymous 50.0-68.0
+	"Profile":              {"PermissionsAccessOrchestrationObjects": 65, "PermissionsViewProductLimits": 67},
+	"PermissionSet":        {"PermissionsAccessOrchestrationObjects": 65, "PermissionsViewProductLimits": 67},
+	"UserPermissionAccess": {"PermissionsViewProductLimits": 67},
+	"MutingPermissionSet":  {"PermissionsViewProductLimits": 67},
+	"PermissionSetLicense": {"MaximumPermissionsViewProductLimits": 67},
 	"CommSubscriptionChannelType": {
 		"MessagingChannelId":      59,
 		"MessagingChannelUsageId": 62,
@@ -185,7 +193,65 @@ var standardFieldIntroductions = map[string]map[string]int{
 	"ContractLineOutcome": {"RecordsetFilterCriteriaId": 58},
 	"WorkOrderLineItem":   {"ProductServiceCampaignItemId": 51},
 	"WorkCapacityLimit":   {"ServiceTerritoryId": 59},
-	"WorkCapacityUsage":   {"ServiceTerritoryId": 59},
+	"WorkCapacityUsage":   {"ServiceTerritoryId": 55},
+	// Saved describes at every API (recordset_filter_criteria/org.tsv).
+	"RecordsetFilterCriteria": {
+		"FilteredObject": 52, "SourceObject": 52, "LogicalOperator": 53, "CustomLogic": 56,
+	},
+	"RecordsetFilterCriteriaRule": {
+		"Operator": 52, "FirstOccurrence": 54, "Frequency": 54, "LastOccurrence": 54,
+		"NextOccurrenceField": 54, "Type": 54, "Index": 56, "UsageRateField": 58, "UsageRateUnit": 58,
+	},
+	"ApptBundleConfig": {"DoesAddTravelTime": 57, "DoesDeleteEmptyBundles": 63, "EmptyBundleStatus": 63},
+	"Shift": {
+		"IsNonStandard": 53, "ShiftTemplateId": 53, "BackgroundColor": 54, "IsHolidayShift": 54, "RequestType": 68,
+	},
+}
+
+// StandardFieldsAfterAPI lists the fields of a standard object that a later API
+// than the given one introduces.
+func StandardFieldsAfterAPI(object, api string) []string {
+	introductions := standardFieldIntroductions[object]
+	if len(introductions) == 0 {
+		return nil
+	}
+	major, ok := apexversion.Major(api)
+	if !ok {
+		return nil
+	}
+	var later []string
+	for field, introduced := range introductions {
+		if major < introduced {
+			later = append(later, field)
+		}
+	}
+	return later
+}
+
+// standardSourceFieldIntroductions holds compiled field references whose
+// first API differs from describe and dynamic access. Saved tests and
+// anonymous Apex describe WorkCapacityUsage.ServiceTerritoryId from 55
+// (capacity_describe_membership/org.tsv:2-4), but no native row compiles a
+// typed reference before 59, so source keeps the documented introduction.
+var standardSourceFieldIntroductions = map[string]map[string]int{
+	"WorkCapacityUsage": {"ServiceTerritoryId": 59},
+}
+
+// StandardSourceFieldVersion is StandardFeatureFieldVersion for a typed
+// field reference compiled from Apex source.
+func StandardSourceFieldVersion(object, field, api string) (bool, bool) {
+	for name, fields := range standardSourceFieldIntroductions {
+		if !strings.EqualFold(name, object) {
+			continue
+		}
+		for key, introduced := range fields {
+			if strings.EqualFold(key, field) {
+				major, ok := apexversion.Major(api)
+				return ok && major >= introduced, ok
+			}
+		}
+	}
+	return StandardFeatureFieldVersion(object, field, api)
 }
 
 var standardFeatureDescribeCache struct {
@@ -328,10 +394,11 @@ func StandardIdentityFieldUnavailable(object, field, api string) bool {
 // the isolated feature surfaces and documented field introductions. The
 // second value is false when ordinary catalog behavior should apply.
 func StandardFeatureFieldVersion(object, field, api string) (bool, bool) {
-	// The WorkPlan object reference introduces ParentRecordId in API 54.
+	// The WorkPlan object reference introduces ParentRecordId in API 54, and
+	// the saved describe lists WorkPlanTemplateId from the same version.
 	// Earlier saved callers can still receive the missing-field error from
 	// DML even though the field is absent from their describe.
-	if strings.EqualFold(field, "ParentRecordId") && strings.EqualFold(object, "WorkPlan") {
+	if (strings.EqualFold(field, "ParentRecordId") || strings.EqualFold(field, "WorkPlanTemplateId")) && strings.EqualFold(object, "WorkPlan") {
 		major, valid := apexversion.Major(api)
 		return major >= 54, valid
 	}

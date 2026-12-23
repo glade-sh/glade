@@ -1,0 +1,12 @@
+Salesforce native run
+Captured at: 2026-12-21
+Route: anonymous Apex, sf apex run, at the source API versions below, as the org's System Administrator.
+Org shapes: shapes/*.json, one fresh scratch org per shape. P0 was run in two orgs, which agreed at every API version.
+Source API versions: P0, P4, P8, P10, P11 and PU at 50.0 through 68.0. P10L is P10 without the commerce setting; P4C has the Communities feature and no networks setting. P10N and PUN are P10 and PU without the networks setting, at 50.0, 62.0, 66.0, 67.0 and 68.0. Every other shape at 50.0, 62.0, 64.0, 65.0, 66.0, 67.0 and 68.0.
+Observed outcomes: org.tsv lists every Profile describe map key that starts with "permissions", without that prefix and in lower case, with the shapes and source API versions whose map contained it.
+In every other shape and API version the PermissionSet map held the same keys, plus permissionsetgroupid and permissionsinstallpackaging, without permissionsinstallmultiforce. P0's PermissionSet map differed from its Profile map in the same three keys.
+facets.tsv: the eight fields that differ from the older inventories, in shape P0. "map/..." is the describe result of a field in the map (type, label, nillable, accessible, createable, updateable, filterable, sortable, groupable, default value) and the value that Database.query returned. "absent" means the map has no such key; the rest is the Database.query outcome.
+tokens.tsv: shape P0, a field token and a query of one permission field (<object>.<field>.getDescribe(); SELECT Id, <field> FROM <object>) from anonymous Apex (route anonymous) and from a deployed test class (route istest) at each source API version. token: "accessible", "inaccessible" or "unknown" (the field does not exist); query: "queried" or the error.
+ordinary-class.tsv: shape P0, the methods of N1Ord.cls (an ordinary class at the source API version), called from anonymous Apex and from a test class. A before insert trigger that called every method logged the same values.
+describe_flags/org.tsv: the number of fields per describe flag value, see describe_flags/RUN-FACTS.txt.
+administrator.tsv: the permission fields of the map that a query as the System Administrator read as false on its own Profile and on the PermissionSet of that profile, with the shapes and source API versions. Every other field read true.

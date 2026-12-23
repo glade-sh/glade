@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+LcxCrossObjectTest	67.0	istest	true	Passed	runAsDevops=Pass; runAsRec=Pass; runAsSwarm=Pass; upsertDevops=Pass; upsertRec=Pass; upsertSwarm=Pass	67.0	n/a	n/a
+LcxCrossObjectTest	68.0	istest	true	Passed	runAsDevops=Pass; runAsRec=Pass; runAsSwarm=Pass; upsertDevops=Pass; upsertRec=Pass; upsertSwarm=Pass	68.0	n/a	n/a
+LcxCrossSeeAllTest	67.0	istest	true	Passed	seeAllDevops=Pass; seeAllRec=Pass; seeAllSwarm=Pass	67.0	n/a	n/a
+LcxCrossSeeAllTest	68.0	istest	true	Passed	seeAllDevops=Pass; seeAllRec=Pass; seeAllSwarm=Pass	68.0	n/a	n/a

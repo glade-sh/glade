@@ -219,6 +219,7 @@ func ensureStandardObjectFieldsForFeatures(definition *ObjectDefinition, feature
 		ensureStandardRelationship(definition, definition.Fields[name])
 	}
 	RemoveCustomSettingUnsupportedFields(definition)
+	applyCapturedReferences(definition, featureSignature)
 	applyStandardRelationshipOrder(definition)
 	markStandardFieldsOverlay(definition, featureSignature)
 }
@@ -235,7 +236,7 @@ func standardObjectFieldsNeedWrite(definition ObjectDefinition, featureSignature
 	if capturedDescribeFacetsNeedRepair(definition) || workTypeDefaultsNeedRepair(definition) {
 		return true
 	}
-	if accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionFieldCatalogNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeLanguageCreationNeedsRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) {
+	if capturedReferencesNeedRepair(definition, featureSignature) || accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionFieldCatalogNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeVersionFieldsNeedRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) {
 		return true
 	}
 	if masterDetailOwnerFieldsNeedRepair(definition) || standardRelationshipOrderNeedsRepair(definition) {
@@ -297,7 +298,7 @@ func standardFieldsOverlayNeedsRefresh(definition ObjectDefinition, featureSigna
 	if capturedDescribeFacetsNeedRepair(definition) || workTypeDefaultsNeedRepair(definition) {
 		return true
 	}
-	return accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionFieldCatalogNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeLanguageCreationNeedsRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) || standardRelationshipOrderNeedsRepair(definition) || standardOverlayCheckPlanFor(definition.APIName).needsRefresh(definition, featureSignature)
+	return capturedReferencesNeedRepair(definition, featureSignature) || accountTeamReferencesNeedRepair(definition) || organizationFeatureFlagsNeedRepair(definition) || standardOptionalFieldsNeedRepair(definition, featureSignature) || userLicenseStatusDescribeNeedsRepair(definition) || permissionFieldCatalogNeedsRepair(definition) || permissionSetCheckboxSchemaNeedsRepair(definition) || objectPermissionCheckboxSchemaNeedsRepair(definition) || knowledgeVersionFieldsNeedRepair(definition) || knowledgeCategorySelectionCreationNeedsRepair(definition) || apexClassLengthNillabilityNeedsRepair(definition) || platformChildEdgeFieldsNeedRepair(definition) || standardRelationshipOrderNeedsRepair(definition) || standardOverlayCheckPlanFor(definition.APIName).needsRefresh(definition, featureSignature)
 }
 
 // A cached definition missing a captured describe facet was written before
@@ -373,8 +374,9 @@ func accountTeamReferencesNeedRepair(definition ObjectDefinition) bool {
 }
 
 // Concrete article versions accept Language at creation (owned API62/67
-// observations), although the inherited stub marks it read-only.
-func knowledgeLanguageCreationNeedsRepair(definition ObjectDefinition) bool {
+// observations), although the inherited stub marks it read-only, and require a
+// Title and a UrlName.
+func knowledgeVersionFieldsNeedRepair(definition ObjectDefinition) bool {
 	if !stringsEqualFold(definition.APIName, "Knowledge__kav") {
 		return false
 	}
@@ -383,6 +385,9 @@ func knowledgeLanguageCreationNeedsRepair(definition ObjectDefinition) bool {
 		return true
 	}
 	createable := definition.Fields[name].Createable
+	if title, ok := ResolveFieldName(definition, "", "Title"); ok && !definition.Fields[title].Required {
+		return true
+	}
 	return createable == nil || !*createable
 }
 
@@ -536,7 +541,7 @@ func canonicalFeatureSignature(features []string) string {
 	}
 	normalized := make([]string, 0, len(features))
 	for _, feature := range features {
-		feature = canonicalFeatureName(feature)
+		feature = rememberedFeatureName(feature)
 		if feature != "" {
 			normalized = append(normalized, feature)
 		}
@@ -598,7 +603,8 @@ func removeMasterDetailOwnerFields(definition *ObjectDefinition) {
 }
 
 func ensureCoreSystemFields(definition *ObjectDefinition) {
-	if IsGeneratedHistoryObject(*definition) {
+	// Both derived types declare exactly their native system fields.
+	if IsGeneratedHistoryObject(*definition) || IsGeneratedFeedObject(*definition) {
 		return
 	}
 	readOnly := func(field Field) Field {
@@ -1009,15 +1015,26 @@ func ensureCanonicalStandardObjectWithProfile(org *OrgState, objectName string, 
 		features = profile
 	}
 	featureSignature := canonicalFeatureSignature(features)
-	var fieldsNeedWrite, definitionNeedsWrite bool
+	var fieldsNeedWrite, definitionNeedsWrite, refreshed bool
 	if existed {
-		fieldsNeedWrite = standardObjectFieldsNeedWrite(state.Definition, featureSignature)
+		known := false
+		if org.StandardSpread != "" && profile != nil {
+			// A definition that is still a shared template takes the refresh
+			// every org with these features takes.
+			shared := sharedDefinitionRefreshFor(features, featureSignature)
+			if definition, changed, ok := shared.refreshed(objectName, state.Definition); ok {
+				state.Definition, refreshed, known = definition, changed, true
+			}
+		}
+		if !known {
+			fieldsNeedWrite = standardObjectFieldsNeedWrite(state.Definition, featureSignature)
+		}
 		definitionNeedsWrite = standardObjectDefinitionNeedsWrite(state.Definition, objectName, featureSignature)
 	}
 	// A prepared definition and complete record-type seed need no schema writes.
 	// Keep their shared generation and avoid replacing its proof with a private
 	// clone's field map. Unprepared or changed seeds take the repair path below.
-	definitionNoop := existed && (len(state.Definition.RecordTypes) == 0 || standardRecordTypeEnsureProven(org, state.Definition)) &&
+	definitionNoop := existed && !refreshed && (len(state.Definition.RecordTypes) == 0 || standardRecordTypeEnsureProven(org, state.Definition)) &&
 		!definitionNeedsWrite &&
 		!fieldsNeedWrite
 	if definitionNoop {
@@ -1755,7 +1772,7 @@ func standardStubReferenceFieldEnabledForSignature(objectName, fieldName, featur
 func featureSignatureHas(signature, want string) bool {
 	for signature != "" {
 		feature, rest, found := strings.Cut(signature, ",")
-		if canonicalFeatureName(feature) == want {
+		if rememberedFeatureName(feature) == want {
 			return true
 		}
 		if !found {
@@ -2032,6 +2049,19 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 		// The concrete Language field is createable; retain its native
 		// non-updateable describe facet and every other field's flags.
 		markFieldCreateable(definition, "Language")
+		// NATIVE internal/apextest/testdata/conformance/knowledge_access_by_user/org.tsv istest N1KbUnDml, N1K13Un 50.0-68.0
+		markFieldRequired(definition, "Title")
+		markFieldRequired(definition, "UrlName")
+		for _, fieldName := range []string{"Title", "Language", "OwnerId"} {
+			if name, ok := ResolveFieldName(*definition, "", fieldName); ok {
+				field := definition.Fields[name]
+				field.Nillable = BoolFlag(false)
+				if fieldName == "Title" {
+					field.DefaultedOnCreate = BoolFlag(true)
+				}
+				definition.Fields[name] = field
+			}
+		}
 	case stringsEqualFold(definition.APIName, "Knowledge__DataCategorySelection"):
 		markFieldCreateable(definition, "ParentId")
 		markFieldCreateable(definition, "DataCategoryGroupName")
@@ -2199,6 +2229,10 @@ func applyStandardObjectCompatibilityOverlays(definition *ObjectDefinition) {
 			definition.Fields[name] = field
 		}
 		ensureFieldDefault(definition, "Username", "local-user@example.invalid")
+	case stringsEqualFold(definition.APIName, "ApptBundlePolicy"):
+		// recordset_filter_criteria/org.tsv, method ranges.
+		setFieldDefault(definition, "IsManualBundling", "true")
+		setFieldDefault(definition, "LimitAmountOfBundleMembers", "50")
 	case stringsEqualFold(definition.APIName, "UserRole"):
 		// Salesforce defaults this required createable picklist to Edit when it
 		// is omitted from a UserRole insert.
@@ -3153,6 +3187,31 @@ func cloneIntFlag(flag *int) *int {
 	return &value
 }
 
+// canonicalFeatureNames remembers canonicalFeatureName by spelling. Installing
+// the standard objects asks for the same few features thousands of times. The
+// spellings come from project files, so their number is limited.
+var canonicalFeatureNames struct {
+	names sync.Map
+	count atomic.Int64
+}
+
+const canonicalFeatureNamesLimit = 4096
+
+// rememberedFeatureName is canonicalFeatureName for the paths that ask for
+// every object.
+func rememberedFeatureName(feature string) string {
+	if name, ok := canonicalFeatureNames.names.Load(feature); ok {
+		return name.(string)
+	}
+	name := canonicalFeatureName(feature)
+	if canonicalFeatureNames.count.Load() < canonicalFeatureNamesLimit {
+		if _, loaded := canonicalFeatureNames.names.LoadOrStore(strings.Clone(feature), strings.Clone(name)); !loaded {
+			canonicalFeatureNames.count.Add(1)
+		}
+	}
+	return name
+}
+
 func canonicalFeatureName(feature string) string {
 	if idx := strings.IndexByte(feature, ':'); idx >= 0 {
 		feature = feature[:idx]
@@ -3164,6 +3223,8 @@ func canonicalFeatureName(feature string) string {
 		return "MultiCurrency"
 	case stringsEqualFold(feature, "Quotes"):
 		return "Quotes"
+	case stringsEqualFold(feature, "OrdersEnabled"):
+		return "OrdersEnabled"
 	case stringsEqualFold(feature, "OrderManagement"):
 		return "OrderManagement"
 	case stringsEqualFold(feature, "FieldService"):
@@ -3245,7 +3306,7 @@ func hasPrefixFoldASCII(value, prefix string) bool {
 
 func hasCanonicalFeature(features []string, want string) bool {
 	for _, feature := range features {
-		if canonicalFeatureName(feature) == want {
+		if rememberedFeatureName(feature) == want {
 			return true
 		}
 	}

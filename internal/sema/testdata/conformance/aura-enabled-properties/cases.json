@@ -1,0 +1,378 @@
+[
+ {
+  "id": "UaSAbstract",
+  "source": "public abstract class UaSAbstract {\n  @AuraEnabled(cacheable=true scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSAccount",
+  "source": "public class UaSAccount {\n  @AuraEnabled(cacheable=true scope='global')\n  public static List<Account> scoped() { return new List<Account>(); }\n}\n"
+ },
+ {
+  "id": "UaSBadCache",
+  "source": "public class UaSBadCache {\n  @AuraEnabled(cacheable='x' scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSBadScope",
+  "source": "public class UaSBadScope {\n  @AuraEnabled(cacheable=true scope='session')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSBadScopeOnly",
+  "source": "public class UaSBadScopeOnly {\n  @AuraEnabled(scope='session')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSCacheFalse",
+  "source": "public class UaSCacheFalse {\n  @AuraEnabled(cacheable=false scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSClassAnn",
+  "source": "@SuppressWarnings('PMD')\npublic class UaSClassAnn {\n  @AuraEnabled(cacheable=true scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSContinuation",
+  "source": "public class UaSContinuation {\n  @AuraEnabled(continuation=true cacheable=true scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSField",
+  "source": "public class UaSField {\n  @AuraEnabled(cacheable=true scope='global')\n  public String scoped;\n}\n"
+ },
+ {
+  "id": "UaSGlobal",
+  "source": "global class UaSGlobal {\n  @AuraEnabled(cacheable=true scope='global')\n  global static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSInstance",
+  "source": "public class UaSInstance {\n  @AuraEnabled(cacheable=true scope='global')\n  public String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSNoAccess",
+  "source": "public class UaSNoAccess {\n  @AuraEnabled(cacheable=true scope='global')\n  static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSParam",
+  "source": "public class UaSParam {\n  @AuraEnabled(cacheable=true scope='global')\n  public static String scoped(String p) { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSPrivate",
+  "source": "public class UaSPrivate {\n  @AuraEnabled(cacheable=true scope='global')\n  private static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSProp",
+  "source": "public class UaSProp {\n  @AuraEnabled(cacheable=true scope='global')\n  public String scoped { get; set; }\n}\n"
+ },
+ {
+  "id": "UaSScopeFirst",
+  "source": "public class UaSScopeFirst {\n  @AuraEnabled(scope='global' cacheable=true)\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSScopeOnly",
+  "source": "public class UaSScopeOnly {\n  @AuraEnabled(scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSTestParam",
+  "source": "@IsTest\nprivate class UaSTestParam {\n  @AuraEnabled(cacheable=true scope='global')\n  public static String scoped(String p) { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSTestVoid",
+  "source": "@IsTest\nprivate class UaSTestVoid {\n  @AuraEnabled(cacheable=true scope='global')\n  public static void scoped() { }\n}\n"
+ },
+ {
+  "id": "UaSTwo",
+  "source": "public class UaSTwo {\n  @AuraEnabled(cacheable=true scope='global')\n  public static String scoped() { return 'S'; }\n  @AuraEnabled(cacheable=true scope='global')\n  public static String other() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSUnknown",
+  "source": "public class UaSUnknown {\n  @AuraEnabled(cacheable=true scope='global' foo=true)\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSUnknownFirst",
+  "source": "public class UaSUnknownFirst {\n  @AuraEnabled(foo=true cacheable=true scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSUpperName",
+  "source": "public class UaSUpperName {\n  @AuraEnabled(Cacheable=TRUE Scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSUpperValue",
+  "source": "public class UaSUpperValue {\n  @AuraEnabled(cacheable=true scope='GLOBAL')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSVoid",
+  "source": "public class UaSVoid {\n  @AuraEnabled(cacheable=true scope='global')\n  public static void scoped() { }\n}\n"
+ },
+ {
+  "id": "UaSWithout",
+  "source": "public without sharing class UaSWithout {\n  @AuraEnabled(cacheable=true scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSBadBoth",
+  "source": "public class UaSBadBoth {\n  @AuraEnabled(cacheable=false scope='session')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSCacheBadOnly",
+  "source": "public class UaSCacheBadOnly {\n  @AuraEnabled(cacheable='x')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSCacheStr",
+  "source": "public class UaSCacheStr {\n  @AuraEnabled(cacheable='true')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSCacheStrScope",
+  "source": "public class UaSCacheStrScope {\n  @AuraEnabled(cacheable='true' scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSContBad",
+  "source": "public class UaSContBad {\n  @AuraEnabled(continuation='x')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSContOnly",
+  "source": "public class UaSContOnly {\n  @AuraEnabled(continuation=true)\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSContScope",
+  "source": "public class UaSContScope {\n  @AuraEnabled(continuation=true scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSDupCache",
+  "source": "public class UaSDupCache {\n  @AuraEnabled(cacheable=true cacheable=true scope='global')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSFieldBad",
+  "source": "public class UaSFieldBad {\n  @AuraEnabled(scope='session')\n  public String scoped;\n}\n"
+ },
+ {
+  "id": "UaSFieldCont",
+  "source": "public class UaSFieldCont {\n  @AuraEnabled(continuation=true)\n  public String scoped;\n}\n"
+ },
+ {
+  "id": "UaSFieldPriv",
+  "source": "public class UaSFieldPriv {\n  @AuraEnabled(cacheable=true scope='global')\n  private String scoped;\n}\n"
+ },
+ {
+  "id": "UaSFieldScope",
+  "source": "public class UaSFieldScope {\n  @AuraEnabled(scope='global')\n  public String scoped;\n}\n"
+ },
+ {
+  "id": "UaSFieldUnk",
+  "source": "public class UaSFieldUnk {\n  @AuraEnabled(foo=true)\n  public String scoped;\n}\n"
+ },
+ {
+  "id": "UaSGetInst",
+  "source": "public class UaSGetInst {\n  @AuraEnabled(cacheable=true scope='global')\n  public String getScoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSInnGet",
+  "source": "public class UaSInnGet {\n  public class Nested {\n    @AuraEnabled(cacheable=true scope='global')\n    public String getScoped() { return 'S'; }\n  }\n}\n"
+ },
+ {
+  "id": "UaSInnPlain",
+  "source": "public class UaSInnPlain {\n  public class Nested {\n    @AuraEnabled\n    public String getScoped() { return 'S'; }\n  }\n}\n"
+ },
+ {
+  "id": "UaSInstCache",
+  "source": "public class UaSInstCache {\n  @AuraEnabled(cacheable=true)\n  public String getScoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSPrivUnk",
+  "source": "public class UaSPrivUnk {\n  @AuraEnabled(foo=true)\n  private static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSPropScope",
+  "source": "public class UaSPropScope {\n  @AuraEnabled(scope='global')\n  public String scoped { get; set; }\n}\n"
+ },
+ {
+  "id": "UaSScopeBool",
+  "source": "public class UaSScopeBool {\n  @AuraEnabled(cacheable=true scope=true)\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSScopeEmpty",
+  "source": "public class UaSScopeEmpty {\n  @AuraEnabled(cacheable=true scope='')\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaSUnkOnly",
+  "source": "public class UaSUnkOnly {\n  @AuraEnabled(foo=true)\n  public static String scoped() { return 'S'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheDec",
+  "source": "public class UaTCacheDec {\n  @AuraEnabled(cacheable=1.5)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheFT",
+  "source": "public class UaTCacheFT {\n  @AuraEnabled(cacheable=false cacheable=true scope='global')\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheInt",
+  "source": "public class UaTCacheInt {\n  @AuraEnabled(cacheable=7)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheName",
+  "source": "public class UaTCacheName {\n  @AuraEnabled(cacheable=foo)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheNeg",
+  "source": "public class UaTCacheNeg {\n  @AuraEnabled(cacheable=-1)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheNull",
+  "source": "public class UaTCacheNull {\n  @AuraEnabled(cacheable=null)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheTF",
+  "source": "public class UaTCacheTF {\n  @AuraEnabled(cacheable=true cacheable=false scope='global')\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTCacheUp",
+  "source": "public class UaTCacheUp {\n  @AuraEnabled(cacheable=TRUE)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTContInt",
+  "source": "public class UaTContInt {\n  @AuraEnabled(continuation=7)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTFieldInt",
+  "source": "public class UaTFieldInt {\n  @AuraEnabled(cacheable=7)\n  public String f;\n}\n"
+ },
+ {
+  "id": "UaTIface",
+  "source": "public interface UaTIface {\n  @AuraEnabled String getX();\n}\n"
+ },
+ {
+  "id": "UaTIfaceGlob",
+  "source": "global interface UaTIfaceGlob {\n  @AuraEnabled String getX();\n}\n"
+ },
+ {
+  "id": "UaTIfaceNoGet",
+  "source": "public interface UaTIfaceNoGet {\n  @AuraEnabled String x();\n}\n"
+ },
+ {
+  "id": "UaTNoSuchInt",
+  "source": "public class UaTNoSuchInt {\n  @AuraEnabled(foo=7)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTPropNull",
+  "source": "public class UaTPropNull {\n  @AuraEnabled(cacheable=null)\n  public String f { get; set; }\n}\n"
+ },
+ {
+  "id": "UaTScopeGS",
+  "source": "public class UaTScopeGS {\n  @AuraEnabled(cacheable=true scope='global' scope='session')\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTScopeInt",
+  "source": "public class UaTScopeInt {\n  @AuraEnabled(cacheable=true scope=7)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTScopeNull",
+  "source": "public class UaTScopeNull {\n  @AuraEnabled(cacheable=true scope=null)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTScopeSG",
+  "source": "public class UaTScopeSG {\n  @AuraEnabled(cacheable=true scope='session' scope='global')\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTWeb",
+  "source": "global class UaTWeb {\n  @AuraEnabled\n  webservice static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaTWebScope",
+  "source": "global class UaTWebScope {\n  @AuraEnabled(cacheable=true scope='global')\n  webservice static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaVAccBody",
+  "source": "public class UaVAccBody {\n  public String f { @AuraEnabled get { return 's'; } set; }\n}\n"
+ },
+ {
+  "id": "UaVAccDep",
+  "source": "public class UaVAccDep {\n  public String f { @Deprecated get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccFoo",
+  "source": "public class UaVAccFoo {\n  public String f { @AuraEnabled(foo=true) get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccInt",
+  "source": "public class UaVAccInt {\n  public String f { @AuraEnabled(cacheable=7) get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccPlain",
+  "source": "public class UaVAccPlain {\n  public String f { @AuraEnabled get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccPriv",
+  "source": "public class UaVAccPriv {\n  @AuraEnabled public String f { private get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccScope",
+  "source": "public class UaVAccScope {\n  public String f { @AuraEnabled(scope='global') get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccSet",
+  "source": "public class UaVAccSet {\n  public String f { get; @AuraEnabled set; }\n}\n"
+ },
+ {
+  "id": "UaVAccStr",
+  "source": "public class UaVAccStr {\n  public String f { @AuraEnabled(cacheable='x') get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccTrue",
+  "source": "public class UaVAccTrue {\n  public String f { @AuraEnabled(cacheable=true) get; set; }\n}\n"
+ },
+ {
+  "id": "UaVAccVis",
+  "source": "public class UaVAccVis {\n  public String f { @TestVisible private get; set; }\n}\n"
+ },
+ {
+  "id": "UaVComBlk",
+  "source": "public class UaVComBlk {\n  @AuraEnabled(cacheable=true /* c */)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaVComLine",
+  "source": "public class UaVComLine {\n  @AuraEnabled(cacheable=true // c\n  )\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaVComMid",
+  "source": "public class UaVComMid {\n  @AuraEnabled(cacheable=/* c */true)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaVComOnly",
+  "source": "public class UaVComOnly {\n  @AuraEnabled(/* c */)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaVComPre",
+  "source": "public class UaVComPre {\n  @AuraEnabled(/* c */ cacheable=true)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaVComStr",
+  "source": "public class UaVComStr {\n  @AuraEnabled(cacheable=true scope='global' /* c */)\n  public static String f() { return 's'; }\n}\n"
+ },
+ {
+  "id": "UaWBoth",
+  "source": "public class UaWBoth {\n  public String f { @TestVisible get; @TestVisible set; }\n}\n"
+ },
+ {
+  "id": "UaWSupBody",
+  "source": "public class UaWSupBody {\n  public String f { get { return 's'; } @SuppressWarnings('PMD') set { f = value; } }\n}\n"
+ },
+ {
+  "id": "UaWUnk",
+  "source": "public class UaWUnk {\n  public String f { get; @Foo set; }\n}\n"
+ },
+ {
+  "id": "UaWVisAfter",
+  "source": "public class UaWVisAfter {\n  public String f { get; private @TestVisible set; }\n}\n"
+ },
+ {
+  "id": "UaWVisOnly",
+  "source": "public class UaWVisOnly {\n  public String f { @TestVisible private set; }\n}\n"
+ },
+ {
+  "id": "UaWVisSet",
+  "source": "public class UaWVisSet {\n  public String f { get; @TestVisible private set; }\n}\n"
+ },
+ {
+  "id": "UaWVisSetNl",
+  "source": "public class UaWVisSetNl {\n  public String f {\n    get;\n    @TestVisible\n    private set;\n  }\n}\n"
+ },
+ {
+  "id": "UaWVisStat",
+  "source": "public class UaWVisStat {\n  public static String f { get { return null; } @TestVisible private set; }\n}\n"
+ }
+]

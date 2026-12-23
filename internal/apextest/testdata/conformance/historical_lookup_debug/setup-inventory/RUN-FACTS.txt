@@ -1,0 +1,11 @@
+# Built-in lookup parents in isolated saved Apex
+
+The observer and lookup helper ran at the same source API in a plain Developer
+scratch org. Its default isolated tests returned existing IDs for ListView,
+Calendar and AppDefinition. The API 62.0, 67.0 and 68.0 rows retain the ordered
+setup observations. The capture recorded the built-in inventories separately
+on December 3, 2026. The record names and descriptive fields in the query
+inventory are from the sanitized export at repository revision
+`ae03c21db1` under `internal/storage/seeddata`. Local IDs are synthetic.
+Four AppDefinition rows were visible through source API 66 and omitted at 67
+and 68. The scratch org was deleted after the capture.

@@ -19,12 +19,11 @@ func TestSOQLBindExpressionVariablesAndIndexTypes(t *testing.T) {
 		{"a[i+1].Id", ""}, {"ids[0]", ""}, {"a[-1].Id", ""}, {"m.get('x')", ""},
 	} {
 		queryText := "SELECT Id FROM Account WHERE Id=:" + test.operand
-		query, err := soql.Parse(queryText)
-		if err != nil {
+		if _, err := soql.Parse(queryText); err != nil {
 			t.Fatal(err)
 		}
 		ctx := queryTextContext{queryText: queryText, locator: newSemaSourceLocator(queryText)}
-		diagnostics := checker.soqlBindExpressionDiagnostics(query, ctx, bindings)
+		diagnostics := checker.soqlBindExpressionDiagnostics(ctx, bindings)
 		if test.message == "" {
 			if len(diagnostics) != 0 {
 				t.Fatalf("%s: %v", test.operand, diagnostics)
@@ -60,11 +59,7 @@ func TestSOQLSafeNavigationBindMemberType(t *testing.T) {
 func TestSOQLBindExpressionIntegerStringRejection(t *testing.T) {
 	checker := newQuerySemanticsChecker(typesys.Index{})
 	text := "SELECT Id FROM Account WHERE Name=:(1+1)"
-	query, err := soql.Parse(text)
-	if err != nil {
-		t.Fatal(err)
-	}
-	diagnostics := checker.soqlBindExpressionDiagnostics(query, queryTextContext{queryText: text, locator: newSemaSourceLocator(text)}, nil)
+	diagnostics := checker.queryBindTypeDiagnostics(queryTextContext{queryText: text, locator: newSemaSourceLocator(text)}, nil)
 	if len(diagnostics) != 1 || !strings.Contains(diagnostics[0].Message, "Invalid bind expression type of Integer for column of type String") {
 		t.Fatalf("%v", diagnostics)
 	}

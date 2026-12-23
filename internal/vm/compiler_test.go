@@ -247,35 +247,35 @@ func TestCompileAPI67InlineSOQLPreservesAdjacentBackslashEscapes(t *testing.T) {
 // approved their offset; candidates mode lowers all of them for that analysis.
 // Every other case fails exactly as the name path does.
 func TestCompilePrefixStatementsLowerOnlyApprovedCandidates(t *testing.T) {
+	// Lowering reads any operand; semantic analysis then rejects the targets
+	// Salesforce rejects, such as a call result or a String field.
+	// NATIVE nested index UrNest, call result UpRejGetPreInc, String field UpRejNameStmtPreInc
+	// apextest/testdata/conformance/increment-receivers and increment-parameter-roots org.tsv
+	// NATIVE key read through a parent record UxPreOwner, UxPreParent apextest/testdata/conformance/increment-final-fields/org.tsv
 	const locals = "Map<String,Account> m = new Map<String,Account>();\nString key = 'one';\nAccount acc = new Account();\nList<Long> l = new List<Long>{2};\n"
-	for statement, candidate := range map[string]bool{
-		"++l[0];":                                true,
-		"--l[0].AnnualRevenue;":                  true,
-		"++m.get('one').AnnualRevenue;":          true,
-		"--/*c*/m.get('one').AnnualRevenue;":     true,
-		"++m.get(key).AnnualRevenue;":            true,
-		"--m.get(acc.Id).AnnualRevenue;":         true,
-		"++m.get(acc.Owner.Name).AnnualRevenue;": false,
-		"++m.get(key).Owner.Name;":               false,
-		"++m.get(key);":                          false,
-		"++l[0][0];":                             false,
+	for _, statement := range []string{
+		"++l[0];",
+		"--l[0].AnnualRevenue;",
+		"++m.get('one').AnnualRevenue;",
+		"--/*c*/m.get('one').AnnualRevenue;",
+		"++m.get(key).AnnualRevenue;",
+		"--m.get(acc.Id).AnnualRevenue;",
+		"++m.get(acc.Owner.Name).AnnualRevenue;",
+		"++m.get(key).Owner.Name;",
+		"++m.get(key);",
+		"++l[0][0];",
 	} {
 		source := locals + statement
 		_, namePath := CompileAnonymous(source)
 		if namePath == nil {
 			t.Fatalf("%s: the name path lowered it", statement)
 		}
-		at := map[int]bool{len(locals): true}
 		for name, options := range map[string]CompileOptions{
 			"candidates": {PrefixStatementCandidates: true},
-			"approved":   {ApprovedPrefixStatements: at},
+			"approved":   {ApprovedPrefixStatements: map[int]bool{len(locals): true}},
 		} {
-			_, err := CompileAnonymousWithOptions(source, options)
-			if candidate && err != nil {
+			if _, err := CompileAnonymousWithOptions(source, options); err != nil {
 				t.Fatalf("%s %s: %v", statement, name, err)
-			}
-			if !candidate && (err == nil || err.Error() != namePath.Error()) {
-				t.Fatalf("%s %s: got %v, want the name-path error %v", statement, name, err, namePath)
 			}
 		}
 		// A candidate at an offset nobody approved keeps the name path.

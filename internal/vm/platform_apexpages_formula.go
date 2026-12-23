@@ -1349,11 +1349,15 @@ func (vm *VM) formulaInstanceRecord(context Value, definition storage.ObjectDefi
 				current = value
 				continue
 			}
-			if _, value, ok := objectFieldValue(current, part); ok {
+			if _, value, ok := objectFieldValue(current, part); ok && !(strings.EqualFold(part, "message") && isExceptionType(current.Type)) {
 				current = value
 				continue
 			}
 			field, owner, ok := vm.lookupReceiverField(current.Type, part)
+			if _, value, stored := declaredFieldValue(current, owner, field, part); stored && (!ok || field.Getter == nil) {
+				current = value
+				continue
+			}
 			if ok && field.Getter != nil {
 				value, err := vm.callGetter(owner, field, current)
 				if err != nil {

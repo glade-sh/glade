@@ -90,6 +90,50 @@ Integer afterClear = Limits.getHeapSize();
 	}
 }
 
+// The first static write of a class gives the VM its own StaticFields map. A
+// test does that for each class it initializes, so the root list follows the
+// writes instead of being collected from every class again.
+func TestHeapFrozenStaticRootsFollowFirstStaticWrites(t *testing.T) {
+	base := New(nil)
+	for _, name := range []string{"RootsOne", "RootsTwo", "RootsThree"} {
+		if err := base.RegisterClass(Class{Name: name, StaticFields: map[string]Field{
+			"Text": {Name: "Text", Static: true, Type: "String", Value: String("before")},
+		}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	base.FreezeClassLookup()
+	machine, sibling := base.CloneRuntimeFrozenShared(nil), base.CloneRuntimeFrozenShared(nil)
+	shared := sibling.heapStaticRootMaps()
+	if len(shared) != 3 || !sameSlice(machine.heapStaticRootMaps(), shared) {
+		t.Fatalf("%d shared roots, want 3", len(shared))
+	}
+	var own []map[string]Field
+	for _, name := range []string{"RootsOne", "RootsTwo", "RootsThree"} {
+		program, err := CompileAnonymous(name + ".Text = 'written by one virtual machine';")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := machine.Execute(program); err != nil {
+			t.Fatal(err)
+		}
+		roots := machine.heapStaticRootMaps()
+		if sameSlice(roots, shared) {
+			t.Fatal("a static write kept the shared root list")
+		}
+		if own == nil {
+			own = roots
+		} else if !sameSlice(roots, own) {
+			t.Fatalf("the first static write of %s collected the roots again", name)
+		}
+		assertHeapMatchesFullWalk(t, machine, "after a write to "+name)
+	}
+	if !sameSlice(sibling.heapStaticRootMaps(), shared) || shared[0]["Text"].Value.Text != "before" {
+		t.Fatal("the writes reached the sibling's roots")
+	}
+	assertHeapMatchesFullWalk(t, sibling, "sibling")
+}
+
 func TestHeapFrozenStaticRootsDivergentAliases(t *testing.T) {
 	for _, tc := range []struct{ name, text string }{
 		{"different values", "longer"},
@@ -100,6 +144,7 @@ func TestHeapFrozenStaticRootsDivergentAliases(t *testing.T) {
 }
 
 func TestHeapFrozenStaticRootsDivergentAliasesMatchStrictHeap(t *testing.T) {
+	keepExactHeapChecks(t)
 	machine := New(nil)
 	if err := machine.RegisterClass(Class{Name: "Holder", Namespace: "pkg", StaticFields: map[string]Field{
 		"Items": {Static: true, Value: List(String("left"))},

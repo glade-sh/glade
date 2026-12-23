@@ -16,7 +16,7 @@ func TestCartItemDeliveryGroupNativeConformance(t *testing.T) {
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
 	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
-			index := nativeBoundaryIndexWithClassAPIs(t, api, map[string]string{class + ".cls": source}, nil, nil,
+			index := nativeBoundaryIndexWithClassAPIs(t, api, map[string]string{class: source}, nil, nil,
 				nativeBoundaryMetadata{scratchDefinition: config})
 			run := Run(index, Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1})
 			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 4 {

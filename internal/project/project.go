@@ -352,6 +352,11 @@ func orgRuntimeSettings(v *inputview.View, root string) (string, []string, error
 }
 
 func orgShapeFeatures(v *inputview.View, root string) []string {
+	return orgShapeFeaturesForProject(Project{Root: root, inputs: v}, nil)
+}
+
+func orgShapeFeaturesForProject(p Project, deployed *scratchOrgDefinition) []string {
+	v, root := p.inputs, p.Root
 	features := make([]string, 0)
 	if cfg, _, err := config.LoadNearestWithInputs(root, v); err == nil {
 		features = append(features, cfg.Org.Features...)
@@ -369,7 +374,22 @@ func orgShapeFeatures(v *inputview.View, root string) []string {
 	// Deployed settings files reach the same trigger table as scratch settings.
 	settingsFiles, personAccounts := orgShapeEvidenceScan(v, root)
 	if def, ok := sourceSettingsDefinitionFromFiles(v, settingsFiles); ok {
-		features = append(features, scratchDefinitionFeatures(def)...)
+		sourceFeatures := scratchDefinitionFeatures(def)
+		_, explicitOrders := nestedBoolBlockFold(def.Settings, "orderSettings", "enableOrders")
+		quoteSettings, _ := def.Settings["quoteSettings"].(map[string]any)
+		if explicitOrders || deployed != nil && quoteSettings["enableQuote"] != nil {
+			settings, _ := sourceSettingsDefinitionFromFiles(v, deployablePolicySettingsFiles(p, settingsFiles))
+			if deployed != nil {
+				*deployed = settings
+			}
+			if explicitOrders {
+				sourceFeatures = slices.DeleteFunc(sourceFeatures, func(feature string) bool { return feature == "OrdersEnabled" })
+				if enabled, _ := nestedBoolBlockFold(settings.Settings, "orderSettings", "enableOrders"); enabled {
+					sourceFeatures = append(sourceFeatures, "OrdersEnabled")
+				}
+			}
+		}
+		features = append(features, sourceFeatures...)
 	}
 	if len(personAccounts) > 0 {
 		features = append(features, "PersonAccounts")
@@ -462,6 +482,7 @@ var scratchSettingTriggers = []struct {
 	{"industriesSettings", "enableFundraising", false, "FundraisingEnabled"},
 	{"nameSettings", "enableMiddleName", false, "MiddleNameEnabled"},
 	{"nameSettings", "enableNameSuffix", false, "NameSuffixEnabled"},
+	{"orderSettings", "enableOrders", true, "OrdersEnabled"},
 	{"orderSettings", "enableEnhancedCommerceOrders", true, "EnhancedCommerceOrders"},
 	{"orderSettings", "enableReductionOrders", false, "ReductionOrders"},
 	{"territory2Settings", "enableTerritoryManagement2", false, "Territory2"},
@@ -480,7 +501,11 @@ var scratchSettingTriggers = []struct {
 func scratchSettingsFeatures(settings map[string]any) []string {
 	var features []string
 	for _, trigger := range scratchSettingTriggers {
-		if trigger.foldCase && nestedBoolBlockFold(settings, trigger.block, trigger.key) || nestedBool(settings, trigger.block, trigger.key) {
+		enabled := nestedBool(settings, trigger.block, trigger.key)
+		if !enabled && trigger.foldCase {
+			enabled, _ = nestedBoolBlockFold(settings, trigger.block, trigger.key)
+		}
+		if enabled {
 			features = append(features, trigger.feature)
 		}
 	}
@@ -488,15 +513,21 @@ func scratchSettingsFeatures(settings map[string]any) []string {
 }
 
 // nestedBoolBlockFold folds only the captured block name; setting keys remain exact.
-func nestedBoolBlockFold(root map[string]any, block, key string) bool {
+func nestedBoolBlockFold(root map[string]any, block, key string) (bool, bool) {
+	specified := false
 	for name, value := range root {
-		if strings.EqualFold(name, block) {
-			if settings, ok := value.(map[string]any); ok && nestedBool(settings, key) {
-				return true
+		if !strings.EqualFold(name, block) {
+			continue
+		}
+		settings, _ := value.(map[string]any)
+		if enabled, ok := settings[key].(bool); ok {
+			if enabled {
+				return true, true
 			}
+			specified = true
 		}
 	}
-	return false
+	return false, specified
 }
 
 func nestedBool(root map[string]any, path ...string) bool {
@@ -1440,6 +1471,10 @@ func loadManagedPackageDependencies(configured []config.ManagedPackageDependency
 		if dep.ArtifactPath != "" {
 			if err := loadManagedPackageArtifactMetadata(v, dep.ArtifactPath, &projectDep); err != nil {
 				status, code := managedPackageArtifactDiagnostic(err)
+				message := err.Error()
+				if code == "dependency_missing" {
+					message = fmt.Sprintf("managed package %q artifact not found at %q", dep.Namespace, dep.ArtifactPath)
+				}
 				projectDep.Status = status
 				diagnostics = append(diagnostics, DependencyDiagnostic{
 					Namespace:  dep.Namespace,
@@ -1447,7 +1482,7 @@ func loadManagedPackageDependencies(configured []config.ManagedPackageDependency
 					Version:    dep.Version,
 					Status:     status,
 					Code:       code,
-					Message:    err.Error(),
+					Message:    message,
 				})
 				deps = append(deps, projectDep)
 				continue
@@ -1459,7 +1494,7 @@ func loadManagedPackageDependencies(configured []config.ManagedPackageDependency
 		info, err := v.Stat(dep.SourceRoot)
 		if err != nil || !info.IsDir() {
 			projectDep.Status = "missing"
-			message := "managed package dependency source root not found"
+			message := fmt.Sprintf("managed package %q source directory not found at %q", dep.Namespace, dep.SourceRoot)
 			if err != nil && !errors.Is(err, os.ErrNotExist) {
 				message = err.Error()
 			}
@@ -2463,9 +2498,17 @@ func loadSFDXProjectWithInputs(root string, v *inputview.View) (sfdxProject, err
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return sfdxProject{}, err
 	}
+	NormalizeSFDXPackagePaths(cfg.PackageDirectories)
 	cfg.HasManifest = true
 	cfg.manifestDigest = sha256.Sum256(data)
 	return cfg, nil
+}
+
+// NormalizeSFDXPackagePaths converts manifest package path separators to slashes.
+func NormalizeSFDXPackagePaths(dirs []PackageDirectory) {
+	for i := range dirs {
+		dirs[i].Path = strings.ReplaceAll(dirs[i].Path, `\`, "/")
+	}
 }
 
 // PackageRoots returns the absolute, cleaned package directories the loader

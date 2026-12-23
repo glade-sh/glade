@@ -1,0 +1,14 @@
+Saved metric insert boundaries
+
+Salesforce returned 14 compile failures for six istest probes at source
+APIs 62.0, 67.0 and 68.0. The supplied export includes no capture time.
+Each probe consisted of statements. Salesforce rejected the first token
+before any assertion or DML ran. Trigger API and residue are n/a.
+
+The controls in cases.tsv use runnable methods in a plain Developer test.
+Their expected DML results come from the merge base, not from org.tsv.
+The observer and writer use the row API. The relay uses 67.0 between
+two 68.0 frames. Only the sharing control writes with sharing.
+
+The independent saved runtime traces are in
+../historical_lookup_debug/metrics-parent/org.tsv.

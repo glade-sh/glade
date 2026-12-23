@@ -51,7 +51,7 @@ func (s *Server) deployMultipart(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		switch part.FormName() {
-		case "json":
+		case "json", "entity_content":
 			if options != nil {
 				writeSalesforceError(w, errInvalidArgumentType, "duplicate deploy options")
 				return
@@ -78,6 +78,10 @@ func (s *Server) deployMultipart(w http.ResponseWriter, r *http.Request) {
 	checkOnly, err := metadataDeployCheckOnly(options)
 	if err != nil {
 		writeSalesforceError(w, errInvalidArgumentType, err.Error())
+		return
+	}
+	if message := metadataDeployTestRunUnsupported(options); message != "" {
+		writeSalesforceError(w, errUnsupportedFeature, message)
 		return
 	}
 	components, err := readDeployResources(archive)

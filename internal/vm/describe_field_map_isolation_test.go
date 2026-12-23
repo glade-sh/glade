@@ -56,7 +56,10 @@ System.debug(m.get('a') === m.get('u'));
 Map<String,Schema.SObjectField> merged = new Map<String,Schema.SObjectField>(a); merged.putAll(b); merged.put('extra', Account.Name);
 System.debug(merged.size()+' '+a.size()+' '+b.size());
 System.debug(String.valueOf(l).length());`,
-		debug: []string{"3", "true", "false", "true", "249 62 62", "22662"},
+		// The list prints a map it already printed as "(already output)": twice
+		// the 7552 characters of one map, plus 22. A sibling map prints in full.
+		// NATIVE repeated field map in a list internal/apextest/testdata/conformance/collection_display_repeat/org.tsv:2-5 isTest 50.0,62.0,67.0,68.0
+		debug: []string{"3", "true", "false", "true", "249 62 62", "15126"},
 	},
 	"heap": {
 		source: `Integer h0 = Limits.getHeapSize();

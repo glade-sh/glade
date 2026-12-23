@@ -54,9 +54,13 @@ func (vm *VM) orgWithRecordFeed(org *storage.OrgState, objectName string, sharin
 			delete(writableRecords(), id)
 		}
 	}
+	customFeed := strings.HasSuffix(parentName, "__c")
 	project := func(id storage.ID, post, parent storage.Record) {
 		if parent.System.IsDeleted || userID != "" && !vm.userModeRecordVisible(parentName, parent, userID) {
 			return
+		}
+		if customFeed {
+			post = recordFeedCustomPost(post)
 		}
 		post.Object = objectName
 		writableRecords()[id] = post
@@ -184,4 +188,25 @@ func (vm *VM) recordFeedDeleteObject(objectName string, id storage.ID) string {
 		return "FeedItem"
 	}
 	return objectName
+}
+
+// recordFeedCustomPost supplies the values a post has in a custom object's feed
+// when the stored post omits them.
+func recordFeedCustomPost(post storage.Record) storage.Record {
+	out := post
+	out.Fields = make(map[string]storage.Value, len(post.Fields)+3)
+	for name, value := range post.Fields {
+		out.Fields[name] = value
+	}
+	for _, name := range []string{"CommentCount", "LikeCount"} {
+		if _, ok := post.GetField(name); !ok {
+			out.Fields[name] = storage.IntegerValue(0)
+		}
+	}
+	if _, ok := post.GetField("InsertedById"); !ok {
+		if post.System.CreatedByID != "" {
+			out.Fields["InsertedById"] = storage.IDValue(post.System.CreatedByID)
+		}
+	}
+	return out
 }

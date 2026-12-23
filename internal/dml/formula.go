@@ -1221,7 +1221,7 @@ func (p *formulaParser) valueForRecordField(record storage.Record, field string)
 	}
 	namespace := p.resolutionNamespace(p.definition)
 	if field == "$RecordType.Name" || field == "$RecordType.DeveloperName" {
-		return formulaValue{kind: formulaString, text: formulaRecordTypeValue(p.definition, record, field)}
+		return formulaValue{kind: formulaString, text: formulaRecordTypeValue(p.definition, record, field, p.org.FormulaScratchUngrantedRecordTypes())}
 	}
 	if value, ok := p.setupFieldValue(field); ok {
 		return value
@@ -1545,7 +1545,14 @@ func setupCustomSettingRecord(org storage.OrgState, object storage.ObjectState, 
 	return storage.Record{}, false
 }
 
-func formulaRecordTypeValue(definition storage.ObjectDefinition, record storage.Record, field string) string {
+// formulaRecordTypeValue reads $RecordType for the record. Scratch-ungranted
+// record types count as unavailable only when scratchUngranted is set (the
+// reader runs for an Apex chain at a captured API); otherwise they keep their
+// baseline availability.
+func formulaRecordTypeValue(definition storage.ObjectDefinition, record storage.Record, field string, scratchUngranted bool) string {
+	if !scratchUngranted {
+		definition = WithoutScratchUngrantedRecordTypes(definition)
+	}
 	recordTypeID := ""
 	if value, ok := record.GetField("RecordTypeId"); ok {
 		recordTypeID = strings.TrimSpace(workflowValueString(value))

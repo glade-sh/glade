@@ -577,7 +577,10 @@ func TestParseRejectsInvalidIdentifierShapesAndLengths(t *testing.T) {
 			if invalid == nil {
 				t.Fatalf("missing APEXPARSE003 for %q: %#v", tt.ident, file.Diagnostics)
 			}
-			wantMsg := "Invalid identifier: " + tt.ident
+			wantMsg := "Invalid character in identifier: " + tt.ident
+			if tt.ident == longBad {
+				wantMsg = "Identifier name is too long: " + tt.ident
+			}
 			if invalid.Message != wantMsg {
 				t.Fatalf("message = %q, want %q", invalid.Message, wantMsg)
 			}
@@ -615,7 +618,7 @@ func TestParseRejectsInvalidIdentifiersInDeclarationContexts(t *testing.T) {
 			file := parser.ParseSource("Probe.cls", tt.source)
 			found := false
 			for _, diag := range file.Diagnostics {
-				if diag.Code == "APEXPARSE003" && diag.Message == "Invalid identifier: value__name" {
+				if diag.Code == "APEXPARSE003" && diag.Message == "Invalid character in identifier: value__name" {
 					found = true
 					break
 				}

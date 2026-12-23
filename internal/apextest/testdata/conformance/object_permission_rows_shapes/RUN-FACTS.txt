@@ -1,0 +1,15 @@
+capture: object_permission_rows_shapes
+started: 2026-12-19T19:26:31Z
+finished: 2026-12-19T19:27:50Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest
+cases: 1
+sf: @salesforce/cli/2.160.6
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 8 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+source: project/ (synthetic probe; class metadata set to the row's api when replayed)
+probe contract: GridShapeProbeTest runs as the deploying administrator. Each method creates its own user on a deployed custom profile and reads describe flags inside System.runAs. Object flags are isAccessible/isCreateable/isUpdateable/isDeletable; field flags are isAccessible/isCreateable/isUpdateable. GridFacets.typed() prints the GridParcel__c object flags, then Flag__c (Checkbox), Note__c (Text 40), Score__c (Number 18,0) and Name. Methods: privateObject (GridVault__c, sharing model Private: object, Tag__c (Text 40), Name; Grid Observer profile, then GridVaultObject assigned), detailObject (GridLeaf__c, master-detail child of GridParcel__c: object, Mark__c (Checkbox), Name, the master-detail field Parcel__c; Grid Observer profile, then GridLeafObject, which grants CRUD on both objects), extraFields (GridParcel__c Ratio__c (Number 16,2), Motto__c (Text 20 with a default), Due__c (Date); Grid Observer profile, then GridObject), otherObjectProfile (Grid Lister profile, which grants CRUD on GridVault__c only: typed() and the GridVault__c flags), viewAllSet (GridViewAll: CRUD plus View All, no Modify All), readOnlySet (GridReadOnly: read only, no field rows), nestedRunAs (runAs of a GridObject holder inside runAs of a plain Grid Observer user, then the outer user again). Every method fails by design at a final assert carrying its payload.
+scrub: payloads hold booleans and exception type names only; no ids, usernames or org names
+row map: org.tsv:2 api 50.0, org.tsv:3 api 62.0, org.tsv:4 api 67.0, org.tsv:5 api 68.0 (one row per API; the outcome column lists every method)

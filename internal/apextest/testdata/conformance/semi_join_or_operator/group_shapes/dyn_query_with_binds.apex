@@ -1,0 +1,2 @@
+Map<String, Object> binds = new Map<String, Object>{'s' => 'x'};
+try { List<SObject> r = Database.queryWithBinds('SELECT Id FROM Opportunity WHERE (Id IN (SELECT OpportunityId FROM OpportunityContactRole) OR StageName = :s) AND Name != null', binds, AccessLevel.USER_MODE); System.debug('OBS queryWithBinds rows=' + r.size()); } catch (Exception e) { System.debug('OBS queryWithBinds ' + e.getTypeName() + ': ' + e.getMessage()); }

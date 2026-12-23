@@ -1,0 +1,2 @@
+December 2, 2026. Isolated saved Apex tests as the plain Developer administrator at APIs 50 through 68.
+Inventory controls from 99d96d13d0 lookup_shape/historical-rules-controls.tsv. Identities are synthetic.

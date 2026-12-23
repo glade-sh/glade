@@ -370,8 +370,8 @@ func (s *Server) handleToolingQuery(w http.ResponseWriter, r *http.Request, vers
 	}
 	queryText := r.URL.Query().Get("q")
 	query, err := soql.Parse(queryText)
-	if err != nil {
-		writeSalesforceError(w, errMalformedQuery, err.Error())
+	if message, refused := restQuerySyntaxError(queryText, query, err); refused {
+		writeSalesforceError(w, errMalformedQuery, message)
 		return
 	}
 	// Historical Tooling paging admits record queries only. Count readbacks

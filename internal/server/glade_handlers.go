@@ -79,7 +79,8 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			writeSalesforceError(w, errInvalidFixture, err.Error())
 			return
 		}
-		fixture, err := storage.ReadFixture(http.MaxBytesReader(w, r.Body, maxLocalRequestBodyBytes))
+		body := http.MaxBytesReader(w, r.Body, maxFixtureRequestBodyBytes)
+		fixture, err := storage.ReadFixture(body)
 		if err != nil {
 			if writeRequestBodyLimitError(w, err) {
 				return
@@ -95,6 +96,14 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 		next, err := s.prepareFixtureLoad(mode, fixture)
 		if err != nil {
 			writeSalesforceError(w, errInvalidFixture, err.Error())
+			return
+		}
+		// The decoder stops after the first JSON value. Read the rest so that
+		// an oversized body is rejected before anything is applied.
+		if _, err := io.Copy(io.Discard, body); err != nil {
+			if !writeRequestBodyLimitError(w, err) {
+				writeSalesforceError(w, errMalformedJSON, err.Error())
+			}
 			return
 		}
 		if err := s.commitOrg(next); err != nil {

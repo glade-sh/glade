@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"crypto/sha256"
 	"encoding/xml"
 	"fmt"
 	"hash/fnv"
@@ -8,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync/atomic"
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apexcov"
@@ -16,7 +18,6 @@ import (
 	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
-	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -34,6 +35,8 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 	sourceMembers := sourceBackedRuntimeMemberSignatures(index.Types)
 	methodsByClass := projectMethodsByClass(methods)
 	savedClassLines := make(map[string]map[string]int)
+	innerNames := innerTypeNamesOf(index.Types)
+	parsedClassLines := parseSavedClassLines(index.Types, include, sources)
 	initializerUnits := make(map[string]string)
 	separateInitializers := make(map[string]bool)
 	for _, typ := range index.Types {
@@ -86,6 +89,9 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 				if member.Kind == apexast.DeclarationConstructor && !sourceBackedRuntimeMemberProvided(sourceMembers, typ, member) {
 					class.Constructors = append(class.Constructors, artifactUnsupportedConstructor(typ, member))
 				}
+				if typ.Kind == apexast.DeclarationEnum && member.Kind == apexast.DeclarationField {
+					class.EnumValues = append(class.EnumValues, member.Name)
+				}
 			}
 			out = append(out, class)
 			continue
@@ -114,7 +120,7 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 			Methods:         make(map[string]vm.Method),
 		}
 		if typ.Kind == apexast.DeclarationClass {
-			class.SetSavedHeapLineBytes(savedClassHeapLineBytes(typ, source, savedClassLines))
+			class.SetSavedHeapLineBytes(savedClassHeapLineBytes(typ, source, savedClassLines, parsedClassLines) + innerNames.size(typ))
 		}
 		superClass := typ.SuperClass
 		interfaces := append([]string(nil), typ.Interfaces...)
@@ -212,25 +218,117 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 	return out
 }
 
+// innerTypeNames is the heap a loaded class holds for the types it declares:
+// their names, joined by commas.
+type innerTypeNames map[string]int
+
+func innerTypeNameKey(owner, file string) string { return strings.ToLower(owner) + "\x00" + file }
+
+func innerTypeNamesOf(types []typesys.TypeSymbol) innerTypeNames {
+	names := make(innerTypeNames)
+	for i := range types {
+		if typ := &types[i]; typ.OwnerName != "" && typ.SourceBacked {
+			names[innerTypeNameKey(typ.OwnerName, typ.File)] += len(typ.LocalName) + 1
+		}
+	}
+	return names
+}
+
+func (names innerTypeNames) size(typ typesys.TypeSymbol) int {
+	return max(names[innerTypeNameKey(typ.Name, typ.File)]-1, 0)
+}
+
 // For ordinary single-line signatures the type index already gives the exact
 // name line. Parse the file once for test bodies or multiline declarations.
-func savedClassHeapLineBytes(typ typesys.TypeSymbol, source string, byFile map[string]map[string]int) int {
+func savedClassHeapLineBytes(typ typesys.TypeSymbol, source string, byFile, parsed map[string]map[string]int) int {
 	if lines, ok := byFile[typ.File]; ok {
 		return lines[strings.ToLower(typ.Name)]
 	}
+	declarations, indexed := indexedClassLines(typ)
+	if !indexed {
+		lines, ok := parsed[typ.File]
+		if !ok {
+			lines = apexcov.SavedClassLineBytes(typ.File, source)
+		}
+		byFile[typ.File] = lines
+		return lines[strings.ToLower(typ.Name)]
+	}
+	return apexcov.SavedLineListBytes(declarations)
+}
+
+// indexedClassLines returns the declaration lines the type index gives for a
+// class. It reports false when the source has to be parsed for them.
+func indexedClassLines(typ typesys.TypeSymbol) (map[int]struct{}, bool) {
 	declarations := make(map[int]struct{})
 	for _, member := range typ.Members {
 		if !member.HasBody || (member.Kind != apexast.DeclarationMethod && member.Kind != apexast.DeclarationConstructor) {
 			continue
 		}
 		if member.IsTest || member.BodyRange == nil || member.Range.Start.Line != member.BodyRange.Start.Line {
-			lines := apexcov.SavedClassLineBytes(typ.File, source)
-			byFile[typ.File] = lines
-			return lines[strings.ToLower(typ.Name)]
+			return nil, false
 		}
 		declarations[member.Range.Start.Line] = struct{}{}
 	}
-	return apexcov.SavedLineListBytes(declarations)
+	return declarations, true
+}
+
+// savedClassLineParses counts the files parsed for their line sizes. Tests use
+// it to prove that a start takes unchanged files from the last one.
+var savedClassLineParses atomic.Int64
+
+// parseSavedClassLines parses the files savedClassHeapLineBytes needs, on all
+// build workers. Nearly every test class is among them, and one after the
+// other they held up the start of a run for seconds in a large project. A run
+// that may use caches parses only what no earlier run has.
+func parseSavedClassLines(types []typesys.TypeSymbol, include func(typesys.TypeSymbol) bool, sources *sourceCache) map[string]map[string]int {
+	var files []string
+	seen := make(map[string]bool)
+	for _, typ := range types {
+		if typ.Kind != apexast.DeclarationClass || seen[typ.File] || !typ.HasSourceSnapshot() || include != nil && !include(typ) {
+			continue
+		}
+		if _, indexed := indexedClassLines(typ); !indexed {
+			seen[typ.File] = true
+			files = append(files, typ.File)
+		}
+	}
+	lines := make([]map[string]int, len(files))
+	digests := make([][sha256.Size]byte, len(files))
+	var kept savedClassLinesByDigest
+	if sources.savedClassLinesRoot != "" && len(files) != 0 {
+		kept = loadSavedClassLines(sources.savedClassLinesRoot)
+	}
+	var parses atomic.Int64
+	runRuntimeBuildJobs(len(files), sources.build, "saved_class_lines", func(i int) {
+		source, err := sources.read(files[i])
+		if err != nil {
+			return
+		}
+		digests[i] = sha256.Sum256([]byte(source)) // precheck:allow cache key of a parse result; no behavior depends on it
+		if known, ok := kept[digests[i]]; ok {
+			lines[i] = known
+			return
+		}
+		parses.Add(1)
+		lines[i] = apexcov.SavedClassLineBytes(files[i], source)
+	})
+	savedClassLineParses.Add(parses.Load())
+	if sources.savedClassLinesRoot != "" && include == nil && parses.Load() != 0 {
+		current := make(savedClassLinesByDigest, len(files))
+		for i := range files {
+			if lines[i] != nil {
+				current[digests[i]] = lines[i]
+			}
+		}
+		storeSavedClassLines(sources.savedClassLinesRoot, current)
+	}
+	parsed := make(map[string]map[string]int, len(files))
+	for i, file := range files {
+		if lines[i] != nil {
+			parsed[file] = lines[i]
+		}
+	}
+	return parsed
 }
 
 func compileProjectMethods(index typesys.Index, caches ...*sourceCache) map[string]vm.Method {
@@ -248,7 +346,6 @@ func compileProjectMethodsWhere(index typesys.Index, include func(typesys.TypeSy
 		Source     string
 		APIVersion string
 		Dependency bool
-		Approve    func() map[int]bool
 	}
 	type methodCompileResult struct {
 		Key    string
@@ -321,7 +418,6 @@ func compileProjectMethodsWhere(index typesys.Index, include func(typesys.TypeSy
 				Source:     source,
 				APIVersion: runtimeTypeAPIVersion(typ, sources),
 				Dependency: typ.Dependency,
-				Approve:    namedPrefixApprovals(index, typ, member, source),
 			})
 		}
 	}
@@ -341,7 +437,7 @@ func compileProjectMethodsWhere(index typesys.Index, include func(typesys.TypeSy
 			}
 			return
 		}
-		method, err := compileProjectMethod(job.ClassName, member.Name, member.Type, member.Modifiers, job.File, member.Range, member.BodyRange, job.Source, job.APIVersion, job.Approve)
+		method, err := compileProjectMethod(job.ClassName, member.Name, member.Type, member.Modifiers, job.File, member.Range, member.BodyRange, job.Source, job.APIVersion)
 		if err != nil {
 			if unsupported, ok := unsupportedProjectMethod(job.ClassName, member.Name, member.Type, member.Modifiers, job.File, member.Range, job.Source, err); ok {
 				unsupported.Dependency = job.Dependency
@@ -397,7 +493,7 @@ const capturedPackageNoLocalBody = "captured package member has no local body; a
 func artifactMethodParams(params []apexast.Parameter) []vm.Param {
 	out := make([]vm.Param, 0, len(params))
 	for _, param := range params {
-		out = append(out, vm.Param{Name: param.Name, Type: param.Type})
+		out = append(out, vm.Param{Name: param.Name, Type: param.Type, Final: hasModifier(param.Modifiers, "final")})
 	}
 	return out
 }
@@ -537,7 +633,7 @@ func compileProjectTriggers(index typesys.Index, caches ...*sourceCache) ([]vm.T
 			errs = append(errs, err)
 			continue
 		}
-		program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: trigger.EffectiveAPIVersion, Trigger: true})
+		program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: trigger.EffectiveAPIVersion, Trigger: true, PrefixStatementCandidates: true, TrimmedLines: trimmedBodyLines(source)})
 		if err != nil {
 			errs = append(errs, err)
 			continue
@@ -647,7 +743,10 @@ func personAccountRecordTypeLabels(org storage.OrgState) map[string]bool {
 }
 
 func applyProjectReferencedRecordTypes(org *storage.OrgState, p project.Project, personLabels map[string]bool, caches ...*sourceCache) {
-	if org == nil {
+	// A plain org has the record types this project declares and no others.
+	//
+	// NATIVE plain_developer_record_types internal/apextest/testdata/conformance/plain_developer_record_types/org.tsv istest 50.0-68.0
+	if org == nil || project.PlainDeveloperOrgHasNoNamespace(p) {
 		return
 	}
 	for _, ref := range projectReferencedRecordTypes(p, caches...) {
@@ -738,6 +837,9 @@ func applyProjectDataRelationshipReferences(org *storage.OrgState, p project.Pro
 func ApplyProjectProfileMetadata(org *storage.OrgState, p project.Project, objects []schema.Object) error {
 	cache := make(map[string]permissionSetMetadataCacheEntry)
 	if org != nil {
+		if err := validateProjectRecordTypeParents(p, org.Features); err != nil {
+			return err
+		}
 		if err := validateProjectPersonRecordTypes(org, p, objects, org.HasFeature("PersonAccounts"), p.ReadFile, cache); err != nil {
 			return err
 		}
@@ -1155,6 +1257,10 @@ func applyProjectProfileRecords(org *storage.OrgState, p project.Project, permis
 	fieldState := org.Objects["FieldPermissions"]
 	objectPermissionKeys := objectPermissionRecordKeys(objectState)
 	fieldPermissionKeys := fieldPermissionRecordKeys(fieldState)
+	// The rows the org held before this deploy; fieldPermissionKeys also gains
+	// the rows the deploy adds.
+	preDeployFieldKeys := fieldPermissionRecordKeys(fieldState)
+	deployedObjectKeys := map[string]bool{}
 	org.IDSequences = generator.Sequences
 	org.Objects["Profile"] = state
 	for _, file := range p.ProfileFiles {
@@ -1171,6 +1277,8 @@ func applyProjectProfileRecords(org *storage.OrgState, p project.Project, permis
 			applyProjectSecurityEntityGrants(org, p, parentID, metadata, &generator)
 			applyProjectProfileLicense(org, profileID, metadata.UserLicense, &generator)
 			applyProjectProfileUserPermissions(org, profileID, metadata.UserPermissions)
+			replaceShippedProfileFieldPermissions(org, name, string(parentID), metadata, preDeployFieldKeys)
+			replaceShippedProfileObjectPermissions(org, name, parentID, metadata, objectPermissionKeys, deployedObjectKeys)
 		}
 		applyProjectPermissionSetMetadataPermissions(p.ReadFile, org, file, string(parentID), &generator, objectPermissionKeys, fieldPermissionKeys, permissionSetMetadataCache)
 		if metadata, ok := readPermissionSetMetadata(p.ReadFile, file, permissionSetMetadataCache); ok {
@@ -1180,37 +1288,110 @@ func applyProjectProfileRecords(org *storage.OrgState, p project.Project, permis
 	org.IDSequences = generator.Sequences
 }
 
-// licenseDefaultObjectPermissions are the ObjectPermissions rows a deployed
-// profile owns from its user license alone, whatever the profile file lists
-// (custom_profile_unlisted_object_access, API 62.0 and 67.0). A row the
-// profile file lists is never replaced.
-var licenseDefaultObjectPermissions = map[string][]struct {
-	object                   string
-	read, create, edit, drop bool
-}{
-	"salesforce platform": {
-		{"Account", true, true, true, true}, {"AuthorizationForm", true, true, true, true},
-		{"AuthorizationFormDataUse", true, true, true, true}, {"AuthorizationFormText", true, true, true, true},
-		{"BusinessBrand", true, true, true, true}, {"CommSubscription", true, true, true, true},
-		{"CommSubscriptionChannelType", true, true, true, true}, {"CommSubscriptionTiming", true, true, true, true},
-		{"Contact", true, true, true, true}, {"ContactPointEmail", true, true, true, true},
-		{"ContactPointPhone", true, true, true, true}, {"ContactPointTypeConsent", true, false, true, false},
-		{"Customer", true, true, true, true}, {"DandBCompany", true, false, false, false},
-		{"DataUseLegalBasis", true, true, true, true}, {"DataUsePurpose", true, true, true, true},
-		{"Document", true, true, true, true}, {"EngagementChannelType", true, true, true, true},
-		{"Idea", true, true, false, false}, {"Individual", true, true, true, true},
-		{"PartyConsent", true, false, true, false}, {"PushTopic", true, true, true, true},
-		{"Seller", true, true, true, true}, {"StreamingChannel", true, true, true, true},
-		{"UserDefinedLabel", true, true, true, true}, {"UserExternalCredential", true, true, true, true},
-	},
-	"salesforce": {
-		{"ContractLineItem", true, false, false, false}, {"QuickText", true, false, false, false},
-		{"ServiceContract", true, false, false, false},
-	},
+// replaceShippedProfileFieldPermissions applies a deployed shipped profile's
+// field permissions to the rows its profile-owned set already held before the
+// deploy. A readable field keeps its row with the deployed flags. A field that
+// is neither readable nor editable loses its row. Native
+// deployed_profile_field_permissions rows (APIs 50.0, 62.0, 68.0): Contract
+// Manager Account.Phone and Standard User Account.Fax deployed readable, not
+// editable, list 10 and runAs reads 100; Marketing User Contact.Title deployed
+// not readable lists no row for the profile's set and runAs reads 000.
+//
+// A System Administrator entry neither readable nor editable keeps the row
+// and its seeded flags: the profile's only owned set still lists Contact.Title
+// 11 (standard_profile_admin_field_row_owner, anonymous, APIs 50.0, 62.0,
+// 68.0). The entry is recorded instead, and the running administrator's
+// @IsTest describe reads it as 000 (standard_profile_field_reseed_edges and
+// standard_profile_field_reseed_flags, APIs 50.0, 62.0, 68.0).
+//
+// Not captured, so left at merge base (the existing row wins): a System
+// Administrator entry that is readable, profiles the seed does not ship, rows
+// the deploy itself added, and a field deployed editable but not readable.
+func replaceShippedProfileFieldPermissions(org *storage.OrgState, profileName, parentID string, metadata permissionSetMetadata, preDeployFieldKeys map[string]bool) {
+	if org == nil || parentID == "" || len(metadata.FieldPermissions) == 0 {
+		return
+	}
+	administrator := profileName == "System Administrator"
+	if _, shipped := storage.SeededProfilePermissions(profileName); !shipped {
+		return
+	}
+	type deployed struct{ read, edit bool }
+	replace := map[string]deployed{}
+	administratorSeen := map[string]bool{}
+	for _, permission := range metadata.FieldPermissions {
+		fieldName := strings.TrimSpace(permission.Field)
+		objectName := fieldPermissionObjectName(fieldName)
+		key := fieldPermissionRecordKey(parentID, objectName, fieldName)
+		if objectName != "" && preDeployFieldKeys[key] {
+			storage.RecordDeployedProfileFields(org, storage.ID(parentID), objectName)
+		}
+		if administrator {
+			// Only the first Admin entry for a field counts, and only when it is
+			// neither readable nor editable.
+			if objectName == "" || !preDeployFieldKeys[key] || administratorSeen[key] {
+				continue
+			}
+			administratorSeen[key] = true
+			if !permission.Readable && !permission.Editable {
+				storage.RecordDeployedProfileFieldDenial(org, profileName, objectName, fieldName[len(objectName)+1:])
+			}
+			continue
+		}
+		if _, listed := replace[key]; listed || objectName == "" || !preDeployFieldKeys[key] || (!permission.Readable && permission.Editable) {
+			// The first entry for a field wins, as it does for new rows.
+			continue
+		}
+		replace[key] = deployed{read: permission.Readable, edit: permission.Editable}
+	}
+	if len(replace) == 0 {
+		return
+	}
+	state, _ := storage.EnsureMutableObjectRecords(org, "FieldPermissions")
+	for id, record := range state.Records {
+		parent, hasParent := record.GetField("ParentId")
+		objectValue, hasObject := record.GetField("SObjectType")
+		fieldValue, hasField := record.GetField("Field")
+		if !hasParent || !hasObject || !hasField {
+			continue
+		}
+		key := fieldPermissionRecordKey(storageRecordKeyText(parent), storageRecordKeyText(objectValue), storageRecordKeyText(fieldValue))
+		grant, ok := replace[key]
+		if !ok {
+			continue
+		}
+		if !grant.read {
+			state.DeleteRecord(id)
+			continue
+		}
+		record = record.Clone()
+		record.Fields["PermissionsRead"] = storage.BooleanValue(true)
+		record.Fields["PermissionsEdit"] = storage.BooleanValue(grant.edit)
+		state.PutRecord(id, record)
+	}
+	org.Objects["FieldPermissions"] = *state
+}
+
+// replaceShippedProfileObjectPermissions lets the object permissions a deployed
+// shipped profile lists win over the stock rows of its set. An object the file
+// does not list keeps its stock row. seen holds the objects earlier files of the
+// profile list: the first entry wins, as it does for new rows.
+func replaceShippedProfileObjectPermissions(org *storage.OrgState, profileName string, setID storage.ID, metadata permissionSetMetadata, objectPermissionKeys, seen map[string]bool) {
+	for _, permission := range metadata.ObjectPermission {
+		objectName := strings.TrimSpace(permission.Object)
+		key := objectPermissionRecordKey(string(setID), objectName)
+		if key == "" || seen[key] {
+			continue
+		}
+		seen[key] = true
+		if storage.DeployProfileObjectPermission(org, profileName, setID, objectName, [6]bool{permission.AllowRead, permission.AllowCreate,
+			permission.AllowEdit, permission.AllowDelete, permission.ViewAllRecords, permission.ModifyAllRecords}) {
+			objectPermissionKeys[key] = true // The row is there, or left out.
+		}
+	}
 }
 
 func applyProjectProfileLicenseObjectPermissions(org *storage.OrgState, parentID, licenseName string, generator *storage.IDGenerator, objectPermissionKeys map[string]bool) {
-	rows := licenseDefaultObjectPermissions[strings.ToLower(strings.TrimSpace(licenseName))]
+	rows := storage.LicenseDefaultObjectPermissions(licenseName)
 	if org == nil || len(rows) == 0 || generator == nil || strings.TrimSpace(parentID) == "" {
 		return
 	}
@@ -1220,7 +1401,7 @@ func applyProjectProfileLicenseObjectPermissions(org *storage.OrgState, parentID
 		state.SetRecords(make(map[storage.ID]storage.Record))
 	}
 	for _, row := range rows {
-		key := objectPermissionRecordKey(parentID, row.object)
+		key := objectPermissionRecordKey(parentID, row.Object)
 		if key == "" || objectPermissionKeys[key] {
 			continue
 		}
@@ -1229,9 +1410,9 @@ func applyProjectProfileLicenseObjectPermissions(org *storage.OrgState, parentID
 			continue
 		}
 		state.PutRecord(id, storage.Record{ID: id, Object: "ObjectPermissions", Fields: map[string]storage.Value{
-			"ParentId": storage.IDValue(storage.ID(parentID)), "SobjectType": storage.StringValue(row.object),
-			"PermissionsRead": storage.BooleanValue(row.read), "PermissionsCreate": storage.BooleanValue(row.create),
-			"PermissionsEdit": storage.BooleanValue(row.edit), "PermissionsDelete": storage.BooleanValue(row.drop),
+			"ParentId": storage.IDValue(storage.ID(parentID)), "SobjectType": storage.StringValue(row.Object),
+			"PermissionsRead": storage.BooleanValue(row.Read), "PermissionsCreate": storage.BooleanValue(row.Create),
+			"PermissionsEdit": storage.BooleanValue(row.Edit), "PermissionsDelete": storage.BooleanValue(row.Delete),
 			"PermissionsViewAllRecords": storage.BooleanValue(false), "PermissionsModifyAllRecords": storage.BooleanValue(false),
 		}})
 		objectPermissionKeys[key] = true
@@ -1457,9 +1638,7 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 		metadata, metadataOK := readPermissionSetMetadata(readMetadata, file, permissionSetMetadataCache)
 		if metadataOK {
 			setMetadata = seedPermissionSetRecordTypeGrants(setMetadata, org, p, "", id, metadata.RecordTypeVisibilities)
-			if p.Namespace == "" {
-				applyProjectSecurityEntityGrants(org, p, id, metadata, &generator)
-			}
+			applyProjectSecurityEntityGrants(org, p, id, metadata, &generator)
 			customPermissions := permissionSetCustomPermissionValues(metadata)
 			if len(customPermissions) > 0 {
 				record := state.Records[id]
@@ -1477,6 +1656,10 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 				record.Fields = make(map[string]storage.Value)
 			}
 			setUserPermissionFields(state.Definition, record.Fields, metadata.UserPermissions)
+			record.Fields["HasActivationRequired"] = storage.BooleanValue(metadata.HasActivationRequired)
+			if metadata.HasActivationRequired {
+				record.Fields["Type"] = storage.StringValue("Session")
+			}
 			state.PutRecord(id, record)
 		}
 		applyProjectPermissionSetMetadataPermissions(readMetadata, org, file, string(id), &generator, objectPermissionKeys, fieldPermissionKeys, permissionSetMetadataCache)
@@ -1577,6 +1760,7 @@ func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, na
 		if ok {
 			setMetadata = seedPermissionSetRecordTypeGrants(setMetadata, org, dep, namespace, id, metadata.RecordTypeVisibilities)
 			applyPermissionSetObjectFieldGrants(org, metadata, string(id), &generator, objectPermissionKeys, fieldPermissionKeys, installedName)
+			applyProjectCustomEntityGrants(org, id, metadata, installedName, &generator)
 			if grants := permissionSetCustomPermissionValues(metadata); len(grants) > 0 {
 				fields["CustomPermissions"] = storage.ListValue(grants...)
 				pendingGrants = append(pendingGrants, pendingGrant{id, grants})
@@ -1836,7 +2020,8 @@ func applyProjectPermissionSetGroupRecords(org *storage.OrgState, p project.Proj
 	for _, file := range p.PermissionSetGroupFiles {
 		name := metadataNameFromPath(file, ".permissionsetgroup-meta.xml", ".permissionsetgroup")
 		var metadata struct {
-			Label string `xml:"label"`
+			Label                 string `xml:"label"`
+			HasActivationRequired bool   `xml:"hasActivationRequired"`
 		}
 		data, err := readFile(file)
 		if err != nil || xml.Unmarshal(data, &metadata) != nil {
@@ -1866,6 +2051,9 @@ func applyProjectPermissionSetGroupRecords(org *storage.OrgState, p project.Proj
 				},
 			})
 		}
+		group := state.Records[id].Clone()
+		group.Fields["HasActivationRequired"] = storage.BooleanValue(metadata.HasActivationRequired)
+		state.PutRecord(id, group)
 		if recordFieldExists(permissionSets, "PermissionSetGroupId", string(id)) {
 			continue
 		}
@@ -1891,31 +2079,7 @@ func applyProjectPermissionSetGroupRecords(org *storage.OrgState, p project.Proj
 	org.Objects["PermissionSet"] = permissionSets
 }
 
-// namedPrefixApprovals asks semantic analysis which ++/-- prefix candidates in
-// a class method a captured rule covers, including transient
-// parameter and final-field samples. Uncaptured statements keep the name path.
-func namedPrefixApprovals(index typesys.Index, typ typesys.TypeSymbol, member typesys.MemberSymbol, source string) func() map[int]bool {
-	if typ.Kind != apexast.DeclarationClass {
-		return nil
-	}
-	return func() map[int]bool { return sema.ApprovedPrefixStatements(index, typ, member, source) }
-}
-
-// approvedBodyOffsets maps approved source offsets into the compiled body, which
-// pads the text before the body to keep line and column positions.
-func approvedBodyOffsets(approved map[int]bool, body string, bodyRange *diagnostic.Range) map[int]bool {
-	pad := len(body) - (bodyRange.End.Offset - 1 - (bodyRange.Start.Offset + 1))
-	offsets := make(map[int]bool, len(approved))
-	for offset := range approved {
-		offsets[pad+offset-(bodyRange.Start.Offset+1)] = true
-	}
-	return offsets
-}
-
-// compileProjectMethod lowers a method body by the name path. A body the name
-// path cannot lower is lowered again with only the prefix statements approve
-// returns; if that also fails, the name-path error stands.
-func compileProjectMethod(className, methodName, returnType string, modifiers []string, file string, r diagnostic.Range, bodyRange *diagnostic.Range, source, apiVersion string, approve func() map[int]bool) (vm.Method, error) {
+func compileProjectMethod(className, methodName, returnType string, modifiers []string, file string, r diagnostic.Range, bodyRange *diagnostic.Range, source, apiVersion string) (vm.Method, error) {
 	methodSource, err := extractMethodSource(source, r)
 	if err != nil {
 		return vm.Method{}, err
@@ -1928,19 +2092,7 @@ func compileProjectMethod(className, methodName, returnType string, modifiers []
 	if err != nil {
 		return vm.Method{}, err
 	}
-	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion})
-	if err != nil && approve != nil {
-		// Ask semantic analysis only when the prefix candidates are what the
-		// name path cannot lower.
-		if _, candidateErr := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{PrefixStatementCandidates: true}); candidateErr != nil {
-			return vm.Method{}, err
-		}
-		if approved := approve(); len(approved) > 0 {
-			if lowered, loweredErr := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion, ApprovedPrefixStatements: approvedBodyOffsets(approved, body, bodyRange)}); loweredErr == nil {
-				program, err = lowered, nil
-			}
-		}
-	}
+	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion, PrefixStatementCandidates: true, TrimmedLines: trimmedBodyLines(source)})
 	if err != nil {
 		return vm.Method{}, err
 	}
@@ -1972,7 +2124,7 @@ func compileProjectConstructor(className, file string, r diagnostic.Range, bodyR
 	if err != nil {
 		return vm.Method{}, err
 	}
-	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion})
+	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion, PrefixStatementCandidates: true, TrimmedLines: trimmedBodyLines(source)})
 	if err != nil {
 		return vm.Method{}, err
 	}
@@ -1994,7 +2146,7 @@ func compileProjectInitializer(className, file string, r diagnostic.Range, bodyR
 	if err != nil {
 		return vm.Method{}, err
 	}
-	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion})
+	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion, PrefixStatementCandidates: true, TrimmedLines: trimmedBodyLines(source)})
 	if err != nil {
 		return vm.Method{}, err
 	}

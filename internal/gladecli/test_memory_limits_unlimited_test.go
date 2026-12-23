@@ -20,6 +20,7 @@ var testMemoryLimitPolicies = []testMemoryLimitPolicy{
 }
 
 func TestApplyTestMemoryLimitsEffectiveLimitRoutes(t *testing.T) {
+	useTestMemoryBudget(t, 8<<30)
 	for _, policy := range []testMemoryLimitPolicy{
 		{"default_from_unlimited", "", math.MaxInt64, -1},
 		{"finite", "2GiB", 2 << 30, -1},

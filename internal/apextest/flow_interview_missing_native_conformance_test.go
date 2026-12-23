@@ -57,8 +57,8 @@ func TestFlowInterviewMissingNativeConformance(t *testing.T) {
 				writeFile(t, filepath.Join(root, "force-app/main/default/classes/FlowFormAnon.cls-meta.xml"), fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
 			} else {
 				source, err = os.ReadFile(filepath.Join(fixture, state+"_"+form+".cls.txt"))
-				writeFile(t, filepath.Join(root, "force-app/main/default/classes/FlowForm.cls"), string(source))
-				writeFile(t, filepath.Join(root, "force-app/main/default/classes/FlowForm.cls-meta.xml"), fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
+				writeFile(t, filepath.Join(root, "force-app/main/default/classes/FlowForm_"+form+".cls"), string(source))
+				writeFile(t, filepath.Join(root, "force-app/main/default/classes/FlowForm_"+form+".cls-meta.xml"), fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
 			}
 			if err != nil {
 				t.Fatal(err)

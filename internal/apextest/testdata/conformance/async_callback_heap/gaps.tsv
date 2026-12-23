@@ -1,0 +1,148 @@
+capture	class	method	apis	glade	reason
+1	T6H34T	run	50,62,66,67,68	,,,,	Salesforce runs this job (left pending, or from System.scheduleBatch); Glade does not deliver it
+1	T6H40T	run	50,62,66,67,68	,,,,	Salesforce runs this job (left pending, or from System.scheduleBatch); Glade does not deliver it
+2	T6L1	mrand	50,62,66,67,68	991,991,991,996,996	the Math class is loaded on first use; not modelled
+2	T6L1	pat	50,62,66,67,68	991,991,991,996,996	Pattern and Matcher objects; not modelled
+2	T6L3	after	50,62,66,67,68	1116,1116,1116,1121,1121	reading in the test body around a batch start
+2	T6L3	beforestop	50,62,66,67,68	1110,1110,1110,1115,1115	reading in the test body around a batch start
+2	T6L3	ibtz	50,62,66,67,68	1319,1319,1319,1319,1319	the TimeZone result is counted too high
+2	T6L3	iqtz	50,62,66,67,68	1268,1268,1268,1268,1268	the TimeZone result is counted too high
+2	T6L3	istz	50,62,66,67,68	1266,1266,1266,1266,1266	the TimeZone result is counted too high
+2	T6L3	pbmabs	50,62,66,67,68	1193,1193,1193,1193,1193	the Math class is loaded on first use; not modelled
+2	T6L3	pinmabs	50,62,66,67,68	1193,1193,1193,1193,1193	the Math class is loaded on first use; not modelled
+2	T6L3	psmabs	50,62,66,67,68	1140,1140,1140,1140,1140	the Math class is loaded on first use; not modelled
+2	T6L3	sb	50,62,66,67,68	,,,,	Salesforce runs this job (left pending, or from System.scheduleBatch); Glade does not deliver it
+2	T6L3	schbefore	50,62,66,67,68	1110,1110,1110,1115,1115	the instance-call sample before a schedule
+6	T6Ti	lstit	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6Ti	lstnt	50,62,66,67,68	184,184,184,189,189	list literal or list element receiver; not modelled
+6	T6Ti	lstot	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6Ti	lstwt	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6Tn	lstit	50,62,66,67,68	184,184,184,189,189	list literal or list element receiver; not modelled
+6	T6Tn	lstnt	50,62,66,67,68	179,179,179,189,189	list literal or list element receiver; not modelled
+6	T6Tn	lstot	50,62,66,67,68	184,184,184,189,189	list literal or list element receiver; not modelled
+6	T6Tn	lstwt	50,62,66,67,68	184,184,184,189,189	list literal or list element receiver; not modelled
+6	T6To	lstit	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6To	lstnt	50,62,66,67,68	184,184,184,189,189	list literal or list element receiver; not modelled
+6	T6To	lstot	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6To	lstwt	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6Tw	lstit	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6Tw	lstnt	50,62,66,67,68	184,184,184,189,189	list literal or list element receiver; not modelled
+6	T6Tw	lstot	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+6	T6Tw	lstwt	50,62,66,67,68	189,189,189,189,189	list literal or list element receiver; not modelled
+7	T6L2	addt	50,62,66,67,68	1233,1233,1233,1233,1233	the size of the batch scope collection
+7	T6L2	lst	50,62,66,67,68	1251,1251,1251,1251,1251	list literal or list element receiver; not modelled
+7	T6L2	mpt	50,62,66,67,68	1250,1250,1250,1250,1250	the size of the batch scope collection
+7	T6L2	qapt	50,62,66,67,68	1330,1330,1330,1330,1330	the size of the batch scope collection
+8	T6L4	reci2t	50,62,66,67,68	216,216,216,221,221	DML and constructed records are counted too low
+8	T6L4	recst	50,62,66,67,68	230,230,230,235,235	DML and constructed records are counted too high
+8	T6L5	b2lt	50,62,66,67,68	405,405,405,405,405	an Id and an Integer passed together
+8	T6L5	fsbt	50,62,66,67,68	,,,,	Salesforce runs this job (left pending, or from System.scheduleBatch); Glade does not deliver it
+8	T6L5	q2lt	50,62,66,67,68	354,354,354,354,354	an Id and an Integer passed together
+8	T6L5	qsbt	50,62,66,67,68	,,,,	Salesforce runs this job (left pending, or from System.scheduleBatch); Glade does not deliver it
+8	T6L5	s2lt	50,62,66,67,68	352,352,352,352,352	an Id and an Integer passed together
+8	T6L5	snnt	50,62,66,67,68	,,,,	Salesforce runs this job (left pending, or from System.scheduleBatch); Glade does not deliver it
+8	T6L5	x2lt	50,62,66,67,68	417,417,417,417,417	an Id and an Integer passed together
+8	T6L6	sbxt	50,62,66,67,68	,,,,	Salesforce runs this job (left pending, or from System.scheduleBatch); Glade does not deliver it
+10	T6L7	abrtx	50,62,66	176,176,176	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	alvx	50,62,66	341,341,341	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	dbalx	50,62,66	212,212,212	DML and constructed records are counted too low
+10	T6L7	dbasx	50,62,66	212,212,212	DML and constructed records are counted too low
+10	T6L7	dbaux	50,62,66	212,212,212	DML and constructed records are counted too low
+10	T6L7	dbdox	50,62,66	605,605,605	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	dbqalx	50,62,66	175,175,175	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	debx	50,62,66	175,175,175	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	domdx	50,62,66	187,187,187	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	dsx	50,62,66	247,247,247	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	ebatx	50,62,66	176,176,176	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	exctx	50,62,66	175,175,175	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	excx	50,62,66	233,233,233	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	exqx	50,62,66	183,183,183	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	futrx	50,62,66	176,176,176	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	hreqx	50,62,66	262,262,262	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	hresx	50,62,66	234,234,234	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	httpx	50,62,66	179,179,179	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	jgenx	50,62,66	175,175,175	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	jparx	50,62,66	175,175,175	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	locax	50,62,66	228,228,228	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	mailx	50,62,66	774,774,774	DML and constructed records are counted too high
+10	T6L7	mceilx	50,62,66	175,175,175	the Math class is loaded on first use; not modelled
+10	T6L7	mrndx	50,62,66	175,175,175	the Math class is loaded on first use; not modelled
+10	T6L7	msqrtx	50,62,66	175,175,175	the Math class is loaded on first use; not modelled
+10	T6L7	patcx	50,62,66	175,175,175	Pattern and Matcher objects; not modelled
+10	T6L7	patmx	50,62,66	175,175,175	Pattern and Matcher objects; not modelled
+10	T6L7	qdepx	50,62,66	176,176,176	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	rnd2x	50,62,66	262,262,262	the Math class is loaded on first use; not modelled
+10	T6L7	schbx	50,62,66	176,176,176	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	schx	50,62,66	176,176,176	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	stripx	50,62,66	188,188,188	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	svprx	50,62,66	189,189,189	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	tclsx	50,62,66	179,179,179	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	tsetx	50,62,66	176,176,176	the platform class used is loaded on first use, or its result size differs; not modelled
+10	T6L7	xmlrx	50,62,66	293,293,293	the platform class used is loaded on first use, or its result size differs; not modelled
+12	T6KT	kjst	50,62,66,67,68	176,176,176,186,186	a class that declares properties costs more than one with fields; not modelled
+12	anonymous	Albc	50,62,66,67,68	199,199,199,213,213	a literal argument kept by the anonymous body; not modelled
+12	anonymous	Alcc	50,62,66,67,68	199,199,199,213,213	a literal argument kept by the anonymous body; not modelled
+12	anonymous	Aldc	50,62,66,67,68	207,207,207,221,221	a literal argument kept by the anonymous body; not modelled
+12	anonymous	Alec	50,62,66,67,68	211,211,211,225,225	a literal argument kept by the anonymous body; not modelled
+12	anonymous	Aljg	50,62,66,67,68	199,199,199,204,204	a literal argument kept by the anonymous body; not modelled
+12q	T6KT	kast	50,62,66,67,68	184,184,184,194,194	static values of a class that was never loaded are counted
+12q	T6KT	kbst	50,62,66,67,68	184,184,184,194,194	static values of a class that was never loaded are counted
+12q	T6KT	kcin	50,62,66,67,68	194,194,194,204,204	static values of a class that was never loaded are counted
+12q	T6KT	kcst	50,62,66,67,68	187,187,187,197,197	static values of a class that was never loaded are counted
+12q	T6KT	kdst	50,62,66,67,68	187,187,187,197,197	static values of a class that was never loaded are counted
+12q	T6KT	kest	50,62,66,67,68	184,184,184,194,194	static values of a class that was never loaded are counted
+12q	T6KT	kfst	50,62,66,67,68	184,184,184,194,194	static values of a class that was never loaded are counted
+12q	T6KT	kgst	50,62,66,67,68	188,188,188,198,198	static values of a class that was never loaded are counted
+12q	T6KT	khin	50,62,66,67,68	194,194,194,204,204	static values of a class that was never loaded are counted
+12q	T6KT	khst	50,62,66,67,68	187,187,187,197,197	static values of a class that was never loaded are counted
+12q	T6KT	kist	50,62,66,67,68	184,184,184,194,194	static values of a class that was never loaded are counted
+12q	T6KT	kjst	50,62,66,67,68	184,184,184,194,194	static values of a class that was never loaded are counted; a class that declares properties costs more than one with fields; not modelled
+12q	T6KT	kkst	50,62,66,67,68	189,189,189,199,199	static values of a class that was never loaded are counted
+12q	T6KT	klst	50,62,66,67,68	187,187,187,197,197	static values of a class that was never loaded are counted
+12q	T6KT	lac	50,62,66,67,68	194,194,194,213,213	static values of a class that was never loaded are counted
+12q	T6KT	lbc	50,62,66,67,68	202,202,202,221,221	static values of a class that was never loaded are counted
+12q	T6KT	lcc	50,62,66,67,68	202,202,202,221,221	static values of a class that was never loaded are counted
+12q	T6KT	ldc	50,62,66,67,68	210,210,210,229,229	static values of a class that was never loaded are counted
+12q	T6KT	lec	50,62,66,67,68	214,214,214,233,233	static values of a class that was never loaded are counted
+12q	T6KT	lfc	50,62,66,67,68	197,197,197,216,216	static values of a class that was never loaded are counted
+12q	T6KT	lgc	50,62,66,67,68	194,194,194,218,218	static values of a class that was never loaded are counted
+12q	T6KT	lhg	50,62,66,67,68	194,194,194,204,204	static values of a class that was never loaded are counted
+12q	T6KT	lhv	50,62,66,67,68	194,194,194,204,204	static values of a class that was never loaded are counted
+12q	T6KT	lig	50,62,66,67,68	194,194,194,209,209	static values of a class that was never loaded are counted
+12q	T6KT	ljg	50,62,66,67,68	202,202,202,212,212	static values of a class that was never loaded are counted
+12q	T6KT	lkg	50,62,66,67,68	206,206,206,216,216	static values of a class that was never loaded are counted
+12q	T6KT	lst0	50,62,66,67,68	187,187,187,192,192	static values of a class that was never loaded are counted
+12q	T6KT	lst1	50,62,66,67,68	187,187,187,192,192	static values of a class that was never loaded are counted; list literal or list element receiver; not modelled
+12q	T6KT	lst2	50,62,66,67,68	211,211,211,216,216	static values of a class that was never loaded are counted; list literal or list element receiver; not modelled
+12q	T6KT	lst3	50,62,66,67,68	197,197,197,202,202	static values of a class that was never loaded are counted; list literal or list element receiver; not modelled
+12q	T6KT	map1	50,62,66,67,68	195,195,195,200,200	static values of a class that was never loaded are counted
+13	T6PT	rn	67,68	205,205	the frame of an implicit constructor; not modelled
+13	T6PT	sth	50,62,66,67,68	176,176,176,186,186	a class that declares properties costs more than one with fields; not modelled
+13	T6PT	sti	50,62,66,67,68	176,176,176,186,186	a class that declares properties costs more than one with fields; not modelled
+13	T6PT	stj	50,62,66,67,68	176,176,176,186,186	a class that declares properties costs more than one with fields; not modelled
+13	T6PT	stk	50,62,66,67,68	176,176,176,186,186	a class that declares properties costs more than one with fields; not modelled
+13	T6PT	stl	50,62,66,67,68	176,176,176,186,186	a class that declares properties costs more than one with fields; not modelled
+13	anonymous	Arh	50,62,66,67,68	199,199,199,204,204	a literal argument kept by the anonymous body; not modelled
+13	anonymous	Arn	67,68	205,205	the frame of an implicit constructor; not modelled
+14	T6VT	da	50,62,66,67,68	264,264,264,269,269	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	dc	50,62,66,67,68	264,264,264,269,269	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	dg	50,62,66,67,68	265,265,265,270,270	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	dh	50,62,66,67,68	264,264,264,269,269	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	oa	50,62,66,67,68	268,268,268,273,273	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	oc	50,62,66,67,68	272,272,272,277,277	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	og	50,62,66,67,68	269,269,269,274,274	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	oh	50,62,66,67,68	280,280,280,285,285	per-reading remainder of the instance-call sample; not modelled
+14	T6VT	va	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vb	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vc	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vd	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	ve	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vf	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vg	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vh	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vi	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vj	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vl	50,62,66,67,68	268,268,268,278,278	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vm	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vn	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled
+14	T6VT	vo	50,62,66,67,68	265,265,265,275,275	a class that declares properties costs more than one with fields; not modelled

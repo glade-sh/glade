@@ -1,0 +1,21 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Captured at: 2026-12-17
+Observed outcomes: org.tsv
+
+The supplied Salesforce rows cover the six sources in cases.tsv. The two
+active orchestrations each have one background step. Their autolaunched
+child starts at a duration wait. All three flows use metadata API 62.0
+and SystemModeWithoutSharing.
+
+The five saved sources are complete isolated test classes. They assert
+the earlier local results. A failed probe records the native exception
+or the actual value from the first failing assertion. SetupStart sees two
+steps and fails on OrchestrationInstanceId. The record IDs are replaced
+by their object type using the native key prefix. The StageInstanceId
+assertion was not reached.
+
+StageDelta reports the change in stage count across two fresh interviews
+in one Execute Anonymous transaction. Residue was reported as 0. The probe
+does not read any rows in a later transaction.

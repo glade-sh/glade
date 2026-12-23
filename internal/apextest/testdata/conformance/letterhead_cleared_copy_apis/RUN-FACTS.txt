@@ -1,0 +1,25 @@
+Native Salesforce saved @IsTest results for deep copies of cleared
+loaded-default letterheads and for a cleared original inside runAs of the
+running user. Route: istest. APIs: 50.0, 58.0, 61.0, 62.0 and 66.0.
+Capture: 2026-12-19T04:09Z, Developer edition scratch org, rename mode (each
+class ran as a per-version copy). The org was deleted after the run.
+
+The probe is the complete @IsTest class in classes/; cases.tsv maps the case
+to it. Every method builds EnhancedLetterhead with newSObject(null, true),
+gives it a Name and a header, and then copies and clears it. clearedCopy()
+is a shallow clone emptied by clear() with Name set again; clearedOriginal()
+is the loaded record itself emptied the same way. Each method asserts the
+value the Glade branch returned when the probe was written; INTERNAL_ERROR is
+a sentinel for an uncatchable fault.
+
+"Fail Internal Salesforce Error ..." is an uncatchable fault without an
+exception type, here (1133912313) on Database.insert(item, false).
+"Fail System.UnexpectedException: Salesforce System Error ..." is an
+uncatchable fault that keeps its exception type, here (-1845616714) for the
+deep SObject.clone of a cleared copy on Database.insert(item, false).
+The leading incident numbers are random per run; the code in parentheses is
+stable.
+
+listDeepCloneOnly calls List.deepClone on a cleared copy and inserts
+nothing. It fails with the same null-delegate System.UnexpectedException as
+listDeepCloneOfCleared, so the fault comes from List.deepClone itself.

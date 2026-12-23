@@ -1,0 +1,4 @@
+Observed outcomes: org.tsv (N1Otv.cls: an inline query of OutboundEngagementTmplView in a SeeAllData test) and type.tsv (N1Otw.cls: a List<OutboundEngagementTmplView>). APIs 57.0 and 62.0 refuse the type, 63.0 to 68.0 compile and the query returns the 15 stock rows.
+
+Setup: Developer Edition scratch org, no custom metadata.
+Capture: 2026-12-23, scratch orgs deleted after the run (57.0, 62.0, 63.0, 66.0, 67.0, 68.0).

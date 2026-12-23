@@ -142,16 +142,32 @@ func RecordConfiguredSavedLookupInputs(definition *ObjectDefinition, declared []
 		return
 	}
 	common, measured := inventories.alwaysPresent[object]
-	if !measured {
+	if !measured && !IsKnownStandardObject(definition.APIName) {
 		return
 	}
-	var inputs []string
+	// Project ownership is independent of versioned map membership.
+	// Only fields that vary in a measured map are also inventory inputs.
+	var declaredCommon, inputs []string
 	for _, field := range declared {
 		name := strings.ToLower(field)
-		if name != "" && !strings.Contains(name, "__") && !common[name] && !StandardFieldPolicyPreservesConfiguredField(*definition, name) {
+		if name == "" || name == "id" || strings.Contains(name, "__") || StandardFieldPolicyPreservesConfiguredField(*definition, name) {
+			continue
+		}
+		if measured && !common[name] {
 			inputs = append(inputs, name)
+		} else {
+			declaredCommon = append(declaredCommon, name)
 		}
 	}
+	if len(declaredCommon) > 0 {
+		slices.Sort(declaredCommon)
+		definition.Metadata = maps.Clone(definition.Metadata)
+		if definition.Metadata == nil {
+			definition.Metadata = map[string]string{}
+		}
+		definition.Metadata[declaredSavedFields] = strings.Join(slices.Compact(declaredCommon), ",")
+	}
+
 	if len(inputs) == 0 {
 		return
 	}
@@ -162,11 +178,20 @@ func RecordConfiguredSavedLookupInputs(definition *ObjectDefinition, declared []
 	definition.Metadata[configuredSavedLookupInputs] = "," + strings.Join(slices.Compact(inputs), ",") + ","
 }
 
+const declaredSavedFields = "__glade_declared_saved_fields"
 const configuredRecordTypePersonField = "__glade_configured_record_type_person_field"
 const configuredSavedLookupInputs = "__glade_configured_saved_lookup_inputs"
 
 // SavedLookupFieldIsConfigured reports explicit standard field schema on the saved route.
 func SavedLookupFieldIsConfigured(definition ObjectDefinition, field string) bool {
+	return standardFieldSnapshotContains(definition.Metadata[declaredSavedFields], field) ||
+		SavedDescribePreservesConfiguredField(definition, field)
+}
+
+// SavedDescribePreservesConfiguredField reports whether saved inventory inputs
+// or standard field policy take precedence over catalog describe defaults.
+// Recording ownership alone leaves those defaults in effect.
+func SavedDescribePreservesConfiguredField(definition ObjectDefinition, field string) bool {
 	declared := definition.Metadata[configuredSavedLookupInputs]
 	// A deployed record type supplies its lookup even when the project does
 	// not separately declare RecordTypeId as a field.

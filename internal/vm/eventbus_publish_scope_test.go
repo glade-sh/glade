@@ -18,7 +18,19 @@ func TestEventBusPublishScope(t *testing.T) {
 		for _, c := range eventBusPublishScopeCases() {
 			t.Run(api+"/"+c.name, func(t *testing.T) {
 				index := eventBusPublishScopeIndex(t, api, c)
-				if analysis := sema.Analyze(index); analysis.HasErrors() {
+				analysis := sema.Analyze(index)
+				if c.rejected != "" {
+					if len(analysis.Diagnostics) != 2 {
+						t.Fatalf("got %v, want a rejected read and write", analysis.Diagnostics)
+					}
+					for _, d := range analysis.Diagnostics {
+						if d.NativeMessage != c.rejected {
+							t.Errorf("got %q, native %q", d.NativeMessage, c.rejected)
+						}
+					}
+					return
+				}
+				if analysis.HasErrors() {
 					t.Fatal(analysis.Diagnostics)
 				}
 				run := apextest.Run(index, apextest.Options{SelectedClasses: []string{"EventBusScopeTest"}, NoDiskCache: true, Parallelism: 1})
@@ -41,6 +53,8 @@ type eventBusPublishScopeCase struct {
 	trigger string
 	body    string
 	extra   map[string]string
+	// rejected is the native compile error of every use in other.
+	rejected string
 }
 
 const eventBusTriggerContextCheck = `EventBus.TriggerContext ctx = EventBus.TriggerContext.currentContext();
@@ -103,8 +117,10 @@ func eventBusPublishScopeCases() []eventBusPublishScopeCase {
 }`, body: "Other.check();"},
 		{name: "logger", body: "Logger.check();"},
 		{name: "sibling_inner", body: `System.assertEquals('logger', new Logger.Reader().publish());`},
-		// A static field named publish keeps the existing type lookup: the
-		// caller's inherited EventBus before the enclosing declaration.
+		// A nested EventBus does not reach the static field its superclass
+		// declares, to read or to write.
+		// NATIVE internal/apextest/testdata/conformance/static_member_subclass_qualifier/org.tsv eventbus_competing_read, eventbus_competing_write saved 50.0,62.0,67.0,68.0
+		// NATIVE internal/vm/testdata/conformance/inherited_static_field/org.tsv istest 50.0,57.0,62.0,66.0-68.0
 		{name: "static_field", other: `public class Other {
     public class EventBus extends OuterField {}
     public class Caller extends FieldStore {
@@ -115,11 +131,7 @@ func eventBusPublishScopeCases() []eventBusPublishScopeCase {
 			"FieldStore.cls": `public virtual class FieldStore { public class EventBus extends InnerField {} }`,
 			"InnerField.cls": `public virtual class InnerField { public static String publish = 'inner'; }`,
 			"OuterField.cls": `public virtual class OuterField { public static String publish = 'outer'; }`,
-		}, body: `Other.Caller reader = new Other.Caller();
-    System.assertEquals('inner', reader.read());
-    reader.write();
-    System.assertEquals('written', InnerField.publish);
-    System.assertEquals('outer', OuterField.publish);`},
+		}, rejected: "Variable does not exist: publish"},
 		// The enclosing class sees EventBus only beside its nested superclass.
 		// The caller's inherited publisher wins in both layers.
 		{name: "superclass_sibling", other: `public class Other extends Holder.Base {

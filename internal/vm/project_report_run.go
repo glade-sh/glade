@@ -109,7 +109,7 @@ func (vm *VM) runProjectReport(report storage.ProjectReportMetadata, override Va
 	var reportLocation *time.Location
 	if report.StartDate != "" || report.EndDate != "" {
 		var err error
-		reportLocation, err = time.LoadLocation(vm.currentUserTimeZoneID())
+		reportLocation, err = storage.LoadTimeZone(vm.currentUserTimeZoneID())
 		if err != nil {
 			reportLocation = time.UTC
 		}
@@ -470,7 +470,7 @@ func (vm *VM) reportFiscalQuarter() (time.Time, time.Time) {
 		month = 1
 	}
 	now := vm.fakeNow
-	if loc, err := time.LoadLocation(vm.currentUserTimeZoneID()); err == nil {
+	if loc, err := storage.LoadTimeZone(vm.currentUserTimeZoneID()); err == nil {
 		now = now.In(loc)
 	}
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)

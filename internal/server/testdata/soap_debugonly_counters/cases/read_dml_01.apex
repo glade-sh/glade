@@ -1,0 +1,1 @@
+Integer b=Limits.getCpuTime();for(Integer i=0;i<1;i++){insert new Contact(LastName='r'+i);}R2Work.note='from='+b;System.assert(false,'CPU='+Limits.getCpuTime()+' HEAP='+Limits.getHeapSize()+' LOG='+R2Work.note);

@@ -1,0 +1,7 @@
+capture: operations on the value a consumed field increment leaves
+captured: 2026-12-21 and 2026-12-22 UTC
+apis: 50.0, 59.0, 62.0, 68.0
+route: istest, one class per case
+org: disposable scratch orgs, deleted after the run
+org.tsv: outcomes as returned; the volatile incident id reads <id>, a class loader hash reads <hash>
+left out: rows without a native result, because the server closed the connection

@@ -187,9 +187,21 @@ func diagnosticsJSON(projectRoot string, diags []diagnostic.Diagnostic) []map[st
 		if diag.File != "" {
 			row["file"] = cliui.ProjectRelativePath(projectRoot, diag.File)
 		}
+		if diag.Component != "" {
+			row["component"] = diag.Component
+		}
 		if diag.Range != nil {
-			row["line"] = diag.Range.Start.Line
-			row["column"] = diag.Range.Start.Column
+			// A measured native diagnostic with native line 0 is a component
+			// error that Salesforce reports with no lineNumber and no
+			// columnNumber. Its row carries only the editor range.
+			//
+			// NATIVE file-name-mismatch-no-position internal/apextest/testdata/conformance/class_file_name_position/org.tsv:2 deploy 49.0
+			// NATIVE file-name-mismatch-no-position internal/apextest/testdata/conformance/reference_only_names/deploy-org.tsv:6 deploy 50.0
+			// NATIVE file-name-mismatch-no-position internal/apextest/testdata/conformance/reference_only_names/deploy-org.tsv:132 deploy 68.0
+			if diag.NativeMessage == "" || diag.NativeLine == nil || *diag.NativeLine != 0 {
+				row["line"] = diag.Range.Start.Line
+				row["column"] = diag.Range.Start.Column
+			}
 			row["range"] = diag.Range
 		}
 		if pos := diag.NativePosition; pos != nil {
@@ -2518,6 +2530,7 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	if perfEnabled {
 		semaCounters = &sema.PerfCounters{Enabled: true}
 	}
+	var componentDiagnostics []diagnostic.Diagnostic
 	invokeCheckGenerationValidationHook()
 	if generationErr := typesys.ValidateBuildGeneration(index, &buildArtifacts); generationErr != nil {
 		diagnostics := append([]diagnostic.Diagnostic(nil), index.Diagnostics...)
@@ -2544,7 +2557,8 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			PerfCounters:                   semaCounters,
 			BuildArtifacts:                 &buildArtifacts,
 		}
-		analysisIndex := apextest.SemanticAnalysisIndex(index)
+		var analysisIndex typesys.Index
+		analysisIndex, componentDiagnostics = deployedComponents(apextest.SemanticAnalysisIndex(index), p)
 		identity, identityErr := semanticcache.IdentityForBuild(analysisIndex, &buildArtifacts, analyzeOptions)
 		if identityErr != nil {
 			return sema.Result{}, identityErr
@@ -2552,20 +2566,50 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		cacheAllowed := apextest.ResolveDiskRuntimeCachePolicy(apextest.Options{NoDiskCache: opts.noCache}).Enabled
 		semanticCachePerf.Identity = identity
 		invokeCheckSemanticIdentityHook()
-		cachePath := filepath.Join(".glade", "semantic", "result-"+identity.OptionsFingerprint+".json")
-		cachedResult, access, cacheErr := checkSemanticResults.GetOrCompute(ctx, semanticcache.Request{
-			Identity:     identity,
-			ProjectRoot:  index.Project.Root,
-			RelativePath: cachePath,
-			NoDisk:       !cacheAllowed,
-			BypassMemory: !cacheAllowed,
-		}, func() (sema.Result, error) {
-			analyzed := sema.AnalyzeWithOptions(analysisIndex, analyzeOptions)
-			if err := typesys.ValidateBuildGeneration(index, &buildArtifacts); err != nil {
-				return sema.Result{}, err
+		cached := func(identity semanticcache.Identity, analyze func() sema.Result) (sema.Result, semanticcache.Access, error) {
+			return checkSemanticResults.GetOrCompute(ctx, semanticcache.Request{
+				Identity:     identity,
+				ProjectRoot:  index.Project.Root,
+				RelativePath: filepath.Join(".glade", "semantic", "result-"+identity.OptionsFingerprint+".json"), // precheck:allow the cache file name, a hash of the analysis options
+				NoDisk:       !cacheAllowed,
+				BypassMemory: !cacheAllowed,
+			}, func() (sema.Result, error) {
+				analyzed := analyze()
+				if err := typesys.ValidateBuildGeneration(index, &buildArtifacts); err != nil {
+					return sema.Result{}, err
+				}
+				return analyzed, nil
+			})
+		}
+		// The test gate reads the same entry, so it holds the plain analysis.
+		// A project with a missing type has a second entry for its deployment.
+		// An index without the rejected components is only analyzed here, so
+		// it has the deployment entry alone.
+		var deployed *sema.Result
+		deploymentIdentity := identity
+		deploymentIdentity.OptionsFingerprint += "-deployment" // precheck:allow a second cache entry for the same analysis options
+		deployment := func() sema.Result {
+			if deployed == nil {
+				analyzed, _ := sema.AnalyzeDeployment(analysisIndex, analyzeOptions)
+				deployed = &analyzed
 			}
-			return analyzed, nil
-		})
+			return *deployed
+		}
+		var cachedResult sema.Result
+		var access semanticcache.Access
+		var cacheErr error
+		if analysisIndex.CustomSchemaClosed || len(analysisIndex.RejectedComponents) != 0 {
+			cachedResult, access, cacheErr = cached(deploymentIdentity, deployment)
+		} else {
+			cachedResult, access, cacheErr = cached(identity, func() sema.Result {
+				analyzed, plain := sema.AnalyzeDeployment(analysisIndex, analyzeOptions)
+				deployed = &analyzed
+				return plain
+			})
+			if cacheErr == nil && sema.HasMissingType(cachedResult.Diagnostics) {
+				cachedResult, _, cacheErr = cached(deploymentIdentity, deployment)
+			}
+		}
 		semanticCachePerf.Source = access.Source
 		semanticCachePerf.Waited = access.Waited
 		semanticCachePerf.MissReason = access.DiskMissReason
@@ -2579,6 +2623,7 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			result = checkGenerationErrorResult(index, cacheErr)
 		} else if generationErr := typesys.ValidateBuildGeneration(index, &buildArtifacts); generationErr != nil {
 			checkSemanticResults.Evict(identity)
+			checkSemanticResults.Evict(deploymentIdentity)
 			result = checkGenerationErrorResult(index, generationErr)
 		} else {
 			result = cachedResult
@@ -2590,18 +2635,25 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			}
 		}
 	}
-	result.Diagnostics = checkDiagnostics(result.Diagnostics)
+	result.Diagnostics = sema.CheckInnerTypeNestingMessages(index, checkDiagnostics(result.Diagnostics))
 	result.Summary.Diagnostics = len(result.Diagnostics)
 	result = withCustomMetadataTypeDiagnostics(result, index)
-	result = withCustomCheckboxDefaultDiagnostics(result, index)
-	result = withRollupFormulaDiagnostics(result, index, p)
-	result = withCustomLabelDescriptionDiagnostics(result, p)
+	fieldDefinitions := customFieldDefinitionDiagnostics(index, p)
+	componentDiagnostics = withoutRepeatedFields(componentDiagnostics, fieldDefinitions)
+	result = withErrors(result, withFieldPositions(fieldDefinitions, p))
+	if len(componentDiagnostics) != 0 {
+		result.Diagnostics = append(slices.Clone(result.Diagnostics), componentDiagnostics...)
+		result.Summary.Diagnostics += len(componentDiagnostics)
+	}
+	result = withErrors(result, withFieldPositions(rollupFormulaDiagnostics(index, p), p))
+	result = withErrors(result, customLabelDescriptionDiagnostics(p))
 	result = withAutomationDiagnostics(result, p)
 	result = withFlowActionNamespaceDiagnostics(result, p, index)
 	if extra := visualforce.PagePermissionDiagnostics(p); len(extra) > 0 {
 		result.Diagnostics = append(slices.Clone(result.Diagnostics), extra...)
 		result.Summary.Diagnostics += len(extra)
 	}
+	result.Diagnostics = sema.DeployedSourcePositions(index, &buildArtifacts, result.Diagnostics)
 	result = withProjectSourceWarnings(result, p)
 	result = withDataWeaveToolchainWarning(result, p)
 	if err := ctx.Err(); err != nil {
@@ -2715,12 +2767,28 @@ func checkDiagnostics(diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnost
 	presented := sema.DiagnosticsWithSharedFieldTypesCollapsed(diagnostics)
 	for i, d := range presented {
 		showNative := d.HasNativeTokenRange || d.NativeMessage == sema.QueryWithBindsOverloadNativeMessage ||
-			(d.Code == "GLADESEMA028" && strings.HasPrefix(d.NativeMessage, "Property not added until version "))
+			(d.Code == "GLADESEMA028" && strings.HasPrefix(d.NativeMessage, "Property not added until version ")) ||
+			// The local text of a rejected call only says "unknown method".
+			d.Code == "GLADESEMA008" ||
+			unknownLocalTypeNativeDeployment(d)
 		if showNative && d.NativeMessage != "" {
 			presented[i].Message = d.NativeMessage
 		}
 	}
 	return presented
+}
+
+// unknownLocalTypeNativeDeployment reports the diagnostic for a local
+// declaration whose written type no source, schema or platform type names. Its
+// range starts at the written type, where the deployment puts the error.
+//
+// NATIVE deployment receipts classes/<own-namespace probe a28> 1:56 and a30
+// 1:56, "Invalid type: <type as written>", API 50.0-68.0 (oracle fast-grid
+// 20261125, probes with V035OwnRej_a28 and a30 sources).
+func unknownLocalTypeNativeDeployment(d diagnostic.Diagnostic) bool {
+	ref, ok := strings.CutPrefix(d.NativeMessage, "Invalid type: ")
+	return ok && d.Code == "GLADESEMA006" && d.Range != nil && !d.HasNativeTokenRange &&
+		strings.HasSuffix(d.Message, ` with unknown type "`+ref+`"`) && strings.Contains(d.Message, ` declares local "`)
 }
 
 func parseCheckFlags(args []string) (checkOptions, error) {
@@ -3244,6 +3312,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	machine.SetSOAPExecuteAnonymous(true)
 	machine.EnableDeferredFutures()
 	machine.SetTraceEnabled(tracePath != "" || debug || jsonOut || debugLogMode != "" || debugLogPath != "")
+	defer vm.HeapBoundDump()
 	if limitMode != "" {
 		machine.SetLimitMode(limitMode)
 	}

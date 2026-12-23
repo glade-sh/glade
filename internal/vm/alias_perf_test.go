@@ -47,11 +47,12 @@ func TestScopeAliasPerfCapturesCallsRootsVisitsCacheOutcomesAndReplacementTime(t
 	updated.List = append(updated.List, String("after"))
 	containing := List(target)
 	containing.Type = "List<List<String>>"
-	absent := List(String("absent"))
-	absent.Type = "List<String>"
+	// A List of Lists has to be searched; a List<String> could not hold target.
+	absent := List(List(String("absent")))
+	absent.Type = "List<List<String>>"
 	for range 11 {
 		containing.List = append(containing.List, target)
-		absent.List = append(absent.List, String("absent"))
+		absent.List = append(absent.List, List(String("absent")))
 	}
 
 	scope := map[string]Value{"containing": containing, "absent": absent}

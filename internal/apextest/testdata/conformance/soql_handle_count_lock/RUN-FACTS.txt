@@ -1,0 +1,6 @@
+Observed outcomes: org.tsv (query/handle, API, route, outcome). An outcome is "ok", or the exception type and the last 30 characters of its message.
+
+Setup: Developer Edition scratch org, no custom metadata.
+Sources: count_lock.apex (anonymous) and N1CntLock.cls (istest). Handles: cur, pag, loc; N passes no AccessLevel, U USER_MODE, S SYSTEM_MODE, B a bind map.
+The message of the test ends after lockCol/curN; the later istest rows were not returned.
+Capture: 2026-12-23, scratch org deleted after the run.

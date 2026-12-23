@@ -1,0 +1,71 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+CtrWithout	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrWithout	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrWithout	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrWithout	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrWithout	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrInherited	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrInherited	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrInherited	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrInherited	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrInherited	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrGlobal	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrGlobal	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrGlobal	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrGlobal	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrGlobal	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrInner	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrInner	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrInner	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrInner	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrInner	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrSame	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrSame	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrSame	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrSame	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrSame	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrOtherTest	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrOtherTest	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrOtherTest	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrOtherTest	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrOtherTest	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrRunAsOther	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrRunAsOther	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrRunAsOther	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrRunAsOther	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrRunAsOther	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrFuture	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrFuture	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrFuture	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrFuture	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrFuture	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrBatch	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrBatch	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrBatch	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrBatch	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrBatch	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrGrantRelay	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrGrantRelay	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrGrantRelay	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrGrantRelay	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrGrantRelay	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrGrantDirect	50.0	istest	true	Passed	probe=Pass	50.0	n/a	n/a
+CtrGrantDirect	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CtrGrantDirect	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+CtrGrantDirect	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+CtrGrantDirect	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+CtrAnonDirect	50.0	anonymous	True	True	OBS rly=0 other=1	n/a	n/a	0
+CtrAnonDirect	58.0	anonymous	True	True	OBS rly=0 other=1	n/a	n/a	0
+CtrAnonDirect	62.0	anonymous	True	True	OBS rly=0 other=1	n/a	n/a	0
+CtrAnonDirect	66.0	anonymous	True	True	OBS rly=0 other=1	n/a	n/a	0
+CtrAnonDirect	68.0	anonymous	True	True	OBS rly=0 other=1	n/a	n/a	0
+CtrAnonGrants	50.0	anonymous	True	True	OBS ao=0 to=0 ot=1 fu=2 rly=0	50.0	n/a	0
+CtrAnonGrants	58.0	anonymous	True	True	OBS ao=0 to=0 ot=1 fu=2 rly=0	58.0	n/a	0
+CtrAnonGrants	62.0	anonymous	True	True	OBS ao=0 to=0 ot=1 fu=2 rly=0	62.0	n/a	0
+CtrAnonGrants	66.0	anonymous	True	True	OBS ao=0 to=0 ot=1 fu=2 rly=0	66.0	n/a	0
+CtrAnonGrants	68.0	anonymous	True	True	OBS ao=0 to=0 ot=1 fu=2 rly=0	68.0	n/a	0
+CtrAnonHelper	50.0	anonymous	True	True	OBS rly=0 other=1&#124;rly=0 other=1&#124;rly=0 other=1	50.0	n/a	0
+CtrAnonHelper	58.0	anonymous	True	True	OBS rly=0 other=1&#124;rly=0 other=1&#124;rly=0 other=1	58.0	n/a	0
+CtrAnonHelper	62.0	anonymous	True	True	OBS rly=0 other=1&#124;rly=0 other=1&#124;rly=0 other=1	62.0	n/a	0
+CtrAnonHelper	66.0	anonymous	True	True	OBS rly=0 other=1&#124;rly=0 other=1&#124;rly=0 other=1	66.0	n/a	0
+CtrAnonHelper	68.0	anonymous	True	True	OBS rly=0 other=1&#124;rly=0 other=1&#124;rly=0 other=1	68.0	n/a	0

@@ -1,0 +1,31 @@
+Native Salesforce deploy diagnostics, captured 2026-12-22 on campaign scratch orgs.
+Each capture deploys its classes and triggers together (one deployment per API,
+every component at that API) and keeps every componentFailures row.
+APIs: 50.0 to 68.0, one deployment each. The rows are identical at all 19, so
+rows.tsv lists them once.
+classes.txt: "=== <capture> <class>" and the source; a trigger is <name>.trigger.
+rows.tsv: class, line, column, how many times the row repeats, problem text.
+Subject: objects of a package that is not installed (acme__Nope__c) beside other
+types that do not exist, with the Schema. prefix, in triggers, and in classes
+that are not compiled: the header names a missing type of any kind, or execute of
+a batch class takes a list of one. acme.Nope shows that acme is not installed.
+d2-pkgrule crosses each such header with each kind of member.
+d2-pkgedge adds types that exist, or that a class may not use, beside missing ones.
+Its class Sf (an enum named acme, no native error) is left out: Glade takes acme for
+a project name in every class once one class declares it.
+d2-pkgdecl has the errors of declarations in classes that are not compiled; its
+classes that are compiled (TO*, TX*, UX*) are left out, they have no rule of this set.
+d2-pkgmods has more of them, one set of declarations under each header. Left out:
+"Overload of AuraEnabled method", which native reports at 55.0-68.0 only.
+d2-pkghdr has the errors of a class header itself, one header under each way to
+fail (VU, VQ, VN: extends a missing type; VI: implements one; VV: extends a class
+that is not virtual; VB: a batch class). d2-pkginner has classes, interfaces and
+enums inside such classes, d2-pkgabs batch modifiers, contracts of platform
+interfaces and class annotations. Left out: the compiled controls (VX*, WX*, Yf*,
+Yc*, Yd*, Yi?x, Yj3, Yj7, Yj8), and classes Glade does not parse as the org does
+(V?l, W?a, W?i).
+d2-pkgrest has the errors of methods, fields and parameters that the sets above lack:
+a missing return type beside other errors (Z?a), test, future, web service and REST
+methods. Left out: the compiled controls (ZX*, each has the same member rows), accessors
+(Z?b) and triggers (ZT*), which Glade does not parse as the org does.
+Synthetic code only; no org ids or usernames.

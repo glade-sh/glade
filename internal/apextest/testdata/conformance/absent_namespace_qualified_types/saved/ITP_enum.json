@@ -1,0 +1,4 @@
+{
+  "name": "ITP_enum",
+  "class": "@IsTest private class ITP_enum {\n    @IsTest static void run() {\n        itpAbsentNs.ITPEnum e = itpAbsentNs.ITPEnum.B; System.assertEquals(ITPEnum.B, e);\n    }\n}\n"
+}

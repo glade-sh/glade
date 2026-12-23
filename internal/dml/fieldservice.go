@@ -95,9 +95,6 @@ var contractOutcomeFilterRequired = fieldServiceRule{
 }
 
 var fieldServiceInsertRules = map[materializedDMLObject][]fieldServiceRule{
-	"Shift": {
-		{"FIELD_INTEGRITY_EXCEPTION", "The filter criteria isn't available for Shifts. Enter a different filter criteria, or remove it.", []string{"RecordsetFilterCriteriaId"}, shiftHasUnavailableFilter},
-	},
 	"ServiceAppointment": {
 		{"INVALID_FIELD", serviceAppointmentBundleRequiredMessage, []string{"IsBundle"}, serviceAppointmentHasBundleWithoutMembership},
 	},
@@ -136,6 +133,9 @@ var fieldServiceInsertRules = map[materializedDMLObject][]fieldServiceRule{
 
 func (e *Engine) validateFieldServiceRecord(record storage.Record, inserting bool) error {
 	if inserting {
+		if err := e.validateSingleBundleConfig(record); err != nil {
+			return err
+		}
 		if materializedDMLObject(record.Object) == contractLineOutcomeObject && contractOutcomeHasNoFilter(e, record) {
 			if err := e.validateContractOutcomeParent(record); err != nil {
 				return err
@@ -144,6 +144,12 @@ func (e *Engine) validateFieldServiceRecord(record storage.Record, inserting boo
 		if err := e.validateFieldServiceRules(record, fieldServiceInsertRules[materializedDMLObject(record.Object)]); err != nil {
 			return err
 		}
+	}
+	if err := e.validateBundlePolicyNumbers(record); err != nil {
+		return err
+	}
+	if err := e.validateFilterCriteriaUse(record); err != nil {
+		return err
 	}
 	return e.validateFieldServiceRules(record, fieldServiceRules[materializedDMLObject(record.Object)])
 }
@@ -242,17 +248,6 @@ func serviceResourceLocationIsNotMobileInventory(e *Engine, record storage.Recor
 	inventory, _ := location.GetField("IsInventoryLocation")
 	mobile, _ := location.GetField("IsMobile")
 	return found && (!inventory.Boolean || !mobile.Boolean)
-}
-
-func shiftHasUnavailableFilter(e *Engine, record storage.Record) bool {
-	if !e.Options.IsolatedApexTest || !e.Org.MessagingLookupShape() || !(apexversion.Range{Since: 52, Until: 69}).Allows(e.Options.ApexSourceAPIVersion) {
-		return false
-	}
-	field := e.Org.Objects[record.Object].Definition.Fields["RecordsetFilterCriteriaId"]
-	filter, _, found := formulaParentRecord(*e.Org, field, fieldServiceReference(record, "RecordsetFilterCriteriaId"))
-	source, _ := filter.GetField("SourceObject")
-	active, _ := filter.GetField("IsActive")
-	return found && !active.Boolean && !strings.EqualFold(source.String, record.Object)
 }
 
 func shiftEndDoesNotFollowStart(_ *Engine, record storage.Record) bool {
@@ -664,16 +659,6 @@ func (e *Engine) crewHasActiveMember(crewID storage.ID) bool {
 	return false
 }
 
-// Apex API versions whose Field Service insert behavior was captured
-// separately from 62.0 and 67.0 (R5G3-24).
-func (e *Engine) capturedIntermediateFieldServiceAPI() bool {
-	switch e.Options.ApexSourceAPIVersion {
-	case "63.0", "64.0", "65.0", "66.0", "68.0":
-		return true
-	}
-	return false
-}
-
 // Compare updates against the pre-statement records before any line is written.
 func (e *Engine) workOrderLineProductBatchConflict(records []storage.Record, updating bool) bool {
 	if len(records) < 2 {
@@ -725,9 +710,9 @@ func (e *Engine) userHasFieldServiceDispatcherPermission(userID storage.ID) bool
 }
 
 // A work plan without a parent record takes its line item, else its work
-// order, as the parent at these versions.
+// order, as the parent (l1_fieldservice_work_plan/org.tsv missingParent rows).
 func (e *Engine) inferWorkPlanParent(record *storage.Record) {
-	if record.Object != "WorkPlan" || !e.capturedIntermediateFieldServiceAPI() {
+	if record.Object != "WorkPlan" || !(apexversion.Range{Since: 50}).Allows(e.Options.ApexSourceAPIVersion) {
 		return
 	}
 	if _, supplied := record.GetField("ParentRecordId"); supplied || record.HasExplicitNull("ParentRecordId") {

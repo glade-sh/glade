@@ -78,3 +78,86 @@ no-loop control measured 8.
 
 The Dev Hub reported ScratchOrgInfo status Deleted and zero matching
 ActiveScratchOrg records at 2026-12-10T00:41:45Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T01:49:39Z, 2026-12-10T02:01:03Z
+Observed outcomes: org.tsv
+
+On one fresh Developer scratch org, Tooling verified each deployed class
+body, source API and empty namespace. Each class ran twice in separate
+synchronous whole-class requests at its source API.
+
+Rows 1226–1529 match rows 10–313. The three cold Integer Math calls each
+measured 246 bytes at every API. The assignment and both warm calls
+measured 16 bytes, the no-loop control 8 bytes and the empty loop 20 bytes.
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T02:01:18Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T02:27:43Z, 2026-12-10T02:39:24Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org ran each saved class twice in separate
+synchronous requests at its source API. Tooling verified the deployed
+class bodies, API versions and empty namespaces.
+
+Rows 1530–1833 reproduce all eight deltas from rows 10–313. The three cold
+Integer Math calls measured 246 bytes each. The assignment and both warm
+calls measured 16 bytes, the empty loop 20 bytes and its control 8 bytes.
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T02:39:39Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T03:32:44Z, 2026-12-10T03:46:58Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org. Tooling verified the deployed class bodies,
+source API versions and empty namespaces against the synthetic sources.
+
+Rows 1834–2137 contain two independent synchronous whole-class submissions
+of the unchanged eight methods at every source and Tooling API. All deltas
+reproduced rows 10–313. The three cold Integer Math calls added 246 bytes
+between samples, and both warm controls added 16.
+
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records
+at 2026-12-10T03:47:15Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T04:08:19Z, 2026-12-10T04:16:35Z
+Observed outcomes: org.tsv
+
+Rows 2138–2441 contain two independent synchronous whole-class submissions
+of the eight unchanged methods at each matching source and Tooling API.
+Tooling verified the class body, version and empty namespace on the same
+fresh Developer scratch org as the boundary and setup cases. The two runs
+reproduced rows 10–313 exactly, including the 246-byte cold operations and
+the 16-byte warm controls.
+
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T05:13:36Z, 2026-12-10T05:25:44Z
+Observed outcomes: org.tsv
+
+Rows 2442–2745 contain two independent synchronous submissions of the
+unchanged eight-method class at each source and Tooling API from 50.0
+through 68.0 on the same fresh Developer scratch org as the setup and
+boundary cases. Tooling verified the class body, version and empty namespace.
+Both submissions reproduced every delta in rows 10–313. The cold Integer
+Math calls measured 246 bytes, the two warm calls 16, the no-loop control
+8 and the empty loop 20.
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T05:26:08Z.

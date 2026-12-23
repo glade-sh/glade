@@ -1,0 +1,35 @@
+Native capture, 2026-12-23, campaign scratch orgs (Developer edition, one new org per run).
+Request: the project/ folder, route istest, API versions 50.0 62.0 68.0. Each class and version
+reported its own ApiVersion. The run was repeated in a second org; all observations are equal.
+Every query is WITH SECURITY_ENFORCED, through Database.query or Database.countQuery.
+
+org.tsv holds one line per answer: the versions, the class, the user, the answer and the cases.
+Users: admin (the test user), runas (System.runAs of that user), newadmin (System.runAs a new
+System Administrator), standard (System.runAs a Standard User), reader (System.runAs a Minimum
+Access user with the V35IaReader permission set) and bare (a Minimum Access user without it).
+
+Ag7Ow: "Object.path form" with the forms sel (selected), whr (path != null), ord (ORDER BY), grp
+  (GROUP BY) and max (MAX of the path); for a record type also eq and count (a filter on the
+  developer name) and the describe flags of RecordTypeId, which has no field permission on any
+  captured object. User.Secret__c is granted to nobody and User.Open__c to the reader. A user or
+  queue owner is the entity Name: it has neither field. TaskRelation and ContentDocumentLink
+  cannot be queried this way.
+Ag7Or: 66 ordinary queries of the kinds that public Apex projects hold, written for this project;
+  "q" and the index in QUERIES. Query 44 has its own method, because Glade does not take a
+  grouped and selected Owner.Id yet.
+Ag7Nm: the fields and relationships of the entity Name. Owner.RecordTypeId and Owner.RecordType.Name
+  end in an uncatchable error at 50.0 and 62.0 for the users who can read the object, which hid
+  the other queries of the methods *30 and *40. Those queries were captured again one leaf per
+  method, in two more orgs, equal.
+
+Ag7Px: polymorphic relationships that Salesforce answers.
+
+sweep.tsv: a capture at 62.0 of the lookups of every object of the org (Name selected, Id in
+  WHERE; up to 48 lookups in each of 200 groups; users runas, standard and reader; two orgs,
+  equal). It holds every lookup that a user got refused as polymorphic (391, of which 128 are
+  UserOrGroup of a share object), and eleven that answer although Glade lists several targets.
+  Lookups with one target and other answers are left out, and so are 16 answers that the length
+  limit of the exception message cut off. Glade's list of refused lookups is derived from it.
+
+answered-v0.4.3.tsv lists the queries that the published Glade 0.4.3 answers. The test refuses a
+change that turns one of them into an error that Salesforce does not give.

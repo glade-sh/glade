@@ -86,7 +86,9 @@ func TestExactDigestRunnerNeighborOutcome(t *testing.T) {
 		// durations and the temporary project root are normalized.
 		want := "4c6cffb4d1b0b7003baf9374b90fb983fe475005aa8bb1054a4bf6c90888fba4"
 		if rejected {
-			want = "2161e852d756725685e61e3b65b814aab58dcdd6f5e3f0dfbf1798bd7486b826"
+			// The report includes the missing local type diagnostic, whose
+			// native spelling and position are captured by d2-absent (DxbU).
+			want = "a7411ff69f058c0ee1b157f4b796f01b90c928c430513ed84a33a436cb56ba61"
 		}
 		if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != want {
 			t.Fatalf("rejected=%t report=%s, want %s: %s", rejected, got, want, data)

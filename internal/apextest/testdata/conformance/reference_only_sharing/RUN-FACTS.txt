@@ -1,0 +1,33 @@
+record_kind=fresh_owned_capture
+captured=2026-12-22
+orgs=two fresh Developer scratch orgs per file, identical in every row, deleted and verified gone
+object=FieldServiceMobileExtension
+anonymous_transport=Tooling executeAnonymous at source API
+istest_transport=saved @IsTest classes at source API
+
+org.tsv                 probe.apex in a helper class of each sharing declaration at API 62.0 and 67.0, called from
+                        @IsTest classes of each declaration and from anonymous Apex at API 62.0 and 67.0; helper
+                        "own" is the test class itself, "run_as" the test class inside System.runAs(Standard User).
+                        LONG stands for the second and third sentence of the native message. Five dqu values that
+                        the collector cut off are left out.
+names-org.tsv           names-cases.tsv, one @IsTest method each, no sharing declaration
+fields-org.tsv          field describes in map order, without sharing test class
+queries-org.tsv         dynamic queries and the Language picklist, without sharing test class
+trigger-org.tsv         the twelve trigger bodies of reference_only_surfaces
+trigger-helper-org.tsv  probe.apex in a helper of each sharing declaration, called by a before-insert trigger
+mixed-org.tsv           the seven helpers of reference_only_surfaces/mixed-cases.tsv, no sharing declaration
+tooling-org.tsv         2026-12-23, one more org: one @IsTest class per declaration, created at the endpoint of its
+                        version; asked at 0 and 10 minutes, identical
+
+RULE
+Code that runs with sharing does not see the object: Type.forName is null, the field map is empty and every query
+throws the short QueryException. Code that runs without sharing sees it on every route and at every API. A system-mode
+query then returns no rows; a user-mode query (the default from API 67) throws the long QueryException, count()
+SecurityException. A class without a declaration takes its caller's mode through API 66 and is with sharing from API 67.
+An @IsTest class without a declaration starts without sharing through API 66. Anonymous Apex starts with sharing, a
+trigger without. System.runAs starts with sharing for code that declares nothing.
+
+EARLIER ROWS
+Rows labelled API 62.0-66.0 in reference_only_surfaces and reference_only_names showed the API 67 behavior because their
+classes and triggers really ran at 67 or 68. They are corrected; see ../reference_only_surfaces/RUN-FACTS.txt.
+TestReferenceOnlySharingEarlierCaptures checks that the corrected files agree with the rows here.

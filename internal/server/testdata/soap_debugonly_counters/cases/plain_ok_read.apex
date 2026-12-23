@@ -1,0 +1,1 @@
+insert new Contact(LastName='r');System.debug('CPU='+Limits.getCpuTime());

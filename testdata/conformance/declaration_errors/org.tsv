@@ -1,0 +1,898 @@
+api	class	line	column	count	problem
+50.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+50.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+50.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+50.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+50.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+50.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+50.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+50.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+50.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+50.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+50.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+50.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+50.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+50.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+50.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+50.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+50.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+50.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+50.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+50.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+50.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+50.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+50.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+50.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+50.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+50.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+50.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+50.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+50.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+50.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+50.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+50.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+50.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+50.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+50.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+50.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+50.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+50.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+50.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+50.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+50.0	HoBodyInner	3	53	1	Variable does not exist: nope
+50.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+50.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+50.0	HoBodyInner	5	75	1	Variable does not exist: nope
+50.0	HoBodyInner	6	36	1	Variable does not exist: nope
+50.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+50.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+51.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+51.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+51.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+51.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+51.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+51.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+51.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+51.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+51.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+51.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+51.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+51.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+51.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+51.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+51.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+51.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+51.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+51.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+51.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+51.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+51.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+51.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+51.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+51.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+51.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+51.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+51.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+51.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+51.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+51.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+51.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+51.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+51.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+51.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+51.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+51.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+51.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+51.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+51.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+51.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+51.0	HoBodyInner	3	53	1	Variable does not exist: nope
+51.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+51.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+51.0	HoBodyInner	5	75	1	Variable does not exist: nope
+51.0	HoBodyInner	6	36	1	Variable does not exist: nope
+51.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+51.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+52.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+52.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+52.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+52.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+52.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+52.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+52.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+52.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+52.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+52.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+52.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+52.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+52.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+52.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+52.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+52.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+52.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+52.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+52.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+52.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+52.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+52.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+52.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+52.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+52.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+52.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+52.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+52.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+52.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+52.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+52.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+52.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+52.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+52.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+52.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+52.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+52.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+52.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+52.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+52.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+52.0	HoBodyInner	3	53	1	Variable does not exist: nope
+52.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+52.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+52.0	HoBodyInner	5	75	1	Variable does not exist: nope
+52.0	HoBodyInner	6	36	1	Variable does not exist: nope
+52.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+52.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+53.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+53.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+53.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+53.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+53.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+53.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+53.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+53.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+53.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+53.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+53.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+53.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+53.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+53.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+53.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+53.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+53.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+53.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+53.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+53.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+53.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+53.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+53.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+53.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+53.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+53.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+53.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+53.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+53.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+53.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+53.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+53.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+53.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+53.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+53.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+53.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+53.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+53.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+53.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+53.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+53.0	HoBodyInner	3	53	1	Variable does not exist: nope
+53.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+53.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+53.0	HoBodyInner	5	75	1	Variable does not exist: nope
+53.0	HoBodyInner	6	36	1	Variable does not exist: nope
+53.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+53.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+54.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+54.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+54.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+54.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+54.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+54.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+54.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+54.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+54.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+54.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+54.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+54.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+54.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+54.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+54.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+54.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+54.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+54.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+54.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+54.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+54.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+54.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+54.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+54.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+54.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+54.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+54.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+54.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+54.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+54.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+54.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+54.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+54.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+54.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+54.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+54.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+54.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+54.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+54.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+54.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+54.0	HoBodyInner	3	53	1	Variable does not exist: nope
+54.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+54.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+54.0	HoBodyInner	5	75	1	Variable does not exist: nope
+54.0	HoBodyInner	6	36	1	Variable does not exist: nope
+54.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+54.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+55.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+55.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+55.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+55.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+55.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+55.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+55.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+55.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+55.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+55.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+55.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+55.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+55.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+55.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+55.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+55.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+55.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+55.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+55.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+55.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+55.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+55.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+55.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+55.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+55.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+55.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+55.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+55.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+55.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+55.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+55.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+55.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+55.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+55.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+55.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+55.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+55.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+55.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+55.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+55.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+55.0	HoBodyInner	3	53	1	Variable does not exist: nope
+55.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+55.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+55.0	HoBodyInner	5	75	1	Variable does not exist: nope
+55.0	HoBodyInner	6	36	1	Variable does not exist: nope
+55.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+55.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+56.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+56.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+56.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+56.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+56.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+56.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+56.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+56.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+56.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+56.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+56.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+56.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+56.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+56.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+56.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+56.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+56.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+56.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+56.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+56.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+56.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+56.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+56.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+56.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+56.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+56.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+56.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+56.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+56.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+56.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+56.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+56.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+56.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+56.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+56.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+56.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+56.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+56.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+56.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+56.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+56.0	HoBodyInner	3	53	1	Variable does not exist: nope
+56.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+56.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+56.0	HoBodyInner	5	75	1	Variable does not exist: nope
+56.0	HoBodyInner	6	36	1	Variable does not exist: nope
+56.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+56.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+57.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+57.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+57.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+57.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+57.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+57.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+57.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+57.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+57.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+57.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+57.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+57.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+57.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+57.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+57.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+57.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+57.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+57.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+57.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+57.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+57.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+57.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+57.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+57.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+57.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+57.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+57.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+57.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+57.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+57.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+57.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+57.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+57.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+57.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+57.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+57.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+57.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+57.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+57.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+57.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+57.0	HoBodyInner	3	53	1	Variable does not exist: nope
+57.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+57.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+57.0	HoBodyInner	5	75	1	Variable does not exist: nope
+57.0	HoBodyInner	6	36	1	Variable does not exist: nope
+57.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+57.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+58.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+58.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+58.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+58.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+58.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+58.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+58.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+58.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+58.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+58.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+58.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+58.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+58.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+58.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+58.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+58.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+58.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+58.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+58.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+58.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+58.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+58.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+58.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+58.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+58.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+58.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+58.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+58.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+58.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+58.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+58.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+58.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+58.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+58.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+58.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+58.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+58.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+58.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+58.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+58.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+58.0	HoBodyInner	3	53	1	Variable does not exist: nope
+58.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+58.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+58.0	HoBodyInner	5	75	1	Variable does not exist: nope
+58.0	HoBodyInner	6	36	1	Variable does not exist: nope
+58.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+58.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+59.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+59.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+59.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+59.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+59.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+59.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+59.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+59.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+59.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+59.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+59.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+59.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+59.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+59.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+59.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+59.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+59.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+59.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+59.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+59.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+59.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+59.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+59.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+59.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+59.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+59.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+59.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+59.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+59.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+59.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+59.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+59.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+59.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+59.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+59.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+59.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+59.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+59.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+59.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+59.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+59.0	HoBodyInner	3	53	1	Variable does not exist: nope
+59.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+59.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+59.0	HoBodyInner	5	75	1	Variable does not exist: nope
+59.0	HoBodyInner	6	36	1	Variable does not exist: nope
+59.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+59.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+60.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+60.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+60.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+60.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+60.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+60.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+60.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+60.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+60.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+60.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+60.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+60.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+60.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+60.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+60.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+60.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+60.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+60.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+60.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+60.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+60.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+60.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+60.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+60.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+60.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+60.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+60.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+60.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+60.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+60.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+60.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+60.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+60.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+60.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+60.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+60.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+60.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+60.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+60.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+60.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+60.0	HoBodyInner	3	53	1	Variable does not exist: nope
+60.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+60.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+60.0	HoBodyInner	5	75	1	Variable does not exist: nope
+60.0	HoBodyInner	6	36	1	Variable does not exist: nope
+60.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+60.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+61.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+61.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+61.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+61.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+61.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+61.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+61.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+61.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+61.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+61.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+61.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+61.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+61.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+61.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+61.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+61.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+61.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+61.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+61.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+61.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+61.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+61.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+61.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+61.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+61.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+61.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+61.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+61.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+61.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+61.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+61.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+61.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+61.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+61.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+61.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+61.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+61.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+61.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+61.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+61.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+61.0	HoBodyInner	3	53	1	Variable does not exist: nope
+61.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+61.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+61.0	HoBodyInner	5	75	1	Variable does not exist: nope
+61.0	HoBodyInner	6	36	1	Variable does not exist: nope
+61.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+61.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+62.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+62.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+62.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+62.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+62.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+62.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+62.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+62.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+62.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+62.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+62.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+62.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+62.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+62.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+62.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+62.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+62.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+62.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+62.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+62.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+62.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+62.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+62.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+62.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+62.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+62.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+62.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+62.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+62.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+62.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+62.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+62.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+62.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+62.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+62.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+62.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+62.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+62.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+62.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+62.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+62.0	HoBodyInner	3	53	1	Variable does not exist: nope
+62.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+62.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+62.0	HoBodyInner	5	75	1	Variable does not exist: nope
+62.0	HoBodyInner	6	36	1	Variable does not exist: nope
+62.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+62.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+63.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+63.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+63.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+63.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+63.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+63.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+63.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+63.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+63.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+63.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+63.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+63.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+63.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+63.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+63.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+63.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+63.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+63.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+63.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+63.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+63.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+63.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+63.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+63.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+63.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+63.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+63.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+63.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+63.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+63.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+63.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+63.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+63.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+63.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+63.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+63.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+63.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+63.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+63.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+63.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+63.0	HoBodyInner	3	53	1	Variable does not exist: nope
+63.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+63.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+63.0	HoBodyInner	5	75	1	Variable does not exist: nope
+63.0	HoBodyInner	6	36	1	Variable does not exist: nope
+63.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+63.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+64.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+64.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+64.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+64.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+64.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+64.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+64.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+64.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+64.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+64.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+64.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+64.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+64.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+64.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+64.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+64.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+64.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+64.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+64.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+64.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+64.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+64.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+64.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+64.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+64.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+64.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+64.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+64.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+64.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+64.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+64.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+64.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+64.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+64.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+64.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+64.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+64.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+64.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+64.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+64.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+64.0	HoBodyInner	3	53	1	Variable does not exist: nope
+64.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+64.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+64.0	HoBodyInner	5	75	1	Variable does not exist: nope
+64.0	HoBodyInner	6	36	1	Variable does not exist: nope
+64.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+64.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+65.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+65.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+65.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+65.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+65.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+65.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+65.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+65.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+65.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+65.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+65.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+65.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+65.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+65.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+65.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+65.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+65.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+65.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+65.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+65.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+65.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+65.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+65.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+65.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+65.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+65.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+65.0	FoVis1	1	127	1	override methods require at least one of the following global, public, protected
+65.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+65.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+65.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+65.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+65.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+65.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+65.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+65.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+65.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+65.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+65.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+65.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+65.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+65.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+65.0	HoBodyInner	3	53	1	Variable does not exist: nope
+65.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+65.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+65.0	HoBodyInner	5	75	1	Variable does not exist: nope
+65.0	HoBodyInner	6	36	1	Variable does not exist: nope
+65.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+65.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+66.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+66.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+66.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+66.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+66.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+66.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+66.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+66.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+66.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+66.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+66.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+66.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+66.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+66.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+66.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+66.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+66.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+66.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+66.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+66.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+66.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+66.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+66.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+66.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+66.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+66.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+66.0	FoVis1	1	127	1	override methods require at least one of the following global, public, protected
+66.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+66.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+66.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+66.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+66.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+66.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+66.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+66.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+66.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+66.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+66.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+66.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+66.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+66.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+66.0	HoBodyInner	3	53	1	Variable does not exist: nope
+66.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+66.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+66.0	HoBodyInner	5	75	1	Variable does not exist: nope
+66.0	HoBodyInner	6	36	1	Variable does not exist: nope
+66.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+66.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+67.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+67.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+67.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+67.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+67.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+67.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+67.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+67.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+67.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+67.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+67.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+67.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+67.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+67.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+67.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+67.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+67.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+67.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+67.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+67.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+67.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+67.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+67.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+67.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+67.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+67.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+67.0	FoVis1	1	127	1	override methods require at least one of the following global, public, protected
+67.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+67.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+67.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+67.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+67.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+67.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+67.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+67.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+67.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+67.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+67.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+67.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+67.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+67.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+67.0	HoBodyInner	3	53	1	Variable does not exist: nope
+67.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+67.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+67.0	HoBodyInner	5	75	1	Variable does not exist: nope
+67.0	HoBodyInner	6	36	1	Variable does not exist: nope
+67.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+67.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+68.0	FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+68.0	FiInner	2	18	1	Invalid character in identifier: In__Class
+68.0	FiInner	3	22	1	Invalid character in identifier: In__Face
+68.0	FiInner	4	17	1	Invalid character in identifier: In__Enum
+68.0	FiInner	5	24	1	Invalid character in identifier: ONE__A
+68.0	FiInner	5	32	1	Invalid character in identifier: _TWO
+68.0	FiInner	5	38	1	Invalid character in identifier: THREE_
+68.0	FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+68.0	FiInner	6	18	1	Invalid character in identifier: Trail_
+68.0	FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+68.0	FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+68.0	FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+68.0	FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+68.0	FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+68.0	FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+68.0	FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+68.0	FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+68.0	FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+68.0	FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+68.0	FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+68.0	FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+68.0	FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+68.0	FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+68.0	FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+68.0	FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+68.0	FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+68.0	FoVis1	1	127	1	override methods require at least one of the following global, public, protected
+68.0	FsInner6	0	0	1	static can only be used on fields of a top level type
+68.0	FsInner6	1	38	1	Identifier name is reserved: Inner
+68.0	FsInner6	1	68	1	static can only be used on properties of a top level type
+68.0	FsInner6	1	91	1	Inner types are not allowed to have static blocks
+68.0	GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+68.0	GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+68.0	GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+68.0	GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+68.0	HoBodyInner	2	37	1	static can only be used on fields of a top level type
+68.0	HoBodyInner	2	55	1	Invalid character in identifier: in__x
+68.0	HoBodyInner	2	74	1	Invalid character in identifier: go__x
+68.0	HoBodyInner	2	88	1	Invalid character in identifier: p__p
+68.0	HoBodyInner	2	104	1	Invalid character in identifier: l__l
+68.0	HoBodyInner	2	131	1	Identifier name is reserved: number
+68.0	HoBodyInner	3	53	1	Variable does not exist: nope
+68.0	HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+68.0	HoBodyInner	5	37	1	Invalid character in identifier: in__x
+68.0	HoBodyInner	5	75	1	Variable does not exist: nope
+68.0	HoBodyInner	6	36	1	Variable does not exist: nope
+68.0	HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+68.0	HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()

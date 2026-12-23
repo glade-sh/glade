@@ -2,6 +2,7 @@ package vm
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -20,6 +21,51 @@ func (vm *VM) savedTestFieldInventory(object string) ([]string, string) {
 		return nil, ""
 	}
 	return fields, api
+}
+
+// savedInventoryNullInput reports a string-selector put of null into a
+// createable nillable STRING field that the saved-test describe inventory
+// lists at the executing API although the materialized schema lacks it.
+// NATIVE pcr-explicit-null lookup_parent_create_loaded/org.tsv:9-10 istest 67.0,68.0
+// (PcrRouteTest explicitNull puts null into the first such field the describe
+// lists, Swarm.ExpertNotificationKey at 67.0-68.0 and
+// DevopsEnvDeployment.CheckDeployIdentifier at 68.0, and reaches the insert;
+// at 66.0 neither is listed and Swarm takes MessageKey, org.tsv:8).
+// The route conditions are those of savedReferenceInput: a fresh record on
+// the isolated saved-test route of a class without with/inherited sharing,
+// no local field, complete snapshot, flow or insert trigger. Other values,
+// get, and every other route keep the merge-base Invalid field exception.
+func (vm *VM) savedInventoryNullInput(receiver Value, selector, value Value, field string) bool {
+	if receiver.classInstance || selector.Kind != ValueString || value.Kind != ValueNull || sObjectIDFromFields(receiver.Fields) != "" {
+		return false
+	}
+	api := vm.savedRequestAPI()
+	if api == "" {
+		return false
+	}
+	_, def, ok := vm.sObjectDefinitionForRead(receiver.Type)
+	if !ok || def.CompleteFieldSnapshot || storage.SavedLookupFieldIsConfigured(def, field) {
+		return false
+	}
+	if _, declared := storage.ResolveFieldName(def, vm.Org.Namespace, field); declared {
+		return false
+	}
+	if len(def.FlowRules) != 0 || len(vm.triggersForOperation(def.APIName, triggerTimingBefore, "insert")) != 0 ||
+		len(vm.triggersForOperation(def.APIName, triggerTimingAfter, "insert")) != 0 {
+		return false
+	}
+	fields, _ := vm.savedTestFieldInventory(def.APIName)
+	if !slices.ContainsFunc(fields, func(name string) bool { return strings.EqualFold(name, field) }) {
+		return false
+	}
+	// Key on the facets the probe reads from the field describe.
+	desc, err := vm.describeFieldFromDefinition(def.APIName, field, def)
+	if err != nil || desc.Kind != ValueObject {
+		return false
+	}
+	kind, text := desc.Fields["type"], schemaDisplayTypeValue("STRING")
+	return kind.Type == text.Type && strings.EqualFold(kind.Text, text.Text) &&
+		desc.Fields["createable"].Bool && desc.Fields["nillable"].Bool
 }
 
 // The native inventory was measured on the plain Developer administrator's
@@ -103,10 +149,21 @@ func savedCheckboxField(object, name, api string) (storage.Field, bool) {
 	case "PermissionSet":
 		return storage.SavedPermissionSetCheckbox(name, api)
 	case "User":
-		field, ok := storage.SavedDeveloperFieldDetail(object, name, api)
+		field, ok := savedUserField(name, api)
 		return field, ok && field.Type == storage.FieldBoolean
 	}
 	return storage.Field{}, false
+}
+
+// savedUserField is a User field that the saved describe lists. Queries can
+// filter by its checkboxes, but not sort, group or aggregate them
+// (standard_describe_profiles/P0 describes, described_user_field_queries).
+func savedUserField(name, api string) (storage.Field, bool) {
+	field, ok := storage.SavedDeveloperFieldDetail("User", name, api)
+	if ok && field.Type == storage.FieldBoolean {
+		field.Sortable, field.Groupable, field.Aggregatable = storage.BoolFlag(false), storage.BoolFlag(false), storage.BoolFlag(false)
+	}
+	return field, ok
 }
 
 // Dynamic put canonicalizes and checks the assigned value against the same

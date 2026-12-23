@@ -1,0 +1,330 @@
+source_api	type	component	file	line	column	diagnostic
+50.0	ApexClass	HgC00	HgC00.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC01	HgC01.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC02	HgC02.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC03	HgC03.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC04	HgC04.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC04	HgC04.cls	7	5	Unreachable statement
+50.0	ApexClass	HgC05	HgC05.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC06	HgC06.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC07	HgC07.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC08	HgC08.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC09	HgC09.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC09	HgC09.cls	7	5	Unreachable statement
+50.0	ApexClass	HgC10	HgC10.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC11	HgC11.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC11	HgC11.cls	6	5	Unreachable statement
+50.0	ApexClass	HgC14	HgC14.cls	5	5	Unreachable statement
+50.0	ApexClass	HgC14	HgC14.cls	5	13	Illegal assignment from String to Integer
+50.0	ApexClass	HgC14	HgC14.cls	6	13	Illegal assignment from String to Integer
+50.0	ApexClass	HgC15	HgC15.cls	5	5	Unreachable statement
+50.0	ApexClass	HgG00	HgG00.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG01	HgG01.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG02	HgG02.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG03	HgG03.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG04	HgG04.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG04	HgG04.cls	8	5	Unreachable statement
+50.0	ApexClass	HgG05	HgG05.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG06	HgG06.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG07	HgG07.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG08	HgG08.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG09	HgG09.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG09	HgG09.cls	8	5	Unreachable statement
+50.0	ApexClass	HgG10	HgG10.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG11	HgG11.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG11	HgG11.cls	7	5	Unreachable statement
+50.0	ApexClass	HgG14	HgG14.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG14	HgG14.cls	6	13	Illegal assignment from String to Integer
+50.0	ApexClass	HgG14	HgG14.cls	7	13	Illegal assignment from String to Integer
+50.0	ApexClass	HgG15	HgG15.cls	6	5	Unreachable statement
+50.0	ApexClass	HgG16	HgG16.cls	3	17	Missing return statement required return type: Object
+50.0	ApexClass	HgR00	HgR00.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR01	HgR01.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR02	HgR02.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR03	HgR03.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR04	HgR04.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR04	HgR04.cls	6	5	Unreachable statement
+50.0	ApexClass	HgR05	HgR05.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR06	HgR06.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR07	HgR07.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR08	HgR08.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR09	HgR09.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR09	HgR09.cls	6	5	Unreachable statement
+50.0	ApexClass	HgR10	HgR10.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR11	HgR11.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR11	HgR11.cls	5	5	Unreachable statement
+50.0	ApexClass	HgR14	HgR14.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR14	HgR14.cls	4	13	Illegal assignment from String to Integer
+50.0	ApexClass	HgR14	HgR14.cls	5	13	Illegal assignment from String to Integer
+50.0	ApexClass	HgR15	HgR15.cls	4	5	Unreachable statement
+50.0	ApexClass	HgR16	HgR16.cls	2	24	Missing return statement required return type: List<Contact>
+50.0	ApexClass	HnG00	HnG00.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG01	HnG01.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG02	HnG02.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG03	HnG03.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG06	HnG06.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG09	HnG09.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG10	HnG10.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG11	HnG11.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG12	HnG12.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG13	HnG13.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG15	HnG15.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG18	HnG18.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnG19	HnG19.cls	3	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM00	HnM00.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM01	HnM01.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM02	HnM02.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM03	HnM03.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM06	HnM06.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM09	HnM09.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM10	HnM10.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM11	HnM11.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM12	HnM12.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM13	HnM13.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM15	HnM15.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM18	HnM18.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnM19	HnM19.cls	2	18	Missing return statement required return type: Integer
+50.0	ApexClass	HnR00	HnR00.cls	4	13	Unreachable statement
+50.0	ApexClass	HnR00	HnR00.cls	4	13	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HnR03	HnR03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HnR04	HnR04.cls	4	31	Unreachable statement
+50.0	ApexClass	HnR04	HnR04.cls	4	31	runAs requires a single argument of type 'User' or 'Version'
+56.0	ApexClass	HgC00	HgC00.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC01	HgC01.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC02	HgC02.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC03	HgC03.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC04	HgC04.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC04	HgC04.cls	7	5	Unreachable statement
+56.0	ApexClass	HgC05	HgC05.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC06	HgC06.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC07	HgC07.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC08	HgC08.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC09	HgC09.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC09	HgC09.cls	7	5	Unreachable statement
+56.0	ApexClass	HgC10	HgC10.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC11	HgC11.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC11	HgC11.cls	6	5	Unreachable statement
+56.0	ApexClass	HgC14	HgC14.cls	5	5	Unreachable statement
+56.0	ApexClass	HgC14	HgC14.cls	5	13	Illegal assignment from String to Integer
+56.0	ApexClass	HgC14	HgC14.cls	6	13	Illegal assignment from String to Integer
+56.0	ApexClass	HgC15	HgC15.cls	5	5	Unreachable statement
+56.0	ApexClass	HgG00	HgG00.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG01	HgG01.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG02	HgG02.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG03	HgG03.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG04	HgG04.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG04	HgG04.cls	8	5	Unreachable statement
+56.0	ApexClass	HgG05	HgG05.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG06	HgG06.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG07	HgG07.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG08	HgG08.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG09	HgG09.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG09	HgG09.cls	8	5	Unreachable statement
+56.0	ApexClass	HgG10	HgG10.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG11	HgG11.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG11	HgG11.cls	7	5	Unreachable statement
+56.0	ApexClass	HgG14	HgG14.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG14	HgG14.cls	6	13	Illegal assignment from String to Integer
+56.0	ApexClass	HgG14	HgG14.cls	7	13	Illegal assignment from String to Integer
+56.0	ApexClass	HgG15	HgG15.cls	6	5	Unreachable statement
+56.0	ApexClass	HgG16	HgG16.cls	3	17	Missing return statement required return type: Object
+56.0	ApexClass	HgR00	HgR00.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR01	HgR01.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR02	HgR02.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR03	HgR03.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR04	HgR04.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR04	HgR04.cls	6	5	Unreachable statement
+56.0	ApexClass	HgR05	HgR05.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR06	HgR06.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR07	HgR07.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR08	HgR08.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR09	HgR09.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR09	HgR09.cls	6	5	Unreachable statement
+56.0	ApexClass	HgR10	HgR10.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR11	HgR11.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR11	HgR11.cls	5	5	Unreachable statement
+56.0	ApexClass	HgR14	HgR14.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR14	HgR14.cls	4	13	Illegal assignment from String to Integer
+56.0	ApexClass	HgR14	HgR14.cls	5	13	Illegal assignment from String to Integer
+56.0	ApexClass	HgR15	HgR15.cls	4	5	Unreachable statement
+56.0	ApexClass	HgR16	HgR16.cls	2	24	Missing return statement required return type: List<Contact>
+62.0	ApexClass	HgC00	HgC00.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC01	HgC01.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC02	HgC02.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC03	HgC03.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC04	HgC04.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC04	HgC04.cls	7	5	Unreachable statement
+62.0	ApexClass	HgC05	HgC05.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC06	HgC06.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC07	HgC07.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC08	HgC08.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC09	HgC09.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC09	HgC09.cls	7	5	Unreachable statement
+62.0	ApexClass	HgC10	HgC10.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC11	HgC11.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC11	HgC11.cls	6	5	Unreachable statement
+62.0	ApexClass	HgC14	HgC14.cls	5	5	Unreachable statement
+62.0	ApexClass	HgC14	HgC14.cls	5	13	Illegal assignment from String to Integer
+62.0	ApexClass	HgC14	HgC14.cls	6	13	Illegal assignment from String to Integer
+62.0	ApexClass	HgC15	HgC15.cls	5	5	Unreachable statement
+62.0	ApexClass	HgG00	HgG00.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG01	HgG01.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG02	HgG02.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG03	HgG03.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG04	HgG04.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG04	HgG04.cls	8	5	Unreachable statement
+62.0	ApexClass	HgG05	HgG05.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG06	HgG06.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG07	HgG07.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG08	HgG08.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG09	HgG09.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG09	HgG09.cls	8	5	Unreachable statement
+62.0	ApexClass	HgG10	HgG10.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG11	HgG11.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG11	HgG11.cls	7	5	Unreachable statement
+62.0	ApexClass	HgG14	HgG14.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG14	HgG14.cls	6	13	Illegal assignment from String to Integer
+62.0	ApexClass	HgG14	HgG14.cls	7	13	Illegal assignment from String to Integer
+62.0	ApexClass	HgG15	HgG15.cls	6	5	Unreachable statement
+62.0	ApexClass	HgG16	HgG16.cls	3	17	Missing return statement required return type: Object
+62.0	ApexClass	HgR00	HgR00.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR01	HgR01.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR02	HgR02.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR03	HgR03.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR04	HgR04.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR04	HgR04.cls	6	5	Unreachable statement
+62.0	ApexClass	HgR05	HgR05.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR06	HgR06.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR07	HgR07.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR08	HgR08.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR09	HgR09.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR09	HgR09.cls	6	5	Unreachable statement
+62.0	ApexClass	HgR10	HgR10.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR11	HgR11.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR11	HgR11.cls	5	5	Unreachable statement
+62.0	ApexClass	HgR14	HgR14.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR14	HgR14.cls	4	13	Illegal assignment from String to Integer
+62.0	ApexClass	HgR14	HgR14.cls	5	13	Illegal assignment from String to Integer
+62.0	ApexClass	HgR15	HgR15.cls	4	5	Unreachable statement
+62.0	ApexClass	HgR16	HgR16.cls	2	24	Missing return statement required return type: List<Contact>
+62.0	ApexClass	HnG00	HnG00.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG01	HnG01.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG02	HnG02.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG03	HnG03.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG06	HnG06.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG09	HnG09.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG10	HnG10.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG11	HnG11.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG12	HnG12.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG13	HnG13.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG15	HnG15.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG18	HnG18.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnG19	HnG19.cls	3	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM00	HnM00.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM01	HnM01.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM02	HnM02.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM03	HnM03.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM06	HnM06.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM09	HnM09.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM10	HnM10.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM11	HnM11.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM12	HnM12.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM13	HnM13.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM15	HnM15.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM18	HnM18.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnM19	HnM19.cls	2	18	Missing return statement required return type: Integer
+62.0	ApexClass	HnR00	HnR00.cls	4	13	Unreachable statement
+62.0	ApexClass	HnR00	HnR00.cls	4	13	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HnR03	HnR03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HnR04	HnR04.cls	4	31	Unreachable statement
+62.0	ApexClass	HnR04	HnR04.cls	4	31	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HgC00	HgC00.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC01	HgC01.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC02	HgC02.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC03	HgC03.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC04	HgC04.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC04	HgC04.cls	7	5	Unreachable statement
+68.0	ApexClass	HgC05	HgC05.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC06	HgC06.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC07	HgC07.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC08	HgC08.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC09	HgC09.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC09	HgC09.cls	7	5	Unreachable statement
+68.0	ApexClass	HgC10	HgC10.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC11	HgC11.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC11	HgC11.cls	6	5	Unreachable statement
+68.0	ApexClass	HgC14	HgC14.cls	5	5	Unreachable statement
+68.0	ApexClass	HgC14	HgC14.cls	5	13	Illegal assignment from String to Integer
+68.0	ApexClass	HgC14	HgC14.cls	6	13	Illegal assignment from String to Integer
+68.0	ApexClass	HgC15	HgC15.cls	5	5	Unreachable statement
+68.0	ApexClass	HgG00	HgG00.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG01	HgG01.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG02	HgG02.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG03	HgG03.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG04	HgG04.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG04	HgG04.cls	8	5	Unreachable statement
+68.0	ApexClass	HgG05	HgG05.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG06	HgG06.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG07	HgG07.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG08	HgG08.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG09	HgG09.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG09	HgG09.cls	8	5	Unreachable statement
+68.0	ApexClass	HgG10	HgG10.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG11	HgG11.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG11	HgG11.cls	7	5	Unreachable statement
+68.0	ApexClass	HgG14	HgG14.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG14	HgG14.cls	6	13	Illegal assignment from String to Integer
+68.0	ApexClass	HgG14	HgG14.cls	7	13	Illegal assignment from String to Integer
+68.0	ApexClass	HgG15	HgG15.cls	6	5	Unreachable statement
+68.0	ApexClass	HgG16	HgG16.cls	3	17	Missing return statement required return type: Object
+68.0	ApexClass	HgR00	HgR00.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR01	HgR01.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR02	HgR02.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR03	HgR03.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR04	HgR04.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR04	HgR04.cls	6	5	Unreachable statement
+68.0	ApexClass	HgR05	HgR05.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR06	HgR06.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR07	HgR07.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR08	HgR08.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR09	HgR09.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR09	HgR09.cls	6	5	Unreachable statement
+68.0	ApexClass	HgR10	HgR10.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR11	HgR11.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR11	HgR11.cls	5	5	Unreachable statement
+68.0	ApexClass	HgR14	HgR14.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR14	HgR14.cls	4	13	Illegal assignment from String to Integer
+68.0	ApexClass	HgR14	HgR14.cls	5	13	Illegal assignment from String to Integer
+68.0	ApexClass	HgR15	HgR15.cls	4	5	Unreachable statement
+68.0	ApexClass	HgR16	HgR16.cls	2	24	Missing return statement required return type: List<Contact>
+68.0	ApexClass	HnG00	HnG00.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG01	HnG01.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG02	HnG02.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG03	HnG03.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG06	HnG06.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG09	HnG09.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG10	HnG10.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG11	HnG11.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG12	HnG12.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG13	HnG13.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG15	HnG15.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG18	HnG18.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnG19	HnG19.cls	3	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM00	HnM00.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM01	HnM01.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM02	HnM02.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM03	HnM03.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM06	HnM06.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM09	HnM09.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM10	HnM10.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM11	HnM11.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM12	HnM12.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM13	HnM13.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM15	HnM15.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM18	HnM18.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnM19	HnM19.cls	2	18	Missing return statement required return type: Integer
+68.0	ApexClass	HnR00	HnR00.cls	4	13	Unreachable statement
+68.0	ApexClass	HnR00	HnR00.cls	4	13	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HnR03	HnR03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HnR04	HnR04.cls	4	31	Unreachable statement
+68.0	ApexClass	HnR04	HnR04.cls	4	31	runAs requires a single argument of type 'User' or 'Version'

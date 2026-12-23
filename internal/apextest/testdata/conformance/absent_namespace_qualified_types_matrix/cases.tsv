@@ -1,0 +1,9 @@
+id	route	file	api
+ITP_member_positions	istest	ITP_member_positions	50.0 66.0 67.0 68.0
+ITP_with_sharing	istest	ITP_with_sharing	50.0 66.0 67.0 68.0
+ITP_runas	istest	ITP_runas	50.0 66.0 67.0 68.0
+ITP_forname_dotted	istest	ITP_forname_dotted	50.0 66.0 67.0 68.0
+ITP_forname_two_arg	istest	ITP_forname_two_arg	50.0 66.0 67.0 68.0
+ITP_forname_unqualified	istest	ITP_forname_unqualified	50.0 66.0 67.0 68.0
+ITPA_forname_dotted	anonymous	ITPA_forname_dotted.apex	50.0 66.0 67.0 68.0
+ITPA_forname_two_arg	anonymous	ITPA_forname_two_arg.apex	50.0 66.0 67.0 68.0

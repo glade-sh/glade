@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+StepLinkSplit	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: instance 2 stageNull 2, Actual: instance 2 stageNull 0	62.0	n/a	n/a
+StepLinkSplit	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: instance 2 stageNull 2, Actual: instance 2 stageNull 0	67.0	n/a	n/a
+StepLinkSplit	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: instance 2 stageNull 2, Actual: instance 2 stageNull 0	68.0	n/a	n/a
+SetupStageLink	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: steps 2 stageNull 2, Actual: steps 2 stageNull 0	62.0	n/a	n/a
+SetupStageLink	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: steps 2 stageNull 2, Actual: steps 2 stageNull 0	67.0	n/a	n/a
+SetupStageLink	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: steps 2 stageNull 2, Actual: steps 2 stageNull 0	68.0	n/a	n/a
+RepeatResidue	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+RepeatResidue	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+RepeatResidue	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+AnonStageRead	62.0	anonymous	True	True	OBS stageRows=2 stagesUnlinked=0 stepsUnlinked=0 repeat=System.FlowException: Interview already started.	n/a	n/a	0
+AnonStageRead	67.0	anonymous	True	True	OBS stageRows=4 stagesUnlinked=0 stepsUnlinked=0 repeat=System.FlowException: Interview already started.	n/a	n/a	0
+AnonStageRead	68.0	anonymous	True	True	OBS stageRows=6 stagesUnlinked=0 stepsUnlinked=0 repeat=System.FlowException: Interview already started.	n/a	n/a	0

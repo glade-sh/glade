@@ -1,0 +1,37 @@
+Native Salesforce saved @IsTest results for copies of a cleared
+loaded-default letterhead across the axes of the list-statement and
+List.deepClone rules.
+Route: istest. APIs: 50.0 to 61.0 and 63.0 to 66.0 (lhapis); 62.0, 67.0 and
+68.0 (the other cases; lhflow at 68.0 only).
+Capture: 2026-12-20T01:38Z to 01:45Z, Developer edition scratch org, phase
+mode: the classes were deployed once per API and every class, the probe,
+its helpers, the relay class and the factory class included, ran at the row
+API (class_api is the probe's ApexClass.ApiVersion). The Flow kept its own
+apiVersion, 68.0. The org was deleted after the run.
+
+Each probe is the complete @IsTest class in classes/; cases.tsv maps each
+case to it. The other classes in classes/ are helpers deployed beside every
+probe. flows/SheetFlowProbe/ holds the autolaunched Flow that the lhflow
+probe starts; its action is SheetFlowAction.
+
+cleared() is a loaded EnhancedLetterhead (newSObject(null, true)) with Name
+and a header, emptied by clear() and given Name again. deep() and shallow()
+are its four-argument SObject.clone copies. saveRows() runs a default-mode
+list insert statement. SheetCopyService runs List.deepClone in a non-test
+class.
+
+Each probe method asserts the value Glade returned before the capture. An
+uncatchable fault ends the method before that assertion, so "Fail <fault>"
+records the fault itself. lhflow catches the exception: its row records the
+assertion failure, whose Actual part is what Salesforce raised,
+System.FlowException: An Apex error occurred: System.UnexpectedException:
+Cannot invoke ... "this.delegate" is null. lhsetup reports the @TestSetup
+fault against its one test method.
+
+Results: every deep copy on the list statement raises -1845616714 at every
+API; the first copy gives the statement's fault at every list length and
+order; null content, clone overloads, typed lists, writer sharing, the
+same-API relay and factory, and runAs-prepared records do not change it.
+List.deepClone raises the null-delegate fault in helpers, relays, with
+every overload, in @TestSetup, and in the Flow action, where start() wraps
+it as a catchable FlowException.

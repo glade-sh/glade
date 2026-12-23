@@ -1,0 +1,7 @@
+Native outcomes from the 2026-11-25 version grid on a plain Developer scratch org, one row per source API from 50.0 through 68.0. Each probe was a saved @IsTest method that called a static method of a public top-level class with no sharing keyword. That helper iterated Schema.describeTabs() and reported the Road component tabs.
+
+The deployed project matches ../case159_component_tab_identity/project without its permission set and without any permission assignment. The app and the five component tabs were deployed. The running user had no app or tab grant.
+
+Method "identity" is the Case159TabEquality helper (count, sameTarget, distinctLwc, distinctAura). Method "tabs" is the Case159TabProbe helper from ../case159_component_tabs/project (a map keyed by visible tab name). Both helpers returned no Road tabs at every API: count 0 and an empty map. Each class carried the row's source API. The test outcome was Passed at every API.
+
+The direct route (describeTabs called in the @IsTest method itself) is in ../g3fix_058_identity/org.tsv. The granted relay route is in ../case159_component_tabs/org.tsv.

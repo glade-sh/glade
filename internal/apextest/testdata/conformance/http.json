@@ -2065,7 +2065,8 @@
       "expected": "COMPILE_ERROR\tline 6: Variable is not visible: System.RestRequest.headers",
       "compile": true,
       "group": "compile/rest/readonly-headers",
-      "nativeDiagnostic": "Variable is not visible: System.RestRequest.headers"
+      "nativeDiagnostic": "Variable is not visible: System.RestRequest.headers",
+      "namedDiagnostic": "Final members can only be assigned in their declaration, init blocks, or constructors: headers"
     },
     {
       "id": "C035",
@@ -2073,7 +2074,8 @@
       "expected": "COMPILE_ERROR\tline 6: Variable is not visible: System.RestRequest.params",
       "compile": true,
       "group": "compile/rest/readonly-params",
-      "nativeDiagnostic": "Variable is not visible: System.RestRequest.params"
+      "nativeDiagnostic": "Variable is not visible: System.RestRequest.params",
+      "namedDiagnostic": "Final members can only be assigned in their declaration, init blocks, or constructors: params"
     },
     {
       "id": "C036",

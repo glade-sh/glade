@@ -87,14 +87,13 @@ Account row = [SELECT Name, (SELECT LastName FROM Contacts) FROM Account WHERE I
 String original = JSON.serialize(row);
 System.assert(original.contains('"AccountId":'), 'JSON includes the implicit subquery join');
 Set<String> populatedKeys = new Set<String>(row.Contacts[0].getPopulatedFieldsAsMap().keySet());
-System.assertEquals(new Set<String>{'Id', 'LastName'}, populatedKeys);
+System.assertEquals(new Set<String>{'AccountId', 'Id', 'LastName'}, populatedKeys);
 SObjectAccessDecision decision = Security.stripInaccessible(AccessType.READABLE, new List<Account>{row});
 Account stripped = (Account)decision.getRecords()[0];
 String filtered = JSON.serialize(stripped);
 System.assert(filtered.contains('"LastName":"Child"'), 'The readable child remains present');
 System.assertEquals(original, JSON.serialize(row), 'Stripping must not mutate the source projection');
 System.assertEquals(populatedKeys, row.Contacts[0].getPopulatedFieldsAsMap().keySet());
-System.assertEquals(populatedKeys, stripped.Contacts[0].getPopulatedFieldsAsMap().keySet());
 `
 	for _, api := range []string{"62.0", "67.0"} {
 		for _, tc := range []struct {
@@ -108,6 +107,7 @@ System.assertEquals(populatedKeys, stripped.Contacts[0].getPopulatedFieldsAsMap(
 				assertions: `
 System.assert(!filtered.contains('"AccountId":'), 'Denied join values must not leak through JSON');
 System.assert(decision.getRemovedFields().get('Contact').contains('AccountId'));
+System.assertEquals(new Set<String>{'Id', 'LastName'}, stripped.Contacts[0].getPopulatedFieldsAsMap().keySet());
 `,
 			},
 			{
@@ -116,6 +116,7 @@ System.assert(decision.getRemovedFields().get('Contact').contains('AccountId'));
 				assertions: `
 System.assertEquals(original, filtered, 'Readable join values remain serializable');
 System.assert(!decision.getRemovedFields().containsKey('Contact'));
+System.assertEquals(populatedKeys, stripped.Contacts[0].getPopulatedFieldsAsMap().keySet());
 `,
 			},
 		} {

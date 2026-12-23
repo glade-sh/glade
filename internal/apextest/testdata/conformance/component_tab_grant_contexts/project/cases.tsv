@@ -1,0 +1,21 @@
+id	route	file	api
+RlyPlain	istest	RlyPlainTest	50.0 58.0 62.0 66.0 68.0
+RlyPublic	istest	RlyPublicTest	50.0 58.0 62.0 66.0 68.0
+RlySetup	istest	RlySetupTest	50.0 58.0 62.0 66.0 68.0
+RlySeeAll	istest	RlySeeAllTest	50.0 58.0 62.0 66.0 68.0
+RlyStartStop	istest	RlyStartStopTest	50.0 58.0 62.0 66.0 68.0
+RlyVirtual	istest	RlyVirtualTest	50.0 58.0 62.0 66.0 68.0
+RlyProperty	istest	RlyPropertyTest	50.0 58.0 62.0 66.0 68.0
+RlyFlow	istest	RlyFlowTest	50.0 58.0 62.0 66.0 68.0
+TcrLegacy	istest	TcrLegacyTest	50.0 58.0 62.0 66.0 68.0
+TcrVisible	istest	TcrVisibleTest	50.0 58.0 62.0 66.0 68.0
+TcrAbstract	istest	TcrAbstractTest	50.0 58.0 62.0 66.0 68.0
+TcrTwoApps	istest	TcrTwoAppsTest	50.0 58.0 62.0 66.0 68.0
+TcrWith	istest	TcrWithTest	50.0 58.0 62.0 66.0 68.0
+TcrRunAs	istest	TcrRunAsTest	50.0 58.0 62.0 66.0 68.0
+TcrDepth	istest	TcrDepthTest	50.0 58.0 62.0 66.0 68.0
+TcrInstance	istest	TcrInstanceTest	50.0 58.0 62.0 66.0 68.0
+TcrQueue	istest	TcrQueueTest	50.0 58.0 62.0 66.0 68.0
+TcrSharing	istest	TcrSharingTest	50.0 58.0 62.0 66.0 68.0
+TcrTrigger	istest	TcrTriggerTest	50.0 58.0 62.0 66.0 68.0
+TcrAnon	anonymous	TcrAnon.apex	50.0 58.0 62.0 66.0 68.0

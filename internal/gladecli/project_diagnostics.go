@@ -1,8 +1,9 @@
 package gladecli
 
 import (
-	"encoding/xml"
+	"bytes"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -72,64 +73,131 @@ func withCustomMetadataTypeDiagnostics(result sema.Result, index typesys.Index) 
 	return result
 }
 
-// withCustomCheckboxDefaultDiagnostics checks authored metadata values. Apex
-// formulas can be used for other field defaults, but checkbox defaults must
-// be Boolean literals.
-func withCustomCheckboxDefaultDiagnostics(result sema.Result, index typesys.Index) sema.Result {
+const checkboxDefaultMessage = "defaultValue for a Checkbox custom field can only been 'true' or 'false'"
+
+// customFieldDefinitionDiagnostics checks the default value of the custom
+// fields this project declares. Apex formulas can be used for other field
+// defaults, but checkbox defaults must be Boolean literals.
+//
+// NATIVE custom_field_defaults internal/apextest/testdata/conformance/deployed_metadata_values/deploy.tsv deploy 50.0, 62.0, 68.0
+func customFieldDefinitionDiagnostics(index typesys.Index, p project.Project) []diagnostic.Diagnostic {
+	deployed := make(map[string]bool, len(p.ObjectFiles)+len(p.FieldFiles))
+	for _, files := range [][]string{p.ObjectFiles, p.FieldFiles} {
+		for _, file := range files {
+			deployed[file] = true
+		}
+	}
 	var diagnostics []diagnostic.Diagnostic
 	for _, object := range index.Objects {
 		for _, field := range object.Fields {
-			if field.File == "" || !field.DefaultValueFromMetadata || !strings.EqualFold(field.Type, "Checkbox") {
+			checkbox := strings.EqualFold(field.Type, "Checkbox")
+			message := ""
+			switch {
+			case field.File == "":
 				continue
-			}
-			if strings.EqualFold(field.DefaultValue, "true") || strings.EqualFold(field.DefaultValue, "false") {
+			case field.Formula != "" && field.DefaultValueFromMetadata && deployed[field.File]:
+				message = "Can not specify a defaultValue for CustomFields that have a formula"
+			case checkbox && field.DefaultValueFromMetadata && !strings.EqualFold(field.DefaultValue, "true") && !strings.EqualFold(field.DefaultValue, "false"):
+				message = checkboxDefaultMessage
+			case checkbox && field.Formula == "" && !field.DefaultValueFromMetadata && deployed[field.File] && strings.HasSuffix(strings.ToLower(field.Name), "__c"):
+				message = "Must specify 'defaultValue' for a CustomField of type Checkbox"
+				// The loaded field does not tell an empty default or formula from none.
+				if data, err := p.ReadFile(field.File); err == nil && slices.Contains(p.FieldFiles, field.File) {
+					switch {
+					case bytes.Contains(data, []byte("<formula")):
+						continue
+					case bytes.Contains(data, []byte("<defaultValue")):
+						message = checkboxDefaultMessage
+					}
+				}
+			case checkbox && field.Required && deployed[field.File] && strings.HasSuffix(strings.ToLower(field.Name), "__c"):
+				message = "Can not specify 'required' for a CustomField of type Checkbox"
+			default:
 				continue
 			}
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{
 				Severity: diagnostic.Error,
 				Code:     "GLADEPROJECT003",
-				Message:  "defaultValue for a Checkbox custom field can only been 'true' or 'false'",
+				Message:  message,
 				File:     field.File,
+				Range:    &diagnostic.Range{Start: field.FieldStart, End: field.FieldStart},
 			})
 		}
 	}
-	if len(diagnostics) > 0 {
-		result.Diagnostics = append(slices.Clone(result.Diagnostics), diagnostics...)
-		result.Summary.Diagnostics += len(diagnostics)
-	}
-	return result
+	return diagnostics
 }
 
-// withCustomLabelDescriptionDiagnostics checks the required master label
-// metadata. Translation values use a different schema and are not read here.
-func withCustomLabelDescriptionDiagnostics(result sema.Result, p project.Project) sema.Result {
+// withoutRepeatedFields drops the component problems of field files whose
+// definition is refused: a deployment reports one problem for each field, and
+// it checks the definition first.
+//
+// NATIVE custom_field_defaults internal/apextest/testdata/conformance/deployed_metadata_values/deploy.tsv deploy 50.0, 62.0, 68.0
+func withoutRepeatedFields(components, definitions []diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	return slices.DeleteFunc(components, func(component diagnostic.Diagnostic) bool {
+		return strings.HasSuffix(component.File, ".field-meta.xml") && slices.ContainsFunc(definitions, func(definition diagnostic.Diagnostic) bool {
+			return definition.File == component.File
+		})
+	})
+}
+
+// customLabelDescriptionDiagnostics checks the required master label metadata.
+// Translation values use a different schema and are not read here.
+func customLabelDescriptionDiagnostics(p project.Project) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
-	for _, file := range p.LabelFiles {
-		body, err := p.ReadFile(file)
-		if err != nil {
+	for _, label := range project.ComposeLabels(p) {
+		if label.Node.Child("shortDescription") != nil {
 			continue
 		}
-		var source struct {
-			XMLName xml.Name `xml:"CustomLabels"`
-			Labels  []struct {
-				ShortDescription *string `xml:"shortDescription"`
-			} `xml:"labels"`
-		}
-		if err := xml.Unmarshal(body, &source); err != nil {
-			continue
-		}
-		for _, label := range source.Labels {
-			if label.ShortDescription != nil {
-				continue
-			}
-			diagnostics = append(diagnostics, diagnostic.Diagnostic{
-				Severity: diagnostic.Error,
-				Code:     "GLADEPROJECT004",
-				Message:  "Required field is missing: shortDescription",
-				File:     file,
-			})
+		start := diagnostic.Position{Line: label.Node.Line, Column: label.Node.Column}
+		diagnostics = append(diagnostics, diagnostic.Diagnostic{
+			Severity:       diagnostic.Error,
+			Code:           "GLADEPROJECT004",
+			Message:        "Required field is missing: shortDescription",
+			File:           label.File,
+			Component:      label.Name,
+			Range:          &diagnostic.Range{Start: start, End: start},
+			NativePosition: &diagnostic.Position{Line: label.Line, Column: label.Column},
+		})
+	}
+	return diagnostics
+}
+
+// withFieldPositions gives problems of custom fields the position of the field
+// in the object file a deployment sends. fields holds problems whose Range
+// starts at the field in its own file.
+func withFieldPositions(fields []diagnostic.Diagnostic, p project.Project) []diagnostic.Diagnostic {
+	if len(fields) == 0 {
+		return nil
+	}
+	files := make(map[string]bool, len(fields))
+	for _, item := range fields {
+		files[item.File] = true
+	}
+	objects := make(map[string]bool)
+	for file := range files {
+		if folder := project.ObjectFolder(file); folder != "" && !strings.HasSuffix(file, ".object") {
+			objects[strings.ToLower(filepath.Base(folder))] = true
 		}
 	}
+	positions := make(map[string]diagnostic.Position)
+	for _, object := range project.ComposeNamedObjects(p, func(name string) bool { return objects[strings.ToLower(name)] }) {
+		for _, child := range object.Children {
+			if child.Element == "fields" && child.File != object.File {
+				positions[child.File] = diagnostic.Position{Line: child.Line, Column: child.Column}
+			}
+		}
+	}
+	for i := range fields {
+		// A metadata-format object is sent as it is, so its own positions hold.
+		if position, ok := positions[fields[i].File]; ok {
+			fields[i].NativePosition = &position
+		}
+	}
+	return fields
+}
+
+// withErrors appends project problems to a check result.
+func withErrors(result sema.Result, diagnostics []diagnostic.Diagnostic) sema.Result {
 	if len(diagnostics) > 0 {
 		result.Diagnostics = append(slices.Clone(result.Diagnostics), diagnostics...)
 		result.Summary.Diagnostics += len(diagnostics)

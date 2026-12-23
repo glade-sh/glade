@@ -1,11 +1,12 @@
 package sema
 
 import (
-	"github.com/glade-sh/glade/internal/apexversion"
-	"github.com/glade-sh/glade/internal/typesys"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // A field that a standard SObject does not have is a compile error natively,
@@ -72,18 +73,87 @@ func (a *Analyzer) semaUnknownSObjectFieldPath(root, path string, scope irSemaSc
 			if members.sobject && strings.Contains(members.name, "__") {
 				viaCustom = true
 			}
+			if semaGuessedFieldType(members.name, part, target.member) {
+				return "", "", false
+			}
 			current = strings.TrimSpace(target.member.Type)
 			if current == "" {
 				return "", "", false
 			}
 			continue
 		}
-		if members.sobject && !(viaCustom && !strings.Contains(members.name, "__")) && a.semaStandardSObjectLacksField(model, members, part) {
+		if semaCustomFieldMissing(model, members, part) || members.sobject && !(viaCustom && !strings.Contains(members.name, "__")) && a.semaStandardSObjectLacksField(model, members, part) {
 			return strings.Join(parts[:i+1], "."), members.name, true
 		}
 		return "", "", false
 	}
 	return "", "", false
+}
+
+func semaCustomFieldName(name string) bool {
+	return semaHasAPISuffixFold(name, "__c") || semaHasAPISuffixFold(name, "__r") || semaHasAPISuffixFold(name, "__s")
+}
+
+// semaCustomFieldMissing reports a custom field, or relationship, that the
+// target org does not have because its custom schema is the project's
+// (typesys.Index.CustomSchemaClosed). A change event of a standard object also
+// carries that object's custom fields, which its own entry does not list.
+//
+// NATIVE deployed_components internal/apextest/testdata/conformance/deployed_components/deploy.tsv deploy 50.0, 62.0, 68.0
+func semaCustomFieldMissing(model *semaTypeMemberView, members typeMembers, field string) bool {
+	if model == nil || model.state == nil || model.state.base == nil || !model.state.base.customSchemaClosed ||
+		!members.sobject || members.externalPackageSObject || !semaCustomFieldName(field) ||
+		strings.EqualFold(members.name, "SObject") || strings.EqualFold(members.name, "AggregateResult") ||
+		semaHasAPISuffixFold(members.name, "ChangeEvent") {
+		return false
+	}
+	return !schema.CustomFieldDeclared(members.name, field, func(owner, name string) (string, bool) {
+		declared := members
+		if owner != members.name {
+			var ok bool
+			if declared, _, ok = semaLookupTypeMembers(model, "Schema."+owner); !ok {
+				return "", false
+			}
+		}
+		member, ok := declared.fields[normalizeName(name)]
+		return member.Type, ok
+	})
+}
+
+// missingCustomFieldToken returns the path to, and the name of, a custom field
+// the target org lacks in a static field token such as Account.Site__c.
+func (a *Analyzer) missingCustomFieldToken(path string, scope irSemaScope, model *semaTypeMemberView, owner string) (string, string) {
+	if scope.anonymous || !strings.Contains(path, "__") || strings.ContainsAny(path, "()[]<>? ") {
+		return "", ""
+	}
+	root, _, _ := strings.Cut(path, ".")
+	if _, bound := scope.lookup(root); bound {
+		return "", ""
+	}
+	object, field := semaSObjectFieldTokenPath(path)
+	if object == "" || !semaCustomFieldName(field) {
+		return "", ""
+	}
+	members, _, ok := semaLookupTypeMembers(model, resolveNestedTypeName(model, owner, object))
+	if !ok || !members.sobject || !members.withheldFields[normalizeName(field)] && !semaCustomFieldMissing(model, members, field) {
+		return "", ""
+	}
+	return path, field
+}
+
+// missingCustomFieldReceiver is missingCustomFieldToken for the receiver of a
+// call, which can also start at a record.
+func (a *Analyzer) missingCustomFieldReceiver(path string, scope irSemaScope, model *semaTypeMemberView, owner string) (string, string) {
+	if scope.anonymous || !strings.Contains(path, "__") {
+		return "", ""
+	}
+	root, rest, _ := strings.Cut(path, ".")
+	if missing, _, ok := a.semaUnknownSObjectFieldPath(root, rest, scope, model, owner); ok {
+		if field := missing[strings.LastIndexByte(missing, '.')+1:]; semaCustomFieldName(field) {
+			return root + "." + missing, field
+		}
+	}
+	return a.missingCustomFieldToken(path, scope, model, owner)
 }
 
 // semaStandardSObjectLacksField decides one segment on a standard SObject.
@@ -136,22 +206,19 @@ func (a *Analyzer) unavailablePermissionToken(typ typesys.TypeSymbol, object, fi
 	if !strings.HasPrefix(strings.ToLower(field), "permissions") || strings.Contains(field, ".") || strings.Contains(field, "__") {
 		return false
 	}
-	if !typ.IsTest && !hasAnnotation(typ.Annotations, "IsTest") {
-		return false
-	}
 	api, _ := apexversion.Major(typ.EffectiveAPIVersion)
 	if api < 50 || api > 68 || model == nil || model.state == nil || model.state.base == nil {
 		return false
 	}
-	profile, known := storage.StandardAPI68DescribeProfile(model.state.base.orgShapeFeatures)
-	if !known || profile != "P0" {
+	profile, known := storage.PermissionCaptureProfile(model.state.base.orgShapeFeatures)
+	if !known {
 		return false
 	}
 	owner := resolveNestedTypeName(model, typ.Name, object)
 	if members, _, found := semaLookupTypeMembers(model, owner); !found || !members.sobject || !strings.EqualFold(members.name, object) {
 		return false
 	}
-	if _, present, observed := storage.DeveloperPermissionToken(object, field, api); observed {
+	if _, present, observed := storage.PermissionToken(profile, object, field, api); observed {
 		if present {
 			return false
 		}
@@ -161,5 +228,5 @@ func (a *Analyzer) unavailablePermissionToken(typ typesys.TypeSymbol, object, fi
 	if _, found := semaResolveField(model, object, field, make(map[string]bool)); found {
 		return false
 	}
-	return !storage.DeveloperPermissionNameKnown(object, field)
+	return !storage.PermissionNameKnown(profile, object, field)
 }

@@ -60,7 +60,7 @@ System.assertEquals(2,[SELECT COUNT() FROM Knowledge__ka WITH SYSTEM_MODE]);`,
 				storage.EnsureStandardObject(&org, "Knowledge__ka")
 				storage.EnsureStandardObject(&org, "User")
 				users, _ := storage.EnsureMutableObjectRecords(&org, "User")
-				actor := storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true)}}
+				actor := storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}}
 				users.Records[actor.ID] = actor
 				org.Objects["User"] = *users
 				machine := New(nil)

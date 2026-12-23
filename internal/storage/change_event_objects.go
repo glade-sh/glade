@@ -1,6 +1,9 @@
 package storage
 
-import "strings"
+import (
+	"maps"
+	"strings"
+)
 
 // ChangeEventAPIName returns the event name for a base object, preserving its
 // name stem and treating the custom suffix case-insensitively.
@@ -81,6 +84,35 @@ func EnsureChangeEventObject(org *OrgState, objectName string) bool {
 	}
 	org.ClearRuntimeSchemaStamp()
 	return true
+}
+
+// Order events inherit their generated quote reference from the base object.
+// Refresh only that member on a settings change, preserving the saved event.
+func refreshOrderQuoteChangeEventReference(org *OrgState, object, reference string) {
+	name := ChangeEventAPIName(object)
+	event, ok := org.Objects[name]
+	if !ok || !IsChangeEventObject(event.Definition) {
+		return
+	}
+	definition := org.Objects[object].Definition
+	if definition.APIName == "" {
+		definition = standardCatalogDefinition(object, org.Features)
+	}
+	baseName, present := ResolveFieldName(definition, org.Namespace, reference)
+	savedName, saved := ResolveFieldName(event.Definition, org.Namespace, reference)
+	if present == saved {
+		return
+	}
+	event.Definition.Fields = maps.Clone(event.Definition.Fields)
+	if present {
+		field := cloneField(definition.Fields[baseName])
+		field.ChildRelationshipName = ""
+		event.Definition.Fields[reference] = field
+	} else {
+		delete(event.Definition.Fields, savedName)
+	}
+	org.Objects[name] = event
+	org.ClearRuntimeSchemaStamp()
 }
 
 const changeEventKind = "changeEvent"

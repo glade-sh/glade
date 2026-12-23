@@ -9,6 +9,10 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
+// The text before the + is held while getHeapSize() runs, so 'seed=' adds five
+// bytes to the reading.
+//
+// NATIVE heap_operand testdata/conformance/heap_sample_values/org.tsv:661-664 isTest 50.0-68.0
 func TestNamedHeapBaselineWithQueryCapOverride(t *testing.T) {
 	const source = `@IsTest private class HeapBaselineTest {
         @IsTest static void observe() {
@@ -16,12 +20,12 @@ func TestNamedHeapBaselineWithQueryCapOverride(t *testing.T) {
             System.assert(true);
         }
     }`
-	assertNamedHeapSeed(t, source, vm.LimitCaps{}, false, "seed=991")
+	assertNamedHeapSeed(t, source, vm.LimitCaps{}, false, "seed=996")
 	caps, _ := vm.LimitCapsForProfile("default")
 	caps.Queries = 99
-	assertNamedHeapSeed(t, source, caps, true, "seed=991")
+	assertNamedHeapSeed(t, source, caps, true, "seed=996")
 	caps.HeapSize = 100
-	assertNamedHeapSeed(t, source, caps, true, "seed=991")
+	assertNamedHeapSeed(t, source, caps, true, "seed=996")
 }
 
 func assertNamedHeapSeed(t *testing.T, source string, caps vm.LimitCaps, capsSet bool, want string) {
@@ -45,9 +49,9 @@ func TestNamedHeapBaselineWithEmptyStatementTable(t *testing.T) {
             System.debug('seed='+Limits.getHeapSize());
         }
     }`
-	assertNamedHeapSeed(t, source, vm.LimitCaps{}, false, "seed=990")
+	assertNamedHeapSeed(t, source, vm.LimitCaps{}, false, "seed=995")
 	withArgs := strings.Replace(source, "@IsTest static", "@IsTest(SeeAllData=true) static", 1)
-	assertNamedHeapSeed(t, withArgs, vm.LimitCaps{}, false, "seed=990")
+	assertNamedHeapSeed(t, withArgs, vm.LimitCaps{}, false, "seed=995")
 }
 
 func TestNamedHeapCalibrationAfterLineNine(t *testing.T) {

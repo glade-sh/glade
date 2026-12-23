@@ -1,6 +1,8 @@
 package storage
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -115,7 +117,7 @@ func TestDeveloperOrdersPreservesCapturedProfiles(t *testing.T) {
 			t.Errorf("Orders setting selected %q, want existing Developer profile P0", got)
 		}
 	}
-	if !capturedProfileInventoryShape(features) || !standardFeaturePicklistValuesApply(canonicalFeatureSignature(features)) {
+	if !CapturedProfileInventoryShape(features) || !standardFeaturePicklistValuesApply(canonicalFeatureSignature(features)) {
 		t.Fatal("Orders setting changed Developer profile or picklist eligibility")
 	}
 	org := NewOrgState()
@@ -147,5 +149,29 @@ func TestDeveloperOrdersReplacesPlainDescribeShape(t *testing.T) {
 	ApplyProjectOrgShape(&org, plain)
 	if !org.HasFeature(project.PlainDeveloperDescribeShape) || org.HasDeveloperOrdersShape() {
 		t.Fatalf("shape after switching back = %v, want plain Developer", org.Features)
+	}
+}
+
+func TestDeveloperOrdersProjectPreservesCapturedProfiles(t *testing.T) {
+	root := t.TempDir()
+	configDir := filepath.Join(root, "config")
+	if err := os.Mkdir(configDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	definition := []byte(`{"edition":"Developer","settings":{"orderSettings":{"enableOrders":true}}}`)
+	if err := os.WriteFile(filepath.Join(configDir, "project-scratch-def.json"), definition, 0644); err != nil {
+		t.Fatal(err)
+	}
+	features := project.StandardFieldPolicyFeatures(project.Project{Root: root})
+	org := NewOrgState()
+	ApplyProjectOrgShape(&org, features)
+	if !org.HasFeature("OrdersEnabled") || !org.HasDeveloperOrdersShape() {
+		t.Errorf("Orders-only project lost its capability or captured runtime shape: %v", org.Features)
+	}
+	if got, ok := StandardDescribeCaptureProfile(org.Features); !ok || got != "P0" {
+		t.Errorf("Orders-only project profile = %q, want P0", got)
+	}
+	if !CapturedProfileInventoryShape(org.Features) || !standardFeaturePicklistValuesApply(canonicalFeatureSignature(org.Features)) {
+		t.Error("Orders-only project lost its captured Developer inventory or picklist behavior")
 	}
 }

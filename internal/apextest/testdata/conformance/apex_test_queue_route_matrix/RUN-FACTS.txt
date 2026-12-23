@@ -1,0 +1,36 @@
+# Test enqueue insert and Status put across principals, routes and APIs
+
+Org shape: plain Developer scratch org (`{"edition":"Developer"}`), no extra
+features, run as the default System Administrator. Every class and the
+trigger in this folder compiled at the row API, except `WispStatusPut`,
+which stayed at 68.0. For the anonymous row the API is the anonymous Apex
+API.
+
+Each istest row is one run of method `probe` in `classes/<id>.cls`. The
+probe asserts one expected result. `Passed` means Salesforce returned that
+result. The anonymous row ran `WispStatusAnon.apex` and printed one `OBS `
+line, recorded in `outcome`.
+
+- WispHelperInsert: a SeeAllData=false test calls a non-test helper at the
+  same API with no runAs. The helper inserts three ApexTestQueueItem rows,
+  null first, and gets CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY.
+- WispRunAsAdmin: the test runs as a newly created System Administrator
+  (en_US) and the same insert from an `@IsTest` helper gets
+  CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY.
+- WispRunAsLocale: as WispRunAsAdmin with language `de` and locale `de_DE`.
+  The insert gets CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY.
+- WispStatusAnon: anonymous Apex passes `newSObject(null, true)` to the
+  saved API 68 class `WispStatusPut`, whose `put('Status', 'Completed')`
+  throws `Field Status is not editable`.
+- WispStatusTyped: `put('Status', 'Completed')` on `new ApexTestQueueItem()`
+  throws `Field Status is not editable`.
+- WispStatusSeeAllData: the put from `@IsTest(SeeAllData=true)` throws
+  `Field Status is not editable`.
+- WispStatusMidApi: the put at APIs 63 to 66 throws `Field Status is not
+  editable`.
+- WispStatusNull: `put('Status', null)` throws `Field Status is not
+  editable`.
+- WispStatusTrigger: the put inside the before-insert Account trigger
+  `WispAccountPut` throws `Field Status is not editable`.
+
+The rows contain no record IDs, org IDs, usernames or hosts.

@@ -117,7 +117,9 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 				return
 			}
 		}
-		writeSalesforceError(w, errMalformedQuery, err.Error())
+	}
+	if message, refused := restQuerySyntaxError(queryText, query, err); refused {
+		writeSalesforceError(w, errMalformedQuery, message)
 		return
 	}
 	if rejectOlderFieldsFunction(w, query, queryText, version) {
@@ -279,6 +281,36 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 	payload := s.queryResultPayload(result.Rows, false, result.Records[:batchSize], version, queryNextURL(version, nextPath, locator, batchSize), &query)
 	addQueryColumnMetadata(payload, r, query)
 	writeJSON(w, http.StatusOK, payload)
+}
+
+// restQuerySyntaxError reports a query that does not parse, or that uses WITH
+// SECURITY_ENFORCED. REST refuses that mode before it resolves any name.
+// NATIVE testdata/conformance/rest_query_access_mode/org.tsv rest 50.0-68.0
+func restQuerySyntaxError(queryText string, query soql.Query, err error) (string, bool) {
+	var syntax *soql.RESTSyntaxError
+	switch {
+	case errors.As(err, &syntax):
+		return restQueryErrorAt(queryText, syntax.Offset, syntax.Message), true
+	case err != nil:
+		return err.Error(), true
+	}
+	offset, refused := soql.SecurityEnforcedOffset(query)
+	if !refused {
+		return "", false
+	}
+	return restQueryErrorAt(queryText, offset, "SECURITY_ENFORCED not allowed in this context"), true
+}
+
+// refusedRESTQueryRoute admits a query with a captured syntax error at the
+// versions the local data API otherwise serves only for captured reads.
+func refusedRESTQueryRoute(r *http.Request, parts []string, version string) bool {
+	if r.Method != http.MethodGet || len(parts) != 4 || parts[3] != "query" && parts[3] != "queryAll" || !historicalRESTQueryVersion(version) {
+		return false
+	}
+	query, err := soql.Parse(r.URL.Query().Get("q"))
+	var syntax *soql.RESTSyntaxError
+	_, refused := soql.SecurityEnforcedOffset(query)
+	return errors.As(err, &syntax) || err == nil && refused
 }
 
 func restQueryErrorAt(query string, offset int, message string) string {

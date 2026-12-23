@@ -1,0 +1,1 @@
+trigger R2Acct on Account (before insert) { R2Work.inTrigger(); }

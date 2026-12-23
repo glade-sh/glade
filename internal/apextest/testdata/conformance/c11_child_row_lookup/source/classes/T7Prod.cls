@@ -1,0 +1,1 @@
+public class T7Prod { public static List<SObject> dyn(String q,Id pid){ return Database.query(q); } public static List<SObject> inl(Id pid){ return [SELECT Id,(SELECT Id,Name FROM Alphas__r) FROM T7Parent__c WHERE Id=:pid]; } }

@@ -215,6 +215,7 @@ func Parse(input string) (Query, error) {
 // ParseInline preserves Apex member/index/call operands as bind tokens. Dynamic
 // SOSL accepts variable references only and continues to use Parse.
 func ParseInline(input string) (Query, error) {
+	input = soql.MaskSearchBindComments(input)
 	parser := parser{tokens: lexWithInlineBinds(input, true)}
 	return parser.parse()
 }
@@ -1053,6 +1054,18 @@ func lexWithInlineBinds(input string, inline bool) []token {
 				start := i
 				for start < len(input) && strings.ContainsRune(" \t\r\n", rune(input[start])) {
 					start++
+				}
+				if len(tokens) == 2 && strings.EqualFold(tokens[0].text, "FIND") {
+					if end, ok := soql.ScanSearchBind(input, start); ok {
+						tokens = append(tokens, token{kind: tokenWord, text: input[start:end]})
+						i = end
+						continue
+					}
+				}
+				if end, ok := soql.ScanClauseBind(input, start); ok {
+					tokens = append(tokens, token{kind: tokenWord, text: input[start:end]})
+					i = end
+					continue
 				}
 				// Preserve the native rejection of an initial parenthesis, and
 				// leave numeric date-literal suffixes to ordinary tokenization.

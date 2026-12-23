@@ -1,0 +1,19 @@
+source: no new org run. org.tsv is built from the raw deploy results of two
+  earlier captures, whose own facts are in ../class_file_name/RUN-FACTS.txt
+  (2026-12-19T01:13:15Z, apis 49.0 50.0 67.0 68.0) and
+  ../class_file_name_combined/RUN-FACTS.txt (2026-12-19T06:14:14Z, apis
+  50.0 67.0 68.0).
+route: deploy (metadata deploy of the capture's classes, phase mode, one
+  deploy per API; "all-files" is the first deploy, "without-failed" the
+  capture script's retry without the rejected files)
+rows: one per component failure in details.componentFailures of
+  raw/deploy-phase-<api>.json (all-files) and raw/deploy-phase-<api>-r2.json
+  (without-failed). Every failure is an ApexClass with problemType Error.
+columns: capture = the conformance directory that holds the deployed
+  sources (<capture>/classes); component = fullName; file = fileName;
+  line = lineNumber and column = columnNumber, "-" when the failure has
+  neither key; problem = problem.
+scrub: the rows hold no ids, users, hosts or dates.
+result: every "File name mismatch with class name" failure has no
+  lineNumber and no columnNumber at 49.0, 50.0, 67.0 and 68.0. Every other
+  failure in the same deploys has both.

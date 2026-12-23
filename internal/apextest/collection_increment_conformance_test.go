@@ -352,10 +352,9 @@ func collectionIncrementR4(t *testing.T, api, id, route, expected string, units 
 	}
 }
 
-// TestCollectionIncrementRuntimeBoundary pins the runtime to the statements a
-// captured rule approves for the element or field type, operator and route.
-// Each uncaptured twin keeps the name-path compile error, comments included;
-// each captured one lowers and stores. These are local preservation checks,
+// TestCollectionIncrementRuntimeBoundary checks that a prefix statement on a
+// collection element or its field lowers through the approved path only, and
+// stores. These are local preservation checks,
 // not Salesforce observations.
 func TestCollectionIncrementRuntimeBoundary(t *testing.T) {
 	const box = "public class Box { public Decimal amount = 2; public Long count = 2; }\n"
@@ -366,10 +365,10 @@ func TestCollectionIncrementRuntimeBoundary(t *testing.T) {
 		{accounts + "++m.get('one').AnnualRevenue;", "System.assert(m.get('one').AnnualRevenue == 3);"}, // R4-16
 		{longs + "--l[0];", "System.assertEquals(1L, l[0]);"},                                           // R4-43
 		{boxes + "++m.get('one').count;", "System.assertEquals(3L, m.get('one').count);"},               // R4-29
-		{accounts + "--m.get('one').AnnualRevenue;", ""},                                                // R4-04 is anonymous-only
-		{accounts + "--/*c*/m.get('one').AnnualRevenue;", ""},
-		{accounts + "++m.get(key).AnnualRevenue;", ""},      // R4-07 is anonymous-only
-		{accounts + "++m.get(acc.Name).AnnualRevenue;", ""}, // R4-11 is anonymous-only
+		{accounts + "--m.get('one').AnnualRevenue;", "System.assert(m.get('one').AnnualRevenue == 1);"},
+		{accounts + "--/*c*/m.get('one').AnnualRevenue;", "System.assert(m.get('one').AnnualRevenue == 1);"},
+		{accounts + "++m.get(key).AnnualRevenue;", "System.assert(m.get('one').AnnualRevenue == 3);"},
+		{accounts + "++m.get(acc.Name).AnnualRevenue;", "System.assert(m.get('one').AnnualRevenue == 3);"},
 		// Both routes: increment_value_routes/org.tsv list_long and map_field_decimal.
 		{longs + "++l[0];", "System.assertEquals(3L, l[0]);"},
 		{longs + "++/*c*/l[0];", "System.assertEquals(3L, l[0]);"},
@@ -400,12 +399,6 @@ func TestCollectionIncrementRuntimeBoundary(t *testing.T) {
 			_, namePath := vm.CompileAnonymous(extracted)
 			if namePath == nil {
 				t.Fatalf("%s %s: the name path lowered it", api, row.body)
-			}
-			if row.check == "" {
-				if errs[key] == nil || errs[key].Error() != namePath.Error() {
-					t.Fatalf("%s %s: got %v, want the name-path error %v", api, row.body, errs[key], namePath)
-				}
-				continue
 			}
 			programs, programErrs := compileTestInvokePrograms(cases)
 			if errs[key] != nil || programErrs[key] != nil {

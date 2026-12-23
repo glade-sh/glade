@@ -1,0 +1,80 @@
+@IsTest
+private class L2Drift {
+    static List<String> out = new List<String>();
+    static String said(Exception e) { return e.getTypeName() + ' ' + e.getMessage().replaceAll('\\s+', ' '); }
+    static void q(String n, String soql) {
+        try { out.add(n + '=ok ' + Database.query(soql).size()); }
+        catch (Exception e) { out.add(n + '=' + said(e)); }
+    }
+    static void done() { System.assert(false, 'Q|' + String.join(out, '\n')); }
+    @IsTest static void children() {
+        for (String p : new List<String>{'Shift', 'ResourceAbsence', 'TimeSheet', 'WorkOrder', 'WorkOrderLineItem'}) {
+            q(p + '.TimeSheetEntries', 'SELECT Id,(SELECT Id FROM TimeSheetEntries) FROM ' + p);
+            q(p + '.TimeSheetEntries__r', 'SELECT Id,(SELECT Id FROM TimeSheetEntries__r) FROM ' + p);
+        }
+        done();
+    }
+    @IsTest static void paths() {
+        q('id', 'SELECT Id, ReferenceRecordId FROM TimeSheetEntry');
+        q('name', 'SELECT Id, ReferenceRecord.Name FROM TimeSheetEntry');
+        q('type', 'SELECT Id, ReferenceRecord.Type FROM TimeSheetEntry');
+        q('relid', 'SELECT Id, ReferenceRecord.Id FROM TimeSheetEntry');
+        q('shiftonly', 'SELECT Id, ReferenceRecord.StartTime FROM TimeSheetEntry');
+        q('typeof', 'SELECT TYPEOF ReferenceRecord WHEN Shift THEN Id, StartTime WHEN ResourceAbsence THEN Id, Start END FROM TimeSheetEntry');
+        q('typeofother', 'SELECT TYPEOF ReferenceRecord WHEN Account THEN Id END FROM TimeSheetEntry');
+        q('wherename', 'SELECT Id FROM TimeSheetEntry WHERE ReferenceRecord.Name = \'x\'');
+        q('wheretype', 'SELECT Id FROM TimeSheetEntry WHERE ReferenceRecord.Type = \'Shift\'');
+        q('orderby', 'SELECT Id FROM TimeSheetEntry ORDER BY ReferenceRecord.Name');
+        q('groupby', 'SELECT Category, COUNT(Id) c FROM TimeSheetEntry GROUP BY Category');
+        done();
+    }
+    static String step = 'start';
+    static List<Id> refs = new List<Id>();
+    static void entries() {
+        step = 'resource';
+        ServiceResource r = new ServiceResource(Name = 'R', RelatedRecordId = UserInfo.getUserId(), ResourceType = 'T', IsActive = true);
+        insert r;
+        step = 'shift';
+        Datetime at = Datetime.newInstanceGmt(2026, 1, 5, 9, 0, 0);
+        Shift s = new Shift(StartTime = at, EndTime = at.addHours(1));
+        insert s;
+        step = 'absence';
+        ResourceAbsence a = new ResourceAbsence(ResourceId = r.Id, Type = 'Meeting', Start = at, End = at.addHours(1));
+        insert a;
+        step = 'sheet';
+        TimeSheet t = new TimeSheet(ServiceResourceId = r.Id, StartDate = Date.newInstance(2026, 1, 5), EndDate = Date.newInstance(2026, 1, 6));
+        insert t;
+        step = 'entries';
+        refs.add(s.Id); refs.add(a.Id);
+        List<SObject> es = new List<SObject>();
+        for (Id ref : new List<Id>{s.Id, a.Id, null}) {
+            SObject e = new TimeSheetEntry(TimeSheetId = t.Id, StartTime = at, EndTime = at.addHours(1), Subject = 'e' + es.size());
+            if (ref != null) e.put('ReferenceRecordId', ref);
+            es.add(e); at = at.addHours(2);
+        }
+        insert es;
+        step = 'query';
+    }
+    @IsTest static void values() {
+        try {
+            entries();
+            Map<Id, String> names = new Map<Id, String>();
+            for (Shift s : [SELECT Id, ShiftNumber FROM Shift]) names.put(s.Id, s.ShiftNumber);
+            for (ResourceAbsence a : [SELECT Id, AbsenceNumber FROM ResourceAbsence]) names.put(a.Id, a.AbsenceNumber);
+            for (SObject e : Database.query('SELECT Subject, ReferenceRecordId, ReferenceRecord.Name, ReferenceRecord.Type, ReferenceRecord.Id FROM TimeSheetEntry ORDER BY Subject')) {
+                SObject p = e.getSObject('ReferenceRecord');
+                Id ref = (Id) e.get('ReferenceRecordId');
+                out.add(e.get('Subject') + '=' + (p == null ? 'null' : p.getSObjectType() + ' named ' + (p.get('Name') == names.get(ref)) + ' ' + p.get('Type') + ' same ' + (p.get('Id') == ref)));
+            }
+            for (SObject e : Database.query('SELECT Subject FROM TimeSheetEntry WHERE ReferenceRecord.Type = \'Shift\' ORDER BY Subject')) out.add('shift=' + e.get('Subject'));
+            for (SObject e : Database.query('SELECT Subject FROM TimeSheetEntry WHERE ReferenceRecord.Type != \'Shift\' ORDER BY Subject')) out.add('notshift=' + e.get('Subject'));
+            String n = names.get(refs[1]);
+            for (SObject e : Database.query('SELECT Subject FROM TimeSheetEntry WHERE ReferenceRecord.Name = :n AND ReferenceRecord.Type = \'ResourceAbsence\'')) out.add('named=' + e.get('Subject'));
+            for (SObject e : Database.query('SELECT Subject, TYPEOF ReferenceRecord WHEN Shift THEN StartTime WHEN ResourceAbsence THEN Type END FROM TimeSheetEntry ORDER BY Subject')) {
+                SObject p = e.getSObject('ReferenceRecord');
+                out.add('typeof ' + e.get('Subject') + '=' + (p == null ? 'null' : p.getSObjectType() + ' ' + p.getPopulatedFieldsAsMap().keySet().contains('StartTime')));
+            }
+        } catch (Exception e) { out.add(step + '=' + said(e)); }
+        done();
+    }
+}

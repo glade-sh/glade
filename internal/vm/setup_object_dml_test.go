@@ -14,8 +14,8 @@ func TestSetupObjectPartialInsertCPUGovernor(t *testing.T) {
 		cpuCap       int
 		wantAccounts int
 	}{
-		{name: "over CPU cap", cpuCap: 1, wantAccounts: 0},
-		{name: "within CPU cap", cpuCap: 2, wantAccounts: 1},
+		{name: "over CPU cap", cpuCap: 3, wantAccounts: 0},
+		{name: "within CPU cap", cpuCap: 4, wantAccounts: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			org := testDataOrg()
@@ -50,8 +50,9 @@ func TestSetupObjectPartialInsertCPUGovernor(t *testing.T) {
 				t.Errorf("charged %d statements and %d rows, want 1 statement and %d rows",
 					machine.limits.DMLStatements, machine.limits.DMLRows, len(records))
 			}
-			if got := machine.cpuBudgetUsed; got != len(records) {
-				t.Errorf("charged %d CPU-budget units, want %d", got, len(records))
+			// The statement finishes the first millisecond and uses one more.
+			if got, want := machine.cpuBudgetUsed, len(records)+2*cpuBudgetUnitsPerMillisecond; got != want {
+				t.Errorf("charged %d CPU-budget units, want %d", got, want)
 			}
 			if got := len(org.Objects["Account"].Records); got != tc.wantAccounts {
 				t.Errorf("saved %d Accounts, want %d", got, tc.wantAccounts)

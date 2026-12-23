@@ -1,0 +1,11 @@
+record_kind=archived_native_receipts
+native_complete=true
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+org_shape=default Developer scratch definition (orgName and edition only); empty org namespace; no installed package
+rows_2_39=route deploy, bundle subscriber: metadata deploy of testdata/conformance/standard_parent_routes/managed/project/force-app plus one @IsTest wrapper class, then the test method (not reached). One receipt per API, 16 component errors each. org.tsv keeps the two metadata component errors; the 14 ApexClass errors are in docs/native-evidence/fixture-companion-deployment/diagnostics.tsv:4-19 and are not modeled here.
+rows_40_58=route deploy-check-only, bundle object-only: independent check-only deploy of the gladens003 custom object and its lookup field alone, copied from docs/native-evidence/fixture-companion-deployment/live-deploy.tsv:152-170. One component error per API. That file records no component file name, so the file column is empty.
+no_row=the lookup field gladens003__ParentRouteTwin__c.gladens003__Contact__c has no component result of its own in any receipt
+receipt_window=2026-11-25 UTC (subscriber), 2026-12-02 UTC (object-only)
+accepted_control=testdata/conformance/standard_parent_routes/managed/org.tsv:2-5 (the same sources in an org with namespace gladens003 and the gladens001 package installed deploy and run at 62.0 and 67.0)
+line_column=positions are in the Metadata API objects/Contact.object file the deploy staged; Glade reports the source file without a position
+scrubbed=no record ids, org ids, usernames, hosts or corpus names

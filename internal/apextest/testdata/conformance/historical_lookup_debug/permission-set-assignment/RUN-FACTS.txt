@@ -1,0 +1,15 @@
+# Saved PermissionSetAssignment lookup traces
+
+The shared `LookupVersionXX.cls.in` observer and helper ran natively at every
+source API from 50.0 through 68.0. The run used one isolated synchronous saved
+test per API, in a plain Developer scratch org, as the default administrator.
+The observer and helper share the source API. Each method passed. Its ordered
+DESCRIBE, DESCRIBE-REFS, SETUP-PARENT, SETUP and ORDER debug lines are
+recorded.
+
+Consecutive APIs with identical traces share one row. The bands are 50.0-51.0
+(the assignment object is not updateable), 52.0-66.0, and 67.0-68.0 (default
+user-mode DML). Each band lists its trace once.
+
+Native grid of 2026-11-25. No ids, org names or user names are recorded. The
+setup objects created by the probe were discarded with the scratch org.

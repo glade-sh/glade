@@ -82,14 +82,24 @@ type VM struct {
 	// explicitUserModeDML marks a statement written as user mode (`as user` or
 	// an explicit USER_MODE access level), not the 67.0 default.
 	explicitUserModeDML bool
+	// dmlEntryKind names the Apex DML form that is running: a statement and
+	// its access mode, or a Database call. Each entry sets it and restores
+	// the caller's value.
+	dmlEntryKind dmlEntryKind
 	// staticSOQLQuery is set while a static [SELECT ...] expression runs.
 	staticSOQLQuery bool
 	// OrderedGroupFields enables describe-order grouping diagnostics for value
 	// queries in the API 68.0 Tooling GET anonymous body.
 	OrderedGroupFields bool
 	// userModeSingleRecord marks the field check of single-record user-mode DML.
-	userModeSingleRecord   bool
-	knowledgeIssuedParents map[storage.ID]bool
+	userModeSingleRecord bool
+	// userModeGenericList marks the field check of a List<SObject> input.
+	userModeGenericList bool
+	// userModeDMLRecords are the input rows under that check.
+	userModeDMLRecords []Value
+	// dmlStatementCheck marks the access check of a DML statement (insert
+	// rows), not a Database method call.
+	dmlStatementCheck      bool
 	case174WarmOrderAccess map[string]bool
 	case174PermissionStamp map[string]string
 	// case174WarmDirectAccess holds actor:record keys whose direct
@@ -149,6 +159,8 @@ type VM struct {
 	enumLookup               map[string]enumClassLookup
 	enumSuffixLookup         map[string]enumClassLookup
 	enumSuffixClasses        *enumSuffixClassIndex
+	staticNames              staticFieldNames // shared, not written once set
+	staticNamesAdded         staticFieldNames // names since then, replaced whole
 	uniqueNestedTypeCache    map[string]uniqueNestedTypeLookup
 	onlyNestedTypeCache      map[string]uniqueNestedTypeLookup
 	topLevelTypeCache        map[string]uniqueNestedTypeLookup
@@ -173,18 +185,23 @@ type VM struct {
 	classValueOverlay map[string]Class
 	// heapStaticRoots caches the StaticFields maps currentHeapSize walks: one
 	// per non-platform runtime class owner. Class writes drop it only when a
-	// class's StaticFields identity, owner name or platform flag changes (see
-	// noteClassStaticRootsWrite). The maps are read live, so field adds and
-	// value updates need no invalidation.
-	heapStaticRoots    []map[string]Field
-	heapStaticRootsLen int
-	heapStaticRootsOK  bool
+	// class's owner name or platform flag changes, or a StaticFields map the
+	// list does not hold (see noteClassStaticRootsWrite). The maps are read live, so field adds and
+	// value updates need no invalidation. heapStaticRootsOwned: the list is this
+	// VM's own copy and may be changed in place.
+	heapStaticRoots      []map[string]Field
+	heapStaticRootsLen   int
+	heapStaticRootsOK    bool
+	heapStaticRootsOwned bool
 	// heapStaticScalarTotal and heapStaticContainers split those roots' static
 	// fields: scalar-valued fields are summed once, container-valued ones are
 	// listed for the per-check walk. Every class store clears heapStaticFlatOK.
 	heapStaticScalarTotal int
 	heapStaticContainers  []heapStaticContainerRef
 	heapStaticFlatOK      bool
+	// heapStaticListKept: heapStaticFlatOK is off because a static field was
+	// written, and the write is entered in the list (relistStaticHeapField).
+	heapStaticListKept bool
 	// Samples pre-count scalar statics with one charge per string span.
 	// The flat static cache's rebuild invalidates this lazy sample cache.
 	heapStaticSampleOK    bool
@@ -196,15 +213,29 @@ type VM struct {
 	heapStaticLongSig heapLongSig
 	// heapFrameTotal is the heap the live call frames hold (heapFrameCost).
 	heapFrameTotal int
-	heapLoops      heapLoopFrame
-	heapMapLiteral *heapMapLiteral
-	heapSeen       *heapVisitSet
-	heapVerified   int
-	heapAccount    *heapAccount
-	heapWindow     bool // in an interpreted frame with observable writes
-	heapChanged    bool // a mutation in the current statement
+	// heapInstanceFrames and heapConstructorFrames count the live call frames
+	// that instanceSampleBytes prices.
+	heapInstanceFrames, heapConstructorFrames int
+	heapLoops                                 heapLoopFrame
+	heapMapLiteral                            *heapMapLiteral
+	heapSeen                                  *heapVisitSet
+	heapVerified                              int
+	heapAccount                               *heapAccount
+	heapWindow                                bool // in an interpreted frame with observable writes
+	heapChanged                               bool // a mutation in the current statement
+	// heapMutations counts observed writes, static snapshot drops and opaque
+	// suspensions. An Apex call that leaves it unchanged wrote nothing the
+	// caller's account holds (suspendHeapAccountForApexCall).
+	heapMutations uint64
 	// Scalar operands still live in a saved expression when it samples the heap.
 	heapSampleOperandBytes int
+	heapPending            []heapDepartedValue
+	heapQuerySequence      int // numbers query executions and cursor pages, whether or not they spend a limit
+	heapReaders            map[heapStringKey]heapSourceReads
+	heapReader             heapStringKey
+	heapReaderReads        bool
+	heapReaderClass        string
+	heapReaderClassReads   bool
 	// Reads priced by the current graph, consecutive graphs discarded before
 	// breaking even, and rebuilds left to skip (see heapAccountDiscarded).
 	heapAccountReads, heapAccountIdle, heapAccountHold int
@@ -212,6 +243,13 @@ type VM struct {
 	// heap checks after simple statements (see heap_strict_cache.go).
 	heapEvalSeq uint64
 	heapCheck   heapCheckCache
+	// hb is the running upper bound on the strict heap total (see
+	// heap_bound.go). heapStaticFlatGen counts rebuilds of the static field
+	// list.
+	hb heapBound
+	// pendingFieldMaps are the field maps this VM has put off building.
+	pendingFieldMaps  []*pendingFieldMap
+	heapStaticFlatGen uint64
 	// classOverlay holds registrations made on top of a frozen generation
 	// until the next FreezeClassLookup (see class_lookup_overlay.go).
 	classOverlay *classLookupOverlay
@@ -234,8 +272,17 @@ type VM struct {
 	bindFrame             bindFrameState
 	bindBodySiteCache     map[*ir.Instruction]map[int]struct{}
 	dynamicSOQLBindRoute  string
-	currentClass          string
-	forBodyReusable       map[*ir.Instruction]bool
+	// api68ChildLookupDenial is the last error raised by the API 68 denied
+	// child lookup rule, so an inline SOQL for loop can recognize it.
+	api68ChildLookupDenial error
+	// lastQueryChildDepth is the child query depth of the last query that ran.
+	lastQueryChildDepth int
+	// api68ChildLookupUnbound is set while an inline SOQL for loop with no
+	// bind evaluates its query; the API 68 rule has no row for that shape.
+	api68ChildLookupUnbound bool
+	soqlRecordBindType      string // concrete record type before SOQL literal expansion
+	currentClass            string
+	forBodyReusable         map[*ir.Instruction]bool
 	// anonymousLocal is the running anonymous block's method table and its
 	// top-level frame (anonymous_local_methods_c4), nil outside such a block.
 	anonymousLocal   *anonymousLocalScope
@@ -252,12 +299,24 @@ type VM struct {
 	eventBusReplaySequence int64
 	entrySharingMode       string
 	testExecutionEntry     *testExecutionEntry
+	finishedTestEntry      *testExecutionEntry
 	// anonymousEntry marks a transaction entered through an anonymous block.
 	anonymousEntry     bool
 	anonymousHeap      anonymousHeapEntry
 	testContext        *TestContext
 	uiExceptionContext bool
 	mixedDML           mixedDMLState
+	// scratchUngrantedCallers counts callers on the active chain (anonymous
+	// block, class or trigger code) whose own API is in the captured
+	// scratch-ungranted record type range (scratchUngrantedRecordTypesApply).
+	scratchUngrantedCallers int
+	// scratchGrantedCallers counts callers on the active chain whose own API
+	// is known and outside that range (scratchUngrantedRecordTypeChecksApply).
+	scratchGrantedCallers int
+	// scratchUngrantedDescribed: a describe in this transaction already
+	// reported scratch-ungranted record types unavailable
+	// (scratchUngrantedDescribeApply).
+	scratchUngrantedDescribed bool
 	// permAssignVisible holds the test-made permission set assignments that
 	// the innermost System.runAs block saw when it started; permAssignAll
 	// lifts the rule inside an asynchronous job (its own transaction), and
@@ -333,6 +392,8 @@ type VM struct {
 
 	// --- Async/queueable scheduling ---
 	currentAsyncKind             string
+	asyncEntryDepth              int                           // Call depth at the start of the running job; valid while currentAsyncKind is set.
+	orchestrationTransaction     *orchestrationTransactionRows // anonymous starts' transaction-scoped rows
 	futureModernOrgLimitsContext bool
 	drainingDeferredFutures      bool
 	futureBodyDepth              int
@@ -340,6 +401,7 @@ type VM struct {
 	inBatchFinish                bool
 	batchFinishAPIVersion        string
 	heapQueueableRoots           queueableHeapRoots
+	savedBatch                   savedBatchHeap
 	currentQueueableDepth        int
 	currentQueueableMaxDepth     int
 	currentQueueableDelay        int
@@ -374,6 +436,10 @@ type VM struct {
 	soapExecuteAnonymous    bool
 	triggerDepth            int
 	triggerActivations      []triggerActivation
+	// flowActionOrigin names the route of the running invocable Apex action:
+	// empty outside one, flowActionOtherRoute on every route but the top
+	// frame of a Flow.Interview.start interview, else that Flow's API.
+	flowActionOrigin string
 	// runAsFrameDepths holds the call depth of each active runAs(User) block.
 	runAsFrameDepths []int
 	// outerTriggerLimits are the governor counters when the outermost trigger
@@ -395,6 +461,11 @@ type VM struct {
 	savepointMarks     map[string]storage.IsolationMark
 	emailSavepoints    map[string][]CapturedEmail
 	savepointOrder     map[string]int
+	// dmlDepth counts the DML statements in progress, from Apex or automation.
+	dmlDepth int
+	// savepointFloor is the first savepoint of a mixed upsert's current group.
+	// Its triggers cannot roll back to an earlier one. 0 outside such a statement.
+	savepointFloor int
 	// boundaryReleasedSavepoints records savepoints ended at startTest or stopTest.
 	boundaryReleasedSavepoints map[string]bool
 	nextSavepoint              int
@@ -465,11 +536,17 @@ type VM struct {
 	contextPollCount   uint8
 	activeGetters      map[string]int
 	activeSetters      map[string]int
-	triggerGlobals     map[string]Value
-	cryptoRandomSeq    uint64
+	// Set while JSON.deserialize, JSON.deserializeStrict or a JSONParser reads a
+	// typed value; not for the parameters of Aura, LWC and Visualforce remoting.
+	apexJSONRead    bool
+	triggerGlobals  map[string]Value
+	cryptoRandomSeq uint64
 	// uuidRandomReader is a per-VM test seam; nil selects crypto/rand.Reader.
-	uuidRandomReader   io.Reader
-	staticInitState    map[string]staticInitState
+	uuidRandomReader io.Reader
+	staticInitState  map[string]staticInitState
+	// rerunFinalStatics names final static properties whose stored value is
+	// from an earlier run of the static code.
+	rerunFinalStatics  map[string]bool
 	lastAmbiguous      *overloadDiagnostic
 	activeConstructors map[string]int
 	// permissionChecks memoizes user permission answers inside one record
@@ -490,6 +567,7 @@ type VM struct {
 	// --- Describe caches ---
 	describeCache               map[describeCacheKey]Value
 	fieldDescribeCache          map[describeCacheKey]Value
+	permissionDescribesStale    bool // see beginRunAsDescribeFrame
 	standardAPI68Memo           *standardAPI68ProfileMemo
 	globalDescribeOmission      *globalDescribeOmission
 	globalDescribeCache         *Value
@@ -524,6 +602,7 @@ type VM struct {
 	managedFeatureValues         map[string]Value
 	childRelCache                *childRelationshipCache
 	childRelationshipLookupCache *childRelationshipLookupCache
+	childRelationshipFields      map[childRelationshipFieldKey]bool // isChildRelationshipField, for this VM alone
 	jsonChildRelTypeCache        *jsonChildRelTypeLookupCache
 	sObjectFieldAliasCache       *sObjectFieldAliasLookupCache
 	fieldResolveCache            *fieldResolveLookupCache
@@ -545,6 +624,11 @@ type VM struct {
 	// Field-map owners outlive invalidation: earlier roots can still be in use.
 	describeShare            *describeShareCache
 	describeShareDefinitions []*describeShareDefinition
+	// fieldPermissions indexes the FieldPermissions rows this VM last read;
+	// fieldPermissionShare is where clones of a primed base find it.
+	fieldPermissions     *fieldPermissionIndex
+	fieldPermissionShare *fieldPermissionShare
+	grants               grantIndexes
 	// describeTokenShares lists the shares whose global describe tokens this VM holds.
 	describeTokenShares     []*describeShareCache
 	sharedDescribeFieldMaps map[uintptr]*describeShareFieldMap
@@ -608,6 +692,10 @@ type VM struct {
 	gatedPlatformLateBind     bool
 	bindingGatedPlatformClass bool
 	gatedPlatformBoundNames   map[string]struct{}
+	// gatedPlatformLearned collects what clones of this machine bind,
+	// gatedPlatformReport is where this machine's own binds are collected.
+	gatedPlatformLearned *gatedPlatformLearned
+	gatedPlatformReport  *gatedPlatformLearned
 	// enumSuffixBuilt reports that enumSuffixLookup was built from the class
 	// entries, not the empty map a new VM starts with (gated_platform_class.go).
 	enumSuffixBuilt bool
@@ -870,6 +958,8 @@ type StackFrame struct {
 	File   string
 	Line   int
 	Column int
+	// trimmedLines counts the blank lines before the first text of File.
+	trimmedLines int
 }
 
 type RuntimeError struct {
@@ -880,6 +970,7 @@ type RuntimeError struct {
 	PlatformFault              bool `json:"-"`
 	exactChildAliasFault       bool
 	reportPlatformFaultType    bool
+	interviewStartApexFault    bool
 	callStackLimit             bool
 	builtinUnexpectedException bool
 	charEscapeFault            bool
@@ -898,6 +989,12 @@ type RuntimeError struct {
 	asyncJobFrames           *int
 	anonymousCallerProjected bool
 	anonymousFailureLine     int
+}
+
+// InterviewStartApexFault marks an Apex action failure that
+// Flow.Interview.start reports as System.FlowException.
+func (e *RuntimeError) InterviewStartApexFault() bool {
+	return e.interviewStartApexFault
 }
 
 // ExactChildAliasFault identifies the captured SOQL child alias failure.
@@ -968,7 +1065,14 @@ func (e *RuntimeError) ExceptionMessage() string {
 // CapturedSOAPException returns the qualified fault observed for uncaught
 // built-in DML and Visualforce exceptions in SOAP executeAnonymous.
 func (e *RuntimeError) CapturedSOAPException(apiVersion string) *RuntimeError {
-	if e.projectException || (apiVersion != "62.0" && apiVersion != "67.0") {
+	if e.projectException {
+		return nil
+	}
+	// The named Apex SOAP capture qualifies a built-in DML exception from
+	// the saved class at API 68 (standard_emailmessage_input_fields/org.tsv:309,312).
+	namedDML68 := apiVersion == "68.0" && e.Type == "DmlException" &&
+		len(e.Stack) != 0 && hasSuffixFold(e.Stack[0].File, ".cls")
+	if apiVersion != "62.0" && apiVersion != "67.0" && !namedDML68 {
 		return nil
 	}
 	switch e.Type {
@@ -1115,25 +1219,32 @@ type testExecutionEntry struct {
 	heapClass      string
 	heapBase       int
 	heapTestLoaded bool
-	asyncHeap      *savedAsyncHeap
-	className      string
-	file           string
-	depth          int
+	// heapInstanceCalled records the transaction's first instance call.
+	heapInstanceCalled bool
+	heapLibraries      map[string]bool
+	asyncHeap          *savedAsyncHeap
+	className          string
+	file               string
+	depth              int
 }
 
 type callFrame struct {
 	Symbol                   string
 	File                     string
 	Line                     int
+	trimmedLines             int // See StackFrame.
 	Column                   int
 	statement                bool
 	anonymousDirectCandidate bool
 	anonymousDirectThrow     bool
 	anonymousStackEntry      bool // Root call of a synchronous anonymous block.
+	// Root call from an anonymous block compiled at another API version.
+	anonymousOtherAPICaller bool
 	// Projection-only anonymous caller location; structured frames stay intact.
 	anonymousCallerLine int
 	APIVersion          string
 	SharingMode         string
+	trigger             bool // The frame is a trigger body.
 
 	invocableFlowOutput *invocableFlowOutputObservation
 }
@@ -1145,6 +1256,7 @@ func (f callFrame) hasAnonymousFaultCapture() bool {
 }
 
 type TestContext struct {
+	orchestrations      orchestrationTransactionRows
 	calloutClassState   *SavedTestCalloutState
 	priorEventFlowWrite bool
 
@@ -1406,7 +1518,7 @@ func (vm *VM) CloneRuntimeFrozenShared(stdout io.Writer) *VM {
 	if vm == nil || vm.frozenClassLookup == nil {
 		return vm.CloneRuntime(stdout)
 	}
-	return vm.cloneRuntime(stdout, true)
+	return vm.gatedPlatformCloneSource().cloneRuntime(stdout, true)
 }
 
 func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
@@ -1431,6 +1543,9 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	// parallel workers, which is safe for concurrent map reads.
 	clone.lazySet = vm.lazySet
 	clone.gatedPlatformLateBind = vm.gatedPlatformLateBind
+	if clone.gatedPlatformReport = vm.gatedPlatformLearned; clone.gatedPlatformReport == nil {
+		clone.gatedPlatformReport = vm.gatedPlatformReport
+	}
 	clone.Methods = vm.Methods
 	clone.MethodOverloads = vm.MethodOverloads
 	clone.MethodFolded = vm.MethodFolded
@@ -1525,6 +1640,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	}
 	// A clone holds its source's classes, pending structural writes included.
 	clone.classStructureWritten = vm.classStructureWritten
+	clone.staticNames, clone.staticNamesAdded = vm.staticNames, vm.staticNamesAdded
 	// triggerMatchCache is computed from Triggers; share the pointer so we
 	// only populate it once across all clones in a run. Concurrent test
 	// methods are protected by the cache's RWMutex.
@@ -1548,6 +1664,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 		clone.loadedChildRelCache = vm.loadedChildRelCache
 		clone.lazyChildRelCache = vm.lazyChildRelCache
 		clone.describeShare = vm.describeShare
+		clone.fieldPermissionShare = vm.fieldPermissionShare
 		clone.describeTokenShares = append([]*describeShareCache(nil), vm.describeTokenShares...)
 	} else {
 		clone.jsonChildRelTypeCache = newJSONChildRelTypeLookupCache()
@@ -1571,6 +1688,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	clone.isolateAsyncJobFailures = vm.isolateAsyncJobFailures
 	clone.asyncActionViolation = vm.asyncActionViolation
 	clone.staticInitState = nil
+	clone.rerunFinalStatics = nil
 	clone.pageReferences = copyStringMap(vm.pageReferences)
 	clone.platformCache = copyCacheMap(vm.platformCache)
 	clone.managedFeatureParameters = copyFeatureParameterMetadataMap(vm.managedFeatureParameters)
@@ -1677,7 +1795,7 @@ func (vm *VM) classMapCopy() map[string]Class {
 // map shared with another VM is not written; the value goes to this VM's
 // overlay, so a first static write no longer copies every class entry.
 func (vm *VM) writeExistingClassEntry(name string, class Class) {
-	vm.heapStaticFlatOK = false
+	vm.staleStaticHeap()
 	if previous, exists := vm.classEntryRaw(name); exists && previous.lazy != nil {
 		vm.releaseReplacedLazy(previous, exists, class)
 	}
@@ -2136,9 +2254,23 @@ func (vm *VM) ensureMutableClass(name string) (Class, bool) {
 		vm.ownedStaticClasses = make(map[string]bool)
 	}
 	vm.ownedStaticClasses[canonical] = true
+	listed := vm.staticHeapListed()
 	vm.storeClassValue(class)
+	if listed {
+		vm.heapStaticListKept = vm.moveStaticHeapFields(previousFields, class.StaticFields)
+	}
 	class, ok = vm.lookupClass(canonical)
 	return class, ok
+}
+
+// storeStaticAliasField stores class after one static field took the new state
+// of a value it holds, and enters the write in the list of static fields.
+func (vm *VM) storeStaticAliasField(location staticFieldRef, class Class, was Value) {
+	listed := vm.staticHeapListed()
+	vm.storeMutableClassAtAlias(location.ClassName, class)
+	if listed && !vm.heapStaticFlatOK {
+		vm.heapStaticListKept = vm.relistStaticHeapField(class.StaticFields, location.FieldName, was, class.StaticFields[location.FieldName].Value)
+	}
 }
 
 func (vm *VM) storeMutableClassAtAlias(alias string, class Class) {
@@ -2355,11 +2487,11 @@ func (vm *VM) SetCurrentPageURLNull() {
 }
 
 func (vm *VM) SetOrg(org *storage.OrgState) {
+	vm.buildPendingFieldMaps()
 	if vm.testContext != nil && vm.Org != org {
 		vm.SetTestExistingRecordIDs(org)
 	}
 	vm.lazySingleInstalls = 0
-	vm.knowledgeIssuedParents = nil
 	vm.localeCase = localeCaseCache{}
 	vm.ensureChangeEventObjects(org)
 	vm.recordCreations = nil
@@ -2417,7 +2549,6 @@ func (vm *VM) SetOrg(org *storage.OrgState) {
 func (vm *VM) SetRuntimeTemplateOrg(org *storage.OrgState) {
 	vm.lazySingleInstalls = 0
 	vm.ensureChangeEventObjects(org)
-	vm.knowledgeIssuedParents = nil
 	vm.localeCase = localeCaseCache{}
 	vm.recordCreations = nil
 	vm.lookupHistoryScope = nil
@@ -2470,6 +2601,7 @@ func (vm *VM) PrimeMetadataSchema(org *storage.OrgState) {
 			vm.lazyChildRelCache = caches.lazyChildRelationship
 			vm.summarySideEffectObjects = caches.summarySideEffectObjects
 			vm.describeShare = caches.describeShare
+			vm.fieldPermissionShare = caches.fieldPermissions
 			vm.dmlSummaryByChild = summaryRelationCacheForOrg(org)
 		} else {
 			if vm.summarySideEffectObjects == nil || vm.summarySideEffectObjects.stamp != stamp {
@@ -3057,7 +3189,13 @@ func (vm *VM) invokeFlowActionBatch(action storage.FlowAction, requests []dml.Fl
 			"object": request.Record.Object,
 		})
 	}
+	previousOrigin := vm.flowActionOrigin
+	vm.flowActionOrigin = flowActionOtherRoute
+	if len(requests) == 1 && requests[0].Context.InterviewStartAPI != "" {
+		vm.flowActionOrigin = requests[0].Context.InterviewStartAPI
+	}
 	returned, err := vm.callMethod(method, args, result)
+	vm.flowActionOrigin = previousOrigin
 	if err == nil && (returned.Kind == ValueList || returned.Kind == ValueNull) {
 		// Native flow_followups AO01-AO14: positional outputs, null for
 		// missing positions, and no cardinality error for surplus elements.
@@ -4533,6 +4671,7 @@ func (vm *VM) ResetStatics() error {
 	}
 	vm.invalidateStaticValueRefs()
 	vm.staticInitState = nil
+	vm.rerunFinalStatics = nil
 	vm.ResetApexPageState()
 	// Each drained callback is a new transaction with its own first describe.
 	vm.userLocaleDescribePinned = false
@@ -4686,7 +4825,11 @@ func (vm *VM) executeTestInClass(program ir.Program, className, file string) (Re
 		vm.testExecutionEntry.heapClass = runtimeClassName(class)
 		vm.testExecutionEntry.heapBase = vm.namedTestHeapBaseline() + class.SavedLineBytes
 	}
-	defer func() { vm.entrySharingMode, vm.testExecutionEntry = previousEntry, previousTest }()
+	entry := vm.testExecutionEntry
+	defer func() {
+		vm.entrySharingMode, vm.testExecutionEntry = previousEntry, previousTest
+		vm.finishedTestEntry = entry
+	}()
 	return vm.ExecuteInClass(program, className)
 }
 
@@ -4717,9 +4860,9 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 	}()
 	vm.ensureMetadataCacheGeneration()
 	if vm.testContext == nil {
-		previous := vm.mixedDML
-		vm.mixedDML = mixedDMLState{}
-		defer func() { vm.mixedDML = previous }()
+		previous, previousDescribed := vm.mixedDML, vm.scratchUngrantedDescribed
+		vm.mixedDML, vm.scratchUngrantedDescribed = mixedDMLState{}, false
+		defer func() { vm.mixedDML, vm.scratchUngrantedDescribed = previous, previousDescribed }()
 	}
 	vm.clearFlatObjectAliasIndexes()
 	defer vm.clearFlatObjectAliasIndexes()
@@ -4742,6 +4885,8 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 		vm.anonymousHeap.source = program.Source
 	}
 	defer func() { vm.anonymousEntry, vm.anonymousHeap = callerAnonymousEntry, previousHeapEntry }()
+	finishOrchestrations := vm.beginOrchestrationTransaction()
+	defer func() { finishOrchestrations(err == nil) }()
 	defer func() {
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
 		vm.restoreHeapLoops(callerHeapLoops)
@@ -4756,6 +4901,7 @@ func (vm *VM) execute(program ir.Program, className string) (result Result, err 
 		}
 		result.CapturedEmails = append([]CapturedEmail(nil), vm.capturedEmails...)
 		vm.sampleCPUTimeMS()
+		vm.heapBoundSettle()
 		result.Limits = vm.limits
 		result.LimitCaps = vm.limitCaps
 		result.LimitCaps.Callouts = vm.calloutLimit()

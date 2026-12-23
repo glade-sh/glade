@@ -1,0 +1,20 @@
+capture: l2-upsmore
+started: 2026-12-23T09:02:12Z
+finished: 2026-12-23T09:07:10Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 1
+sf: @salesforce/cli/2.162.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: e8cd2709c7c823d3
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): L2Mark__c, L2Parent__c, L2Row__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: n/a=4
+org.tsv: one row per distinct result and the APIs that returned it. An assertion message ends at 3,958 characters: the case it cuts is left out (nestedKey, nestedTotal, queryThrown: their last case). The methods up to chunksRefused returned the same in an earlier capture in another org, a trigger line number in thrown apart.
+second capture: l2-upsthrow, 2026-12-23T16:11:12Z to 2026-12-23T16:16:40Z, the same project with the methods refusedNewThrownStored to thrownNewRefusedStored added, in two scratch orgs of two Dev Hubs at 50.0 62.0 67.0 68.0 in phase mode (class_api and trigger_api read back per API). Both orgs and all four APIs returned the same for the added methods, and the other methods returned what the first capture has. Both orgs deleted after the run.

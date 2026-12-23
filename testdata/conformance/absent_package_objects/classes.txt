@@ -1,0 +1,2913 @@
+=== d2-pkgmix2 Px00
+public class Px00 { acme.Nope f; }
+=== d2-pkgmix2 Px01
+public class Px01 { Missing g; }
+=== d2-pkgmix2 Px02
+public class Px02 {
+    Schema.acme__Nope__c a;
+    List<Schema.acme__Nope__c> d;
+    void m() { Schema.acme__Nope__c v = null; v.foo(); }
+    void n() { Object o = Schema.acme__Nope__c.SObjectType; }
+    Schema.acme__Nope__c r() { return null; }
+}
+=== d2-pkgmix2 Px03
+public class Px03 {
+    Map<acme__Nope__c, Missing> f;
+    Map<Missing, acme__Nope__c> g;
+    acme__Nope__c h = new Missing();
+    Missing i = new acme__Nope__c();
+}
+=== d2-pkgmix2 Px04
+public class Px04 {
+    void a() { acme__Nope__c v = new Missing(); }
+    void b() { Missing v = new acme__Nope__c(); }
+    void c() { Missing q = null; acme__Nope__c w = null; w.foo(q); }
+    void d() { Map<acme__Nope__c, Missing> m = null; m.size(); }
+}
+=== d2-pkgmix2 Px05
+public class Px05 {
+    acme__Nope__c p { get { Missing v; return null; } set; }
+}
+=== d2-pkgmix2 Px06
+public class Px06 {
+    void a() { Missing q = null; List<Account> a = [SELECT Id FROM acme__Nope__c WHERE Id = :q]; }
+    void b() { acme__Nope__c q = null; List<Account> a = [SELECT Id FROM Missing__c WHERE Id = :q]; }
+    void c() { acme__Nope__c q = null; List<Account> a = [SELECT Id FROM Account WHERE Id = :q]; }
+}
+=== d2-pkgmix2 Px07
+public class Px07 extends acme__Nope__c {
+    Missing f;
+    void m() { Missing v; }
+}
+=== d2-pkgmix2 Px08
+public class Px08 implements Database.Batchable<acme__Nope__c> {
+    Missing f;
+    void m() { Missing v; }
+}
+=== d2-pkgmix2 Px09
+public class Px09 implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme__Nope__c> l) { Missing v; }
+    public void finish(Database.BatchableContext c) { Missing v; }
+}
+=== d2-pkgmix2 Px10
+public class Px10 extends acme__Nope__c {
+    public Missing r() { return null; }
+    public acme__Nope__c q() { return null; }
+    public void p(Missing a) { }
+    public class In { Missing f; acme__Nope__c g; void m() { Missing v; } }
+    private Integer z; private Integer z;
+    public void d() { Integer i = 'x'; }
+}
+=== d2-pkgmix2 Px11
+public class Px11 {
+    public class In extends acme__Nope__c { Missing f; }
+    void m() { Missing v; }
+    void n() { acme__Nope__c w = null; w.foo(); }
+    void o() { In i = new In(); i.go(); }
+}
+=== d2-pkgmix2 Px12
+public class Px12 {
+    void a() { for (acme__Nope__c v : new List<Missing>()) { Integer i = 'x'; v.foo(); } }
+    void b() { for (Missing v : [SELECT Id FROM acme__Nope__c]) { v.foo(); } }
+    void c() { for (acme__Nope__c v : [SELECT Id FROM acme__Nope__c]) { v.foo(); String s = v.Name; } }
+    void d() { for (Account v : [SELECT Id FROM acme__Nope__c]) { Missing w; } }
+    void e() { List<acme__Nope__c> l = null; for (acme__Nope__c v : l) { update v; } }
+}
+=== d2-pkgmix2 Px13
+public class Px13 {
+    void a() { insert new acme__Nope__c(Name = 'x'); }
+    void b() { List<acme__Nope__c> l = [SELECT Id FROM acme__Nope__c]; }
+    void c() { Integer n = [SELECT count() FROM acme__Nope__c]; }
+    void d() { acme__Nope__c v = [SELECT Id FROM acme__Nope__c LIMIT 1]; v.foo(); }
+    void e() { Object o = [SELECT Id, (SELECT Id FROM Contacts) FROM acme__Nope__c]; }
+    void f() { List<List<SObject>> l = [FIND 'x' IN ALL FIELDS RETURNING acme__Nope__c(Id)]; }
+    void g() { List<Account> l = [SELECT Id FROM Account WHERE Id IN (SELECT Name FROM acme__Nope__c)]; }
+    void h() { acme__Nope__c v = null; List<Account> l = [SELECT Id FROM Account WHERE Id = :v.Id]; }
+    void i() { Object o = (acme__Nope__c) null; Boolean b = o instanceof acme__Nope__c; }
+}
+=== d2-pkgmix2 Px14
+public class Px14 {
+    public Px14(acme__Nope__c a, Missing b) { }
+    void a(acme__Nope__c a, Missing b) { a.foo(); b.foo(); }
+    acme__Nope__c c(Missing b) { return b; }
+    Missing d(acme__Nope__c b) { return b; }
+    acme__Nope__c e(acme__Nope__c b) { return b; }
+    void f() { e(null).foo(); d(null).foo(); }
+}
+=== d2-pkgmix2 Px15
+public class Px15 {
+    void a() { acme__Nope__c v = null; do { Missing w; } while (v == 1); }
+    void b() { Missing v = null; do { acme__Nope__c w; w.foo(); } while (v == 1); }
+    void c() { try { Missing v; } catch (acme__Nope__c e) { Missing w; } }
+    void d() { acme__Nope__c v = null; Missing w = null; Object o = true ? v : w; }
+    void e() { acme__Nope__c v = null; switch on v { when null { Missing w; } } }
+    void f() { Account x = null; switch on x { when acme__Nope__c n { Missing w; } when else { } } }
+    void g() { acme__Nope__c v = null; if (v) { Missing w; } while (v) { acme__Nope__c z; } }
+    void h() { acme__Nope__c v = null; Missing w = null; v = w; w = v; }
+}
+=== d2-pkgmix2 Px16
+public class Px16 {
+    Integer a = new acme__Nope__c();
+    Object b = acme__Nope__c.Name;
+    SObjectType c = acme__Nope__c.SObjectType;
+    Object d = new Missing(new acme__Nope__c());
+    static acme__Nope__c e = new acme__Nope__c();
+    Object f = e.Name;
+    acme__Nope__c g { get; set; }
+    acme__Nope__c h { get { return new acme__Nope__c(); } set { Missing v; } }
+    Type i = acme__Nope__c.class;
+    Type j = Missing.class;
+}
+=== d2-pkgmix2 PtBody.trigger
+trigger PtBody on Account (before insert) {
+    acme__Nope__c w = null;
+    w.foo();
+    String s = w.Name;
+    insert w;
+    Object o = new acme__Nope__c(Name = 'x');
+}
+=== d2-pkgmix2 PtHead.trigger
+trigger PtHead on acme__Nope__c (before insert) {
+    Integer i = 1;
+    i.foo();
+}
+=== d2-pkghead Py00
+public class Py00 { acme.Nope f; }
+=== d2-pkghead Py01
+public class Py01 implements acme.Tone {
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+=== d2-pkghead Py02
+public class Py02 extends acme.Tone {
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+=== d2-pkghead Py03
+public class Py03 {
+    public class Nest extends acme.Tone {
+
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+    void k() { Nest i = new Nest(); i.go(); }
+    acme__Nope__c z;
+    Missing y;
+    public Schema.acme__Nope__c x() { return null; }
+}
+=== d2-pkghead Py04
+public class Py04 implements acme.Tone, acme__Nope__c {
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+=== d2-pkghead Py05
+public class Py05 implements acme.Tone, Missing {
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+=== d2-pkghead Py06
+public class Py06 implements Database.Batchable<acme.Tone> {
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+=== d2-pkghead Py07
+public class Py07 extends acme__Nope__c {
+    public class Nest {
+
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+    public Schema.acme__Nope__c x() { return null; }
+}
+=== d2-pkghead Py08
+public class Py08 extends acme.Tone {
+    public class Nest {
+
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+    public Schema.acme__Nope__c x() { return null; }
+}
+=== d2-pkghead Py09
+public interface Py09 extends acme.Tone {
+    acme__Nope__c m(Missing a);
+    Schema.acme__Nope__c b(acme__Nope__c c);
+    Missing d();
+}
+=== d2-pkghead Py10
+public class Py10 extends Missing {
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+=== d2-pkghead Py11
+public class Py11 implements Schema.acme__Nope__c {
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public Missing c() { return null; }
+    public acme.Other d() { return null; }
+    public List<Schema.acme__Nope__c> d2() { return null; }
+    public void e(acme__Nope__c p, Missing q, Schema.acme__Nope__c r) { }
+    acme__Nope__c f;
+    Schema.acme__Nope__c f2;
+    Missing g;
+    acme__Nope__c p { get; set; }
+    void h() { Missing v; acme__Nope__c w = null; w.foo(); }
+    Object i = new acme__Nope__c();
+}
+=== d2-pkgbody Pz00
+public class Pz00 { acme.Nope f; }
+=== d2-pkgbody Pz01
+public class Pz01 implements Database.Batchable<acme__Nope__c> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return Database.getQueryLocator([SELECT Id FROM acme__Nope__c]); }
+    public void execute(Database.BatchableContext c, List<acme__Nope__c> l) { List<Account> a = [SELECT Bad__c FROM Account]; }
+    public void finish(Database.BatchableContext c) {  }
+}
+=== d2-pkgbody Pz02
+public class Pz02 implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme__Nope__c> l) {  }
+    public void finish(Database.BatchableContext c) { acme.Nope v; }
+}
+=== d2-pkgbody Pz03
+public class Pz03 implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return Database.getQueryLocator([SELECT Id FROM acme__Nope__c]); }
+    public void execute(Database.BatchableContext c, List<acme__Nope__c> l) { List<Account> a = [SELECT Bad__c FROM Account]; }
+    public void finish(Database.BatchableContext c) { acme.Nope v; }
+    acme.Other f;
+    acme.Other p { get; set; }
+    public acme.Other a() { return null; }
+    public List<acme.Other> b() { return null; }
+    public acme.Other c(acme.Other x) { return null; }
+    public Map<acme.Other, Missing> d() { return null; }
+    public Map<Missing, acme.Other> e() { return null; }
+    void g() { acme.Other v = null; List<Account> l = [SELECT Bad__c FROM Account]; }
+    List<Account> h = [SELECT Bad__c FROM Account];
+    static { acme.Other v; Missing w; acme__Nope__c x; }
+}
+=== d2-pkgbody Pz04
+public class Pz04 extends acme.Tone {
+    acme.Other f;
+    acme.Other p { get; set; }
+    public acme.Other a() { return null; }
+    public List<acme.Other> b() { return null; }
+    public acme.Other c(acme.Other x) { return null; }
+    public Map<acme.Other, Missing> d() { return null; }
+    public Map<Missing, acme.Other> e() { return null; }
+    void g() { acme.Other v = null; List<Account> l = [SELECT Bad__c FROM Account]; }
+    List<Account> h = [SELECT Bad__c FROM Account];
+    static { acme.Other v; Missing w; acme__Nope__c x; }
+}
+=== d2-pkgbody Pz05
+public class Pz05 implements Schema.acme__Nope__c {
+    acme.Other f;
+    acme.Other p { get; set; }
+    public acme.Other a() { return null; }
+    public List<acme.Other> b() { return null; }
+    public acme.Other c(acme.Other x) { return null; }
+    public Map<acme.Other, Missing> d() { return null; }
+    public Map<Missing, acme.Other> e() { return null; }
+    void g() { acme.Other v = null; List<Account> l = [SELECT Bad__c FROM Account]; }
+    List<Account> h = [SELECT Bad__c FROM Account];
+    static { acme.Other v; Missing w; acme__Nope__c x; }
+}
+=== d2-pkgbody Pz06
+public class Pz06 extends Missing {
+    acme.Other f;
+    acme.Other p { get; set; }
+    public acme.Other a() { return null; }
+    public List<acme.Other> b() { return null; }
+    public acme.Other c(acme.Other x) { return null; }
+    public Map<acme.Other, Missing> d() { return null; }
+    public Map<Missing, acme.Other> e() { return null; }
+    void g() { acme.Other v = null; List<Account> l = [SELECT Bad__c FROM Account]; }
+    List<Account> h = [SELECT Bad__c FROM Account];
+    static { acme.Other v; Missing w; acme__Nope__c x; }
+}
+=== d2-pkgbody Pz07
+public class Pz07 extends acme__Nope__c {
+    acme.Other f;
+    acme.Other p { get; set; }
+    public acme.Other a() { return null; }
+    public List<acme.Other> b() { return null; }
+    public acme.Other c(acme.Other x) { return null; }
+    public Map<acme.Other, Missing> d() { return null; }
+    public Map<Missing, acme.Other> e() { return null; }
+    void g() { acme.Other v = null; List<Account> l = [SELECT Bad__c FROM Account]; }
+    List<Account> h = [SELECT Bad__c FROM Account];
+    static { acme.Other v; Missing w; acme__Nope__c x; }
+}
+=== d2-pkgbody Pz08
+public class Pz08 extends acme.Tone {
+    public Schema.acme__Nope__c a() { return null; }
+    public Schema.acme__Nope__c a() { return null; }
+    public acme__Nope__c b() { return null; }
+    public acme__Nope__c b() { return null; }
+}
+=== d2-pkgbody Pz09
+public class Pz09 {
+    void a() { Object o = null; switch on o { when null { Missing w; } } }
+    void b() { Object o = null; switch on o { when null { acme__Nope__c w; } } }
+}
+=== d2-pkgbody Pz10
+public class Pz10 extends acme.Tone {
+    public class Nest {
+    acme.Other f;
+    acme.Other p { get; set; }
+    public acme.Other a() { return null; }
+    public List<acme.Other> b() { return null; }
+    public acme.Other c(acme.Other x) { return null; }
+    public Map<acme.Other, Missing> d() { return null; }
+    public Map<Missing, acme.Other> e() { return null; }
+    void g() { acme.Other v = null; List<Account> l = [SELECT Bad__c FROM Account]; }
+    List<Account> h = [SELECT Bad__c FROM Account];
+    }
+}
+=== d2-pkgbody Pz11
+public class Pz11 implements Database.Batchable<acme.Tone> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return Database.getQueryLocator([SELECT Id FROM acme__Nope__c]); }
+    public void execute(Database.BatchableContext c, List<acme.Tone> l) { List<Account> a = [SELECT Bad__c FROM Account]; }
+    public void finish(Database.BatchableContext c) { acme.Nope v; }
+}
+=== d2-pkgrule PaIn
+public class PaIn {
+    public class Nest extends acme.Other {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PaNest
+public class PaNest extends acme.Other {
+    public class Nest {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PaTop
+public class PaTop extends acme.Other {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PbNest
+public class PbNest extends acme__Nope__c {
+    public class Nest {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PbTop
+public class PbTop extends acme__Nope__c {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PcIn
+public class PcIn {
+    public class Nest extends Missing {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PcNest
+public class PcNest extends Missing {
+    public class Nest {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PcTop
+public class PcTop extends Missing {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PdNest
+public class PdNest extends Schema.acme__Nope__c {
+    public class Nest {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PdTop
+public class PdTop extends Schema.acme__Nope__c {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PeNest
+public class PeNest implements acme.Other {
+    public class Nest {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PeTop
+public class PeTop implements acme.Other {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PfTop
+public class PfTop implements Database.Batchable<acme.Other> {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PgTop
+public class PgTop implements Database.Batchable<acme__Nope__c> {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PhTop
+public class PhTop implements Database.Batchable<Missing> {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PiNest
+public class PiNest implements acme.Other, Missing {
+    public class Nest {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+    public Missing z2() { return null; }
+}
+=== d2-pkgrule PiTop
+public class PiTop implements acme.Other, Missing {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule PjTop
+public class PjTop  {
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule Qa
+public class Qa implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme__Nope__c> l) { Missing v; }
+    public void finish(Database.BatchableContext c) { acme.Other v; }
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule Qb
+public class Qb implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<Missing> l) { Missing v; }
+    public void finish(Database.BatchableContext c) { acme.Other v; }
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule Qc
+public class Qc implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Other> l) { Missing v; }
+    public void finish(Database.BatchableContext c) { acme.Other v; }
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+}
+=== d2-pkgrule Qd
+public class Qd {
+    public class Nest implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme__Nope__c> l) { Missing v; }
+    public void finish(Database.BatchableContext c) { acme.Other v; }
+    acme.Other f1; acme__Nope__c f2; Missing f3; Schema.acme__Nope__c f4; Map<acme.Other, Missing> f5;
+    acme.Other p1 { get; set; }
+    acme__Nope__c p2 { get { Missing v; return null; } set; }
+    Missing p3 { get; set; }
+    Map<acme.Other, Missing> p4 { get; set; }
+    Map<Missing, Missing> p5 { get; set; }
+    public acme.Other r1() { return null; }
+    public acme__Nope__c r2() { return null; }
+    public Missing r3() { return null; }
+    public Schema.acme__Nope__c r4() { return null; }
+    public Map<acme.Other, Missing> r5(acme.Other a, acme__Nope__c b, Missing c) { return null; }
+    public Map<acme__Nope__c, Missing> r6() { return null; }
+    public Map<Missing, Missing> r7() { return null; }
+    public Map<acme.Other, acme__Nope__c> r8() { return null; }
+    public Map<Missing, Other2> r9() { return null; }
+    void m1(acme.Other a, acme__Nope__c b, Missing c) { acme.Other x; acme__Nope__c y; Missing z; }
+    void m2() { List<Account> a = [SELECT Bad__c FROM Account]; }
+    void m3() { List<SObject> a = [SELECT Id FROM acme__Nope__c]; }
+    List<Account> q1 = [SELECT Bad__c FROM Account];
+    }
+    acme.Other z1;
+}
+=== d2-pkgrule Ra
+public class Ra {
+    void a() { acme.Other v = new Missing(); }
+    void b() { Missing v = new acme.Other(); }
+    void c() { acme.Other v = null; Missing w = null; v = w; w = v; }
+    void d(acme.Other a, Missing b) { a.foo(b); b.foo(a); }
+    void e() { try { Missing v; } catch (acme.Other e) { Missing w; } }
+    void f() { for (acme.Other v : new List<Missing>()) { v.foo(); } }
+    void g() { Object o = (acme.Other) null; Boolean b = o instanceof Missing; }
+    void h() { Object o = new Map<acme.Other, Missing>(); }
+    void i() { Type t = acme.Other.class; Type u = Missing.class; }
+    acme.Other j(Missing b) { return b; }
+    Missing k(acme.Other b) { return b; }
+    void l() { acme.Other v = null; acme__Nope__c w = null; v = w; w = v; }
+    void m() { Missing q = null; acme.Other v = [SELECT Id FROM Account WHERE Id = :q]; }
+    void n() { acme.Other q = null; List<Account> a = [SELECT Id FROM Account WHERE Id = :q]; }
+    void o() { acme.Other q = null; List<acme__Nope__c> a = [SELECT Id FROM acme__Nope__c WHERE Id = :q]; }
+    void p() { acme.Other v = null; if (v) { Missing w; } }
+    void q() { acme.Other v = null; insert v; }
+    acme.Other r = new Missing();
+    Missing s = new acme.Other();
+    Map<acme.Other, acme__Nope__c> t;
+    void u() { Object o = acme.Other.go(new Missing()); }
+    void v() { Missing w = acme.Other.go(); }
+}
+=== d2-pkgrule PtMix.trigger
+trigger PtMix on Account (before insert) {
+    acme.Other v = null;
+    Missing w = null;
+    v.foo();
+}
+=== d2-pkgrule PtOne.trigger
+trigger PtOne on Account (before insert) {
+    acme.Other v = null;
+    v.foo();
+}
+=== d2-pkgrule PtPlain.trigger
+trigger PtPlain on Account (before insert) {
+    String s = nope;
+    Integer i = 'x';
+    String t = nada;
+}
+=== d2-pkgrule PtTwo.trigger
+trigger PtTwo on Account (before insert) {
+    Missing w = null;
+    w.foo();
+    String s = nope;
+}
+=== d2-pkgedge Sa
+public class Sa extends Missing {
+    public FieldServiceMobileExtension a() { return null; }
+    public FieldServiceMobileExtension p { get; set; }
+    public Database.PaginationCursor b() { return null; }
+    public Database.PaginationCursor q { get; set; }
+    public SvOwn.Dn c() { return null; }
+    public SvOwn.Dn r { get; set; }
+    public Map<Missing, SvOwn.Dn> d() { return null; }
+    public Map<Missing, FieldServiceMobileExtension> e() { return null; }
+    public Map<Database.PaginationCursor, Missing> g() { return null; }
+    Map<Missing, FieldServiceMobileExtension> f1;
+    Map<Missing, SvOwn.Dn> f2;
+    Map<Missing, Database.PaginationCursor> f3;
+}
+=== d2-pkgedge Sb
+public class Sb {
+    public FieldServiceMobileExtension a() { return null; }
+    public FieldServiceMobileExtension p { get; set; }
+    public Database.PaginationCursor b() { return null; }
+    public Database.PaginationCursor q { get; set; }
+    public SvOwn.Dn c() { return null; }
+    public SvOwn.Dn r { get; set; }
+    public Map<Missing, SvOwn.Dn> d() { return null; }
+    public Map<Missing, FieldServiceMobileExtension> e() { return null; }
+    public Map<Database.PaginationCursor, Missing> g() { return null; }
+    Map<Missing, FieldServiceMobileExtension> f1;
+    Map<Missing, SvOwn.Dn> f2;
+    Map<Missing, Database.PaginationCursor> f3;
+}
+=== d2-pkgedge Sc
+public class Sc extends acme.Tone {
+    public FieldServiceMobileExtension a() { return null; }
+    public FieldServiceMobileExtension p { get; set; }
+    public Database.PaginationCursor b() { return null; }
+    public Database.PaginationCursor q { get; set; }
+    public SvOwn.Dn c() { return null; }
+    public SvOwn.Dn r { get; set; }
+    public Map<Missing, SvOwn.Dn> d() { return null; }
+    public Map<Missing, FieldServiceMobileExtension> e() { return null; }
+    public Map<Database.PaginationCursor, Missing> g() { return null; }
+    Map<Missing, FieldServiceMobileExtension> f1;
+    Map<Missing, SvOwn.Dn> f2;
+    Map<Missing, Database.PaginationCursor> f3;
+}
+=== d2-pkgedge Sd
+@IsTest
+public class Sd extends Missing {
+    public FieldServiceMobileExtension a() { return null; }
+    public FieldServiceMobileExtension p { get; set; }
+    public Database.PaginationCursor b() { return null; }
+    public Database.PaginationCursor q { get; set; }
+    public SvOwn.Dn c() { return null; }
+    public SvOwn.Dn r { get; set; }
+    public Map<Missing, SvOwn.Dn> d() { return null; }
+    public Map<Missing, FieldServiceMobileExtension> e() { return null; }
+    public Map<Database.PaginationCursor, Missing> g() { return null; }
+    Map<Missing, FieldServiceMobileExtension> f1;
+    Map<Missing, SvOwn.Dn> f2;
+    Map<Missing, Database.PaginationCursor> f3;
+}
+=== d2-pkgedge Se
+public class Se {
+    void a() { for (Map<acme.Other, Missing> v : new List<Map<acme.Other, Missing>>()) { } }
+    void b() { for (Map<Missing, Missing> v : new List<Object>()) { } }
+    void c() { Object o = (Map<Missing, acme.Other>) null; }
+    void d() { Object o = null; Boolean b = o instanceof Map<Missing, acme.Other>; }
+    void e() { Object o = new List<Map<Missing, acme.Other>>(); }
+    void f() { Object o = new Map<Missing, acme.Other>{ null => null }; }
+    void g() { Type t = Map<Missing, acme.Other>.class; }
+    void h() { Object o = new Missing[1]; }
+}
+=== d2-pkgedge Sg
+public class Sg {
+    void m() { String s = acme.V.name(); }
+    void n() { Object o = acme.V; }
+    void o() { Object o = acme.V.w; }
+    void p() { acme.go(); }
+}
+=== d2-pkgedge Sh
+@IsTest
+public class Sh {
+    public FieldServiceMobileExtension a() { return null; }
+    public FieldServiceMobileExtension p { get; set; }
+    public Database.PaginationCursor b() { return null; }
+    public Database.PaginationCursor q { get; set; }
+    public SvOwn.Dn c() { return null; }
+    public SvOwn.Dn r { get; set; }
+    public Map<Missing, SvOwn.Dn> d() { return null; }
+    public Map<Missing, FieldServiceMobileExtension> e() { return null; }
+    public Map<Database.PaginationCursor, Missing> g() { return null; }
+    Map<Missing, FieldServiceMobileExtension> f1;
+    Map<Missing, SvOwn.Dn> f2;
+    Map<Missing, Database.PaginationCursor> f3;
+}
+=== d2-pkgedge SvOwn
+public class SvOwn { private class Dn { } }
+=== d2-pkgedge Sz00
+public class Sz00 { acme.Nope f; }
+=== d2-pkgdecl TBase
+public virtual class TBase extends Missing { }
+=== d2-pkgdecl TIa
+public class TIa implements Missing, Comparable {
+    Integer i = 'x';
+    Object j = nope;
+    static String k = 5;
+}
+=== d2-pkgdecl TIb
+public class TIb implements Missing, Comparable {
+    public override void m() { }
+    public override String toString() { return null;
+    }
+}
+=== d2-pkgdecl TIc
+public class TIc implements Missing, Comparable {
+    @Future public void f1() { }
+    @Future public static void f2(Missing x) { }
+    @Future public static void f3(Account x) { }
+    @Future public Integer f4() { return 1;
+    }
+}
+=== d2-pkgdecl TId
+public class TId implements Missing, Comparable {
+    public TId(Integer x) { }
+    public TId(Integer y) { }
+    public TId(Missing x) { }
+    public TId(Missing y) { }
+    public TId(TOwn.Nope z) { }
+}
+=== d2-pkgdecl TIe
+public class TIe implements Missing, Comparable {
+    public abstract void m();
+    public void n();
+    protected void p() { }
+    public void q(Integer a, Integer a) { }
+}
+=== d2-pkgdecl TIf
+public class TIf implements Missing, Comparable {
+    public Integer z { get;
+    set;
+    }
+    private Integer z;
+    public Integer w { get;
+    set;
+    }
+    public Integer w { get;
+    set;
+    }
+    private Missing v;
+    private Missing v;
+    private Missing y;
+    private Integer y;
+}
+=== d2-pkgdecl TIg
+public class TIg implements Missing, Comparable {
+    public class I1 { }
+    public class I1 { }
+    public enum E1 { A, A }
+    public class I2 implements Comparable { }
+    public class I3 extends I1 { }
+}
+=== d2-pkgdecl TIh
+public class TIh implements Missing, Comparable {
+    @InvocableMethod public void inv(Integer x) { }
+    @AuraEnabled public static void aura(Integer x) { }
+    @TestSetup static void ts() { }
+    webservice void ws() { }
+}
+=== d2-pkgdecl TIi
+public class TIi implements Missing, Comparable {
+    public Compression.ZipWriter a() { return null;
+    }
+    public Compression.ZipWriter p { get;
+    set;
+    }
+    Compression.ZipWriter f;
+    public TOwn.Nope b() { return null;
+    }
+    public TOwn.Nope q { get;
+    set;
+    }
+    public void m(TOwn.Nope x) { }
+}
+=== d2-pkgdecl TIj
+public class TIj implements Missing, Comparable {
+    public Integer m() { }
+    public void n() { return 1;
+    }
+    public void o() { Integer x;
+    Integer x;
+    }
+    public void f() { }
+    public Integer f() { return 1;
+    }
+    static void s(Missing a) { }
+    static void s(Missing b) { }
+}
+=== d2-pkgdecl TNa
+public class TNa extends acme__Nope__c {
+    Integer i = 'x';
+    Object j = nope;
+    static String k = 5;
+}
+=== d2-pkgdecl TNb
+public class TNb extends acme__Nope__c {
+    public override void m() { }
+    public override String toString() { return null;
+    }
+}
+=== d2-pkgdecl TNc
+public class TNc extends acme__Nope__c {
+    @Future public void f1() { }
+    @Future public static void f2(Missing x) { }
+    @Future public static void f3(Account x) { }
+    @Future public Integer f4() { return 1;
+    }
+}
+=== d2-pkgdecl TNd
+public class TNd extends acme__Nope__c {
+    public TNd(Integer x) { }
+    public TNd(Integer y) { }
+    public TNd(Missing x) { }
+    public TNd(Missing y) { }
+    public TNd(TOwn.Nope z) { }
+}
+=== d2-pkgdecl TNe
+public class TNe extends acme__Nope__c {
+    public abstract void m();
+    public void n();
+    protected void p() { }
+    public void q(Integer a, Integer a) { }
+}
+=== d2-pkgdecl TNf
+public class TNf extends acme__Nope__c {
+    public Integer z { get;
+    set;
+    }
+    private Integer z;
+    public Integer w { get;
+    set;
+    }
+    public Integer w { get;
+    set;
+    }
+    private Missing v;
+    private Missing v;
+    private Missing y;
+    private Integer y;
+}
+=== d2-pkgdecl TNg
+public class TNg extends acme__Nope__c {
+    public class I1 { }
+    public class I1 { }
+    public enum E1 { A, A }
+    public class I2 implements Comparable { }
+    public class I3 extends I1 { }
+}
+=== d2-pkgdecl TNh
+public class TNh extends acme__Nope__c {
+    @InvocableMethod public void inv(Integer x) { }
+    @AuraEnabled public static void aura(Integer x) { }
+    @TestSetup static void ts() { }
+    webservice void ws() { }
+}
+=== d2-pkgdecl TNi
+public class TNi extends acme__Nope__c {
+    public Compression.ZipWriter a() { return null;
+    }
+    public Compression.ZipWriter p { get;
+    set;
+    }
+    Compression.ZipWriter f;
+    public TOwn.Nope b() { return null;
+    }
+    public TOwn.Nope q { get;
+    set;
+    }
+    public void m(TOwn.Nope x) { }
+}
+=== d2-pkgdecl TNj
+public class TNj extends acme__Nope__c {
+    public Integer m() { }
+    public void n() { return 1;
+    }
+    public void o() { Integer x;
+    Integer x;
+    }
+    public void f() { }
+    public Integer f() { return 1;
+    }
+    static void s(Missing a) { }
+    static void s(Missing b) { }
+}
+=== d2-pkgdecl TOwn
+public class TOwn { }
+=== d2-pkgdecl TQa
+public class TQa extends acme.Tone {
+    Integer i = 'x';
+    Object j = nope;
+    static String k = 5;
+}
+=== d2-pkgdecl TQb
+public class TQb extends acme.Tone {
+    public override void m() { }
+    public override String toString() { return null;
+    }
+}
+=== d2-pkgdecl TQc
+public class TQc extends acme.Tone {
+    @Future public void f1() { }
+    @Future public static void f2(Missing x) { }
+    @Future public static void f3(Account x) { }
+    @Future public Integer f4() { return 1;
+    }
+}
+=== d2-pkgdecl TQd
+public class TQd extends acme.Tone {
+    public TQd(Integer x) { }
+    public TQd(Integer y) { }
+    public TQd(Missing x) { }
+    public TQd(Missing y) { }
+    public TQd(TOwn.Nope z) { }
+}
+=== d2-pkgdecl TQe
+public class TQe extends acme.Tone {
+    public abstract void m();
+    public void n();
+    protected void p() { }
+    public void q(Integer a, Integer a) { }
+}
+=== d2-pkgdecl TQf
+public class TQf extends acme.Tone {
+    public Integer z { get;
+    set;
+    }
+    private Integer z;
+    public Integer w { get;
+    set;
+    }
+    public Integer w { get;
+    set;
+    }
+    private Missing v;
+    private Missing v;
+    private Missing y;
+    private Integer y;
+}
+=== d2-pkgdecl TQg
+public class TQg extends acme.Tone {
+    public class I1 { }
+    public class I1 { }
+    public enum E1 { A, A }
+    public class I2 implements Comparable { }
+    public class I3 extends I1 { }
+}
+=== d2-pkgdecl TQh
+public class TQh extends acme.Tone {
+    @InvocableMethod public void inv(Integer x) { }
+    @AuraEnabled public static void aura(Integer x) { }
+    @TestSetup static void ts() { }
+    webservice void ws() { }
+}
+=== d2-pkgdecl TQi
+public class TQi extends acme.Tone {
+    public Compression.ZipWriter a() { return null;
+    }
+    public Compression.ZipWriter p { get;
+    set;
+    }
+    Compression.ZipWriter f;
+    public TOwn.Nope b() { return null;
+    }
+    public TOwn.Nope q { get;
+    set;
+    }
+    public void m(TOwn.Nope x) { }
+}
+=== d2-pkgdecl TQj
+public class TQj extends acme.Tone {
+    public Integer m() { }
+    public void n() { return 1;
+    }
+    public void o() { Integer x;
+    Integer x;
+    }
+    public void f() { }
+    public Integer f() { return 1;
+    }
+    static void s(Missing a) { }
+    static void s(Missing b) { }
+}
+=== d2-pkgdecl TUa
+public class TUa extends Missing {
+    Integer i = 'x';
+    Object j = nope;
+    static String k = 5;
+}
+=== d2-pkgdecl TUb
+public class TUb extends Missing {
+    public override void m() { }
+    public override String toString() { return null;
+    }
+}
+=== d2-pkgdecl TUc
+public class TUc extends Missing {
+    @Future public void f1() { }
+    @Future public static void f2(Missing x) { }
+    @Future public static void f3(Account x) { }
+    @Future public Integer f4() { return 1;
+    }
+}
+=== d2-pkgdecl TUd
+public class TUd extends Missing {
+    public TUd(Integer x) { }
+    public TUd(Integer y) { }
+    public TUd(Missing x) { }
+    public TUd(Missing y) { }
+    public TUd(TOwn.Nope z) { }
+}
+=== d2-pkgdecl TUe
+public class TUe extends Missing {
+    public abstract void m();
+    public void n();
+    protected void p() { }
+    public void q(Integer a, Integer a) { }
+}
+=== d2-pkgdecl TUf
+public class TUf extends Missing {
+    public Integer z { get;
+    set;
+    }
+    private Integer z;
+    public Integer w { get;
+    set;
+    }
+    public Integer w { get;
+    set;
+    }
+    private Missing v;
+    private Missing v;
+    private Missing y;
+    private Integer y;
+}
+=== d2-pkgdecl TUg
+public class TUg extends Missing {
+    public class I1 { }
+    public class I1 { }
+    public enum E1 { A, A }
+    public class I2 implements Comparable { }
+    public class I3 extends I1 { }
+}
+=== d2-pkgdecl TUh
+public class TUh extends Missing {
+    @InvocableMethod public void inv(Integer x) { }
+    @AuraEnabled public static void aura(Integer x) { }
+    @TestSetup static void ts() { }
+    webservice void ws() { }
+}
+=== d2-pkgdecl TUi
+public class TUi extends Missing {
+    public Compression.ZipWriter a() { return null;
+    }
+    public Compression.ZipWriter p { get;
+    set;
+    }
+    Compression.ZipWriter f;
+    public TOwn.Nope b() { return null;
+    }
+    public TOwn.Nope q { get;
+    set;
+    }
+    public void m(TOwn.Nope x) { }
+}
+=== d2-pkgdecl TUj
+public class TUj extends Missing {
+    public Integer m() { }
+    public void n() { return 1;
+    }
+    public void o() { Integer x;
+    Integer x;
+    }
+    public void f() { }
+    public Integer f() { return 1;
+    }
+    static void s(Missing a) { }
+    static void s(Missing b) { }
+}
+=== d2-pkgdecl TVa
+public class TVa extends TOwn {
+    Integer i = 'x';
+    Object j = nope;
+    static String k = 5;
+}
+=== d2-pkgdecl TVb
+public class TVb extends TOwn {
+    public override void m() { }
+    public override String toString() { return null;
+    }
+}
+=== d2-pkgdecl TVc
+public class TVc extends TOwn {
+    @Future public void f1() { }
+    @Future public static void f2(Missing x) { }
+    @Future public static void f3(Account x) { }
+    @Future public Integer f4() { return 1;
+    }
+}
+=== d2-pkgdecl TVd
+public class TVd extends TOwn {
+    public TVd(Integer x) { }
+    public TVd(Integer y) { }
+    public TVd(Missing x) { }
+    public TVd(Missing y) { }
+    public TVd(TOwn.Nope z) { }
+}
+=== d2-pkgdecl TVe
+public class TVe extends TOwn {
+    public abstract void m();
+    public void n();
+    protected void p() { }
+    public void q(Integer a, Integer a) { }
+}
+=== d2-pkgdecl TVf
+public class TVf extends TOwn {
+    public Integer z { get;
+    set;
+    }
+    private Integer z;
+    public Integer w { get;
+    set;
+    }
+    public Integer w { get;
+    set;
+    }
+    private Missing v;
+    private Missing v;
+    private Missing y;
+    private Integer y;
+}
+=== d2-pkgdecl TVg
+public class TVg extends TOwn {
+    public class I1 { }
+    public class I1 { }
+    public enum E1 { A, A }
+    public class I2 implements Comparable { }
+    public class I3 extends I1 { }
+}
+=== d2-pkgdecl TVh
+public class TVh extends TOwn {
+    @InvocableMethod public void inv(Integer x) { }
+    @AuraEnabled public static void aura(Integer x) { }
+    @TestSetup static void ts() { }
+    webservice void ws() { }
+}
+=== d2-pkgdecl TVi
+public class TVi extends TOwn {
+    public Compression.ZipWriter a() { return null;
+    }
+    public Compression.ZipWriter p { get;
+    set;
+    }
+    Compression.ZipWriter f;
+    public TOwn.Nope b() { return null;
+    }
+    public TOwn.Nope q { get;
+    set;
+    }
+    public void m(TOwn.Nope x) { }
+}
+=== d2-pkgdecl TVj
+public class TVj extends TOwn {
+    public Integer m() { }
+    public void n() { return 1;
+    }
+    public void o() { Integer x;
+    Integer x;
+    }
+    public void f() { }
+    public Integer f() { return 1;
+    }
+    static void s(Missing a) { }
+    static void s(Missing b) { }
+}
+=== d2-pkgdecl Tz00
+public class Tz00 { acme.Nope f; }
+=== d2-pkgmods UIa
+public class UIa implements Missing {
+    global void m() { }
+}
+=== d2-pkgmods UIb
+public class UIb implements Missing {
+    public final void z() { }
+}
+=== d2-pkgmods UIc
+public class UIc implements Missing {
+    @TestVisible @TestVisible Integer k;
+    @TestVisible @TestVisible void n() { }
+}
+=== d2-pkgmods UId
+public class UId implements Missing {
+    @AuraEnabled public static void m() { }
+    @AuraEnabled public static void m(Integer x) { }
+}
+=== d2-pkgmods UIe
+public class UIe implements Missing {
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+}
+=== d2-pkgmods UIf
+public class UIf implements Missing {
+    public abstract virtual void a();
+    public static virtual void b() { }
+    public static override void c() { }
+    protected static void d() { }
+    public static abstract void e();
+}
+=== d2-pkgmods UIg
+public class UIg implements Missing {
+    public class I1 { static void a() { }
+    static Integer b;
+    static Integer c { get;
+    set;
+    }
+    }
+    public final class I2 { }
+    public static class I3 { }
+    public abstract virtual class I4 { }
+}
+=== d2-pkgmods UIh
+public class UIh implements Missing {
+    public private Integer p;
+    public private void q() { }
+}
+=== d2-pkgmods UIi
+public class UIi implements Missing {
+    Missing v;
+    Missing v;
+    Integer c;
+    Missing c;
+    acme.Tone d;
+    acme.Tone d;
+    Missing e = new Missing();
+    Integer e = 1;
+}
+=== d2-pkgmods UIj
+public class UIj implements Missing {
+    Integer a = 1, a = 2;
+    static Integer i = 1;
+    Integer i = 2;
+    public Integer P { get;
+    set;
+    }
+    Integer p;
+    Account r;
+    Account r;
+}
+=== d2-pkgmods UIk
+public class UIk implements Missing {
+    webservice static void w() { }
+    webservice static void w(Integer x) { }
+    @RemoteAction public void r() { }
+    @HttpGet public void h() { }
+    @IsTest void t() { }
+    static testMethod void u() { }
+}
+=== d2-pkgmods UIl
+public class UIl implements Missing {
+    @AuraEnabled public void s(Integer x, Integer x) { }
+    @Deprecated public void o() { }
+    @ReadOnly public void ro() { }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+}
+=== d2-pkgmods UOwn
+public class UOwn { }
+=== d2-pkgmods UQa
+public class UQa extends acme.Tone {
+    global void m() { }
+}
+=== d2-pkgmods UQb
+public class UQb extends acme.Tone {
+    public final void z() { }
+}
+=== d2-pkgmods UQc
+public class UQc extends acme.Tone {
+    @TestVisible @TestVisible Integer k;
+    @TestVisible @TestVisible void n() { }
+}
+=== d2-pkgmods UQd
+public class UQd extends acme.Tone {
+    @AuraEnabled public static void m() { }
+    @AuraEnabled public static void m(Integer x) { }
+}
+=== d2-pkgmods UQe
+public class UQe extends acme.Tone {
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+}
+=== d2-pkgmods UQf
+public class UQf extends acme.Tone {
+    public abstract virtual void a();
+    public static virtual void b() { }
+    public static override void c() { }
+    protected static void d() { }
+    public static abstract void e();
+}
+=== d2-pkgmods UQg
+public class UQg extends acme.Tone {
+    public class I1 { static void a() { }
+    static Integer b;
+    static Integer c { get;
+    set;
+    }
+    }
+    public final class I2 { }
+    public static class I3 { }
+    public abstract virtual class I4 { }
+}
+=== d2-pkgmods UQh
+public class UQh extends acme.Tone {
+    public private Integer p;
+    public private void q() { }
+}
+=== d2-pkgmods UQi
+public class UQi extends acme.Tone {
+    Missing v;
+    Missing v;
+    Integer c;
+    Missing c;
+    acme.Tone d;
+    acme.Tone d;
+    Missing e = new Missing();
+    Integer e = 1;
+}
+=== d2-pkgmods UQj
+public class UQj extends acme.Tone {
+    Integer a = 1, a = 2;
+    static Integer i = 1;
+    Integer i = 2;
+    public Integer P { get;
+    set;
+    }
+    Integer p;
+    Account r;
+    Account r;
+}
+=== d2-pkgmods UQk
+public class UQk extends acme.Tone {
+    webservice static void w() { }
+    webservice static void w(Integer x) { }
+    @RemoteAction public void r() { }
+    @HttpGet public void h() { }
+    @IsTest void t() { }
+    static testMethod void u() { }
+}
+=== d2-pkgmods UQl
+public class UQl extends acme.Tone {
+    @AuraEnabled public void s(Integer x, Integer x) { }
+    @Deprecated public void o() { }
+    @ReadOnly public void ro() { }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+}
+=== d2-pkgmods UUa
+public class UUa extends Missing {
+    global void m() { }
+}
+=== d2-pkgmods UUb
+public class UUb extends Missing {
+    public final void z() { }
+}
+=== d2-pkgmods UUc
+public class UUc extends Missing {
+    @TestVisible @TestVisible Integer k;
+    @TestVisible @TestVisible void n() { }
+}
+=== d2-pkgmods UUd
+public class UUd extends Missing {
+    @AuraEnabled public static void m() { }
+    @AuraEnabled public static void m(Integer x) { }
+}
+=== d2-pkgmods UUe
+public class UUe extends Missing {
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+}
+=== d2-pkgmods UUf
+public class UUf extends Missing {
+    public abstract virtual void a();
+    public static virtual void b() { }
+    public static override void c() { }
+    protected static void d() { }
+    public static abstract void e();
+}
+=== d2-pkgmods UUg
+public class UUg extends Missing {
+    public class I1 { static void a() { }
+    static Integer b;
+    static Integer c { get;
+    set;
+    }
+    }
+    public final class I2 { }
+    public static class I3 { }
+    public abstract virtual class I4 { }
+}
+=== d2-pkgmods UUh
+public class UUh extends Missing {
+    public private Integer p;
+    public private void q() { }
+}
+=== d2-pkgmods UUi
+public class UUi extends Missing {
+    Missing v;
+    Missing v;
+    Integer c;
+    Missing c;
+    acme.Tone d;
+    acme.Tone d;
+    Missing e = new Missing();
+    Integer e = 1;
+}
+=== d2-pkgmods UUj
+public class UUj extends Missing {
+    Integer a = 1, a = 2;
+    static Integer i = 1;
+    Integer i = 2;
+    public Integer P { get;
+    set;
+    }
+    Integer p;
+    Account r;
+    Account r;
+}
+=== d2-pkgmods UUk
+public class UUk extends Missing {
+    webservice static void w() { }
+    webservice static void w(Integer x) { }
+    @RemoteAction public void r() { }
+    @HttpGet public void h() { }
+    @IsTest void t() { }
+    static testMethod void u() { }
+}
+=== d2-pkgmods UUl
+public class UUl extends Missing {
+    @AuraEnabled public void s(Integer x, Integer x) { }
+    @Deprecated public void o() { }
+    @ReadOnly public void ro() { }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+}
+=== d2-pkgmods UVa
+public class UVa extends UOwn {
+    global void m() { }
+}
+=== d2-pkgmods UVb
+public class UVb extends UOwn {
+    public final void z() { }
+}
+=== d2-pkgmods UVc
+public class UVc extends UOwn {
+    @TestVisible @TestVisible Integer k;
+    @TestVisible @TestVisible void n() { }
+}
+=== d2-pkgmods UVd
+public class UVd extends UOwn {
+    @AuraEnabled public static void m() { }
+    @AuraEnabled public static void m(Integer x) { }
+}
+=== d2-pkgmods UVe
+public class UVe extends UOwn {
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+    @AuraEnabled(cacheable=true) public static String m() { return null;
+    }
+}
+=== d2-pkgmods UVf
+public class UVf extends UOwn {
+    public abstract virtual void a();
+    public static virtual void b() { }
+    public static override void c() { }
+    protected static void d() { }
+    public static abstract void e();
+}
+=== d2-pkgmods UVg
+public class UVg extends UOwn {
+    public class I1 { static void a() { }
+    static Integer b;
+    static Integer c { get;
+    set;
+    }
+    }
+    public final class I2 { }
+    public static class I3 { }
+    public abstract virtual class I4 { }
+}
+=== d2-pkgmods UVh
+public class UVh extends UOwn {
+    public private Integer p;
+    public private void q() { }
+}
+=== d2-pkgmods UVi
+public class UVi extends UOwn {
+    Missing v;
+    Missing v;
+    Integer c;
+    Missing c;
+    acme.Tone d;
+    acme.Tone d;
+    Missing e = new Missing();
+    Integer e = 1;
+}
+=== d2-pkgmods UVj
+public class UVj extends UOwn {
+    Integer a = 1, a = 2;
+    static Integer i = 1;
+    Integer i = 2;
+    public Integer P { get;
+    set;
+    }
+    Integer p;
+    Account r;
+    Account r;
+}
+=== d2-pkgmods UVk
+public class UVk extends UOwn {
+    webservice static void w() { }
+    webservice static void w(Integer x) { }
+    @RemoteAction public void r() { }
+    @HttpGet public void h() { }
+    @IsTest void t() { }
+    static testMethod void u() { }
+}
+=== d2-pkgmods UVl
+public class UVl extends UOwn {
+    @AuraEnabled public void s(Integer x, Integer x) { }
+    @Deprecated public void o() { }
+    @ReadOnly public void ro() { }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+    @AuraEnabled public Integer g { get;
+    set;
+    }
+}
+=== d2-pkgmods Uz00
+public class Uz00 { acme.Nope f; }
+=== d2-pkghdr VBa
+public final class VBa implements Database.Batchable<SObject> {
+    public Iterable<SObject> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { }
+    public void finish(Database.BatchableContext c) { }
+}
+=== d2-pkghdr VBb
+public abstract virtual class VBb implements Database.Batchable<SObject> {
+    public Iterable<SObject> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { }
+    public void finish(Database.BatchableContext c) { }
+}
+=== d2-pkghdr VBc
+private class VBc implements Database.Batchable<SObject> {
+    public Iterable<SObject> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { }
+    public void finish(Database.BatchableContext c) { }
+}
+=== d2-pkghdr VBk
+public static class VBk implements Database.Batchable<SObject> {
+    public Iterable<SObject> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { }
+    public void finish(Database.BatchableContext c) { }
+}
+=== d2-pkghdr VBm
+class VBm implements Database.Batchable<SObject> {
+    public Iterable<SObject> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { }
+    public void finish(Database.BatchableContext c) { }
+}
+=== d2-pkghdr VBo
+@Deprecated public class VBo implements Database.Batchable<SObject> {
+    public Iterable<SObject> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { }
+    public void finish(Database.BatchableContext c) { }
+}
+=== d2-pkghdr VIa
+public final class VIa implements Missing { }
+=== d2-pkghdr VIa1
+public interface VIa1 extends Missing { void a(); void a(); Missing b(); void c(Missing x); }
+=== d2-pkghdr VIa2
+public interface VIa2 extends acme.Tone { void a(); void a(); acme.Tone b(); void c(acme.Tone x); }
+=== d2-pkghdr VIa3
+public final interface VIa3 extends Missing { }
+=== d2-pkghdr VIb
+public abstract virtual class VIb implements Missing { }
+=== d2-pkghdr VIc
+private class VIc implements Missing { }
+=== d2-pkghdr VId
+public class VId {
+    public final class I1 implements Missing { }
+    public static class I2 implements Missing { }
+    public abstract virtual class I3 implements Missing { }
+    @IsTest public class I4 implements Missing { }
+}
+=== d2-pkghdr VIfException
+public class VIfException implements Missing { }
+=== d2-pkghdr VIg
+global class VIg implements Missing {
+    @InvocableMethod public static void a(List<Integer> x) { }
+    @InvocableMethod public static void b(List<Integer> x) { }
+}
+=== d2-pkghdr VIh
+@RestResource(urlMapping='/VIh') global class VIh implements Missing {
+    @HttpGet global static void a() { }
+    @HttpGet global static void b() { }
+}
+=== d2-pkghdr VIi
+public class VIi implements Missing {
+    void a(Missing x) { }
+    void a(Missing y) { }
+    void b(acme.Tone x) { }
+    void b(acme.Tone y) { }
+    void c(Missing x) { }
+    void c(acme.Tone y) { }
+    void d(List<Missing> x) { }
+    void d(List<Missing> y) { }
+}
+=== d2-pkghdr VIj
+@RestResource(urlMapping='/VIj') public class VIj implements Missing { }
+=== d2-pkghdr VIk
+public static class VIk implements Missing { }
+=== d2-pkghdr VIm
+class VIm implements Missing { }
+=== d2-pkghdr VIn
+@IsTest private class VIn implements Missing {
+    @TestSetup static void a() { }
+    @TestSetup static void b() { }
+}
+=== d2-pkghdr VIo
+@Deprecated public class VIo implements Missing { }
+=== d2-pkghdr VIp
+@IsTest @IsTest private class VIp implements Missing { }
+=== d2-pkghdr VIq
+public public class VIq implements Missing { }
+=== d2-pkghdr VIr
+@JsonAccess(serializable='x') public class VIr implements Missing { }
+=== d2-pkghdr VNa
+public final class VNa extends acme__Nope__c { }
+=== d2-pkghdr VNb
+public abstract virtual class VNb extends acme__Nope__c { }
+=== d2-pkghdr VNc
+private class VNc extends acme__Nope__c { }
+=== d2-pkghdr VNd
+public class VNd {
+    public final class I1 extends acme__Nope__c { }
+    public static class I2 extends acme__Nope__c { }
+    public abstract virtual class I3 extends acme__Nope__c { }
+    @IsTest public class I4 extends acme__Nope__c { }
+}
+=== d2-pkghdr VNfException
+public class VNfException extends acme__Nope__c { }
+=== d2-pkghdr VNg
+global class VNg extends acme__Nope__c {
+    @InvocableMethod public static void a(List<Integer> x) { }
+    @InvocableMethod public static void b(List<Integer> x) { }
+}
+=== d2-pkghdr VNh
+@RestResource(urlMapping='/VNh') global class VNh extends acme__Nope__c {
+    @HttpGet global static void a() { }
+    @HttpGet global static void b() { }
+}
+=== d2-pkghdr VNi
+public class VNi extends acme__Nope__c {
+    void a(Missing x) { }
+    void a(Missing y) { }
+    void b(acme.Tone x) { }
+    void b(acme.Tone y) { }
+    void c(Missing x) { }
+    void c(acme.Tone y) { }
+    void d(List<Missing> x) { }
+    void d(List<Missing> y) { }
+}
+=== d2-pkghdr VNj
+@RestResource(urlMapping='/VNj') public class VNj extends acme__Nope__c { }
+=== d2-pkghdr VNk
+public static class VNk extends acme__Nope__c { }
+=== d2-pkghdr VNm
+class VNm extends acme__Nope__c { }
+=== d2-pkghdr VNn
+@IsTest private class VNn extends acme__Nope__c {
+    @TestSetup static void a() { }
+    @TestSetup static void b() { }
+}
+=== d2-pkghdr VNo
+@Deprecated public class VNo extends acme__Nope__c { }
+=== d2-pkghdr VNp
+@IsTest @IsTest private class VNp extends acme__Nope__c { }
+=== d2-pkghdr VNq
+public public class VNq extends acme__Nope__c { }
+=== d2-pkghdr VNr
+@JsonAccess(serializable='x') public class VNr extends acme__Nope__c { }
+=== d2-pkghdr VOwn
+public class VOwn { }
+=== d2-pkghdr VQa
+public final class VQa extends acme.Tone { }
+=== d2-pkghdr VQb
+public abstract virtual class VQb extends acme.Tone { }
+=== d2-pkghdr VQc
+private class VQc extends acme.Tone { }
+=== d2-pkghdr VQd
+public class VQd {
+    public final class I1 extends acme.Tone { }
+    public static class I2 extends acme.Tone { }
+    public abstract virtual class I3 extends acme.Tone { }
+    @IsTest public class I4 extends acme.Tone { }
+}
+=== d2-pkghdr VQfException
+public class VQfException extends acme.Tone { }
+=== d2-pkghdr VQg
+global class VQg extends acme.Tone {
+    @InvocableMethod public static void a(List<Integer> x) { }
+    @InvocableMethod public static void b(List<Integer> x) { }
+}
+=== d2-pkghdr VQh
+@RestResource(urlMapping='/VQh') global class VQh extends acme.Tone {
+    @HttpGet global static void a() { }
+    @HttpGet global static void b() { }
+}
+=== d2-pkghdr VQi
+public class VQi extends acme.Tone {
+    void a(Missing x) { }
+    void a(Missing y) { }
+    void b(acme.Tone x) { }
+    void b(acme.Tone y) { }
+    void c(Missing x) { }
+    void c(acme.Tone y) { }
+    void d(List<Missing> x) { }
+    void d(List<Missing> y) { }
+}
+=== d2-pkghdr VQj
+@RestResource(urlMapping='/VQj') public class VQj extends acme.Tone { }
+=== d2-pkghdr VQk
+public static class VQk extends acme.Tone { }
+=== d2-pkghdr VQm
+class VQm extends acme.Tone { }
+=== d2-pkghdr VQn
+@IsTest private class VQn extends acme.Tone {
+    @TestSetup static void a() { }
+    @TestSetup static void b() { }
+}
+=== d2-pkghdr VQo
+@Deprecated public class VQo extends acme.Tone { }
+=== d2-pkghdr VQp
+@IsTest @IsTest private class VQp extends acme.Tone { }
+=== d2-pkghdr VQq
+public public class VQq extends acme.Tone { }
+=== d2-pkghdr VQr
+@JsonAccess(serializable='x') public class VQr extends acme.Tone { }
+=== d2-pkghdr VUa
+public final class VUa extends Missing { }
+=== d2-pkghdr VUb
+public abstract virtual class VUb extends Missing { }
+=== d2-pkghdr VUc
+private class VUc extends Missing { }
+=== d2-pkghdr VUd
+public class VUd {
+    public final class I1 extends Missing { }
+    public static class I2 extends Missing { }
+    public abstract virtual class I3 extends Missing { }
+    @IsTest public class I4 extends Missing { }
+}
+=== d2-pkghdr VUfException
+public class VUfException extends Missing { }
+=== d2-pkghdr VUg
+global class VUg extends Missing {
+    @InvocableMethod public static void a(List<Integer> x) { }
+    @InvocableMethod public static void b(List<Integer> x) { }
+}
+=== d2-pkghdr VUh
+@RestResource(urlMapping='/VUh') global class VUh extends Missing {
+    @HttpGet global static void a() { }
+    @HttpGet global static void b() { }
+}
+=== d2-pkghdr VUi
+public class VUi extends Missing {
+    void a(Missing x) { }
+    void a(Missing y) { }
+    void b(acme.Tone x) { }
+    void b(acme.Tone y) { }
+    void c(Missing x) { }
+    void c(acme.Tone y) { }
+    void d(List<Missing> x) { }
+    void d(List<Missing> y) { }
+}
+=== d2-pkghdr VUj
+@RestResource(urlMapping='/VUj') public class VUj extends Missing { }
+=== d2-pkghdr VUk
+public static class VUk extends Missing { }
+=== d2-pkghdr VUm
+class VUm extends Missing { }
+=== d2-pkghdr VUn
+@IsTest private class VUn extends Missing {
+    @TestSetup static void a() { }
+    @TestSetup static void b() { }
+}
+=== d2-pkghdr VUo
+@Deprecated public class VUo extends Missing { }
+=== d2-pkghdr VUp
+@IsTest @IsTest private class VUp extends Missing { }
+=== d2-pkghdr VUq
+public public class VUq extends Missing { }
+=== d2-pkghdr VUr
+@JsonAccess(serializable='x') public class VUr extends Missing { }
+=== d2-pkghdr VVa
+public final class VVa extends VOwn { }
+=== d2-pkghdr VVb
+public abstract virtual class VVb extends VOwn { }
+=== d2-pkghdr VVc
+private class VVc extends VOwn { }
+=== d2-pkghdr VVd
+public class VVd {
+    public final class I1 extends VOwn { }
+    public static class I2 extends VOwn { }
+    public abstract virtual class I3 extends VOwn { }
+    @IsTest public class I4 extends VOwn { }
+}
+=== d2-pkghdr VVfException
+public class VVfException extends VOwn { }
+=== d2-pkghdr VVg
+global class VVg extends VOwn {
+    @InvocableMethod public static void a(List<Integer> x) { }
+    @InvocableMethod public static void b(List<Integer> x) { }
+}
+=== d2-pkghdr VVh
+@RestResource(urlMapping='/VVh') global class VVh extends VOwn {
+    @HttpGet global static void a() { }
+    @HttpGet global static void b() { }
+}
+=== d2-pkghdr VVi
+public class VVi extends VOwn {
+    void a(Missing x) { }
+    void a(Missing y) { }
+    void b(acme.Tone x) { }
+    void b(acme.Tone y) { }
+    void c(Missing x) { }
+    void c(acme.Tone y) { }
+    void d(List<Missing> x) { }
+    void d(List<Missing> y) { }
+}
+=== d2-pkghdr VVj
+@RestResource(urlMapping='/VVj') public class VVj extends VOwn { }
+=== d2-pkghdr VVk
+public static class VVk extends VOwn { }
+=== d2-pkghdr VVm
+class VVm extends VOwn { }
+=== d2-pkghdr VVn
+@IsTest private class VVn extends VOwn {
+    @TestSetup static void a() { }
+    @TestSetup static void b() { }
+}
+=== d2-pkghdr VVo
+@Deprecated public class VVo extends VOwn { }
+=== d2-pkghdr VVp
+@IsTest @IsTest private class VVp extends VOwn { }
+=== d2-pkghdr VVq
+public public class VVq extends VOwn { }
+=== d2-pkghdr VVr
+@JsonAccess(serializable='x') public class VVr extends VOwn { }
+=== d2-pkghdr Vz00
+public class Vz00 { acme.Nope f; }
+=== d2-pkginner WAbs
+public abstract class WAbs { public abstract void z(); }
+=== d2-pkginner WFace
+public interface WFace { void z(); }
+=== d2-pkginner WFinal
+public class WFinal { private WFinal() { } }
+=== d2-pkginner WIb
+public class WIb implements Missing {
+    public class FooException { }
+    public class BarException extends WOwn { }
+    public class BazException extends Missing { }
+    public class Good extends Exception { }
+    public class QuxException extends Exception { public QuxException(String s) { } }
+}
+=== d2-pkginner WIc
+public class WIc implements Missing {
+    public interface I1 { void a(); void a(); }
+    public final interface I2 { }
+    static interface I3 { }
+    public interface I4 { void a(Missing x); void a(Missing y); Missing b(); void c(acme.Tone x); }
+    public interface I5 extends WOwn { }
+    public interface I6 extends Missing { void a(); void a(); }
+}
+=== d2-pkginner WId
+public class WId implements Missing {
+    public enum E1 { AA, BB, AA }
+    public final enum E2 { AA }
+    static enum E3 { AA }
+    enum E4 { }
+    private public enum E5 { AA }
+}
+=== d2-pkginner WIe
+public class WIe implements Missing {
+    public class I1 { }
+    public class I1 { }
+    public class WIe { }
+    public class I2 { public class I3 { } }
+    public enum I4 { AA }
+    public interface I4 { }
+}
+=== d2-pkginner WIf
+public class WIf implements Missing {
+    Missing a(Missing x) { return null; }
+    void a(Missing y) { }
+    void b(Missing x) { }
+    Missing b(Missing y) { return null; }
+    void c(Missing x) { }
+    void c(Missing y) { }
+    void c(Missing z) { }
+    WIf(Missing x) { }
+    WIf(Missing y) { }
+    static void d(Missing x) { }
+    void d(Missing y) { }
+    void e(Missing x, Integer i) { }
+    void e(missing y, Integer j) { }
+    void f(Missing x) { }
+    void f(Integer y) { }
+}
+=== d2-pkginner WIg
+public class WIg implements Missing {
+    public class I1 implements WNone { }
+    public class I2 implements WFace { }
+    public class I3 implements WOwn { }
+    public class I4 extends WFace { }
+    public class I5 extends WAbs { }
+    public class I6 extends I6 { }
+    public class I7 implements WFace, WFace { }
+    public class I8 implements Database.Batchable<SObject> { }
+    public class I9 extends WFinal { }
+}
+=== d2-pkginner WIh
+public class WIh implements Missing {
+    public class I1 {
+        final Integer x;
+        override public void a() { }
+        public abstract void b();
+        void c() { return 1; }
+        void d() { nope(); }
+        { nope(); }
+        static { nope(); }
+        Integer p { get { nope(); } }
+    }
+}
+=== d2-pkginner WOwn
+public class WOwn { }
+=== d2-pkginner WUb
+public class WUb extends Missing {
+    public class FooException { }
+    public class BarException extends WOwn { }
+    public class BazException extends Missing { }
+    public class Good extends Exception { }
+    public class QuxException extends Exception { public QuxException(String s) { } }
+}
+=== d2-pkginner WUc
+public class WUc extends Missing {
+    public interface I1 { void a(); void a(); }
+    public final interface I2 { }
+    static interface I3 { }
+    public interface I4 { void a(Missing x); void a(Missing y); Missing b(); void c(acme.Tone x); }
+    public interface I5 extends WOwn { }
+    public interface I6 extends Missing { void a(); void a(); }
+}
+=== d2-pkginner WUd
+public class WUd extends Missing {
+    public enum E1 { AA, BB, AA }
+    public final enum E2 { AA }
+    static enum E3 { AA }
+    enum E4 { }
+    private public enum E5 { AA }
+}
+=== d2-pkginner WUe
+public class WUe extends Missing {
+    public class I1 { }
+    public class I1 { }
+    public class WUe { }
+    public class I2 { public class I3 { } }
+    public enum I4 { AA }
+    public interface I4 { }
+}
+=== d2-pkginner WUf
+public class WUf extends Missing {
+    Missing a(Missing x) { return null; }
+    void a(Missing y) { }
+    void b(Missing x) { }
+    Missing b(Missing y) { return null; }
+    void c(Missing x) { }
+    void c(Missing y) { }
+    void c(Missing z) { }
+    WUf(Missing x) { }
+    WUf(Missing y) { }
+    static void d(Missing x) { }
+    void d(Missing y) { }
+    void e(Missing x, Integer i) { }
+    void e(missing y, Integer j) { }
+    void f(Missing x) { }
+    void f(Integer y) { }
+}
+=== d2-pkginner WUg
+public class WUg extends Missing {
+    public class I1 implements WNone { }
+    public class I2 implements WFace { }
+    public class I3 implements WOwn { }
+    public class I4 extends WFace { }
+    public class I5 extends WAbs { }
+    public class I6 extends I6 { }
+    public class I7 implements WFace, WFace { }
+    public class I8 implements Database.Batchable<SObject> { }
+    public class I9 extends WFinal { }
+}
+=== d2-pkginner WUh
+public class WUh extends Missing {
+    public class I1 {
+        final Integer x;
+        override public void a() { }
+        public abstract void b();
+        void c() { return 1; }
+        void d() { nope(); }
+        { nope(); }
+        static { nope(); }
+        Integer p { get { nope(); } }
+    }
+}
+=== d2-pkginner WVb
+public class WVb extends WOwn {
+    public class FooException { }
+    public class BarException extends WOwn { }
+    public class BazException extends Missing { }
+    public class Good extends Exception { }
+    public class QuxException extends Exception { public QuxException(String s) { } }
+}
+=== d2-pkginner WVc
+public class WVc extends WOwn {
+    public interface I1 { void a(); void a(); }
+    public final interface I2 { }
+    static interface I3 { }
+    public interface I4 { void a(Missing x); void a(Missing y); Missing b(); void c(acme.Tone x); }
+    public interface I5 extends WOwn { }
+    public interface I6 extends Missing { void a(); void a(); }
+}
+=== d2-pkginner WVd
+public class WVd extends WOwn {
+    public enum E1 { AA, BB, AA }
+    public final enum E2 { AA }
+    static enum E3 { AA }
+    enum E4 { }
+    private public enum E5 { AA }
+}
+=== d2-pkginner WVe
+public class WVe extends WOwn {
+    public class I1 { }
+    public class I1 { }
+    public class WVe { }
+    public class I2 { public class I3 { } }
+    public enum I4 { AA }
+    public interface I4 { }
+}
+=== d2-pkginner WVf
+public class WVf extends WOwn {
+    Missing a(Missing x) { return null; }
+    void a(Missing y) { }
+    void b(Missing x) { }
+    Missing b(Missing y) { return null; }
+    void c(Missing x) { }
+    void c(Missing y) { }
+    void c(Missing z) { }
+    WVf(Missing x) { }
+    WVf(Missing y) { }
+    static void d(Missing x) { }
+    void d(Missing y) { }
+    void e(Missing x, Integer i) { }
+    void e(missing y, Integer j) { }
+    void f(Missing x) { }
+    void f(Integer y) { }
+}
+=== d2-pkginner WVg
+public class WVg extends WOwn {
+    public class I1 implements WNone { }
+    public class I2 implements WFace { }
+    public class I3 implements WOwn { }
+    public class I4 extends WFace { }
+    public class I5 extends WAbs { }
+    public class I6 extends I6 { }
+    public class I7 implements WFace, WFace { }
+    public class I8 implements Database.Batchable<SObject> { }
+    public class I9 extends WFinal { }
+}
+=== d2-pkginner WVh
+public class WVh extends WOwn {
+    public class I1 {
+        final Integer x;
+        override public void a() { }
+        public abstract void b();
+        void c() { return 1; }
+        void d() { nope(); }
+        { nope(); }
+        static { nope(); }
+        Integer p { get { nope(); } }
+    }
+}
+=== d2-pkginner Wa1
+public class Wa1 implements WNone { }
+=== d2-pkginner Wa2
+public with sharing class Wa2 extends Missing implements WFace, WFace { }
+=== d2-pkginner Wa3
+public class Wa3 extends Wa3 { }
+=== d2-pkginner Wa4
+public class Wa4 extends WAbs implements Missing { }
+=== d2-pkginner Wa5
+public class Wa5 extends WOwn implements WFace { }
+=== d2-pkginner Wa6
+public class Wa6 implements WOwn, Missing { }
+=== d2-pkginner Wa7
+public class Wa7 extends WFace implements Missing { }
+=== d2-pkginner Wa8
+public class Wa8 extends Missing implements WOwn { }
+=== d2-pkginner Wa9
+public class Wa9 implements Missing, Database.Batchable<SObject> { }
+=== d2-pkginner Wz00
+public class Wz00 { acme.Nope f; }
+=== d2-pkgabs YAbs
+public abstract class YAbs { public abstract void z(); }
+=== d2-pkgabs YFace
+public interface YFace { void z(); }
+=== d2-pkgabs YOwn
+public class YOwn { }
+=== d2-pkgabs Ya00
+public class Ya00 { acme.Nope f; }
+=== d2-pkgabs Yb1
+public abstract class Yb1 implements Database.Batchable<SObject> {
+    final final Integer z;
+    Missing f;
+    public Iterable<SObject> start(Database.BatchableContext c) { nope(); return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { nope(); }
+    public void finish(Database.BatchableContext c) { nope(); }
+}
+=== d2-pkgabs Yb2
+public virtual class Yb2 implements Database.Batchable<SObject> {
+    final final Integer z;
+    Missing f;
+    public Iterable<SObject> start(Database.BatchableContext c) { nope(); return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { nope(); }
+    public void finish(Database.BatchableContext c) { nope(); }
+}
+=== d2-pkgabs Yb3
+public abstract virtual class Yb3 implements Database.Batchable<SObject> {
+    final final Integer z;
+    Missing f;
+    public Iterable<SObject> start(Database.BatchableContext c) { nope(); return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { nope(); }
+    public void finish(Database.BatchableContext c) { nope(); }
+}
+=== d2-pkgabs Yb4
+public final class Yb4 implements Database.Batchable<SObject> {
+    final final Integer z;
+    Missing f;
+    public Iterable<SObject> start(Database.BatchableContext c) { nope(); return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { nope(); }
+    public void finish(Database.BatchableContext c) { nope(); }
+}
+=== d2-pkgabs Yb5
+public class Yb5 implements Database.Batchable<SObject> {
+    final final Integer z;
+    Missing f;
+    public Iterable<SObject> start(Database.BatchableContext c) { nope(); return null; }
+    public void execute(Database.BatchableContext c, List<acme.Tone> s) { nope(); }
+    public void finish(Database.BatchableContext c) { nope(); }
+}
+=== d2-pkgabs Ye00
+public class Ye00 implements Schedulable, Missing { }
+=== d2-pkgabs Ye01
+public class Ye01 implements Queueable, Missing { }
+=== d2-pkgabs Ye02
+public class Ye02 implements Iterable<Integer>, Missing { }
+=== d2-pkgabs Ye03
+public class Ye03 implements Iterator<Integer>, Missing { }
+=== d2-pkgabs Ye04
+public class Ye04 implements Callable, Missing { }
+=== d2-pkgabs Ye05
+public class Ye05 implements Comparator<Integer>, Missing { }
+=== d2-pkgabs Ye06
+public class Ye06 implements Database.Stateful, Missing { }
+=== d2-pkgabs Ye07
+public class Ye07 implements Database.AllowsCallouts, Missing { }
+=== d2-pkgabs Ye08
+public class Ye08 implements Comparable, Missing { }
+=== d2-pkgabs Ye09
+public class Ye09 implements System.Comparable, Missing { }
+=== d2-pkgabs Ye10
+public class Ye10 implements Messaging.InboundEmailHandler, Missing { }
+=== d2-pkgabs Ye11
+public class Ye11 implements Database.Batchable<Integer>, Missing { }
+=== d2-pkgabs Ye12
+public class Ye12 implements Iterable<Missing>, Missing { }
+=== d2-pkgabs Ye13
+public class Ye13 implements YFace, Missing { }
+=== d2-pkgabs Yg00
+public class Yg00 extends Missing {
+    public class I1 implements Schedulable { }
+}
+=== d2-pkgabs Yg01
+public class Yg01 extends Missing {
+    public class I1 implements Queueable { }
+}
+=== d2-pkgabs Yg02
+public class Yg02 extends Missing {
+    public class I1 implements Iterable<Integer> { }
+}
+=== d2-pkgabs Yg03
+public class Yg03 extends Missing {
+    public class I1 implements Iterator<Integer> { }
+}
+=== d2-pkgabs Yg04
+public class Yg04 extends Missing {
+    public class I1 implements Callable { }
+}
+=== d2-pkgabs Yg05
+public class Yg05 extends Missing {
+    public class I1 implements Comparator<Integer> { }
+}
+=== d2-pkgabs Yg06
+public class Yg06 extends Missing {
+    public class I1 implements Database.Stateful { }
+}
+=== d2-pkgabs Yg07
+public class Yg07 extends Missing {
+    public class I1 implements Database.AllowsCallouts { }
+}
+=== d2-pkgabs Yg08
+public class Yg08 extends Missing {
+    public class I1 implements Comparable { }
+}
+=== d2-pkgabs Yg09
+public class Yg09 extends Missing {
+    public class I1 implements System.Comparable { }
+}
+=== d2-pkgabs Yg10
+public class Yg10 extends Missing {
+    public class I1 implements Messaging.InboundEmailHandler { }
+}
+=== d2-pkgabs Yg11
+public class Yg11 extends Missing {
+    public class I1 implements Database.Batchable<Integer> { }
+}
+=== d2-pkgabs Yg12
+public class Yg12 extends Missing {
+    public class I1 implements Iterable<Missing> { }
+}
+=== d2-pkgabs Yg13
+public class Yg13 extends Missing {
+    public class I1 implements YFace { }
+}
+=== d2-pkgabs Yh1
+public abstract class Yh1 extends YAbs implements Missing, YFace { }
+=== d2-pkgabs Yh2
+public class Yh2 extends YAbs implements YFace, Missing { }
+=== d2-pkgabs Yi1
+@RestResource(urlMapping='foo') global class Yi1 extends Missing { }
+=== d2-pkgabs Yi2
+@RestResource(urlMapping='/a*b') global class Yi2 extends Missing { }
+=== d2-pkgabs Yi3
+@RestResource(urlMapping='/*/a*') global class Yi3 extends Missing { }
+=== d2-pkgabs Yi4
+@RestResource(urlMapping='') global class Yi4 extends Missing { }
+=== d2-pkgabs Yj1
+@RestResource global class Yj1 extends Missing { }
+=== d2-pkgabs Yj2
+@IsTest(SeeAllData=true) private class Yj2 extends Missing { @TestSetup static void a() { } }
+=== d2-pkgabs Yj4
+@NoSuch public class Yj4 extends Missing { }
+=== d2-pkgabs Yj5
+@TestVisible public class Yj5 extends Missing { }
+=== d2-pkgabs Yj6
+@AuraEnabled public class Yj6 extends Missing { }
+=== d2-pkgabs Yk1
+public class Yk1 extends Missing { public class I1 extends I2 { } public class I2 extends I1 { } }
+=== d2-pkgabs Yk2
+public class Yk2 extends Missing { void a(List<Missing> x) { } void a(Missing[] x) { } void b(Integer x) { } void b(Integer y) { } Missing c(Integer x) { } void c(Integer y) { } }
+=== d2-pkgrest VRest
+public class VRest { }
+=== d2-pkgrest ZUa
+public class ZUa extends Missing {
+    public private Missing a() { return null; }
+    @TestVisible @TestVisible Missing b() { return null; }
+    static abstract Missing c();
+    @NoSuch Missing d() { return null; }
+    override public Missing e() { return null; }
+    abstract Missing f();
+    @Future public static Missing g() { return null; }
+    @AuraEnabled(cacheable='x') public static Missing h() { return null; }
+    final Missing i() { return null; }
+    static virtual Missing j() { return null; }
+    webservice static Missing k() { return null; }
+    @InvocableMethod public static Missing l() { return null; }
+    @TestSetup static Missing m() { return null; }
+    @HttpGet global static Missing n() { return null; }
+    public Missing toString() { return null; }
+    global Missing o() { return null; }
+}
+=== d2-pkgrest ZUc
+@IsTest private class ZUc extends Missing {
+    @TestSetup static void t(Integer x) { }
+    @IsTest static void a(Integer x) { }
+    @IsTest static Integer b() { return 1; }
+    @IsTest void c() { }
+    testMethod void d() { }
+    static testMethod Integer e() { return 1; }
+}
+=== d2-pkgrest ZUd
+@IsTest private class ZUd extends Missing {
+    @TestSetup void t() { }
+}
+=== d2-pkgrest ZUe
+@IsTest private class ZUe extends Missing {
+    @TestSetup static Integer t() { return 1; }
+}
+=== d2-pkgrest ZUf
+public class ZUf extends Missing {
+    @Future(callout='x') public static void f() { }
+    @Future(nosuch=true) public static void g() { }
+    @Future public void h() { }
+    @Future public static Integer i() { return 1; }
+    @Future public static void j(Account x) { }
+    @Future public static void k(List<Account> x, VRest y) { }
+    @Future public void l(Account x) { }
+    @Future private Integer m(Object o) { return 1; }
+}
+=== d2-pkgrest ZUg
+global class ZUg extends Missing {
+    webservice static Map<String,String> w() { return null; }
+    webservice void x() { }
+    webservice static void y(Map<String,String> a, Object b) { }
+    webservice static Object z() { return null; }
+    webservice Map<String,String> v;
+}
+=== d2-pkgrest ZUh
+public class ZUh extends Missing {
+    webservice static void w() { }
+    webservice void ws() { }
+    webservice Integer v;
+    webservice static Object z() { return null; }
+}
+=== d2-pkgrest ZUi
+global class ZUi extends Missing {
+    webservice static void w() { }
+    webservice static void w(Integer x) { }
+    webservice static void w(String x) { }
+}
+=== d2-pkgrest ZUj
+public class ZUj extends Missing {
+    public static virtual void m() { }
+    public static override void n() { }
+    @HttpGet global static void g() { }
+    @HttpPost static void h() { }
+    @TestSetup static void ts() { }
+    @IsTest static void it() { }
+    static testMethod void tm() { }
+    global void go() { }
+}
+=== d2-pkgrest ZUk
+public class ZUk extends Missing {
+    void m(Integer x, Integer x) { }
+    void n(Integer x, String X, Object x) { }
+    ZUk(Integer y, Integer y) { }
+    Missing o(Integer x, Integer x) { return null; }
+    void q(Missing x, Integer x) { }
+}
+=== d2-pkgrest ZUl
+public class ZUl extends Missing {
+    Integer a;
+    @TestVisible Integer a, b;
+    @TestVisible static Integer c, c;
+    @TestVisible private private Integer d, e;
+    Missing f, f;
+}
+=== d2-pkgrest ZUm
+@RestResource(urlMapping='/ZUm') global class ZUm extends Missing {
+    @HttpGet global void a() { }
+    @HttpPost static void b() { }
+    @HttpPut global static void c(Object o) { }
+    @HttpDelete global static void d(Integer x) { }
+    @HttpPatch global static Object e() { return null; }
+}
+=== d2-pkgrest ZVa
+public class ZVa extends VRest {
+    public private Missing a() { return null; }
+    @TestVisible @TestVisible Missing b() { return null; }
+    static abstract Missing c();
+    @NoSuch Missing d() { return null; }
+    override public Missing e() { return null; }
+    abstract Missing f();
+    @Future public static Missing g() { return null; }
+    @AuraEnabled(cacheable='x') public static Missing h() { return null; }
+    final Missing i() { return null; }
+    static virtual Missing j() { return null; }
+    webservice static Missing k() { return null; }
+    @InvocableMethod public static Missing l() { return null; }
+    @TestSetup static Missing m() { return null; }
+    @HttpGet global static Missing n() { return null; }
+    public Missing toString() { return null; }
+    global Missing o() { return null; }
+}
+=== d2-pkgrest ZVc
+@IsTest private class ZVc extends VRest {
+    @TestSetup static void t(Integer x) { }
+    @IsTest static void a(Integer x) { }
+    @IsTest static Integer b() { return 1; }
+    @IsTest void c() { }
+    testMethod void d() { }
+    static testMethod Integer e() { return 1; }
+}
+=== d2-pkgrest ZVd
+@IsTest private class ZVd extends VRest {
+    @TestSetup void t() { }
+}
+=== d2-pkgrest ZVe
+@IsTest private class ZVe extends VRest {
+    @TestSetup static Integer t() { return 1; }
+}
+=== d2-pkgrest ZVf
+public class ZVf extends VRest {
+    @Future(callout='x') public static void f() { }
+    @Future(nosuch=true) public static void g() { }
+    @Future public void h() { }
+    @Future public static Integer i() { return 1; }
+    @Future public static void j(Account x) { }
+    @Future public static void k(List<Account> x, VRest y) { }
+    @Future public void l(Account x) { }
+    @Future private Integer m(Object o) { return 1; }
+}
+=== d2-pkgrest ZVg
+global class ZVg extends VRest {
+    webservice static Map<String,String> w() { return null; }
+    webservice void x() { }
+    webservice static void y(Map<String,String> a, Object b) { }
+    webservice static Object z() { return null; }
+    webservice Map<String,String> v;
+}
+=== d2-pkgrest ZVh
+public class ZVh extends VRest {
+    webservice static void w() { }
+    webservice void ws() { }
+    webservice Integer v;
+    webservice static Object z() { return null; }
+}
+=== d2-pkgrest ZVi
+global class ZVi extends VRest {
+    webservice static void w() { }
+    webservice static void w(Integer x) { }
+    webservice static void w(String x) { }
+}
+=== d2-pkgrest ZVj
+public class ZVj extends VRest {
+    public static virtual void m() { }
+    public static override void n() { }
+    @HttpGet global static void g() { }
+    @HttpPost static void h() { }
+    @TestSetup static void ts() { }
+    @IsTest static void it() { }
+    static testMethod void tm() { }
+    global void go() { }
+}
+=== d2-pkgrest ZVk
+public class ZVk extends VRest {
+    void m(Integer x, Integer x) { }
+    void n(Integer x, String X, Object x) { }
+    ZVk(Integer y, Integer y) { }
+    Missing o(Integer x, Integer x) { return null; }
+    void q(Missing x, Integer x) { }
+}
+=== d2-pkgrest ZVl
+public class ZVl extends VRest {
+    Integer a;
+    @TestVisible Integer a, b;
+    @TestVisible static Integer c, c;
+    @TestVisible private private Integer d, e;
+    Missing f, f;
+}
+=== d2-pkgrest ZVm
+@RestResource(urlMapping='/ZVm') global class ZVm extends VRest {
+    @HttpGet global void a() { }
+    @HttpPost static void b() { }
+    @HttpPut global static void c(Object o) { }
+    @HttpDelete global static void d(Integer x) { }
+    @HttpPatch global static Object e() { return null; }
+}
+=== d2-pkgrest Za00
+public class Za00 { acme.Nope f; }

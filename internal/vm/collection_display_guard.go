@@ -1,11 +1,10 @@
 package vm
 
-// Crash guard only, native behavior uncaptured. A List, Set or Map that holds
-// itself, directly or through other collections, made Glade's collection text
-// (mapString, valuesString, displayList, displaySet) recurse until the Go stack
-// overflowed and the whole process died. Such a value now fails display with
-// this Glade error instead. It makes no claim about the Salesforce answer.
-const recursiveCollectionDisplayMessage = "Glade: cannot display a List, Set or Map that contains itself (crash guard only; native behavior uncaptured)"
+// Crash guard for the package-level collection text (mapString, valuesString),
+// which has no VM at hand and would recurse without end on a List, Set or Map
+// that holds itself. Apex display goes through classObjectDisplay, which prints
+// "(already output)" as Salesforce does.
+const recursiveCollectionDisplayMessage = "Glade: cannot display a List, Set or Map that contains itself (crash guard only)"
 
 func recursiveCollectionDisplayError() error {
 	return &RuntimeError{Type: "UnsupportedFeature", Message: recursiveCollectionDisplayMessage}

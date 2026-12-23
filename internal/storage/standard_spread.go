@@ -174,6 +174,12 @@ func EnsureLazyStandardObject(org *OrgState, name string) (string, bool) {
 func ApplyOrgShapeToObject(org *OrgState, objectName string) {
 	if org != nil {
 		applyShapeToLazyObject(org, objectName)
+		switch objectName {
+		case "Order":
+			refreshOrderQuoteChangeEventReference(org, objectName, "QuoteId")
+		case "OrderItem":
+			refreshOrderQuoteChangeEventReference(org, objectName, "QuoteLineItemId")
+		}
 	}
 }
 

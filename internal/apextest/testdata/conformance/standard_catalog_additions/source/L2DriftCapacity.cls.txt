@@ -1,0 +1,14 @@
+@IsTest
+private class L2Drift {
+    static List<String> out = new List<String>();
+    static void q(String n, String soql) {
+        try { out.add(n + '=ok ' + Database.query(soql).size()); }
+        catch (Exception e) { out.add(n + '=' + e.getTypeName() + ' ' + e.getMessage().replaceAll('\\s+', ' ')); }
+    }
+    @IsTest static void lookup() {
+        q('lookup', 'SELECT Id, ServiceTerritoryId FROM WorkCapacityLimit');
+        q('name', 'SELECT Id, ServiceTerritory.Name FROM WorkCapacityLimit');
+        q('where', 'SELECT Id FROM WorkCapacityLimit WHERE ServiceTerritory.Name = \'x\'');
+        System.assert(false, 'Q|' + String.join(out, '\n'));
+    }
+}

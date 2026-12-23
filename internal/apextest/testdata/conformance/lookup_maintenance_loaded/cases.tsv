@@ -1,0 +1,11 @@
+id	route	file	api	companions
+MaintenanceAsset.WorkTypeId.explicitNull	istest	GlaF1Probe1	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenanceAsset.defaults	istest	GlaC1defaults	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenancePlan.AccountId.explicitNull	istest	GlaF2Probe1	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenancePlan.LocationId.explicitNull	istest	GlaF2Probe2	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenancePlan.ServiceContractId.explicitNull	istest	GlaF2Probe3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenancePlan.WorkTypeId.explicitNull	istest	GlaF2Probe4	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenancePlan.defaults	istest	GlaC2defaults	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenanceWorkRule.ParentMaintenancePlanId.explicitNull	istest	GlaF3Probe1	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenanceWorkRule.ParentMaintenanceRecordId.explicitNull	istest	GlaF3Probe2	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+MaintenanceWorkRule.defaults	istest	GlaC3defaults	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0

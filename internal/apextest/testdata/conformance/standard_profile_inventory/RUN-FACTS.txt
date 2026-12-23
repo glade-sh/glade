@@ -1,2 +1,18 @@
 captured_utc=2026-10-22T01:45:31Z
-complete=true
+original_api_62_67_complete=true
+
+Native recapture 2026-12-02 UTC
+Edition: Developer disposable scratch org
+Probe: ProfileInventoryProbe and ProfileInventoryTest on the plain Developer configuration.
+Transport: Salesforce Metadata and Apex SOAP APIs at the requested probe versions.
+New rows by API: 50.0=8, 51.0=8, 52.0=8, 53.0=8, 54.0=8, 55.0=8, 56.0=8, 57.0=8, 58.0=8, 59.0=8, 60.0=8, 61.0=8, 63.0=8, 64.0=8, 65.0=8, 66.0=8, 68.0=8.
+The Communities feature and post-creation setting configurations were captured separately below.
+Plain Developer controls at 50.0, 61.0 and 68.0 found that ORDER BY Name LIMIT 1 returned the bootstrap administrator profile. It matched both the unordered first row and minimum Id, and differed from the first row of the full Name sort.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+
+Native recapture 2026-12-04 UTC
+communities_feature: 136 observations, eight per listed API, on a Developer org created with configurations/communities_feature/project-scratch-def.json. Metadata deploy pinned ProfileInventoryProbe and ProfileInventoryTest to each source API. Apex SOAP executed both anonymous calls into the named probe and the isTest methods at each matching API.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+HUB LIMIT (2026-12-04 UTC): scratch creation returned LIMIT_EXCEEDED across all eight configured Dev Hubs. Each hub reported zero remaining daily signups or zero active slots.
+
+Post-creation Communities: deployed configurations/communities/Communities.settings-meta.xml on the plain Developer scratch definition. At the same 17 APIs, Metadata deployed the two version-pinned project classes and Apex SOAP executed four anonymous and four isTest observations per API (136 rows). A fresh matching org repeated both API 50 LIMIT routes; limit-ordering-recheck.tsv records each repetition in order. Both routes returned the first profile by name for the first three repetitions and the administrator for the fourth. Each creating Dev Hub verified ScratchOrgInfo.Status = Deleted.

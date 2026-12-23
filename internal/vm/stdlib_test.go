@@ -3475,14 +3475,16 @@ System.assertEquals('root', wrapped.getCause().getMessage());
 	}
 }
 
+// NATIVE VmLitSet internal/apextest/testdata/conformance/exception-own-message/org.tsv
 func TestExecCustomExceptionCanCallSuperSetMessage(t *testing.T) {
 	setProgram, err := CompileAnonymous("super.setMessage(message);")
 	if err != nil {
 		t.Fatal(err)
 	}
 	program, err := CompileAnonymous(`
-AppException ex = new AppException();
+AppException ex = new AppException('blocked');
 System.assertEquals('blocked', ex.getMessage());
+System.assertEquals('own', ex.message);
 `)
 	if err != nil {
 		t.Fatal(err)
@@ -3499,7 +3501,7 @@ System.assertEquals('blocked', ex.getMessage());
 			IsConstructor: true,
 		}},
 		Fields: map[string]Field{
-			"message": {Name: "message", Type: "String", InitialValue: String("blocked")},
+			"message": {Name: "message", Type: "String", InitialValue: String("own")},
 		},
 	}); err != nil {
 		t.Fatal(err)

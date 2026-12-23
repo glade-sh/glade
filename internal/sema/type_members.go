@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -32,6 +33,7 @@ type typeMembers struct {
 	sobject                           bool
 	platformEvent                     bool
 	generatedHistory                  bool
+	generatedFeed                     bool
 	externalPackageSObject            bool
 	partialSObject                    bool
 	completeSchemaSObject             bool
@@ -52,11 +54,15 @@ type typeMembers struct {
 	// withheldFields are platform fields the running user cannot see
 	// (schema.Object.WithheldFields), by normalized name.
 	withheldFields map[string]bool
+	// enumValuesUnknown marks an enum of a package artifact that does not list
+	// its constants. Artifacts built before 0.5 never list them.
+	enumValuesUnknown bool
 }
 
 type semaTypeMemberModel struct {
 	contactSharingModel         string
 	orgShapeFeatures            []string
+	customSchemaClosed          bool
 	constructorDefinitions      sync.Map
 	constructorSchemaOnce       sync.Once
 	receiverDependencyInstalled bool
@@ -65,6 +71,8 @@ type semaTypeMemberModel struct {
 	knowledgeEnabled            bool
 	members                     map[string]typeMembers
 	shortCandidates             map[string][]string
+	ambiguousNamesOnce          sync.Once
+	ambiguousNames              map[string]bool
 	platform                    *semaLazyPlatformTypeMemberModel
 	// sourceTypesByFile retains duplicate source-backed type variants that
 	// share a global Apex name. A repository can contain independent SFDX
@@ -157,6 +165,18 @@ type semaTypeMemberState struct {
 
 type semaTypeMemberView struct {
 	methodErrors map[int]*diagnostic.Range
+	// statementsChecked is set when the statement check read the body.
+	statementsChecked bool
+	// bodyOwner and bodyMember are the class and the member of the checked
+	// body, and bodyInherits tells that the class or one around it has a
+	// superclass. checkedReceiver is the receiver of the call checked last.
+	// hiddenDeclarations collects the offsets of its locals whose declared type
+	// the class may not see.
+	bodyOwner          *typesys.TypeSymbol
+	bodyMember         *typesys.MemberSymbol
+	bodyInherits       bool
+	checkedReceiver    *checkedReceiver
+	hiddenDeclarations *[]hiddenSpan
 
 	state                     *semaTypeMemberState
 	current                   map[string]typeMembers
@@ -179,6 +199,10 @@ type semaTypeMemberView struct {
 	lastMethodFamilyValid     bool
 	// lexicalShadows memoizes semaLexicalShadowingInner by owner and name.
 	lexicalShadows map[string]string
+	// answers is set where bodies are checked, not while the types are built,
+	// and is shared by the copies a view makes for one body. A copy with other
+	// current types must not keep it.
+	answers *semaNameAnswers
 	// trace, when set, attributes hydration to the type being checked.
 	trace *semaHydrationTrace
 }
@@ -827,6 +851,7 @@ func (v *semaTypeMemberView) cloneOnto(state *semaTypeMemberState) *semaTypeMemb
 // hydrated entry is the base, so the merged entry also reports its fields as
 // loaded instead of being rebuilt on the next lookup.
 func (v *semaTypeMemberView) mergeHydrated(src *semaTypeMemberView) {
+	v.answers = nil
 	merge := func(dst map[string]typeMembers, from map[string]typeMembers) {
 		for key, members := range from {
 			held, ok := dst[key]
@@ -1695,6 +1720,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 					testVisible:              hasAnnotation(member.Annotations, "TestVisible"),
 					methods:                  make(map[string][]typesys.MemberSymbol),
 					fields:                   make(map[string]typesys.MemberSymbol),
+					enumValuesUnknown:        typ.Artifact,
 				}
 				enumType := typesys.TypeSymbol{
 					Kind:  apexast.DeclarationEnum,
@@ -1725,11 +1751,15 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 					}
 				}
 				if typ.Namespace != "" {
-					out[normalizeName(typ.Namespace+"."+nestedName)] = enumMembers
+					key := normalizeName(typ.Namespace + "." + nestedName)
+					if existing := out[key]; !typ.Artifact || existing.kind != apexast.DeclarationEnum || existing.enumValuesUnknown {
+						out[key] = enumMembers
+					}
 				}
 			}
 		}
-		if typ.Kind == apexast.DeclarationEnum {
+		members.enumValuesUnknown = artifactEnumValuesUnknown(typ)
+		if typ.Kind == apexast.DeclarationEnum && (!typ.Artifact || members.enumValuesUnknown) {
 			for _, value := range semaEnumValuesWithSources(typ, sources) {
 				members.fields[normalizeName(value)] = typesys.MemberSymbol{
 					Kind:      apexast.DeclarationField,
@@ -1757,7 +1787,9 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 		}
 		if typ.Namespace != "" {
 			key := normalizeName(typ.Namespace + "." + typ.Name)
-			if semaShouldStoreTypeMembers(out[key], typ) {
+			// The type of a nested enum lists the constants; its owner does not.
+			listed := typ.Artifact && typ.Kind == apexast.DeclarationEnum && !members.enumValuesUnknown && out[key].enumValuesUnknown
+			if listed || semaShouldStoreTypeMembers(out[key], typ) {
 				out[key] = members
 			}
 		}
@@ -1797,6 +1829,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 		}
 		objectMembers.sobject = true
 		objectMembers.generatedHistory = object.GeneratedHistoryParent != ""
+		objectMembers.generatedFeed = object.GeneratedFeedParent != ""
 		// A complete __e object defines an event even when publishBehavior is
 		// omitted. Partial field-only metadata must not erase this provenance.
 		objectMembers.platformEvent = objectMembers.platformEvent ||
@@ -1811,7 +1844,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 		if objectMembers.fields == nil {
 			objectMembers.fields = make(map[string]typesys.MemberSymbol)
 		}
-		semaAddSObjectProviderMembers(&objectMembers, newSemaSObjectFieldProvider(projectNamespace, object), projectNamespace, index.Objects)
+		semaAddObjectFieldMembers(&objectMembers, !objectOK, projectNamespace, object, index.Objects)
 		for _, withheld := range object.WithheldFields {
 			if objectMembers.withheldFields == nil {
 				objectMembers.withheldFields = make(map[string]bool, len(object.WithheldFields))
@@ -1952,6 +1985,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 	model := &semaTypeMemberModel{
 		contactSharingModel:           contactSharingModel,
 		orgShapeFeatures:              append([]string(nil), index.OrgShapeFeatures...),
+		customSchemaClosed:            index.CustomSchemaClosed,
 		customLabelNames:              customLabelNames,
 		customLabelsKnown:             index.CustomLabelsKnown,
 		members:                       out,
@@ -2228,6 +2262,14 @@ func semaRequiresQualifiedDependencyNameValues(namespace string, dependency, art
 	return dependency && namespace != "" && (artifact || sourceRoot != "")
 }
 
+// artifactEnumValuesUnknown tells whether typ is an enum of a package artifact
+// that does not list its constants.
+func artifactEnumValuesUnknown(typ typesys.TypeSymbol) bool {
+	return typ.Artifact && typ.Kind == apexast.DeclarationEnum && !slices.ContainsFunc(typ.Members, func(member typesys.MemberSymbol) bool {
+		return member.Kind == apexast.DeclarationField
+	})
+}
+
 func semaShouldStoreTypeMembers(existing typeMembers, typ typesys.TypeSymbol) bool {
 	if existing.name == "" {
 		return true
@@ -2492,6 +2534,7 @@ func semaEnsureStandardSObjectTypeMembers(model *semaTypeMemberView, key string,
 	// the standard object, which keeps unknown fields open.
 	hydrated.namespace = members.namespace
 	hydrated.generatedHistory = members.generatedHistory
+	hydrated.generatedFeed = members.generatedFeed
 	hydrated.platformEvent = members.platformEvent
 	hydrated.externalPackageSObject = members.externalPackageSObject
 	hydrated.partialSObject = members.partialSObject
@@ -2951,6 +2994,12 @@ func semaAddSObjectProviderMembers(members *typeMembers, provider semaSObjectFie
 		}
 	}
 	provider.visit(func(field schema.Field) {
+		modifiers := func() []string {
+			if field.TypeGuessed {
+				return []string{"public", semaGuessedFieldTypeModifier}
+			}
+			return []string{"public"}
+		}
 		fieldType := semaApexTypeForSchemaFieldInObjects(objects, field)
 		if strings.EqualFold(field.Name, "ChangeEventHeader") && strings.EqualFold(field.Type, "EventBus.ChangeEventHeader") {
 			fieldType = "EventBus.ChangeEventHeader"
@@ -2960,7 +3009,7 @@ func semaAddSObjectProviderMembers(members *typeMembers, provider semaSObjectFie
 				Kind:      apexast.DeclarationField,
 				Name:      field.Name,
 				Type:      fieldType,
-				Modifiers: []string{"public"},
+				Modifiers: modifiers(),
 			}
 			// Custom Address compounds are read-only like formulas (C01/C02).
 			if strings.TrimSpace(field.Formula) != "" || schema.IsCustomAddressField(field) {
@@ -2991,7 +3040,7 @@ func semaAddSObjectProviderMembers(members *typeMembers, provider semaSObjectFie
 					Kind:      apexast.DeclarationField,
 					Name:      componentName,
 					Type:      "Decimal",
-					Modifiers: []string{"public"},
+					Modifiers: modifiers(),
 				})
 			}
 		}
@@ -3007,7 +3056,7 @@ func semaAddSObjectProviderMembers(members *typeMembers, provider semaSObjectFie
 				Kind:      apexast.DeclarationField,
 				Name:      field.RelationshipName,
 				Type:      relationshipType,
-				Modifiers: []string{"public"},
+				Modifiers: modifiers(),
 			})
 		}
 		if relationshipFieldName := semaParentRelationshipFieldName(field.Name); relationshipFieldName != "" {
@@ -3015,7 +3064,7 @@ func semaAddSObjectProviderMembers(members *typeMembers, provider semaSObjectFie
 				Kind:      apexast.DeclarationField,
 				Name:      relationshipFieldName,
 				Type:      relationshipType,
-				Modifiers: []string{"public"},
+				Modifiers: modifiers(),
 			})
 		}
 	})
@@ -3247,7 +3296,7 @@ func semaSchemaLocalAPIName(name string) string {
 		return name
 	}
 	first := strings.Index(name, "__")
-	if first <= 0 || first+2 >= len(name) {
+	if first <= 0 || first+2 >= len(name) || storage.IsStandardFeedTypeName(name[first+2:]) {
 		return name
 	}
 	return name[first+2:]
@@ -3374,6 +3423,22 @@ func shortNestedTypeName(typeName string) string {
 }
 
 func resolveNestedTypeName(model *semaTypeMemberView, owner, typeName string) string {
+	if model == nil || model.answers == nil || typeName == "" {
+		return findNestedTypeName(model, owner, typeName)
+	}
+	key := semaNameQuestion{unit: model.sourceUnit, owner: owner, name: typeName, referenceObjects: model.namedApexReferenceObjects}
+	if resolved, ok := model.answers.names[key]; ok {
+		if semaRepeatNameAnswers {
+			semaSameNameAnswer(key, resolved, findNestedTypeName(model, owner, typeName))
+		}
+		return resolved
+	}
+	resolved := findNestedTypeName(model, owner, typeName)
+	model.answers.names = semaRemember(model.answers.names, key, resolved)
+	return resolved
+}
+
+func findNestedTypeName(model *semaTypeMemberView, owner, typeName string) string {
 	typeName = strings.TrimSpace(typeName)
 	if typeName == "" {
 		return typeName

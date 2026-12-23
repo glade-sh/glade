@@ -8,8 +8,9 @@ import (
 )
 
 func TestRound5ChildLookupReadOnlyUserUpdate(t *testing.T) {
-	// The API 61 user-mode update control on the comparison revision
-	// allows an untouched lookup but checks edit access for an assignment.
+	// A user-mode update checks the untouched lookup like an assigned field
+	// (T7URO in c11_child_row_update: readable, not editable). A plain update
+	// at API 61 writes it back.
 	const api = "61.0"
 	org := storage.NewOrgState()
 	org.APIVersion = api
@@ -49,13 +50,18 @@ Opportunity child = selected.Opportunities[0];
 System.assertEquals(parentId, child.getPopulatedFieldsAsMap().get('AccountId'));
 update new Opportunity(Id=child.Id, AccountId=destination.Id);
 child.Name = 'Updated';
-update as user child;
+for (String op : new List<String>{'update', 'upsert'}) {
+	try {
+		if (op == 'update') update as user child; else upsert as user child;
+		System.assert(false, op + ' must check the untouched lookup');
+	} catch (DmlException e) {
+		System.assert(e.getMessage().contains('fields being inaccessible on Sobject Opportunity'), e.getMessage());
+	}
+}
+System.assertEquals(destination.Id, [SELECT AccountId FROM Opportunity WHERE Id=:child.Id].AccountId);
+update child;
 System.assertEquals('Updated', [SELECT Name FROM Opportunity WHERE Id=:child.Id].Name);
-System.assertEquals(destination.Id, [SELECT AccountId FROM Opportunity WHERE Id=:child.Id].AccountId);
-child.Name = 'Upserted';
-upsert as user child;
-System.assertEquals('Upserted', [SELECT Name FROM Opportunity WHERE Id=:child.Id].Name);
-System.assertEquals(destination.Id, [SELECT AccountId FROM Opportunity WHERE Id=:child.Id].AccountId);
+System.assertEquals(parentId, [SELECT AccountId FROM Opportunity WHERE Id=:child.Id].AccountId);
 child.put('accountid', parentId);
 try {
 	update as user child;
@@ -70,8 +76,8 @@ try {
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
 	}
-	// The saved USER_MODE query must omit an unreadable lookup and keep a
-	// readable, unassigned lookup out of user-mode DML.
+	// The saved USER_MODE query must omit an unreadable lookup. A readable
+	// one that the user cannot edit fails a user-mode update.
 	storage.EnsureStandardObject(&org, "User")
 	put("User", "005000000000099", map[string]storage.Value{"ProfileId": storage.IDValue(profile), "IsActive": storage.BooleanValue(true)})
 	for _, query := range []struct {
@@ -89,17 +95,24 @@ try {
 				saved.executionUser = machine.executionUser
 				saved.EnableTestContext()
 				body, err := CompileAnonymousWithOptions(childLookupProbeSeed+fmt.Sprintf(`
-%s
-Account row = Database.query('SELECT Id,(SELECT Id FROM Opportunities) FROM Account WHERE %s WITH USER_MODE');
+%[1]s
+Account row = Database.query('SELECT Id,(SELECT Id FROM Opportunities) FROM Account WHERE %[2]s WITH USER_MODE');
 Opportunity child = row.Opportunities[0];
-System.assertEquals(%t, child.getPopulatedFieldsAsMap().containsKey('AccountId'));
+for (Opportunity shown : new List<Opportunity>{child, ((Account)Database.query('SELECT Id,(SELECT Id FROM Opportunities) FROM Account WHERE %[2]s', AccessLevel.USER_MODE)[0]).Opportunities[0]}) {
+	System.assertEquals(%[3]t, shown.getPopulatedFieldsAsMap().containsKey('AccountId'));
+	System.assertEquals(%[3]t, JSON.serialize(shown).contains('AccountId'));
+	System.assertEquals(%[3]t, String.valueOf(shown).contains('AccountId'));
+}
 update new Opportunity(Id=child.Id, AccountId=destination.Id);
-child.Name = '%s';
-update as user child;
-Opportunity stored = [SELECT %s FROM Opportunity WHERE Id=:child.Id];
-System.assertEquals('%s', stored.Name);
+child.Name = '%[4]s';
+Boolean denied = false;
+try { update as user child; } catch (DmlException e) { denied = e.getMessage().contains('fields being inaccessible on Sobject Opportunity'); }
+System.assertEquals(%[3]t, denied);
+if (denied) return;
+Opportunity stored = [SELECT %[5]s FROM Opportunity WHERE Id=:child.Id];
+System.assertEquals('%[4]s', stored.Name);
 System.assertEquals(destination.Id, stored.AccountId);
-`, query.setup, query.where, readable, query.updatedName, query.fields, query.updatedName), CompileOptions{APIVersion: api})
+`, query.setup, query.where, readable, query.updatedName, query.fields), CompileOptions{APIVersion: api})
 				if err != nil {
 					t.Fatal(err)
 				}

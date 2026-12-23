@@ -1,0 +1,15 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+MemberWithLateEnd	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: FIELD_INTEGRITY_EXCEPTION	62.0	62.0	n/a
+MemberWithLateEnd	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: FIELD_INTEGRITY_EXCEPTION	67.0	67.0	n/a
+MemberWithLateEnd	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: FIELD_INTEGRITY_EXCEPTION	68.0	68.0	n/a
+MemberWithNoStart	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+MemberWithNoStart	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+MemberWithNoStart	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+MemberFromTrigger	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+MemberViaOlderClass	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+MemberWithSharing	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+MemberWithSharing	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+MemberWithSharing	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a
+MemberWithNullResource	62.0	istest	true	Passed	probe=Pass	62.0	62.0	n/a
+MemberWithNullResource	67.0	istest	true	Passed	probe=Pass	67.0	67.0	n/a
+MemberWithNullResource	68.0	istest	true	Passed	probe=Pass	68.0	68.0	n/a

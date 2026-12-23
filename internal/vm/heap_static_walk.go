@@ -114,7 +114,7 @@ func heapReadBinding(value Value, target string) bool {
 }
 
 func (vm *VM) heapStaticReadExpr(e ir.Expr, target string) bool {
-	if vm.heapPureExpr(e) || vm.heapLeafRead(e) || vm.heapIncrementExpr(e) {
+	if vm.heapPureExpr(e) || vm.heapLeafRead(e) || vm.heapIncrementExpr(e) || vm.heapStaticValueExpr(e) {
 		return true
 	}
 	if e.Kind == ir.ExprVariable {
@@ -131,7 +131,7 @@ func (vm *VM) heapStaticReadExpr(e ir.Expr, target string) bool {
 	// may run while evaluating the arguments before dispatch.
 	if e.Left == nil && vm.heapStaticCallCandidate(e.Callee) {
 		for _, arg := range e.Args {
-			if !vm.heapPureExpr(arg) {
+			if !vm.heapScalarValue(arg) {
 				return false
 			}
 		}
@@ -250,4 +250,144 @@ func (vm *VM) executeMethodHeapBody(method Method, callerClass string, result *R
 	out, err := vm.executeProgram(method.Program, result)
 	call.returned = err == nil && heapScalarKind(out.value.Kind)
 	return out, err
+}
+
+// heapStringReadMethods are String methods that return a scalar from a String
+// receiver and scalar arguments without running Apex code or writing a value.
+var heapStringReadMethods = map[string]bool{
+	"charat": true, "substring": true, "indexof": true, "contains": true,
+	"startswith": true, "endswith": true, "left": true, "right": true,
+	"trim": true, "tolowercase": true, "touppercase": true, "equals": true,
+	"length": true, "isempty": true, "isblank": true, "isnotblank": true,
+}
+
+// heapStringRead matches a call of one of those methods on a String local or
+// an initialized plain String static of the current class.
+func (vm *VM) heapStringRead(e ir.Expr) bool {
+	if e.Kind != ir.ExprCall || len(e.NamedArgs) != 0 || len(e.Args) > 2 || len(vm.currentMethod.triggerLocalMethods) != 0 {
+		return false
+	}
+	if e.Left != nil && e.Left.Kind == ir.ExprCall {
+		// An element of a stored list: glyphs[row].substring(a, b).
+		receiver, ok := vm.heapListRead(*e.Left)
+		return ok && receiver.Kind == ValueString && vm.heapStringReadArgs(e)
+	}
+	name, method, ok := heapCallReceiver(e)
+	if !ok || !heapStringReadMethods[strings.ToLower(method)] {
+		return false
+	}
+	receiver, local := vm.Globals[name]
+	if local {
+		if !heapLocalName(name) {
+			return false
+		}
+	} else {
+		field, plain := vm.heapPlainStatic(name)
+		if !plain {
+			return false
+		}
+		receiver = field.Value
+	}
+	return receiver.Kind == ValueString && !receiver.classInstance && vm.heapStringReadArgs(e)
+}
+
+func (vm *VM) heapStringReadArgs(e ir.Expr) bool {
+	if !heapStringReadMethods[strings.ToLower(e.Callee)] && e.Left != nil {
+		return false
+	}
+	for _, arg := range e.Args {
+		if !vm.heapScalarValue(arg) {
+			return false
+		}
+	}
+	return true
+}
+
+// heapStaticStringCalls are builtin String static calls with a scalar result
+// that run no Apex code on scalar arguments.
+var heapStaticStringCalls = map[string]bool{
+	"string.isblank": true, "string.isnotblank": true, "string.isempty": true, "string.isnotempty": true,
+}
+
+// heapStringStaticCall matches String.isBlank(x) and its siblings.
+func (vm *VM) heapStringStaticCall(e ir.Expr) bool {
+	if e.Kind != ir.ExprCall || len(e.NamedArgs) != 0 || len(e.Args) != 1 || len(vm.currentMethod.triggerLocalMethods) != 0 {
+		return false
+	}
+	receiverName, method, ok := heapCallReceiver(e)
+	if !ok {
+		return false
+	}
+	canonical, builtin := canonicalBuiltinStaticCall(receiverName + "." + method)
+	if !builtin || !heapStaticStringCalls[strings.ToLower(canonical)] {
+		return false
+	}
+	if _, local := vm.Globals[receiverName]; local || vm.hasRuntimeReceiver(receiverName) {
+		return false
+	}
+	return vm.shouldUseBuiltinStaticPrecedence(receiverName+"."+method, canonical) && vm.heapScalarValue(e.Args[0])
+}
+
+// heapScalarValue is heapPureExpr that also accepts those String reads. Its
+// operands are all scalars, so an operator on them runs no Apex code.
+func (vm *VM) heapScalarValue(e ir.Expr) bool {
+	if vm.heapPureExpr(e) {
+		return true
+	}
+	switch e.Kind {
+	case ir.ExprCall:
+		return vm.heapStringRead(e) || vm.heapStringStaticCall(e)
+	case ir.ExprUnary:
+		return (e.Operator == "-" || e.Operator == "!" || e.Operator == "~") && e.Left != nil && vm.heapScalarValue(*e.Left)
+	case ir.ExprBinary:
+		return heapPureBinaryOperators[e.Operator] && e.Left != nil && e.Right != nil &&
+			vm.heapScalarValue(*e.Left) && vm.heapScalarValue(*e.Right)
+	}
+	return false
+}
+
+// heapStaticValueExpr reports whether evaluating e only reads scalars, stored
+// list elements and String methods, and calls Apex static methods of the
+// class. Operators on those run no code of their own: a toString or equals
+// body they reach is Apex, whose statements guard the snapshot individually
+// (executeProgram), and a static call keeps it through the same checks as a
+// statement that is only the call (enterHeapStaticCall). The locals are
+// always walked against the snapshot, whatever the statement did to them. A
+// bare element read or call is not accepted here: binding a container to a
+// local is decided by heapReadBinding.
+func (vm *VM) heapStaticValueExpr(e ir.Expr) bool {
+	if vm.heapScalarValue(e) {
+		return true
+	}
+	return e.Kind == ir.ExprBinary && vm.heapStaticOperand(e)
+}
+
+func (vm *VM) heapStaticOperand(e ir.Expr) bool {
+	if vm.heapScalarValue(e) {
+		return true
+	}
+	switch e.Kind {
+	case ir.ExprCall:
+		if _, ok := vm.heapListRead(e); ok {
+			return true
+		}
+		return vm.heapStaticCallValue(e)
+	case ir.ExprBinary:
+		return heapPureBinaryOperators[e.Operator] && e.Left != nil && e.Right != nil &&
+			vm.heapStaticOperand(*e.Left) && vm.heapStaticOperand(*e.Right)
+	}
+	return false
+}
+
+func (vm *VM) heapStaticCallValue(e ir.Expr) bool {
+	if e.Kind != ir.ExprCall || e.Left != nil || len(e.NamedArgs) != 0 || len(vm.currentMethod.triggerLocalMethods) != 0 ||
+		!vm.heapStaticCallCandidate(e.Callee) {
+		return false
+	}
+	for _, arg := range e.Args {
+		if !vm.heapStaticOperand(arg) {
+			return false
+		}
+	}
+	return true
 }

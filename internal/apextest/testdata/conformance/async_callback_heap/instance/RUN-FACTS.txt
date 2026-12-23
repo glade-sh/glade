@@ -1,0 +1,7 @@
+capture: run 6 of ../RUN-FACTS.txt, class T6Ti, sources in ../sources-6.txt
+apis: 50.0 through 68.0
+routes: istest
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+script: capture-v7, rename mode
+outcome: heap is the Limits.getHeapSize() value the test method puts in its assertion message.
+stnt and stot call a static method, insnt and insot an instance method, ctornt and ctorot a constructor.

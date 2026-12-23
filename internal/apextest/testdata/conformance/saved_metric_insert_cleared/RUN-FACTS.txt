@@ -1,0 +1,30 @@
+Saved metric insert of cleared scan summaries
+
+Salesforce ran five @IsTest probes in a plain Developer scratch org as the
+default administrator. Each probe class is `without sharing` and saved at
+the row API. The supplied export includes no capture time. Trigger API and
+residue are n/a. No trigger or flow targets OrgMetricScanSummary.
+
+Each probe builds an OrgMetricScanSummary with newSObject(null, true),
+writes OrgMetricId, calls clear(), and inserts a List<SObject> from a
+private helper of the test method. Each probe ends with an assertion that
+cannot pass, so every row is Failed. The failure text is the outcome.
+
+scan_cleared_value writes the running user id instead of null.
+scan_cleared_pair inserts two such records in one list.
+scan_cleared_deep_clone inserts List.deepClone() of the one-record list.
+scan_cleared_catch_all catches Exception instead of DmlException.
+scan_cleared_typed casts to OrgMetricScanSummary and assigns the field.
+
+Every probe except scan_cleared_deep_clone ended the test with an
+uncatchable Internal Salesforce Error. The incident numbers vary per run.
+The bracketed code 1709832719 was the same at every API. The catch_all
+handler did not run.
+
+scan_cleared_deep_clone ended the test with System.UnexpectedException and
+the message in org.tsv at all three APIs. The DmlException handler did not
+catch it. The rows do not show whether the deepClone() call or the insert
+raised it, and do not show whether catch (Exception) catches it.
+
+The probe sources are the .cls files in this directory. cases.tsv maps
+each case to its source and APIs.

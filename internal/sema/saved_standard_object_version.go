@@ -40,6 +40,7 @@ var (
 )
 
 func savedStandardObjectShape(features, required []string) bool {
+	features = project.WithoutPortalFieldsShape(features)
 	if len(features) != len(required) {
 		return false
 	}

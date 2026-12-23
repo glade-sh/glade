@@ -268,8 +268,13 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 			if current.Left == nil || current.Right == nil {
 				return
 			}
-			left := a.inferIRExprType(*current.Left, scope, model, typ.Name)
-			right := a.inferIRExprType(*current.Right, scope, model, typ.Name)
+			left, right := "", ""
+			if !savedHiddenFieldRead(typ, *current.Left, scope, model) {
+				left = a.inferIRExprType(*current.Left, scope, model, typ.Name)
+			}
+			if !savedHiddenFieldRead(typ, *current.Right, scope, model) {
+				right = a.inferIRExprType(*current.Right, scope, model, typ.Name)
+			}
 			switch current.Operator {
 			case "*", "/", "%", "-":
 				if left != "" && right != "" && !semaDateDayArithmetic(current.Operator, left, right) && (!ir.IsNumericType(left) || !ir.IsNumericType(right)) {
@@ -493,7 +498,7 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 				}
 			}
 		case ir.ExprVariable:
-			if target, ok := semaResolveFieldPath(model, typ.Name, current.Name); ok && target.member.Kind == apexast.DeclarationProperty && !typeContractPropertyHasAccessor(target.member, "get") {
+			if target, ok := semaResolveFieldPathFor(model, typ.Name, current.Name, semaBareName); ok && target.member.Kind == apexast.DeclarationProperty && !typeContractPropertyHasAccessor(target.member, "get") {
 				appendPropertyReadDiagnostic(target)
 			}
 		}

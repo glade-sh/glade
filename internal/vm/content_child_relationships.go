@@ -26,12 +26,14 @@ func (vm *VM) contentChildRelationships(parentObject string) []contentChildRelat
 		return nil
 	}
 	definition := vm.Org.Objects[parentName].Definition
-	if storage.IsCustomSettingDefinition(definition) || !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") {
+	// A custom object's feed has its captured platform children, loaded or not.
+	feed := storage.IsGeneratedFeedObject(definition)
+	if storage.IsCustomSettingDefinition(definition) || !feed && !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") {
 		return nil
 	}
 	var out []contentChildRelationship
 	storage.VisitPlatformChildRelationships(definition, func(child string, relationship storage.Relationship) {
-		if _, loaded := vm.Org.Objects[child]; !loaded {
+		if _, loaded := vm.Org.Objects[child]; !loaded && !feed {
 			return
 		}
 		// Captured deletion flags belong to the parent-side describe edge.
@@ -135,6 +137,10 @@ func (vm *VM) childDescribeRelationshipVisible(parent, child string, relation st
 		return false
 	}
 	if !storage.CustomPlatformChildFieldVisible(parent, child, relation.Field, api) {
+		return false
+	}
+	// A lookup the source version does not have gives its parent no child.
+	if visible, captured := storage.StandardFeatureFieldVersion(child, relation.Field, api); captured && !visible {
 		return false
 	}
 	// CD06A and CD06C establish the content edges on Account and ordinary custom objects.

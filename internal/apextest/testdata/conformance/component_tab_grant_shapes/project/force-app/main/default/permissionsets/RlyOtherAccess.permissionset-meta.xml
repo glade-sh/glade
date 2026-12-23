@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities><application>RlyOtherApp</application><visible>true</visible></applicationVisibilities>
+    <label>Rly Other Access</label>
+    <tabSettings><tab>RlyOtherLwc</tab><visibility>Visible</visibility></tabSettings>
+</PermissionSet>

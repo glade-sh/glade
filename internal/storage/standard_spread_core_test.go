@@ -46,6 +46,9 @@ var spreadCoreComparisonOnly = map[string]bool{
 	"Division":                             true, // Feature toggle for describe visibility.
 	"FlowExecutionErrorEvent":              true,
 	"FlowRecordRelation":                   true,
+	"KnowledgeArticleVersionHistory":       true, // Names left out of the global describe.
+	"KnowledgeArticleViewStat":             true,
+	"KnowledgeArticleVoteStat":             true,
 	"LoginEvent":                           true, // Publish diagnostics for an already resolved argument.
 	"OutgoingEmailRelation":                true, // Database.query checks the name for the RelationId = null exception.
 	"OutboundEngmtContentRsrc":             true,
@@ -54,8 +57,10 @@ var spreadCoreComparisonOnly = map[string]bool{
 	"ProcessExceptionEvent":                true,
 	"Promotion":                            true, // Availability and permission checks for an already resolved object.
 	"ScorecardAssociation":                 true,
+	"TimeSheetEntry":                       true, // Its unnamed child relationship compares an already resolved name.
 	"ScorecardMetric":                      true,
 	"ScorecardShare":                       true,
+	"UserPermissionAccess":                 true, // Key of the field introduction table.
 	"WorkType":                             true,
 }
 
@@ -64,6 +69,13 @@ var spreadCoreComparisonOnly = map[string]bool{
 // them would add objects to REST discovery.
 var spreadCoreDeferred = map[string]bool{
 	"ConsumptionScheduleShare": true, // Field provenance and RowCause describe use the resolved definition.
+
+	// Children of a custom object's feed, described only with feeds enabled.
+	"FeedLike":          true,
+	"FeedPollChoice":    true,
+	"FeedPollVote":      true,
+	"FeedSignal":        true,
+	"FeedTrackedChange": true,
 
 	// SOSL labels, change-event labels and search ordering.
 	"AccountContactRole":               true,
@@ -89,6 +101,26 @@ var spreadCoreDeferred = map[string]bool{
 	"SignatureTask":          true, // TaskType picklist value.
 	"SiteDetail":             true, // The read view derives rows for deployed Sites.
 	"TabDefinition":          true, // The runAs query builds a private view.
+
+	// Lookup targets named by captured describes.
+	"ChangeRequest":        true,
+	"FulfillmentOrder":     true,
+	"OpportunityPartner":   true,
+	"OrderItemSummary":     true,
+	"OrderPaymentSummary":  true,
+	"OrderSummary":         true,
+	"PaymentAuthorization": true,
+	"ReturnOrder":          true,
+
+	// DML rules read rows of a reference that is already stored.
+	"ApptBundleAggrPolicy":        true,
+	"ApptBundleConfig":            true,
+	"ApptBundlePolicy":            true,
+	"PartnerRole":                 true,
+	"RecordsetFilterCriteriaRule": true,
+	"RecordsetFltrCritMonitor":    true,
+	"ServiceTerritory":            true,
+	"TimeSlot":                    true,
 }
 
 // The AssessmentTaskDefinition describe in standard_describe_catalog.json.gz

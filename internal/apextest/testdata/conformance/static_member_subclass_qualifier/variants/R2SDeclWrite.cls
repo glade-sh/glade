@@ -1,0 +1,1 @@
+public class R2SDeclWrite { public static String go() { R2Inner.publish='written'; return 'done'; } }

@@ -19,6 +19,7 @@ import (
 
 	gladeproject "github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/visualforce"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -26,13 +27,6 @@ import (
 type setupRenderingCapture struct {
 	family, probe, testClass string
 	configurations, cases    []string
-}
-
-func (capture setupRenderingCapture) apiVersions() []string {
-	if capture.family == "email_services_metadata" || capture.family == "pdf_rendering" {
-		return conformanceAPIs50Through68()
-	}
-	return []string{"62.0", "67.0"}
 }
 
 var setupRenderingCaptures = []setupRenderingCapture{
@@ -82,7 +76,7 @@ func readSetupRenderingCaptures(t *testing.T, capture setupRenderingCapture) [][
 	if err != nil {
 		t.Fatal(err)
 	}
-	apis := capture.apiVersions()
+	apis := testutil.ApexCaptureAPIs()
 	if len(rows) != 1+2*len(apis)*len(capture.configurations)*len(capture.cases) || strings.Join(rows[0], ",") != "source_api,configuration,route,case_id,observation" {
 		t.Fatalf("incomplete native matrix: %d rows", len(rows)-1)
 	}
@@ -141,9 +135,9 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 	// Full parity remains runnable while capture-only exports retain explicit
 	// implementation gaps. Matching controls always execute in ordinary CI.
 	assertCarried := os.Getenv("GLADE_ASSERT_NATIVE_CAPTURE_PARITY") == "1"
-	for _, api := range capture.apiVersions() {
+	for _, api := range testutil.ApexCaptureAPIs() {
 		for _, configuration := range capture.configurations {
-			t.Run(api+"/"+configuration, func(t *testing.T) {
+			replay := func(t *testing.T, scratchSettings bool) {
 				root := t.TempDir()
 				project := filepath.Join("testdata", "conformance", capture.family, "project")
 				if err := filepath.WalkDir(project, func(path string, entry os.DirEntry, err error) error {
@@ -168,15 +162,16 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 				}); err != nil {
 					t.Fatal(err)
 				}
-				if configuration == "communities" {
-					writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","settings":{"communitiesSettings":{"enableNetworksEnabled":true}}}`)
-				}
-				if configuration == "communities_feature" {
-					definition, err := os.ReadFile(filepath.Join("testdata", "conformance", capture.family, "configurations", configuration, "project-scratch-def.json"))
-					if err != nil {
-						t.Fatal(err)
+				configDir := filepath.Join("testdata", "conformance", capture.family, "configurations", configuration)
+				switch configuration {
+				case "communities":
+					if scratchSettings {
+						writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","settings":{"communitiesSettings":{"enableNetworksEnabled":true}}}`)
+					} else {
+						writeFile(t, filepath.Join(root, "force-app/main/default/settings/Communities.settings-meta.xml"), readTestFile(t, filepath.Join(configDir, "Communities.settings-meta.xml")))
 					}
-					writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), string(definition))
+				case "communities_feature":
+					writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), readTestFile(t, filepath.Join(configDir, "project-scratch-def.json")))
 				}
 				index := loadTestIndex(t, root)
 				analysis := sema.Analyze(index)
@@ -273,7 +268,15 @@ func runSetupRenderingCaptureConformance(t *testing.T, capture setupRenderingCap
 						}
 					})
 				}
+			}
+			t.Run(api+"/"+configuration, func(t *testing.T) {
+				replay(t, false)
 			})
+			if configuration == "communities" && (api == "62.0" || api == "67.0") {
+				t.Run(api+"/communities-scratch-settings", func(t *testing.T) {
+					replay(t, true)
+				})
+			}
 		}
 	}
 }

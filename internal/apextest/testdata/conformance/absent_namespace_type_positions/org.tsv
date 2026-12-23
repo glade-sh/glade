@@ -1,0 +1,41 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+QCS_lit_two_part	50.0	istest	false	false	QCS_lit_two_part: Invalid type: qcsAbsentNs.QcsFlat	50.0	n/a	n/a
+QCS_lit_two_part	66.0	istest	false	false	QCS_lit_two_part: Invalid type: qcsAbsentNs.QcsFlat	66.0	n/a	n/a
+QCS_lit_two_part	67.0	istest	false	false	QCS_lit_two_part: Invalid type: qcsAbsentNs.QcsFlat	67.0	n/a	n/a
+QCS_lit_two_part	68.0	istest	false	false	QCS_lit_two_part: Invalid type: qcsAbsentNs.QcsFlat	68.0	n/a	n/a
+QCS_lit_two_part_assign	50.0	istest	false	false	QCS_lit_two_part_assign: Invalid type: qcsAbsentNs.QcsFlat	50.0	n/a	n/a
+QCS_lit_two_part_assign	66.0	istest	false	false	QCS_lit_two_part_assign: Invalid type: qcsAbsentNs.QcsFlat	66.0	n/a	n/a
+QCS_lit_two_part_assign	67.0	istest	false	false	QCS_lit_two_part_assign: Invalid type: qcsAbsentNs.QcsFlat	67.0	n/a	n/a
+QCS_lit_two_part_assign	68.0	istest	false	false	QCS_lit_two_part_assign: Invalid type: qcsAbsentNs.QcsFlat	68.0	n/a	n/a
+QCS_positions_instanceof	50.0	istest	false	false	QCS_positions_instanceof: Invalid type: qcsAbsentNs.QcsFlat.Pn	50.0	n/a	n/a
+QCS_positions_instanceof	66.0	istest	false	false	QCS_positions_instanceof: Invalid type: qcsAbsentNs.QcsFlat.Pn	66.0	n/a	n/a
+QCS_positions_instanceof	67.0	istest	false	false	QCS_positions_instanceof: Invalid type: qcsAbsentNs.QcsFlat.Pn	67.0	n/a	n/a
+QCS_positions_instanceof	68.0	istest	false	false	QCS_positions_instanceof: Invalid type: qcsAbsentNs.QcsFlat.Pn	68.0	n/a	n/a
+QCS_positions_cast	50.0	istest	false	false	QCS_positions_cast: Invalid type: qcsAbsentNs.QcsFlat.Pn	50.0	n/a	n/a
+QCS_positions_cast	66.0	istest	false	false	QCS_positions_cast: Invalid type: qcsAbsentNs.QcsFlat.Pn	66.0	n/a	n/a
+QCS_positions_cast	67.0	istest	false	false	QCS_positions_cast: Invalid type: qcsAbsentNs.QcsFlat.Pn	67.0	n/a	n/a
+QCS_positions_cast	68.0	istest	false	false	QCS_positions_cast: Invalid type: qcsAbsentNs.QcsFlat.Pn	68.0	n/a	n/a
+QCS_positions_generic	50.0	istest	false	false	QCS_positions_generic: Invalid type: qcsAbsentNs.QcsFlat.Pn	50.0	n/a	n/a
+QCS_positions_generic	66.0	istest	false	false	QCS_positions_generic: Invalid type: qcsAbsentNs.QcsFlat.Pn	66.0	n/a	n/a
+QCS_positions_generic	67.0	istest	false	false	QCS_positions_generic: Invalid type: qcsAbsentNs.QcsFlat.Pn	67.0	n/a	n/a
+QCS_positions_generic	68.0	istest	false	false	QCS_positions_generic: Invalid type: qcsAbsentNs.QcsFlat.Pn	68.0	n/a	n/a
+QCS_positions_extends	50.0	istest	false	false	QCS_positions_extends: Invalid type: qcsAbsentNs.QcsFlat	50.0	n/a	n/a
+QCS_positions_extends	66.0	istest	false	false	QCS_positions_extends: Invalid type: qcsAbsentNs.QcsFlat	66.0	n/a	n/a
+QCS_positions_extends	67.0	istest	false	false	QCS_positions_extends: Invalid type: qcsAbsentNs.QcsFlat	67.0	n/a	n/a
+QCS_positions_extends	68.0	istest	false	false	QCS_positions_extends: Invalid type: qcsAbsentNs.QcsFlat	68.0	n/a	n/a
+QCS_static_receiver	50.0	istest	false	false	QCS_static_receiver: Variable does not exist: qcsAbsentNs.QcsFlat	50.0	n/a	n/a
+QCS_static_receiver	66.0	istest	false	false	QCS_static_receiver: Variable does not exist: qcsAbsentNs.QcsFlat	66.0	n/a	n/a
+QCS_static_receiver	67.0	istest	false	false	QCS_static_receiver: Variable does not exist: qcsAbsentNs.QcsFlat	67.0	n/a	n/a
+QCS_static_receiver	68.0	istest	false	false	QCS_static_receiver: Variable does not exist: qcsAbsentNs.QcsFlat	68.0	n/a	n/a
+QCSA_lit_two_part	50.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	n/a	n/a	0
+QCSA_lit_two_part	66.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	n/a	n/a	0
+QCSA_lit_two_part	67.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	n/a	n/a	0
+QCSA_lit_two_part	68.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	n/a	n/a	0
+QCSA_lit_two_part_eq	50.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	50.0	n/a	0
+QCSA_lit_two_part_eq	66.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	66.0	n/a	0
+QCSA_lit_two_part_eq	67.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	67.0	n/a	0
+QCSA_lit_two_part_eq	68.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat	68.0	n/a	0
+QCSA_positions_instanceof	50.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat.Pn	50.0	n/a	0
+QCSA_positions_instanceof	66.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat.Pn	66.0	n/a	0
+QCSA_positions_instanceof	67.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat.Pn	67.0	n/a	0
+QCSA_positions_instanceof	68.0	anonymous	False	False	Invalid type: qcsAbsentNs.QcsFlat.Pn	68.0	n/a	0

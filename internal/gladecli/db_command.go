@@ -804,7 +804,8 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 				if err != nil {
 					_ = store.Close()
 					var rejected *apextest.PersonRecordTypeReferenceError
-					if errors.As(err, &rejected) {
+					var parentMissing *apextest.RecordTypeParentObjectError
+					if errors.As(err, &rejected) || errors.As(err, &parentMissing) {
 						return nil, storage.OrgState{}, err
 					}
 					return nil, storage.OrgState{}, fmt.Errorf("cannot load bound project to refresh Flow metadata: %w", err)
@@ -1011,6 +1012,13 @@ func legacyOrgHasFileBackedFlow(org storage.OrgState, projectOnly bool) bool {
 			if projectOnly && !rule.ProjectSourceOwned {
 				continue
 			}
+			// A startable background orchestration runs no record
+			// automation, so a stale one cannot change stored data and
+			// must not require the project to reopen a database. Other
+			// Orchestrator sources keep their merge-base effect.
+			if startableOrchestrationRule(rule) {
+				continue
+			}
 			file := strings.ToLower(strings.TrimSpace(rule.File))
 			if strings.HasSuffix(file, ".flow") || strings.HasSuffix(file, ".flow-meta.xml") {
 				return true
@@ -1024,6 +1032,20 @@ func legacyOrgHasFileBackedFlow(org storage.OrgState, projectOnly bool) bool {
 		}
 	}
 	return hasFile(org.Metadata.Flows) || hasFile(org.Metadata.FlowDeclarations)
+}
+
+// startableOrchestrationRule reports the FlowRule that registers a
+// background orchestration for Flow.Interview; every step it has is one.
+func startableOrchestrationRule(rule storage.FlowRule) bool {
+	if rule.ProcessType != "Orchestrator" || len(rule.Steps) == 0 {
+		return false
+	}
+	for _, step := range rule.Steps {
+		if step.Kind != "backgroundOrchestration" {
+			return false
+		}
+	}
+	return true
 }
 
 func refreshBoundDBFlows(store *storage.SQLiteStore, path, root string, binding storage.ProjectBinding, org, projectOrg storage.OrgState) (storage.OrgState, map[string][]storage.FlowRule, error) {
@@ -1494,7 +1516,34 @@ func projectSiteChanges(org, projectOrg storage.OrgState) projectSiteRefresh {
 
 func dbProjectBindingChanges(stored, expected storage.ProjectBinding, org, projectOrg storage.OrgState) (schemaChanged, featuresChanged bool) {
 	structuralChange := stored.SchemaFingerprint != "" && stored.SchemaFingerprint != expected.SchemaFingerprint
-	return structuralChange || dbProjectCustomFieldMetadataChanged(org, projectOrg), dbProjectFeaturesChanged(stored, expected, org)
+	return structuralChange || dbProjectCustomFieldMetadataChanged(org, projectOrg),
+		dbProjectFeaturesChanged(stored, expected, org) || dbStaleOrderQuoteReferences(&org)
+}
+
+// An unchanged project signature can still have old generated reference fields.
+func dbStaleOrderQuoteReferences(org *storage.OrgState) bool {
+	enabled := dbOrderQuoteReferencesEnabled(org)
+	canRemove := !org.HasFeatureReadOnly(project.UnspecifiedStandardFieldShape)
+	for _, ref := range []struct{ object, field string }{{"Order", "QuoteId"}, {"OrderItem", "QuoteLineItemId"}} {
+		if storage.StandardFieldPolicyPreservesConfiguredField(org.Objects[ref.object].Definition, ref.field) {
+			continue
+		}
+		for _, name := range []string{ref.object, storage.ChangeEventAPIName(ref.object)} {
+			object, materialized := org.Objects[name]
+			if !materialized || (name != ref.object && !storage.IsChangeEventObject(object.Definition)) {
+				continue
+			}
+			_, exists := storage.ResolveFieldName(object.Definition, "", ref.field)
+			if exists != enabled && (enabled || canRemove) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func dbOrderQuoteReferencesEnabled(org *storage.OrgState) bool {
+	return org.HasFeatureReadOnly("OrdersEnabled") && org.HasFeatureReadOnly("Quotes")
 }
 
 // The persisted fingerprint identifies structural schemas across releases.
@@ -1551,6 +1600,10 @@ func reconcileDBProjectBinding(dbPath, root string, stored, expected storage.Pro
 func dbProjectFeaturesChanged(stored, expected storage.ProjectBinding, org storage.OrgState) bool {
 	if stored.ProjectRoot == "" {
 		return false
+	}
+	if org.Metadata.OrdersOutsideProject == nil && (slices.Contains(expected.ProjectFeatures, "OrdersEnabled") ||
+		slices.Contains(expected.ProjectFeatures, project.OrdersDisabled)) {
+		return true
 	}
 	if savedDBAppCount(stored, expected, org) != expected.CustomAppCount {
 		return true
@@ -1890,16 +1943,25 @@ func refreshDBProjectBinding(dbPath, root string, current, projectOrg storage.Or
 	refreshed.Metadata.FixtureFeatures = current.Metadata.FixtureFeatures
 	var savedFeatures []string
 	for _, feature := range current.Features {
+		if strings.EqualFold(feature, "OrdersEnabled") {
+			continue
+		}
 		projectOnly := slices.Contains(projectFeatures, feature) && !slices.Contains(current.Metadata.FixtureFeatures, feature)
 		if !strings.HasPrefix(feature, "__glade_") && !projectOnly && !refreshed.HasFeature(feature) {
 			savedFeatures = append(savedFeatures, feature)
 		}
+	}
+	fixtureOrders := slices.ContainsFunc(current.Metadata.FixtureFeatures, func(f string) bool { return strings.EqualFold(f, "OrdersEnabled") })
+	legacyOrders := current.HasFeatureReadOnly("OrdersEnabled") && !slices.Contains(projectFeatures, "OrdersEnabled")
+	if fixtureOrders || storage.FieldFlagValue(current.Metadata.OrdersOutsideProject, legacyOrders) {
+		savedFeatures = append(savedFeatures, "OrdersEnabled")
 	}
 	if len(savedFeatures) > 0 {
 		storage.ApplyOrgShape(&refreshed, savedFeatures)
 	}
 
 	previousFeatures := current.Features
+	previousOrderQuoteReferences := dbOrderQuoteReferencesEnabled(&current)
 	// Merge just the newly configured seeds. Saved rows override matching
 	// slots, and an unrelated refresh leaves deleted seeds alone.
 	added := storage.NewOrgState()
@@ -1915,11 +1977,15 @@ func refreshDBProjectBinding(dbPath, root string, current, projectOrg storage.Or
 			return storage.OrgState{}, err
 		}
 	} else {
-		// A capability-only change updates the saved profile and new app
-		// slots without rebuilding definitions, metadata, or existing rows.
+		// Adopt the refreshed capabilities before merging additional app seeds.
 		current.Features = refreshed.Features
+		current.Metadata.OrdersOutsideProject = refreshed.Metadata.OrdersOutsideProject
 		refreshed = current
 		mergeDBCustomAppSeeds(&refreshed, added)
+	}
+	if previousOrderQuoteReferences != dbOrderQuoteReferencesEnabled(&refreshed) || dbStaleOrderQuoteReferences(&refreshed) {
+		storage.ApplyOrgShapeToObject(&refreshed, "Order")
+		storage.ApplyOrgShapeToObject(&refreshed, "OrderItem")
 	}
 	storage.RefreshSavedOrgFeatures(&refreshed, previousFeatures)
 	storage.RebuildIndexes(&refreshed)

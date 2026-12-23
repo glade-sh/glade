@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -44,19 +45,38 @@ func TestStandardAPI68ProfileRouteDeltas(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			org := storage.NewOrgState()
-			storage.ApplyProjectOrgShape(&org, tc.features)
-			for _, row := range rows[1:] {
-				if len(row) != 10 {
-					t.Fatalf("invalid native row %v", row)
+			newMachine := func(features []string) *VM {
+				org := storage.NewOrgState()
+				storage.ApplyProjectOrgShape(&org, features)
+				for _, row := range rows[1:] {
+					if len(row) != 10 {
+						t.Fatalf("invalid native row %v", row)
+					}
+					storage.EnsureStandardObject(&org, row[3])
 				}
-				storage.EnsureStandardObject(&org, row[3])
+				machine := New(nil)
+				machine.SetOrg(&org)
+				return machine
 			}
-			machine := New(nil)
-			machine.SetOrg(&org)
+			captured := newMachine(tc.features)
+			permissions := captured
+			if settings := map[string][]string{"P4": {"NetworksEnabled"}, "P10": {"NetworksEnabled"}, "PU": {"NetworksEnabled", "OrderManagementEnabled"}}[tc.name]; settings != nil {
+				// The captured orgs have communitiesSettings.enableNetworksEnabled,
+				// which the API 68 signatures omit. The community permissions
+				// come with that setting.
+				permissions = newMachine(append(slices.Clip(tc.features), settings...))
+				user, profile := Object("User"), Object("Profile")
+				profile.Fields["Name"] = String("System Administrator")
+				user.Fields["Profile"] = profile
+				permissions.executionUser = user
+			}
 			for _, row := range rows[1:] {
 				if row[1] != "default" || row[0] != "68.0" || row[5] != "true" {
 					continue
+				}
+				machine := captured
+				if row[3] == "Profile" || row[3] == "PermissionSet" {
+					machine = permissions
 				}
 				machine.currentMethod = Method{APIVersion: row[0], SourceContextBound: true}
 				machine.currentClass = ""

@@ -1,6 +1,9 @@
 package sema
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // Apex Properties and Extending a Class define inherited getter visibility:
 // https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf
@@ -65,7 +68,10 @@ func TestSOQLBindInheritedPropertyControls(t *testing.T) {
 				"PropertyConsumer.cls": "public class PropertyConsumer extends PropertyBase { public " + test.methodModifier +
 					" void inspect() { List<Account> rows = [SELECT Id FROM Account WHERE Name = :queryName]; } }",
 			})
-			if got := hasDiagnosticCode(result.Diagnostics, "GLADESEMA_QUERY_BIND"); got != test.wantReject {
+			// Salesforce says "Variable is not visible" of the private one
+			// (Upd01 line 18 of testdata/conformance/deployed_components).
+			got := hasDiagnosticCode(result.Diagnostics, "GLADESEMA_QUERY_BIND") || slices.ContainsFunc(result.Diagnostics, hiddenFieldReference)
+			if got != test.wantReject {
 				t.Fatalf("bind rejection=%v, want %v: %#v", got, test.wantReject, result.Diagnostics)
 			}
 		})

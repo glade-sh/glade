@@ -171,6 +171,7 @@ func TestRuntimePatchFingerprintBindsBehaviorAffectingPayload(t *testing.T) {
 		{"trigger helper body", func(entry *runtimeCacheEntry) {
 			entry.Triggers[0].LocalMethods["decorate"].Program.Instructions[0].DMLMode = ir.DMLModeUser
 		}},
+		{"trigger trimmed lines", func(entry *runtimeCacheEntry) { entry.Triggers[0].Program.TrimmedLines = 3 }},
 		{"trigger API version", func(entry *runtimeCacheEntry) { entry.Triggers[0].APIVersion = "67.0" }},
 		{"trigger saved API version", func(entry *runtimeCacheEntry) { entry.Triggers[0].SavedAPIVersion = "20.0" }},
 		{"field value", func(entry *runtimeCacheEntry) {

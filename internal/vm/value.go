@@ -43,6 +43,8 @@ type numericValueOrigin uint8
 const (
 	ordinaryNumberOrigin numericValueOrigin = iota
 	scaleZeroNumberOrigin
+	overwrittenNumberOrigin // See held_numeric.go.
+	brokenDecimalOrigin
 	heapSampleOrigin // This and subsequent values encode heap read ordinals.
 )
 
@@ -94,6 +96,8 @@ type Value struct {
 	// A measured view can render a captured spelling while sharing the raw token.
 	// Zero is the ordinary view.
 	inventoryDisplayName uint16
+	// newSObject(null, true) may load no individual field defaults.
+	schemaLoadedConstructor bool
 	// Aliases of a cart Optional share its presence check independently of Fields.
 	optionalChecked *bool
 
@@ -636,8 +640,14 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 		defer delete(seen, v.Ref)
 	}
 	isSObject := sObjectValueType(v.Type)
+	childRow := isSObject && v.Fields[sobjectSubqueryProjectionField].Bool
 	keep := func(key string) bool {
 		if isInheritedInstanceFieldStorage(key) || isPicklistJSONValidForField(v, key) {
+			return false
+		}
+		// The text of a child subquery row leaves out its queried parent
+		// record (parentpath in c11_child_row_lookup/org.tsv).
+		if childRow && v.Fields[key].Kind == ValueObject && sObjectValueType(v.Fields[key].Type) {
 			return false
 		}
 		// R243: Object text includes populated fields, without implicit
@@ -665,6 +675,10 @@ func writeObjectFieldsText(w *textWriter, v Value, seen map[uint64]bool) bool {
 		if isSObject && field.Kind == ValueObject && strings.EqualFold(field.Type, "Id") {
 			field.writeText(w)
 		} else {
+			if isSObject && field.Kind == ValueObject && field.projectClass {
+				// A number field that holds a class object (increment-held-values).
+				field.Type = shortTypeName(field.Type)
+			}
 			writeValueTextWithSeen(w, field, seen)
 		}
 	}
@@ -2127,13 +2141,6 @@ func writeValuesText(w *textWriter, values []Value) {
 
 func apexCollectionString(value Value) string {
 	return apexCollectionStringLimit(value, 0)
-}
-
-// apexMapValueCollectionString renders a List or Set held as a Map value in
-// Map text: native shows its first ten elements, then ", ..."
-// (record_type_shape list_forms mapValue rows).
-func apexMapValueCollectionString(value Value) string {
-	return apexCollectionStringLimit(value, collectionDisplayLimit)
 }
 
 // apexCollectionStringLimit renders a collection; a positive limit keeps the

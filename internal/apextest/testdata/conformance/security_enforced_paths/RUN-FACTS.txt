@@ -1,0 +1,23 @@
+Native capture, 2026-12-23, campaign scratch orgs (Developer edition, one new org per run).
+Request: the project/ folder, route istest, API versions 50.0 62.0 68.0. Each class and version
+reported its own ApiVersion. The run was repeated in a second org; all 8538 observations are equal.
+Two earlier pairs of runs gave the same answers for Ag7Rt and Ag7Lk.
+
+org.tsv holds one line per answer: the versions, the class, the user, the answer and the cases.
+Users: admin (the test user), standard (System.runAs a Standard User), reader (System.runAs a
+Minimum Access user with the V35IaReader permission set).
+
+Ag7Rt: Database.query WITH SECURITY_ENFORCED. "Object.path form" with the forms sel (selected),
+  whr (path != null), ord (ORDER BY) and grp (GROUP BY). CaseNumber and Title are not grouped and
+  Attachment is not filtered: Salesforce refuses those with an uncatchable exception.
+Ag7Rc: the same for own fields, two hops, master-detail and formula fields, with two more forms:
+  cnt (COUNT, or MAX of a date or number) and grpsel (grouped and selected). The queries of
+  the methods *010 at 50.0 and 62.0 were captured one per method (2026-12-23, two orgs, equal):
+  grouping by the auto number Parent__r.Auto__c is uncatchable, which hid the others.
+Ag7Lk: SELECT Id, toLabel(path) f with no clause, WITH SYSTEM_MODE and WITH USER_MODE. Only a
+  picklist and RecordType.Name answer. All other custom field types, Name of custom objects and
+  custom settings, DeveloperName and MasterLabel of custom metadata, and the captured standard
+  fields are refused.
+
+answered-v0.4.3.tsv lists the queries that the published Glade 0.4.3 answers. The test refuses a
+change that turns one of them into an error that Salesforce does not give.

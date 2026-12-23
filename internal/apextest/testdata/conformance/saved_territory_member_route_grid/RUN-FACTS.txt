@@ -1,0 +1,101 @@
+Salesforce native run
+
+Captured: 2026-12-19T07:49:11Z to 07:51:57Z
+Source API versions: 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0 (first run,
+org.tsv:2-11)
+Route: saved @IsTest method in a with sharing test class, run by the
+default administrator
+Org: scratch Developer org on the campaign Dev Hub, deleted after the run
+Mode: phase. The original classes and the trigger were deployed once per
+API, so at each API the test class, GridWriter, GridSharedWriter, GridHop and
+the GridContact trigger all had that API (class_api and trigger_api in
+org.tsv). The meta files here say 68.0; the replay gives every class and
+trigger the row's API. The before-save flow SetMemberTerritory (API 68.0)
+was deployed for every row. It sets ServiceTerritoryId from City when City
+is not null. GridContact, a Contact before-insert trigger, inserts a typed
+member through GridWriter when LastName is 'GridProbe'.
+
+GridWriter is a without sharing non-test class, GridSharedWriter a with
+sharing non-test class, and GridHop a with sharing class that calls
+GridWriter. The probe inserts operating hours and a territory with IsActive
+unset, as the administrator. Every member omits ServiceResourceId (the
+nullres cells set it to null). A typed row also writes TerritoryType
+'Unknown', Latitude 95 and Longitude 0; a plain row writes no other field.
+Each cell is label:index=DmlType/fields, or Type/message for a non-DML
+exception. Each probe asserts the value Glade gave before this capture, so
+Passed means Salesforce agreed. In a failed row the Actual text is the
+native result.
+
+AdjGrid, APIs 61.0, 63.0 and 66.0 (org.tsv:2-4), administrator: field rules
+in the test class (late end date, reversed dates, no start date, an
+OperatingHoursId of the wrong type, Latitude alone, Longitude, type plus
+hours, explicit null resource, an error in a later row) and routes (with
+sharing writer, two-hop relay, nested runAs, runAs of another administrator,
+writer and with sharing writer inside runAs, 2 and 3 rows, a dynamic
+SObject, a before-save flow, a Contact trigger origin, a null resource
+inside runAs). Passed: every cell applies the rule.
+
+FarGrid, APIs 60.0, 64.0 and 65.0 (org.tsv:5-7), administrator: typed and
+plain rows in the test class, inside runAs of the running user and in
+GridWriter, plus late end and hours type in the test class. Failed: every
+cell applies the rule, including runAs and the writer.
+
+StdGrid, API 62.0 (org.tsv:8): inside runAs of a new Standard User, en_US:
+2 and 3 rows, a dynamic SObject, a flow, a two-hop relay, administrator to
+Standard User and Standard User to administrator nesting, the field rules,
+a with sharing writer for a later row, and a trigger origin. Passed.
+
+StdAdjacent, APIs 61.0, 63.0 and 66.0 (org.tsv:9-11): inside runAs of a new
+Standard User, en_US: typed and plain rows in the test class, a typed row in
+GridWriter and in GridSharedWriter. Failed: every cell applies the rule.
+
+Second run (org.tsv:12-22)
+
+Captured: 2026-12-19T11:26:07Z to 11:28:39Z
+Source API versions: 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0
+Same org shape, mode, support classes, trigger and flow as above.
+
+FarRoutes, APIs 60.0, 64.0 and 65.0 (org.tsv:12-14), administrator: the
+AdjGrid routes and field rules not covered by FarGrid: with sharing writer
+(typed and plain), two-hop relay, nested runAs, runAs of another
+administrator, the writers inside runAs, 2 and 3 rows, a dynamic SObject in
+the writer and in runAs, a before-save flow, a Contact trigger origin, a null
+resource in the test class and in runAs, Latitude and type plus hours in
+runAs, and a late end date, Longitude and a later-row error in the writers.
+Passed: every cell applies the rule.
+
+StdRoutes, APIs 61.0, 63.0 and 66.0 (org.tsv:15-17): inside runAs of a new
+Standard User, en_US: plain rows in both writers, 2 and 3 rows, dynamic rows
+in the writer and the test class, a flow, a two-hop relay, administrator to
+Standard User, Standard User to administrator and Standard User to Standard
+User nesting, the field rules, a null resource, a later-row error and a
+trigger origin. Passed.
+
+StdFar, APIs 60.0, 64.0 and 65.0 (org.tsv:18-20): inside runAs of a new
+Standard User, en_US: typed and plain rows in the test class, a typed row in
+GridWriter, a plain row in GridSharedWriter, 2 rows in GridWriter and a
+before-save flow. Failed: every cell applies the rule.
+
+LowGrid, APIs 58.0 and 59.0 (org.tsv:21-22), administrator: typed and plain
+rows in the test class and inside runAs of the running user, a typed row in
+GridWriter, a plain row in GridSharedWriter, and a typed row inside runAs of
+a new Standard User. Failed: every cell applies the rule.
+
+Third run (org.tsv:23-27)
+
+Captured: 2026-12-19T11:35:51Z to 11:37:27Z
+Source API versions: 50.0, 55.0, 57.0, 58.0, 59.0
+Same org shape, mode, support classes, trigger and flow as above.
+
+StdLow, APIs 58.0 and 59.0 (org.tsv:23-24): inside runAs of a new Standard
+User, en_US: typed and plain rows in the test class, in GridWriter and in
+GridSharedWriter, a two-hop relay, 2 rows, a dynamic SObject in GridWriter,
+a before-save flow and an explicit null resource. Passed: every cell applies
+the rule.
+
+BelowGrid, APIs 50.0, 55.0 and 57.0 (org.tsv:25-27): the LowGrid cells.
+Failed: every cell applies the rule, including runAs, both writers and the
+Standard User.
+
+No row covers APIs below 50, a Standard User at 67 or 68 in this fixture, or
+a writer at an API other than the test's.

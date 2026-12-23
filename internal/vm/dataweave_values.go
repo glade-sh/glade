@@ -107,7 +107,7 @@ func (vm *VM) dataWeaveInputValue(value Value, seen map[uint64]bool, depth int) 
 					if !ok || field.Static {
 						continue
 					}
-					_, child, exists := objectFieldValue(value, field.Name)
+					_, child, exists := declaredFieldValue(value, owner, field, field.Name)
 					if field.Getter != nil {
 						var err error
 						child, err = vm.callGetter(vm.getterOwner(owner, field), field, value)

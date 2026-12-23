@@ -80,3 +80,34 @@ func TestClassicForInitializerStillRejectsVisibleOuterLocalAtLegacySource(t *tes
 		})
 	}
 }
+
+// A loop variable ends with the statement it controls, also when that is
+// another loop, a condition or a try without braces around it.
+//
+// NATIVE internal/apextest/testdata/conformance/recordset_filter_criteria/org.tsv L2Bo.updatesTwoValues, 51.0-68.0
+func TestForVariableEndsWithNestedStatement(t *testing.T) {
+	for _, api := range []string{"51.0", "62.0", "68.0"} {
+		for _, body := range []string{
+			"for (Integer b : c) { t += a * b; }",
+			"for (Integer i = 0; i < a; i++) { t += i; }",
+			"if (a > 1) { t += a; } else { t -= a; }",
+			"if (a > 1) t += a; else t -= a;",
+			"while (t < a) { t += a; }",
+			"try { t += a; } catch (Exception e) { t -= a; } finally { t += a; }",
+		} {
+			for _, header := range []string{"for (Integer a : c) ", "for (Integer a = 0; a < 3; a++) "} {
+				result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": `public class Probe {
+  public static Integer run(List<Integer> c) {
+    Integer t = 0;
+    ` + header + body + `
+    ` + header + `{ t += a; }
+    return t;
+  }
+}`}, api)
+				if result.HasErrors() {
+					t.Errorf("%s %s%s: %#v", api, header, body, result.Diagnostics)
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,12 @@
+Native Salesforce deploy diagnostics, captured 2026-12-22 on a campaign scratch org.
+All classes deploy together, one deployment per API with every file at that API;
+every componentFailures row is kept. The rows are identical at all 19 APIs, 50.0
+to 68.0. FlOk and FlLitA compiled at each.
+classes.txt: "=== <capture> <class>" and the source.
+rows.tsv: file, line, column, how many times the row repeats, problem text.
+org.tsv: the same rows at every API.
+Synthetic code only; no org ids or usernames.
+Subject: a flow that does not exist, Flow.Interview.NoSuchFlow, in each type
+position, alone (A) and below an unrelated missing type (B). Its own class
+literal compiles; a List, Set, Map or array literal of it does not.
+Also a rejected child query, bare and as a branch of ?: (one error, the query's).

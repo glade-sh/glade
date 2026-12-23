@@ -529,6 +529,8 @@ var standardKeyPrefixBaseData = map[string]string{
 	"FlowVersionView":         "3vd",
 	"ObjectPermissions":       "110",
 	"SetupEntityAccess":       "0J0",
+	"Knowledge__ka":           "kA0",
+	"Knowledge__kav":          "ka0",
 }
 
 var standardKeyPrefixCache struct {
@@ -656,6 +658,11 @@ type keyPrefixEntry struct {
 	customSetting bool
 }
 
+func isKnownStandardObjectName(name string) bool {
+	_, ok := ResolveKnownStandardObjectName(name)
+	return ok
+}
+
 // assignUniqueKeyPrefixes returns the final key prefix of each entry, which
 // must be sorted by name. Standard prefixes win where available; a conflicting
 // or invalid prefix takes the next free custom prefix in name order.
@@ -674,6 +681,15 @@ func assignUniqueKeyPrefixes(entries []keyPrefixEntry) []string {
 			} else if used[prefix] == "" {
 				used[prefix] = entry.name
 			}
+		}
+	}
+	// A standard object without a describe prefix holds only a local
+	// placeholder. It cannot displace the prefix of a custom object. Catalog names
+	// such as Knowledge__DataCategorySelection are standard objects too.
+	for _, entry := range entries {
+		prefix := strings.TrimSpace(entry.prefix)
+		if strings.Contains(entry.name, "__") && !isKnownStandardObjectName(entry.name) && keyPrefixAvailableForObject(prefix, entry.name, used) {
+			used[prefix] = entry.name
 		}
 	}
 	out := make([]string, len(entries))

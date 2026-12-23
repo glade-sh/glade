@@ -68,6 +68,17 @@ func semaStandardObjectAbsentFromShapeWithSchema(features []string, name string,
 	return true
 }
 
+// StandardObjectUnavailableInOrg reports an object name that is not custom and
+// that an org of this shape does not have, although the project may declare
+// parts of it.
+func StandardObjectUnavailableInOrg(features []string, name string) bool {
+	if canonical, known := storage.ResolveKnownStandardObjectName(name); known {
+		return semaStandardObjectAbsentFromShapeWithSchema(features, canonical, true)
+	}
+	_, known := semaProjectReferencedStandardSObjectNames()[name]
+	return !known && !strings.EqualFold(name, "Activity")
+}
+
 func standardObjectShapeName(reference string) string {
 	name := strings.TrimSpace(reference)
 	if len(name) > len("schema.") && strings.EqualFold(name[:len("schema.")], "schema.") {
@@ -109,6 +120,11 @@ func (a *Analyzer) standardObjectAbsentFromDeclaredShape(model *semaTypeMemberVi
 		return false
 	}
 	short := standardObjectShapeName(reference)
+	// Schema.X is only ever the object
+	// (deployed_components query-class-name, query-nested-class-name).
+	if short != strings.TrimSpace(reference) {
+		return true
+	}
 	// Network is also a System class: native compiles the type spelling in a
 	// shape without Networks (standard_object_shape_compile fam_Network_t,
 	// fam_Network_n); only its static SOQL is rejected.
@@ -126,4 +142,22 @@ func (a *Analyzer) standardObjectAbsentFromDeclaredShape(model *semaTypeMemberVi
 		return false
 	}
 	return true
+}
+
+// StandardFieldPresent reports whether an org of this shape has the standard
+// field. The fields of Activity are those of Task and Event.
+func StandardFieldPresent(features []string, object, field string) bool {
+	if strings.EqualFold(object, "Activity") {
+		return StandardFieldPresent(features, "Task", field) || StandardFieldPresent(features, "Event", field)
+	}
+	canonical, ok := storage.ResolveKnownStandardObjectName(object)
+	if !ok {
+		canonical = object
+	}
+	runtime, _ := splitStaticOnlyShapeFeatures(features)
+	org := storage.NewOrgState()
+	storage.ApplyProjectOrgShape(&org, runtime)
+	storage.EnsureStandardObject(&org, canonical)
+	_, _, present := storage.ResolveFieldDefinition(org.Objects[canonical].Definition, "", field)
+	return present
 }

@@ -1,0 +1,34 @@
+family: return_order_loaded_widening
+org: fresh scratch org, edition Developer, no features, deleted after the run
+sf: @salesforce/cli/2.160.6
+script: capture-v7, rename mode (each class ran as a per-version copy
+  <Class>_<NN> at that API; 15 copies)
+
+run 1
+started: 2026-12-19T10:50:51Z
+finished: 2026-12-19T10:52:24Z
+apis: 50.0 60.0 66.0 67.0 68.0
+routes: istest
+org.tsv lines 2-11
+source: the committed RtwWideningTest, RtwSeeAllTest and RtwRelay
+
+run 2
+started: 2026-12-19T10:55:26Z
+finished: 2026-12-19T10:56:30Z
+apis: 50.0 60.0 66.0 67.0 68.0
+routes: istest
+org.tsv lines 12-16
+source: the committed RtwCatalogTest and RtwCatalogRelay (copies
+  RtwCatalogRelay_<NN>). The ProductItem methods reuse one Product2 and one
+  Location, so a second saved ProductItem reports DUPLICATE_VALUE on
+  Product2Id. Glade does not model that rule.
+
+reading the rows
+Each istest outcome lists every test method as Pass, or as Fail with its
+assertion message. The assertions hold the values Glade returned at API 68.0
+before the capture, so a Fail message carries the native value after
+"Actual:". In run 1 every row matches what Glade returned at its own API.
+RtwRelay ran as the copies RtwRelay_60, RtwRelay_66, RtwRelay_67 and
+RtwRelay_68. RtwWideningTest reaches them through Type.forName and Callable,
+so relaySave and relayLoad mix the test API with each relay API. class_api
+reports the test class version only.

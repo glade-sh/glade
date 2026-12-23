@@ -111,6 +111,8 @@ type CompileOptions struct {
 	// declares local methods (anonymous_local_methods_c4). Semantic analysis
 	// sets it for class and trigger bodies.
 	NoLocalMethods bool
+	// TrimmedLines is copied to the program (ir.Program).
+	TrimmedLines int
 }
 
 func CompileAnonymous(source string) (ir.Program, error) {
@@ -139,6 +141,7 @@ func CompileAnonymousWithOptions(source string, options CompileOptions) (ir.Prog
 	program.Source = source
 	program.APIVersion = options.APIVersion
 	program.Trigger = options.Trigger
+	program.TrimmedLines = options.TrimmedLines
 	return program, nil
 }
 
@@ -166,6 +169,10 @@ func runtimeLoweringSourceAccepted(source string) bool {
 }
 
 func compileExpressionPrefix(source string) (ir.Expr, int, error) {
+	// The query after a lowered bind may hold a datetime, which is no Apex token.
+	if end, ok := soql.LoweredBindEnd(source); ok {
+		source = source[:end]
+	}
 	tokens, err := lex(source)
 	if err != nil {
 		return ir.Expr{}, 0, err
@@ -1203,7 +1210,7 @@ func (p *parser) parseAssignmentLike(requireSemicolon bool) (ir.Instruction, boo
 		}
 		if op != "=" {
 			operator := strings.TrimSuffix(op, "=")
-			left := ir.Expr{Kind: ir.ExprVariable, Name: name}
+			left := ir.Expr{Kind: ir.ExprVariable, Name: name, TokenPos: int32(start.pos)}
 			expr = binary(operator, left, expr)
 		}
 		if requireSemicolon {
@@ -1219,7 +1226,7 @@ func (p *parser) parseAssignmentLike(requireSemicolon bool) (ir.Instruction, boo
 		if op == "--" {
 			operator = "-"
 		}
-		expr := binary(operator, ir.Expr{Kind: ir.ExprVariable, Name: name}, ir.Expr{Kind: ir.ExprLiteral, Value: "1"})
+		expr := binary(operator, ir.Expr{Kind: ir.ExprVariable, Name: name, TokenPos: int32(start.pos)}, ir.Expr{Kind: ir.ExprLiteral, Value: "1"})
 		if requireSemicolon {
 			if _, err := p.expect(tokenSymbol, ";"); err != nil {
 				return ir.Instruction{}, true, err
@@ -1262,7 +1269,7 @@ func (p *parser) parseComplexAssignmentLike(requireSemicolon bool) (ir.Instructi
 	}
 	if left.Kind == ir.ExprCall && left.Callee == "get" && left.Left != nil && len(left.Args) == 1 {
 		receiver := *left.Left
-		return ir.Instruction{Op: ir.OpExpr, Expr: ir.Expr{Kind: ir.ExprCall, Callee: "set", Operator: "[]=", Left: &receiver, Args: []ir.Expr{left.Args[0], value}}, Pos: start.pos}, true, nil
+		return ir.Instruction{Op: ir.OpExpr, Expr: ir.Expr{Kind: ir.ExprCall, Callee: "set", Operator: "[]=", Left: &receiver, Args: []ir.Expr{left.Args[0], value}, TokenPos: left.TokenPos}, Pos: start.pos}, true, nil
 	}
 	if left.Kind != ir.ExprCall || !strings.HasPrefix(left.Callee, "__field:") || left.Left == nil {
 		p.pos = save
@@ -1270,7 +1277,7 @@ func (p *parser) parseComplexAssignmentLike(requireSemicolon bool) (ir.Instructi
 	}
 	receiver := *left.Left
 	field := strings.TrimPrefix(left.Callee, "__field:")
-	return ir.Instruction{Op: ir.OpExpr, Expr: ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}, FieldPos: left.FieldPos}, Pos: start.pos}, true, nil
+	return ir.Instruction{Op: ir.OpExpr, Expr: ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}, FieldPos: left.FieldPos, TokenPos: left.TokenPos}, Pos: start.pos}, true, nil
 }
 
 func (p *parser) parsePrefixIncrementLike(requireSemicolon bool) (ir.Instruction, bool, error) {
@@ -1279,8 +1286,9 @@ func (p *parser) parsePrefixIncrementLike(requireSemicolon bool) (ir.Instruction
 	}
 	save := p.pos
 	start := p.advance()
+	nameStart := p.tokens[p.pos].pos
 	name, ok := p.parseAssignableName()
-	if !ok || requireSemicolon && (p.prefixCandidates || p.approvedPrefix[start.pos]) && p.prefixCandidate(save, name) {
+	if !ok || (p.prefixCandidates || p.approvedPrefix[start.pos]) && p.prefixCandidate(save) {
 		p.pos = save
 		return ir.Instruction{}, false, nil
 	}
@@ -1288,7 +1296,7 @@ func (p *parser) parsePrefixIncrementLike(requireSemicolon bool) (ir.Instruction
 	if start.text == "--" {
 		operator = "-"
 	}
-	expr := binary(operator, ir.Expr{Kind: ir.ExprVariable, Name: name}, ir.Expr{Kind: ir.ExprLiteral, Value: "1"})
+	expr := binary(operator, ir.Expr{Kind: ir.ExprVariable, Name: name, TokenPos: int32(nameStart)}, ir.Expr{Kind: ir.ExprLiteral, Value: "1"})
 	if requireSemicolon {
 		if _, err := p.expect(tokenSymbol, ";"); err != nil {
 			return ir.Instruction{}, true, err
@@ -1297,45 +1305,23 @@ func (p *parser) parsePrefixIncrementLike(requireSemicolon bool) (ir.Instruction
 	return ir.Instruction{Op: ir.OpAssign, Name: name, Expr: expr, Pos: start.pos}, true, nil
 }
 
-// prefixCandidate reports a statement the name path cannot lower in one of the
-// captured spellings: ++l[0]; and ++l[0].field; (C163-C176, R014-R024,
-// R4-42-R4-43), and ++m.get(key).field; with a string literal, a local or one
-// field of a local as key (R4-03-R4-38), with -- alike. A candidate goes to the
-// expression parser, which keeps the index or call and the field receiver.
-// Semantic analysis decides by type, operator and route which candidates a
-// captured row covers. Other prefix statements keep the name path.
-func (p *parser) prefixCandidate(start int, name string) bool {
-	_, method, dotted := strings.Cut(name, ".")
-	mapGet := dotted && method == "get" && p.peek(tokenSymbol, "(")
-	if !mapGet && (dotted || !p.peek(tokenSymbol, "[")) {
+// prefixCandidate reports a statement or loop update the name path cannot
+// lower: ++l[0]; and ++m.get(key).field;, with any receiver the expression
+// parser reads as one operand. That parser keeps the index, the call and the
+// field receiver. Semantic analysis decides which targets may be assigned.
+func (p *parser) prefixCandidate(start int) bool {
+	ends := func() bool {
+		return p.peek(tokenSymbol, ";") || p.peek(tokenSymbol, ")") || p.peek(tokenSymbol, ",")
+	}
+	if ends() {
 		return false
 	}
 	resume := p.pos
 	p.pos = start
 	expr, err := p.parseUnary()
-	terminated := err == nil && p.peek(tokenSymbol, ";")
+	terminated := err == nil && ends()
 	p.pos = resume
-	if !terminated || expr.Left == nil {
-		return false
-	}
-	target := *expr.Left
-	field := strings.HasPrefix(target.Callee, "__field:") && target.Left != nil
-	if field {
-		target = *target.Left
-	}
-	if finalCollectionPrefixCandidate(target, name, mapGet, field) {
-		return true
-	}
-	if mapGet {
-		if !field || target.Kind != ir.ExprCall || target.Callee != name || target.Left != nil || len(target.Args) != 1 {
-			return false
-		}
-		key := target.Args[0]
-		return key.Kind == ir.ExprLiteral && strings.HasPrefix(key.Value, "'") ||
-			key.Kind == ir.ExprVariable && strings.Count(key.Name, ".") <= 1 && !strings.Contains(key.Name, "?")
-	}
-	return target.Kind == ir.ExprCall && target.Callee == "get" && target.Operator == "[]" && len(target.Args) == 1 &&
-		target.Args[0].Kind == ir.ExprLiteral && target.Left != nil && target.Left.Kind == ir.ExprVariable && !strings.Contains(target.Left.Name, ".")
+	return terminated && expr.Left != nil
 }
 
 func (p *parser) parseAssignableName() (string, bool) {
@@ -1355,6 +1341,7 @@ func (p *parser) parseAssignableName() (string, bool) {
 
 func (p *parser) parseAssignmentExpression() (ir.Expr, error) {
 	save := p.pos
+	start := int32(p.tokens[p.pos].pos)
 	name, ok := p.parseAssignableName()
 	if ok && p.peekAnySymbol("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", ">>>=") && !p.peekNext(tokenSymbol, ">") {
 		op := p.advance().text
@@ -1363,9 +1350,9 @@ func (p *parser) parseAssignmentExpression() (ir.Expr, error) {
 			return ir.Expr{}, err
 		}
 		if op != "=" {
-			value = binary(strings.TrimSuffix(op, "="), ir.Expr{Kind: ir.ExprVariable, Name: name}, value)
+			value = binary(strings.TrimSuffix(op, "="), ir.Expr{Kind: ir.ExprVariable, Name: name, TokenPos: start}, value)
 		}
-		return ir.Expr{Kind: ir.ExprCall, Callee: "__assign:" + name, Args: []ir.Expr{value}}, nil
+		return ir.Expr{Kind: ir.ExprCall, Callee: "__assign:" + name, Args: []ir.Expr{value}, TokenPos: start}, nil
 	}
 	p.pos = save
 	left, err := p.parseTernary()
@@ -1385,11 +1372,11 @@ func (p *parser) parseAssignmentExpression() (ir.Expr, error) {
 	}
 	if left.Callee == "get" && len(left.Args) == 1 {
 		receiver := *left.Left
-		return ir.Expr{Kind: ir.ExprCall, Callee: "set", Operator: "[]=", Left: &receiver, Args: []ir.Expr{left.Args[0], value}}, nil
+		return ir.Expr{Kind: ir.ExprCall, Callee: "set", Operator: "[]=", Left: &receiver, Args: []ir.Expr{left.Args[0], value}, TokenPos: left.TokenPos}, nil
 	}
 	field := strings.TrimPrefix(left.Callee, "__field:")
 	receiver := *left.Left
-	return ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}, FieldPos: left.FieldPos}, nil
+	return ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}, FieldPos: left.FieldPos, TokenPos: left.TokenPos}, nil
 }
 
 func (p *parser) parseSwitch(pos int) (ir.Instruction, error) {
@@ -1499,7 +1486,7 @@ func (p *parser) parseTernary() (ir.Expr, error) {
 		return ir.Expr{}, err
 	}
 	whenFalse.StartPos = whenFalseStart
-	return ir.Expr{Kind: ir.ExprCall, Callee: "__ternary", Args: []ir.Expr{condition, whenTrue, whenFalse}}, nil
+	return ir.Expr{Kind: ir.ExprCall, Callee: "__ternary", Args: []ir.Expr{condition, whenTrue, whenFalse}, TokenPos: condition.TokenPos}, nil
 }
 
 func (p *parser) parseNullCoalesce() (ir.Expr, error) {
@@ -1514,7 +1501,7 @@ func (p *parser) parseNullCoalesce() (ir.Expr, error) {
 			return ir.Expr{}, err
 		}
 		right.StartPos = rightStart
-		left = ir.Expr{Kind: ir.ExprCall, Callee: "__coalesce", Args: []ir.Expr{left, right}}
+		left = ir.Expr{Kind: ir.ExprCall, Callee: "__coalesce", Args: []ir.Expr{left, right}, TokenPos: left.TokenPos}
 	}
 	return left, nil
 }
@@ -1766,6 +1753,16 @@ func (p *parser) parseFactor() (ir.Expr, error) {
 }
 
 func (p *parser) parseUnary() (ir.Expr, error) {
+	start := int32(p.tokens[p.pos].pos)
+	expr, err := p.parseUnaryOperand()
+	if expr.TokenPos == 0 {
+		// A grouped operand keeps the first token inside its parentheses.
+		expr.TokenPos = start
+	}
+	return expr, err
+}
+
+func (p *parser) parseUnaryOperand() (ir.Expr, error) {
 	switch {
 	case p.match(tokenSymbol, "++") || p.match(tokenSymbol, "--"):
 		op := p.tokens[p.pos-1].text
@@ -1799,16 +1796,22 @@ func (p *parser) parseUnary() (ir.Expr, error) {
 		}
 		return ir.Expr{Kind: ir.ExprUnary, Operator: "+", Left: &expr}, nil
 	default:
+		start := int32(p.tokens[p.pos].pos)
 		expr, err := p.parsePrimary()
 		if err != nil {
 			return ir.Expr{}, err
+		}
+		if expr.TokenPos == 0 {
+			expr.TokenPos = start
 		}
 		return p.parsePostfix(expr)
 	}
 }
 
 func (p *parser) parsePostfix(expr ir.Expr) (ir.Expr, error) {
+	start := expr.TokenPos
 	for {
+		expr.TokenPos = start
 		if p.match(tokenSymbol, "[") {
 			index, err := p.parseExpression()
 			if err != nil {
@@ -1849,9 +1852,9 @@ func (p *parser) parsePostfix(expr ir.Expr) (ir.Expr, error) {
 			continue
 		}
 		if p.match(tokenSymbol, "++") || p.match(tokenSymbol, "--") {
-			op := p.tokens[p.pos-1].text
+			op := p.tokens[p.pos-1]
 			left := expr
-			expr = ir.Expr{Kind: ir.ExprCall, Callee: "__postfix:" + op, Left: &left}
+			expr = ir.Expr{Kind: ir.ExprCall, Callee: "__postfix:" + op.text, Left: &left, OperatorPos: int32(op.pos)}
 			continue
 		}
 		break
@@ -1907,6 +1910,7 @@ func (p *parser) parsePrimary() (ir.Expr, error) {
 			namePos = next.pos
 		}
 		if classLiteral, ok, err := p.parseClassLiteralSuffix(name); ok || err != nil {
+			classLiteral.NamePos = int32(tok.pos)
 			return classLiteral, err
 		}
 		if p.match(tokenSymbol, "(") {
@@ -1924,6 +1928,7 @@ func (p *parser) parsePrimary() (ir.Expr, error) {
 	case tokenSymbol:
 		if tok.text == "(" {
 			if expr, ok, err := p.parseCastExpression(); ok || err != nil {
+				expr.NamePos = int32(tok.pos)
 				return expr, err
 			}
 			expr, err := p.parseExpression()
@@ -2154,7 +2159,7 @@ func (p *parser) parseNewArgs() ([]ir.Expr, []ir.NamedArg, bool, error) {
 				if err != nil {
 					return nil, nil, false, err
 				}
-				expr = ir.Expr{Kind: ir.ExprCall, Callee: "__mapEntry", Args: []ir.Expr{expr, value}}
+				expr = ir.Expr{Kind: ir.ExprCall, Callee: "__mapEntry", Args: []ir.Expr{expr, value}, TokenPos: expr.TokenPos}
 			}
 			args = append(args, expr)
 			if p.match(tokenSymbol, "}") {
@@ -2198,7 +2203,7 @@ func (p *parser) parseSOQLLiteral(pos int) (ir.Expr, error) {
 					if isSOSL {
 						parts = compactSOSLWindowParts(parts)
 					}
-					text := strings.Join(parts, " ")
+					text := soql.LowerInlineBinds(strings.Join(parts, " "))
 					for _, part := range parts {
 						if strings.EqualFold(part, "FORMULA") {
 							if query, err := soql.Parse(text); err == nil && soql.ValidateFormulaVersion(query, p.apiVersion) != nil {
@@ -2339,7 +2344,7 @@ func (p *parser) operandStart() int32 {
 }
 
 func binary(op string, left, right ir.Expr) ir.Expr {
-	return ir.Expr{Kind: ir.ExprBinary, Operator: op, Left: &left, Right: &right}
+	return ir.Expr{Kind: ir.ExprBinary, Operator: op, Left: &left, Right: &right, TokenPos: left.TokenPos}
 }
 
 func (p *parser) isDeclarationStart() bool {

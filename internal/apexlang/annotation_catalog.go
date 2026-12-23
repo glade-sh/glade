@@ -18,7 +18,7 @@ type AnnotationSpec struct {
 }
 
 var annotations = []AnnotationSpec{
-	{Name: "AuraEnabled", Arguments: arguments(stringArguments("scope"), booleanArguments("cacheable"))},
+	{Name: "AuraEnabled", Arguments: arguments(stringArguments("scope"), booleanArguments("cacheable", "continuation"))},
 	{Name: "future", Arguments: arguments(booleanArguments("callout"))},
 	{Name: "InvocableMethod", Arguments: arguments(stringArguments("label", "description", "capabilityType", "category", "configurationEditor", "iconName"), booleanArguments("callout"))},
 	{Name: "InvocableVariable", Arguments: arguments(stringArguments("label", "description", "defaultValue", "placeholderText"), booleanArguments("required"))},

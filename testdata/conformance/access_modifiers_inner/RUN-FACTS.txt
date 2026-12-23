@@ -1,0 +1,10 @@
+Native Salesforce deploy diagnostics, captured 2026-12-23 on a disposable campaign scratch org.
+28 classes, one deployment per API with every class at that API: 50.0, 62.0, 67.0
+and 68.0. Every componentFailures row is kept; the rows are the same at all four.
+classes.txt: "=== modifiers <class>" and the source.
+rows.tsv: class, line, column, how many times the row repeats, problem text.
+A class without a row deploys.
+Subject: protected static fields and properties in classes that are neither
+virtual nor abstract; modifiers of members of inner classes; inner enums and
+inner interfaces with two access words.
+Synthetic code only; no org ids or usernames.

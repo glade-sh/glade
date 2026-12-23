@@ -250,7 +250,7 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" || (fault.verb != flowEmailActionVerb && fault.verb != flowApexActionVerb) {
 			detail = "CANNOT_EXECUTE_FLOW_TRIGGER: " + detail
 		}
-		message := processFailureMessage(rule, detail+"\n"+errorID)
+		message := processFailureMessage(rule, unhandledFlowActionText(detail)+errorID)
 		cause := dmlErrorf(fault.code, nil, "%s", message)
 		return &flowCoreRecordCreateFailure{cause: cause, saved: true}, true
 	}
@@ -269,6 +269,13 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 	}
 	message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+detail+errorID)
 	return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: fault.savedRowFailure(), triggerException: fault.triggerException}, true
+}
+
+// Unhandled action diagnostics occupy a full line in the enclosing
+// failure. A fault connector still receives the bare action detail.
+// NATIVE unhandled-apex-action internal/apextest/testdata/conformance/automation_residual_paths/org.tsv:778-780 istest 68.0
+func unhandledFlowActionText(detail string) string {
+	return detail + "\n"
 }
 
 // FlowUnhandledDetail is the FlowException message that Flow.Interview.start

@@ -22,7 +22,9 @@ func TestAdjacentVersionEvidenceDiagnosticFallback(t *testing.T) {
 	cases := []fallbackCase{
 		{"scope_captured", "54.0", "@IsTest private class Probe", scope, "Annotation property, scope on AuraEnabled, must be in version 55 or higher", true},
 		{"scope_captured_53", "53.0", "@IsTest private class Probe", scope, "Annotation property, scope on AuraEnabled, must be in version 55 or higher", true},
-		{"scope_ordinary_class", "54.0", "public class Probe", scope, "Annotation property, scope on AuraEnabled, must be in version 55 or higher", false},
+		// NATIVE internal/sema/testdata/conformance/aura-scope-ordinary-class/org.tsv:2-6:
+		// an ordinary top-level class reports the version message at 50.0-54.0.
+		{"scope_ordinary_class", "54.0", "public class Probe", scope, "Annotation property, scope on AuraEnabled, must be in version 55 or higher", true},
 		{"overload_captured", "55.0", "@IsTest private class Probe", overload, "Overload of AuraEnabled method: ping overload is not permitted", true},
 		{"overload_captured_56", "56.0", "@IsTest private class Probe", overload, "Overload of AuraEnabled method: ping overload is not permitted", true},
 		{"overload_captured_class", "55.0", "public class Probe", overload, "Overload of AuraEnabled method: ping overload is not permitted", true},

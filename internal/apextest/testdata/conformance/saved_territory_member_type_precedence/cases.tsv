@@ -1,0 +1,3 @@
+id	route	source	apis
+MemberTypePrecedenceValues	istest	MemberTypePrecedenceValues.apex	62.0 67.0 68.0
+MemberTypeLookupPair	istest	MemberTypeLookupPair.apex	62.0 67.0 68.0

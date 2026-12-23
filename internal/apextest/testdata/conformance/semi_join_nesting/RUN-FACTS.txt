@@ -1,0 +1,8 @@
+source: native compatibility grid, 2026-11-26 (UTC) capture, one Metadata API deploy per probe and API
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+route: deploy (the deploy failed; success=false; no test ran)
+probes: three grid probes (column probe) whose deploys carry the same two classes
+classes: q3semijoin/queryreject/Q3QueryNested62.cls and Q3QueryNested67.cls, unchanged; both are in each deploy
+rows: only the component failures of those two classes; failures of other classes in the same deploys belong to other behaviors and are not kept
+fields: line and column are the deploy failure position of the class; problem is the native problem text with newlines written as \n
+scrub: no record ids, org ids, usernames or hosts appear in the kept fields

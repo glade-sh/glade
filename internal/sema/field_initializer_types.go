@@ -2,13 +2,13 @@ package sema
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -32,6 +32,9 @@ func (a *Analyzer) checkFieldInitializerTypes(index typesys.Index, model *semaTy
 				if semaSourceUnitHasDuplicate(model, typ) {
 					fieldModel = semaModelWithCurrentType(model, typ)
 				}
+				if fieldModel.answers == nil {
+					fieldModel.answers = &semaNameAnswers{}
+				}
 				fieldModel = paginationDeclarationView(fieldModel, &index, typ)
 			}
 			declaration, offset, ok := memberSource(source, member.Range)
@@ -45,19 +48,29 @@ func (a *Analyzer) checkFieldInitializerTypes(index typesys.Index, model *semaTy
 			}
 			afterEquals := declaration[equals+1:]
 			initializer := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(afterEquals), ";"))
-			if d, rejected := semaStaticFieldSelfReference(typ, member, initializer); rejected {
-				diagnostics = append(diagnostics, d)
-				continue
-			}
 			const returnPrefix = "return "
 			program, err := vm.CompileAnonymous(returnPrefix + initializer + ";")
 			if err != nil || len(program.Instructions) != 1 || program.Instructions[0].Op != ir.OpReturn {
 				continue
 			}
-			scope := newIRSemaScope(semaBodyBaseScope(typ, member, fieldModel))
+			if _, hidden := a.nestedTypeVisibilityMessage(fieldModel, typ, member.Type); hidden {
+				continue
+			}
+			base := semaBodyBaseScope(typ, member, fieldModel)
+			a.hideVariableTypes(typ, member, base, fieldModel)
+			scope := newIRSemaScope(base)
 			expr := program.Instructions[0].Expr
+			initializerStart := offset + equals + 1 + strings.Index(afterEquals, initializer)
+			rows := a.hiddenInitializerReferences(typ, member, expr, &scope, len(returnPrefix), initializerStart-len(returnPrefix), source, fieldModel)
+			if rows = withoutPlatformInitializerErrors(rows, typ.EffectiveAPIVersion, fieldModel); len(rows) > 0 {
+				diagnostics = append(diagnostics, rows...)
+				continue
+			}
+			if d, rejected := semaForwardReferenceInExpr(typ, member, expr, scope, fieldModel, offset+equals+1, source); rejected {
+				diagnostics = append(diagnostics, d)
+				continue
+			}
 			if apexversion.Before(typ.EffectiveAPIVersion, StringJoinSetMinAPI) {
-				initializerStart := offset + equals + 1 + strings.Index(afterEquals, initializer)
 				// Map the synthetic return's expression positions back to the declaration.
 				diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, expr, scope, initializerStart-len(returnPrefix), source, fieldModel)
 			}
@@ -95,20 +108,81 @@ func (a *Analyzer) checkIRFieldInitializerStringJoins(diagnostics []diagnostic.D
 	return diagnostics
 }
 
-var semaStaticFieldMemberAccess = regexp.MustCompile(`^([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*[A-Za-z_][A-Za-z0-9_]*$`)
-
-// Native inner_type_shapes field_enum_collision (API 62/67): in
-// "static Level level = Level.LOW" the head name binds to the field being
-// declared, not to the same-spelled type, and the read is rejected.
-func semaStaticFieldSelfReference(typ typesys.TypeSymbol, member typesys.MemberSymbol, initializer string) (diagnostic.Diagnostic, bool) {
-	if !hasModifier(member.Modifiers, "static") {
+// semaForwardReference rejects a name whose first part is a field of the same
+// class that is not yet declared, in an initializer block or a field's
+// initializer; a field is not yet declared in its own initializer. A field wins
+// over a type of the same name (Account.Name with a later field account), but
+// not over a class literal. The receiver of a method call and a name qualified
+// by this or the class are allowed, and methods, accessors and constructors are not affected.
+// NATIVE internal/apextest/testdata/conformance/increment-final-fields/org.tsv (Un*, Uf*, Ug*, Uh*, Ui*)
+func semaForwardReference(typ typesys.TypeSymbol, member typesys.MemberSymbol, name string, scope irSemaScope, model *semaTypeMemberView, start int, source string) (diagnostic.Diagnostic, bool) {
+	if member.Kind != apexast.DeclarationInitializer && member.Kind != apexast.DeclarationField {
 		return diagnostic.Diagnostic{}, false
 	}
-	match := semaStaticFieldMemberAccess.FindStringSubmatch(initializer)
-	if match == nil || !strings.EqualFold(match[1], member.Name) {
+	head, _, _ := strings.Cut(name, ".")
+	head = strings.TrimSpace(strings.TrimSuffix(head, "?"))
+	if scope.hasNonFieldBinding(head) || strings.HasSuffix(strings.ToLower(name), ".class") {
 		return diagnostic.Diagnostic{}, false
 	}
-	d := declarationContractDiagnostic(typ, member.Range, fmt.Sprintf("static field %q reads itself in its initializer", member.Name))
-	d.NativeMessage = "Illegal forward reference: " + member.Name
+	field, ok := semaResolveField(model, typ.Name, head, make(map[string]bool))
+	if !ok || !strings.EqualFold(field.owner, typ.Name) {
+		return diagnostic.Diagnostic{}, false
+	}
+	if hasModifier(member.Modifiers, "static") && !hasModifier(field.member.Modifiers, "static") {
+		return diagnostic.Diagnostic{}, false // Static code does not see an instance field.
+	}
+	own := member.Kind == apexast.DeclarationField && strings.EqualFold(field.member.Name, member.Name)
+	if !own && field.member.Range.Start.Offset <= member.Range.Start.Offset {
+		return diagnostic.Diagnostic{}, false
+	}
+	d := declarationContractDiagnostic(typ, *semaRange(source, start, start+max(1, len(head))), fmt.Sprintf("field %q is used before its declaration", field.member.Name))
+	d.NativeMessage = "Illegal forward reference: " + field.member.Name
 	return d, true
+}
+
+// semaForwardReferenceInQuery checks the bind expressions of an inline query.
+func semaForwardReferenceInQuery(typ typesys.TypeSymbol, member typesys.MemberSymbol, query string, scope irSemaScope, model *semaTypeMemberView, start int, source string) (diagnostic.Diagnostic, bool) {
+	if member.Kind != apexast.DeclarationInitializer && member.Kind != apexast.DeclarationField {
+		return diagnostic.Diagnostic{}, false
+	}
+	binds, err := soql.InlineBindExpressions(query)
+	if err != nil {
+		return diagnostic.Diagnostic{}, false
+	}
+	for _, bind := range binds {
+		expr, err := vm.CompileSOQLBindExpression(bind.Text)
+		if err != nil {
+			continue
+		}
+		if d, rejected := semaForwardReferenceInExpr(typ, member, expr, scope, model, start, source); rejected {
+			return d, true
+		}
+	}
+	return diagnostic.Diagnostic{}, false
+}
+
+func semaForwardReferenceInExpr(typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, model *semaTypeMemberView, start int, source string) (diagnostic.Diagnostic, bool) {
+	switch expr.Kind {
+	case ir.ExprVariable:
+		return semaForwardReference(typ, member, expr.Name, scope, model, start, source)
+	case ir.ExprSOQL:
+		return semaForwardReferenceInQuery(typ, member, expr.Value, scope, model, start, source)
+	}
+	operands := append([]ir.Expr(nil), expr.Args...)
+	if expr.Left != nil {
+		operands = append(operands, *expr.Left)
+	}
+	// The right side of instanceof is a type name.
+	if expr.Right != nil && !strings.EqualFold(expr.Operator, "instanceof") {
+		operands = append(operands, *expr.Right)
+	}
+	for _, arg := range expr.NamedArgs {
+		operands = append(operands, arg.Expr)
+	}
+	for _, operand := range operands {
+		if d, rejected := semaForwardReferenceInExpr(typ, member, operand, scope, model, start, source); rejected {
+			return d, true
+		}
+	}
+	return diagnostic.Diagnostic{}, false
 }

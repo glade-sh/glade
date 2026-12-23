@@ -1,0 +1,12 @@
+capture: packaged-reference-errors
+source: native deployment receipts (componentFailures with line, column and problem text)
+captured: 2026-11-25
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+route: deploy (one deployment per project per API; every class at that API)
+org: Developer scratch org, empty namespace, no installed package
+projects: own (10 classes), provider (36 classes)
+rows: 1102; the receipts are identical at every listed API apart from the api column
+count: every row is one failure; a receipt that lists the same failure twice would show count 2
+names: class, member and qualifier names are synthetic. Each was renamed to a name of the same length, so every line and column is the one the org reported
+qualifier: pkgabsent1 is a namespace the org does not know
+excluded: the deployments also held classes whose failures are other behaviors ("Type is not visible" positions, member and parameter declaration positions, custom-object types, constructor-signature failures). Those classes and their rows are left out; no kept class references them, and the receipts list failures per component

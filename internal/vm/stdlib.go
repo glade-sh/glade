@@ -56,19 +56,6 @@ func (vm *VM) callStdlibMember(receiver Value, method string, args []Value, capt
 			method = canonicalStdlibMemberName(method, "hasNext", "next")
 			return callIteratorMember(receiver, method, args)
 		}
-		// The Long members reject an object held by a Long-typed local
-		// (final_collection_increment result form).
-		// NATIVE format on the receiver throws a catchable Illegal arguments
-		// g2p_final_collection_increment/org.tsv:162 anonymous 50.0
-		if objectHeldAsLong(receiver) {
-			switch canonicalStdlibMemberName(method, "format", "intValue", "longValue", "decimalValue") {
-			case "format", "intValue", "longValue", "decimalValue":
-				exception := Object("System.UnexpectedException")
-				exception.Fields["message"] = String("Illegal arguments")
-				exception.exceptionFlags |= exceptionCatchableUnexpected
-				return Null, receiver, false, true, &apexThrowError{value: exception}
-			}
-		}
 		return Null, receiver, false, false, nil
 	default:
 		return Null, receiver, false, false, nil
@@ -626,6 +613,12 @@ func (vm *VM) stringJoin(args []Value, result *Result) (Value, error) {
 		}
 		if strings.EqualFold(elementType, "Id") && item.Kind == ValueString {
 			parts = append(parts, displayIDText(item.Text))
+			continue
+		}
+		if text, ok, err := vm.joinedJavaText(item, result); err != nil {
+			return Null, err
+		} else if ok {
+			parts = append(parts, text)
 			continue
 		}
 		parts = append(parts, item.String())
@@ -4495,6 +4488,9 @@ func (vm *VM) callIdMember(receiver Value, method string, args []Value) (Value, 
 		}
 		// An opaque Id may be valid without identifying an available object.
 		objectName, ok := vm.sObjectNameForID(idText)
+		if !ok && vm.outboundTemplateStockPrefixID(idText) {
+			objectName, ok = "OutboundEngagementTmplView", true
+		}
 		if !ok {
 			return Null, true, newExceptionError("System.SObjectException", "Cannot locate Apex Type for ID: "+displayIDText(idText))
 		}

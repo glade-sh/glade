@@ -16,6 +16,7 @@ var nativeRestrictedPicklistFields = map[string]map[string]bool{
 	"order":               {"status": true, "billinggeocodeaccuracy": true},
 	"quote":               {"billinggeocodeaccuracy": true},
 	"maintenanceworkrule": {"type": true},
+	"timesheetentry":      {"category": true}, // standard_catalog_additions, API 61-68
 	"contentversion":      {"sharingoption": true, "sharingprivacy": true},
 }
 

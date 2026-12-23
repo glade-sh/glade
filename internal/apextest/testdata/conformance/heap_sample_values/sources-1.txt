@@ -1,0 +1,333 @@
+-- T6Pa --
+@isTest private class T6Pa {
+ @isTest static void s0(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s1(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s2(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s3(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s4(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);List<ObjectPermissions> perms=[SELECT SobjectType,PermissionsCreate FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='Nope__c'];List<Object> profileRows=new List<Object>();for(ObjectPermissions p:perms){profileRows.add(p.SobjectType);}out.put('rows',profileRows);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s5(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);List<ObjectPermissions> perms=[SELECT SobjectType,PermissionsCreate FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='Nope__c'];List<Object> profileRows=new List<Object>();for(ObjectPermissions p:perms){profileRows.add(p.SobjectType);}out.put('rows',profileRows);String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s6(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);List<ObjectPermissions> perms=[SELECT SobjectType,PermissionsCreate FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='Nope__c'];List<Object> profileRows=new List<Object>();for(ObjectPermissions p:perms){profileRows.add(p.SobjectType);}out.put('rows',profileRows);String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-t6-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s7(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);List<ObjectPermissions> perms=[SELECT SobjectType,PermissionsCreate FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='Nope__c'];List<Object> profileRows=new List<Object>();for(ObjectPermissions p:perms){profileRows.add(p.SobjectType);}out.put('rows',profileRows);String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-t6-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);insert actor;System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s8(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);List<ObjectPermissions> perms=[SELECT SobjectType,PermissionsCreate FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='Nope__c'];List<Object> profileRows=new List<Object>();for(ObjectPermissions p:perms){profileRows.add(p.SobjectType);}out.put('rows',profileRows);String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-t6-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);insert actor;List<PermissionSetAssignment> asg=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s9(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);List<ObjectPermissions> perms=[SELECT SobjectType,PermissionsCreate FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='Nope__c'];List<Object> profileRows=new List<Object>();for(ObjectPermissions p:perms){profileRows.add(p.SobjectType);}out.put('rows',profileRows);String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-t6-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);insert actor;List<PermissionSetAssignment> asg=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];Integer g=0;Integer dc=0;List<Object> ar=new List<Object>();for(PermissionSetAssignment a:asg){ar.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});if(a.PermissionSetGroupId==null){g++;}else{dc++;}}out.put('ar',ar);out.put('g',g);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void s10(){Map<String,Object> out=new Map<String,Object>{'schema'=>'muting','t'=>true};Profile standard=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];out.put('ps',profileSet.Id);List<ObjectPermissions> perms=[SELECT SobjectType,PermissionsCreate FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='Nope__c'];List<Object> profileRows=new List<Object>();for(ObjectPermissions p:perms){profileRows.add(p.SobjectType);}out.put('rows',profileRows);String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-t6-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);insert actor;List<PermissionSetAssignment> asg=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];Integer g=0;Integer dc=0;List<Object> ar=new List<Object>();for(PermissionSetAssignment a:asg){ar.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});if(a.PermissionSetGroupId==null){g++;}else{dc++;}}out.put('ar',ar);out.put('g',g);System.runAs(actor){Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('Account').getDescribe();out.put('u',d.isUpdateable());out.put('pid',UserInfo.getProfileId());}System.assert(false,'H|'+Limits.getHeapSize());}
+}
+-- T6Qa --
+@isTest private class T6Qa {
+ @isTest static void b0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b1(){{String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b1u(){String s='x'.repeat(100);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b2(){{String s='x'.repeat(100);}{String t='y'.repeat(50);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b3(){{String s='x'.repeat(100);}{String t;}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b4(){{String s='x'.repeat(100);}{Integer i=5;}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b5(){if(true){String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b6(){for(Integer i=0;i<1;i++){String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b7(){{String s='x'.repeat(100);String u='z'.repeat(30);}{String t='y'.repeat(50);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b8(){{{String s='x'.repeat(100);}String t='y'.repeat(50);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b9(){{String s='x'.repeat(100);}String t='y'.repeat(50);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b10(){try{String s='x'.repeat(100);}finally{}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b12(){Integer k=0;while(k<1){k++;String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b13(){for(String s:new List<String>{'x'.repeat(100)}){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b13i(){for(String q:new List<String>{'a'}){String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b14(){{String s='x'.repeat(100);s=null;}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b15(){User me=new User(Id=UserInfo.getUserId());System.runAs(me){String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b15n(){User me=new User(Id=UserInfo.getUserId());System.runAs(me){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b17(){{String t='y'.repeat(50);}{String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b18(){Integer k=0;do{k++;String s='x'.repeat(100);}while(k<1);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b19(){{String s='x'.repeat(100);}{String t='y'.repeat(50);}{String u='z'.repeat(30);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b20(){{String s='x'.repeat(100);}{String t='y'.repeat(50);String u='z'.repeat(30);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b21(){{String s='x'.repeat(100);}String t;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b22(){for(Integer i=0;i<1;i++){String s='x'.repeat(100);}for(Integer j=0;j<1;j++){String t='y'.repeat(50);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b23(){if(true){String s='x'.repeat(100);}else{String t='y'.repeat(50);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Qc --
+@isTest private class T6Qc {
+ @isTest static void d0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d1(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d2(){Schema.getGlobalDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d3(){Schema.SObjectType t=Schema.getGlobalDescribe().get('Account');Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d5(){Schema.SObjectType t=Account.SObjectType;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d6(){Schema.DescribeFieldResult f=Account.Name.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d7(){Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('Account').getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d8(){Boolean b=Account.SObjectType.getDescribe().isUpdateable();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d9(){Schema.SObjectField f=Account.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d10(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();Schema.DescribeSObjectResult e=Contact.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d11(){Schema.DescribeSObjectResult d=Schema.SObjectType.Account;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d12(){String i=UserInfo.getProfileId();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d13(){Id i=UserInfo.getProfileId();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d14(){Map<String,Object> o=new Map<String,Object>();o.put('u',Account.SObjectType.getDescribe().isUpdateable());Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Qd --
+@isTest private class T6Qd {
+ @isTest static void e1(){System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void e2(){Map<String,Object> o=new Map<String,Object>();o.put('l',new Map<String,Object>{'q'=>Limits.getQueries(),'h'=>Limits.getHeapSize()});System.assert(false,'H|'+((Map<String,Object>)o.get('l')).get('h'));}
+ @isTest static void e3(){Map<String,Object> o=new Map<String,Object>{'l'=>1};o.put('l',new Map<String,Object>{'h'=>Limits.getHeapSize(),'q'=>Limits.getQueries()});System.assert(false,'H|'+((Map<String,Object>)o.get('l')).get('h'));}
+ @isTest static void e4(){List<Object> o=new List<Object>{Limits.getHeapSize()};System.assert(false,'H|'+o[0]);}
+ @isTest static void e5(){String z='abc'+Limits.getHeapSize();System.assert(false,'H|'+z.substring(3));}
+}
+-- T6Ra --
+@isTest private class T6Ra {
+ @isTest static void b0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b1(){{String s='x'.repeat(100);}{String s='y'.repeat(50);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b2(){for(Integer i=0;i<2;i++){if(i==0){String s='x'.repeat(100);}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b3(){for(Integer i=0;i<2;i++){String s='x'.repeat(100-50*i);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b4(){for(Integer i=0;i<2;i++){String s;if(i==0)s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b5(){User me=new User(Id=UserInfo.getUserId());Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b6(){User me=new User(Id=UserInfo.getUserId());System.runAs(me){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b7(){User me=new User(Id=UserInfo.getUserId());System.runAs(me){}System.runAs(me){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b8(){System.runAs(new User(Id=UserInfo.getUserId())){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void b9(){UserInfo.getUserId();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s1(){List<String> l=new List<String>{'abc'};{List<String> k=l;k.add('defg');}l.add('hijkl');Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s2(){{List<String> k=new List<String>{'abc'};k.add('defg');}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s3(){switch on 1{when 1{String s='x'.repeat(100);}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s4(){Integer i;{i=5;String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s5(){for(Integer i:new List<Integer>{1,2}){Integer q=i;}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s6(){{Long q=5L;}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s7(){{Set<String> q=new Set<String>{'abc'};}{Map<String,String> q=new Map<String,String>{'a'=>'bcd'};}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s8(){for(Account a:[SELECT Id FROM Account]){String s='x'.repeat(100);}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void s9(){for(Profile a:[SELECT Id FROM Profile LIMIT 2]){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Rb --
+@isTest private class T6Rb {
+ @isTest static void r0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r1(){User p=[SELECT Id,Profile.Name FROM User WHERE Alias='autoproc' LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r2(){User p=[SELECT Id,Profile.UserLicense.Name FROM User WHERE Profile.Name='System Administrator' LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r3(){User p=[SELECT Id,Manager.Name FROM User WHERE Profile.Name='System Administrator' LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r4(){Profile p=[SELECT Id,UserLicense.Id FROM Profile WHERE Name='Standard User'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r5(){Profile p=[SELECT Id,UserLicenseId,UserLicense.Name FROM Profile WHERE Name='Standard User'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r6(){Account p=new Account(Name='abc');insert p;p=[SELECT Id,(SELECT Id FROM Contacts) FROM Account];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r7(){Account p=new Account(Name='abc');insert p;insert new Contact(LastName='q',AccountId=p.Id);p=[SELECT Id,(SELECT Id FROM Contacts) FROM Account];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r8(){Account p=new Account(Name='abc');insert p;p=[SELECT Id FROM Account];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r9(){Account p=new Account(Name='abc');insert p;Contact q=new Contact(LastName='q',AccountId=p.Id);insert q;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r10(){Account p=new Account(Name='abc');insert p;p.Name='defgh';update p;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r11(){Account p=new Account(Name='abc');insert p;Contact q=new Contact(LastName='q',AccountId=p.Id);insert q;q=[SELECT Id,Account.Name FROM Contact];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r12(){Account p=new Account(Name='abc');insert p;Contact q=new Contact(LastName='q',AccountId=p.Id);insert q;q=[SELECT Id,Account.Name,Account.Phone FROM Contact];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r13(){Profile p=[SELECT Id,UserLicense.Name FROM Profile WHERE Name='Standard User'];String z=p.UserLicense.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r14(){Profile p=[SELECT Id FROM Profile WHERE Name='Standard User'];Id z=p.Id;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r15(){Profile p=[SELECT Id FROM Profile WHERE Name='Standard User'];String z=p.Id;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r16(){List<Profile> p=[SELECT Id,UserLicense.Name FROM Profile WHERE UserLicense.Name='Salesforce' LIMIT 2];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r17(){Account p=new Account(Name='abc',AnnualRevenue=12.5,NumberOfEmployees=4);insert p;p=[SELECT AnnualRevenue,NumberOfEmployees,CreatedDate FROM Account];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r18(){AggregateResult[] p=[SELECT COUNT(Id) c FROM Profile];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Rc --
+@isTest private class T6Rc {
+ @isTest static void d0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d1(){Schema.DescribeSObjectResult d=User.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d2(){Schema.DescribeSObjectResult d=OpportunityLineItem.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d3(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();Schema.DescribeSObjectResult e=Account.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d4(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();Schema.DescribeSObjectResult e=d;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d5(){Schema.DescribeFieldResult f=Account.Phone.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d6(){Schema.DescribeFieldResult f=Account.NumberOfEmployees.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d7(){Schema.DescribeFieldResult f=OpportunityLineItem.Description.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d8(){Schema.DescribeFieldResult f=Account.Name.getDescribe();Schema.DescribeFieldResult g=Account.Name.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d9(){Schema.DescribeFieldResult f=Account.Name.getDescribe();Schema.DescribeFieldResult g=Account.Phone.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d10(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();Schema.DescribeFieldResult f=Account.Name.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d11(){Map<String,Schema.SObjectField> m=Account.SObjectType.getDescribe().fields.getMap();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d12(){Map<String,Schema.SObjectType> m=new Map<String,Schema.SObjectType>{'abc'=>Account.SObjectType};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d13(){List<Schema.SObjectType> m=new List<Schema.SObjectType>{Account.SObjectType,Contact.SObjectType};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d14(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();String x=d.getName();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d15(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();String x=d.getLabel();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d16(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();d.isUpdateable();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d17(){Schema.PicklistEntry p=Account.Industry.getDescribe().getPicklistValues()[0];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d18(){List<Schema.PicklistEntry> p=Account.Industry.getDescribe().getPicklistValues();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d19(){List<Schema.RecordTypeInfo> p=Account.SObjectType.getDescribe().getRecordTypeInfos();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d20(){{Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void g2(){Map<String,Schema.SObjectField> m=Account.SObjectType.getDescribe().fields.getMap();Integer n=Limits.getHeapSize();Integer k=0;for(String q:m.keySet())k+=q.length();System.assert(false,'H|'+n+'|'+m.size()+'|'+k);}
+ @isTest static void g3(){List<Schema.PicklistEntry> m=Account.Industry.getDescribe().getPicklistValues();Integer n=Limits.getHeapSize();Integer k=0;for(Schema.PicklistEntry q:m)k+=q.getLabel().length()+q.getValue().length();System.assert(false,'H|'+n+'|'+m.size()+'|'+k);}
+}
+-- T6Sa --
+@isTest private class T6Sa {
+ class OwnException extends Exception {}
+ @isTest static void c0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c1(){UserLicense p=[SELECT Id FROM UserLicense LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c2(){UserLicense p=[SELECT Id,Name FROM UserLicense WHERE Name='Salesforce'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c3(){Contact q=new Contact(LastName='q');insert q;q=[SELECT Id,Account.Name FROM Contact];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c4(){Contact q=new Contact(LastName='q');insert q;q=[SELECT Id,ReportsTo.Name FROM Contact];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c5(){PermissionSetAssignment p=[SELECT Id,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE PermissionSet.IsOwnedByProfile=true LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c6(){PermissionSetAssignment p=[SELECT Id,PermissionSetGroup.DeveloperName FROM PermissionSetAssignment WHERE PermissionSet.IsOwnedByProfile=true LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c7(){PermissionSet p=[SELECT Id,Profile.Name FROM PermissionSet WHERE Profile.Name='Standard User'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c8(){PermissionSet p=[SELECT Id,License.Name FROM PermissionSet WHERE Profile.Name='Standard User'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c11(){insert new Account(Name='abc');Account a=[SELECT Id,Owner.Profile.Name FROM Account];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c12(){User u=[SELECT Id,UserRole.Name FROM User WHERE Alias='autoproc'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c13(){User u=[SELECT Id,Profile.Name FROM User WHERE Profile.Name='System Administrator' LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c17(){Profile p=[SELECT UserLicense.Name FROM Profile WHERE Name='Standard User'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c18(){PermissionSetAssignment p=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE PermissionSet.IsOwnedByProfile=true LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c19(){List<PermissionSetAssignment> p=[SELECT Id FROM PermissionSetAssignment LIMIT 1];for(PermissionSetAssignment a:p){Id z=a.Id;}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Sc --
+@isTest private class T6Sc {
+ class OwnException extends Exception {}
+ @isTest static void c0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c1(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c2(){Schema.DescribeSObjectResult d=OpportunityContactRole.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c3(){Schema.DescribeSObjectResult d=ContentVersion.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c4(){Schema.DescribeSObjectResult d=PermissionSetGroup.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c5(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();Boolean b=d.isUpdateable();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c6(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();d.isUpdateable();d.isDeletable();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c7(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();d.isUpdateable();d.isUpdateable();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c8(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();String s=d.getName();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c9(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();d.getName();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c10(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();d.getLabel();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c11(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();d.getLabelPlural();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c12(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();d.getKeyPrefix();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c13(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();String s=d.getKeyPrefix();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c14(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();d.getSObjectType();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c15(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();{Boolean b=d.isCreateable();}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c16(){Map<String,Object> o=new Map<String,Object>();Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();o.put('u',d.isUpdateable());o.put('d',d.isDeletable());Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c17(){T6Thing__c.SObjectType.getDescribe().isUpdateable();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c18(){Schema.DescribeFieldResult f=Account.Name.getDescribe();f.isUpdateable();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c19(){Schema.DescribeFieldResult f=T6Thing__c.Name.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c20(){Schema.DescribeFieldResult f=Account.Id.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c21(){Schema.DescribeFieldResult f=Account.OwnerId.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c22(){Schema.DescribeFieldResult f=Account.Industry.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c23(){Schema.DescribeFieldResult f=Account.AnnualRevenue.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c24(){Schema.DescribeFieldResult f=Account.CreatedDate.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c25(){Schema.DescribeFieldResult f=Contact.LastName.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c26(){Schema.DescribeFieldResult f=Contact.DoNotCall.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Td --
+@isTest private class T6Td {
+ static Integer rd(){return Limits.getHeapSize();}
+ static Integer rs(String a){return Limits.getHeapSize();}
+ static void thr(){throw new IllegalArgumentException('abc');}
+ static Integer two(String a,Integer b){return b;}
+ @isTest static void c0(){Integer n=rd();System.assert(false,'H|'+n);}
+ @isTest static void c1(){{String s='x'.repeat(100);}Integer n=rd();System.assert(false,'H|'+n);}
+ @isTest static void c3(){Profile p=[SELECT Id,Name FROM Profile WHERE Name='Standard User'];Integer n=rd();System.assert(false,'H|'+n);}
+ @isTest static void c5(){Integer n=two('abcdef',Limits.getHeapSize());System.assert(false,'H|'+n);}
+ @isTest static void c6(){String z='x'.repeat(50);Integer n=two(z,Limits.getHeapSize());System.assert(false,'H|'+n);}
+ @isTest static void c7(){Integer n=two('x'.repeat(50),Limits.getHeapSize());System.assert(false,'H|'+n);}
+ @isTest static void c8(){Integer n=1+Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c9(){Integer k=5;Integer n=k+Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c10(){Map<String,Object> m=new Map<String,Object>();m.put('abcdef',Limits.getHeapSize());System.assert(false,'H|'+m.get('abcdef'));}
+ @isTest static void c11(){List<Integer> m=new List<Integer>{7,Limits.getHeapSize()};System.assert(false,'H|'+m[1]);}
+ @isTest static void c12(){Integer n;if(Limits.getHeapSize()>0){n=Limits.getHeapSize();}System.assert(false,'H|'+n);}
+ @isTest static void c13(){Boolean b=5<Limits.getHeapSize();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c14(){Integer n=Limits.getHeapSize();n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c15(){System.assertEquals('abc','H|'+Limits.getHeapSize());}
+ @isTest static void c17(){String z=String.valueOf(Limits.getHeapSize());System.assert(false,'H|'+z);}
+ @isTest static void c18(){switch on 'abc'{when 'abc'{Integer k=1;}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c19(){String w='x'.repeat(40);switch on w{when 'abc'{Integer k=1;}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c20(){SObject w=new Account(Name='abc');switch on w{when Account a{Integer k=1;}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c21(){for(Integer q=0;q<3;q++){Integer k=1;if(q==1)break;}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c22(){User u=new User(Id=UserInfo.getUserId());System.runAs(u){String s='x'.repeat(100);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}}
+ @isTest static void c23(){Integer n;Test.startTest();{String s='x'.repeat(100);}Test.stopTest();n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c24(){for(Profile a:[SELECT Id FROM Profile LIMIT 2]){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}}
+ @isTest static void c25(){for(List<Profile> a:[SELECT Id FROM Profile LIMIT 2]){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}}
+ @isTest static void c26(){for(List<Profile> a:[SELECT Id FROM Profile LIMIT 2]){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c27(){for(Profile a:[SELECT Id FROM Profile LIMIT 2]){}for(Profile b:[SELECT Id FROM Profile LIMIT 2]){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c28(){for(Integer i=0;i<2;i++){for(Profile a:[SELECT Id FROM Profile LIMIT 2]){}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c29(){List<Profile> l=[SELECT Id FROM Profile LIMIT 2];for(Profile a:l){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c30(){for(Integer i=0;i<2;i++){try{}finally{}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c31(){User u=new User(Id=UserInfo.getUserId());for(Integer i=0;i<2;i++){System.runAs(u){}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c32(){User u=new User(Id=UserInfo.getUserId());System.runAs(u){System.runAs(u){}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c35(){for(Integer i=0;i<2;i++){Profile p=[SELECT Id FROM Profile WHERE Name='Standard User'];}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c36(){Schema.DescribeSObjectResult d;for(Integer i=0;i<2;i++){d=Account.SObjectType.getDescribe();d.isUpdateable();}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c37(){User u=[SELECT Id FROM User WHERE Id=:UserInfo.getUserId()];System.runAs(u){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c38(){User u=new User(Alias='abc',LastName='q',ProfileId=UserInfo.getProfileId(),Username='t6abc@example.invalid',Email='a@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US');System.runAs(u){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c39(){switch on 5{when 1{}when else{}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c40(){String w='abcd';switch on w{when 'abc'{}when else{}}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c41(){Integer q;try{q=[SELECT COUNT() FROM Profile];String s='x'.repeat(10);}catch(Exception e){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Ua --
+@isTest private class T6Ua {
+ @isTest static void c0(){Schema.DescribeSObjectResult d;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c1(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c2(){Schema.DescribeSObjectResult d=Case.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c3(){Schema.DescribeSObjectResult d=Lead.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c4(){Schema.DescribeSObjectResult d=Contact.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c5(){Schema.DescribeSObjectResult d=OpportunityContactRole.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c6(){Schema.DescribeSObjectResult d=ContentVersion.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c7(){Schema.DescribeSObjectResult d=PermissionSetGroup.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c8(){Schema.DescribeSObjectResult d=PermissionSet.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c9(){Schema.DescribeSObjectResult d=PermissionSetAssignment.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c10(){Schema.DescribeSObjectResult d=Profile.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c11(){Schema.DescribeSObjectResult d=UserLicense.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c12(){Schema.DescribeSObjectResult d=Group.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c13(){Schema.DescribeSObjectResult d=GroupMember.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c14(){Schema.DescribeSObjectResult d=ContentDocument.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c15(){Schema.DescribeSObjectResult d=ContentDocumentLink.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c16(){Schema.DescribeSObjectResult d=CampaignMember.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c17(){Schema.DescribeSObjectResult d=Product2.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c18(){Schema.DescribeSObjectResult d=Pricebook2.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c19(){Schema.DescribeSObjectResult d=PricebookEntry.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c20(){Schema.DescribeSObjectResult d=Task.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c21(){Schema.DescribeSObjectResult d=Attachment.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c22(){Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('ObjectPermissions').getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c23(){Schema.DescribeSObjectResult d=User.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c24(){Schema.DescribeSObjectResult d=T6Thing__c.SObjectType.getDescribe();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r2(){User p=[SELECT Profile.Id FROM User WHERE Id=:UserInfo.getUserId()];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r3(){User p=[SELECT Id,ProfileId FROM User WHERE Id=:UserInfo.getUserId()];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r4(){PermissionSetGroup g=new PermissionSetGroup(DeveloperName='T6grp',MasterLabel='T6grp');insert g;insert new PermissionSetAssignment(AssigneeId=UserInfo.getUserId(),PermissionSetGroupId=g.Id);PermissionSetAssignment a=[SELECT PermissionSetId,PermissionSetGroupId FROM PermissionSetAssignment WHERE PermissionSetGroupId=:g.Id];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r5(){PermissionSetGroup g=new PermissionSetGroup(DeveloperName='T6grp',MasterLabel='T6grp');insert g;insert new PermissionSetAssignment(AssigneeId=UserInfo.getUserId(),PermissionSetGroupId=g.Id);PermissionSetAssignment a=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE PermissionSetGroupId=:g.Id];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r6(){PermissionSetGroup g=new PermissionSetGroup(DeveloperName='T6grp',MasterLabel='T6grp');insert g;insert new PermissionSetAssignment(AssigneeId=UserInfo.getUserId(),PermissionSetGroupId=g.Id);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r7(){PermissionSetGroup g=new PermissionSetGroup(DeveloperName='T6grp',MasterLabel='T6grp');insert g;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r8(){PermissionSetGroup g=new PermissionSetGroup(DeveloperName='T6grp',MasterLabel='T6grp');insert g;Test.calculatePermissionSetGroup(g.Id);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r9(){String z=EncodingUtil.convertToHex(Crypto.generateAesKey(128));Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r10(){Object a=EncodingUtil.base64Encode(Blob.valueOf(JSON.serialize(new Map<String,Object>{'a'=>1})));Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r11(){PermissionSet p=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:UserInfo.getProfileId() AND IsOwnedByProfile=true];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void r12(){List<ObjectPermissions> p=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE Parent.ProfileId=:UserInfo.getProfileId() AND SobjectType='Account'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Va --
+@isTest private class T6Va {
+ @isTest static void k0(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k1(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];String z=p.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k2(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Map<String,Object> m=new Map<String,Object>{'q'=>p.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k3(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Map<String,Object> m=new Map<String,Object>{'q'=>p.UserLicense.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k4(){Map<String,Object> m=new Map<String,Object>{'id'=>1,'name'=>2,'license'=>3};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k5(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Map<String,Object> m=new Map<String,Object>{'q'=>p.Id};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k6(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Map<String,Object> m=new Map<String,Object>{'q'=>'zz'};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k7(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];String z=p.UserLicense.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k8(){insert new Account(Name='abcdef');Account a=[SELECT Id,Name FROM Account];String z=a.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k8n(){insert new Account(Name='abcdef');Account a=[SELECT Id,Name FROM Account];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k9(){Account a=new Account(Name='x'.repeat(30));String z=a.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k9n(){Account a=new Account(Name='x'.repeat(30));Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k10(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];List<Object> m=new List<Object>{p.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k11(){Map<String,Object> o=new Map<String,Object>();Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];o.put('k',new Map<String,Object>{'a'=>p.Name});Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k11n(){Map<String,Object> o=new Map<String,Object>();Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k12(){Map<String,Object> o=new Map<String,Object>();Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];o.put('k',new Map<String,Object>{'a'=>p.UserLicense.Name});Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k13(){Map<String,Object> o=new Map<String,Object>();Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];o.put('k',new Map<String,Object>{'name'=>p.Name});Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k14(){Map<String,Object> o=new Map<String,Object>();Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];o.put('k',new Map<String,Object>{'id'=>p.Id,'name'=>p.Name});Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k15(){Map<String,Object> o=new Map<String,Object>();Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];o.put('k',new Map<String,Object>{'id'=>p.Id,'name'=>p.Name,'license'=>p.UserLicense.Name});Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k16(){Map<String,Object> o=new Map<String,Object>();Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];o.put('k',p.Name);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k17(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];String y=p.Name;String z=p.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k18(){insert new Account(Name='abcdef',Site='ghij');Account a=[SELECT Id,Name,Site FROM Account];String z=a.Site;String y=a.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k19(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];String z=p.Id;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k20(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Id z=p.Id;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k21(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];String y=p.Id;String z=p.Id;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k22(){PermissionSet p=[SELECT Id,ProfileId,Profile.Name FROM PermissionSet WHERE Profile.Name='Standard User'];String z=p.ProfileId;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void k22n(){PermissionSet p=[SELECT Id,ProfileId,Profile.Name FROM PermissionSet WHERE Profile.Name='Standard User'];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}
+-- T6Wa --
+@isTest private class T6Wa {
+ static String h; static void w(){}
+ @isTest static void a0(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a1(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];List<Object> m=new List<Object>{a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a2(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];List<String> m=new List<String>{a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a3(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];Map<String,String> m=new Map<String,String>{'q'=>a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a4(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];Set<String> m=new Set<String>{a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a5(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];List<String> m=new List<String>{a.Name,a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a6(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];List<String> m=new List<String>{a.Site};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a7(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];List<String> m=new List<String>();m.add(a.Name);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a8(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];String z=a.Name;List<String> m=new List<String>{z};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a9(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];List<Object> m=new List<Object>{a.get('Name')};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a10(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];List<String> m=new String[]{a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void a11(){insert new Account(Name='abcdefghijk',Site='mnopqrs');Account a=[SELECT Id,Name,Site FROM Account];String z=a.Name;List<String> m=new List<String>{a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void n0(){Account a=new Account(Name='abcdefghijk',Site='mnopqrs');Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void n1(){Account a=new Account(Name='abcdefghijk',Site='mnopqrs');List<String> m=new List<String>{a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void n2(){Account a=new Account(Name='abcdefghijk',Site='mnopqrs');Map<String,Object> m=new Map<String,Object>{'q'=>a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c0(){Account x=new Account(Name='abcdefghijk',Site='mnopqrs');insert x;insert new Contact(LastName='tuvwxyz',AccountId=x.Id);Contact c=[SELECT Id,LastName,Account.Name FROM Contact];x=null;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c1(){Account x=new Account(Name='abcdefghijk',Site='mnopqrs');insert x;insert new Contact(LastName='tuvwxyz',AccountId=x.Id);Contact c=[SELECT Id,LastName,Account.Name FROM Contact];x=null;List<String> m=new List<String>{c.LastName};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c2(){Account x=new Account(Name='abcdefghijk',Site='mnopqrs');insert x;insert new Contact(LastName='tuvwxyz',AccountId=x.Id);Contact c=[SELECT Id,LastName,Account.Name FROM Contact];x=null;List<String> m=new List<String>{c.Account.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void c3(){Account x=new Account(Name='abcdefghijk',Site='mnopqrs');insert x;insert new Contact(LastName='tuvwxyz',AccountId=x.Id);Contact c=[SELECT Id,LastName,Account.Name FROM Contact];x=null;Account q=c.Account;List<String> m=new List<String>{q.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void p1(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];UserLicense u=p.UserLicense;List<String> m=new List<String>{u.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void p2(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];List<String> m=new List<String>{p.UserLicense.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void p3(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];List<String> m=new List<String>{p.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void p4(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Map<String,Object> m=new Map<String,Object>();m.put('q',p.Name);Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void p5(){Profile p=[SELECT Id,Name,UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];Profile r=new Profile();T6Wa.h=p.Name;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d0(){Account a=new Account();a.Name='abcdefghijk';Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d1(){Account a=new Account();String s='abcdefghijk';a.Name=s;Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void d2(){Account a=new Account();String s='abcdefghijk';a.Name=s;List<String> m=new List<String>{a.Name};Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void f0(){{String s='abcdefghijk';}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @isTest static void f1(){T6Wa.w();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}

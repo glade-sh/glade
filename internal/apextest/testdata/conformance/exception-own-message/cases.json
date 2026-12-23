@@ -1,0 +1,257 @@
+[
+ {
+  "id": "VmShape",
+  "source": "@IsTest\nprivate class VmShape {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { super.setMessage(m); this.message = m; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmShapeDiff",
+  "source": "@IsTest\nprivate class VmShapeDiff {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { super.setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPlainSet",
+  "source": "@IsTest\nprivate class VmPlainSet {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmThisSet",
+  "source": "@IsTest\nprivate class VmThisSet {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.setMessage('built'); message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmOwnFirst",
+  "source": "@IsTest\nprivate class VmOwnFirst {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.message = 'own'; setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmSetTwice",
+  "source": "@IsTest\nprivate class VmSetTwice {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('b1'); setMessage('b2'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmNote",
+  "source": "@IsTest\nprivate class VmNote {\n    public class EException extends Exception { public final String note; public EException(Integer n, String m) { setMessage('built'); this.note = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.note; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmTwice",
+  "source": "@IsTest\nprivate class VmTwice {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; this.message = 'b'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmTwicePlain",
+  "source": "@IsTest\nprivate class VmTwicePlain {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.message = 'own'; this.message = 'b'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmNullThen",
+  "source": "@IsTest\nprivate class VmNullThen {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.message = null; this.message = 'b'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmOnlyOwn",
+  "source": "@IsTest\nprivate class VmOnlyOwn {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmNoWrite",
+  "source": "@IsTest\nprivate class VmNoWrite {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmReadBefore",
+  "source": "@IsTest\nprivate class VmReadBefore {\n    public class EException extends Exception { public final String message; public String seen; public EException(Integer n, String m) { setMessage('built'); seen = 'r' + message; this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message + '|' + e.seen; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmCause",
+  "source": "@IsTest\nprivate class VmCause {\n    public class EException extends Exception { public final Exception cause; public EException(Integer n, String m) { Exception c = new NullPointerException(); initCause(c); this.cause = c; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getCause().getTypeName() + '|' + e.cause.getTypeName(); }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmText",
+  "source": "@IsTest\nprivate class VmText {\n    public class EException extends Exception { public String other;   }\n    static String show() { EException e = new EException('text'); return e.getMessage(); }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmTextLit",
+  "source": "@IsTest\nprivate class VmTextLit {\n    public class EException extends Exception { public final String message = 'lit';   }\n    static String show() { EException e = new EException('text'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmTextNoLit",
+  "source": "@IsTest\nprivate class VmTextNoLit {\n    public class EException extends Exception { public String message;   }\n    static String show() { EException e = new EException('text'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmTextCause",
+  "source": "@IsTest\nprivate class VmTextCause {\n    public class EException extends Exception { public final String message = 'lit';   }\n    static String show() { EException e = new EException('text', new NullPointerException()); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmTextNone",
+  "source": "@IsTest\nprivate class VmTextNone {\n    public class EException extends Exception { public final String message = 'lit';   }\n    static String show() { EException e = new EException(); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmLit",
+  "source": "@IsTest\nprivate class VmLit {\n    public class EException extends Exception { public final String message = 'lit'; public EException(Integer n, String m) { this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmLitSet",
+  "source": "@IsTest\nprivate class VmLitSet {\n    public class EException extends Exception { public final String message = 'lit'; public EException(Integer n, String m) { setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmBlock",
+  "source": "@IsTest\nprivate class VmBlock {\n    public class EException extends Exception { public final String message; { setMessage('built'); message = 'blk'; } public EException(Integer n, String m) {  }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmBlockCtor",
+  "source": "@IsTest\nprivate class VmBlockCtor {\n    public class EException extends Exception { public final String message; { message = 'blk'; } public EException(Integer n, String m) { setMessage('built'); message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmBranch",
+  "source": "@IsTest\nprivate class VmBranch {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); if (n > 0) { this.message = 'p'; } else { this.message = 'q'; } }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmBranchTwice",
+  "source": "@IsTest\nprivate class VmBranchTwice {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'p'; if (n > 0) { this.message = 'q'; } }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmLoopOnce",
+  "source": "@IsTest\nprivate class VmLoopOnce {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { for (Integer i = 0; i < 1; i++) { setMessage('b' + i); this.message = 'o' + i; } }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmLoopTwice",
+  "source": "@IsTest\nprivate class VmLoopTwice {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { for (Integer i = 0; i < 2; i++) { setMessage('b' + i); this.message = 'o' + i; } }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmThisCtor",
+  "source": "@IsTest\nprivate class VmThisCtor {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this(n); setMessage(m); this.message = 'own'; } public EException(Integer n) { setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmThisCtorTwice",
+  "source": "@IsTest\nprivate class VmThisCtorTwice {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this(n); this.message = 'own'; } public EException(Integer n) { setMessage('built'); this.message = 'one'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmParentCtor",
+  "source": "@IsTest\nprivate class VmParentCtor {\n    public virtual class BException extends Exception { public final String message; public BException(Integer n, String m) { setMessage('built'); this.message = 'par'; }  }\n    public class EException extends BException {  public EException(Integer n, String m) { super(n, m); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmParentSet",
+  "source": "@IsTest\nprivate class VmParentSet {\n    public virtual class BException extends Exception { public final String message; public BException(Integer n, String m) { setMessage('built'); this.message = 'par'; }  }\n    public class EException extends BException {  public EException(Integer n, String m) { super(n, m); setMessage('kid'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmParentWrite",
+  "source": "@IsTest\nprivate class VmParentWrite {\n    public virtual class BException extends Exception { public final String message; public BException(Integer n, String m) { setMessage('built'); this.message = 'par'; }  }\n    public class EException extends BException {  public EException(Integer n, String m) { super(n, m); this.message = 'kid'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmParentFirst",
+  "source": "@IsTest\nprivate class VmParentFirst {\n    public virtual class BException extends Exception { public final String message; public BException(Integer n, String m) { setMessage('built'); }  }\n    public class EException extends BException {  public EException(Integer n, String m) { super(n, m); this.message = 'kid'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmParentPriv",
+  "source": "@IsTest\nprivate class VmParentPriv {\n    public virtual class BException extends Exception { private final String message; public BException(Integer n, String m) { setMessage('built'); this.message = 'par'; } public String par() { return message; } }\n    public class EException extends BException { public final String message; public EException(Integer n, String m) { super(n, m); setMessage('kb'); this.message = 'kid'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message + '|' + e.par(); }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmMethod",
+  "source": "@IsTest\nprivate class VmMethod {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); } public void put() { this.message = 'late'; } }\n    static String show() { EException e = new EException(1, 'a'); e.put(); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmMethodSet",
+  "source": "@IsTest\nprivate class VmMethodSet {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.message = 'own'; } public void put() { setMessage('late'); } }\n    static String show() { EException e = new EException(1, 'a'); e.put(); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmOutSet",
+  "source": "@IsTest\nprivate class VmOutSet {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); e.setMessage('late'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmOutNoWrite",
+  "source": "@IsTest\nprivate class VmOutNoWrite {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) {  }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmMutable",
+  "source": "@IsTest\nprivate class VmMutable {\n    public class EException extends Exception { public String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmMutableTwice",
+  "source": "@IsTest\nprivate class VmMutableTwice {\n    public class EException extends Exception { public String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; message = 'two'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmMutableOut",
+  "source": "@IsTest\nprivate class VmMutableOut {\n    public class EException extends Exception { public String message; public EException(Integer n, String m) { setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); e.message = 'out'; return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmMutableSetLast",
+  "source": "@IsTest\nprivate class VmMutableSetLast {\n    public class EException extends Exception { public String message; public EException(Integer n, String m) { message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); e.setMessage('late'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmProp",
+  "source": "@IsTest\nprivate class VmProp {\n    public class EException extends Exception { public String message { get; set; } public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPropUnset",
+  "source": "@IsTest\nprivate class VmPropUnset {\n    public class EException extends Exception { public String message { get; set; } public EException(Integer n, String m) { setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPropPriv",
+  "source": "@IsTest\nprivate class VmPropPriv {\n    public class EException extends Exception { public String message { get; private set; } public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPropFinal",
+  "source": "@IsTest\nprivate class VmPropFinal {\n    public class EException extends Exception { public final String message { get; set; } public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPropFinalTwice",
+  "source": "@IsTest\nprivate class VmPropFinalTwice {\n    public class EException extends Exception { public final String message { get; set; } public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; this.message = 'b'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPropGet",
+  "source": "@IsTest\nprivate class VmPropGet {\n    public class EException extends Exception { public String message { get { return 'g'; } } public EException(Integer n, String m) { setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPropLazy",
+  "source": "@IsTest\nprivate class VmPropLazy {\n    public class EException extends Exception { public String message { get { if (message == null) { message = 'lazy'; } return message; } set; } public EException(Integer n, String m) { setMessage('built'); }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmPrivate",
+  "source": "@IsTest\nprivate class VmPrivate {\n    public class EException extends Exception { private final String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmInteger",
+  "source": "@IsTest\nprivate class VmInteger {\n    public class EException extends Exception { public final Integer message; public EException(Integer n, String m) { setMessage('built'); this.message = n; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmCase",
+  "source": "@IsTest\nprivate class VmCase {\n    public class EException extends Exception { public final String MESSAGE; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmThrow",
+  "source": "@IsTest\nprivate class VmThrow {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { String s; try { throw new EException(1, 'a'); } catch (EException e) { s = e.getMessage() + '|' + e.message; } try { throw new EException(1, 'a'); } catch (Exception x) { s += '|' + x.getMessage(); } return s; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmThrowOut",
+  "source": "@IsTest\nprivate class VmThrowOut {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { if (true) { throw new EException(1, 'a'); } return ''; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmText2",
+  "source": "@IsTest\nprivate class VmText2 {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { setMessage('built'); this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return String.valueOf(e) + '|' + e; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmText3",
+  "source": "@IsTest\nprivate class VmText3 {\n    public class EException extends Exception { public final String message; public EException(Integer n, String m) { this.message = 'own'; }  }\n    static String show() { EException e = new EException(1, 'a'); return String.valueOf(e) + '|' + e; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmOthers",
+  "source": "@IsTest\nprivate class VmOthers {\n    public class EException extends Exception { public final Integer lineNumber; public final String typeName; public final String stackTraceString; public EException(Integer n, String m) { setMessage('built'); lineNumber = 7; typeName = 'T'; stackTraceString = 'S'; }  }\n    static String show() { EException e = new EException(1, 'a'); return e.getMessage() + '|' + e.lineNumber + '|' + e.typeName + '|' + e.stackTraceString + '|' + e.getTypeName() + '|' + (e.getStackTraceString() == 'S'); }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmTopException",
+  "source": "public class VmTopException extends Exception {\n    public final String message;\n    public VmTopException(Integer n, String message) { super.setMessage(message); this.message = message; }\n}\n",
+  "helper": true
+ },
+ {
+  "id": "VmTop",
+  "source": "@IsTest\nprivate class VmTop {\n    static String show() { VmTopException e = new VmTopException(1, 'a'); return e.getMessage() + '|' + e.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmStatException",
+  "source": "public class VmStatException extends Exception {\n    public static final String message;\n    static { message = 'st'; }\n}\n",
+  "helper": true
+ },
+ {
+  "id": "VmStat",
+  "source": "@IsTest\nprivate class VmStat {\n    static String show() { VmStatException e = new VmStatException('text'); return e.getMessage() + '|' + VmStatException.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "VmStatTwoException",
+  "source": "public class VmStatTwoException extends Exception {\n    public static final String message;\n    static { message = 'st'; message = 'tw'; }\n}\n",
+  "helper": true
+ },
+ {
+  "id": "VmStatTwo",
+  "source": "@IsTest\nprivate class VmStatTwo {\n    static String show() { VmStatTwoException e = new VmStatTwoException('text'); return e.getMessage() + '|' + VmStatTwoException.message; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + show()); }\n    @IsTest static void u() { String o; try { o = 'x' + show(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ }
+]

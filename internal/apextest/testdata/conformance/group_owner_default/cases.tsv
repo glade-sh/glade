@@ -1,0 +1,11 @@
+id	route	file	api
+GpPlainTwo	istest	GpPlainTwo	62.0 66.0 67.0 68.0
+GpPlainOne	istest	GpPlainOne	62.0 66.0 67.0 68.0
+GpSystemTwo	istest	GpSystemTwo	62.0 66.0 67.0 68.0
+GpNoDefaultsTwo	istest	GpNoDefaultsTwo	62.0 66.0 67.0 68.0
+GpTypedTwo	istest	GpTypedTwo	62.0 66.0 67.0 68.0
+GpNonTestHelper	istest	GpNonTestHelper	62.0 66.0 67.0 68.0
+GpWithSharing	istest	GpWithSharing	62.0 66.0 67.0 68.0
+GpRunAsSelf	istest	GpRunAsSelf	62.0 66.0 67.0 68.0
+GpLoadedDefaults	istest	GpLoadedDefaults	62.0 66.0 67.0 68.0
+GpAnon	anonymous	GpAnon.apex	62.0 66.0 67.0 68.0

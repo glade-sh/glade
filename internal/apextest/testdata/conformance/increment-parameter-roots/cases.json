@@ -1,0 +1,402 @@
+[
+ {
+  "id": "UpArg",
+  "source": "@IsTest\nprivate class UpArg {\n    static String g(Decimal d) { return '' + d; }\n    static String f0(Account p) { return g(p.AnnualRevenue++) + ':' + g(--p.AnnualRevenue); }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpAssign",
+  "source": "@IsTest\nprivate class UpAssign {\n    static String f0(Account p) { Decimal r; r = ++p.AnnualRevenue; r = r + p.AnnualRevenue--; return r + ':' + p.AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldDecimal",
+  "source": "@IsTest\nprivate class UpFieldDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { Decimal r = p.vDecimal++; return r + ':' + p.vDecimal; }\n    static String f1(C p) { Decimal r = p.vDecimal--; return r + ':' + p.vDecimal; }\n    static String f2(C p) { Decimal r = ++p.vDecimal; return r + ':' + p.vDecimal; }\n    static String f3(C p) { Decimal r = --p.vDecimal; return r + ':' + p.vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldDouble",
+  "source": "@IsTest\nprivate class UpFieldDouble {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { Double r = p.vDouble++; return r + ':' + p.vDouble; }\n    static String f1(C p) { Double r = p.vDouble--; return r + ':' + p.vDouble; }\n    static String f2(C p) { Double r = ++p.vDouble; return r + ':' + p.vDouble; }\n    static String f3(C p) { Double r = --p.vDouble; return r + ':' + p.vDouble; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldInteger",
+  "source": "@IsTest\nprivate class UpFieldInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { Integer r = p.vInteger++; return r + ':' + p.vInteger; }\n    static String f1(C p) { Integer r = p.vInteger--; return r + ':' + p.vInteger; }\n    static String f2(C p) { Integer r = ++p.vInteger; return r + ':' + p.vInteger; }\n    static String f3(C p) { Integer r = --p.vInteger; return r + ':' + p.vInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldLong",
+  "source": "@IsTest\nprivate class UpFieldLong {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { Long r = p.vLong++; return r + ':' + p.vLong; }\n    static String f1(C p) { Long r = p.vLong--; return r + ':' + p.vLong; }\n    static String f2(C p) { Long r = ++p.vLong; return r + ':' + p.vLong; }\n    static String f3(C p) { Long r = --p.vLong; return r + ':' + p.vLong; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldStmtDecimal",
+  "source": "@IsTest\nprivate class UpFieldStmtDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { p.vDecimal++; return '' + p.vDecimal; }\n    static String f1(C p) { p.vDecimal--; return '' + p.vDecimal; }\n    static String f2(C p) { ++p.vDecimal; return '' + p.vDecimal; }\n    static String f3(C p) { --p.vDecimal; return '' + p.vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldStmtDouble",
+  "source": "@IsTest\nprivate class UpFieldStmtDouble {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { p.vDouble++; return '' + p.vDouble; }\n    static String f1(C p) { p.vDouble--; return '' + p.vDouble; }\n    static String f2(C p) { ++p.vDouble; return '' + p.vDouble; }\n    static String f3(C p) { --p.vDouble; return '' + p.vDouble; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldStmtInteger",
+  "source": "@IsTest\nprivate class UpFieldStmtInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { p.vInteger++; return '' + p.vInteger; }\n    static String f1(C p) { p.vInteger--; return '' + p.vInteger; }\n    static String f2(C p) { ++p.vInteger; return '' + p.vInteger; }\n    static String f3(C p) { --p.vInteger; return '' + p.vInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFieldStmtLong",
+  "source": "@IsTest\nprivate class UpFieldStmtLong {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { p.vLong++; return '' + p.vLong; }\n    static String f1(C p) { p.vLong--; return '' + p.vLong; }\n    static String f2(C p) { ++p.vLong; return '' + p.vLong; }\n    static String f3(C p) { --p.vLong; return '' + p.vLong; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFinalFieldDecimal",
+  "source": "@IsTest\nprivate class UpFinalFieldDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(final C p) { Decimal r = p.vDecimal++; return r + ':' + p.vDecimal; }\n    static String f1(final C p) { Decimal r = p.vDecimal--; return r + ':' + p.vDecimal; }\n    static String f2(final C p) { Decimal r = ++p.vDecimal; return r + ':' + p.vDecimal; }\n    static String f3(final C p) { Decimal r = --p.vDecimal; return r + ':' + p.vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFinalFieldDouble",
+  "source": "@IsTest\nprivate class UpFinalFieldDouble {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(final C p) { Double r = p.vDouble++; return r + ':' + p.vDouble; }\n    static String f1(final C p) { Double r = p.vDouble--; return r + ':' + p.vDouble; }\n    static String f2(final C p) { Double r = ++p.vDouble; return r + ':' + p.vDouble; }\n    static String f3(final C p) { Double r = --p.vDouble; return r + ':' + p.vDouble; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFinalFieldInteger",
+  "source": "@IsTest\nprivate class UpFinalFieldInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(final C p) { Integer r = p.vInteger++; return r + ':' + p.vInteger; }\n    static String f1(final C p) { Integer r = p.vInteger--; return r + ':' + p.vInteger; }\n    static String f2(final C p) { Integer r = ++p.vInteger; return r + ':' + p.vInteger; }\n    static String f3(final C p) { Integer r = --p.vInteger; return r + ':' + p.vInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFinalFieldLong",
+  "source": "@IsTest\nprivate class UpFinalFieldLong {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(final C p) { Long r = p.vLong++; return r + ':' + p.vLong; }\n    static String f1(final C p) { Long r = p.vLong--; return r + ':' + p.vLong; }\n    static String f2(final C p) { Long r = ++p.vLong; return r + ':' + p.vLong; }\n    static String f3(final C p) { Long r = --p.vLong; return r + ':' + p.vLong; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFinalList",
+  "source": "@IsTest\nprivate class UpFinalList {\n    static String f0(final List<Decimal> p) { Decimal r = p[0]++; return r + ':' + p[0]; }\n    static String f1(final List<Decimal> p) { Decimal r = p[0]--; return r + ':' + p[0]; }\n    static String f2(final List<Decimal> p) { Decimal r = ++p[0]; return r + ':' + p[0]; }\n    static String f3(final List<Decimal> p) { Decimal r = --p[0]; return r + ':' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Decimal>{5}) + ';';\n        o += f1(new List<Decimal>{5}) + ';';\n        o += f2(new List<Decimal>{5}) + ';';\n        o += f3(new List<Decimal>{5}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFinalSobjDecimal",
+  "source": "@IsTest\nprivate class UpFinalSobjDecimal {\n    static String f0(final Account p) { Decimal r = p.AnnualRevenue++; return r + ':' + p.AnnualRevenue; }\n    static String f1(final Account p) { Decimal r = p.AnnualRevenue--; return r + ':' + p.AnnualRevenue; }\n    static String f2(final Account p) { Decimal r = ++p.AnnualRevenue; return r + ':' + p.AnnualRevenue; }\n    static String f3(final Account p) { Decimal r = --p.AnnualRevenue; return r + ':' + p.AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f1(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f2(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f3(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpFinalSobjInteger",
+  "source": "@IsTest\nprivate class UpFinalSobjInteger {\n    static String f0(final Account p) { Integer r = p.NumberOfEmployees++; return r + ':' + p.NumberOfEmployees; }\n    static String f1(final Account p) { Integer r = p.NumberOfEmployees--; return r + ':' + p.NumberOfEmployees; }\n    static String f2(final Account p) { Integer r = ++p.NumberOfEmployees; return r + ':' + p.NumberOfEmployees; }\n    static String f3(final Account p) { Integer r = --p.NumberOfEmployees; return r + ':' + p.NumberOfEmployees; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f1(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f2(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f3(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListDecimal",
+  "source": "@IsTest\nprivate class UpListDecimal {\n    static String f0(List<Decimal> p) { Decimal r = p[0]++; return r + ':' + p[0]; }\n    static String f1(List<Decimal> p) { Decimal r = p[0]--; return r + ':' + p[0]; }\n    static String f2(List<Decimal> p) { Decimal r = ++p[0]; return r + ':' + p[0]; }\n    static String f3(List<Decimal> p) { Decimal r = --p[0]; return r + ':' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Decimal>{5.5}) + ';';\n        o += f1(new List<Decimal>{5.5}) + ';';\n        o += f2(new List<Decimal>{5.5}) + ';';\n        o += f3(new List<Decimal>{5.5}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListDouble",
+  "source": "@IsTest\nprivate class UpListDouble {\n    static String f0(List<Double> p) { Double r = p[0]++; return r + ':' + p[0]; }\n    static String f1(List<Double> p) { Double r = p[0]--; return r + ':' + p[0]; }\n    static String f2(List<Double> p) { Double r = ++p[0]; return r + ':' + p[0]; }\n    static String f3(List<Double> p) { Double r = --p[0]; return r + ':' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Double>{5.5}) + ';';\n        o += f1(new List<Double>{5.5}) + ';';\n        o += f2(new List<Double>{5.5}) + ';';\n        o += f3(new List<Double>{5.5}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListFieldDecimal",
+  "source": "@IsTest\nprivate class UpListFieldDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(List<C> p) { Decimal r = p[0].vDecimal++; return r + ':' + p[0].vDecimal; }\n    static String f1(List<C> p) { Decimal r = p[0].vDecimal--; return r + ':' + p[0].vDecimal; }\n    static String f2(List<C> p) { Decimal r = ++p[0].vDecimal; return r + ':' + p[0].vDecimal; }\n    static String f3(List<C> p) { Decimal r = --p[0].vDecimal; return r + ':' + p[0].vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<C>{new C()}) + ';';\n        o += f1(new List<C>{new C()}) + ';';\n        o += f2(new List<C>{new C()}) + ';';\n        o += f3(new List<C>{new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListFieldInteger",
+  "source": "@IsTest\nprivate class UpListFieldInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(List<C> p) { Integer r = p[0].vInteger++; return r + ':' + p[0].vInteger; }\n    static String f1(List<C> p) { Integer r = p[0].vInteger--; return r + ':' + p[0].vInteger; }\n    static String f2(List<C> p) { Integer r = ++p[0].vInteger; return r + ':' + p[0].vInteger; }\n    static String f3(List<C> p) { Integer r = --p[0].vInteger; return r + ':' + p[0].vInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<C>{new C()}) + ';';\n        o += f1(new List<C>{new C()}) + ';';\n        o += f2(new List<C>{new C()}) + ';';\n        o += f3(new List<C>{new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListInteger",
+  "source": "@IsTest\nprivate class UpListInteger {\n    static String f0(List<Integer> p) { Integer r = p[0]++; return r + ':' + p[0]; }\n    static String f1(List<Integer> p) { Integer r = p[0]--; return r + ':' + p[0]; }\n    static String f2(List<Integer> p) { Integer r = ++p[0]; return r + ':' + p[0]; }\n    static String f3(List<Integer> p) { Integer r = --p[0]; return r + ':' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Integer>{5}) + ';';\n        o += f1(new List<Integer>{5}) + ';';\n        o += f2(new List<Integer>{5}) + ';';\n        o += f3(new List<Integer>{5}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListLong",
+  "source": "@IsTest\nprivate class UpListLong {\n    static String f0(List<Long> p) { Long r = p[0]++; return r + ':' + p[0]; }\n    static String f1(List<Long> p) { Long r = p[0]--; return r + ':' + p[0]; }\n    static String f2(List<Long> p) { Long r = ++p[0]; return r + ':' + p[0]; }\n    static String f3(List<Long> p) { Long r = --p[0]; return r + ':' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Long>{5L}) + ';';\n        o += f1(new List<Long>{5L}) + ';';\n        o += f2(new List<Long>{5L}) + ';';\n        o += f3(new List<Long>{5L}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListStmtDecimal",
+  "source": "@IsTest\nprivate class UpListStmtDecimal {\n    static String f0(List<Decimal> p) { p[0]++; return '' + p[0]; }\n    static String f1(List<Decimal> p) { p[0]--; return '' + p[0]; }\n    static String f2(List<Decimal> p) { ++p[0]; return '' + p[0]; }\n    static String f3(List<Decimal> p) { --p[0]; return '' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Decimal>{5.5}) + ';';\n        o += f1(new List<Decimal>{5.5}) + ';';\n        o += f2(new List<Decimal>{5.5}) + ';';\n        o += f3(new List<Decimal>{5.5}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListStmtDouble",
+  "source": "@IsTest\nprivate class UpListStmtDouble {\n    static String f0(List<Double> p) { p[0]++; return '' + p[0]; }\n    static String f1(List<Double> p) { p[0]--; return '' + p[0]; }\n    static String f2(List<Double> p) { ++p[0]; return '' + p[0]; }\n    static String f3(List<Double> p) { --p[0]; return '' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Double>{5.5}) + ';';\n        o += f1(new List<Double>{5.5}) + ';';\n        o += f2(new List<Double>{5.5}) + ';';\n        o += f3(new List<Double>{5.5}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListStmtInteger",
+  "source": "@IsTest\nprivate class UpListStmtInteger {\n    static String f0(List<Integer> p) { p[0]++; return '' + p[0]; }\n    static String f1(List<Integer> p) { p[0]--; return '' + p[0]; }\n    static String f2(List<Integer> p) { ++p[0]; return '' + p[0]; }\n    static String f3(List<Integer> p) { --p[0]; return '' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Integer>{5}) + ';';\n        o += f1(new List<Integer>{5}) + ';';\n        o += f2(new List<Integer>{5}) + ';';\n        o += f3(new List<Integer>{5}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpListStmtLong",
+  "source": "@IsTest\nprivate class UpListStmtLong {\n    static String f0(List<Long> p) { p[0]++; return '' + p[0]; }\n    static String f1(List<Long> p) { p[0]--; return '' + p[0]; }\n    static String f2(List<Long> p) { ++p[0]; return '' + p[0]; }\n    static String f3(List<Long> p) { --p[0]; return '' + p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Long>{5L}) + ';';\n        o += f1(new List<Long>{5L}) + ';';\n        o += f2(new List<Long>{5L}) + ';';\n        o += f3(new List<Long>{5L}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpLocFinalField",
+  "source": "@IsTest\nprivate class UpLocFinalField {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0() { final C p = new C(); Decimal r = p.vDecimal++; return r + ':' + p.vDecimal; }\n    static String f1() { final C p = new C(); Decimal r = p.vDecimal--; return r + ':' + p.vDecimal; }\n    static String f2() { final C p = new C(); Decimal r = ++p.vDecimal; return r + ':' + p.vDecimal; }\n    static String f3() { final C p = new C(); Decimal r = --p.vDecimal; return r + ':' + p.vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0() + ';';\n        o += f1() + ';';\n        o += f2() + ';';\n        o += f3() + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpLocFinalSobjDecimal",
+  "source": "@IsTest\nprivate class UpLocFinalSobjDecimal {\n    static String f0() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Decimal r = p.AnnualRevenue++; return r + ':' + p.AnnualRevenue; }\n    static String f1() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Decimal r = p.AnnualRevenue--; return r + ':' + p.AnnualRevenue; }\n    static String f2() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Decimal r = ++p.AnnualRevenue; return r + ':' + p.AnnualRevenue; }\n    static String f3() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Decimal r = --p.AnnualRevenue; return r + ':' + p.AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0() + ';';\n        o += f1() + ';';\n        o += f2() + ';';\n        o += f3() + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpLocFinalSobjInteger",
+  "source": "@IsTest\nprivate class UpLocFinalSobjInteger {\n    static String f0() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Integer r = p.NumberOfEmployees++; return r + ':' + p.NumberOfEmployees; }\n    static String f1() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Integer r = p.NumberOfEmployees--; return r + ':' + p.NumberOfEmployees; }\n    static String f2() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Integer r = ++p.NumberOfEmployees; return r + ':' + p.NumberOfEmployees; }\n    static String f3() { final Account p = new Account(NumberOfEmployees = 5, AnnualRevenue = 5); Integer r = --p.NumberOfEmployees; return r + ':' + p.NumberOfEmployees; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0() + ';';\n        o += f1() + ';';\n        o += f2() + ';';\n        o += f3() + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldDecimal",
+  "source": "@IsTest\nprivate class UpMapFieldDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { Decimal r = p.get('k').vDecimal++; return r + ':' + p.get('k').vDecimal; }\n    static String f1(Map<String,C> p) { Decimal r = p.get('k').vDecimal--; return r + ':' + p.get('k').vDecimal; }\n    static String f2(Map<String,C> p) { Decimal r = ++p.get('k').vDecimal; return r + ':' + p.get('k').vDecimal; }\n    static String f3(Map<String,C> p) { Decimal r = --p.get('k').vDecimal; return r + ':' + p.get('k').vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldDouble",
+  "source": "@IsTest\nprivate class UpMapFieldDouble {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { Double r = p.get('k').vDouble++; return r + ':' + p.get('k').vDouble; }\n    static String f1(Map<String,C> p) { Double r = p.get('k').vDouble--; return r + ':' + p.get('k').vDouble; }\n    static String f2(Map<String,C> p) { Double r = ++p.get('k').vDouble; return r + ':' + p.get('k').vDouble; }\n    static String f3(Map<String,C> p) { Double r = --p.get('k').vDouble; return r + ':' + p.get('k').vDouble; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldInteger",
+  "source": "@IsTest\nprivate class UpMapFieldInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { Integer r = p.get('k').vInteger++; return r + ':' + p.get('k').vInteger; }\n    static String f1(Map<String,C> p) { Integer r = p.get('k').vInteger--; return r + ':' + p.get('k').vInteger; }\n    static String f2(Map<String,C> p) { Integer r = ++p.get('k').vInteger; return r + ':' + p.get('k').vInteger; }\n    static String f3(Map<String,C> p) { Integer r = --p.get('k').vInteger; return r + ':' + p.get('k').vInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldLong",
+  "source": "@IsTest\nprivate class UpMapFieldLong {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { Long r = p.get('k').vLong++; return r + ':' + p.get('k').vLong; }\n    static String f1(Map<String,C> p) { Long r = p.get('k').vLong--; return r + ':' + p.get('k').vLong; }\n    static String f2(Map<String,C> p) { Long r = ++p.get('k').vLong; return r + ':' + p.get('k').vLong; }\n    static String f3(Map<String,C> p) { Long r = --p.get('k').vLong; return r + ':' + p.get('k').vLong; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldStmtDecimal",
+  "source": "@IsTest\nprivate class UpMapFieldStmtDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { p.get('k').vDecimal++; return '' + p.get('k').vDecimal; }\n    static String f1(Map<String,C> p) { p.get('k').vDecimal--; return '' + p.get('k').vDecimal; }\n    static String f2(Map<String,C> p) { ++p.get('k').vDecimal; return '' + p.get('k').vDecimal; }\n    static String f3(Map<String,C> p) { --p.get('k').vDecimal; return '' + p.get('k').vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldStmtDouble",
+  "source": "@IsTest\nprivate class UpMapFieldStmtDouble {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { p.get('k').vDouble++; return '' + p.get('k').vDouble; }\n    static String f1(Map<String,C> p) { p.get('k').vDouble--; return '' + p.get('k').vDouble; }\n    static String f2(Map<String,C> p) { ++p.get('k').vDouble; return '' + p.get('k').vDouble; }\n    static String f3(Map<String,C> p) { --p.get('k').vDouble; return '' + p.get('k').vDouble; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldStmtInteger",
+  "source": "@IsTest\nprivate class UpMapFieldStmtInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { p.get('k').vInteger++; return '' + p.get('k').vInteger; }\n    static String f1(Map<String,C> p) { p.get('k').vInteger--; return '' + p.get('k').vInteger; }\n    static String f2(Map<String,C> p) { ++p.get('k').vInteger; return '' + p.get('k').vInteger; }\n    static String f3(Map<String,C> p) { --p.get('k').vInteger; return '' + p.get('k').vInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpMapFieldStmtLong",
+  "source": "@IsTest\nprivate class UpMapFieldStmtLong {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(Map<String,C> p) { p.get('k').vLong++; return '' + p.get('k').vLong; }\n    static String f1(Map<String,C> p) { p.get('k').vLong--; return '' + p.get('k').vLong; }\n    static String f2(Map<String,C> p) { ++p.get('k').vLong; return '' + p.get('k').vLong; }\n    static String f3(Map<String,C> p) { --p.get('k').vLong; return '' + p.get('k').vLong; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,C>{'k' => new C()}) + ';';\n        o += f1(new Map<String,C>{'k' => new C()}) + ';';\n        o += f2(new Map<String,C>{'k' => new C()}) + ';';\n        o += f3(new Map<String,C>{'k' => new C()}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpNestedDecimal",
+  "source": "@IsTest\nprivate class UpNestedDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static C w() { C c = new C(); c.n = new C(); return c; }\n    static String f0(C p) { Decimal r = p.n.vDecimal++; return r + ':' + p.n.vDecimal; }\n    static String f1(C p) { Decimal r = p.n.vDecimal--; return r + ':' + p.n.vDecimal; }\n    static String f2(C p) { Decimal r = ++p.n.vDecimal; return r + ':' + p.n.vDecimal; }\n    static String f3(C p) { Decimal r = --p.n.vDecimal; return r + ':' + p.n.vDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(w()) + ';';\n        o += f1(w()) + ';';\n        o += f2(w()) + ';';\n        o += f3(w()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpNestedInteger",
+  "source": "@IsTest\nprivate class UpNestedInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static C w() { C c = new C(); c.n = new C(); return c; }\n    static String f0(C p) { Integer r = p.n.vInteger++; return r + ':' + p.n.vInteger; }\n    static String f1(C p) { Integer r = p.n.vInteger--; return r + ':' + p.n.vInteger; }\n    static String f2(C p) { Integer r = ++p.n.vInteger; return r + ':' + p.n.vInteger; }\n    static String f3(C p) { Integer r = --p.n.vInteger; return r + ':' + p.n.vInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(w()) + ';';\n        o += f1(w()) + ';';\n        o += f2(w()) + ';';\n        o += f3(w()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpNullField",
+  "source": "@IsTest\nprivate class UpNullField {\n    static String f0(Account p) { Decimal r = ++p.AnnualRevenue; return '' + r; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpNullScalar",
+  "source": "@IsTest\nprivate class UpNullScalar {\n    static String f0(Decimal p) { Decimal r = p++; return '' + r; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(null) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpPropDecimal",
+  "source": "@IsTest\nprivate class UpPropDecimal {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { Decimal r = p.pDecimal++; return r + ':' + p.pDecimal; }\n    static String f1(C p) { Decimal r = p.pDecimal--; return r + ':' + p.pDecimal; }\n    static String f2(C p) { Decimal r = ++p.pDecimal; return r + ':' + p.pDecimal; }\n    static String f3(C p) { Decimal r = --p.pDecimal; return r + ':' + p.pDecimal; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpPropInteger",
+  "source": "@IsTest\nprivate class UpPropInteger {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static String f0(C p) { Integer r = p.pInteger++; return r + ':' + p.pInteger; }\n    static String f1(C p) { Integer r = p.pInteger--; return r + ':' + p.pInteger; }\n    static String f2(C p) { Integer r = ++p.pInteger; return r + ':' + p.pInteger; }\n    static String f3(C p) { Integer r = --p.pInteger; return r + ':' + p.pInteger; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new C()) + ';';\n        o += f1(new C()) + ';';\n        o += f2(new C()) + ';';\n        o += f3(new C()) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpReturn",
+  "source": "@IsTest\nprivate class UpReturn {\n    static Decimal f0(Account p) { return ++p.AnnualRevenue; }\n    static Decimal f1(Account p) { return p.AnnualRevenue--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f1(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpScalarDecimal",
+  "source": "@IsTest\nprivate class UpScalarDecimal {\n    static String f0(Decimal p) { Decimal r = p++; return r + ':' + p; }\n    static String f1(Decimal p) { Decimal r = p--; return r + ':' + p; }\n    static String f2(Decimal p) { Decimal r = ++p; return r + ':' + p; }\n    static String f3(Decimal p) { Decimal r = --p; return r + ':' + p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(5.5) + ';';\n        o += f1(5.5) + ';';\n        o += f2(5.5) + ';';\n        o += f3(5.5) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpScalarInteger",
+  "source": "@IsTest\nprivate class UpScalarInteger {\n    static String f0(Integer p) { Integer r = p++; return r + ':' + p; }\n    static String f1(Integer p) { Integer r = p--; return r + ':' + p; }\n    static String f2(Integer p) { Integer r = ++p; return r + ':' + p; }\n    static String f3(Integer p) { Integer r = --p; return r + ':' + p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(5) + ';';\n        o += f1(5) + ';';\n        o += f2(5) + ';';\n        o += f3(5) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpScalarLong",
+  "source": "@IsTest\nprivate class UpScalarLong {\n    static String f0(Long p) { Long r = p++; return r + ':' + p; }\n    static String f1(Long p) { Long r = p--; return r + ':' + p; }\n    static String f2(Long p) { Long r = ++p; return r + ':' + p; }\n    static String f3(Long p) { Long r = --p; return r + ':' + p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(5L) + ';';\n        o += f1(5L) + ';';\n        o += f2(5L) + ';';\n        o += f3(5L) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpScalarStmtDecimal",
+  "source": "@IsTest\nprivate class UpScalarStmtDecimal {\n    static String f0(Decimal p) { p++; return '' + p; }\n    static String f1(Decimal p) { p--; return '' + p; }\n    static String f2(Decimal p) { ++p; return '' + p; }\n    static String f3(Decimal p) { --p; return '' + p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(5.5) + ';';\n        o += f1(5.5) + ';';\n        o += f2(5.5) + ';';\n        o += f3(5.5) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpScalarStmtInteger",
+  "source": "@IsTest\nprivate class UpScalarStmtInteger {\n    static String f0(Integer p) { p++; return '' + p; }\n    static String f1(Integer p) { p--; return '' + p; }\n    static String f2(Integer p) { ++p; return '' + p; }\n    static String f3(Integer p) { --p; return '' + p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(5) + ';';\n        o += f1(5) + ';';\n        o += f2(5) + ';';\n        o += f3(5) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpScalarStmtLong",
+  "source": "@IsTest\nprivate class UpScalarStmtLong {\n    static String f0(Long p) { p++; return '' + p; }\n    static String f1(Long p) { p--; return '' + p; }\n    static String f2(Long p) { ++p; return '' + p; }\n    static String f3(Long p) { --p; return '' + p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(5L) + ';';\n        o += f1(5L) + ';';\n        o += f2(5L) + ';';\n        o += f3(5L) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjDecimal",
+  "source": "@IsTest\nprivate class UpSobjDecimal {\n    static String f0(Account p) { Decimal r = p.AnnualRevenue++; return r + ':' + p.AnnualRevenue; }\n    static String f1(Account p) { Decimal r = p.AnnualRevenue--; return r + ':' + p.AnnualRevenue; }\n    static String f2(Account p) { Decimal r = ++p.AnnualRevenue; return r + ':' + p.AnnualRevenue; }\n    static String f3(Account p) { Decimal r = --p.AnnualRevenue; return r + ':' + p.AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f1(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f2(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f3(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjInteger",
+  "source": "@IsTest\nprivate class UpSobjInteger {\n    static String f0(Account p) { Integer r = p.NumberOfEmployees++; return r + ':' + p.NumberOfEmployees; }\n    static String f1(Account p) { Integer r = p.NumberOfEmployees--; return r + ':' + p.NumberOfEmployees; }\n    static String f2(Account p) { Integer r = ++p.NumberOfEmployees; return r + ':' + p.NumberOfEmployees; }\n    static String f3(Account p) { Integer r = --p.NumberOfEmployees; return r + ':' + p.NumberOfEmployees; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f1(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f2(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f3(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjListDecimal",
+  "source": "@IsTest\nprivate class UpSobjListDecimal {\n    static String f0(List<Account> p) { Decimal r = p[0].AnnualRevenue++; return r + ':' + p[0].AnnualRevenue; }\n    static String f1(List<Account> p) { Decimal r = p[0].AnnualRevenue--; return r + ':' + p[0].AnnualRevenue; }\n    static String f2(List<Account> p) { Decimal r = ++p[0].AnnualRevenue; return r + ':' + p[0].AnnualRevenue; }\n    static String f3(List<Account> p) { Decimal r = --p[0].AnnualRevenue; return r + ':' + p[0].AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f1(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f2(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f3(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjListInteger",
+  "source": "@IsTest\nprivate class UpSobjListInteger {\n    static String f0(List<Account> p) { Integer r = p[0].NumberOfEmployees++; return r + ':' + p[0].NumberOfEmployees; }\n    static String f1(List<Account> p) { Integer r = p[0].NumberOfEmployees--; return r + ':' + p[0].NumberOfEmployees; }\n    static String f2(List<Account> p) { Integer r = ++p[0].NumberOfEmployees; return r + ':' + p[0].NumberOfEmployees; }\n    static String f3(List<Account> p) { Integer r = --p[0].NumberOfEmployees; return r + ':' + p[0].NumberOfEmployees; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f1(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f2(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f3(new List<Account>{new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjMapDecimal",
+  "source": "@IsTest\nprivate class UpSobjMapDecimal {\n    static String f0(Map<String,Account> p) { Decimal r = p.get('k').AnnualRevenue++; return r + ':' + p.get('k').AnnualRevenue; }\n    static String f1(Map<String,Account> p) { Decimal r = p.get('k').AnnualRevenue--; return r + ':' + p.get('k').AnnualRevenue; }\n    static String f2(Map<String,Account> p) { Decimal r = ++p.get('k').AnnualRevenue; return r + ':' + p.get('k').AnnualRevenue; }\n    static String f3(Map<String,Account> p) { Decimal r = --p.get('k').AnnualRevenue; return r + ':' + p.get('k').AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f1(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f2(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f3(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjMapInteger",
+  "source": "@IsTest\nprivate class UpSobjMapInteger {\n    static String f0(Map<String,Account> p) { Integer r = p.get('k').NumberOfEmployees++; return r + ':' + p.get('k').NumberOfEmployees; }\n    static String f1(Map<String,Account> p) { Integer r = p.get('k').NumberOfEmployees--; return r + ':' + p.get('k').NumberOfEmployees; }\n    static String f2(Map<String,Account> p) { Integer r = ++p.get('k').NumberOfEmployees; return r + ':' + p.get('k').NumberOfEmployees; }\n    static String f3(Map<String,Account> p) { Integer r = --p.get('k').NumberOfEmployees; return r + ':' + p.get('k').NumberOfEmployees; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f1(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f2(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        o += f3(new Map<String,Account>{'k' => new Account(NumberOfEmployees = 5, AnnualRevenue = 5)}) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjStmtDecimal",
+  "source": "@IsTest\nprivate class UpSobjStmtDecimal {\n    static String f0(Account p) { p.AnnualRevenue++; return '' + p.AnnualRevenue; }\n    static String f1(Account p) { p.AnnualRevenue--; return '' + p.AnnualRevenue; }\n    static String f2(Account p) { ++p.AnnualRevenue; return '' + p.AnnualRevenue; }\n    static String f3(Account p) { --p.AnnualRevenue; return '' + p.AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f1(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f2(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f3(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpSobjStmtInteger",
+  "source": "@IsTest\nprivate class UpSobjStmtInteger {\n    static String f0(Account p) { p.NumberOfEmployees++; return '' + p.NumberOfEmployees; }\n    static String f1(Account p) { p.NumberOfEmployees--; return '' + p.NumberOfEmployees; }\n    static String f2(Account p) { ++p.NumberOfEmployees; return '' + p.NumberOfEmployees; }\n    static String f3(Account p) { --p.NumberOfEmployees; return '' + p.NumberOfEmployees; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f1(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f2(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        o += f3(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpWiden",
+  "source": "@IsTest\nprivate class UpWiden {\n    static String f0(Account p) { Decimal r = p.NumberOfEmployees++; Double d = ++p.NumberOfEmployees; Object x = --p.NumberOfEmployees; return r + ':' + d + ':' + x + ':' + p.NumberOfEmployees; }\n    @IsTest static void probe() {\n        String o = '';\n        o += f0(new Account(NumberOfEmployees = 5, AnnualRevenue = 5)) + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalFieldPostDec",
+  "source": "@IsTest\nprivate class UpRejFinalFieldPostDec {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static void f(C p) { Decimal r = p.k--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalFieldPostInc",
+  "source": "@IsTest\nprivate class UpRejFinalFieldPostInc {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static void f(C p) { Decimal r = p.k++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalFieldPreDec",
+  "source": "@IsTest\nprivate class UpRejFinalFieldPreDec {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static void f(C p) { Decimal r = --p.k; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalFieldPreInc",
+  "source": "@IsTest\nprivate class UpRejFinalFieldPreInc {\n    public class C { public Integer vInteger = 5; public Long vLong = 5; public Double vDouble = 5.5; public Decimal vDecimal = 5.5; public String vString = 's'; public Integer pInteger { get; set; } public Decimal pDecimal { get; set; } public final Decimal k = 5; public C n; public C() { pInteger = 5; pDecimal = 5.5; } }\n    static void f(C p) { Decimal r = ++p.k; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalScalarPostDec",
+  "source": "@IsTest\nprivate class UpRejFinalScalarPostDec {\n    static void f(final Decimal p) { Decimal r = p--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalScalarPostInc",
+  "source": "@IsTest\nprivate class UpRejFinalScalarPostInc {\n    static void f(final Decimal p) { Decimal r = p++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalScalarPreDec",
+  "source": "@IsTest\nprivate class UpRejFinalScalarPreDec {\n    static void f(final Decimal p) { Decimal r = --p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFinalScalarPreInc",
+  "source": "@IsTest\nprivate class UpRejFinalScalarPreInc {\n    static void f(final Decimal p) { Decimal r = ++p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFormulaPostDec",
+  "source": "@IsTest\nprivate class UpRejFormulaPostDec {\n    static void f(Opportunity p) { Decimal r = p.ExpectedRevenue--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFormulaPostInc",
+  "source": "@IsTest\nprivate class UpRejFormulaPostInc {\n    static void f(Opportunity p) { Decimal r = p.ExpectedRevenue++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFormulaPreDec",
+  "source": "@IsTest\nprivate class UpRejFormulaPreDec {\n    static void f(Opportunity p) { Decimal r = --p.ExpectedRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejFormulaPreInc",
+  "source": "@IsTest\nprivate class UpRejFormulaPreInc {\n    static void f(Opportunity p) { Decimal r = ++p.ExpectedRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejGetPostDec",
+  "source": "@IsTest\nprivate class UpRejGetPostDec {\n    static void f(List<Decimal> p) { Decimal r = p.get(0)--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejGetPostInc",
+  "source": "@IsTest\nprivate class UpRejGetPostInc {\n    static void f(List<Decimal> p) { Decimal r = p.get(0)++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejGetPreDec",
+  "source": "@IsTest\nprivate class UpRejGetPreDec {\n    static void f(List<Decimal> p) { Decimal r = --p.get(0); }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejGetPreInc",
+  "source": "@IsTest\nprivate class UpRejGetPreInc {\n    static void f(List<Decimal> p) { Decimal r = ++p.get(0); }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejListStrPostDec",
+  "source": "@IsTest\nprivate class UpRejListStrPostDec {\n    static void f(List<String> p) { String r = p[0]--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejListStrPostInc",
+  "source": "@IsTest\nprivate class UpRejListStrPostInc {\n    static void f(List<String> p) { String r = p[0]++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejListStrPreDec",
+  "source": "@IsTest\nprivate class UpRejListStrPreDec {\n    static void f(List<String> p) { String r = --p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejListStrPreInc",
+  "source": "@IsTest\nprivate class UpRejListStrPreInc {\n    static void f(List<String> p) { String r = ++p[0]; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNamePostDec",
+  "source": "@IsTest\nprivate class UpRejNamePostDec {\n    static void f(Account p) { String r = p.Name--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNamePostInc",
+  "source": "@IsTest\nprivate class UpRejNamePostInc {\n    static void f(Account p) { String r = p.Name++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNamePreDec",
+  "source": "@IsTest\nprivate class UpRejNamePreDec {\n    static void f(Account p) { String r = --p.Name; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNamePreInc",
+  "source": "@IsTest\nprivate class UpRejNamePreInc {\n    static void f(Account p) { String r = ++p.Name; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNameStmtPostDec",
+  "source": "@IsTest\nprivate class UpRejNameStmtPostDec {\n    static void f(Account p) { p.Name--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNameStmtPostInc",
+  "source": "@IsTest\nprivate class UpRejNameStmtPostInc {\n    static void f(Account p) { p.Name++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNameStmtPreDec",
+  "source": "@IsTest\nprivate class UpRejNameStmtPreDec {\n    static void f(Account p) { --p.Name; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejNameStmtPreInc",
+  "source": "@IsTest\nprivate class UpRejNameStmtPreInc {\n    static void f(Account p) { ++p.Name; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejSafePostDec",
+  "source": "@IsTest\nprivate class UpRejSafePostDec {\n    static void f(Account p) { Decimal r = p?.AnnualRevenue--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejSafePostInc",
+  "source": "@IsTest\nprivate class UpRejSafePostInc {\n    static void f(Account p) { Decimal r = p?.AnnualRevenue++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejSafePreDec",
+  "source": "@IsTest\nprivate class UpRejSafePreDec {\n    static void f(Account p) { Decimal r = --p?.AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejSafePreInc",
+  "source": "@IsTest\nprivate class UpRejSafePreInc {\n    static void f(Account p) { Decimal r = ++p?.AnnualRevenue; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrPostDec",
+  "source": "@IsTest\nprivate class UpRejStrPostDec {\n    static void f(String p) { String r = p--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrPostInc",
+  "source": "@IsTest\nprivate class UpRejStrPostInc {\n    static void f(String p) { String r = p++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrPreDec",
+  "source": "@IsTest\nprivate class UpRejStrPreDec {\n    static void f(String p) { String r = --p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrPreInc",
+  "source": "@IsTest\nprivate class UpRejStrPreInc {\n    static void f(String p) { String r = ++p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrStmtPostDec",
+  "source": "@IsTest\nprivate class UpRejStrStmtPostDec {\n    static void f(String p) { p--; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrStmtPostInc",
+  "source": "@IsTest\nprivate class UpRejStrStmtPostInc {\n    static void f(String p) { p++; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrStmtPreDec",
+  "source": "@IsTest\nprivate class UpRejStrStmtPreDec {\n    static void f(String p) { --p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ },
+ {
+  "id": "UpRejStrStmtPreInc",
+  "source": "@IsTest\nprivate class UpRejStrStmtPreInc {\n    static void f(String p) { ++p; }\n    @IsTest static void probe() {\n        String o = '';\n        o += 'x' + ';';\n        System.assert(false, 'OUT:' + o);\n    }\n}\n"
+ }
+]

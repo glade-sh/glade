@@ -1,7 +1,7 @@
 api	method	observation
-54.0	n_conflict_outside	n=1
-54.0	n_conflict_sys_sys	n=1
-54.0	n_count_conflict_sys_arg	n=1
+54.0	n_conflict_outside	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	n_conflict_sys_sys	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+54.0	n_count_conflict_sys_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
 54.0	n_count_like	n=1
 54.0	n_count_two_filters	n=1
 54.0	n_create_only_ups_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
@@ -16,9 +16,9 @@ api	method	observation
 54.0	n_strip_outside_runas	rm= recs=Id,Name,Sam_Nones__r; mod={}
 54.0	n_suggest_fixed	n=1
 54.0	n_undelete_readonly_outside	ok
-58.0	n_conflict_outside	n=1
-58.0	n_conflict_sys_sys	n=1
-58.0	n_count_conflict_sys_arg	n=1
+58.0	n_conflict_outside	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	n_conflict_sys_sys	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+58.0	n_count_conflict_sys_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
 58.0	n_count_like	n=1
 58.0	n_count_two_filters	n=1
 58.0	n_create_only_ups_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
@@ -33,9 +33,9 @@ api	method	observation
 58.0	n_strip_outside_runas	rm= recs=Id,Name,Sam_Nones__r; mod={}
 58.0	n_suggest_fixed	n=1
 58.0	n_undelete_readonly_outside	ok
-61.0	n_conflict_outside	n=1
-61.0	n_conflict_sys_sys	n=1
-61.0	n_count_conflict_sys_arg	n=1
+61.0	n_conflict_outside	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	n_conflict_sys_sys	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+61.0	n_count_conflict_sys_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
 61.0	n_count_like	n=1
 61.0	n_count_two_filters	n=1
 61.0	n_create_only_ups_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied
@@ -49,9 +49,9 @@ api	method	observation
 61.0	n_suggest_fixed	n=1
 61.0	n_undelete_readonly_outside	ok
 67.0	n_batch_stop_outside	b sys=2 def=2 usr=2 ;;
-67.0	n_conflict_outside	n=1
-67.0	n_conflict_sys_sys	n=1
-67.0	n_count_conflict_sys_arg	n=1
+67.0	n_conflict_outside	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+67.0	n_conflict_sys_sys	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
+67.0	n_count_conflict_sys_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
 67.0	n_count_like	EX System.QueryException: sObject type 'Sam_None__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_None__c={Name}}
 67.0	n_count_two_filters	EX System.QueryException: sObject type 'Sam_None__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Sam_None__c={Name}}
 67.0	n_create_only_ups_user	EX System.SecurityException: Access to entity 'Sam_RO__c' denied

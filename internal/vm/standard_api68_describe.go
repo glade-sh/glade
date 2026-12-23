@@ -40,6 +40,9 @@ type standardAPI68ProfileMemo struct {
 	features []string
 	profile  string
 	known    bool
+
+	captureProfile  string
+	captureResolved bool
 }
 
 // standardAPI68Profile resolves the captured profile for the org's features.
@@ -98,23 +101,19 @@ func (vm *VM) standardAPI68ObjectContext(name string) (profile string, major int
 	return profile, major, named, known
 }
 
-func (vm *VM) standardAPI68PermissionInventory(profile, object string) bool {
-	if vm.currentTrigger || !storage.StandardAPI68HasPermissionInventory(profile, object) {
-		return false
-	}
-	// The Person Accounts API 68 observation is the running administrator's
-	// anonymous inventory. Retain the original plain Developer route coverage.
-	return profile != "P2" || (vm.currentClass == "" && vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator")
+func (vm *VM) standardAPI68PermissionInventory(object string) bool {
+	profile, _ := vm.permissionProfile()
+	return !vm.currentTrigger && storage.HasPermissionInventory(profile, object)
 }
 
 func (vm *VM) applyStandardAPI68DescribeCacheContext(key *describeCacheKey, object string) {
-	profile, major, named, known := vm.standardAPI68ObjectContext(object)
+	_, major, named, known := vm.standardAPI68ObjectContext(object)
 	key.DeveloperPermissionInventoryAPI = vm.developerApexPermissionInventoryAPI(object)
 	// Keep the API 67 anonymous permission field describes separate from saved-test entries.
 	key.FeatureNamedSource = key.FeatureNamedSource || (key.DeveloperPermissionInventoryAPI == 67 && named)
 	key.API68CapturedShape = known && major == 68
 	key.API68NamedRoute = key.API68CapturedShape && named
-	key.API68PermissionInventory = key.API68CapturedShape && vm.standardAPI68PermissionInventory(profile, object)
+	key.API68PermissionInventory = key.API68CapturedShape && vm.standardAPI68PermissionInventory(object)
 }
 
 // Apply the observed global additions to a private per-call view. The cached
@@ -168,16 +167,17 @@ func (vm *VM) projectStandardAPI68Global(value Value) Value {
 // so another API version or source route cannot reuse this projection.
 func (vm *VM) projectStandardAPI68Fields(name string, definition, source storage.ObjectDefinition) storage.ObjectDefinition {
 	if api := vm.developerApexPermissionInventoryAPI(name); api != 0 {
-		return projectDeveloperApexPermissionFields(name, api, vm.inTopLevelAnonymousSource(), definition, source)
+		return projectDeveloperApexPermissionFields(vm.apexPermissionFields(name, api), api, definition, source)
 	}
 	profile, major, named, ok := vm.standardAPI68Context()
 	if !ok || major != 68 {
 		return definition
 	}
 	fields := storage.StandardAPI68DescribeFields(profile, name, named)
-	permissionInventory := vm.standardAPI68PermissionInventory(profile, name)
+	permissionInventory := vm.standardAPI68PermissionInventory(name)
+	permissions, _ := vm.permissionProfile()
 	if permissionInventory {
-		storage.AddStandardAPI68PermissionFields(fields, profile, name)
+		storage.AddStandardAPI68PermissionFields(fields, permissions, name)
 	}
 	if object, exists := storage.StandardAPI68DescribeObjectForRoute(profile, name, named); exists {
 		// A newly advertised object's observed field map supersedes the older
@@ -214,14 +214,17 @@ func (vm *VM) projectStandardAPI68Fields(name string, definition, source storage
 			// A schema without a provenance snapshot leaves the field's origin
 			// unknown, so only a recorded baseline field is proven absent.
 			configured, recorded := storage.StandardAPI68ConfiguredField(source, fieldName)
-			if storage.StandardAPI68PermissionFieldHidden(profile, name, fieldName) && recorded && !configured {
+			if storage.StandardAPI68PermissionFieldHidden(permissions, name, fieldName) && recorded && !configured {
 				delete(definition.Fields, fieldName)
 			}
 		}
 	}
-	for name, field := range fields {
-		if _, exists := storage.ResolveFieldName(definition, "", name); !exists {
-			definition.Fields[name] = field
+	for fieldName, field := range fields {
+		current, exists := storage.ResolveFieldName(definition, "", fieldName)
+		if !exists {
+			definition.Fields[fieldName] = field
+		} else if permissionInventory && strings.HasPrefix(strings.ToLower(fieldName), "permissions") {
+			definition.Fields[current] = storage.PermissionFieldWithFlags(definition.Fields[current], name, major)
 		}
 	}
 	return definition

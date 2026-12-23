@@ -230,6 +230,7 @@ func (vm *VM) freezeClassLookupOverlay(o *classLookupOverlay) bool {
 		heapStaticClasses: vm.Classes,
 	}
 	vm.frozenClassLookup = layer
+	vm.resetStaticFieldNames()
 	vm.sharedClassCopyPlan = plan
 	vm.classMapWritten = false
 	vm.classStructureWritten = false

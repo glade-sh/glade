@@ -67,7 +67,11 @@ func TestStandardFieldSupplementInlineNativeConformance(t *testing.T) {
 			message := run.Suites[0].Cases[0].Problem.Message
 			_, got, captured := strings.Cut(message, "G4OBS ")
 			want := row[2]
-			if !captured || got != want && !strings.HasPrefix(got, want+" If you are attempting") {
+			// The original API 67–68 observations stopped after the entity name.
+			if version == "67.0" || version == "68.0" {
+				got, _, _ = strings.Cut(got, " If you are attempting")
+			}
+			if !captured || got != want {
 				t.Fatalf("Glade %q, native %q", message, want)
 			}
 		})
@@ -129,7 +133,7 @@ func TestStandardFieldSupplementBindHelperNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if count != 12 {
-		t.Fatalf("expected twelve native Lead helper routes, got %d", count)
+	if count != 68 {
+		t.Fatalf("expected 68 native Lead helper routes, got %d", count)
 	}
 }

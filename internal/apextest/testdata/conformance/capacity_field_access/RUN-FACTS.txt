@@ -1,0 +1,21 @@
+# WorkCapacityUsage.ServiceTerritoryId field access before API 59
+
+Four probes ran at APIs 55.0, 56.0 and 58.0. Each case id, file basename and
+class name are the same string. The request deployed no extra metadata.
+
+- CapacityDynQueryIstest (saved @IsTest): dynamic SOQL that selects
+  ServiceTerritoryId and filters on `ServiceTerritoryId = null`. Both queries
+  ran without an exception; the test passed.
+- CapacityGetIstest (saved @IsTest): `get('ServiceTerritoryId')` on a new
+  WorkCapacityUsage row. The test failed with
+  `Assertion Failed: Expected: null, Actual: null`. The probe compares the
+  string 'null' with `String.valueOf(row.get(...))`. A thrown exception would
+  have produced its type name as the actual value. So `get` returned null
+  without an exception, and `String.valueOf` of that null returned null.
+- CapacityDynQueryAnon (anonymous): the same two queries. Printed
+  `OBS ok|ok`.
+- CapacityPutAnon (anonymous): `put('ServiceTerritoryId', null)` then `get`.
+  Printed `OBS put=ok;get=null`.
+
+Every run compiled. The anonymous runs reported success. No row covers typed
+source references to the field before 59.

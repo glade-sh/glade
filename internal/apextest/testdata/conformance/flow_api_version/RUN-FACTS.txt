@@ -1,0 +1,9 @@
+capture: sf project deploy start --dry-run, 2026-12-22, one plain Developer scratch org (release 68) per bundle run, deleted after the run
+apis: text and callers 50.0 62.0 68.0, order 50.0 55.0 62.0 68.0, numbers 50.0 55.0 62.0 66.0 67.0 68.0 (deployment version); the rows of a bundle are identical at each
+text: what a flow's apiVersion element may hold. No row for ' 60.0 ', '60', '6e1', '+60.0', '60.0f', '60.0d', '60.', '0x3Cp0': they deploy.
+numbers: whole numbers 49 to 68 deploy whatever the deployment version is; the rest are refused without a position.
+callers: a refused flow does not exist for its callers and for Apex; a missing action or the run mode is reported instead of a refused number.
+order: 48.0 is refused in every status and process type. A call to a refused flow is reported instead of a missing action. Columns count UTF-16 units.
+  No row for the 60.0 twin of each flow: they deploy.
+gaps.txt: rows where Glade reports nothing or another problem (bundle/file:line:column): xsd:boolean text of a flow variable, a call to a flow that is
+  not in the project.

@@ -36,7 +36,7 @@ func CustomPermissionGrantedWhere(org *OrgState, userID ID, extraUserFields map[
 			continue
 		}
 		assignee, ok := assignment.GetField("AssigneeId")
-		if !ok || !IDsEqual(permissionID(assignee), userID) {
+		if !ok || !IDsEqual(permissionID(assignee), userID) || PermissionAssignmentNeedsActivation(org, assignment) {
 			continue
 		}
 		if value, ok := assignment.GetField("PermissionSetId"); ok {

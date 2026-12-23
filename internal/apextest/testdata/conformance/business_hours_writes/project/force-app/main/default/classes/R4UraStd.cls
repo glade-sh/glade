@@ -1,0 +1,1 @@
+@IsTest private class R4UraStd { @IsTest static void run() { User u=R4Bh.actor('Standard User'); Map<String,Object> o=new Map<String,Object>(); System.runAs(u) { o.put('inside',R4Bh.access(u.Id)); } o.put('outside',R4Bh.access(u.Id)); R4Bh.done(o); } }

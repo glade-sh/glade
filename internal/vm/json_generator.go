@@ -610,6 +610,9 @@ func jsonGeneratorException(format string, args ...any) error {
 	return newExceptionError("JSONException", fmt.Sprintf(format, args...))
 }
 
+// exceptionPropertyJSONFailure has a made-up loader number, as each org run does.
+const exceptionPropertyJSONFailure = "class common.apex.runtime.impl.ExecutionException cannot be cast to class common.apex.runtime.bytecode.BytecodeApexObject (common.apex.runtime.impl.ExecutionException and common.apex.runtime.bytecode.BytecodeApexObject are in unnamed module of loader org.eclipse.osgi.internal.loader.EquinoxClassLoader @54dcbb9f)"
+
 func (vm *VM) jsonGeneratorRenderAny(value Value) (string, error) {
 	state := jsonSerializationState{rejectCycles: true, root: true, rootValue: value, generator: true}
 	data, err := jsonMarshalNoEscape(vm.jsonFromValueForSerializeWithState(value, false, &state))

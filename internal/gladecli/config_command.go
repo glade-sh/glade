@@ -345,6 +345,7 @@ func loadSFDXInitConfig(root string) (sfdxInitConfig, error) {
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return sfdxInitConfig{}, err
 	}
+	project.NormalizeSFDXPackagePaths(cfg.PackageDirectories)
 	return cfg, nil
 }
 

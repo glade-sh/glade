@@ -83,12 +83,12 @@ above lists the checks that ran for a specific release.
 - You will keep a Salesforce validation gate for features Glade does not model.
 - You will use first-party plugins for capability reports and advisory scans instead of expecting those scanners in base `glade --help`.
 
-The supported window is **Apex 62.0-68.0, LWC and Visualforce 59.0-67.0**.
-Apex source API below 62.0 is unsupported, even when the loader preserves the
+The supported window is **Salesforce API 50.0-68.0 for Apex, LWC and Visualforce**.
+Apex source API below 50.0 is unsupported, even when the loader preserves the
 version. Execute Anonymous admits Tooling GET at API 38.0–68.0, Tooling POST at 65.0–68.0, and native Apex SOAP at 38.0–68.0. Legacy SOAP has its own routing rules.
-Explicit LWC bundle versions must be whole versions from 59.0 through 68.0;
-unversioned bundles use compiler default 68.0. The supported LWC window still
-ends at 67.0. Local HTTP endpoints
+Explicit LWC bundle versions must be whole versions from 49.0 through 68.0;
+unversioned bundles use compiler default 68.0. Bundles below 58.0 are compiled
+with 58.0 semantics. Local HTTP endpoints
 separately support 60.0, 65.0, 66.0, 67.0, and 68.0 (default 65.0).
 
 Glade supports local [DataWeave script execution in Apex tests](/reference/cli#glade-toolchain),

@@ -302,7 +302,18 @@
     "UserRoleId",
     "UserType",
     "Username"
-   ]
+   ],
+   "plain_developer_absent": [
+    "IsPortalEnabled",
+    "PortalRole"
+   ],
+   "portal_absent": [
+    "IsPortalEnabled",
+    "PortalRole"
+   ],
+   "feature_enabled_fields": {
+    "IsPortalSelfRegistered": [["__glade_edition_enterprise"]]
+   }
   },
   "WebStore": {
    "add_constructor_fields": [
@@ -807,7 +818,7 @@
     "PermissionsViewSecurityCommandCenter": [[]],
     "PermissionsViewSetupAuditTrail": [[]]
    },
-   "plain_developer_absent": [
+   "developer_absent": [
     "PermissionsViewProductLimits"
    ]
   },
@@ -972,7 +983,7 @@
     "PermissionsViewSecurityCommandCenter": [[]],
     "PermissionsViewSetupAuditTrail": [[]]
    },
-   "plain_developer_absent": [
+   "developer_absent": [
     "PermissionsViewProductLimits"
    ]
   },
@@ -1126,7 +1137,7 @@
     "MaximumPermissionsViewSecurityCommandCenter": [[]],
     "MaximumPermissionsViewSetupAuditTrail": [[]]
    },
-   "plain_developer_absent": [
+   "developer_absent": [
     "MaximumPermissionsViewProductLimits"
    ]
   },
@@ -1333,7 +1344,7 @@
     "PermissionsViewSecurityCommandCenter": [[]],
     "PermissionsViewSetupAuditTrail": [[]]
    },
-   "plain_developer_absent": [
+   "developer_absent": [
     "PermissionsViewProductLimits"
    ]
   },
@@ -1559,8 +1570,16 @@
     "PermissionsViewSecurityCommandCenter": [[]],
     "PermissionsViewSetupAuditTrail": [[]]
    },
-   "plain_developer_absent": [
+   "developer_absent": [
     "PermissionsViewProductLimits"
+   ]
+  },
+  "UserRole": {
+   "plain_developer_absent": [
+    "PortalRole"
+   ],
+   "portal_absent": [
+    "PortalRole"
    ]
   },
   "Waitlist": {
@@ -1588,6 +1607,12 @@
   "WorkOrderLineItem": {
    "feature_enabled_fields": {
     "SuggestedMaintenanceDate": [["__glade_edition_developer"], ["__glade_edition_enterprise", "FieldService"]]
+   }
+  },
+  "TimeSheetEntry": {
+   "feature_enabled_fields": {
+    "Category": [[]],
+    "ReferenceRecordId": [[]]
    }
   }
  },

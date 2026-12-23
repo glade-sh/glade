@@ -10,7 +10,7 @@ import (
 func validateOrderAndSellerClear(definition storage.ObjectDefinition, input, previous, final storage.Record) error {
 	switch input.Object {
 	case "Order":
-		if input.HasExplicitNull("AccountId") {
+		if input.HasExplicitNull("AccountId") && fieldServiceReference(final, "ContractId") == "" {
 			failure := dmlError{code: "REQUIRED_FIELD_MISSING", message: orderAccountRequired}
 			category := OrderStatusCategory(definition, previous)
 			account, _ := previous.GetField("AccountId")

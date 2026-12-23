@@ -220,6 +220,12 @@ func (e *Engine) flowActionError(name string, err error) error {
 	if e.FlowFaultDetail == nil {
 		return flowActionFailure(name, err)
 	}
+	var marked interviewStartApexFault
+	if errors.As(err, &marked) && marked.InterviewStartApexFault() {
+		if detail := e.FlowFaultDetail(err); detail != "" {
+			return &flowInterviewApexFault{err: flowActionFailure(name, err), detail: detail}
+		}
+	}
 	if !e.platformEventInterview {
 		if detail := e.FlowFaultDetail(err); detail != "" && e.recordTriggeredFlow > 0 {
 			// The text stays out of $Flow.FaultMessage, which keeps its earlier

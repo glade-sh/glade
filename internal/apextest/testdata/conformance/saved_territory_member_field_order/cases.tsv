@@ -1,0 +1,7 @@
+id	route	source	apis
+MemberBadLatitude	istest	MemberBadLatitude.apex	62.0 67.0 68.0
+MemberWrongHoursType	istest	MemberWrongHoursType.apex	62.0 67.0 68.0
+MemberUnknownType	istest	MemberUnknownType.apex	62.0 67.0 68.0
+MemberReversedDates	istest	MemberReversedDates.apex	62.0 67.0 68.0
+MemberAfterActiveError	istest	MemberAfterActiveError.apex	62.0 67.0 68.0
+MemberFromFlow	istest	MemberFromFlow.apex	68.0

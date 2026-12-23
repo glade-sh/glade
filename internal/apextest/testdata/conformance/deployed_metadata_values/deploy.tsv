@@ -1,0 +1,787 @@
+bundle	source_api	type	component	file	line	column	diagnostic
+change-event-field	50.0	CustomField	AccountChangeEvent.X__c	AccountChangeEvent.object	3	13	Cannot add custom fields to entity: AccountChangeEvent
+change-event-field	62.0	CustomField	AccountChangeEvent.X__c	AccountChangeEvent.object	3	13	Cannot add custom fields to entity: AccountChangeEvent
+change-event-field	68.0	CustomField	AccountChangeEvent.X__c	AccountChangeEvent.object	3	13	Cannot add custom fields to entity: AccountChangeEvent
+standard-field-elements	50.0	CustomField	Account.BillingAddress	Account.object	16	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.BillingCity	Account.object	20	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.CreatedDate	Account.object	24	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.Fax	Account.object	32	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.Industry	Account.object	37	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.IsPartner	Account.object	41	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.Name	Account.object	47	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.Nope	Account.object	51	13	Could not resolve standard field's name.
+standard-field-elements	50.0	CustomField	Account.NopeB	Account.object	55	13	'NopeB' does not resolve to a valid sObject type, fullName must end with: __as, __b, __c, __e, __kav, __mdt, __x
+standard-field-elements	50.0	CustomField	Account.OwnerId	Account.object	63	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.Ownership	Account.object	67	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Account.Rating	Account.object	79	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Activity.Subject	Activity.object	3	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Event.Location	Event.object	3	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	FsEvt__e.ReplayId	FsEvt__e.object	8	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	FsMeta__mdt.DeveloperName	FsMeta__mdt.object	5	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	FsMeta__mdt.MasterLabel	FsMeta__mdt.object	9	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	FsSet__c.SetupOwnerId	FsSet__c.object	5	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	FsThing__c.Name	FsThing__c.object	11	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	FsThing__c.OwnerId	FsThing__c.object	15	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Opportunity.Amount	Opportunity.object	3	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Opportunity.StageName	Opportunity.object	7	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	Task.Subject	Task.object	3	13	Cannot specify label on standard field
+standard-field-elements	50.0	CustomField	User.Title	User.object	3	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.BillingAddress	Account.object	16	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.BillingCity	Account.object	20	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.CreatedDate	Account.object	24	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.Fax	Account.object	32	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.Industry	Account.object	37	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.IsPartner	Account.object	41	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.Name	Account.object	47	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.Nope	Account.object	51	13	Could not resolve standard field's name.
+standard-field-elements	62.0	CustomField	Account.NopeB	Account.object	55	13	'NopeB' does not resolve to a valid sObject type, fullName must end with: __as, __b, __c, __e, __kav, __mdt, __x
+standard-field-elements	62.0	CustomField	Account.OwnerId	Account.object	63	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.Ownership	Account.object	67	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Account.Rating	Account.object	79	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Activity.Subject	Activity.object	3	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Event.Location	Event.object	3	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	FsEvt__e.ReplayId	FsEvt__e.object	8	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	FsMeta__mdt.DeveloperName	FsMeta__mdt.object	5	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	FsMeta__mdt.MasterLabel	FsMeta__mdt.object	9	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	FsSet__c.SetupOwnerId	FsSet__c.object	5	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	FsThing__c.Name	FsThing__c.object	11	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	FsThing__c.OwnerId	FsThing__c.object	15	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Opportunity.Amount	Opportunity.object	3	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Opportunity.StageName	Opportunity.object	7	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	Task.Subject	Task.object	3	13	Cannot specify label on standard field
+standard-field-elements	62.0	CustomField	User.Title	User.object	3	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.BillingAddress	Account.object	16	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.BillingCity	Account.object	20	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.CreatedDate	Account.object	24	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.Fax	Account.object	32	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.Industry	Account.object	37	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.IsPartner	Account.object	41	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.Name	Account.object	47	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.Nope	Account.object	51	13	Could not resolve standard field's name.
+standard-field-elements	68.0	CustomField	Account.NopeB	Account.object	55	13	'NopeB' does not resolve to a valid sObject type, fullName must end with: __as, __b, __c, __e, __kav, __mdt, __x
+standard-field-elements	68.0	CustomField	Account.OwnerId	Account.object	63	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.Ownership	Account.object	67	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Account.Rating	Account.object	79	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Activity.Subject	Activity.object	3	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Event.Location	Event.object	3	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	FsEvt__e.ReplayId	FsEvt__e.object	8	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	FsMeta__mdt.DeveloperName	FsMeta__mdt.object	5	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	FsMeta__mdt.MasterLabel	FsMeta__mdt.object	9	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	FsSet__c.SetupOwnerId	FsSet__c.object	5	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	FsThing__c.Name	FsThing__c.object	11	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	FsThing__c.OwnerId	FsThing__c.object	15	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Opportunity.Amount	Opportunity.object	3	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Opportunity.StageName	Opportunity.object	7	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	Task.Subject	Task.object	3	13	Cannot specify label on standard field
+standard-field-elements	68.0	CustomField	User.Title	User.object	3	13	Cannot specify label on standard field
+labels	50.0	CustomLabel	B1	CustomLabels.labels	15	13	Required field is missing: shortDescription
+labels	50.0	CustomLabel	B_c	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels	50.0	CustomLabel	Ba	CustomLabels.labels	21	13	Required field is missing: shortDescription
+labels	50.0	CustomLabel	Zeta	CustomLabels.labels	41	13	Required field is missing: shortDescription
+labels	50.0	CustomLabel	alpha	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels	50.0	CustomLabel	beta2	CustomLabels.labels	34	13	Required field is missing: shortDescription
+labels	62.0	CustomLabel	B1	CustomLabels.labels	15	13	Required field is missing: shortDescription
+labels	62.0	CustomLabel	B_c	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels	62.0	CustomLabel	Ba	CustomLabels.labels	21	13	Required field is missing: shortDescription
+labels	62.0	CustomLabel	Zeta	CustomLabels.labels	41	13	Required field is missing: shortDescription
+labels	62.0	CustomLabel	alpha	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels	62.0	CustomLabel	beta2	CustomLabels.labels	34	13	Required field is missing: shortDescription
+labels	68.0	CustomLabel	B1	CustomLabels.labels	15	13	Required field is missing: shortDescription
+labels	68.0	CustomLabel	B_c	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels	68.0	CustomLabel	Ba	CustomLabels.labels	21	13	Required field is missing: shortDescription
+labels	68.0	CustomLabel	Zeta	CustomLabels.labels	41	13	Required field is missing: shortDescription
+labels	68.0	CustomLabel	alpha	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels	68.0	CustomLabel	beta2	CustomLabels.labels	34	13	Required field is missing: shortDescription
+labels-two-files	50.0	CustomLabel	Abc	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels-two-files	50.0	CustomLabel	Mid	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels-two-files	50.0	CustomLabel	Zed	CustomLabels.labels	22	13	Required field is missing: shortDescription
+labels-two-files	62.0	CustomLabel	Abc	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels-two-files	62.0	CustomLabel	Mid	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels-two-files	62.0	CustomLabel	Zed	CustomLabels.labels	22	13	Required field is missing: shortDescription
+labels-two-files	68.0	CustomLabel	Abc	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels-two-files	68.0	CustomLabel	Mid	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels-two-files	68.0	CustomLabel	Zed	CustomLabels.labels	22	13	Required field is missing: shortDescription
+labels-other-name	50.0	CustomLabel	Abc3	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels-other-name	50.0	CustomLabel	Oth	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels-other-name	62.0	CustomLabel	Abc3	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels-other-name	62.0	CustomLabel	Oth	CustomLabels.labels	9	13	Required field is missing: shortDescription
+labels-other-name	68.0	CustomLabel	Abc3	CustomLabels.labels	3	13	Required field is missing: shortDescription
+labels-other-name	68.0	CustomLabel	Oth	CustomLabels.labels	9	13	Required field is missing: shortDescription
+checkbox-default	50.0	CustomField	Account.A1__c	Account.object	3	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	50.0	CustomField	Account.C1__c	Account.object	15	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	50.0	CustomField	Account.D1__c	Account.object	21	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	50.0	CustomField	Account.E1__c	Account.object	27	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	50.0	CustomField	Account.H1__c	Account.object	45	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-default	50.0	CustomField	FcThing__c.Bad__c	FcThing__c.object	16	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	62.0	CustomField	Account.A1__c	Account.object	3	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	62.0	CustomField	Account.C1__c	Account.object	15	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	62.0	CustomField	Account.D1__c	Account.object	21	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	62.0	CustomField	Account.E1__c	Account.object	27	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	62.0	CustomField	Account.H1__c	Account.object	45	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-default	62.0	CustomField	FcThing__c.Bad__c	FcThing__c.object	16	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	68.0	CustomField	Account.A1__c	Account.object	3	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	68.0	CustomField	Account.C1__c	Account.object	15	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	68.0	CustomField	Account.D1__c	Account.object	21	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	68.0	CustomField	Account.E1__c	Account.object	27	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-default	68.0	CustomField	Account.H1__c	Account.object	45	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-default	68.0	CustomField	FcThing__c.Bad__c	FcThing__c.object	16	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	50.0	CustomField	FcA__c.Bad__c	FcA__c.object	11	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	50.0	CustomField	FcA__c.FormBad__c	FcA__c.object	23	13	Can not specify a defaultValue for CustomFields that have a formula
+checkbox-types	50.0	CustomField	FcA__c.No__c	FcA__c.object	30	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	50.0	CustomField	FcE__e.Bad__c	FcE__e.object	8	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	50.0	CustomField	FcE__e.No__c	FcE__e.object	14	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	50.0	CustomField	FcM__mdt.Bad__c	FcM__mdt.object	5	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	50.0	CustomField	FcM__mdt.No__c	FcM__mdt.object	11	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	50.0	CustomField	FcS__c.Bad__c	FcS__c.object	5	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	50.0	CustomField	FcS__c.No__c	FcS__c.object	11	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	62.0	CustomField	FcA__c.Bad__c	FcA__c.object	11	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	62.0	CustomField	FcA__c.FormBad__c	FcA__c.object	23	13	Can not specify a defaultValue for CustomFields that have a formula
+checkbox-types	62.0	CustomField	FcA__c.No__c	FcA__c.object	30	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	62.0	CustomField	FcE__e.Bad__c	FcE__e.object	8	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	62.0	CustomField	FcE__e.No__c	FcE__e.object	14	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	62.0	CustomField	FcM__mdt.Bad__c	FcM__mdt.object	5	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	62.0	CustomField	FcM__mdt.No__c	FcM__mdt.object	11	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	62.0	CustomField	FcS__c.Bad__c	FcS__c.object	5	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	62.0	CustomField	FcS__c.No__c	FcS__c.object	11	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	68.0	CustomField	FcA__c.Bad__c	FcA__c.object	11	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	68.0	CustomField	FcA__c.FormBad__c	FcA__c.object	23	13	Can not specify a defaultValue for CustomFields that have a formula
+checkbox-types	68.0	CustomField	FcA__c.No__c	FcA__c.object	30	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	68.0	CustomField	FcE__e.Bad__c	FcE__e.object	8	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	68.0	CustomField	FcE__e.No__c	FcE__e.object	14	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	68.0	CustomField	FcM__mdt.Bad__c	FcM__mdt.object	5	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	68.0	CustomField	FcM__mdt.No__c	FcM__mdt.object	11	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+checkbox-types	68.0	CustomField	FcS__c.Bad__c	FcS__c.object	5	13	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+checkbox-types	68.0	CustomField	FcS__c.No__c	FcS__c.object	11	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+formula-default	50.0	CustomField	Activity.Ck2__c	Activity.object	3	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+formula-default	50.0	CustomField	FdA__c.CkReq__c	FdA__c.object	11	13	Can not specify 'required' for a CustomField of type Checkbox
+formula-default	50.0	CustomField	FdA__c.Dat__c	FdA__c.object	18	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	50.0	CustomField	FdA__c.Num__c	FdA__c.object	31	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	50.0	CustomField	FdA__c.Txt__c	FdA__c.object	40	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	50.0	CustomField	Task.Ck__c	Task.object	3	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+formula-default	62.0	CustomField	Activity.Ck2__c	Activity.object	3	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+formula-default	62.0	CustomField	FdA__c.CkReq__c	FdA__c.object	11	13	Can not specify 'required' for a CustomField of type Checkbox
+formula-default	62.0	CustomField	FdA__c.Dat__c	FdA__c.object	18	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	62.0	CustomField	FdA__c.Num__c	FdA__c.object	31	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	62.0	CustomField	FdA__c.Txt__c	FdA__c.object	40	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	62.0	CustomField	Task.Ck__c	Task.object	3	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+formula-default	68.0	CustomField	Activity.Ck2__c	Activity.object	3	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+formula-default	68.0	CustomField	FdA__c.CkReq__c	FdA__c.object	11	13	Can not specify 'required' for a CustomField of type Checkbox
+formula-default	68.0	CustomField	FdA__c.Dat__c	FdA__c.object	18	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	68.0	CustomField	FdA__c.Num__c	FdA__c.object	31	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	68.0	CustomField	FdA__c.Txt__c	FdA__c.object	40	13	Can not specify a defaultValue for CustomFields that have a formula
+formula-default	68.0	CustomField	Task.Ck__c	Task.object	3	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+standard-field-label	50.0	CustomField	Account.BillingStateCode	Account.object	3	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.CleanStatus	Account.object	7	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Account.CurrencyIsoCode	Account.object	11	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.Id	Account.object	15	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Account.IsCustomerPortal	Account.object	23	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.IsDeleted	Account.object	27	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Account.IsPersonAccount	Account.object	31	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.Jigsaw	Account.object	35	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Account.PersonContactId	Account.object	39	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.PersonEmail	Account.object	43	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.RecordTypeId	Account.object	47	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.SystemModstamp	Account.object	51	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Account.Territory2Id	Account.object	55	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Account.Tier	Account.object	59	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Account.industry	Account.object	19	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Asset.Status	Asset.object	12	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Case.EntitlementId	Case.object	3	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Case.IsClosedOnCreate	Case.object	7	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Case.Status	Case.object	11	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Contact.AccountId	Contact.object	3	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Contact.CanAllowPortalSelfReg	Contact.object	7	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Contact.Email	Contact.object	11	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Contact.IsPersonAccount	Contact.object	15	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Lead.PartnerAccountId	Lead.object	3	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Lead.Status	Lead.object	7	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Opportunity.CurrencyIsoCode	Opportunity.object	3	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Opportunity.IqScore	Opportunity.object	7	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Opportunity.Territory2Id	Opportunity.object	11	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	Product2.Family	Product2.object	3	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	Product2.IsSerialized	Product2.object	7	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	User.ContactId	User.object	3	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	User.Division	User.object	7	13	Cannot specify label on standard field
+standard-field-label	50.0	CustomField	User.IsPortalEnabled	User.object	11	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	User.PortalRole	User.object	15	13	Could not resolve standard field's name.
+standard-field-label	50.0	CustomField	User.UserType	User.object	19	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Account.BillingStateCode	Account.object	3	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.CleanStatus	Account.object	7	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Account.CurrencyIsoCode	Account.object	11	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.Id	Account.object	15	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Account.IsCustomerPortal	Account.object	23	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.IsDeleted	Account.object	27	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Account.IsPersonAccount	Account.object	31	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.Jigsaw	Account.object	35	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Account.PersonContactId	Account.object	39	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.PersonEmail	Account.object	43	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.RecordTypeId	Account.object	47	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.SystemModstamp	Account.object	51	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Account.Territory2Id	Account.object	55	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Account.Tier	Account.object	59	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Account.industry	Account.object	19	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Asset.Status	Asset.object	12	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Case.EntitlementId	Case.object	3	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Case.IsClosedOnCreate	Case.object	7	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Case.Status	Case.object	11	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Contact.AccountId	Contact.object	3	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Contact.CanAllowPortalSelfReg	Contact.object	7	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Contact.Email	Contact.object	11	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Contact.IsPersonAccount	Contact.object	15	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Lead.PartnerAccountId	Lead.object	3	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Lead.Status	Lead.object	7	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Opportunity.CurrencyIsoCode	Opportunity.object	3	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Opportunity.IqScore	Opportunity.object	7	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Opportunity.Territory2Id	Opportunity.object	11	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	Product2.Family	Product2.object	3	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	Product2.IsSerialized	Product2.object	7	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	User.ContactId	User.object	3	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	User.Division	User.object	7	13	Cannot specify label on standard field
+standard-field-label	62.0	CustomField	User.IsPortalEnabled	User.object	11	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	User.PortalRole	User.object	15	13	Could not resolve standard field's name.
+standard-field-label	62.0	CustomField	User.UserType	User.object	19	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Account.BillingStateCode	Account.object	3	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.CleanStatus	Account.object	7	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Account.CurrencyIsoCode	Account.object	11	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.Id	Account.object	15	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Account.IsCustomerPortal	Account.object	23	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.IsDeleted	Account.object	27	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Account.IsPersonAccount	Account.object	31	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.Jigsaw	Account.object	35	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Account.PersonContactId	Account.object	39	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.PersonEmail	Account.object	43	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.RecordTypeId	Account.object	47	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.SystemModstamp	Account.object	51	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Account.Territory2Id	Account.object	55	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Account.Tier	Account.object	59	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Account.industry	Account.object	19	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Asset.Status	Asset.object	12	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Case.EntitlementId	Case.object	3	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Case.IsClosedOnCreate	Case.object	7	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Case.Status	Case.object	11	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Contact.AccountId	Contact.object	3	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Contact.CanAllowPortalSelfReg	Contact.object	7	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Contact.Email	Contact.object	11	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Contact.IsPersonAccount	Contact.object	15	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Lead.PartnerAccountId	Lead.object	3	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Lead.Status	Lead.object	7	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Opportunity.CurrencyIsoCode	Opportunity.object	3	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Opportunity.IqScore	Opportunity.object	7	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Opportunity.Territory2Id	Opportunity.object	11	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	Product2.Family	Product2.object	3	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	Product2.IsSerialized	Product2.object	7	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	User.ContactId	User.object	3	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	User.Division	User.object	7	13	Cannot specify label on standard field
+standard-field-label	68.0	CustomField	User.IsPortalEnabled	User.object	11	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	User.PortalRole	User.object	15	13	Could not resolve standard field's name.
+standard-field-label	68.0	CustomField	User.UserType	User.object	19	13	Cannot specify label on standard field
+object-files	50.0	CustomObject	AccountChangeEvent	AccountChangeEvent.object	0	0	Can't deploy non-customizable CustomObject named: AccountChangeEvent
+object-files	50.0	CustomObject	AccountFeed	AccountFeed.object	0	0	'AccountFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	AccountHistory	AccountHistory.object	0	0	'AccountHistory' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	AccountShare	AccountShare.object	0	0	'AccountShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	AccountTag	AccountTag.object	0	0	'AccountTag' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	AccountTeamMember	AccountTeamMember.object	0	0	'AccountTeamMember' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	AggregateResult	AggregateResult.object	0	0	Can't deploy non-customizable CustomObject named: AggregateResult
+object-files	50.0	CustomObject	ApexClass	ApexClass.object	0	0	Can't deploy non-customizable CustomObject named: ApexClass
+object-files	50.0	CustomObject	CampaignShare	CampaignShare.object	0	0	'CampaignShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	CaseShare	CaseShare.object	0	0	'CaseShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	ContactHistory	ContactHistory.object	0	0	'ContactHistory' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	ContactShare	ContactShare.object	0	0	'ContactShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	FoBare	FoBare.object	0	0	'FoBare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	FoGone__c__x	FoGone__c__x.object	0	0	Must specify a deployment status for the Custom Object
+object-files	50.0	CustomObject	FoThing__ChangeEvent	FoThing__ChangeEvent.object	0	0	'FoThing__ChangeEvent' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	FoThing__Feed	FoThing__Feed.object	0	0	'FoThing__Feed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	FoThing__History	FoThing__History.object	0	0	'FoThing__History' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	FoThing__Share	FoThing__Share.object	0	0	'FoThing__Share' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	LeadChangeEvent	LeadChangeEvent.object	0	0	Can't deploy non-customizable CustomObject named: LeadChangeEvent
+object-files	50.0	CustomObject	LeadFeed	LeadFeed.object	0	0	'LeadFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	LeadShare	LeadShare.object	0	0	'LeadShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	Name	Name.object	0	0	Can't deploy non-customizable CustomObject named: Name
+object-files	50.0	CustomObject	OpportunityShare	OpportunityShare.object	0	0	'OpportunityShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	OrderShare	OrderShare.object	0	0	'OrderShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	Profile	Profile.object	0	0	Can't deploy non-customizable CustomObject named: Profile
+object-files	50.0	CustomObject	RecordType	RecordType.object	0	0	Can't deploy non-customizable CustomObject named: RecordType
+object-files	50.0	CustomObject	UserFeed	UserFeed.object	0	0	'UserFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	UserRole	UserRole.object	0	0	Can't deploy non-customizable CustomObject named: UserRole
+object-files	50.0	CustomObject	UserShare	UserShare.object	0	0	'UserShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	50.0	CustomObject	Vote	Vote.object	0	0	Can't deploy non-customizable CustomObject named: Vote
+object-files	62.0	CustomObject	AccountChangeEvent	AccountChangeEvent.object	0	0	Can't deploy non-customizable CustomObject named: AccountChangeEvent
+object-files	62.0	CustomObject	AccountFeed	AccountFeed.object	0	0	'AccountFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	AccountHistory	AccountHistory.object	0	0	'AccountHistory' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	AccountShare	AccountShare.object	0	0	'AccountShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	AccountTag	AccountTag.object	0	0	'AccountTag' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	AccountTeamMember	AccountTeamMember.object	0	0	'AccountTeamMember' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	AggregateResult	AggregateResult.object	0	0	Can't deploy non-customizable CustomObject named: AggregateResult
+object-files	62.0	CustomObject	ApexClass	ApexClass.object	0	0	Can't deploy non-customizable CustomObject named: ApexClass
+object-files	62.0	CustomObject	CampaignShare	CampaignShare.object	0	0	'CampaignShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	CaseShare	CaseShare.object	0	0	'CaseShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	ContactHistory	ContactHistory.object	0	0	'ContactHistory' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	ContactShare	ContactShare.object	0	0	'ContactShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	FoBare	FoBare.object	0	0	'FoBare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	FoGone__c__x	FoGone__c__x.object	0	0	Must specify a deployment status for the Custom Object
+object-files	62.0	CustomObject	FoThing__ChangeEvent	FoThing__ChangeEvent.object	0	0	'FoThing__ChangeEvent' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	FoThing__Feed	FoThing__Feed.object	0	0	'FoThing__Feed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	FoThing__History	FoThing__History.object	0	0	'FoThing__History' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	FoThing__Share	FoThing__Share.object	0	0	'FoThing__Share' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	LeadChangeEvent	LeadChangeEvent.object	0	0	Can't deploy non-customizable CustomObject named: LeadChangeEvent
+object-files	62.0	CustomObject	LeadFeed	LeadFeed.object	0	0	'LeadFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	LeadShare	LeadShare.object	0	0	'LeadShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	Name	Name.object	0	0	Can't deploy non-customizable CustomObject named: Name
+object-files	62.0	CustomObject	OpportunityShare	OpportunityShare.object	0	0	'OpportunityShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	OrderShare	OrderShare.object	0	0	'OrderShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	Profile	Profile.object	0	0	Can't deploy non-customizable CustomObject named: Profile
+object-files	62.0	CustomObject	RecordType	RecordType.object	0	0	Can't deploy non-customizable CustomObject named: RecordType
+object-files	62.0	CustomObject	UserFeed	UserFeed.object	0	0	'UserFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	UserRole	UserRole.object	0	0	Can't deploy non-customizable CustomObject named: UserRole
+object-files	62.0	CustomObject	UserShare	UserShare.object	0	0	'UserShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	62.0	CustomObject	Vote	Vote.object	0	0	Can't deploy non-customizable CustomObject named: Vote
+object-files	68.0	CustomObject	AccountChangeEvent	AccountChangeEvent.object	0	0	Can't deploy non-customizable CustomObject named: AccountChangeEvent
+object-files	68.0	CustomObject	AccountFeed	AccountFeed.object	0	0	'AccountFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	AccountHistory	AccountHistory.object	0	0	'AccountHistory' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	AccountShare	AccountShare.object	0	0	'AccountShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	AccountTag	AccountTag.object	0	0	'AccountTag' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	AccountTeamMember	AccountTeamMember.object	0	0	'AccountTeamMember' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	AggregateResult	AggregateResult.object	0	0	Can't deploy non-customizable CustomObject named: AggregateResult
+object-files	68.0	CustomObject	ApexClass	ApexClass.object	0	0	Can't deploy non-customizable CustomObject named: ApexClass
+object-files	68.0	CustomObject	CampaignShare	CampaignShare.object	0	0	'CampaignShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	CaseShare	CaseShare.object	0	0	'CaseShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	ContactHistory	ContactHistory.object	0	0	'ContactHistory' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	ContactShare	ContactShare.object	0	0	'ContactShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	FoBare	FoBare.object	0	0	'FoBare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	FoGone__c__x	FoGone__c__x.object	0	0	Must specify a deployment status for the Custom Object
+object-files	68.0	CustomObject	FoThing__ChangeEvent	FoThing__ChangeEvent.object	0	0	'FoThing__ChangeEvent' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	FoThing__Feed	FoThing__Feed.object	0	0	'FoThing__Feed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	FoThing__History	FoThing__History.object	0	0	'FoThing__History' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	FoThing__Share	FoThing__Share.object	0	0	'FoThing__Share' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	LeadChangeEvent	LeadChangeEvent.object	0	0	Can't deploy non-customizable CustomObject named: LeadChangeEvent
+object-files	68.0	CustomObject	LeadFeed	LeadFeed.object	0	0	'LeadFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	LeadShare	LeadShare.object	0	0	'LeadShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	Name	Name.object	0	0	Can't deploy non-customizable CustomObject named: Name
+object-files	68.0	CustomObject	OpportunityShare	OpportunityShare.object	0	0	'OpportunityShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	OrderShare	OrderShare.object	0	0	'OrderShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	Profile	Profile.object	0	0	Can't deploy non-customizable CustomObject named: Profile
+object-files	68.0	CustomObject	RecordType	RecordType.object	0	0	Can't deploy non-customizable CustomObject named: RecordType
+object-files	68.0	CustomObject	UserFeed	UserFeed.object	0	0	'UserFeed' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	UserRole	UserRole.object	0	0	Can't deploy non-customizable CustomObject named: UserRole
+object-files	68.0	CustomObject	UserShare	UserShare.object	0	0	'UserShare' does not resolve to a valid sObject type, fullName must end with: __b, __c, __e, __kav, __mdt, __x
+object-files	68.0	CustomObject	Vote	Vote.object	0	0	Can't deploy non-customizable CustomObject named: Vote
+metadata-values	50.0	CustomMetadata	FnReq.BadObjReq	FnReq.BadObjReq.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	50.0	CustomMetadata	FnReq.BadObjReqFld	FnReq.BadObjReqFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnReq.DefOnly	FnReq.DefOnly.md	0	0	Required fields are missing: [Obj__c, Ref__c, Fld__c]
+metadata-values	50.0	CustomMetadata	FnReq.NilDef	FnReq.NilDef.md	0	0	Required fields are missing: [Def__c]
+metadata-values	50.0	CustomMetadata	FnReq.None_x	FnReq.None_x.md	0	0	Required fields are missing: [Obj__c, Ref__c, Fld__c]
+metadata-values	50.0	CustomMetadata	FnRule.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	FnRule.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.md	0	0	Value too long for field: fullName maximum length is:40
+metadata-values	50.0	CustomMetadata	FnRule.BadColBadObj	FnRule.BadColBadObj.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	50.0	CustomMetadata	FnRule.BadColFldOnly	FnRule.BadColFldOnly.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	50.0	CustomMetadata	FnRule.BadColNoText	FnRule.BadColNoText.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	50.0	CustomMetadata	FnRule.BadFldNoText	FnRule.BadFldNoText.md	0	0	In field: Fld__c - no CustomField named FnT__c.Gone__c found
+metadata-values	50.0	CustomMetadata	FnRule.BadObj2BadObjFld	FnRule.BadObj2BadObjFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.BadObj2Fld	FnRule.BadObj2Fld.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	50.0	CustomMetadata	FnRule.BadObjBadRef	FnRule.BadObjBadRef.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	50.0	CustomMetadata	FnRule.BadObjEmptyObj2	FnRule.BadObjEmptyObj2.md	0	0	Required field is missing: Obj2__c
+metadata-values	50.0	CustomMetadata	FnRule.BadObjFieldNoText	FnRule.BadObjFieldNoText.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.BadObjFldBadObj2	FnRule.BadObjFldBadObj2.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.BadObjLong	FnRule.BadObjLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	50.0	CustomMetadata	FnRule.BadPick	FnRule.BadPick.md	0	0	Pick L: bad value for restricted picklist field: Z
+metadata-values	50.0	CustomMetadata	FnRule.BadRefBadObj	FnRule.BadRefBadObj.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	50.0	CustomMetadata	FnRule.BadRefFldOnly	FnRule.BadRefFldOnly.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.Gone found
+metadata-values	50.0	CustomMetadata	FnRule.BadRefNoText	FnRule.BadRefNoText.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.Gone found
+metadata-values	50.0	CustomMetadata	FnRule.EmptyFld	FnRule.EmptyFld.md	0	0	Fld L: bad value for restricted picklist field: FnT__c.
+metadata-values	50.0	CustomMetadata	FnRule.EmptyObj	FnRule.EmptyObj.md	0	0	Required field is missing: Obj__c
+metadata-values	50.0	CustomMetadata	FnRule.EmptyObjBadRef	FnRule.EmptyObjBadRef.md	0	0	Required field is missing: Obj__c
+metadata-values	50.0	CustomMetadata	FnRule.EmptyObjFld	FnRule.EmptyObjFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.EmptyObjNoText	FnRule.EmptyObjNoText.md	0	0	Required field is missing: Obj__c
+metadata-values	50.0	CustomMetadata	FnRule.EmptyRef	FnRule.EmptyRef.md	0	0	In field: Ref__c - no CustomMetadata named FnRef. found
+metadata-values	50.0	CustomMetadata	FnRule.FieldOnlyNoText	FnRule.FieldOnlyNoText.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.FldLookR	FnRule.FldLookR.md	0	0	Fld L: bad value for restricted picklist field: FnT__c.Look__r
+metadata-values	50.0	CustomMetadata	FnRule.FldNsGone	FnRule.FldNsGone.md	0	0	In field: Fld__c - no CustomField named FnT__c.gladens004__Status__c found
+metadata-values	50.0	CustomMetadata	FnRule.FldOnBadStd	FnRule.FldOnBadStd.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.FldOwner	FnRule.FldOwner.md	0	0	Fld L: bad value for restricted picklist field: Account.Owner
+metadata-values	50.0	CustomMetadata	FnRule.GoneEmptyFld	FnRule.GoneEmptyFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.GoneNilFld	FnRule.GoneNilFld.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	50.0	CustomMetadata	FnRule.LongArea	FnRule.LongArea.md	0	0	Area L: data value too large: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (max length=255)
+metadata-values	50.0	CustomMetadata	FnRule.LongBadObj	FnRule.LongBadObj.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	50.0	CustomMetadata	FnRule.LongFldOnly	FnRule.LongFldOnly.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	50.0	CustomMetadata	FnRule.LongNoText	FnRule.LongNoText.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	50.0	CustomMetadata	FnRule.LongUrl	FnRule.LongUrl.md	0	0	Url L: data value too large: hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh (max length=255)
+metadata-values	50.0	CustomMetadata	FnRule.LowFld	FnRule.LowFld.md	0	0	In field: Fld__c - no CustomField named FnT__c.gone__c found
+metadata-values	50.0	CustomMetadata	FnRule.LowObjGone	FnRule.LowObjGone.md	0	0	In field: Fld__c - no CustomField named FnT__c.Gone__c found
+metadata-values	50.0	CustomMetadata	FnRule.LowerColLong	FnRule.LowerColLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	50.0	CustomMetadata	FnRule.NilTextOpt	FnRule.NilTextOpt.md	0	0	Required fields are missing: [Text__c]
+metadata-values	50.0	CustomMetadata	FnRule.NoLabel	FnRule.NoLabel.md	0	0	Required fields are missing: [MasterLabel]
+metadata-values	50.0	CustomMetadata	FnRule.NoLabelLong	FnRule.NoLabelLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	50.0	CustomMetadata	FnRule.NoLabelNoText	FnRule.NoLabelNoText.md	0	0	Required fields are missing: [MasterLabel, Text__c]
+metadata-values	50.0	CustomMetadata	FnRule.NsCol	FnRule.NsCol.md	0	0	FnRule__mdt: could not find fields: gladens004__Opt__c
+metadata-values	50.0	CustomMetadata	FnRule.ObAccountChangeEvent	FnRule.ObAccountChangeEvent.md	0	0	Obj L: bad value for restricted picklist field: AccountChangeEvent
+metadata-values	50.0	CustomMetadata	FnRule.ObAccountContactRelation	FnRule.ObAccountContactRelation.md	0	0	Account Contact Relationship is not available in this org due to insufficient privileges.
+metadata-values	50.0	CustomMetadata	FnRule.ObAccountHistory	FnRule.ObAccountHistory.md	0	0	In field: Obj__c - no CustomObject named AccountHistory found
+metadata-values	50.0	CustomMetadata	FnRule.ObActivity	FnRule.ObActivity.md	0	0	Obj L: bad value for restricted picklist field: Activity
+metadata-values	50.0	CustomMetadata	FnRule.ObApexClass	FnRule.ObApexClass.md	0	0	Obj L: bad value for restricted picklist field: ApexClass
+metadata-values	50.0	CustomMetadata	FnRule.ObFnGoneXe	FnRule.ObFnGoneXe.md	0	0	In field: Obj__c - no CustomObject named FnGone__e found
+metadata-values	50.0	CustomMetadata	FnRule.ObFnGoneXmdt	FnRule.ObFnGoneXmdt.md	0	0	In field: Obj__c - no CustomObject named FnGone__mdt found
+metadata-values	50.0	CustomMetadata	FnRule.ObFnRefXmdtXx	FnRule.ObFnRefXmdtXx.md	0	0	In field: Obj__c - no CustomObject named FnRef__mdt__x found
+metadata-values	50.0	CustomMetadata	FnRule.ObFnTXShare	FnRule.ObFnTXShare.md	0	0	In field: Obj__c - no CustomObject named FnT__Share found
+metadata-values	50.0	CustomMetadata	FnRule.ObName	FnRule.ObName.md	0	0	Obj L: bad value for restricted picklist field: Name
+metadata-values	50.0	CustomMetadata	FnRule.ObNetwork	FnRule.ObNetwork.md	0	0	Obj L: bad value for restricted picklist field: Network
+metadata-values	50.0	CustomMetadata	FnRule.ObOrderShare	FnRule.ObOrderShare.md	0	0	In field: Obj__c - no CustomObject named OrderShare found
+metadata-values	50.0	CustomMetadata	FnRule.ObPersonAccount	FnRule.ObPersonAccount.md	0	0	In field: Obj__c - no CustomObject named PersonAccount found
+metadata-values	50.0	CustomMetadata	FnRule.ObProfile	FnRule.ObProfile.md	0	0	Obj L: bad value for restricted picklist field: Profile
+metadata-values	50.0	CustomMetadata	FnRule.ObTask	FnRule.ObTask.md	0	0	Obj L: bad value for restricted picklist field: Task
+metadata-values	50.0	CustomMetadata	FnRule.ObTerritory2	FnRule.ObTerritory2.md	0	0	Obj L: bad value for restricted picklist field: Territory2
+metadata-values	50.0	CustomMetadata	FnRule.ObUser	FnRule.ObUser.md	0	0	Obj L: bad value for restricted picklist field: User
+metadata-values	50.0	CustomMetadata	FnRule.ObUserRole	FnRule.ObUserRole.md	0	0	Obj L: bad value for restricted picklist field: UserRole
+metadata-values	50.0	CustomMetadata	FnRule.OtherCtl	FnRule.OtherCtl.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.RefFull	FnRule.RefFull.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.FnRef.Good found
+metadata-values	50.0	CustomMetadata	FnRule.ShareFld	FnRule.ShareFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	50.0	CustomMetadata	FnRule.SpaceObj	FnRule.SpaceObj.md	0	0	In field: Obj__c - no CustomObject named    found
+metadata-values	50.0	CustomMetadata	FnRule.SpaceText	FnRule.SpaceText.md	0	0	Required fields are missing: [Text__c]
+metadata-values	50.0	CustomMetadata	FnRule.TerrFld	FnRule.TerrFld.md	0	0	Obj L: bad value for restricted picklist field: Territory2
+metadata-values	50.0	CustomMetadata	FnRule.TextLf	FnRule.TextLf.md	0	0	Opt L: data value too large: abc def (max length=5)
+metadata-values	50.0	CustomMetadata	FnRule.TwoBadCol	FnRule.TwoBadCol.md	0	0	FnRule__mdt: could not find fields: Zap__c, Zip__c
+metadata-values	50.0	CustomMetadata	FnRule.TwoBadObj	FnRule.TwoBadObj.md	0	0	In field: Obj2__c - no CustomObject named FnNone__c found
+metadata-values	50.0	CustomMetadata	FnRule.TwoLong	FnRule.TwoLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	50.0	CustomMetadata	fnrule.LowerType	fnrule.LowerType.md	0	0	Required fields are missing: [Text__c]
+metadata-values	62.0	CustomMetadata	FnReq.BadObjReq	FnReq.BadObjReq.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	62.0	CustomMetadata	FnReq.BadObjReqFld	FnReq.BadObjReqFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnReq.DefOnly	FnReq.DefOnly.md	0	0	Required fields are missing: [Obj__c, Ref__c, Fld__c]
+metadata-values	62.0	CustomMetadata	FnReq.NilDef	FnReq.NilDef.md	0	0	Required fields are missing: [Def__c]
+metadata-values	62.0	CustomMetadata	FnReq.None_x	FnReq.None_x.md	0	0	Required fields are missing: [Obj__c, Ref__c, Fld__c]
+metadata-values	62.0	CustomMetadata	FnRule.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	FnRule.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.md	0	0	Value too long for field: fullName maximum length is:40
+metadata-values	62.0	CustomMetadata	FnRule.BadColBadObj	FnRule.BadColBadObj.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	62.0	CustomMetadata	FnRule.BadColFldOnly	FnRule.BadColFldOnly.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	62.0	CustomMetadata	FnRule.BadColNoText	FnRule.BadColNoText.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	62.0	CustomMetadata	FnRule.BadFldNoText	FnRule.BadFldNoText.md	0	0	In field: Fld__c - no CustomField named FnT__c.Gone__c found
+metadata-values	62.0	CustomMetadata	FnRule.BadObj2BadObjFld	FnRule.BadObj2BadObjFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.BadObj2Fld	FnRule.BadObj2Fld.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	62.0	CustomMetadata	FnRule.BadObjBadRef	FnRule.BadObjBadRef.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	62.0	CustomMetadata	FnRule.BadObjEmptyObj2	FnRule.BadObjEmptyObj2.md	0	0	Required field is missing: Obj2__c
+metadata-values	62.0	CustomMetadata	FnRule.BadObjFieldNoText	FnRule.BadObjFieldNoText.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.BadObjFldBadObj2	FnRule.BadObjFldBadObj2.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.BadObjLong	FnRule.BadObjLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	62.0	CustomMetadata	FnRule.BadPick	FnRule.BadPick.md	0	0	Pick L: bad value for restricted picklist field: Z
+metadata-values	62.0	CustomMetadata	FnRule.BadRefBadObj	FnRule.BadRefBadObj.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	62.0	CustomMetadata	FnRule.BadRefFldOnly	FnRule.BadRefFldOnly.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.Gone found
+metadata-values	62.0	CustomMetadata	FnRule.BadRefNoText	FnRule.BadRefNoText.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.Gone found
+metadata-values	62.0	CustomMetadata	FnRule.EmptyFld	FnRule.EmptyFld.md	0	0	Fld L: bad value for restricted picklist field: FnT__c.
+metadata-values	62.0	CustomMetadata	FnRule.EmptyObj	FnRule.EmptyObj.md	0	0	Required field is missing: Obj__c
+metadata-values	62.0	CustomMetadata	FnRule.EmptyObjBadRef	FnRule.EmptyObjBadRef.md	0	0	Required field is missing: Obj__c
+metadata-values	62.0	CustomMetadata	FnRule.EmptyObjFld	FnRule.EmptyObjFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.EmptyObjNoText	FnRule.EmptyObjNoText.md	0	0	Required field is missing: Obj__c
+metadata-values	62.0	CustomMetadata	FnRule.EmptyRef	FnRule.EmptyRef.md	0	0	In field: Ref__c - no CustomMetadata named FnRef. found
+metadata-values	62.0	CustomMetadata	FnRule.FieldOnlyNoText	FnRule.FieldOnlyNoText.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.FldLookR	FnRule.FldLookR.md	0	0	Fld L: bad value for restricted picklist field: FnT__c.Look__r
+metadata-values	62.0	CustomMetadata	FnRule.FldNsGone	FnRule.FldNsGone.md	0	0	In field: Fld__c - no CustomField named FnT__c.gladens004__Status__c found
+metadata-values	62.0	CustomMetadata	FnRule.FldOnBadStd	FnRule.FldOnBadStd.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.FldOwner	FnRule.FldOwner.md	0	0	Fld L: bad value for restricted picklist field: Account.Owner
+metadata-values	62.0	CustomMetadata	FnRule.GoneEmptyFld	FnRule.GoneEmptyFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.GoneNilFld	FnRule.GoneNilFld.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	62.0	CustomMetadata	FnRule.LongArea	FnRule.LongArea.md	0	0	Area L: data value too large: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (max length=255)
+metadata-values	62.0	CustomMetadata	FnRule.LongBadObj	FnRule.LongBadObj.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	62.0	CustomMetadata	FnRule.LongFldOnly	FnRule.LongFldOnly.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	62.0	CustomMetadata	FnRule.LongNoText	FnRule.LongNoText.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	62.0	CustomMetadata	FnRule.LongUrl	FnRule.LongUrl.md	0	0	Url L: data value too large: hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh (max length=255)
+metadata-values	62.0	CustomMetadata	FnRule.LowFld	FnRule.LowFld.md	0	0	In field: Fld__c - no CustomField named FnT__c.gone__c found
+metadata-values	62.0	CustomMetadata	FnRule.LowObjGone	FnRule.LowObjGone.md	0	0	In field: Fld__c - no CustomField named FnT__c.Gone__c found
+metadata-values	62.0	CustomMetadata	FnRule.LowerColLong	FnRule.LowerColLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	62.0	CustomMetadata	FnRule.NilTextOpt	FnRule.NilTextOpt.md	0	0	Required fields are missing: [Text__c]
+metadata-values	62.0	CustomMetadata	FnRule.NoLabel	FnRule.NoLabel.md	0	0	Required fields are missing: [MasterLabel]
+metadata-values	62.0	CustomMetadata	FnRule.NoLabelLong	FnRule.NoLabelLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	62.0	CustomMetadata	FnRule.NoLabelNoText	FnRule.NoLabelNoText.md	0	0	Required fields are missing: [MasterLabel, Text__c]
+metadata-values	62.0	CustomMetadata	FnRule.NsCol	FnRule.NsCol.md	0	0	FnRule__mdt: could not find fields: gladens004__Opt__c
+metadata-values	62.0	CustomMetadata	FnRule.ObAccountChangeEvent	FnRule.ObAccountChangeEvent.md	0	0	Obj L: bad value for restricted picklist field: AccountChangeEvent
+metadata-values	62.0	CustomMetadata	FnRule.ObAccountContactRelation	FnRule.ObAccountContactRelation.md	0	0	Account Contact Relationship is not available in this org due to insufficient privileges.
+metadata-values	62.0	CustomMetadata	FnRule.ObAccountHistory	FnRule.ObAccountHistory.md	0	0	In field: Obj__c - no CustomObject named AccountHistory found
+metadata-values	62.0	CustomMetadata	FnRule.ObActivity	FnRule.ObActivity.md	0	0	Obj L: bad value for restricted picklist field: Activity
+metadata-values	62.0	CustomMetadata	FnRule.ObApexClass	FnRule.ObApexClass.md	0	0	Obj L: bad value for restricted picklist field: ApexClass
+metadata-values	62.0	CustomMetadata	FnRule.ObFnGoneXe	FnRule.ObFnGoneXe.md	0	0	In field: Obj__c - no CustomObject named FnGone__e found
+metadata-values	62.0	CustomMetadata	FnRule.ObFnGoneXmdt	FnRule.ObFnGoneXmdt.md	0	0	In field: Obj__c - no CustomObject named FnGone__mdt found
+metadata-values	62.0	CustomMetadata	FnRule.ObFnRefXmdtXx	FnRule.ObFnRefXmdtXx.md	0	0	In field: Obj__c - no CustomObject named FnRef__mdt__x found
+metadata-values	62.0	CustomMetadata	FnRule.ObFnTXShare	FnRule.ObFnTXShare.md	0	0	In field: Obj__c - no CustomObject named FnT__Share found
+metadata-values	62.0	CustomMetadata	FnRule.ObName	FnRule.ObName.md	0	0	Obj L: bad value for restricted picklist field: Name
+metadata-values	62.0	CustomMetadata	FnRule.ObNetwork	FnRule.ObNetwork.md	0	0	Obj L: bad value for restricted picklist field: Network
+metadata-values	62.0	CustomMetadata	FnRule.ObOrderShare	FnRule.ObOrderShare.md	0	0	In field: Obj__c - no CustomObject named OrderShare found
+metadata-values	62.0	CustomMetadata	FnRule.ObPersonAccount	FnRule.ObPersonAccount.md	0	0	In field: Obj__c - no CustomObject named PersonAccount found
+metadata-values	62.0	CustomMetadata	FnRule.ObProfile	FnRule.ObProfile.md	0	0	Obj L: bad value for restricted picklist field: Profile
+metadata-values	62.0	CustomMetadata	FnRule.ObTask	FnRule.ObTask.md	0	0	Obj L: bad value for restricted picklist field: Task
+metadata-values	62.0	CustomMetadata	FnRule.ObTerritory2	FnRule.ObTerritory2.md	0	0	Obj L: bad value for restricted picklist field: Territory2
+metadata-values	62.0	CustomMetadata	FnRule.ObUser	FnRule.ObUser.md	0	0	Obj L: bad value for restricted picklist field: User
+metadata-values	62.0	CustomMetadata	FnRule.ObUserRole	FnRule.ObUserRole.md	0	0	Obj L: bad value for restricted picklist field: UserRole
+metadata-values	62.0	CustomMetadata	FnRule.OtherCtl	FnRule.OtherCtl.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.RefFull	FnRule.RefFull.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.FnRef.Good found
+metadata-values	62.0	CustomMetadata	FnRule.ShareFld	FnRule.ShareFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	62.0	CustomMetadata	FnRule.SpaceObj	FnRule.SpaceObj.md	0	0	In field: Obj__c - no CustomObject named    found
+metadata-values	62.0	CustomMetadata	FnRule.SpaceText	FnRule.SpaceText.md	0	0	Required fields are missing: [Text__c]
+metadata-values	62.0	CustomMetadata	FnRule.TerrFld	FnRule.TerrFld.md	0	0	Obj L: bad value for restricted picklist field: Territory2
+metadata-values	62.0	CustomMetadata	FnRule.TextLf	FnRule.TextLf.md	0	0	Opt L: data value too large: abc def (max length=5)
+metadata-values	62.0	CustomMetadata	FnRule.TwoBadCol	FnRule.TwoBadCol.md	0	0	FnRule__mdt: could not find fields: Zap__c, Zip__c
+metadata-values	62.0	CustomMetadata	FnRule.TwoBadObj	FnRule.TwoBadObj.md	0	0	In field: Obj2__c - no CustomObject named FnNone__c found
+metadata-values	62.0	CustomMetadata	FnRule.TwoLong	FnRule.TwoLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	62.0	CustomMetadata	fnrule.LowerType	fnrule.LowerType.md	0	0	Required fields are missing: [Text__c]
+metadata-values	68.0	CustomMetadata	FnReq.BadObjReq	FnReq.BadObjReq.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	68.0	CustomMetadata	FnReq.BadObjReqFld	FnReq.BadObjReqFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnReq.DefOnly	FnReq.DefOnly.md	0	0	Required fields are missing: [Obj__c, Ref__c, Fld__c]
+metadata-values	68.0	CustomMetadata	FnReq.NilDef	FnReq.NilDef.md	0	0	Required fields are missing: [Def__c]
+metadata-values	68.0	CustomMetadata	FnReq.None_x	FnReq.None_x.md	0	0	Required fields are missing: [Obj__c, Ref__c, Fld__c]
+metadata-values	68.0	CustomMetadata	FnRule.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	FnRule.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.md	0	0	Value too long for field: fullName maximum length is:40
+metadata-values	68.0	CustomMetadata	FnRule.BadColBadObj	FnRule.BadColBadObj.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	68.0	CustomMetadata	FnRule.BadColFldOnly	FnRule.BadColFldOnly.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	68.0	CustomMetadata	FnRule.BadColNoText	FnRule.BadColNoText.md	0	0	FnRule__mdt: could not find fields: Zip__c
+metadata-values	68.0	CustomMetadata	FnRule.BadFldNoText	FnRule.BadFldNoText.md	0	0	In field: Fld__c - no CustomField named FnT__c.Gone__c found
+metadata-values	68.0	CustomMetadata	FnRule.BadObj2BadObjFld	FnRule.BadObj2BadObjFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.BadObj2Fld	FnRule.BadObj2Fld.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	68.0	CustomMetadata	FnRule.BadObjBadRef	FnRule.BadObjBadRef.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	68.0	CustomMetadata	FnRule.BadObjEmptyObj2	FnRule.BadObjEmptyObj2.md	0	0	Required field is missing: Obj2__c
+metadata-values	68.0	CustomMetadata	FnRule.BadObjFieldNoText	FnRule.BadObjFieldNoText.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.BadObjFldBadObj2	FnRule.BadObjFldBadObj2.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.BadObjLong	FnRule.BadObjLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	68.0	CustomMetadata	FnRule.BadPick	FnRule.BadPick.md	0	0	Pick L: bad value for restricted picklist field: Z
+metadata-values	68.0	CustomMetadata	FnRule.BadRefBadObj	FnRule.BadRefBadObj.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	68.0	CustomMetadata	FnRule.BadRefFldOnly	FnRule.BadRefFldOnly.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.Gone found
+metadata-values	68.0	CustomMetadata	FnRule.BadRefNoText	FnRule.BadRefNoText.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.Gone found
+metadata-values	68.0	CustomMetadata	FnRule.EmptyFld	FnRule.EmptyFld.md	0	0	Fld L: bad value for restricted picklist field: FnT__c.
+metadata-values	68.0	CustomMetadata	FnRule.EmptyObj	FnRule.EmptyObj.md	0	0	Required field is missing: Obj__c
+metadata-values	68.0	CustomMetadata	FnRule.EmptyObjBadRef	FnRule.EmptyObjBadRef.md	0	0	Required field is missing: Obj__c
+metadata-values	68.0	CustomMetadata	FnRule.EmptyObjFld	FnRule.EmptyObjFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.EmptyObjNoText	FnRule.EmptyObjNoText.md	0	0	Required field is missing: Obj__c
+metadata-values	68.0	CustomMetadata	FnRule.EmptyRef	FnRule.EmptyRef.md	0	0	In field: Ref__c - no CustomMetadata named FnRef. found
+metadata-values	68.0	CustomMetadata	FnRule.FieldOnlyNoText	FnRule.FieldOnlyNoText.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.FldLookR	FnRule.FldLookR.md	0	0	Fld L: bad value for restricted picklist field: FnT__c.Look__r
+metadata-values	68.0	CustomMetadata	FnRule.FldNsGone	FnRule.FldNsGone.md	0	0	In field: Fld__c - no CustomField named FnT__c.gladens004__Status__c found
+metadata-values	68.0	CustomMetadata	FnRule.FldOnBadStd	FnRule.FldOnBadStd.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.FldOwner	FnRule.FldOwner.md	0	0	Fld L: bad value for restricted picklist field: Account.Owner
+metadata-values	68.0	CustomMetadata	FnRule.GoneEmptyFld	FnRule.GoneEmptyFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.GoneNilFld	FnRule.GoneNilFld.md	0	0	In field: Obj__c - no CustomObject named FnGone__c found
+metadata-values	68.0	CustomMetadata	FnRule.LongArea	FnRule.LongArea.md	0	0	Area L: data value too large: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (max length=255)
+metadata-values	68.0	CustomMetadata	FnRule.LongBadObj	FnRule.LongBadObj.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	68.0	CustomMetadata	FnRule.LongFldOnly	FnRule.LongFldOnly.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	68.0	CustomMetadata	FnRule.LongNoText	FnRule.LongNoText.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	68.0	CustomMetadata	FnRule.LongUrl	FnRule.LongUrl.md	0	0	Url L: data value too large: hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh (max length=255)
+metadata-values	68.0	CustomMetadata	FnRule.LowFld	FnRule.LowFld.md	0	0	In field: Fld__c - no CustomField named FnT__c.gone__c found
+metadata-values	68.0	CustomMetadata	FnRule.LowObjGone	FnRule.LowObjGone.md	0	0	In field: Fld__c - no CustomField named FnT__c.Gone__c found
+metadata-values	68.0	CustomMetadata	FnRule.LowerColLong	FnRule.LowerColLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	68.0	CustomMetadata	FnRule.NilTextOpt	FnRule.NilTextOpt.md	0	0	Required fields are missing: [Text__c]
+metadata-values	68.0	CustomMetadata	FnRule.NoLabel	FnRule.NoLabel.md	0	0	Required fields are missing: [MasterLabel]
+metadata-values	68.0	CustomMetadata	FnRule.NoLabelLong	FnRule.NoLabelLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	68.0	CustomMetadata	FnRule.NoLabelNoText	FnRule.NoLabelNoText.md	0	0	Required fields are missing: [MasterLabel, Text__c]
+metadata-values	68.0	CustomMetadata	FnRule.NsCol	FnRule.NsCol.md	0	0	FnRule__mdt: could not find fields: gladens004__Opt__c
+metadata-values	68.0	CustomMetadata	FnRule.ObAccountChangeEvent	FnRule.ObAccountChangeEvent.md	0	0	Obj L: bad value for restricted picklist field: AccountChangeEvent
+metadata-values	68.0	CustomMetadata	FnRule.ObAccountContactRelation	FnRule.ObAccountContactRelation.md	0	0	Account Contact Relationship is not available in this org due to insufficient privileges.
+metadata-values	68.0	CustomMetadata	FnRule.ObAccountHistory	FnRule.ObAccountHistory.md	0	0	In field: Obj__c - no CustomObject named AccountHistory found
+metadata-values	68.0	CustomMetadata	FnRule.ObActivity	FnRule.ObActivity.md	0	0	Obj L: bad value for restricted picklist field: Activity
+metadata-values	68.0	CustomMetadata	FnRule.ObApexClass	FnRule.ObApexClass.md	0	0	Obj L: bad value for restricted picklist field: ApexClass
+metadata-values	68.0	CustomMetadata	FnRule.ObFnGoneXe	FnRule.ObFnGoneXe.md	0	0	In field: Obj__c - no CustomObject named FnGone__e found
+metadata-values	68.0	CustomMetadata	FnRule.ObFnGoneXmdt	FnRule.ObFnGoneXmdt.md	0	0	In field: Obj__c - no CustomObject named FnGone__mdt found
+metadata-values	68.0	CustomMetadata	FnRule.ObFnRefXmdtXx	FnRule.ObFnRefXmdtXx.md	0	0	In field: Obj__c - no CustomObject named FnRef__mdt__x found
+metadata-values	68.0	CustomMetadata	FnRule.ObFnTXShare	FnRule.ObFnTXShare.md	0	0	In field: Obj__c - no CustomObject named FnT__Share found
+metadata-values	68.0	CustomMetadata	FnRule.ObName	FnRule.ObName.md	0	0	Obj L: bad value for restricted picklist field: Name
+metadata-values	68.0	CustomMetadata	FnRule.ObNetwork	FnRule.ObNetwork.md	0	0	Obj L: bad value for restricted picklist field: Network
+metadata-values	68.0	CustomMetadata	FnRule.ObOrderShare	FnRule.ObOrderShare.md	0	0	In field: Obj__c - no CustomObject named OrderShare found
+metadata-values	68.0	CustomMetadata	FnRule.ObPersonAccount	FnRule.ObPersonAccount.md	0	0	In field: Obj__c - no CustomObject named PersonAccount found
+metadata-values	68.0	CustomMetadata	FnRule.ObProfile	FnRule.ObProfile.md	0	0	Obj L: bad value for restricted picklist field: Profile
+metadata-values	68.0	CustomMetadata	FnRule.ObTask	FnRule.ObTask.md	0	0	Obj L: bad value for restricted picklist field: Task
+metadata-values	68.0	CustomMetadata	FnRule.ObTerritory2	FnRule.ObTerritory2.md	0	0	Obj L: bad value for restricted picklist field: Territory2
+metadata-values	68.0	CustomMetadata	FnRule.ObUser	FnRule.ObUser.md	0	0	Obj L: bad value for restricted picklist field: User
+metadata-values	68.0	CustomMetadata	FnRule.ObUserRole	FnRule.ObUserRole.md	0	0	Obj L: bad value for restricted picklist field: UserRole
+metadata-values	68.0	CustomMetadata	FnRule.OtherCtl	FnRule.OtherCtl.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.RefFull	FnRule.RefFull.md	0	0	In field: Ref__c - no CustomMetadata named FnRef.FnRef.Good found
+metadata-values	68.0	CustomMetadata	FnRule.ShareFld	FnRule.ShareFld.md	0	0	Required fields are missing: [Obj__c]
+metadata-values	68.0	CustomMetadata	FnRule.SpaceObj	FnRule.SpaceObj.md	0	0	In field: Obj__c - no CustomObject named    found
+metadata-values	68.0	CustomMetadata	FnRule.SpaceText	FnRule.SpaceText.md	0	0	Required fields are missing: [Text__c]
+metadata-values	68.0	CustomMetadata	FnRule.TerrFld	FnRule.TerrFld.md	0	0	Obj L: bad value for restricted picklist field: Territory2
+metadata-values	68.0	CustomMetadata	FnRule.TextLf	FnRule.TextLf.md	0	0	Opt L: data value too large: abc def (max length=5)
+metadata-values	68.0	CustomMetadata	FnRule.TwoBadCol	FnRule.TwoBadCol.md	0	0	FnRule__mdt: could not find fields: Zap__c, Zip__c
+metadata-values	68.0	CustomMetadata	FnRule.TwoBadObj	FnRule.TwoBadObj.md	0	0	In field: Obj2__c - no CustomObject named FnNone__c found
+metadata-values	68.0	CustomMetadata	FnRule.TwoLong	FnRule.TwoLong.md	0	0	Opt L: data value too large: abcdefgh (max length=5)
+metadata-values	68.0	CustomMetadata	fnrule.LowerType	fnrule.LowerType.md	0	0	Required fields are missing: [Text__c]
+metadata-required	50.0	CustomMetadata	FmRule.AllGone	FmRule.AllGone.md	0	0	Required fields are missing: [Num__c, ObjReq__c, Text__c]
+metadata-required	50.0	CustomMetadata	FmRule.BadColumn	FmRule.BadColumn.md	0	0	FmRule__mdt: could not find fields: Zip__c
+metadata-required	50.0	CustomMetadata	FmRule.BadField	FmRule.BadField.md	0	0	In field: Field__c - no CustomField named FmTarget__c.Gone__c found
+metadata-required	50.0	CustomMetadata	FmRule.BadFieldStd	FmRule.BadFieldStd.md	0	0	Field: bad value for restricted picklist field: Account.Nope
+metadata-required	50.0	CustomMetadata	FmRule.BadObj	FmRule.BadObj.md	0	0	In field: Object__c - no CustomObject named FmGone__c found
+metadata-required	50.0	CustomMetadata	FmRule.BadObjField	FmRule.BadObjField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	50.0	CustomMetadata	FmRule.BadObjNoText	FmRule.BadObjNoText.md	0	0	In field: Object__c - no CustomObject named FmGone__c found
+metadata-required	50.0	CustomMetadata	FmRule.BadObjNs	FmRule.BadObjNs.md	0	0	In field: Object__c - no CustomObject named gladens004__FmGone__c found
+metadata-required	50.0	CustomMetadata	FmRule.BadObjNsField	FmRule.BadObjNsField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	50.0	CustomMetadata	FmRule.BadObjReq	FmRule.BadObjReq.md	0	0	In field: ObjReq__c - no CustomObject named FmGone__c found
+metadata-required	50.0	CustomMetadata	FmRule.BadObjStd	FmRule.BadObjStd.md	0	0	In field: Object__c - no CustomObject named FmNope found
+metadata-required	50.0	CustomMetadata	FmRule.BadRef	FmRule.BadRef.md	0	0	In field: Ref__c - no CustomMetadata named FmRef.Gone found
+metadata-required	50.0	CustomMetadata	FmRule.EmptyObj	FmRule.EmptyObj.md	0	0	Required field is missing: Object__c
+metadata-required	50.0	CustomMetadata	FmRule.EmptyText	FmRule.EmptyText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	50.0	CustomMetadata	FmRule.FieldOnly	FmRule.FieldOnly.md	0	0	Required fields are missing: [Object__c]
+metadata-required	50.0	CustomMetadata	FmRule.LongOpt	FmRule.LongOpt.md	0	0	Opt: data value too large: abcdefgh (max length=5)
+metadata-required	50.0	CustomMetadata	FmRule.NilNum	FmRule.NilNum.md	0	0	Required fields are missing: [Num__c]
+metadata-required	50.0	CustomMetadata	FmRule.NilObjField	FmRule.NilObjField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	50.0	CustomMetadata	FmRule.NilObjReq	FmRule.NilObjReq.md	0	0	Required fields are missing: [ObjReq__c]
+metadata-required	50.0	CustomMetadata	FmRule.NilText	FmRule.NilText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	50.0	CustomMetadata	FmRule.NoNum	FmRule.NoNum.md	0	0	Required fields are missing: [Num__c]
+metadata-required	50.0	CustomMetadata	FmRule.NoObjReq	FmRule.NoObjReq.md	0	0	Required fields are missing: [ObjReq__c]
+metadata-required	50.0	CustomMetadata	FmRule.NoText	FmRule.NoText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	50.0	CustomMetadata	FmRule.ShareObj	FmRule.ShareObj.md	0	0	In field: Object__c - no CustomObject named AccountShare found
+metadata-required	50.0	CustomMetadata	FmRule.TerrObj	FmRule.TerrObj.md	0	0	Object: bad value for restricted picklist field: Territory2
+metadata-required	50.0	CustomMetadata	FmRule.TwoGone	FmRule.TwoGone.md	0	0	Required fields are missing: [Num__c, Text__c]
+metadata-required	62.0	CustomMetadata	FmRule.AllGone	FmRule.AllGone.md	0	0	Required fields are missing: [Num__c, ObjReq__c, Text__c]
+metadata-required	62.0	CustomMetadata	FmRule.BadColumn	FmRule.BadColumn.md	0	0	FmRule__mdt: could not find fields: Zip__c
+metadata-required	62.0	CustomMetadata	FmRule.BadField	FmRule.BadField.md	0	0	In field: Field__c - no CustomField named FmTarget__c.Gone__c found
+metadata-required	62.0	CustomMetadata	FmRule.BadFieldStd	FmRule.BadFieldStd.md	0	0	Field: bad value for restricted picklist field: Account.Nope
+metadata-required	62.0	CustomMetadata	FmRule.BadObj	FmRule.BadObj.md	0	0	In field: Object__c - no CustomObject named FmGone__c found
+metadata-required	62.0	CustomMetadata	FmRule.BadObjField	FmRule.BadObjField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	62.0	CustomMetadata	FmRule.BadObjNoText	FmRule.BadObjNoText.md	0	0	In field: Object__c - no CustomObject named FmGone__c found
+metadata-required	62.0	CustomMetadata	FmRule.BadObjNs	FmRule.BadObjNs.md	0	0	In field: Object__c - no CustomObject named gladens004__FmGone__c found
+metadata-required	62.0	CustomMetadata	FmRule.BadObjNsField	FmRule.BadObjNsField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	62.0	CustomMetadata	FmRule.BadObjReq	FmRule.BadObjReq.md	0	0	In field: ObjReq__c - no CustomObject named FmGone__c found
+metadata-required	62.0	CustomMetadata	FmRule.BadObjStd	FmRule.BadObjStd.md	0	0	In field: Object__c - no CustomObject named FmNope found
+metadata-required	62.0	CustomMetadata	FmRule.BadRef	FmRule.BadRef.md	0	0	In field: Ref__c - no CustomMetadata named FmRef.Gone found
+metadata-required	62.0	CustomMetadata	FmRule.EmptyObj	FmRule.EmptyObj.md	0	0	Required field is missing: Object__c
+metadata-required	62.0	CustomMetadata	FmRule.EmptyText	FmRule.EmptyText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	62.0	CustomMetadata	FmRule.FieldOnly	FmRule.FieldOnly.md	0	0	Required fields are missing: [Object__c]
+metadata-required	62.0	CustomMetadata	FmRule.LongOpt	FmRule.LongOpt.md	0	0	Opt: data value too large: abcdefgh (max length=5)
+metadata-required	62.0	CustomMetadata	FmRule.NilNum	FmRule.NilNum.md	0	0	Required fields are missing: [Num__c]
+metadata-required	62.0	CustomMetadata	FmRule.NilObjField	FmRule.NilObjField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	62.0	CustomMetadata	FmRule.NilObjReq	FmRule.NilObjReq.md	0	0	Required fields are missing: [ObjReq__c]
+metadata-required	62.0	CustomMetadata	FmRule.NilText	FmRule.NilText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	62.0	CustomMetadata	FmRule.NoNum	FmRule.NoNum.md	0	0	Required fields are missing: [Num__c]
+metadata-required	62.0	CustomMetadata	FmRule.NoObjReq	FmRule.NoObjReq.md	0	0	Required fields are missing: [ObjReq__c]
+metadata-required	62.0	CustomMetadata	FmRule.NoText	FmRule.NoText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	62.0	CustomMetadata	FmRule.ShareObj	FmRule.ShareObj.md	0	0	In field: Object__c - no CustomObject named AccountShare found
+metadata-required	62.0	CustomMetadata	FmRule.TerrObj	FmRule.TerrObj.md	0	0	Object: bad value for restricted picklist field: Territory2
+metadata-required	62.0	CustomMetadata	FmRule.TwoGone	FmRule.TwoGone.md	0	0	Required fields are missing: [Num__c, Text__c]
+metadata-required	68.0	CustomMetadata	FmRule.AllGone	FmRule.AllGone.md	0	0	Required fields are missing: [Num__c, ObjReq__c, Text__c]
+metadata-required	68.0	CustomMetadata	FmRule.BadColumn	FmRule.BadColumn.md	0	0	FmRule__mdt: could not find fields: Zip__c
+metadata-required	68.0	CustomMetadata	FmRule.BadField	FmRule.BadField.md	0	0	In field: Field__c - no CustomField named FmTarget__c.Gone__c found
+metadata-required	68.0	CustomMetadata	FmRule.BadFieldStd	FmRule.BadFieldStd.md	0	0	Field: bad value for restricted picklist field: Account.Nope
+metadata-required	68.0	CustomMetadata	FmRule.BadObj	FmRule.BadObj.md	0	0	In field: Object__c - no CustomObject named FmGone__c found
+metadata-required	68.0	CustomMetadata	FmRule.BadObjField	FmRule.BadObjField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	68.0	CustomMetadata	FmRule.BadObjNoText	FmRule.BadObjNoText.md	0	0	In field: Object__c - no CustomObject named FmGone__c found
+metadata-required	68.0	CustomMetadata	FmRule.BadObjNs	FmRule.BadObjNs.md	0	0	In field: Object__c - no CustomObject named gladens004__FmGone__c found
+metadata-required	68.0	CustomMetadata	FmRule.BadObjNsField	FmRule.BadObjNsField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	68.0	CustomMetadata	FmRule.BadObjReq	FmRule.BadObjReq.md	0	0	In field: ObjReq__c - no CustomObject named FmGone__c found
+metadata-required	68.0	CustomMetadata	FmRule.BadObjStd	FmRule.BadObjStd.md	0	0	In field: Object__c - no CustomObject named FmNope found
+metadata-required	68.0	CustomMetadata	FmRule.BadRef	FmRule.BadRef.md	0	0	In field: Ref__c - no CustomMetadata named FmRef.Gone found
+metadata-required	68.0	CustomMetadata	FmRule.EmptyObj	FmRule.EmptyObj.md	0	0	Required field is missing: Object__c
+metadata-required	68.0	CustomMetadata	FmRule.EmptyText	FmRule.EmptyText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	68.0	CustomMetadata	FmRule.FieldOnly	FmRule.FieldOnly.md	0	0	Required fields are missing: [Object__c]
+metadata-required	68.0	CustomMetadata	FmRule.LongOpt	FmRule.LongOpt.md	0	0	Opt: data value too large: abcdefgh (max length=5)
+metadata-required	68.0	CustomMetadata	FmRule.NilNum	FmRule.NilNum.md	0	0	Required fields are missing: [Num__c]
+metadata-required	68.0	CustomMetadata	FmRule.NilObjField	FmRule.NilObjField.md	0	0	Required fields are missing: [Object__c]
+metadata-required	68.0	CustomMetadata	FmRule.NilObjReq	FmRule.NilObjReq.md	0	0	Required fields are missing: [ObjReq__c]
+metadata-required	68.0	CustomMetadata	FmRule.NilText	FmRule.NilText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	68.0	CustomMetadata	FmRule.NoNum	FmRule.NoNum.md	0	0	Required fields are missing: [Num__c]
+metadata-required	68.0	CustomMetadata	FmRule.NoObjReq	FmRule.NoObjReq.md	0	0	Required fields are missing: [ObjReq__c]
+metadata-required	68.0	CustomMetadata	FmRule.NoText	FmRule.NoText.md	0	0	Required fields are missing: [Text__c]
+metadata-required	68.0	CustomMetadata	FmRule.ShareObj	FmRule.ShareObj.md	0	0	In field: Object__c - no CustomObject named AccountShare found
+metadata-required	68.0	CustomMetadata	FmRule.TerrObj	FmRule.TerrObj.md	0	0	Object: bad value for restricted picklist field: Territory2
+metadata-required	68.0	CustomMetadata	FmRule.TwoGone	FmRule.TwoGone.md	0	0	Required fields are missing: [Num__c, Text__c]
+metadata-required-defaults	50.0	CustomMetadata	FrRule.AllNil	FrRule.AllNil.md	0	0	Required fields are missing: [Dev__c, Lock__c, Sub__c]
+metadata-required-defaults	50.0	CustomMetadata	FrRule.DevNil	FrRule.DevNil.md	0	0	Required fields are missing: [Dev__c]
+metadata-required-defaults	50.0	CustomMetadata	FrRule.LockNil	FrRule.LockNil.md	0	0	Required fields are missing: [Lock__c]
+metadata-required-defaults	50.0	CustomMetadata	FrRule.NumNil	FrRule.NumNil.md	0	0	Required fields are missing: [Num__c]
+metadata-required-defaults	50.0	CustomMetadata	FrRule.PickNil	FrRule.PickNil.md	0	0	Required fields are missing: [Pick__c]
+metadata-required-defaults	50.0	CustomMetadata	FrRule.SubDrop	FrRule.SubDrop.md	0	0	Required fields are missing: [Sub__c]
+metadata-required-defaults	50.0	CustomMetadata	FrRule.SubNil	FrRule.SubNil.md	0	0	Required fields are missing: [Sub__c]
+metadata-required-defaults	62.0	CustomMetadata	FrRule.AllNil	FrRule.AllNil.md	0	0	Required fields are missing: [Dev__c, Lock__c, Sub__c]
+metadata-required-defaults	62.0	CustomMetadata	FrRule.DevNil	FrRule.DevNil.md	0	0	Required fields are missing: [Dev__c]
+metadata-required-defaults	62.0	CustomMetadata	FrRule.LockNil	FrRule.LockNil.md	0	0	Required fields are missing: [Lock__c]
+metadata-required-defaults	62.0	CustomMetadata	FrRule.NumNil	FrRule.NumNil.md	0	0	Required fields are missing: [Num__c]
+metadata-required-defaults	62.0	CustomMetadata	FrRule.PickNil	FrRule.PickNil.md	0	0	Required fields are missing: [Pick__c]
+metadata-required-defaults	62.0	CustomMetadata	FrRule.SubDrop	FrRule.SubDrop.md	0	0	Required fields are missing: [Sub__c]
+metadata-required-defaults	62.0	CustomMetadata	FrRule.SubNil	FrRule.SubNil.md	0	0	Required fields are missing: [Sub__c]
+metadata-required-defaults	68.0	CustomMetadata	FrRule.AllNil	FrRule.AllNil.md	0	0	Required fields are missing: [Dev__c, Lock__c, Sub__c]
+metadata-required-defaults	68.0	CustomMetadata	FrRule.DevNil	FrRule.DevNil.md	0	0	Required fields are missing: [Dev__c]
+metadata-required-defaults	68.0	CustomMetadata	FrRule.LockNil	FrRule.LockNil.md	0	0	Required fields are missing: [Lock__c]
+metadata-required-defaults	68.0	CustomMetadata	FrRule.NumNil	FrRule.NumNil.md	0	0	Required fields are missing: [Num__c]
+metadata-required-defaults	68.0	CustomMetadata	FrRule.PickNil	FrRule.PickNil.md	0	0	Required fields are missing: [Pick__c]
+metadata-required-defaults	68.0	CustomMetadata	FrRule.SubDrop	FrRule.SubDrop.md	0	0	Required fields are missing: [Sub__c]
+metadata-required-defaults	68.0	CustomMetadata	FrRule.SubNil	FrRule.SubNil.md	0	0	Required fields are missing: [Sub__c]
+metadata-values-nil	50.0	CustomField	GfExt__x.NoDef__c	GfExt__x.object	18	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+metadata-values-nil	50.0	CustomMetadata	GfBoth.All	GfBoth.All.md	0	0	GfBoth__mdt: could not find fields: A__c, C__c
+metadata-values-nil	50.0	CustomMetadata	GfBoth.OnlyA	GfBoth.OnlyA.md	0	0	GfBoth__mdt: could not find fields: A__c
+metadata-values-nil	50.0	CustomMetadata	GfNil.EntFalse	GfNil.EntFalse.md	7	33	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.EntOne	GfNil.EntOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.EntPad	GfNil.EntPad.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.EntUp	GfNil.EntUp.md	7	32	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.EntZero	GfNil.EntZero.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.ReqOne	GfNil.ReqOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.TxtFalse	GfNil.TxtFalse.md	7	33	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.TxtOne	GfNil.TxtOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.TxtPad	GfNil.TxtPad.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.TxtUp	GfNil.TxtUp.md	7	32	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.TxtZero	GfNil.TxtZero.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	50.0	CustomMetadata	GfNil.VAccountContactRole	GfNil.VAccountContactRole.md	0	0	E: bad value for restricted picklist field: AccountContactRole
+metadata-values-nil	50.0	CustomMetadata	GfNil.VAccountFeed	GfNil.VAccountFeed.md	0	0	In field: E__c - no CustomObject named AccountFeed found
+metadata-values-nil	50.0	CustomMetadata	GfNil.VCaseFeed	GfNil.VCaseFeed.md	0	0	In field: E__c - no CustomObject named CaseFeed found
+metadata-values-nil	50.0	CustomMetadata	GfNil.VCaseTeamMember	GfNil.VCaseTeamMember.md	0	0	In field: E__c - no CustomObject named CaseTeamMember found
+metadata-values-nil	50.0	CustomMetadata	GfNil.VCaseTeamRole	GfNil.VCaseTeamRole.md	0	0	In field: E__c - no CustomObject named CaseTeamRole found
+metadata-values-nil	50.0	CustomMetadata	GfNil.VCaseTeamTemplate	GfNil.VCaseTeamTemplate.md	0	0	In field: E__c - no CustomObject named CaseTeamTemplate found
+metadata-values-nil	62.0	CustomField	GfExt__x.NoDef__c	GfExt__x.object	18	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+metadata-values-nil	62.0	CustomMetadata	GfBoth.All	GfBoth.All.md	0	0	GfBoth__mdt: could not find fields: A__c, C__c
+metadata-values-nil	62.0	CustomMetadata	GfBoth.OnlyA	GfBoth.OnlyA.md	0	0	GfBoth__mdt: could not find fields: A__c
+metadata-values-nil	62.0	CustomMetadata	GfNil.EntFalse	GfNil.EntFalse.md	7	33	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.EntOne	GfNil.EntOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.EntPad	GfNil.EntPad.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.EntUp	GfNil.EntUp.md	7	32	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.EntZero	GfNil.EntZero.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.ReqOne	GfNil.ReqOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.TxtFalse	GfNil.TxtFalse.md	7	33	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.TxtOne	GfNil.TxtOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.TxtPad	GfNil.TxtPad.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.TxtUp	GfNil.TxtUp.md	7	32	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.TxtZero	GfNil.TxtZero.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	62.0	CustomMetadata	GfNil.VAccountContactRole	GfNil.VAccountContactRole.md	0	0	E: bad value for restricted picklist field: AccountContactRole
+metadata-values-nil	62.0	CustomMetadata	GfNil.VAccountFeed	GfNil.VAccountFeed.md	0	0	In field: E__c - no CustomObject named AccountFeed found
+metadata-values-nil	62.0	CustomMetadata	GfNil.VCaseFeed	GfNil.VCaseFeed.md	0	0	In field: E__c - no CustomObject named CaseFeed found
+metadata-values-nil	62.0	CustomMetadata	GfNil.VCaseTeamMember	GfNil.VCaseTeamMember.md	0	0	In field: E__c - no CustomObject named CaseTeamMember found
+metadata-values-nil	62.0	CustomMetadata	GfNil.VCaseTeamRole	GfNil.VCaseTeamRole.md	0	0	In field: E__c - no CustomObject named CaseTeamRole found
+metadata-values-nil	62.0	CustomMetadata	GfNil.VCaseTeamTemplate	GfNil.VCaseTeamTemplate.md	0	0	In field: E__c - no CustomObject named CaseTeamTemplate found
+metadata-values-nil	68.0	CustomField	GfExt__x.NoDef__c	GfExt__x.object	18	13	Must specify 'defaultValue' for a CustomField of type Checkbox
+metadata-values-nil	68.0	CustomMetadata	GfBoth.All	GfBoth.All.md	0	0	GfBoth__mdt: could not find fields: A__c, C__c
+metadata-values-nil	68.0	CustomMetadata	GfBoth.OnlyA	GfBoth.OnlyA.md	0	0	GfBoth__mdt: could not find fields: A__c
+metadata-values-nil	68.0	CustomMetadata	GfNil.EntFalse	GfNil.EntFalse.md	7	33	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.EntOne	GfNil.EntOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.EntPad	GfNil.EntPad.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.EntUp	GfNil.EntUp.md	7	32	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.EntZero	GfNil.EntZero.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.ReqOne	GfNil.ReqOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.TxtFalse	GfNil.TxtFalse.md	7	33	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.TxtOne	GfNil.TxtOne.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.TxtPad	GfNil.TxtPad.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.TxtUp	GfNil.TxtUp.md	7	32	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.TxtZero	GfNil.TxtZero.md	7	29	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-nil	68.0	CustomMetadata	GfNil.VAccountContactRole	GfNil.VAccountContactRole.md	0	0	E: bad value for restricted picklist field: AccountContactRole
+metadata-values-nil	68.0	CustomMetadata	GfNil.VAccountFeed	GfNil.VAccountFeed.md	0	0	In field: E__c - no CustomObject named AccountFeed found
+metadata-values-nil	68.0	CustomMetadata	GfNil.VCaseFeed	GfNil.VCaseFeed.md	0	0	In field: E__c - no CustomObject named CaseFeed found
+metadata-values-nil	68.0	CustomMetadata	GfNil.VCaseTeamMember	GfNil.VCaseTeamMember.md	0	0	In field: E__c - no CustomObject named CaseTeamMember found
+metadata-values-nil	68.0	CustomMetadata	GfNil.VCaseTeamRole	GfNil.VCaseTeamRole.md	0	0	In field: E__c - no CustomObject named CaseTeamRole found
+metadata-values-nil	68.0	CustomMetadata	GfNil.VCaseTeamTemplate	GfNil.VCaseTeamTemplate.md	0	0	In field: E__c - no CustomObject named CaseTeamTemplate found
+metadata-values-untyped	50.0	CustomMetadata	GgVal.BadType	GgVal.BadType.md	7	37	Error parsing file: The xsi:type "xsd:strin" for Custom Metadata field "T__c" cannot be resolved. Verify that the namespace prefix is declared and maps to a supported type. For example, xsd:string requires xmlns:xsd="http://www.w3.org/2001/XMLSchema".
+metadata-values-untyped	50.0	CustomMetadata	GgVal.Bare	GgVal.Bare.md	7	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.BareEmpty	GgVal.BareEmpty.md	7	16	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.BareText	GgVal.BareText.md	7	16	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.BothBad	GgVal.BothBad.md	11	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.NilNoPrefix	GgVal.NilNoPrefix.md	7	28	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.NoPrefix	GgVal.NoPrefix.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.NoTypePrefix	GgVal.NoTypePrefix.md	7	34	Error parsing file: The xsi:type "string" for Custom Metadata field "T__c" cannot be resolved. Verify that the namespace prefix is declared and maps to a supported type. For example, xsd:string requires xmlns:xsd="http://www.w3.org/2001/XMLSchema".
+metadata-values-untyped	50.0	CustomMetadata	GgVal.Second	GgVal.Second.md	11	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.Split	GgVal.Split.md	8	26	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	50.0	CustomMetadata	GgVal.TwoBare	GgVal.TwoBare.md	7	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.BadType	GgVal.BadType.md	7	37	Error parsing file: The xsi:type "xsd:strin" for Custom Metadata field "T__c" cannot be resolved. Verify that the namespace prefix is declared and maps to a supported type. For example, xsd:string requires xmlns:xsd="http://www.w3.org/2001/XMLSchema".
+metadata-values-untyped	62.0	CustomMetadata	GgVal.Bare	GgVal.Bare.md	7	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.BareEmpty	GgVal.BareEmpty.md	7	16	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.BareText	GgVal.BareText.md	7	16	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.BothBad	GgVal.BothBad.md	11	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.NilNoPrefix	GgVal.NilNoPrefix.md	7	28	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.NoPrefix	GgVal.NoPrefix.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.NoTypePrefix	GgVal.NoTypePrefix.md	7	34	Error parsing file: The xsi:type "string" for Custom Metadata field "T__c" cannot be resolved. Verify that the namespace prefix is declared and maps to a supported type. For example, xsd:string requires xmlns:xsd="http://www.w3.org/2001/XMLSchema".
+metadata-values-untyped	62.0	CustomMetadata	GgVal.Second	GgVal.Second.md	11	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.Split	GgVal.Split.md	8	26	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	62.0	CustomMetadata	GgVal.TwoBare	GgVal.TwoBare.md	7	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.BadType	GgVal.BadType.md	7	37	Error parsing file: The xsi:type "xsd:strin" for Custom Metadata field "T__c" cannot be resolved. Verify that the namespace prefix is declared and maps to a supported type. For example, xsd:string requires xmlns:xsd="http://www.w3.org/2001/XMLSchema".
+metadata-values-untyped	68.0	CustomMetadata	GgVal.Bare	GgVal.Bare.md	7	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.BareEmpty	GgVal.BareEmpty.md	7	16	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.BareText	GgVal.BareText.md	7	16	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.BothBad	GgVal.BothBad.md	11	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.NilNoPrefix	GgVal.NilNoPrefix.md	7	28	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.NoPrefix	GgVal.NoPrefix.md	7	34	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.NoTypePrefix	GgVal.NoTypePrefix.md	7	34	Error parsing file: The xsi:type "string" for Custom Metadata field "T__c" cannot be resolved. Verify that the namespace prefix is declared and maps to a supported type. For example, xsd:string requires xmlns:xsd="http://www.w3.org/2001/XMLSchema".
+metadata-values-untyped	68.0	CustomMetadata	GgVal.Second	GgVal.Second.md	11	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.Split	GgVal.Split.md	8	26	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required
+metadata-values-untyped	68.0	CustomMetadata	GgVal.TwoBare	GgVal.TwoBare.md	7	17	Error parsing file:  Only the following configurations are supported : 1) if the type is mentioned i.g. type="xsi:boolean" 2) With metadata CRUD API with fullName required

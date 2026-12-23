@@ -45,13 +45,16 @@ func TestAnonymousRecreatedRevocationIgnoresTransientOwner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The undelete refusal is NATIVE permission_set_assignment_duplicate/org.tsv
+	// psa2_anon undelete, anonymous 50.0, 62.0, 67.0, 68.0.
 	visibility, err := CompileAnonymousWithOptions(`
         System.assertEquals(0, [SELECT COUNT() FROM PermissionSetAssignment WHERE Id=:a.Id]);
         System.assertEquals(1, [SELECT COUNT() FROM PermissionSetAssignment WHERE Id=:a.Id ALL ROWS]);
         Database.EmptyRecycleBinResult purge = Database.emptyRecycleBin(a, false);
         System.assertEquals('ENTITY_IS_NOT_IN_RECYCLE_BIN', String.valueOf(purge.getErrors()[0].getStatusCode()));
         Database.UndeleteResult restore = Database.undelete(a, false);
-        System.assertEquals('UNDELETE_FAILED', String.valueOf(restore.getErrors()[0].getStatusCode()));
+        System.assertEquals('CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY', String.valueOf(restore.getErrors()[0].getStatusCode()));
+        System.assertEquals('Entity type is not undeletable', restore.getErrors()[0].getMessage());
         System.assertEquals(1, [SELECT COUNT() FROM PermissionSetAssignment WHERE Id=:a.Id ALL ROWS]);
     `, CompileOptions{APIVersion: "67.0"})
 	if err != nil {

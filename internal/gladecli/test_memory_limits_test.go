@@ -15,7 +15,44 @@ import (
 	"github.com/glade-sh/glade/internal/testutil"
 )
 
+// useTestMemoryBudget models a machine with that much memory.
+func useTestMemoryBudget(t *testing.T, budget uint64) {
+	previous := testMemoryBudget
+	testMemoryBudget = func() uint64 { return budget }
+	t.Cleanup(func() { testMemoryBudget = previous })
+}
+
+func TestTestMemoryLimitFollowsTheMachine(t *testing.T) {
+	for _, tc := range []struct {
+		budget           uint64
+		want, aggressive int64
+	}{
+		{0, 4 << 30, 4 << 30}, // unknown
+		{2 << 30, 4 << 30, 4 << 30},
+		{8 << 30, 4 << 30, 4 << 30},
+		{16 << 30, 8 << 30, 4 << 30},
+		{24 << 30, 12 << 30, 4 << 30},
+		{32 << 30, 16 << 30, 4 << 30},
+		{256 << 30, 16 << 30, 4 << 30},
+	} {
+		if got := testMemoryLimit(tc.budget, false); got != tc.want {
+			t.Errorf("limit with %d bytes of memory = %d, want %d", tc.budget, got, tc.want)
+		}
+		if got := testMemoryLimit(tc.budget, true); got != tc.aggressive {
+			t.Errorf("aggressive limit with %d bytes of memory = %d, want %d", tc.budget, got, tc.aggressive)
+		}
+		useTestMemoryBudget(t, tc.budget)
+		t.Setenv("GOMEMLIMIT", "")
+		previous := debug.SetMemoryLimit(-1)
+		applyTestMemoryLimits(false)
+		if got := debug.SetMemoryLimit(previous); got != tc.want {
+			t.Errorf("applied limit with %d bytes of memory = %d, want %d", tc.budget, got, tc.want)
+		}
+	}
+}
+
 func TestApplyTestMemoryLimitsRoutes(t *testing.T) {
+	useTestMemoryBudget(t, 8<<30)
 	for _, explicit := range []bool{false, true} {
 		for _, aggressive := range []bool{false, true} {
 			t.Run(fmt.Sprintf("explicit_limit_%t/aggressive_%t", explicit, aggressive), func(t *testing.T) {

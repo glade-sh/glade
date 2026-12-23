@@ -1,0 +1,16 @@
+id	route	file	api
+ITP_pub_inner	istest	ITP_pub_inner	50.0 66.0 67.0 68.0
+ITP_glob_inner	istest	ITP_glob_inner	50.0 66.0 67.0 68.0
+ITP_glob_pub_inner	istest	ITP_glob_pub_inner	50.0 66.0 67.0 68.0
+ITP_priv_inner	istest	ITP_priv_inner	50.0 66.0 67.0 68.0
+ITP_two_part	istest	ITP_two_part	50.0 66.0 67.0 68.0
+ITP_enum	istest	ITP_enum	50.0 66.0 67.0 68.0
+ITP_case_variant	istest	ITP_case_variant	50.0 66.0 67.0 68.0
+ITP_class_literal	istest	ITP_class_literal	50.0 66.0 67.0 68.0
+ITP_new_only	istest	ITP_new_only	50.0 66.0 67.0 68.0
+ITP_implements	istest	ITP_implements	50.0 66.0 67.0 68.0
+ITP_ctl_unqualified	istest	ITP_ctl_unqualified	50.0 66.0 67.0 68.0
+ITPA_pub_inner	anonymous	ITPA_pub_inner.apex	50.0 66.0 67.0 68.0
+ITPA_two_part	anonymous	ITPA_two_part.apex	50.0 66.0 67.0 68.0
+ITPA_class_literal	anonymous	ITPA_class_literal.apex	50.0 66.0 67.0 68.0
+ITPA_ctl_unqualified	anonymous	ITPA_ctl_unqualified.apex	50.0 66.0 67.0 68.0

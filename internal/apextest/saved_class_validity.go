@@ -64,6 +64,7 @@ func UpdateSavedClassValidity(index *typesys.Index, previous SavedClassValidity)
 	options := savedClassAnalyzeOptions()
 	options.CapturedSource = sources.savedRawSource
 	diagnostics, changedReturns := sema.SavedClassDiagnostics(SemanticAnalysisIndex(*index), previous.index, options)
+	diagnostics = withoutUndeclaredPackageErrors(diagnostics)
 	if !(diagnostic.Report{Diagnostics: diagnostics}).HasErrors() {
 		return next
 	}

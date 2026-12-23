@@ -1,0 +1,170 @@
+-- T6H00T --
+@IsTest private class T6H00T { @IsTest static void run(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H01J --
+public without sharing class T6H01J implements Database.Batchable<Integer> {  public T6H01J(){} public Iterable<Integer> start(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){  } }
+-- T6H01T --
+@IsTest private class T6H01T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H01J(),1); Test.stopTest(); } }
+-- T6H02J --
+public without sharing class T6H02J implements Database.Batchable<Integer> {  public T6H02J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H02T --
+@IsTest private class T6H02T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H02J(),1); Test.stopTest(); } }
+-- T6H03J --
+public without sharing class T6H03J implements Database.Batchable<Integer> {  public T6H03J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H03T --
+@IsTest private class T6H03T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H03J(),1); Test.stopTest(); } }
+-- T6H04J --
+public without sharing class T6H04J implements Database.Batchable<Integer> { Id i; Integer k; public T6H04J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){  } }
+-- T6H04T --
+@IsTest private class T6H04T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H04J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H05J --
+public without sharing class T6H05J implements Database.Batchable<Integer> { Id i; Integer k; public T6H05J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H05T --
+@IsTest private class T6H05T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H05J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H06J --
+public without sharing class T6H06J implements Database.Batchable<Integer> { Id i; Integer k; public T6H06J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H06T --
+@IsTest private class T6H06T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H06J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H07J --
+public without sharing class T6H07J implements Database.Batchable<Integer>,Database.Stateful { Id i; Integer k; public T6H07J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H07T --
+@IsTest private class T6H07T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H07J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H08J --
+public without sharing class T6H08J implements Database.Batchable<Integer>,Database.Stateful { Id i; Integer k; public T6H08J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H08T --
+@IsTest private class T6H08T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H08J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H09J --
+public without sharing class T6H09J implements Database.Batchable<SObject> {  public T6H09J(){} public Database.QueryLocator start(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); return Database.getQueryLocator('SELECT Id FROM Account'); } public void execute(Database.BatchableContext c,List<SObject> s){  } public void finish(Database.BatchableContext c){  } }
+-- T6H09T --
+@IsTest private class T6H09T {  @IsTest static void run(){ insert new Account(Name='T6 heap'); Test.startTest(); Database.executeBatch(new T6H09J(),1); Test.stopTest(); } }
+-- T6H10J --
+public without sharing class T6H10J implements Database.Batchable<SObject> {  public T6H10J(){} public Database.QueryLocator start(Database.BatchableContext c){  return Database.getQueryLocator('SELECT Id FROM Account'); } public void execute(Database.BatchableContext c,List<SObject> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H10T --
+@IsTest private class T6H10T {  @IsTest static void run(){ insert new Account(Name='T6 heap'); Test.startTest(); Database.executeBatch(new T6H10J(),1); Test.stopTest(); } }
+-- T6H11J --
+public without sharing class T6H11J implements Database.Batchable<SObject> {  public T6H11J(){} public Database.QueryLocator start(Database.BatchableContext c){  return Database.getQueryLocator('SELECT Id FROM Account'); } public void execute(Database.BatchableContext c,List<SObject> s){  } public void finish(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H11T --
+@IsTest private class T6H11T {  @IsTest static void run(){ insert new Account(Name='T6 heap'); Test.startTest(); Database.executeBatch(new T6H11J(),1); Test.stopTest(); } }
+-- T6H12J --
+public without sharing class T6H12J implements Database.Batchable<Integer> {  public T6H12J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1,2,3}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H12T --
+@IsTest private class T6H12T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H12J(),5); Test.stopTest(); } }
+-- T6H13J --
+public without sharing class T6H13J implements Database.Batchable<String> {  public T6H13J(){} public Iterable<String> start(Database.BatchableContext c){  return new List<String>{'abcdefghij'}; } public void execute(Database.BatchableContext c,List<String> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H13T --
+@IsTest private class T6H13T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H13J(),1); Test.stopTest(); } }
+-- T6H14J --
+public without sharing class T6H14J implements Database.Batchable<Account> {  public T6H14J(){} public Iterable<Account> start(Database.BatchableContext c){  return new List<Account>{new Account(Name='abcdefghij')}; } public void execute(Database.BatchableContext c,List<Account> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H14T --
+@IsTest private class T6H14T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H14J(),1); Test.stopTest(); } }
+-- T6H15J --
+public without sharing class T6H15J implements Database.Batchable<Integer> {  public T6H15J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ T6HH.read(); } public void finish(Database.BatchableContext c){  } }
+-- T6H15T --
+@IsTest private class T6H15T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H15J(),1); Test.stopTest(); } }
+-- T6H16J --
+public without sharing class T6H16J implements Database.Batchable<Integer> {  public T6H16J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){ T6HH.read(); } }
+-- T6H16T --
+@IsTest private class T6H16T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H16J(),1); Test.stopTest(); } }
+-- T6H17J --
+public without sharing class T6H17J implements Database.Batchable<Integer> { Id i; Integer k; public T6H17J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ T6HH.arg(k,i); } public void finish(Database.BatchableContext c){  } }
+-- T6H17T --
+@IsTest private class T6H17T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H17J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H18J --
+public without sharing class T6H18J implements Database.Batchable<Integer> {  public T6H18J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H18T --
+@IsTest private class T6H18T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H18J()); Test.stopTest(); } }
+-- T6H19J --
+public without sharing class T6H19J implements Database.Batchable<Integer> {  public T6H19J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H19T --
+@IsTest private class T6H19T {  @IsTest static void run(){  Database.executeBatch(new T6H19J(),1); } }
+-- T6H20J --
+public without sharing class T6H20J implements Database.Batchable<Integer> {
+
+public T6H20J(){}
+public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; }
+public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+public void finish(Database.BatchableContext c){  }
+}
+-- T6H20T --
+@IsTest private class T6H20T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H20J(),1); Test.stopTest(); } }
+-- T6H21J --
+public without sharing class T6H21J implements Database.Batchable<Integer> {  public T6H21J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H21T --
+@IsTest private class T6H21T {  @IsTest static void run(){ String z='x'.repeat(100); Test.startTest(); Database.executeBatch(new T6H21J(),1); Test.stopTest(); } }
+-- T6H22J --
+public without sharing class T6H22J implements Database.Batchable<Integer> {  public T6H22J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H22T --
+@IsTest private class T6H22T { static String z; @IsTest static void run(){ z='x'.repeat(100); Test.startTest(); Database.executeBatch(new T6H22J(),1); Test.stopTest(); } }
+-- T6H23T --
+@IsTest private class T6H23T { public class J implements Database.Batchable<Integer>{ public Iterable<Integer> start(Database.BatchableContext c){ return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){} } @IsTest static void run(){  Test.startTest(); Database.executeBatch(new J(),1); Test.stopTest(); } }
+-- T6H24J --
+public without sharing class T6H24J implements Database.Batchable<Integer> {  public T6H24J(){} public Iterable<Integer> start(Database.BatchableContext c){ T6HH.read(); return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){  } }
+-- T6H24T --
+@IsTest private class T6H24T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H24J(),1); Test.stopTest(); } }
+-- T6H25J --
+public without sharing class T6H25J implements Database.Batchable<Integer> { Id i; Integer k; public T6H25J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){  } public void finish(Database.BatchableContext c){ T6HH.arg(k,i); } }
+-- T6H25T --
+@IsTest private class T6H25T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H25J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H26J --
+public without sharing class T6H26J implements Database.Batchable<Integer> { Id i; Integer k; public T6H26J(Id a,Integer b){i=a;k=b;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ T6HH.read(); } public void finish(Database.BatchableContext c){  } }
+-- T6H26T --
+@IsTest private class T6H26T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H26J(UserInfo.getUserId(),7),1); Test.stopTest(); } }
+-- T6H27J --
+public without sharing class T6H27J implements Database.Batchable<Integer> { String q; public T6H27J(String a){q=a;} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H27T --
+@IsTest private class T6H27T {  @IsTest static void run(){  Test.startTest(); Database.executeBatch(new T6H27J('x'.repeat(100)),1); Test.stopTest(); } }
+-- T6H30J --
+public without sharing class T6H30J implements Schedulable {  public T6H30J(){} public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H30T --
+@IsTest private class T6H30T {  @IsTest static void run(){  Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new T6H30J()); Test.stopTest(); } }
+-- T6H31J --
+public without sharing class T6H31J implements Schedulable { Id i; Integer k; public T6H31J(Id a,Integer b){i=a;k=b;} public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H31T --
+@IsTest private class T6H31T {  @IsTest static void run(){  Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new T6H31J(UserInfo.getUserId(),7)); Test.stopTest(); } }
+-- T6H32J --
+public without sharing class T6H32J implements Schedulable {  public T6H32J(){} public void execute(SchedulableContext c){ T6HH.read(); } }
+-- T6H32T --
+@IsTest private class T6H32T {  @IsTest static void run(){  Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new T6H32J()); Test.stopTest(); } }
+-- T6H33J --
+public without sharing class T6H33J implements Schedulable {  public T6H33J(){} public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H33T --
+@IsTest private class T6H33T {  @IsTest static void run(){  Test.startTest(); System.schedule('T6'.repeat(30),'0 0 12 1 1 ? 2099',new T6H33J()); Test.stopTest(); } }
+-- T6H34J --
+public without sharing class T6H34J implements Schedulable {  public T6H34J(){} public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H34T --
+@IsTest private class T6H34T {  @IsTest static void run(){  System.schedule('T6','0 0 12 1 1 ? 2099',new T6H34J()); } }
+-- T6H35J --
+public without sharing class T6H35J implements Schedulable {
+
+public T6H35J(){}
+public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); }
+}
+-- T6H35T --
+@IsTest private class T6H35T {  @IsTest static void run(){  Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new T6H35J()); Test.stopTest(); } }
+-- T6H36T --
+@IsTest private class T6H36T { public class J implements Schedulable{ public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } } @IsTest static void run(){  Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new J()); Test.stopTest(); } }
+-- T6H37J --
+public without sharing class T6H37J implements Schedulable {  public T6H37J(){} public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H37T --
+@IsTest private class T6H37T {  @IsTest static void run(){ String z='x'.repeat(100); Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new T6H37J()); Test.stopTest(); } }
+-- T6H38J --
+public without sharing class T6H38J implements Schedulable { Id i; Integer k; public T6H38J(Id a,Integer b){i=a;k=b;} public void execute(SchedulableContext c){ T6HH.arg(k,i); } }
+-- T6H38T --
+@IsTest private class T6H38T {  @IsTest static void run(){  Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new T6H38J(UserInfo.getUserId(),7)); Test.stopTest(); } }
+-- T6H39J --
+public without sharing class T6H39J implements Schedulable { String q; public T6H39J(String a){q=a;} public void execute(SchedulableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H39T --
+@IsTest private class T6H39T {  @IsTest static void run(){  Test.startTest(); System.schedule('T6','0 0 12 1 1 ? 2099',new T6H39J('x'.repeat(100))); Test.stopTest(); } }
+-- T6H40J --
+public without sharing class T6H40J implements Database.Batchable<Integer> {  public T6H40J(){} public Iterable<Integer> start(Database.BatchableContext c){  return new List<Integer>{1}; } public void execute(Database.BatchableContext c,List<Integer> s){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public void finish(Database.BatchableContext c){  } }
+-- T6H40T --
+@IsTest private class T6H40T {  @IsTest static void run(){  Test.startTest(); System.scheduleBatch(new T6H40J(),'T6',5,1); Test.stopTest(); } }
+-- T6H41J --
+public without sharing class T6H41J implements Queueable {  public T6H41J(){} public void execute(QueueableContext c){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }
+-- T6H41T --
+@IsTest private class T6H41T {  @IsTest static void run(){  Test.startTest(); System.enqueueJob(new T6H41J()); Test.stopTest(); } }
+-- T6H42J --
+public without sharing class T6H42J implements Queueable {  public T6H42J(){} public void execute(QueueableContext c){ T6HH.read(); } }
+-- T6H42T --
+@IsTest private class T6H42T {  @IsTest static void run(){  Test.startTest(); System.enqueueJob(new T6H42J()); Test.stopTest(); } }
+-- T6HH --
+public class T6HH { public static void read(){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } public static void arg(Integer k,Id i){ Integer n=Limits.getHeapSize(); System.assert(false,'H|'+n); } }

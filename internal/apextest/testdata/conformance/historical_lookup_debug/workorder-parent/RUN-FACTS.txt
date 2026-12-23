@@ -1,0 +1,72 @@
+# Saved lookup WorkOrder parent
+
+`org.tsv` and `secure-default.tsv` keep banded traces from the lookup sweep.
+The sweep ran the lookup helper, identical to `../LookupVersionXX.cls.in`, as
+a saved @IsTest in a plain Developer scratch org at each API from 50.0 to
+68.0. Each row is one native trace for one probe method over the API band it
+covers. The helper builds each parent with `newSObject(null, true)` and
+inserts it with a default-mode insert statement from a `without sharing`
+class. Rows with a WorkOrder parent report `SETUP-PARENT` with
+`CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY` at 67.0 and 68.0 and stop there.
+`secure-default.tsv` keeps only the 67.0-68.0 bands. At 50.0-66.0 those
+methods depend on other setup parents.
+
+`constructor-fields.tsv` keeps the WorkOrder rows from
+`lookup_shape/constructor-fields.tsv` at `99d96d13d0`. That capture loaded
+each object with `newSObject(null, true)` in a saved @IsTest at each API from
+50.0 to 68.0. It then inserted one row in four modes: an insert statement,
+`Database.insert(rows, false)`, the same call with `AccessLevel.USER_MODE`, and
+with `AccessLevel.SYSTEM_MODE`. A row names a loaded field that the insert
+rejected as inaccessible, with its position in the error. No row means the
+insert did not reject a loaded field.
+
+`matrix/` is a separate capture of the axis matrix. Its own `RUN-FACTS.txt`
+and `cases.tsv` describe it. The saved classes match the matrix sources in
+`saved_workorder_parent_test.go`. `WoCapHelper` has no sharing keyword.
+`WoCapShared` is `with sharing`. `WoCapRelay68` and `WoCapRelay60` keep fixed
+APIs. The trigger and the other classes take the case API. Each method asserts
+the outcome current at the time of capture, so a `Fail` entry carries the
+native value in its message. The anonymous rows are marked
+`tainted:unchecked-dml` because the probe rolls back its own insert. Their
+`OBS ok` output is still the observation.
+
+`origin/` is a separate capture of the origin and insert-shape axes at 67.0
+and 68.0. Its own `RUN-FACTS.txt` and `cases.tsv` describe it. The saved
+classes match `workOrderOriginWork` and `workOrderOriginTest` in
+`saved_workorder_parent_test.go`; there each `check` asserts the value
+current at the time of capture, so a `Fail` entry carries the native value in
+its message. `WoAxisWork` has no sharing keyword and both classes take the
+case API.
+
+`relay/` is a separate capture of the relay axis at 67.0 and 68.0. Its own
+`RUN-FACTS.txt` and `cases.tsv` describe it. The `tooling` rows saved
+`WoRlHelper50`, `WoRlHelper60`, `WoRlHelper66` and the Contact trigger
+`WoRlContact60` through the tooling API at 50.0, 60.0, 66.0 and 60.0, and
+then listed the saved classes and triggers with the API the org reports
+(rows 6-9). `WoRlTest`, `WoRlBack` and the Case trigger `WoRlNoop` take the
+case API. The sources match the `workOrderRelay*` constants in
+`saved_workorder_parent_test.go`. Each `check` asserts the value current at
+the time of capture, so a `Fail` entry carries the native value as `Actual`.
+The scratch definition enabled the `PublicSectorAccess` and `RecordTypes`
+features. Record ids in the tooling output are redacted.
+
+`cross/` and `cross-low/` are two captures of the cross-API axis: `cross/`
+at 60.0, 67.0 and 68.0, `cross-low/` at 50.0 and 66.0. Their own
+`RUN-FACTS.txt` and `cases.tsv` describe them. The `tooling` rows saved
+`WoRxHelper60`, `WoRxHelper68`, `WoRxJob60` and the Contact trigger
+`WoRxContact68` through the tooling API at 60.0, 68.0, 60.0 and 68.0, and
+then listed the saved classes and triggers with the API the org reports
+(`cross/org.tsv:6-11`, `cross-low/org.tsv:6-9`). `WoRxCross` and the Case
+trigger `WoRxNoop` take the case API. The sources match the `workOrderCross*`
+constants in `saved_workorder_parent_test.go`. Each `check` asserts `ok`, so a
+`Fail` entry carries the native value as `Actual`. Record ids in the tooling
+output are redacted.
+
+`shapes/` is a capture of the `Database.insert` shapes at 60.0 and 66.0. Its
+own `RUN-FACTS.txt` and `cases.tsv` describe it. The `tooling` rows saved
+`WoRyShapes60` and `WoRyShapes68` through the tooling API at 60.0 and 68.0,
+and then listed the saved classes with the API the org reports (rows 4-5).
+`WoRyTest` and the Case trigger `WoRyNoop` take the case API. The sources
+match the `workOrderShapes*` constants in `saved_workorder_parent_test.go`.
+Each `check` asserts the HEAD value, so `Pass` means Salesforce agreed.
+Record ids in the tooling output are redacted.

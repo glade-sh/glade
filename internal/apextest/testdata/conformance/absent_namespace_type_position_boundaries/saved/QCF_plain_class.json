@@ -1,0 +1,4 @@
+{
+  "name": "QcfPlainUse",
+  "class": "public class QcfPlainUse {\n    public static Type kind() { return qcsAbsentNs.QcsFlat.class; }\n}\n"
+}

@@ -1,0 +1,61 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ITP_pub_inner	50.0	istest	false	false	ITP_pub_inner: Invalid type: itpAbsentNs.ITPOuter.Pn	50.0	n/a	n/a
+ITP_pub_inner	66.0	istest	false	false	ITP_pub_inner: Invalid type: itpAbsentNs.ITPOuter.Pn	66.0	n/a	n/a
+ITP_pub_inner	67.0	istest	false	false	ITP_pub_inner: Invalid type: itpAbsentNs.ITPOuter.Pn	67.0	n/a	n/a
+ITP_pub_inner	68.0	istest	false	false	ITP_pub_inner: Invalid type: itpAbsentNs.ITPOuter.Pn	68.0	n/a	n/a
+ITP_glob_inner	50.0	istest	false	false	ITP_glob_inner: Invalid type: itpAbsentNs.ITPGlob.Gn	50.0	n/a	n/a
+ITP_glob_inner	66.0	istest	false	false	ITP_glob_inner: Invalid type: itpAbsentNs.ITPGlob.Gn	66.0	n/a	n/a
+ITP_glob_inner	67.0	istest	false	false	ITP_glob_inner: Invalid type: itpAbsentNs.ITPGlob.Gn	67.0	n/a	n/a
+ITP_glob_inner	68.0	istest	false	false	ITP_glob_inner: Invalid type: itpAbsentNs.ITPGlob.Gn	68.0	n/a	n/a
+ITP_glob_pub_inner	50.0	istest	false	false	ITP_glob_pub_inner: Invalid type: itpAbsentNs.ITPGlob.Pn2	50.0	n/a	n/a
+ITP_glob_pub_inner	66.0	istest	false	false	ITP_glob_pub_inner: Invalid type: itpAbsentNs.ITPGlob.Pn2	66.0	n/a	n/a
+ITP_glob_pub_inner	67.0	istest	false	false	ITP_glob_pub_inner: Invalid type: itpAbsentNs.ITPGlob.Pn2	67.0	n/a	n/a
+ITP_glob_pub_inner	68.0	istest	false	false	ITP_glob_pub_inner: Invalid type: itpAbsentNs.ITPGlob.Pn2	68.0	n/a	n/a
+ITP_priv_inner	50.0	istest	false	false	ITP_priv_inner: Invalid type: itpAbsentNs.ITPOuter.Pv	50.0	n/a	n/a
+ITP_priv_inner	66.0	istest	false	false	ITP_priv_inner: Invalid type: itpAbsentNs.ITPOuter.Pv	66.0	n/a	n/a
+ITP_priv_inner	67.0	istest	false	false	ITP_priv_inner: Invalid type: itpAbsentNs.ITPOuter.Pv	67.0	n/a	n/a
+ITP_priv_inner	68.0	istest	false	false	ITP_priv_inner: Invalid type: itpAbsentNs.ITPOuter.Pv	68.0	n/a	n/a
+ITP_two_part	50.0	istest	false	false	ITP_two_part: Invalid type: itpAbsentNs.ITPOuter	50.0	n/a	n/a
+ITP_two_part	66.0	istest	false	false	ITP_two_part: Invalid type: itpAbsentNs.ITPOuter	66.0	n/a	n/a
+ITP_two_part	67.0	istest	false	false	ITP_two_part: Invalid type: itpAbsentNs.ITPOuter	67.0	n/a	n/a
+ITP_two_part	68.0	istest	false	false	ITP_two_part: Invalid type: itpAbsentNs.ITPOuter	68.0	n/a	n/a
+ITP_enum	50.0	istest	false	false	ITP_enum: Invalid type: itpAbsentNs.ITPEnum	50.0	n/a	n/a
+ITP_enum	66.0	istest	false	false	ITP_enum: Invalid type: itpAbsentNs.ITPEnum	66.0	n/a	n/a
+ITP_enum	67.0	istest	false	false	ITP_enum: Invalid type: itpAbsentNs.ITPEnum	67.0	n/a	n/a
+ITP_enum	68.0	istest	false	false	ITP_enum: Invalid type: itpAbsentNs.ITPEnum	68.0	n/a	n/a
+ITP_case_variant	50.0	istest	false	false	ITP_case_variant: Invalid type: ITPABSENTNS.itpouter.PN	50.0	n/a	n/a
+ITP_case_variant	66.0	istest	false	false	ITP_case_variant: Invalid type: ITPABSENTNS.itpouter.PN	66.0	n/a	n/a
+ITP_case_variant	67.0	istest	false	false	ITP_case_variant: Invalid type: ITPABSENTNS.itpouter.PN	67.0	n/a	n/a
+ITP_case_variant	68.0	istest	false	false	ITP_case_variant: Invalid type: ITPABSENTNS.itpouter.PN	68.0	n/a	n/a
+ITP_class_literal	50.0	istest	false	false	ITP_class_literal: Invalid type: itpAbsentNs.ITPOuter.Pn	50.0	n/a	n/a
+ITP_class_literal	66.0	istest	false	false	ITP_class_literal: Invalid type: itpAbsentNs.ITPOuter.Pn	66.0	n/a	n/a
+ITP_class_literal	67.0	istest	false	false	ITP_class_literal: Invalid type: itpAbsentNs.ITPOuter.Pn	67.0	n/a	n/a
+ITP_class_literal	68.0	istest	false	false	ITP_class_literal: Invalid type: itpAbsentNs.ITPOuter.Pn	68.0	n/a	n/a
+ITP_new_only	50.0	istest	false	false	ITP_new_only: Invalid type: itpAbsentNs.ITPOuter.Pn	50.0	n/a	n/a
+ITP_new_only	66.0	istest	false	false	ITP_new_only: Invalid type: itpAbsentNs.ITPOuter.Pn	66.0	n/a	n/a
+ITP_new_only	67.0	istest	false	false	ITP_new_only: Invalid type: itpAbsentNs.ITPOuter.Pn	67.0	n/a	n/a
+ITP_new_only	68.0	istest	false	false	ITP_new_only: Invalid type: itpAbsentNs.ITPOuter.Pn	68.0	n/a	n/a
+ITP_implements	50.0	istest	false	false	ITP_implements: Invalid type: itpAbsentNs.ITPTone	50.0	n/a	n/a
+ITP_implements	66.0	istest	false	false	ITP_implements: Invalid type: itpAbsentNs.ITPTone	66.0	n/a	n/a
+ITP_implements	67.0	istest	false	false	ITP_implements: Invalid type: itpAbsentNs.ITPTone	67.0	n/a	n/a
+ITP_implements	68.0	istest	false	false	ITP_implements: Invalid type: itpAbsentNs.ITPTone	68.0	n/a	n/a
+ITP_ctl_unqualified	50.0	istest	true	Passed	run=Pass	50.0	n/a	n/a
+ITP_ctl_unqualified	66.0	istest	true	Passed	run=Pass	66.0	n/a	n/a
+ITP_ctl_unqualified	67.0	istest	true	Passed	run=Pass	67.0	n/a	n/a
+ITP_ctl_unqualified	68.0	istest	true	Passed	run=Pass	68.0	n/a	n/a
+ITPA_pub_inner	50.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_pub_inner	66.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_pub_inner	67.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_pub_inner	68.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_two_part	50.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter	n/a	n/a	0
+ITPA_two_part	66.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter	n/a	n/a	0
+ITPA_two_part	67.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter	n/a	n/a	0
+ITPA_two_part	68.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter	n/a	n/a	0
+ITPA_class_literal	50.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_class_literal	66.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_class_literal	67.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_class_literal	68.0	anonymous	False	False	Invalid type: itpAbsentNs.ITPOuter.Pn	n/a	n/a	0
+ITPA_ctl_unqualified	50.0	anonymous	True	True	ok	50.0	n/a	0
+ITPA_ctl_unqualified	66.0	anonymous	True	True	ok	66.0	n/a	0
+ITPA_ctl_unqualified	67.0	anonymous	True	True	ok	67.0	n/a	0
+ITPA_ctl_unqualified	68.0	anonymous	True	True	ok	68.0	n/a	0

@@ -1,0 +1,19 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+group_under_or	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_under_or	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_under_or	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+parenthesized_top_and	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+parenthesized_top_and	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+parenthesized_top_and	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_two_levels_down	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_two_levels_down	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_two_levels_down	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+join_in_inner_and	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+join_in_inner_and	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+join_in_inner_and	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+parenthesized_join	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+parenthesized_join	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+parenthesized_join	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+three_operand_group	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+three_operand_group	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+three_operand_group	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0

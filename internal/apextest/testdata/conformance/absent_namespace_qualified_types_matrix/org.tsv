@@ -1,0 +1,33 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ITP_member_positions	50.0	istest	false	false	ITP_member_positions: Invalid type: itpAbsentNs.ITPTone	50.0	n/a	n/a
+ITP_member_positions	66.0	istest	false	false	ITP_member_positions: Invalid type: itpAbsentNs.ITPTone	66.0	n/a	n/a
+ITP_member_positions	67.0	istest	false	false	ITP_member_positions: Invalid type: itpAbsentNs.ITPTone	67.0	n/a	n/a
+ITP_member_positions	68.0	istest	false	false	ITP_member_positions: Invalid type: itpAbsentNs.ITPTone	68.0	n/a	n/a
+ITP_with_sharing	50.0	istest	false	false	ITP_with_sharing: Invalid type: itpAbsentNs.ITPOuter.Pn	50.0	n/a	n/a
+ITP_with_sharing	66.0	istest	false	false	ITP_with_sharing: Invalid type: itpAbsentNs.ITPOuter.Pn	66.0	n/a	n/a
+ITP_with_sharing	67.0	istest	false	false	ITP_with_sharing: Invalid type: itpAbsentNs.ITPOuter.Pn	67.0	n/a	n/a
+ITP_with_sharing	68.0	istest	false	false	ITP_with_sharing: Invalid type: itpAbsentNs.ITPOuter.Pn	68.0	n/a	n/a
+ITP_runas	50.0	istest	false	false	ITP_runas: Invalid type: itpAbsentNs.ITPOuter.Pn	50.0	n/a	n/a
+ITP_runas	66.0	istest	false	false	ITP_runas: Invalid type: itpAbsentNs.ITPOuter.Pn	66.0	n/a	n/a
+ITP_runas	67.0	istest	false	false	ITP_runas: Invalid type: itpAbsentNs.ITPOuter.Pn	67.0	n/a	n/a
+ITP_runas	68.0	istest	false	false	ITP_runas: Invalid type: itpAbsentNs.ITPOuter.Pn	68.0	n/a	n/a
+ITP_forname_dotted	50.0	istest	true	Passed	run=Pass	50.0	n/a	n/a
+ITP_forname_dotted	66.0	istest	true	Passed	run=Pass	66.0	n/a	n/a
+ITP_forname_dotted	67.0	istest	true	Passed	run=Pass	67.0	n/a	n/a
+ITP_forname_dotted	68.0	istest	true	Passed	run=Pass	68.0	n/a	n/a
+ITP_forname_two_arg	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: Expected: null, Actual: ITPOuter_50.Pn	50.0	n/a	n/a
+ITP_forname_two_arg	66.0	istest	true	Passed	run=Pass	66.0	n/a	n/a
+ITP_forname_two_arg	67.0	istest	true	Passed	run=Pass	67.0	n/a	n/a
+ITP_forname_two_arg	68.0	istest	true	Passed	run=Pass	68.0	n/a	n/a
+ITP_forname_unqualified	50.0	istest	true	Passed	run=Pass	50.0	n/a	n/a
+ITP_forname_unqualified	66.0	istest	true	Passed	run=Pass	66.0	n/a	n/a
+ITP_forname_unqualified	67.0	istest	true	Passed	run=Pass	67.0	n/a	n/a
+ITP_forname_unqualified	68.0	istest	true	Passed	run=Pass	68.0	n/a	n/a
+ITPA_forname_dotted	50.0	anonymous	True	True	ok	n/a	n/a	0
+ITPA_forname_dotted	66.0	anonymous	True	True	ok	n/a	n/a	0
+ITPA_forname_dotted	67.0	anonymous	True	True	ok	n/a	n/a	0
+ITPA_forname_dotted	68.0	anonymous	True	True	ok	n/a	n/a	0
+ITPA_forname_two_arg	50.0	anonymous	True	False	System.AssertException: Assertion Failed: Expected: null, Actual: ITPOuter_50.Pn	50.0	n/a	0
+ITPA_forname_two_arg	66.0	anonymous	True	True	ok	66.0	n/a	0
+ITPA_forname_two_arg	67.0	anonymous	True	True	ok	67.0	n/a	0
+ITPA_forname_two_arg	68.0	anonymous	True	True	ok	68.0	n/a	0

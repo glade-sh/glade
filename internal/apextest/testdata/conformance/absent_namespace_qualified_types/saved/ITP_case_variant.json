@@ -1,0 +1,4 @@
+{
+  "name": "ITP_case_variant",
+  "class": "@IsTest private class ITP_case_variant {\n    @IsTest static void run() {\n        ITPABSENTNS.itpouter.PN v = new ITPABSENTNS.itpouter.PN(); System.assertEquals(3, v.y());\n    }\n}\n"
+}

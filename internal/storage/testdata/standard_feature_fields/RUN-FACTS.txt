@@ -12,3 +12,4 @@ rows: 912 fields on 84 objects (759 feature-enabled, 153 baseline); see docs/nat
 versions column: one bit per API version 50.0 to 68.0, 1 when the group's org described the field at that version
 developer pass: 1 plain Developer-edition org, no features, 24 objects, APIs 50.0 to 68.0, deleted and verified; 148 of 153 baseline fields present, 5 Enterprise-only
 label pass: 30 fresh Enterprise orgs (two per group, 15 groups, API 67.0 en_US), generator and sanitizer from glade-tools PR 373; every org deleted and verified
+later rows: TimeSheetEntry.Category and TimeSheetEntry.ReferenceRecordId were added to existing releases after this capture. Their entries come from the Apex describes at every API 50.0 to 68.0 in internal/apextest/testdata/conformance/standard_catalog_additions (org.tsv, picklists.tsv); facets Apex does not show follow the neighboring fields of the object.

@@ -1,0 +1,28 @@
+Salesforce native run
+
+Source API versions: 62.0, 63.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-18
+Observed outcomes: org.tsv
+
+The rows cover the two anonymous sources in cases.tsv. They share one
+body. The flows are the ones in orchestration_committed_rows:
+DelaySequence is an active orchestration with one stage and one
+background step, and its autolaunched child DelayTask starts at a
+duration wait.
+
+All five runs used one fresh org, in the order 62.0, 63.0, 66.0, 67.0,
+68.0. Each run reads the orchestration rows that earlier requests
+committed through several query shapes: inline SELECT Id on instances,
+inline COUNT() on instances, inline SELECT Id, Status on instances,
+dynamic Database.query on instances, inline COUNT() on steps, inline
+SELECT Id on steps, dynamic Database.countQuery on steps, and inline
+COUNT() on steps filtered by a bind of the returned instance Ids. It
+compares each count with the unfiltered stage count (eq or ne). It then
+starts DelaySequence twice so the next run has committed rows.
+
+residue=false means the org held no stage rows. Every run succeeded and
+every shape reported eq: each later request, at the same or an adjacent
+API, sees one consistent set of committed instances, stages and steps.
+
+The residue column covers ordinary records only. It does not cover
+orchestration instance, stage or step rows.

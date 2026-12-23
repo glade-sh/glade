@@ -151,7 +151,7 @@ func standardFeaturePicklistValuesEnabled(signature string) bool {
 // Apply only to the captured Developer shapes. Internal markers describe the
 // same shape; extra org capabilities leave the catalog behavior unchanged.
 func standardFeaturePicklistValuesApply(signature string) bool {
-	var knowledge, license, currency bool
+	var knowledge, license, currency, orders, ordersShape bool
 	for signature != "" {
 		feature, rest, found := strings.Cut(signature, ",")
 		feature = canonicalFeatureName(feature)
@@ -159,7 +159,12 @@ func standardFeaturePicklistValuesApply(signature string) bool {
 			feature = "Knowledge"
 		}
 		switch feature {
-		case project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape, project.DeveloperOrdersShape:
+		case project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape,
+			project.DeveloperWithoutPortalFieldsShape:
+		case project.DeveloperOrdersShape:
+			ordersShape = true
+		case "OrdersEnabled":
+			orders = true
 		case "KnowledgeEnabled":
 			knowledge = true
 		case "Knowledge":
@@ -174,7 +179,7 @@ func standardFeaturePicklistValuesApply(signature string) bool {
 		}
 		signature = rest
 	}
-	return !(knowledge && currency) && license == knowledge
+	return (!orders || ordersShape) && !(knowledge && currency) && license == knowledge
 }
 
 // StandardNameTypeKnowledgePicklist reports the captured Developer shape and

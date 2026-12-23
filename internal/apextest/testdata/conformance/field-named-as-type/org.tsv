@@ -1,0 +1,1156 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+AuraPlain	50.0	saved	True	True	s	50.0	n/a	0
+AuraPlain	58.0	saved	True	True	s	58.0	n/a	0
+AuraPlain	62.0	saved	True	True	s	62.0	n/a	0
+AuraPlain	67.0	saved	True	True	s	67.0	n/a	0
+AuraPlain	68.0	saved	True	True	s	68.0	n/a	0
+CallLaterMethod	50.0	saved	True	True	null	50.0	n/a	0
+CallLaterMethod	58.0	saved	True	True	null	58.0	n/a	0
+CallLaterMethod	62.0	saved	True	True	null	62.0	n/a	0
+CallLaterMethod	67.0	saved	True	True	null	67.0	n/a	0
+CallLaterMethod	68.0	saved	True	True	null	68.0	n/a	0
+InEnumBlockI	50.0	saved	false	false	FwdInEnumBlockI: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockI.Kind	50.0	n/a	n/a
+InEnumBlockI	58.0	saved	false	false	FwdInEnumBlockI: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockI.Kind	58.0	n/a	n/a
+InEnumBlockI	62.0	saved	false	false	FwdInEnumBlockI: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockI.Kind	62.0	n/a	n/a
+InEnumBlockI	67.0	saved	false	false	FwdInEnumBlockI: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockI.Kind	67.0	n/a	n/a
+InEnumBlockI	68.0	saved	false	false	FwdInEnumBlockI: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockI.Kind	68.0	n/a	n/a
+InEnumBlockS	50.0	saved	false	false	FwdInEnumBlockS: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockS.Kind	50.0	n/a	n/a
+InEnumBlockS	58.0	saved	false	false	FwdInEnumBlockS: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockS.Kind	58.0	n/a	n/a
+InEnumBlockS	62.0	saved	false	false	FwdInEnumBlockS: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockS.Kind	62.0	n/a	n/a
+InEnumBlockS	67.0	saved	false	false	FwdInEnumBlockS: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockS.Kind	67.0	n/a	n/a
+InEnumBlockS	68.0	saved	false	false	FwdInEnumBlockS: Static field cannot be referenced from a non static context: A from the type FwdInEnumBlockS.Kind	68.0	n/a	n/a
+InEnumCtor	50.0	saved	false	false	FwdInEnumCtor: Static field cannot be referenced from a non static context: A from the type FwdInEnumCtor.Kind	50.0	n/a	n/a
+InEnumCtor	58.0	saved	false	false	FwdInEnumCtor: Static field cannot be referenced from a non static context: A from the type FwdInEnumCtor.Kind	58.0	n/a	n/a
+InEnumCtor	62.0	saved	false	false	FwdInEnumCtor: Static field cannot be referenced from a non static context: A from the type FwdInEnumCtor.Kind	62.0	n/a	n/a
+InEnumCtor	67.0	saved	false	false	FwdInEnumCtor: Static field cannot be referenced from a non static context: A from the type FwdInEnumCtor.Kind	67.0	n/a	n/a
+InEnumCtor	68.0	saved	false	false	FwdInEnumCtor: Static field cannot be referenced from a non static context: A from the type FwdInEnumCtor.Kind	68.0	n/a	n/a
+InEnumEarlyI	50.0	saved	false	false	FwdInEnumEarlyI: Illegal forward reference: kind	50.0	n/a	n/a
+InEnumEarlyI	58.0	saved	false	false	FwdInEnumEarlyI: Illegal forward reference: kind	58.0	n/a	n/a
+InEnumEarlyI	62.0	saved	false	false	FwdInEnumEarlyI: Illegal forward reference: kind	62.0	n/a	n/a
+InEnumEarlyI	67.0	saved	false	false	FwdInEnumEarlyI: Illegal forward reference: kind	67.0	n/a	n/a
+InEnumEarlyI	68.0	saved	false	false	FwdInEnumEarlyI: Illegal forward reference: kind	68.0	n/a	n/a
+InEnumEarlyS	50.0	saved	false	false	FwdInEnumEarlyS: Illegal forward reference: kind	50.0	n/a	n/a
+InEnumEarlyS	58.0	saved	false	false	FwdInEnumEarlyS: Illegal forward reference: kind	58.0	n/a	n/a
+InEnumEarlyS	62.0	saved	false	false	FwdInEnumEarlyS: Illegal forward reference: kind	62.0	n/a	n/a
+InEnumEarlyS	67.0	saved	false	false	FwdInEnumEarlyS: Illegal forward reference: kind	67.0	n/a	n/a
+InEnumEarlyS	68.0	saved	false	false	FwdInEnumEarlyS: Illegal forward reference: kind	68.0	n/a	n/a
+InEnumGetterI	50.0	saved	false	false	FwdInEnumGetterI: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterI.Kind	50.0	n/a	n/a
+InEnumGetterI	58.0	saved	false	false	FwdInEnumGetterI: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterI.Kind	58.0	n/a	n/a
+InEnumGetterI	62.0	saved	false	false	FwdInEnumGetterI: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterI.Kind	62.0	n/a	n/a
+InEnumGetterI	67.0	saved	false	false	FwdInEnumGetterI: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterI.Kind	67.0	n/a	n/a
+InEnumGetterI	68.0	saved	false	false	FwdInEnumGetterI: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterI.Kind	68.0	n/a	n/a
+InEnumGetterS	50.0	saved	false	false	FwdInEnumGetterS: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterS.Kind	50.0	n/a	n/a
+InEnumGetterS	58.0	saved	false	false	FwdInEnumGetterS: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterS.Kind	58.0	n/a	n/a
+InEnumGetterS	62.0	saved	false	false	FwdInEnumGetterS: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterS.Kind	62.0	n/a	n/a
+InEnumGetterS	67.0	saved	false	false	FwdInEnumGetterS: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterS.Kind	67.0	n/a	n/a
+InEnumGetterS	68.0	saved	false	false	FwdInEnumGetterS: Static field cannot be referenced from a non static context: A from the type FwdInEnumGetterS.Kind	68.0	n/a	n/a
+InEnumI	50.0	saved	false	false	FwdInEnumI: Illegal forward reference: kind	50.0	n/a	n/a
+InEnumI	58.0	saved	false	false	FwdInEnumI: Illegal forward reference: kind	58.0	n/a	n/a
+InEnumI	62.0	saved	false	false	FwdInEnumI: Illegal forward reference: kind	62.0	n/a	n/a
+InEnumI	67.0	saved	false	false	FwdInEnumI: Illegal forward reference: kind	67.0	n/a	n/a
+InEnumI	68.0	saved	false	false	FwdInEnumI: Illegal forward reference: kind	68.0	n/a	n/a
+InEnumIf	50.0	saved	false	false	FwdInEnumIf: Illegal forward reference: kind	50.0	n/a	n/a
+InEnumIf	58.0	saved	false	false	FwdInEnumIf: Illegal forward reference: kind	58.0	n/a	n/a
+InEnumIf	62.0	saved	false	false	FwdInEnumIf: Illegal forward reference: kind	62.0	n/a	n/a
+InEnumIf	67.0	saved	false	false	FwdInEnumIf: Illegal forward reference: kind	67.0	n/a	n/a
+InEnumIf	68.0	saved	false	false	FwdInEnumIf: Illegal forward reference: kind	68.0	n/a	n/a
+InEnumLateI	50.0	saved	false	false	FwdInEnumLateI: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateI.Kind	50.0	n/a	n/a
+InEnumLateI	58.0	saved	false	false	FwdInEnumLateI: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateI.Kind	58.0	n/a	n/a
+InEnumLateI	62.0	saved	false	false	FwdInEnumLateI: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateI.Kind	62.0	n/a	n/a
+InEnumLateI	67.0	saved	false	false	FwdInEnumLateI: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateI.Kind	67.0	n/a	n/a
+InEnumLateI	68.0	saved	false	false	FwdInEnumLateI: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateI.Kind	68.0	n/a	n/a
+InEnumLateS	50.0	saved	false	false	FwdInEnumLateS: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateS.Kind	50.0	n/a	n/a
+InEnumLateS	58.0	saved	false	false	FwdInEnumLateS: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateS.Kind	58.0	n/a	n/a
+InEnumLateS	62.0	saved	false	false	FwdInEnumLateS: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateS.Kind	62.0	n/a	n/a
+InEnumLateS	67.0	saved	false	false	FwdInEnumLateS: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateS.Kind	67.0	n/a	n/a
+InEnumLateS	68.0	saved	false	false	FwdInEnumLateS: Static field cannot be referenced from a non static context: A from the type FwdInEnumLateS.Kind	68.0	n/a	n/a
+InEnumLocal	50.0	saved	True	True	A	50.0	n/a	0
+InEnumLocal	58.0	saved	True	True	A	58.0	n/a	0
+InEnumLocal	62.0	saved	True	True	A	62.0	n/a	0
+InEnumLocal	67.0	saved	True	True	A	67.0	n/a	0
+InEnumLocal	68.0	saved	True	True	A	68.0	n/a	0
+InEnumMethodI	50.0	saved	false	false	FwdInEnumMethodI: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodI.Kind	50.0	n/a	n/a
+InEnumMethodI	58.0	saved	false	false	FwdInEnumMethodI: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodI.Kind	58.0	n/a	n/a
+InEnumMethodI	62.0	saved	false	false	FwdInEnumMethodI: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodI.Kind	62.0	n/a	n/a
+InEnumMethodI	67.0	saved	false	false	FwdInEnumMethodI: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodI.Kind	67.0	n/a	n/a
+InEnumMethodI	68.0	saved	false	false	FwdInEnumMethodI: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodI.Kind	68.0	n/a	n/a
+InEnumMethodS	50.0	saved	false	false	FwdInEnumMethodS: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodS.Kind	50.0	n/a	n/a
+InEnumMethodS	58.0	saved	false	false	FwdInEnumMethodS: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodS.Kind	58.0	n/a	n/a
+InEnumMethodS	62.0	saved	false	false	FwdInEnumMethodS: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodS.Kind	62.0	n/a	n/a
+InEnumMethodS	67.0	saved	false	false	FwdInEnumMethodS: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodS.Kind	67.0	n/a	n/a
+InEnumMethodS	68.0	saved	false	false	FwdInEnumMethodS: Static field cannot be referenced from a non static context: A from the type FwdInEnumMethodS.Kind	68.0	n/a	n/a
+InEnumS	50.0	saved	false	false	FwdInEnumS: Illegal forward reference: kind	50.0	n/a	n/a
+InEnumS	58.0	saved	false	false	FwdInEnumS: Illegal forward reference: kind	58.0	n/a	n/a
+InEnumS	62.0	saved	false	false	FwdInEnumS: Illegal forward reference: kind	62.0	n/a	n/a
+InEnumS	67.0	saved	false	false	FwdInEnumS: Illegal forward reference: kind	67.0	n/a	n/a
+InEnumS	68.0	saved	false	false	FwdInEnumS: Illegal forward reference: kind	68.0	n/a	n/a
+InEnumSf	50.0	saved	false	false	FwdInEnumSf: Illegal forward reference: kind	50.0	n/a	n/a
+InEnumSf	58.0	saved	false	false	FwdInEnumSf: Illegal forward reference: kind	58.0	n/a	n/a
+InEnumSf	62.0	saved	false	false	FwdInEnumSf: Illegal forward reference: kind	62.0	n/a	n/a
+InEnumSf	67.0	saved	false	false	FwdInEnumSf: Illegal forward reference: kind	67.0	n/a	n/a
+InEnumSf	68.0	saved	false	false	FwdInEnumSf: Illegal forward reference: kind	68.0	n/a	n/a
+InEnumThis	50.0	saved	false	false	FwdInEnumThis: Static field cannot be referenced from a non static context: A from the type FwdInEnumThis.Kind	50.0	n/a	n/a
+InEnumThis	58.0	saved	false	false	FwdInEnumThis: Static field cannot be referenced from a non static context: A from the type FwdInEnumThis.Kind	58.0	n/a	n/a
+InEnumThis	62.0	saved	false	false	FwdInEnumThis: Static field cannot be referenced from a non static context: A from the type FwdInEnumThis.Kind	62.0	n/a	n/a
+InEnumThis	67.0	saved	false	false	FwdInEnumThis: Static field cannot be referenced from a non static context: A from the type FwdInEnumThis.Kind	67.0	n/a	n/a
+InEnumThis	68.0	saved	false	false	FwdInEnumThis: Static field cannot be referenced from a non static context: A from the type FwdInEnumThis.Kind	68.0	n/a	n/a
+InNewI	50.0	saved	True	True	item	50.0	n/a	0
+InNewI	58.0	saved	True	True	item	58.0	n/a	0
+InNewI	62.0	saved	True	True	item	62.0	n/a	0
+InNewI	67.0	saved	True	True	item	67.0	n/a	0
+InNewI	68.0	saved	True	True	item	68.0	n/a	0
+InNewIf	50.0	saved	True	True	item	50.0	n/a	0
+InNewIf	58.0	saved	True	True	item	58.0	n/a	0
+InNewIf	62.0	saved	True	True	item	62.0	n/a	0
+InNewIf	67.0	saved	True	True	item	67.0	n/a	0
+InNewIf	68.0	saved	True	True	item	68.0	n/a	0
+InNewS	50.0	saved	True	True	item	50.0	n/a	0
+InNewS	58.0	saved	True	True	item	58.0	n/a	0
+InNewS	62.0	saved	True	True	item	62.0	n/a	0
+InNewS	67.0	saved	True	True	item	67.0	n/a	0
+InNewS	68.0	saved	True	True	item	68.0	n/a	0
+InNewSf	50.0	saved	True	True	item	50.0	n/a	0
+InNewSf	58.0	saved	True	True	item	58.0	n/a	0
+InNewSf	62.0	saved	True	True	item	62.0	n/a	0
+InNewSf	67.0	saved	True	True	item	67.0	n/a	0
+InNewSf	68.0	saved	True	True	item	68.0	n/a	0
+IncLazy	50.0	saved	True	True	2	50.0	n/a	0
+IncLazy	58.0	saved	True	True	2	58.0	n/a	0
+IncLazy	62.0	saved	True	True	2	62.0	n/a	0
+IncLazy	67.0	saved	True	True	2	67.0	n/a	0
+IncLazy	68.0	saved	True	True	2	68.0	n/a	0
+IncListGet	50.0	saved	True	True	3	50.0	n/a	0
+IncListGet	58.0	saved	True	True	3	58.0	n/a	0
+IncListGet	62.0	saved	True	True	3	62.0	n/a	0
+IncListGet	67.0	saved	True	True	3	67.0	n/a	0
+IncListGet	68.0	saved	True	True	3	68.0	n/a	0
+IncMapGet	50.0	saved	True	True	2	50.0	n/a	0
+IncMapGet	58.0	saved	True	True	2	58.0	n/a	0
+IncMapGet	62.0	saved	True	True	2	62.0	n/a	0
+IncMapGet	67.0	saved	True	True	2	67.0	n/a	0
+IncMapGet	68.0	saved	True	True	2	68.0	n/a	0
+IncNestReadsOuter	50.0	saved	True	True	3	50.0	n/a	0
+IncNestReadsOuter	58.0	saved	True	True	3	58.0	n/a	0
+IncNestReadsOuter	62.0	saved	True	True	3	62.0	n/a	0
+IncNestReadsOuter	67.0	saved	True	True	3	67.0	n/a	0
+IncNestReadsOuter	68.0	saved	True	True	3	68.0	n/a	0
+IncOuterReadsNest	50.0	saved	True	True	2	50.0	n/a	0
+IncOuterReadsNest	58.0	saved	True	True	2	58.0	n/a	0
+IncOuterReadsNest	62.0	saved	True	True	2	62.0	n/a	0
+IncOuterReadsNest	67.0	saved	True	True	2	67.0	n/a	0
+IncOuterReadsNest	68.0	saved	True	True	2	68.0	n/a	0
+IncParent	50.0	saved	True	True	2	50.0	n/a	0
+IncParent	58.0	saved	True	True	2	58.0	n/a	0
+IncParent	62.0	saved	True	True	2	62.0	n/a	0
+IncParent	67.0	saved	True	True	2	67.0	n/a	0
+IncParent	68.0	saved	True	True	2	68.0	n/a	0
+IncPrivSetI	50.0	saved	True	True	3	50.0	n/a	0
+IncPrivSetI	58.0	saved	True	True	3	58.0	n/a	0
+IncPrivSetI	62.0	saved	True	True	3	62.0	n/a	0
+IncPrivSetI	67.0	saved	True	True	3	67.0	n/a	0
+IncPrivSetI	68.0	saved	True	True	3	68.0	n/a	0
+IncPrivSetS	50.0	saved	True	True	3	50.0	n/a	0
+IncPrivSetS	58.0	saved	True	True	3	58.0	n/a	0
+IncPrivSetS	62.0	saved	True	True	3	62.0	n/a	0
+IncPrivSetS	67.0	saved	True	True	3	67.0	n/a	0
+IncPrivSetS	68.0	saved	True	True	3	68.0	n/a	0
+IncStatVis	50.0	saved	True	True	3	50.0	n/a	0
+IncStatVis	58.0	saved	True	True	3	58.0	n/a	0
+IncStatVis	62.0	saved	True	True	3	62.0	n/a	0
+IncStatVis	67.0	saved	True	True	3	67.0	n/a	0
+IncStatVis	68.0	saved	True	True	3	68.0	n/a	0
+IncSuper	50.0	saved	True	True	4	50.0	n/a	0
+IncSuper	58.0	saved	True	True	4	58.0	n/a	0
+IncSuper	62.0	saved	True	True	4	62.0	n/a	0
+IncSuper	67.0	saved	True	True	4	67.0	n/a	0
+IncSuper	68.0	saved	True	True	4	68.0	n/a	0
+MapKeyOwn	50.0	saved	True	True	1	50.0	n/a	0
+MapKeyOwn	58.0	saved	True	True	1	58.0	n/a	0
+MapKeyOwn	62.0	saved	True	True	1	62.0	n/a	0
+MapKeyOwn	67.0	saved	True	True	1	67.0	n/a	0
+MapKeyOwn	68.0	saved	True	True	1	68.0	n/a	0
+MultiI	50.0	saved	True	True	1	50.0	n/a	0
+MultiI	58.0	saved	True	True	1	58.0	n/a	0
+MultiI	62.0	saved	True	True	1	62.0	n/a	0
+MultiI	67.0	saved	True	True	1	67.0	n/a	0
+MultiI	68.0	saved	True	True	1	68.0	n/a	0
+MultiS	50.0	saved	True	True	1	50.0	n/a	0
+MultiS	58.0	saved	True	True	1	58.0	n/a	0
+MultiS	62.0	saved	True	True	1	62.0	n/a	0
+MultiS	67.0	saved	True	True	1	67.0	n/a	0
+MultiS	68.0	saved	True	True	1	68.0	n/a	0
+NamedArg	50.0	saved	True	True	n	50.0	n/a	0
+NamedArg	58.0	saved	True	True	n	58.0	n/a	0
+NamedArg	62.0	saved	True	True	n	62.0	n/a	0
+NamedArg	67.0	saved	True	True	n	67.0	n/a	0
+NamedArg	68.0	saved	True	True	n	68.0	n/a	0
+NamedArgOwn	50.0	saved	True	True	x	50.0	n/a	0
+NamedArgOwn	58.0	saved	True	True	x	58.0	n/a	0
+NamedArgOwn	62.0	saved	True	True	x	62.0	n/a	0
+NamedArgOwn	67.0	saved	True	True	x	67.0	n/a	0
+NamedArgOwn	68.0	saved	True	True	x	68.0	n/a	0
+NestInEnumI	50.0	saved	false	false	FwdNestInEnumI: Illegal forward reference: kind	50.0	n/a	n/a
+NestInEnumI	58.0	saved	false	false	FwdNestInEnumI: Illegal forward reference: kind	58.0	n/a	n/a
+NestInEnumI	62.0	saved	false	false	FwdNestInEnumI: Illegal forward reference: kind	62.0	n/a	n/a
+NestInEnumI	67.0	saved	false	false	FwdNestInEnumI: Illegal forward reference: kind	67.0	n/a	n/a
+NestInEnumI	68.0	saved	false	false	FwdNestInEnumI: Illegal forward reference: kind	68.0	n/a	n/a
+NestInEnumIf	50.0	saved	false	false	FwdNestInEnumIf: Illegal forward reference: kind	50.0	n/a	n/a
+NestInEnumIf	58.0	saved	false	false	FwdNestInEnumIf: Illegal forward reference: kind	58.0	n/a	n/a
+NestInEnumIf	62.0	saved	false	false	FwdNestInEnumIf: Illegal forward reference: kind	62.0	n/a	n/a
+NestInEnumIf	67.0	saved	false	false	FwdNestInEnumIf: Illegal forward reference: kind	67.0	n/a	n/a
+NestInEnumIf	68.0	saved	false	false	FwdNestInEnumIf: Illegal forward reference: kind	68.0	n/a	n/a
+NestOuterConstI	50.0	saved	false	false	FwdNestOuterConstI: Illegal forward reference: fwdNestOuterConstI	50.0	n/a	n/a
+NestOuterConstI	58.0	saved	false	false	FwdNestOuterConstI: Illegal forward reference: fwdNestOuterConstI	58.0	n/a	n/a
+NestOuterConstI	62.0	saved	false	false	FwdNestOuterConstI: Illegal forward reference: fwdNestOuterConstI	62.0	n/a	n/a
+NestOuterConstI	67.0	saved	false	false	FwdNestOuterConstI: Illegal forward reference: fwdNestOuterConstI	67.0	n/a	n/a
+NestOuterConstI	68.0	saved	false	false	FwdNestOuterConstI: Illegal forward reference: fwdNestOuterConstI	68.0	n/a	n/a
+NestOuterConstIf	50.0	saved	false	false	FwdNestOuterConstIf: Illegal forward reference: fwdNestOuterConstIf	50.0	n/a	n/a
+NestOuterConstIf	58.0	saved	false	false	FwdNestOuterConstIf: Illegal forward reference: fwdNestOuterConstIf	58.0	n/a	n/a
+NestOuterConstIf	62.0	saved	false	false	FwdNestOuterConstIf: Illegal forward reference: fwdNestOuterConstIf	62.0	n/a	n/a
+NestOuterConstIf	67.0	saved	false	false	FwdNestOuterConstIf: Illegal forward reference: fwdNestOuterConstIf	67.0	n/a	n/a
+NestOuterConstIf	68.0	saved	false	false	FwdNestOuterConstIf: Illegal forward reference: fwdNestOuterConstIf	68.0	n/a	n/a
+NestSiblingI	50.0	saved	True	True	item	50.0	n/a	0
+NestSiblingI	58.0	saved	True	True	item	58.0	n/a	0
+NestSiblingI	62.0	saved	True	True	item	62.0	n/a	0
+NestSiblingI	67.0	saved	True	True	item	67.0	n/a	0
+NestSiblingI	68.0	saved	True	True	item	68.0	n/a	0
+NestSiblingIf	50.0	saved	True	True	item	50.0	n/a	0
+NestSiblingIf	58.0	saved	True	True	item	58.0	n/a	0
+NestSiblingIf	62.0	saved	True	True	item	62.0	n/a	0
+NestSiblingIf	67.0	saved	True	True	item	67.0	n/a	0
+NestSiblingIf	68.0	saved	True	True	item	68.0	n/a	0
+NestTopCallI	50.0	saved	false	false	FwdNestTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+NestTopCallI	58.0	saved	false	false	FwdNestTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+NestTopCallI	62.0	saved	false	false	FwdNestTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+NestTopCallI	67.0	saved	false	false	FwdNestTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+NestTopCallI	68.0	saved	false	false	FwdNestTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+NestTopCallIf	50.0	saved	false	false	FwdNestTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+NestTopCallIf	58.0	saved	false	false	FwdNestTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+NestTopCallIf	62.0	saved	false	false	FwdNestTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+NestTopCallIf	67.0	saved	false	false	FwdNestTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+NestTopCallIf	68.0	saved	false	false	FwdNestTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+NestTopConstI	50.0	saved	false	false	FwdNestTopConstI: Illegal forward reference: fwConfig	50.0	n/a	n/a
+NestTopConstI	58.0	saved	false	false	FwdNestTopConstI: Illegal forward reference: fwConfig	58.0	n/a	n/a
+NestTopConstI	62.0	saved	false	false	FwdNestTopConstI: Illegal forward reference: fwConfig	62.0	n/a	n/a
+NestTopConstI	67.0	saved	false	false	FwdNestTopConstI: Illegal forward reference: fwConfig	67.0	n/a	n/a
+NestTopConstI	68.0	saved	false	false	FwdNestTopConstI: Illegal forward reference: fwConfig	68.0	n/a	n/a
+NestTopConstIf	50.0	saved	false	false	FwdNestTopConstIf: Illegal forward reference: fwConfig	50.0	n/a	n/a
+NestTopConstIf	58.0	saved	false	false	FwdNestTopConstIf: Illegal forward reference: fwConfig	58.0	n/a	n/a
+NestTopConstIf	62.0	saved	false	false	FwdNestTopConstIf: Illegal forward reference: fwConfig	62.0	n/a	n/a
+NestTopConstIf	67.0	saved	false	false	FwdNestTopConstIf: Illegal forward reference: fwConfig	67.0	n/a	n/a
+NestTopConstIf	68.0	saved	false	false	FwdNestTopConstIf: Illegal forward reference: fwConfig	68.0	n/a	n/a
+NestTopEnumI	50.0	saved	false	false	FwdNestTopEnumI: Illegal forward reference: fwStage	50.0	n/a	n/a
+NestTopEnumI	58.0	saved	false	false	FwdNestTopEnumI: Illegal forward reference: fwStage	58.0	n/a	n/a
+NestTopEnumI	62.0	saved	false	false	FwdNestTopEnumI: Illegal forward reference: fwStage	62.0	n/a	n/a
+NestTopEnumI	67.0	saved	false	false	FwdNestTopEnumI: Illegal forward reference: fwStage	67.0	n/a	n/a
+NestTopEnumI	68.0	saved	false	false	FwdNestTopEnumI: Illegal forward reference: fwStage	68.0	n/a	n/a
+NestTopEnumIf	50.0	saved	false	false	FwdNestTopEnumIf: Illegal forward reference: fwStage	50.0	n/a	n/a
+NestTopEnumIf	58.0	saved	false	false	FwdNestTopEnumIf: Illegal forward reference: fwStage	58.0	n/a	n/a
+NestTopEnumIf	62.0	saved	false	false	FwdNestTopEnumIf: Illegal forward reference: fwStage	62.0	n/a	n/a
+NestTopEnumIf	67.0	saved	false	false	FwdNestTopEnumIf: Illegal forward reference: fwStage	67.0	n/a	n/a
+NestTopEnumIf	68.0	saved	false	false	FwdNestTopEnumIf: Illegal forward reference: fwStage	68.0	n/a	n/a
+OtherEnumBlockI	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumBlockI	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumBlockI	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumBlockI	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumBlockI	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumBlockS	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumBlockS	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumBlockS	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumBlockS	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumBlockS	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumCtor	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumCtor	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumCtor	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumCtor	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumCtor	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumEarlyI	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumEarlyI	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumEarlyI	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumEarlyI	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumEarlyI	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumEarlyS	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumEarlyS	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumEarlyS	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumEarlyS	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumEarlyS	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumGetterI	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumGetterI	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumGetterI	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumGetterI	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumGetterI	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumGetterS	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumGetterS	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumGetterS	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumGetterS	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumGetterS	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumI	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumI	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumI	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumI	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumI	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumIf	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumIf	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumIf	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumIf	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumIf	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumLateI	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumLateI	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumLateI	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumLateI	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumLateI	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumLateS	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumLateS	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumLateS	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumLateS	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumLateS	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumLocal	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumLocal	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumLocal	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumLocal	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumLocal	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumMethodI	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumMethodI	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumMethodI	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumMethodI	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumMethodI	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumMethodS	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumMethodS	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumMethodS	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumMethodS	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumMethodS	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumS	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumS	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumS	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumS	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumS	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumSf	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumSf	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumSf	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumSf	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumSf	68.0	saved	True	True	A	68.0	n/a	0
+OtherEnumThis	50.0	saved	True	True	A	50.0	n/a	0
+OtherEnumThis	58.0	saved	True	True	A	58.0	n/a	0
+OtherEnumThis	62.0	saved	True	True	A	62.0	n/a	0
+OtherEnumThis	67.0	saved	True	True	A	67.0	n/a	0
+OtherEnumThis	68.0	saved	True	True	A	68.0	n/a	0
+OtherOuterI	50.0	saved	false	false	FwdOtherOuterI: Variable does not exist: Kind	50.0	n/a	n/a
+OtherOuterI	58.0	saved	false	false	FwdOtherOuterI: Variable does not exist: Kind	58.0	n/a	n/a
+OtherOuterI	62.0	saved	false	false	FwdOtherOuterI: Variable does not exist: Kind	62.0	n/a	n/a
+OtherOuterI	67.0	saved	false	false	FwdOtherOuterI: Variable does not exist: Kind	67.0	n/a	n/a
+OtherOuterI	68.0	saved	false	false	FwdOtherOuterI: Variable does not exist: Kind	68.0	n/a	n/a
+OtherOuterIf	50.0	saved	false	false	FwdOtherOuterIf: Variable does not exist: Kind	50.0	n/a	n/a
+OtherOuterIf	58.0	saved	false	false	FwdOtherOuterIf: Variable does not exist: Kind	58.0	n/a	n/a
+OtherOuterIf	62.0	saved	false	false	FwdOtherOuterIf: Variable does not exist: Kind	62.0	n/a	n/a
+OtherOuterIf	67.0	saved	false	false	FwdOtherOuterIf: Variable does not exist: Kind	67.0	n/a	n/a
+OtherOuterIf	68.0	saved	false	false	FwdOtherOuterIf: Variable does not exist: Kind	68.0	n/a	n/a
+OtherOuterS	50.0	saved	false	false	FwdOtherOuterS: Variable does not exist: Kind	50.0	n/a	n/a
+OtherOuterS	58.0	saved	false	false	FwdOtherOuterS: Variable does not exist: Kind	58.0	n/a	n/a
+OtherOuterS	62.0	saved	false	false	FwdOtherOuterS: Variable does not exist: Kind	62.0	n/a	n/a
+OtherOuterS	67.0	saved	false	false	FwdOtherOuterS: Variable does not exist: Kind	67.0	n/a	n/a
+OtherOuterS	68.0	saved	false	false	FwdOtherOuterS: Variable does not exist: Kind	68.0	n/a	n/a
+OtherOuterSf	50.0	saved	false	false	FwdOtherOuterSf: Variable does not exist: Kind	50.0	n/a	n/a
+OtherOuterSf	58.0	saved	false	false	FwdOtherOuterSf: Variable does not exist: Kind	58.0	n/a	n/a
+OtherOuterSf	62.0	saved	false	false	FwdOtherOuterSf: Variable does not exist: Kind	62.0	n/a	n/a
+OtherOuterSf	67.0	saved	false	false	FwdOtherOuterSf: Variable does not exist: Kind	67.0	n/a	n/a
+OtherOuterSf	68.0	saved	false	false	FwdOtherOuterSf: Variable does not exist: Kind	68.0	n/a	n/a
+QualOwnEnumI	50.0	saved	True	True	A	50.0	n/a	0
+QualOwnEnumI	58.0	saved	True	True	A	58.0	n/a	0
+QualOwnEnumI	62.0	saved	True	True	A	62.0	n/a	0
+QualOwnEnumI	67.0	saved	True	True	A	67.0	n/a	0
+QualOwnEnumI	68.0	saved	True	True	A	68.0	n/a	0
+QualOwnEnumMethod	50.0	saved	True	True	A	50.0	n/a	0
+QualOwnEnumMethod	58.0	saved	True	True	A	58.0	n/a	0
+QualOwnEnumMethod	62.0	saved	True	True	A	62.0	n/a	0
+QualOwnEnumMethod	67.0	saved	True	True	A	67.0	n/a	0
+QualOwnEnumMethod	68.0	saved	True	True	A	68.0	n/a	0
+QualOwnEnumNest	50.0	saved	True	True	A	50.0	n/a	0
+QualOwnEnumNest	58.0	saved	True	True	A	58.0	n/a	0
+QualOwnEnumNest	62.0	saved	True	True	A	62.0	n/a	0
+QualOwnEnumNest	67.0	saved	True	True	A	67.0	n/a	0
+QualOwnEnumNest	68.0	saved	True	True	A	68.0	n/a	0
+QualOwnEnumS	50.0	saved	false	false	FwdQualOwnEnumS: Static field cannot be referenced from a non static context: A from the type FwdQualOwnEnumS.Kind	50.0	n/a	n/a
+QualOwnEnumS	58.0	saved	false	false	FwdQualOwnEnumS: Static field cannot be referenced from a non static context: A from the type FwdQualOwnEnumS.Kind	58.0	n/a	n/a
+QualOwnEnumS	62.0	saved	false	false	FwdQualOwnEnumS: Static field cannot be referenced from a non static context: A from the type FwdQualOwnEnumS.Kind	62.0	n/a	n/a
+QualOwnEnumS	67.0	saved	false	false	FwdQualOwnEnumS: Static field cannot be referenced from a non static context: A from the type FwdQualOwnEnumS.Kind	67.0	n/a	n/a
+QualOwnEnumS	68.0	saved	false	false	FwdQualOwnEnumS: Static field cannot be referenced from a non static context: A from the type FwdQualOwnEnumS.Kind	68.0	n/a	n/a
+QualSchemaToken	50.0	saved	True	True	Account	50.0	n/a	0
+QualSchemaToken	58.0	saved	True	True	Account	58.0	n/a	0
+QualSchemaToken	62.0	saved	True	True	Account	62.0	n/a	0
+QualSchemaToken	67.0	saved	True	True	Account	67.0	n/a	0
+QualSchemaToken	68.0	saved	True	True	Account	68.0	n/a	0
+QualThis	50.0	saved	True	True	null	50.0	n/a	0
+QualThis	58.0	saved	True	True	null	58.0	n/a	0
+QualThis	62.0	saved	True	True	null	62.0	n/a	0
+QualThis	67.0	saved	True	True	null	67.0	n/a	0
+QualThis	68.0	saved	True	True	null	68.0	n/a	0
+SObjListI	50.0	saved	True	True	()	50.0	n/a	0
+SObjListI	58.0	saved	True	True	()	58.0	n/a	0
+SObjListI	62.0	saved	True	True	()	62.0	n/a	0
+SObjListI	67.0	saved	True	True	()	67.0	n/a	0
+SObjListI	68.0	saved	True	True	()	68.0	n/a	0
+SObjListIf	50.0	saved	True	True	()	50.0	n/a	0
+SObjListIf	58.0	saved	True	True	()	58.0	n/a	0
+SObjListIf	62.0	saved	True	True	()	62.0	n/a	0
+SObjListIf	67.0	saved	True	True	()	67.0	n/a	0
+SObjListIf	68.0	saved	True	True	()	68.0	n/a	0
+SObjListS	50.0	saved	True	True	()	50.0	n/a	0
+SObjListS	58.0	saved	True	True	()	58.0	n/a	0
+SObjListS	62.0	saved	True	True	()	62.0	n/a	0
+SObjListS	67.0	saved	True	True	()	67.0	n/a	0
+SObjListS	68.0	saved	True	True	()	68.0	n/a	0
+SObjListSf	50.0	saved	True	True	()	50.0	n/a	0
+SObjListSf	58.0	saved	True	True	()	58.0	n/a	0
+SObjListSf	62.0	saved	True	True	()	62.0	n/a	0
+SObjListSf	67.0	saved	True	True	()	67.0	n/a	0
+SObjListSf	68.0	saved	True	True	()	68.0	n/a	0
+SObjNewI	50.0	saved	True	True	Account:{Name=n}	50.0	n/a	0
+SObjNewI	58.0	saved	True	True	Account:{Name=n}	58.0	n/a	0
+SObjNewI	62.0	saved	True	True	Account:{Name=n}	62.0	n/a	0
+SObjNewI	67.0	saved	True	True	Account:{Name=n}	67.0	n/a	0
+SObjNewI	68.0	saved	True	True	Account:{Name=n}	68.0	n/a	0
+SObjNewIf	50.0	saved	True	True	Account:{Name=n}	50.0	n/a	0
+SObjNewIf	58.0	saved	True	True	Account:{Name=n}	58.0	n/a	0
+SObjNewIf	62.0	saved	True	True	Account:{Name=n}	62.0	n/a	0
+SObjNewIf	67.0	saved	True	True	Account:{Name=n}	67.0	n/a	0
+SObjNewIf	68.0	saved	True	True	Account:{Name=n}	68.0	n/a	0
+SObjNewS	50.0	saved	True	True	Account:{Name=n}	50.0	n/a	0
+SObjNewS	58.0	saved	True	True	Account:{Name=n}	58.0	n/a	0
+SObjNewS	62.0	saved	True	True	Account:{Name=n}	62.0	n/a	0
+SObjNewS	67.0	saved	True	True	Account:{Name=n}	67.0	n/a	0
+SObjNewS	68.0	saved	True	True	Account:{Name=n}	68.0	n/a	0
+SObjNewSf	50.0	saved	True	True	Account:{Name=n}	50.0	n/a	0
+SObjNewSf	58.0	saved	True	True	Account:{Name=n}	58.0	n/a	0
+SObjNewSf	62.0	saved	True	True	Account:{Name=n}	62.0	n/a	0
+SObjNewSf	67.0	saved	True	True	Account:{Name=n}	67.0	n/a	0
+SObjNewSf	68.0	saved	True	True	Account:{Name=n}	68.0	n/a	0
+SObjTypeBlockI	50.0	saved	false	false	FwdSObjTypeBlockI: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeBlockI	58.0	saved	false	false	FwdSObjTypeBlockI: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeBlockI	62.0	saved	false	false	FwdSObjTypeBlockI: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeBlockI	67.0	saved	false	false	FwdSObjTypeBlockI: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeBlockI	68.0	saved	false	false	FwdSObjTypeBlockI: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeBlockS	50.0	saved	false	false	FwdSObjTypeBlockS: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeBlockS	58.0	saved	false	false	FwdSObjTypeBlockS: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeBlockS	62.0	saved	false	false	FwdSObjTypeBlockS: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeBlockS	67.0	saved	false	false	FwdSObjTypeBlockS: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeBlockS	68.0	saved	false	false	FwdSObjTypeBlockS: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeCtor	50.0	saved	false	false	FwdSObjTypeCtor: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeCtor	58.0	saved	false	false	FwdSObjTypeCtor: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeCtor	62.0	saved	false	false	FwdSObjTypeCtor: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeCtor	67.0	saved	false	false	FwdSObjTypeCtor: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeCtor	68.0	saved	false	false	FwdSObjTypeCtor: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeEarlyI	50.0	saved	false	false	FwdSObjTypeEarlyI: Illegal forward reference: account	50.0	n/a	n/a
+SObjTypeEarlyI	58.0	saved	false	false	FwdSObjTypeEarlyI: Illegal forward reference: account	58.0	n/a	n/a
+SObjTypeEarlyI	62.0	saved	false	false	FwdSObjTypeEarlyI: Illegal forward reference: account	62.0	n/a	n/a
+SObjTypeEarlyI	67.0	saved	false	false	FwdSObjTypeEarlyI: Illegal forward reference: account	67.0	n/a	n/a
+SObjTypeEarlyI	68.0	saved	false	false	FwdSObjTypeEarlyI: Illegal forward reference: account	68.0	n/a	n/a
+SObjTypeEarlyS	50.0	saved	false	false	FwdSObjTypeEarlyS: Illegal forward reference: account	50.0	n/a	n/a
+SObjTypeEarlyS	58.0	saved	false	false	FwdSObjTypeEarlyS: Illegal forward reference: account	58.0	n/a	n/a
+SObjTypeEarlyS	62.0	saved	false	false	FwdSObjTypeEarlyS: Illegal forward reference: account	62.0	n/a	n/a
+SObjTypeEarlyS	67.0	saved	false	false	FwdSObjTypeEarlyS: Illegal forward reference: account	67.0	n/a	n/a
+SObjTypeEarlyS	68.0	saved	false	false	FwdSObjTypeEarlyS: Illegal forward reference: account	68.0	n/a	n/a
+SObjTypeGetterI	50.0	saved	false	false	FwdSObjTypeGetterI: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeGetterI	58.0	saved	false	false	FwdSObjTypeGetterI: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeGetterI	62.0	saved	false	false	FwdSObjTypeGetterI: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeGetterI	67.0	saved	false	false	FwdSObjTypeGetterI: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeGetterI	68.0	saved	false	false	FwdSObjTypeGetterI: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeGetterS	50.0	saved	false	false	FwdSObjTypeGetterS: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeGetterS	58.0	saved	false	false	FwdSObjTypeGetterS: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeGetterS	62.0	saved	false	false	FwdSObjTypeGetterS: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeGetterS	67.0	saved	false	false	FwdSObjTypeGetterS: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeGetterS	68.0	saved	false	false	FwdSObjTypeGetterS: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeI	50.0	saved	false	false	FwdSObjTypeI: Illegal forward reference: account	50.0	n/a	n/a
+SObjTypeI	58.0	saved	false	false	FwdSObjTypeI: Illegal forward reference: account	58.0	n/a	n/a
+SObjTypeI	62.0	saved	false	false	FwdSObjTypeI: Illegal forward reference: account	62.0	n/a	n/a
+SObjTypeI	67.0	saved	false	false	FwdSObjTypeI: Illegal forward reference: account	67.0	n/a	n/a
+SObjTypeI	68.0	saved	false	false	FwdSObjTypeI: Illegal forward reference: account	68.0	n/a	n/a
+SObjTypeIf	50.0	saved	false	false	FwdSObjTypeIf: Illegal forward reference: account	50.0	n/a	n/a
+SObjTypeIf	58.0	saved	false	false	FwdSObjTypeIf: Illegal forward reference: account	58.0	n/a	n/a
+SObjTypeIf	62.0	saved	false	false	FwdSObjTypeIf: Illegal forward reference: account	62.0	n/a	n/a
+SObjTypeIf	67.0	saved	false	false	FwdSObjTypeIf: Illegal forward reference: account	67.0	n/a	n/a
+SObjTypeIf	68.0	saved	false	false	FwdSObjTypeIf: Illegal forward reference: account	68.0	n/a	n/a
+SObjTypeLateI	50.0	saved	false	false	FwdSObjTypeLateI: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeLateI	58.0	saved	false	false	FwdSObjTypeLateI: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeLateI	62.0	saved	false	false	FwdSObjTypeLateI: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeLateI	67.0	saved	false	false	FwdSObjTypeLateI: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeLateI	68.0	saved	false	false	FwdSObjTypeLateI: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeLateS	50.0	saved	false	false	FwdSObjTypeLateS: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeLateS	58.0	saved	false	false	FwdSObjTypeLateS: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeLateS	62.0	saved	false	false	FwdSObjTypeLateS: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeLateS	67.0	saved	false	false	FwdSObjTypeLateS: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeLateS	68.0	saved	false	false	FwdSObjTypeLateS: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeLocal	50.0	saved	True	True	Account	50.0	n/a	0
+SObjTypeLocal	58.0	saved	True	True	Account	58.0	n/a	0
+SObjTypeLocal	62.0	saved	True	True	Account	62.0	n/a	0
+SObjTypeLocal	67.0	saved	True	True	Account	67.0	n/a	0
+SObjTypeLocal	68.0	saved	True	True	Account	68.0	n/a	0
+SObjTypeMethodI	50.0	saved	false	false	FwdSObjTypeMethodI: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeMethodI	58.0	saved	false	false	FwdSObjTypeMethodI: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeMethodI	62.0	saved	false	false	FwdSObjTypeMethodI: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeMethodI	67.0	saved	false	false	FwdSObjTypeMethodI: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeMethodI	68.0	saved	false	false	FwdSObjTypeMethodI: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeMethodS	50.0	saved	false	false	FwdSObjTypeMethodS: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeMethodS	58.0	saved	false	false	FwdSObjTypeMethodS: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeMethodS	62.0	saved	false	false	FwdSObjTypeMethodS: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeMethodS	67.0	saved	false	false	FwdSObjTypeMethodS: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeMethodS	68.0	saved	false	false	FwdSObjTypeMethodS: Variable does not exist: SObjectType	68.0	n/a	n/a
+SObjTypeS	50.0	saved	false	false	FwdSObjTypeS: Illegal forward reference: account	50.0	n/a	n/a
+SObjTypeS	58.0	saved	false	false	FwdSObjTypeS: Illegal forward reference: account	58.0	n/a	n/a
+SObjTypeS	62.0	saved	false	false	FwdSObjTypeS: Illegal forward reference: account	62.0	n/a	n/a
+SObjTypeS	67.0	saved	false	false	FwdSObjTypeS: Illegal forward reference: account	67.0	n/a	n/a
+SObjTypeS	68.0	saved	false	false	FwdSObjTypeS: Illegal forward reference: account	68.0	n/a	n/a
+SObjTypeSf	50.0	saved	false	false	FwdSObjTypeSf: Illegal forward reference: account	50.0	n/a	n/a
+SObjTypeSf	58.0	saved	false	false	FwdSObjTypeSf: Illegal forward reference: account	58.0	n/a	n/a
+SObjTypeSf	62.0	saved	false	false	FwdSObjTypeSf: Illegal forward reference: account	62.0	n/a	n/a
+SObjTypeSf	67.0	saved	false	false	FwdSObjTypeSf: Illegal forward reference: account	67.0	n/a	n/a
+SObjTypeSf	68.0	saved	false	false	FwdSObjTypeSf: Illegal forward reference: account	68.0	n/a	n/a
+SObjTypeThis	50.0	saved	false	false	FwdSObjTypeThis: Variable does not exist: SObjectType	50.0	n/a	n/a
+SObjTypeThis	58.0	saved	false	false	FwdSObjTypeThis: Variable does not exist: SObjectType	58.0	n/a	n/a
+SObjTypeThis	62.0	saved	false	false	FwdSObjTypeThis: Variable does not exist: SObjectType	62.0	n/a	n/a
+SObjTypeThis	67.0	saved	false	false	FwdSObjTypeThis: Variable does not exist: SObjectType	67.0	n/a	n/a
+SObjTypeThis	68.0	saved	false	false	FwdSObjTypeThis: Variable does not exist: SObjectType	68.0	n/a	n/a
+SelfCallI	50.0	saved	false	false	FwdSelfCallI: Static method cannot be referenced from a non static context: FwdSelfCallI FwdSelfCallI.make()	50.0	n/a	n/a
+SelfCallI	58.0	saved	false	false	FwdSelfCallI: Static method cannot be referenced from a non static context: FwdSelfCallI FwdSelfCallI.make()	58.0	n/a	n/a
+SelfCallI	62.0	saved	false	false	FwdSelfCallI: Static method cannot be referenced from a non static context: FwdSelfCallI FwdSelfCallI.make()	62.0	n/a	n/a
+SelfCallI	67.0	saved	false	false	FwdSelfCallI: Static method cannot be referenced from a non static context: FwdSelfCallI FwdSelfCallI.make()	67.0	n/a	n/a
+SelfCallI	68.0	saved	false	false	FwdSelfCallI: Static method cannot be referenced from a non static context: FwdSelfCallI FwdSelfCallI.make()	68.0	n/a	n/a
+SelfCallIf	50.0	saved	false	false	FwdSelfCallIf: Static method cannot be referenced from a non static context: FwdSelfCallIf FwdSelfCallIf.make()	50.0	n/a	n/a
+SelfCallIf	58.0	saved	false	false	FwdSelfCallIf: Static method cannot be referenced from a non static context: FwdSelfCallIf FwdSelfCallIf.make()	58.0	n/a	n/a
+SelfCallIf	62.0	saved	false	false	FwdSelfCallIf: Static method cannot be referenced from a non static context: FwdSelfCallIf FwdSelfCallIf.make()	62.0	n/a	n/a
+SelfCallIf	67.0	saved	false	false	FwdSelfCallIf: Static method cannot be referenced from a non static context: FwdSelfCallIf FwdSelfCallIf.make()	67.0	n/a	n/a
+SelfCallIf	68.0	saved	false	false	FwdSelfCallIf: Static method cannot be referenced from a non static context: FwdSelfCallIf FwdSelfCallIf.make()	68.0	n/a	n/a
+SelfCallS	50.0	saved	false	false	FwdSelfCallS: Static method cannot be referenced from a non static context: FwdSelfCallS FwdSelfCallS.make()	50.0	n/a	n/a
+SelfCallS	58.0	saved	false	false	FwdSelfCallS: Static method cannot be referenced from a non static context: FwdSelfCallS FwdSelfCallS.make()	58.0	n/a	n/a
+SelfCallS	62.0	saved	false	false	FwdSelfCallS: Static method cannot be referenced from a non static context: FwdSelfCallS FwdSelfCallS.make()	62.0	n/a	n/a
+SelfCallS	67.0	saved	false	false	FwdSelfCallS: Static method cannot be referenced from a non static context: FwdSelfCallS FwdSelfCallS.make()	67.0	n/a	n/a
+SelfCallS	68.0	saved	false	false	FwdSelfCallS: Static method cannot be referenced from a non static context: FwdSelfCallS FwdSelfCallS.make()	68.0	n/a	n/a
+SelfCallSf	50.0	saved	false	false	FwdSelfCallSf: Static method cannot be referenced from a non static context: FwdSelfCallSf FwdSelfCallSf.make()	50.0	n/a	n/a
+SelfCallSf	58.0	saved	false	false	FwdSelfCallSf: Static method cannot be referenced from a non static context: FwdSelfCallSf FwdSelfCallSf.make()	58.0	n/a	n/a
+SelfCallSf	62.0	saved	false	false	FwdSelfCallSf: Static method cannot be referenced from a non static context: FwdSelfCallSf FwdSelfCallSf.make()	62.0	n/a	n/a
+SelfCallSf	67.0	saved	false	false	FwdSelfCallSf: Static method cannot be referenced from a non static context: FwdSelfCallSf FwdSelfCallSf.make()	67.0	n/a	n/a
+SelfCallSf	68.0	saved	false	false	FwdSelfCallSf: Static method cannot be referenced from a non static context: FwdSelfCallSf FwdSelfCallSf.make()	68.0	n/a	n/a
+SelfConstI	50.0	saved	false	false	FwdSelfConstI: Illegal forward reference: fwdSelfConstI	50.0	n/a	n/a
+SelfConstI	58.0	saved	false	false	FwdSelfConstI: Illegal forward reference: fwdSelfConstI	58.0	n/a	n/a
+SelfConstI	62.0	saved	false	false	FwdSelfConstI: Illegal forward reference: fwdSelfConstI	62.0	n/a	n/a
+SelfConstI	67.0	saved	false	false	FwdSelfConstI: Illegal forward reference: fwdSelfConstI	67.0	n/a	n/a
+SelfConstI	68.0	saved	false	false	FwdSelfConstI: Illegal forward reference: fwdSelfConstI	68.0	n/a	n/a
+SelfConstIf	50.0	saved	false	false	FwdSelfConstIf: Illegal forward reference: fwdSelfConstIf	50.0	n/a	n/a
+SelfConstIf	58.0	saved	false	false	FwdSelfConstIf: Illegal forward reference: fwdSelfConstIf	58.0	n/a	n/a
+SelfConstIf	62.0	saved	false	false	FwdSelfConstIf: Illegal forward reference: fwdSelfConstIf	62.0	n/a	n/a
+SelfConstIf	67.0	saved	false	false	FwdSelfConstIf: Illegal forward reference: fwdSelfConstIf	67.0	n/a	n/a
+SelfConstIf	68.0	saved	false	false	FwdSelfConstIf: Illegal forward reference: fwdSelfConstIf	68.0	n/a	n/a
+SelfConstS	50.0	saved	false	false	FwdSelfConstS: Illegal forward reference: fwdSelfConstS	50.0	n/a	n/a
+SelfConstS	58.0	saved	false	false	FwdSelfConstS: Illegal forward reference: fwdSelfConstS	58.0	n/a	n/a
+SelfConstS	62.0	saved	false	false	FwdSelfConstS: Illegal forward reference: fwdSelfConstS	62.0	n/a	n/a
+SelfConstS	67.0	saved	false	false	FwdSelfConstS: Illegal forward reference: fwdSelfConstS	67.0	n/a	n/a
+SelfConstS	68.0	saved	false	false	FwdSelfConstS: Illegal forward reference: fwdSelfConstS	68.0	n/a	n/a
+SelfConstSf	50.0	saved	false	false	FwdSelfConstSf: Illegal forward reference: fwdSelfConstSf	50.0	n/a	n/a
+SelfConstSf	58.0	saved	false	false	FwdSelfConstSf: Illegal forward reference: fwdSelfConstSf	58.0	n/a	n/a
+SelfConstSf	62.0	saved	false	false	FwdSelfConstSf: Illegal forward reference: fwdSelfConstSf	62.0	n/a	n/a
+SelfConstSf	67.0	saved	false	false	FwdSelfConstSf: Illegal forward reference: fwdSelfConstSf	67.0	n/a	n/a
+SelfConstSf	68.0	saved	false	false	FwdSelfConstSf: Illegal forward reference: fwdSelfConstSf	68.0	n/a	n/a
+SysDate1I	50.0	saved	True	True	2020-01-02	50.0	n/a	0
+SysDate1I	58.0	saved	True	True	2020-01-02	58.0	n/a	0
+SysDate1I	62.0	saved	True	True	2020-01-02	62.0	n/a	0
+SysDate1I	67.0	saved	True	True	2020-01-02	67.0	n/a	0
+SysDate1I	68.0	saved	True	True	2020-01-02	68.0	n/a	0
+SysDate1If	50.0	saved	True	True	2020-01-02	50.0	n/a	0
+SysDate1If	58.0	saved	True	True	2020-01-02	58.0	n/a	0
+SysDate1If	62.0	saved	True	True	2020-01-02	62.0	n/a	0
+SysDate1If	67.0	saved	True	True	2020-01-02	67.0	n/a	0
+SysDate1If	68.0	saved	True	True	2020-01-02	68.0	n/a	0
+SysDate1S	50.0	saved	True	True	2020-01-02	50.0	n/a	0
+SysDate1S	58.0	saved	True	True	2020-01-02	58.0	n/a	0
+SysDate1S	62.0	saved	True	True	2020-01-02	62.0	n/a	0
+SysDate1S	67.0	saved	True	True	2020-01-02	67.0	n/a	0
+SysDate1S	68.0	saved	True	True	2020-01-02	68.0	n/a	0
+SysDate1Sf	50.0	saved	True	True	2020-01-02	50.0	n/a	0
+SysDate1Sf	58.0	saved	True	True	2020-01-02	58.0	n/a	0
+SysDate1Sf	62.0	saved	True	True	2020-01-02	62.0	n/a	0
+SysDate1Sf	67.0	saved	True	True	2020-01-02	67.0	n/a	0
+SysDate1Sf	68.0	saved	True	True	2020-01-02	68.0	n/a	0
+SysLevelBlockI	50.0	saved	false	false	FwdSysLevelBlockI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelBlockI	58.0	saved	false	false	FwdSysLevelBlockI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelBlockI	62.0	saved	false	false	FwdSysLevelBlockI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelBlockI	67.0	saved	false	false	FwdSysLevelBlockI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelBlockI	68.0	saved	false	false	FwdSysLevelBlockI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelBlockS	50.0	saved	false	false	FwdSysLevelBlockS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelBlockS	58.0	saved	false	false	FwdSysLevelBlockS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelBlockS	62.0	saved	false	false	FwdSysLevelBlockS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelBlockS	67.0	saved	false	false	FwdSysLevelBlockS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelBlockS	68.0	saved	false	false	FwdSysLevelBlockS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelBothI	50.0	saved	True	True	INFO	50.0	n/a	0
+SysLevelBothI	58.0	saved	True	True	INFO	58.0	n/a	0
+SysLevelBothI	62.0	saved	True	True	INFO	62.0	n/a	0
+SysLevelBothI	67.0	saved	True	True	INFO	67.0	n/a	0
+SysLevelBothI	68.0	saved	True	True	INFO	68.0	n/a	0
+SysLevelBothIf	50.0	saved	True	True	INFO	50.0	n/a	0
+SysLevelBothIf	58.0	saved	True	True	INFO	58.0	n/a	0
+SysLevelBothIf	62.0	saved	True	True	INFO	62.0	n/a	0
+SysLevelBothIf	67.0	saved	True	True	INFO	67.0	n/a	0
+SysLevelBothIf	68.0	saved	True	True	INFO	68.0	n/a	0
+SysLevelBothS	50.0	saved	True	True	INFO	50.0	n/a	0
+SysLevelBothS	58.0	saved	True	True	INFO	58.0	n/a	0
+SysLevelBothS	62.0	saved	True	True	INFO	62.0	n/a	0
+SysLevelBothS	67.0	saved	True	True	INFO	67.0	n/a	0
+SysLevelBothS	68.0	saved	True	True	INFO	68.0	n/a	0
+SysLevelBothSf	50.0	saved	True	True	INFO	50.0	n/a	0
+SysLevelBothSf	58.0	saved	True	True	INFO	58.0	n/a	0
+SysLevelBothSf	62.0	saved	True	True	INFO	62.0	n/a	0
+SysLevelBothSf	67.0	saved	True	True	INFO	67.0	n/a	0
+SysLevelBothSf	68.0	saved	True	True	INFO	68.0	n/a	0
+SysLevelCtor	50.0	saved	false	false	FwdSysLevelCtor: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelCtor	58.0	saved	false	false	FwdSysLevelCtor: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelCtor	62.0	saved	false	false	FwdSysLevelCtor: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelCtor	67.0	saved	false	false	FwdSysLevelCtor: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelCtor	68.0	saved	false	false	FwdSysLevelCtor: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelEarlyI	50.0	saved	false	false	FwdSysLevelEarlyI: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelEarlyI	58.0	saved	false	false	FwdSysLevelEarlyI: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelEarlyI	62.0	saved	false	false	FwdSysLevelEarlyI: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelEarlyI	67.0	saved	false	false	FwdSysLevelEarlyI: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelEarlyI	68.0	saved	false	false	FwdSysLevelEarlyI: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelEarlyS	50.0	saved	false	false	FwdSysLevelEarlyS: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelEarlyS	58.0	saved	false	false	FwdSysLevelEarlyS: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelEarlyS	62.0	saved	false	false	FwdSysLevelEarlyS: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelEarlyS	67.0	saved	false	false	FwdSysLevelEarlyS: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelEarlyS	68.0	saved	false	false	FwdSysLevelEarlyS: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelGetterI	50.0	saved	false	false	FwdSysLevelGetterI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelGetterI	58.0	saved	false	false	FwdSysLevelGetterI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelGetterI	62.0	saved	false	false	FwdSysLevelGetterI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelGetterI	67.0	saved	false	false	FwdSysLevelGetterI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelGetterI	68.0	saved	false	false	FwdSysLevelGetterI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelGetterS	50.0	saved	false	false	FwdSysLevelGetterS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelGetterS	58.0	saved	false	false	FwdSysLevelGetterS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelGetterS	62.0	saved	false	false	FwdSysLevelGetterS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelGetterS	67.0	saved	false	false	FwdSysLevelGetterS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelGetterS	68.0	saved	false	false	FwdSysLevelGetterS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelI	50.0	saved	false	false	FwdSysLevelI: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelI	58.0	saved	false	false	FwdSysLevelI: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelI	62.0	saved	false	false	FwdSysLevelI: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelI	67.0	saved	false	false	FwdSysLevelI: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelI	68.0	saved	false	false	FwdSysLevelI: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelIf	50.0	saved	false	false	FwdSysLevelIf: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelIf	58.0	saved	false	false	FwdSysLevelIf: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelIf	62.0	saved	false	false	FwdSysLevelIf: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelIf	67.0	saved	false	false	FwdSysLevelIf: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelIf	68.0	saved	false	false	FwdSysLevelIf: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelLateI	50.0	saved	false	false	FwdSysLevelLateI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelLateI	58.0	saved	false	false	FwdSysLevelLateI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelLateI	62.0	saved	false	false	FwdSysLevelLateI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelLateI	67.0	saved	false	false	FwdSysLevelLateI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelLateI	68.0	saved	false	false	FwdSysLevelLateI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelLateS	50.0	saved	false	false	FwdSysLevelLateS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelLateS	58.0	saved	false	false	FwdSysLevelLateS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelLateS	62.0	saved	false	false	FwdSysLevelLateS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelLateS	67.0	saved	false	false	FwdSysLevelLateS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelLateS	68.0	saved	false	false	FwdSysLevelLateS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelLocal	50.0	saved	True	True	INFO	50.0	n/a	0
+SysLevelLocal	58.0	saved	True	True	INFO	58.0	n/a	0
+SysLevelLocal	62.0	saved	True	True	INFO	62.0	n/a	0
+SysLevelLocal	67.0	saved	True	True	INFO	67.0	n/a	0
+SysLevelLocal	68.0	saved	True	True	INFO	68.0	n/a	0
+SysLevelMethodI	50.0	saved	false	false	FwdSysLevelMethodI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelMethodI	58.0	saved	false	false	FwdSysLevelMethodI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelMethodI	62.0	saved	false	false	FwdSysLevelMethodI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelMethodI	67.0	saved	false	false	FwdSysLevelMethodI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelMethodI	68.0	saved	false	false	FwdSysLevelMethodI: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelMethodS	50.0	saved	false	false	FwdSysLevelMethodS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelMethodS	58.0	saved	false	false	FwdSysLevelMethodS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelMethodS	62.0	saved	false	false	FwdSysLevelMethodS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelMethodS	67.0	saved	false	false	FwdSysLevelMethodS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelMethodS	68.0	saved	false	false	FwdSysLevelMethodS: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelS	50.0	saved	false	false	FwdSysLevelS: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelS	58.0	saved	false	false	FwdSysLevelS: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelS	62.0	saved	false	false	FwdSysLevelS: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelS	67.0	saved	false	false	FwdSysLevelS: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelS	68.0	saved	false	false	FwdSysLevelS: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelSf	50.0	saved	false	false	FwdSysLevelSf: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelSf	58.0	saved	false	false	FwdSysLevelSf: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelSf	62.0	saved	false	false	FwdSysLevelSf: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelSf	67.0	saved	false	false	FwdSysLevelSf: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelSf	68.0	saved	false	false	FwdSysLevelSf: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelThis	50.0	saved	false	false	FwdSysLevelThis: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+SysLevelThis	58.0	saved	false	false	FwdSysLevelThis: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	58.0	n/a	n/a
+SysLevelThis	62.0	saved	false	false	FwdSysLevelThis: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+SysLevelThis	67.0	saved	false	false	FwdSysLevelThis: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+SysLevelThis	68.0	saved	false	false	FwdSysLevelThis: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+SysLevelTypeI	50.0	saved	false	false	FwdSysLevelTypeI: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelTypeI	58.0	saved	false	false	FwdSysLevelTypeI: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelTypeI	62.0	saved	false	false	FwdSysLevelTypeI: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelTypeI	67.0	saved	false	false	FwdSysLevelTypeI: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelTypeI	68.0	saved	false	false	FwdSysLevelTypeI: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelTypeIf	50.0	saved	false	false	FwdSysLevelTypeIf: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelTypeIf	58.0	saved	false	false	FwdSysLevelTypeIf: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelTypeIf	62.0	saved	false	false	FwdSysLevelTypeIf: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelTypeIf	67.0	saved	false	false	FwdSysLevelTypeIf: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelTypeIf	68.0	saved	false	false	FwdSysLevelTypeIf: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelTypeS	50.0	saved	false	false	FwdSysLevelTypeS: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelTypeS	58.0	saved	false	false	FwdSysLevelTypeS: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelTypeS	62.0	saved	false	false	FwdSysLevelTypeS: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelTypeS	67.0	saved	false	false	FwdSysLevelTypeS: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelTypeS	68.0	saved	false	false	FwdSysLevelTypeS: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysLevelTypeSf	50.0	saved	false	false	FwdSysLevelTypeSf: Illegal forward reference: loggingLevel	50.0	n/a	n/a
+SysLevelTypeSf	58.0	saved	false	false	FwdSysLevelTypeSf: Illegal forward reference: loggingLevel	58.0	n/a	n/a
+SysLevelTypeSf	62.0	saved	false	false	FwdSysLevelTypeSf: Illegal forward reference: loggingLevel	62.0	n/a	n/a
+SysLevelTypeSf	67.0	saved	false	false	FwdSysLevelTypeSf: Illegal forward reference: loggingLevel	67.0	n/a	n/a
+SysLevelTypeSf	68.0	saved	false	false	FwdSysLevelTypeSf: Illegal forward reference: loggingLevel	68.0	n/a	n/a
+SysMathI	50.0	saved	false	false	FwdSysMathI: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	50.0	n/a	n/a
+SysMathI	58.0	saved	false	false	FwdSysMathI: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	58.0	n/a	n/a
+SysMathI	62.0	saved	false	false	FwdSysMathI: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	62.0	n/a	n/a
+SysMathI	67.0	saved	false	false	FwdSysMathI: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	67.0	n/a	n/a
+SysMathI	68.0	saved	false	false	FwdSysMathI: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	68.0	n/a	n/a
+SysMathIf	50.0	saved	false	false	FwdSysMathIf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	50.0	n/a	n/a
+SysMathIf	58.0	saved	false	false	FwdSysMathIf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	58.0	n/a	n/a
+SysMathIf	62.0	saved	false	false	FwdSysMathIf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	62.0	n/a	n/a
+SysMathIf	67.0	saved	false	false	FwdSysMathIf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	67.0	n/a	n/a
+SysMathIf	68.0	saved	false	false	FwdSysMathIf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	68.0	n/a	n/a
+SysMathS	50.0	saved	false	false	FwdSysMathS: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	50.0	n/a	n/a
+SysMathS	58.0	saved	false	false	FwdSysMathS: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	58.0	n/a	n/a
+SysMathS	62.0	saved	false	false	FwdSysMathS: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	62.0	n/a	n/a
+SysMathS	67.0	saved	false	false	FwdSysMathS: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	67.0	n/a	n/a
+SysMathS	68.0	saved	false	false	FwdSysMathS: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	68.0	n/a	n/a
+SysMathSf	50.0	saved	false	false	FwdSysMathSf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	50.0	n/a	n/a
+SysMathSf	58.0	saved	false	false	FwdSysMathSf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	58.0	n/a	n/a
+SysMathSf	62.0	saved	false	false	FwdSysMathSf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	62.0	n/a	n/a
+SysMathSf	67.0	saved	false	false	FwdSysMathSf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	67.0	n/a	n/a
+SysMathSf	68.0	saved	false	false	FwdSysMathSf: Method does not exist or incorrect signature: void abs(Integer) from the type Decimal	68.0	n/a	n/a
+SysTrigOpI	50.0	saved	false	false	FwdSysTrigOpI: Illegal forward reference: triggerOperation	50.0	n/a	n/a
+SysTrigOpI	58.0	saved	false	false	FwdSysTrigOpI: Illegal forward reference: triggerOperation	58.0	n/a	n/a
+SysTrigOpI	62.0	saved	false	false	FwdSysTrigOpI: Illegal forward reference: triggerOperation	62.0	n/a	n/a
+SysTrigOpI	67.0	saved	false	false	FwdSysTrigOpI: Illegal forward reference: triggerOperation	67.0	n/a	n/a
+SysTrigOpI	68.0	saved	false	false	FwdSysTrigOpI: Illegal forward reference: triggerOperation	68.0	n/a	n/a
+SysTrigOpIf	50.0	saved	false	false	FwdSysTrigOpIf: Illegal forward reference: triggerOperation	50.0	n/a	n/a
+SysTrigOpIf	58.0	saved	false	false	FwdSysTrigOpIf: Illegal forward reference: triggerOperation	58.0	n/a	n/a
+SysTrigOpIf	62.0	saved	false	false	FwdSysTrigOpIf: Illegal forward reference: triggerOperation	62.0	n/a	n/a
+SysTrigOpIf	67.0	saved	false	false	FwdSysTrigOpIf: Illegal forward reference: triggerOperation	67.0	n/a	n/a
+SysTrigOpIf	68.0	saved	false	false	FwdSysTrigOpIf: Illegal forward reference: triggerOperation	68.0	n/a	n/a
+SysTrigOpS	50.0	saved	false	false	FwdSysTrigOpS: Illegal forward reference: triggerOperation	50.0	n/a	n/a
+SysTrigOpS	58.0	saved	false	false	FwdSysTrigOpS: Illegal forward reference: triggerOperation	58.0	n/a	n/a
+SysTrigOpS	62.0	saved	false	false	FwdSysTrigOpS: Illegal forward reference: triggerOperation	62.0	n/a	n/a
+SysTrigOpS	67.0	saved	false	false	FwdSysTrigOpS: Illegal forward reference: triggerOperation	67.0	n/a	n/a
+SysTrigOpS	68.0	saved	false	false	FwdSysTrigOpS: Illegal forward reference: triggerOperation	68.0	n/a	n/a
+SysTrigOpSf	50.0	saved	false	false	FwdSysTrigOpSf: Illegal forward reference: triggerOperation	50.0	n/a	n/a
+SysTrigOpSf	58.0	saved	false	false	FwdSysTrigOpSf: Illegal forward reference: triggerOperation	58.0	n/a	n/a
+SysTrigOpSf	62.0	saved	false	false	FwdSysTrigOpSf: Illegal forward reference: triggerOperation	62.0	n/a	n/a
+SysTrigOpSf	67.0	saved	false	false	FwdSysTrigOpSf: Illegal forward reference: triggerOperation	67.0	n/a	n/a
+SysTrigOpSf	68.0	saved	false	false	FwdSysTrigOpSf: Illegal forward reference: triggerOperation	68.0	n/a	n/a
+TopCallBlockI	50.0	saved	false	false	FwdTopCallBlockI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallBlockI	58.0	saved	false	false	FwdTopCallBlockI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallBlockI	62.0	saved	false	false	FwdTopCallBlockI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallBlockI	67.0	saved	false	false	FwdTopCallBlockI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallBlockI	68.0	saved	false	false	FwdTopCallBlockI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallBlockS	50.0	saved	false	false	FwdTopCallBlockS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallBlockS	58.0	saved	false	false	FwdTopCallBlockS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallBlockS	62.0	saved	false	false	FwdTopCallBlockS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallBlockS	67.0	saved	false	false	FwdTopCallBlockS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallBlockS	68.0	saved	false	false	FwdTopCallBlockS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallCtor	50.0	saved	false	false	FwdTopCallCtor: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallCtor	58.0	saved	false	false	FwdTopCallCtor: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallCtor	62.0	saved	false	false	FwdTopCallCtor: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallCtor	67.0	saved	false	false	FwdTopCallCtor: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallCtor	68.0	saved	false	false	FwdTopCallCtor: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallEarlyI	50.0	saved	false	false	FwdTopCallEarlyI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallEarlyI	58.0	saved	false	false	FwdTopCallEarlyI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallEarlyI	62.0	saved	false	false	FwdTopCallEarlyI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallEarlyI	67.0	saved	false	false	FwdTopCallEarlyI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallEarlyI	68.0	saved	false	false	FwdTopCallEarlyI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallEarlyS	50.0	saved	false	false	FwdTopCallEarlyS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallEarlyS	58.0	saved	false	false	FwdTopCallEarlyS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallEarlyS	62.0	saved	false	false	FwdTopCallEarlyS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallEarlyS	67.0	saved	false	false	FwdTopCallEarlyS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallEarlyS	68.0	saved	false	false	FwdTopCallEarlyS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallGetterI	50.0	saved	false	false	FwdTopCallGetterI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallGetterI	58.0	saved	false	false	FwdTopCallGetterI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallGetterI	62.0	saved	false	false	FwdTopCallGetterI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallGetterI	67.0	saved	false	false	FwdTopCallGetterI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallGetterI	68.0	saved	false	false	FwdTopCallGetterI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallGetterS	50.0	saved	false	false	FwdTopCallGetterS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallGetterS	58.0	saved	false	false	FwdTopCallGetterS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallGetterS	62.0	saved	false	false	FwdTopCallGetterS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallGetterS	67.0	saved	false	false	FwdTopCallGetterS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallGetterS	68.0	saved	false	false	FwdTopCallGetterS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallI	50.0	saved	false	false	FwdTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallI	58.0	saved	false	false	FwdTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallI	62.0	saved	false	false	FwdTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallI	67.0	saved	false	false	FwdTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallI	68.0	saved	false	false	FwdTopCallI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallIf	50.0	saved	false	false	FwdTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallIf	58.0	saved	false	false	FwdTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallIf	62.0	saved	false	false	FwdTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallIf	67.0	saved	false	false	FwdTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallIf	68.0	saved	false	false	FwdTopCallIf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallLateI	50.0	saved	false	false	FwdTopCallLateI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallLateI	58.0	saved	false	false	FwdTopCallLateI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallLateI	62.0	saved	false	false	FwdTopCallLateI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallLateI	67.0	saved	false	false	FwdTopCallLateI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallLateI	68.0	saved	false	false	FwdTopCallLateI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallLateS	50.0	saved	false	false	FwdTopCallLateS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallLateS	58.0	saved	false	false	FwdTopCallLateS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallLateS	62.0	saved	false	false	FwdTopCallLateS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallLateS	67.0	saved	false	false	FwdTopCallLateS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallLateS	68.0	saved	false	false	FwdTopCallLateS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallLocal	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopCallLocal	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopCallLocal	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopCallLocal	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopCallLocal	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopCallMethodI	50.0	saved	false	false	FwdTopCallMethodI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallMethodI	58.0	saved	false	false	FwdTopCallMethodI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallMethodI	62.0	saved	false	false	FwdTopCallMethodI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallMethodI	67.0	saved	false	false	FwdTopCallMethodI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallMethodI	68.0	saved	false	false	FwdTopCallMethodI: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallMethodS	50.0	saved	false	false	FwdTopCallMethodS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallMethodS	58.0	saved	false	false	FwdTopCallMethodS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallMethodS	62.0	saved	false	false	FwdTopCallMethodS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallMethodS	67.0	saved	false	false	FwdTopCallMethodS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallMethodS	68.0	saved	false	false	FwdTopCallMethodS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallS	50.0	saved	false	false	FwdTopCallS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallS	58.0	saved	false	false	FwdTopCallS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallS	62.0	saved	false	false	FwdTopCallS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallS	67.0	saved	false	false	FwdTopCallS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallS	68.0	saved	false	false	FwdTopCallS: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallSf	50.0	saved	false	false	FwdTopCallSf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallSf	58.0	saved	false	false	FwdTopCallSf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallSf	62.0	saved	false	false	FwdTopCallSf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallSf	67.0	saved	false	false	FwdTopCallSf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallSf	68.0	saved	false	false	FwdTopCallSf: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCallThis	50.0	saved	false	false	FwdTopCallThis: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+TopCallThis	58.0	saved	false	false	FwdTopCallThis: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	58.0	n/a	n/a
+TopCallThis	62.0	saved	false	false	FwdTopCallThis: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+TopCallThis	67.0	saved	false	false	FwdTopCallThis: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+TopCallThis	68.0	saved	false	false	FwdTopCallThis: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+TopCastI	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopCastI	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopCastI	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopCastI	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopCastI	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopCastIf	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopCastIf	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopCastIf	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopCastIf	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopCastIf	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopCastS	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopCastS	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopCastS	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopCastS	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopCastS	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopCastSf	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopCastSf	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopCastSf	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopCastSf	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopCastSf	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopClassLitI	50.0	saved	True	True	FwConfig	50.0	n/a	0
+TopClassLitI	58.0	saved	True	True	FwConfig	58.0	n/a	0
+TopClassLitI	62.0	saved	True	True	FwConfig	62.0	n/a	0
+TopClassLitI	67.0	saved	True	True	FwConfig	67.0	n/a	0
+TopClassLitI	68.0	saved	True	True	FwConfig	68.0	n/a	0
+TopClassLitIf	50.0	saved	True	True	FwConfig	50.0	n/a	0
+TopClassLitIf	58.0	saved	True	True	FwConfig	58.0	n/a	0
+TopClassLitIf	62.0	saved	True	True	FwConfig	62.0	n/a	0
+TopClassLitIf	67.0	saved	True	True	FwConfig	67.0	n/a	0
+TopClassLitIf	68.0	saved	True	True	FwConfig	68.0	n/a	0
+TopClassLitS	50.0	saved	True	True	FwConfig	50.0	n/a	0
+TopClassLitS	58.0	saved	True	True	FwConfig	58.0	n/a	0
+TopClassLitS	62.0	saved	True	True	FwConfig	62.0	n/a	0
+TopClassLitS	67.0	saved	True	True	FwConfig	67.0	n/a	0
+TopClassLitS	68.0	saved	True	True	FwConfig	68.0	n/a	0
+TopClassLitSf	50.0	saved	True	True	FwConfig	50.0	n/a	0
+TopClassLitSf	58.0	saved	True	True	FwConfig	58.0	n/a	0
+TopClassLitSf	62.0	saved	True	True	FwConfig	62.0	n/a	0
+TopClassLitSf	67.0	saved	True	True	FwConfig	67.0	n/a	0
+TopClassLitSf	68.0	saved	True	True	FwConfig	68.0	n/a	0
+TopConstBlockI	50.0	saved	false	false	FwdTopConstBlockI: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstBlockI	58.0	saved	false	false	FwdTopConstBlockI: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstBlockI	62.0	saved	false	false	FwdTopConstBlockI: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstBlockI	67.0	saved	false	false	FwdTopConstBlockI: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstBlockI	68.0	saved	false	false	FwdTopConstBlockI: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstBlockS	50.0	saved	false	false	FwdTopConstBlockS: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstBlockS	58.0	saved	false	false	FwdTopConstBlockS: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstBlockS	62.0	saved	false	false	FwdTopConstBlockS: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstBlockS	67.0	saved	false	false	FwdTopConstBlockS: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstBlockS	68.0	saved	false	false	FwdTopConstBlockS: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstCtor	50.0	saved	false	false	FwdTopConstCtor: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstCtor	58.0	saved	false	false	FwdTopConstCtor: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstCtor	62.0	saved	false	false	FwdTopConstCtor: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstCtor	67.0	saved	false	false	FwdTopConstCtor: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstCtor	68.0	saved	false	false	FwdTopConstCtor: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstEarlyI	50.0	saved	false	false	FwdTopConstEarlyI: Illegal forward reference: fwConfig	50.0	n/a	n/a
+TopConstEarlyI	58.0	saved	false	false	FwdTopConstEarlyI: Illegal forward reference: fwConfig	58.0	n/a	n/a
+TopConstEarlyI	62.0	saved	false	false	FwdTopConstEarlyI: Illegal forward reference: fwConfig	62.0	n/a	n/a
+TopConstEarlyI	67.0	saved	false	false	FwdTopConstEarlyI: Illegal forward reference: fwConfig	67.0	n/a	n/a
+TopConstEarlyI	68.0	saved	false	false	FwdTopConstEarlyI: Illegal forward reference: fwConfig	68.0	n/a	n/a
+TopConstEarlyS	50.0	saved	false	false	FwdTopConstEarlyS: Illegal forward reference: fwConfig	50.0	n/a	n/a
+TopConstEarlyS	58.0	saved	false	false	FwdTopConstEarlyS: Illegal forward reference: fwConfig	58.0	n/a	n/a
+TopConstEarlyS	62.0	saved	false	false	FwdTopConstEarlyS: Illegal forward reference: fwConfig	62.0	n/a	n/a
+TopConstEarlyS	67.0	saved	false	false	FwdTopConstEarlyS: Illegal forward reference: fwConfig	67.0	n/a	n/a
+TopConstEarlyS	68.0	saved	false	false	FwdTopConstEarlyS: Illegal forward reference: fwConfig	68.0	n/a	n/a
+TopConstGetterI	50.0	saved	false	false	FwdTopConstGetterI: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstGetterI	58.0	saved	false	false	FwdTopConstGetterI: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstGetterI	62.0	saved	false	false	FwdTopConstGetterI: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstGetterI	67.0	saved	false	false	FwdTopConstGetterI: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstGetterI	68.0	saved	false	false	FwdTopConstGetterI: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstGetterS	50.0	saved	false	false	FwdTopConstGetterS: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstGetterS	58.0	saved	false	false	FwdTopConstGetterS: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstGetterS	62.0	saved	false	false	FwdTopConstGetterS: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstGetterS	67.0	saved	false	false	FwdTopConstGetterS: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstGetterS	68.0	saved	false	false	FwdTopConstGetterS: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstI	50.0	saved	false	false	FwdTopConstI: Illegal forward reference: fwConfig	50.0	n/a	n/a
+TopConstI	58.0	saved	false	false	FwdTopConstI: Illegal forward reference: fwConfig	58.0	n/a	n/a
+TopConstI	62.0	saved	false	false	FwdTopConstI: Illegal forward reference: fwConfig	62.0	n/a	n/a
+TopConstI	67.0	saved	false	false	FwdTopConstI: Illegal forward reference: fwConfig	67.0	n/a	n/a
+TopConstI	68.0	saved	false	false	FwdTopConstI: Illegal forward reference: fwConfig	68.0	n/a	n/a
+TopConstIf	50.0	saved	false	false	FwdTopConstIf: Illegal forward reference: fwConfig	50.0	n/a	n/a
+TopConstIf	58.0	saved	false	false	FwdTopConstIf: Illegal forward reference: fwConfig	58.0	n/a	n/a
+TopConstIf	62.0	saved	false	false	FwdTopConstIf: Illegal forward reference: fwConfig	62.0	n/a	n/a
+TopConstIf	67.0	saved	false	false	FwdTopConstIf: Illegal forward reference: fwConfig	67.0	n/a	n/a
+TopConstIf	68.0	saved	false	false	FwdTopConstIf: Illegal forward reference: fwConfig	68.0	n/a	n/a
+TopConstLateI	50.0	saved	false	false	FwdTopConstLateI: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstLateI	58.0	saved	false	false	FwdTopConstLateI: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstLateI	62.0	saved	false	false	FwdTopConstLateI: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstLateI	67.0	saved	false	false	FwdTopConstLateI: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstLateI	68.0	saved	false	false	FwdTopConstLateI: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstLateS	50.0	saved	false	false	FwdTopConstLateS: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstLateS	58.0	saved	false	false	FwdTopConstLateS: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstLateS	62.0	saved	false	false	FwdTopConstLateS: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstLateS	67.0	saved	false	false	FwdTopConstLateS: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstLateS	68.0	saved	false	false	FwdTopConstLateS: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstLocal	50.0	saved	True	True	cfg	50.0	n/a	0
+TopConstLocal	58.0	saved	True	True	cfg	58.0	n/a	0
+TopConstLocal	62.0	saved	True	True	cfg	62.0	n/a	0
+TopConstLocal	67.0	saved	True	True	cfg	67.0	n/a	0
+TopConstLocal	68.0	saved	True	True	cfg	68.0	n/a	0
+TopConstMethodI	50.0	saved	false	false	FwdTopConstMethodI: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstMethodI	58.0	saved	false	false	FwdTopConstMethodI: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstMethodI	62.0	saved	false	false	FwdTopConstMethodI: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstMethodI	67.0	saved	false	false	FwdTopConstMethodI: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstMethodI	68.0	saved	false	false	FwdTopConstMethodI: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstMethodS	50.0	saved	false	false	FwdTopConstMethodS: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstMethodS	58.0	saved	false	false	FwdTopConstMethodS: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstMethodS	62.0	saved	false	false	FwdTopConstMethodS: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstMethodS	67.0	saved	false	false	FwdTopConstMethodS: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstMethodS	68.0	saved	false	false	FwdTopConstMethodS: Variable does not exist: NAME	68.0	n/a	n/a
+TopConstPropInitI	50.0	saved	false	false	FwdTopConstPropInitI: Expecting '}' but was: '='	50.0	n/a	n/a
+TopConstPropInitI	58.0	saved	false	false	FwdTopConstPropInitI: Expecting '}' but was: '='	58.0	n/a	n/a
+TopConstPropInitI	62.0	saved	false	false	FwdTopConstPropInitI: Expecting '}' but was: '='	62.0	n/a	n/a
+TopConstPropInitI	67.0	saved	false	false	FwdTopConstPropInitI: Expecting '}' but was: '='	67.0	n/a	n/a
+TopConstPropInitI	68.0	saved	false	false	FwdTopConstPropInitI: Expecting '}' but was: '='	68.0	n/a	n/a
+TopConstPropInitS	50.0	saved	false	false	FwdTopConstPropInitS: Expecting '}' but was: '='	50.0	n/a	n/a
+TopConstPropInitS	58.0	saved	false	false	FwdTopConstPropInitS: Expecting '}' but was: '='	58.0	n/a	n/a
+TopConstPropInitS	62.0	saved	false	false	FwdTopConstPropInitS: Expecting '}' but was: '='	62.0	n/a	n/a
+TopConstPropInitS	67.0	saved	false	false	FwdTopConstPropInitS: Expecting '}' but was: '='	67.0	n/a	n/a
+TopConstPropInitS	68.0	saved	false	false	FwdTopConstPropInitS: Expecting '}' but was: '='	68.0	n/a	n/a
+TopConstS	50.0	saved	false	false	FwdTopConstS: Illegal forward reference: fwConfig	50.0	n/a	n/a
+TopConstS	58.0	saved	false	false	FwdTopConstS: Illegal forward reference: fwConfig	58.0	n/a	n/a
+TopConstS	62.0	saved	false	false	FwdTopConstS: Illegal forward reference: fwConfig	62.0	n/a	n/a
+TopConstS	67.0	saved	false	false	FwdTopConstS: Illegal forward reference: fwConfig	67.0	n/a	n/a
+TopConstS	68.0	saved	false	false	FwdTopConstS: Illegal forward reference: fwConfig	68.0	n/a	n/a
+TopConstSf	50.0	saved	false	false	FwdTopConstSf: Illegal forward reference: fwConfig	50.0	n/a	n/a
+TopConstSf	58.0	saved	false	false	FwdTopConstSf: Illegal forward reference: fwConfig	58.0	n/a	n/a
+TopConstSf	62.0	saved	false	false	FwdTopConstSf: Illegal forward reference: fwConfig	62.0	n/a	n/a
+TopConstSf	67.0	saved	false	false	FwdTopConstSf: Illegal forward reference: fwConfig	67.0	n/a	n/a
+TopConstSf	68.0	saved	false	false	FwdTopConstSf: Illegal forward reference: fwConfig	68.0	n/a	n/a
+TopConstThis	50.0	saved	false	false	FwdTopConstThis: Variable does not exist: NAME	50.0	n/a	n/a
+TopConstThis	58.0	saved	false	false	FwdTopConstThis: Variable does not exist: NAME	58.0	n/a	n/a
+TopConstThis	62.0	saved	false	false	FwdTopConstThis: Variable does not exist: NAME	62.0	n/a	n/a
+TopConstThis	67.0	saved	false	false	FwdTopConstThis: Variable does not exist: NAME	67.0	n/a	n/a
+TopConstThis	68.0	saved	false	false	FwdTopConstThis: Variable does not exist: NAME	68.0	n/a	n/a
+TopEnumBlockI	50.0	saved	false	false	FwdTopEnumBlockI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumBlockI	58.0	saved	false	false	FwdTopEnumBlockI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumBlockI	62.0	saved	false	false	FwdTopEnumBlockI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumBlockI	67.0	saved	false	false	FwdTopEnumBlockI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumBlockI	68.0	saved	false	false	FwdTopEnumBlockI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumBlockS	50.0	saved	false	false	FwdTopEnumBlockS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumBlockS	58.0	saved	false	false	FwdTopEnumBlockS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumBlockS	62.0	saved	false	false	FwdTopEnumBlockS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumBlockS	67.0	saved	false	false	FwdTopEnumBlockS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumBlockS	68.0	saved	false	false	FwdTopEnumBlockS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumCaseI	50.0	saved	false	false	FwdTopEnumCaseI: Illegal forward reference: FwStage	50.0	n/a	n/a
+TopEnumCaseI	58.0	saved	false	false	FwdTopEnumCaseI: Illegal forward reference: FwStage	58.0	n/a	n/a
+TopEnumCaseI	62.0	saved	false	false	FwdTopEnumCaseI: Illegal forward reference: FwStage	62.0	n/a	n/a
+TopEnumCaseI	67.0	saved	false	false	FwdTopEnumCaseI: Illegal forward reference: FwStage	67.0	n/a	n/a
+TopEnumCaseI	68.0	saved	false	false	FwdTopEnumCaseI: Illegal forward reference: FwStage	68.0	n/a	n/a
+TopEnumCaseIf	50.0	saved	false	false	FwdTopEnumCaseIf: Illegal forward reference: FwStage	50.0	n/a	n/a
+TopEnumCaseIf	58.0	saved	false	false	FwdTopEnumCaseIf: Illegal forward reference: FwStage	58.0	n/a	n/a
+TopEnumCaseIf	62.0	saved	false	false	FwdTopEnumCaseIf: Illegal forward reference: FwStage	62.0	n/a	n/a
+TopEnumCaseIf	67.0	saved	false	false	FwdTopEnumCaseIf: Illegal forward reference: FwStage	67.0	n/a	n/a
+TopEnumCaseIf	68.0	saved	false	false	FwdTopEnumCaseIf: Illegal forward reference: FwStage	68.0	n/a	n/a
+TopEnumCaseS	50.0	saved	false	false	FwdTopEnumCaseS: Illegal forward reference: FwStage	50.0	n/a	n/a
+TopEnumCaseS	58.0	saved	false	false	FwdTopEnumCaseS: Illegal forward reference: FwStage	58.0	n/a	n/a
+TopEnumCaseS	62.0	saved	false	false	FwdTopEnumCaseS: Illegal forward reference: FwStage	62.0	n/a	n/a
+TopEnumCaseS	67.0	saved	false	false	FwdTopEnumCaseS: Illegal forward reference: FwStage	67.0	n/a	n/a
+TopEnumCaseS	68.0	saved	false	false	FwdTopEnumCaseS: Illegal forward reference: FwStage	68.0	n/a	n/a
+TopEnumCaseSf	50.0	saved	false	false	FwdTopEnumCaseSf: Illegal forward reference: FwStage	50.0	n/a	n/a
+TopEnumCaseSf	58.0	saved	false	false	FwdTopEnumCaseSf: Illegal forward reference: FwStage	58.0	n/a	n/a
+TopEnumCaseSf	62.0	saved	false	false	FwdTopEnumCaseSf: Illegal forward reference: FwStage	62.0	n/a	n/a
+TopEnumCaseSf	67.0	saved	false	false	FwdTopEnumCaseSf: Illegal forward reference: FwStage	67.0	n/a	n/a
+TopEnumCaseSf	68.0	saved	false	false	FwdTopEnumCaseSf: Illegal forward reference: FwStage	68.0	n/a	n/a
+TopEnumCtor	50.0	saved	false	false	FwdTopEnumCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumCtor	58.0	saved	false	false	FwdTopEnumCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumCtor	62.0	saved	false	false	FwdTopEnumCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumCtor	67.0	saved	false	false	FwdTopEnumCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumCtor	68.0	saved	false	false	FwdTopEnumCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumEarlyI	50.0	saved	false	false	FwdTopEnumEarlyI: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumEarlyI	58.0	saved	false	false	FwdTopEnumEarlyI: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumEarlyI	62.0	saved	false	false	FwdTopEnumEarlyI: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumEarlyI	67.0	saved	false	false	FwdTopEnumEarlyI: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumEarlyI	68.0	saved	false	false	FwdTopEnumEarlyI: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumEarlyS	50.0	saved	false	false	FwdTopEnumEarlyS: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumEarlyS	58.0	saved	false	false	FwdTopEnumEarlyS: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumEarlyS	62.0	saved	false	false	FwdTopEnumEarlyS: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumEarlyS	67.0	saved	false	false	FwdTopEnumEarlyS: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumEarlyS	68.0	saved	false	false	FwdTopEnumEarlyS: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumGetterI	50.0	saved	false	false	FwdTopEnumGetterI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumGetterI	58.0	saved	false	false	FwdTopEnumGetterI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumGetterI	62.0	saved	false	false	FwdTopEnumGetterI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumGetterI	67.0	saved	false	false	FwdTopEnumGetterI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumGetterI	68.0	saved	false	false	FwdTopEnumGetterI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumGetterS	50.0	saved	false	false	FwdTopEnumGetterS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumGetterS	58.0	saved	false	false	FwdTopEnumGetterS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumGetterS	62.0	saved	false	false	FwdTopEnumGetterS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumGetterS	67.0	saved	false	false	FwdTopEnumGetterS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumGetterS	68.0	saved	false	false	FwdTopEnumGetterS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumI	50.0	saved	false	false	FwdTopEnumI: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumI	58.0	saved	false	false	FwdTopEnumI: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumI	62.0	saved	false	false	FwdTopEnumI: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumI	67.0	saved	false	false	FwdTopEnumI: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumI	68.0	saved	false	false	FwdTopEnumI: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumIf	50.0	saved	false	false	FwdTopEnumIf: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumIf	58.0	saved	false	false	FwdTopEnumIf: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumIf	62.0	saved	false	false	FwdTopEnumIf: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumIf	67.0	saved	false	false	FwdTopEnumIf: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumIf	68.0	saved	false	false	FwdTopEnumIf: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumLateI	50.0	saved	false	false	FwdTopEnumLateI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumLateI	58.0	saved	false	false	FwdTopEnumLateI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumLateI	62.0	saved	false	false	FwdTopEnumLateI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumLateI	67.0	saved	false	false	FwdTopEnumLateI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumLateI	68.0	saved	false	false	FwdTopEnumLateI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumLateS	50.0	saved	false	false	FwdTopEnumLateS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumLateS	58.0	saved	false	false	FwdTopEnumLateS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumLateS	62.0	saved	false	false	FwdTopEnumLateS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumLateS	67.0	saved	false	false	FwdTopEnumLateS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumLateS	68.0	saved	false	false	FwdTopEnumLateS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumLocal	50.0	saved	True	True	OPEN	50.0	n/a	0
+TopEnumLocal	58.0	saved	True	True	OPEN	58.0	n/a	0
+TopEnumLocal	62.0	saved	True	True	OPEN	62.0	n/a	0
+TopEnumLocal	67.0	saved	True	True	OPEN	67.0	n/a	0
+TopEnumLocal	68.0	saved	True	True	OPEN	68.0	n/a	0
+TopEnumLooseI	50.0	saved	false	false	FwdTopEnumLooseI: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumLooseI	58.0	saved	false	false	FwdTopEnumLooseI: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumLooseI	62.0	saved	false	false	FwdTopEnumLooseI: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumLooseI	67.0	saved	false	false	FwdTopEnumLooseI: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumLooseI	68.0	saved	false	false	FwdTopEnumLooseI: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumLooseIf	50.0	saved	false	false	FwdTopEnumLooseIf: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumLooseIf	58.0	saved	false	false	FwdTopEnumLooseIf: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumLooseIf	62.0	saved	false	false	FwdTopEnumLooseIf: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumLooseIf	67.0	saved	false	false	FwdTopEnumLooseIf: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumLooseIf	68.0	saved	false	false	FwdTopEnumLooseIf: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumLooseS	50.0	saved	false	false	FwdTopEnumLooseS: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumLooseS	58.0	saved	false	false	FwdTopEnumLooseS: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumLooseS	62.0	saved	false	false	FwdTopEnumLooseS: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumLooseS	67.0	saved	false	false	FwdTopEnumLooseS: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumLooseS	68.0	saved	false	false	FwdTopEnumLooseS: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumLooseSf	50.0	saved	false	false	FwdTopEnumLooseSf: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumLooseSf	58.0	saved	false	false	FwdTopEnumLooseSf: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumLooseSf	62.0	saved	false	false	FwdTopEnumLooseSf: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumLooseSf	67.0	saved	false	false	FwdTopEnumLooseSf: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumLooseSf	68.0	saved	false	false	FwdTopEnumLooseSf: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumMethodI	50.0	saved	false	false	FwdTopEnumMethodI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumMethodI	58.0	saved	false	false	FwdTopEnumMethodI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumMethodI	62.0	saved	false	false	FwdTopEnumMethodI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumMethodI	67.0	saved	false	false	FwdTopEnumMethodI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumMethodI	68.0	saved	false	false	FwdTopEnumMethodI: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumMethodS	50.0	saved	false	false	FwdTopEnumMethodS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumMethodS	58.0	saved	false	false	FwdTopEnumMethodS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumMethodS	62.0	saved	false	false	FwdTopEnumMethodS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumMethodS	67.0	saved	false	false	FwdTopEnumMethodS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumMethodS	68.0	saved	false	false	FwdTopEnumMethodS: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumPropInitI	50.0	saved	false	false	FwdTopEnumPropInitI: Expecting '}' but was: '='	50.0	n/a	n/a
+TopEnumPropInitI	58.0	saved	false	false	FwdTopEnumPropInitI: Expecting '}' but was: '='	58.0	n/a	n/a
+TopEnumPropInitI	62.0	saved	false	false	FwdTopEnumPropInitI: Expecting '}' but was: '='	62.0	n/a	n/a
+TopEnumPropInitI	67.0	saved	false	false	FwdTopEnumPropInitI: Expecting '}' but was: '='	67.0	n/a	n/a
+TopEnumPropInitI	68.0	saved	false	false	FwdTopEnumPropInitI: Expecting '}' but was: '='	68.0	n/a	n/a
+TopEnumPropInitS	50.0	saved	false	false	FwdTopEnumPropInitS: Expecting '}' but was: '='	50.0	n/a	n/a
+TopEnumPropInitS	58.0	saved	false	false	FwdTopEnumPropInitS: Expecting '}' but was: '='	58.0	n/a	n/a
+TopEnumPropInitS	62.0	saved	false	false	FwdTopEnumPropInitS: Expecting '}' but was: '='	62.0	n/a	n/a
+TopEnumPropInitS	67.0	saved	false	false	FwdTopEnumPropInitS: Expecting '}' but was: '='	67.0	n/a	n/a
+TopEnumPropInitS	68.0	saved	false	false	FwdTopEnumPropInitS: Expecting '}' but was: '='	68.0	n/a	n/a
+TopEnumS	50.0	saved	false	false	FwdTopEnumS: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumS	58.0	saved	false	false	FwdTopEnumS: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumS	62.0	saved	false	false	FwdTopEnumS: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumS	67.0	saved	false	false	FwdTopEnumS: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumS	68.0	saved	false	false	FwdTopEnumS: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumSf	50.0	saved	false	false	FwdTopEnumSf: Illegal forward reference: fwStage	50.0	n/a	n/a
+TopEnumSf	58.0	saved	false	false	FwdTopEnumSf: Illegal forward reference: fwStage	58.0	n/a	n/a
+TopEnumSf	62.0	saved	false	false	FwdTopEnumSf: Illegal forward reference: fwStage	62.0	n/a	n/a
+TopEnumSf	67.0	saved	false	false	FwdTopEnumSf: Illegal forward reference: fwStage	67.0	n/a	n/a
+TopEnumSf	68.0	saved	false	false	FwdTopEnumSf: Illegal forward reference: fwStage	68.0	n/a	n/a
+TopEnumThis	50.0	saved	false	false	FwdTopEnumThis: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TopEnumThis	58.0	saved	false	false	FwdTopEnumThis: Static field cannot be referenced from a non static context: OPEN from the type FwStage	58.0	n/a	n/a
+TopEnumThis	62.0	saved	false	false	FwdTopEnumThis: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TopEnumThis	67.0	saved	false	false	FwdTopEnumThis: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TopEnumThis	68.0	saved	false	false	FwdTopEnumThis: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+TopEnumValueOfI	50.0	saved	false	false	FwdTopEnumValueOfI: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	50.0	n/a	n/a
+TopEnumValueOfI	58.0	saved	false	false	FwdTopEnumValueOfI: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	58.0	n/a	n/a
+TopEnumValueOfI	62.0	saved	false	false	FwdTopEnumValueOfI: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	62.0	n/a	n/a
+TopEnumValueOfI	67.0	saved	false	false	FwdTopEnumValueOfI: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	67.0	n/a	n/a
+TopEnumValueOfI	68.0	saved	false	false	FwdTopEnumValueOfI: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	68.0	n/a	n/a
+TopEnumValueOfIf	50.0	saved	false	false	FwdTopEnumValueOfIf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	50.0	n/a	n/a
+TopEnumValueOfIf	58.0	saved	false	false	FwdTopEnumValueOfIf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	58.0	n/a	n/a
+TopEnumValueOfIf	62.0	saved	false	false	FwdTopEnumValueOfIf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	62.0	n/a	n/a
+TopEnumValueOfIf	67.0	saved	false	false	FwdTopEnumValueOfIf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	67.0	n/a	n/a
+TopEnumValueOfIf	68.0	saved	false	false	FwdTopEnumValueOfIf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	68.0	n/a	n/a
+TopEnumValueOfS	50.0	saved	false	false	FwdTopEnumValueOfS: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	50.0	n/a	n/a
+TopEnumValueOfS	58.0	saved	false	false	FwdTopEnumValueOfS: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	58.0	n/a	n/a
+TopEnumValueOfS	62.0	saved	false	false	FwdTopEnumValueOfS: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	62.0	n/a	n/a
+TopEnumValueOfS	67.0	saved	false	false	FwdTopEnumValueOfS: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	67.0	n/a	n/a
+TopEnumValueOfS	68.0	saved	false	false	FwdTopEnumValueOfS: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	68.0	n/a	n/a
+TopEnumValueOfSf	50.0	saved	false	false	FwdTopEnumValueOfSf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	50.0	n/a	n/a
+TopEnumValueOfSf	58.0	saved	false	false	FwdTopEnumValueOfSf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	58.0	n/a	n/a
+TopEnumValueOfSf	62.0	saved	false	false	FwdTopEnumValueOfSf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	62.0	n/a	n/a
+TopEnumValueOfSf	67.0	saved	false	false	FwdTopEnumValueOfSf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	67.0	n/a	n/a
+TopEnumValueOfSf	68.0	saved	false	false	FwdTopEnumValueOfSf: Static method cannot be referenced from a non static context: FwStage FwStage.valueOf(String)	68.0	n/a	n/a
+TopEnumValuesI	50.0	saved	false	false	FwdTopEnumValuesI: Method does not exist or incorrect signature: void values() from the type List<FwStage>	50.0	n/a	n/a
+TopEnumValuesI	58.0	saved	false	false	FwdTopEnumValuesI: Method does not exist or incorrect signature: void values() from the type List<FwStage>	58.0	n/a	n/a
+TopEnumValuesI	62.0	saved	false	false	FwdTopEnumValuesI: Method does not exist or incorrect signature: void values() from the type List<FwStage>	62.0	n/a	n/a
+TopEnumValuesI	67.0	saved	false	false	FwdTopEnumValuesI: Method does not exist or incorrect signature: void values() from the type List<FwStage>	67.0	n/a	n/a
+TopEnumValuesI	68.0	saved	false	false	FwdTopEnumValuesI: Method does not exist or incorrect signature: void values() from the type List<FwStage>	68.0	n/a	n/a
+TopEnumValuesIf	50.0	saved	false	false	FwdTopEnumValuesIf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	50.0	n/a	n/a
+TopEnumValuesIf	58.0	saved	false	false	FwdTopEnumValuesIf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	58.0	n/a	n/a
+TopEnumValuesIf	62.0	saved	false	false	FwdTopEnumValuesIf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	62.0	n/a	n/a
+TopEnumValuesIf	67.0	saved	false	false	FwdTopEnumValuesIf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	67.0	n/a	n/a
+TopEnumValuesIf	68.0	saved	false	false	FwdTopEnumValuesIf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	68.0	n/a	n/a
+TopEnumValuesS	50.0	saved	false	false	FwdTopEnumValuesS: Method does not exist or incorrect signature: void values() from the type List<FwStage>	50.0	n/a	n/a
+TopEnumValuesS	58.0	saved	false	false	FwdTopEnumValuesS: Method does not exist or incorrect signature: void values() from the type List<FwStage>	58.0	n/a	n/a
+TopEnumValuesS	62.0	saved	false	false	FwdTopEnumValuesS: Method does not exist or incorrect signature: void values() from the type List<FwStage>	62.0	n/a	n/a
+TopEnumValuesS	67.0	saved	false	false	FwdTopEnumValuesS: Method does not exist or incorrect signature: void values() from the type List<FwStage>	67.0	n/a	n/a
+TopEnumValuesS	68.0	saved	false	false	FwdTopEnumValuesS: Method does not exist or incorrect signature: void values() from the type List<FwStage>	68.0	n/a	n/a
+TopEnumValuesSf	50.0	saved	false	false	FwdTopEnumValuesSf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	50.0	n/a	n/a
+TopEnumValuesSf	58.0	saved	false	false	FwdTopEnumValuesSf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	58.0	n/a	n/a
+TopEnumValuesSf	62.0	saved	false	false	FwdTopEnumValuesSf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	62.0	n/a	n/a
+TopEnumValuesSf	67.0	saved	false	false	FwdTopEnumValuesSf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	67.0	n/a	n/a
+TopEnumValuesSf	68.0	saved	false	false	FwdTopEnumValuesSf: Method does not exist or incorrect signature: void values() from the type List<FwStage>	68.0	n/a	n/a
+TopNewI	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopNewI	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopNewI	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopNewI	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopNewI	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopNewIf	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopNewIf	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopNewIf	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopNewIf	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopNewIf	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopNewS	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopNewS	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopNewS	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopNewS	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopNewS	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TopNewSf	50.0	saved	True	True	cfgobj	50.0	n/a	0
+TopNewSf	58.0	saved	True	True	cfgobj	58.0	n/a	0
+TopNewSf	62.0	saved	True	True	cfgobj	62.0	n/a	0
+TopNewSf	67.0	saved	True	True	cfgobj	67.0	n/a	0
+TopNewSf	68.0	saved	True	True	cfgobj	68.0	n/a	0
+TypeCtorDefault	50.0	saved	True	True	OPEN	50.0	n/a	0
+TypeCtorDefault	58.0	saved	True	True	OPEN	58.0	n/a	0
+TypeCtorDefault	62.0	saved	True	True	OPEN	62.0	n/a	0
+TypeCtorDefault	67.0	saved	True	True	OPEN	67.0	n/a	0
+TypeCtorDefault	68.0	saved	True	True	OPEN	68.0	n/a	0

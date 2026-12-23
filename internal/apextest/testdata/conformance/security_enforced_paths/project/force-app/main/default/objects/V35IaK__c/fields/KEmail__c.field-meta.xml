@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>KEmail__c</fullName><label>KEmail__c</label><type>Email</type></CustomField>

@@ -1,0 +1,1 @@
+insert new Contact(LastName='r');insert new Contact(LastName='t');Integer h=Limits.getDmlStatements();System.assert(false,'R2|'+R2Work.note);

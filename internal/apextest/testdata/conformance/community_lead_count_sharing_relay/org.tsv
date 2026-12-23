@@ -1,0 +1,14 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+WyRelayProbe	50.0	istest	true	Passed	bindWithoutLogin=Pass; withToWithoutPlus=Pass; withoutToInheritedLogin=Pass; withoutToWithPlus=Pass	50.0	n/a	n/a
+WyRelayProbe	56.0	istest	true	Passed	bindWithoutLogin=Pass; withToWithoutPlus=Pass; withoutToInheritedLogin=Pass; withoutToWithPlus=Pass	56.0	n/a	n/a
+WyRelayProbe	62.0	istest	true	Passed	bindWithoutLogin=Pass; withToWithoutPlus=Pass; withoutToInheritedLogin=Pass; withoutToWithPlus=Pass	62.0	n/a	n/a
+WyRelayProbe	66.0	istest	true	Passed	bindWithoutLogin=Pass; withToWithoutPlus=Pass; withoutToInheritedLogin=Pass; withoutToWithPlus=Pass	66.0	n/a	n/a
+WyAsyncProbe	50.0	istest	true	Passed	futureInheritedLogin=Pass; futureWithPlus=Pass; queueInheritedPlus=Pass; queueWithLogin=Pass	50.0	n/a	n/a
+WyAsyncProbe	56.0	istest	true	Passed	futureInheritedLogin=Pass; futureWithPlus=Pass; queueInheritedPlus=Pass; queueWithLogin=Pass	56.0	n/a	n/a
+WyAsyncProbe	62.0	istest	true	Passed	futureInheritedLogin=Pass; futureWithPlus=Pass; queueInheritedPlus=Pass; queueWithLogin=Pass	62.0	n/a	n/a
+WyAsyncProbe	66.0	istest	true	Passed	futureInheritedLogin=Pass; futureWithPlus=Pass; queueInheritedPlus=Pass; queueWithLogin=Pass	66.0	n/a	n/a
+WyHelperProbe	50.0	istest	true	Failed	helperLogin=Fail System.AssertException: Assertion Failed: Expected: helperLogin|q=1|all=1, Actual: helperLogin|q=0|all=0; helperPlus=Fail System.AssertException: Assertion Failed: Expected: helperPlus|q=1|all=1, Actual: helperPlus|q=0|all=0	50.0	n/a	n/a
+WyHelperProbe	56.0	istest	true	Failed	helperLogin=Fail System.AssertException: Assertion Failed: Expected: helperLogin|q=1|all=1, Actual: helperLogin|q=0|all=0; helperPlus=Fail System.AssertException: Assertion Failed: Expected: helperPlus|q=1|all=1, Actual: helperPlus|q=0|all=0	56.0	n/a	n/a
+WyHelperProbe	61.0	istest	true	Failed	helperLogin=Fail System.AssertException: Assertion Failed: Expected: helperLogin|q=1|all=1, Actual: helperLogin|q=0|all=0; helperPlus=Fail System.AssertException: Assertion Failed: Expected: helperPlus|q=1|all=1, Actual: helperPlus|q=0|all=0	61.0	n/a	n/a
+WyHelperLateProbe	62.0	istest	true	Passed	helperLogin=Pass; helperPlus=Pass	62.0	n/a	n/a
+WyHelperLateProbe	66.0	istest	true	Passed	helperLogin=Pass; helperPlus=Pass	66.0	n/a	n/a

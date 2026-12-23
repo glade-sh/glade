@@ -1,0 +1,4 @@
+{
+  "name": "QCS_lit_two_part_assign",
+  "class": "@IsTest private class QCS_lit_two_part_assign {\n    @IsTest static void run() {\n        Type t = qcsAbsentNs.QcsFlat.class;\n        System.assertNotEquals(QcsFlat.class, t);\n    }\n}\n"
+}

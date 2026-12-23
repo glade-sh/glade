@@ -1,0 +1,9 @@
+Salesforce native run
+
+API versions: 50.0, 62.0, 67.0 and 68.0
+Captured at: 2026-12-22T12:40Z
+Sources: cases.tsv (case, anonymous Apex as a JSON string)
+Rows: org.tsv (case, API, compile error as a JSON string)
+Org: Developer edition scratch org, deleted after the run
+
+The same queries in saved test classes gave the same messages at the same APIs.

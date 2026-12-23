@@ -95,10 +95,16 @@ func TestCIPRLaneApexShardsGetFullSuiteResources(t *testing.T) {
 				t.Errorf("apex shard %d %s = %q, want at least %q", shard, key, env[key], full.Env[key])
 			}
 		}
+		// The limits are those of one of several short test processes.
+		for _, key := range []string{"CI_TEST_PROCESSES", "CI_TESTS_PER_PROCESS", "GOGC"} {
+			if env[key] == "" || env[key] != full.Env[key] {
+				t.Errorf("apex shard %d %s = %q, want %q as in the full job", shard, key, env[key], full.Env[key])
+			}
+		}
 	}
 	for _, shard := range []int{end, 44} {
 		env := environment(shard)
-		if env["GOMAXPROCS"] != "2" || env["GOMEMLIMIT"] != "" {
+		if env["GOMAXPROCS"] != "2" || env["GOMEMLIMIT"] != "" || env["CI_TEST_PROCESSES"] != "" {
 			t.Errorf("shard %d GOMAXPROCS = %q GOMEMLIMIT = %q, want 2 and unset", shard, env["GOMAXPROCS"], env["GOMEMLIMIT"])
 		}
 	}

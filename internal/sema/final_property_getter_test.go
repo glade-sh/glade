@@ -29,14 +29,22 @@ func TestFinalStaticPropertyOwnGetterAssignment(t *testing.T) {
 	}
 }
 
+// A getter may write another final property; a second write fails when it runs.
+// NATIVE internal/apextest/testdata/conformance/increment-final-fields/org.tsv UqOtherGet
+func TestFinalStaticPropertyGetterWritesOtherFinalProperty(t *testing.T) {
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": `public class Probe {
+  private static final Integer other { get; set; }
+  private static final Integer value { get { other = 2; return other; } set; }
+}`}, "65.0")
+	if result.HasErrors() {
+		t.Fatalf("final property write in another getter rejected: %#v", result.Diagnostics)
+	}
+}
+
 func TestFinalStaticPropertyGetterDoesNotPermitUnrelatedFinalWrites(t *testing.T) {
 	for name, source := range map[string]string{
 		"field in getter": `public class Probe {
   private static final Integer other = 1;
-  private static final Integer value { get { other = 2; return other; } set; }
-}`,
-		"other property in getter": `public class Probe {
-  private static final Integer other { get; set; }
   private static final Integer value { get { other = 2; return other; } set; }
 }`,
 		"property outside getter": `public class Probe {
@@ -46,7 +54,7 @@ func TestFinalStaticPropertyGetterDoesNotPermitUnrelatedFinalWrites(t *testing.T
 	} {
 		t.Run(name, func(t *testing.T) {
 			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "65.0")
-			if !declarationDiagnosticMatching(result, "final static fields") {
+			if !declarationDiagnosticMatching(result, "Final members can only be assigned in their declaration, init blocks, or constructors: ") {
 				t.Fatalf("unrelated final assignment accepted: %#v", result.Diagnostics)
 			}
 		})

@@ -1,0 +1,5 @@
+public class Fz110 {
+  public static void m() {
+    List<MuPar__c> l = [SELECT Id FROM MuPar__c WHERE DISTANCE(Name, GEOLOCATION(1, 2), 'mi') < 20];
+  }
+}

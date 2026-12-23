@@ -1,6 +1,7 @@
 package lsp
 
 import (
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/testutil/enumvaluefixture"
@@ -23,7 +24,13 @@ func TestEnumValueMethodsNativeLSPNamedIsTestRoutes(t *testing.T) {
 			}
 			handler := NewHandler(index)
 			defer handler.parser.Close()
-			enumvaluefixture.AssertDiagnostics(t, row, handler.diagnosticsForDocument(uriFromPath(target)))
+			diagnostics := handler.diagnosticsForDocument(uriFromPath(target))
+			enumvaluefixture.AssertDiagnostics(t, row, diagnostics)
+			for _, d := range diagnostics {
+				if d.Severity == diagnostic.Error && d.Message != d.NativeMessage {
+					t.Errorf("org.tsv:%d editors show %q", row.Line, d.Message)
+				}
+			}
 		})
 	}
 }

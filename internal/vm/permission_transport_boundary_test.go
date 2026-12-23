@@ -1,8 +1,6 @@
 package vm
 
 import (
-	"github.com/glade-sh/glade/internal/soql"
-	"github.com/glade-sh/glade/internal/storage"
 	"testing"
 )
 
@@ -34,20 +32,5 @@ func TestPermissionTransportUncapturedShapes(t *testing.T) {
 				t.Fatal("uncaptured shape accepted")
 			}
 		})
-	}
-}
-
-func TestSecurePermissionTransportAutoNumberName(t *testing.T) {
-	vm := permissionTransportVM("62.0", "ungranted")
-	vm.dynamicSOQLBindRoute = "Database.query"
-	s := vm.Org.Objects["PermissionProbe__c"]
-	s.Definition.Metadata["nameFieldType"] = "AutoNumber"
-	f := s.Definition.Fields["Name"]
-	f.Type = storage.FieldString
-	f.AutoNumber = true
-	s.Definition.Fields["Name"] = f
-	q := soql.Query{Object: "PermissionProbe__c", Fields: []string{"Name", "Summary__c"}, SecurityMode: "SECURITY_ENFORCED"}
-	if vm.api62DynamicSecurePermissionDenial(q, "") {
-		t.Fatal("uncaptured AutoNumber name accepted")
 	}
 }

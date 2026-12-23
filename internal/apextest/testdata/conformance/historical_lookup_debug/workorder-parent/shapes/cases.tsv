@@ -1,0 +1,5 @@
+id	route	file	api
+WoRyMake60	tooling	mk_WoRyShapes60.json	60.0
+WoRyMake68	tooling	mk_WoRyShapes68.json	60.0
+WoRyClasses	tooling	list_classes.json	60.0 66.0
+WoRyShapes	istest	WoRyTest	60.0 66.0

@@ -1,7 +1,9 @@
 package sema
 
 import (
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -46,6 +48,18 @@ func TestUnitOfWorkVisibilityUsesResolvedPlatformType(t *testing.T) {
 					}
 					if !found {
 						t.Errorf("%s diagnostics = %v, want UnitOfWork visibility refusal", route, result.Diagnostics)
+					}
+					// g2p_insert_neighbors/org.tsv Work_single: a declaration and its
+					// own `new` report once, at the declared type.
+					if route == "saved" {
+						source, err := os.ReadFile(path)
+						if err != nil {
+							t.Fatal(err)
+						}
+						want := strings.Index(string(source), tc.body)
+						if len(result.Diagnostics) != 1 || result.Diagnostics[0].Range == nil || result.Diagnostics[0].Range.Start.Offset != want {
+							t.Errorf("saved diagnostics = %v, want one at offset %d", result.Diagnostics, want)
+						}
 					}
 				}
 			}

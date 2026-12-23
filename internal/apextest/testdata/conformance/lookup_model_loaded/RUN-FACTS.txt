@@ -1,0 +1,25 @@
+Loaded lookup-model defaults, APIs 50.0–68.0
+
+One Developer scratch org ran project/LkmProbeTest.cls as a saved @IsTest
+class on 2026-12-19. The class ran as nineteen per-version copies, one each
+for APIs 50.0 through 68.0, in the same org on the same day (rename mode).
+ApexClass.ApiVersion was reported by the org for every copy. The test user was
+the org's System Administrator with the en_US locale and language. No runAs,
+trigger, flow, @future or explicit access mode was used.
+
+Each o_<Object> method:
+  - describes the object (oc/ou/od/oq are createable, updateable, deletable
+    and queryable);
+  - builds Schema.SObjectType.newSObject(null, true) and lists every populated
+    field as Name=value/c<createable>/u<updateable>/<DisplayType>;
+  - lists createable, non-nillable fields without a create default (req) and
+    createable reference fields (refs);
+  - inserts one loaded record (loadedInsert) and one plain newSObject() record
+    (plainInsert) with a bare insert statement, and records each
+    DmlException as index:status:fieldNames:message.
+
+User ids in loaded values are written as 005REDACTED. Each row's outcome
+column carries one `o_<Object>=Fail ... OBS|...` entry per method, separated
+by `; `.
+
+The generator in tools/lookupmodel reads this file.

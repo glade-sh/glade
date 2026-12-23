@@ -1,0 +1,5 @@
+December 3, 2026. Saved scalar partial inserts at APIs 50, 66, 67 and 68.
+Plain Developer, isolated administrator. Rows retained in order from
+ae03c21db1 lookup_shape/residual/org.tsv. The switches indicate loading
+defaults and assigning the editor respectively. The lastEdit controls
+use a real post. The caseFeedEdit controls use the stock case feed.

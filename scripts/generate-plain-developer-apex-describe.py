@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "internal/apextest/testdata/conformance/lookup_shape"
+# A later capture replaces the inventory of an object that gained fields.
+ADDITIONS = ROOT / "internal/apextest/testdata/conformance/standard_catalog_additions/field-inventory.tsv"
 OUTPUT = ROOT / "internal/storage/seeddata/plain_developer_apex_fields.tsv"
 VERSIONS = range(50, 69)
 
@@ -46,6 +48,10 @@ def format_observation(key, fields, flags):
 def generate(fixture, output):
     fields = read_capture(fixture / "inventory.tsv", "canonicalFieldsJson")
     caps = read_capture(fixture / "caps.tsv", "objectFlags")
+    later = read_capture(ADDITIONS, "canonicalFieldsJson")
+    if any(fields.get(key) != names[: len(fields.get(key) or [])] for key, names in later.items()):
+        raise ValueError("a later inventory must extend the original field order")
+    fields.update(later)
     objects = sorted({name for name, _ in fields})
     expected = {(obj, f"{version}.0") for obj in objects for version in VERSIONS}
     if not objects or fields.keys() != expected or caps.keys() != expected:

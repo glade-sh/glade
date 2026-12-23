@@ -1,0 +1,1 @@
+{"name": "Szpar", "class": "public class Szpar { public static void f(Id i) { Sfb__c p = [SELECT (SELECT Id FROM Feeds) FROM Sfb__c LIMIT 1]; List<Sfb__Feed> l = p.Feeds; String n = [SELECT Parent.Name FROM Sfb__Feed LIMIT 1].Parent.Name; } }\n"}

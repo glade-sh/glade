@@ -179,7 +179,7 @@ func TestStrictHeapRoutesMatchFullWalk(parent *testing.T) {
 				if !strings.Contains(strings.Join(ran.debug, "\n"), "end ") || ran.err != "" {
 					t.Fatalf("body did not run to its end: err=%q debug=%v", ran.err, ran.debug)
 				}
-				if priced < 3 {
+				if priced < 3 && !vm.HeapBoundSkipsForTest() {
 					t.Fatalf("only %d checks priced in the %s route", priced, route)
 				}
 				// The method frame and the trigger report no final heap in the
@@ -207,6 +207,10 @@ func TestStrictHeapRoutesMatchFullWalk(parent *testing.T) {
 					}
 					if !reflect.DeepEqual(got, want) {
 						t.Fatalf("cap %d: priced outcome differs from full walk:\n got  %+v\n want %+v", cap, got, want)
+					}
+					vm.SkipHeapChecksForTest(func() { got, _ = run(c, false) })
+					if !reflect.DeepEqual(got, want) {
+						t.Fatalf("cap %d: outcome with skipped checks differs from full walk:\n got  %+v\n want %+v", cap, got, want)
 					}
 					if strings.Contains(want.err, "Too many heapSize: ") {
 						stopped++

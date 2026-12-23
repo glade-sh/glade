@@ -1,0 +1,16 @@
+route=saved class deploy
+api_first=50.0
+api_last=68.0
+observations=19
+source=frozen native API grid
+
+Probe sweep-0b4ac45d06a8ac8a deployed SwpAuraScope.cls (this directory)
+with two helper classes and custom-object metadata to a Developer org at each API from 50.0
+through 68.0. At 50.0-54.0 the deployment failed with one error, "Annotation
+property, scope on AuraEnabled, must be in version 55 or higher". At
+55.0-68.0 it succeeded. The grid records the message only, not its line or
+column.
+
+Uncaptured: inner classes, global or instance methods, other return types,
+methods with parameters, other cacheable values, other argument spellings
+or order, and class modifiers other than a lone public.

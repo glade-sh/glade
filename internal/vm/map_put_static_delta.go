@@ -17,6 +17,152 @@ type staticAliasIndexDelta struct {
 	parentContainmentEpoch uint64
 	parentContainmentStage uint8
 	parentUntrackedBacking bool
+	// inserted marks a delta from insertionIndexDelta: it has no parent field,
+	// and slot names the inserted element inside root when slotOK is set.
+	inserted, slotOK bool
+	slot             staticAliasChildHint
+}
+
+// insertionIndexDelta describes one completed insertion that is not a put
+// through a backing field: into a static collection, into one that statics
+// also reach, and into any List or Set. Only the inserted values can add
+// references to the static index. The elements already there were indexed when
+// they were inserted, so the cost follows the insertion, not the collection.
+//
+// It returns nil when no static reaches the collection, which costs a lookup.
+func (vm *VM) insertionIndexDelta(root Value, slot staticAliasChildHint, item Value) *staticAliasIndexDelta {
+	delta := vm.insertedIndexDelta(root)
+	if delta != nil {
+		delta.children, delta.slot, delta.slotOK = []Value{item}, slot, true
+	}
+	return delta
+}
+
+// entryIndexDelta is insertionIndexDelta for a map entry. The slot names the
+// value, so a key that carries references of its own leaves it out.
+func (vm *VM) entryIndexDelta(root Value, encodedKey string, key, item Value) *staticAliasIndexDelta {
+	delta := vm.insertionIndexDelta(root, staticAliasChildHint{Kind: staticAliasChildHintMapValue, Key: encodedKey}, item)
+	if delta != nil && !staticRefWalkSkipsValue(&key) {
+		delta.children, delta.slotOK = append(delta.children, key), false
+	}
+	return delta
+}
+
+// insertedIndexDelta starts such a delta; the caller names the elements.
+func (vm *VM) insertedIndexDelta(root Value) *staticAliasIndexDelta {
+	if root.Ref == 0 || vm.staticValueRefs == nil || vm.staticValueRefFields == nil ||
+		!mutableCollectionKind(root.Kind) || root.Runtime != "" || len(root.Fields) != 0 {
+		return nil
+	}
+	if index := vm.staticRefIndex(); !index.known(root.Ref) {
+		return nil
+	}
+	return &staticAliasIndexDelta{root: root, inserted: true}
+}
+
+// indexInsertedStaticRefs indexes an insertion into the collection a static
+// field holds directly. Like the scan of the whole collection it replaces, it
+// stops at references the field already has, and gives every new reference a
+// hint to the one slot that holds it. A reference the field already had now
+// sits in two slots, so its hint has to go: a write through it must find both.
+func (vm *VM) indexInsertedStaticRefs(delta *staticAliasIndexDelta, location staticFieldRef) {
+	if vm.staticValueRefs == nil || vm.staticValueRefFields == nil {
+		return
+	}
+	location = vm.canonicalStaticFieldLocation(location)
+	vm.ensureStaticValueRefsOwned()
+	index := vm.staticRefIndex()
+	index.add(delta.root.Ref, location)
+	seenPtr := aliasRefSetPool.Get().(*map[uint64]bool)
+	seen := *seenPtr
+	clear(seen)
+	defer aliasRefSetPool.Put(seenPtr)
+	visits := uint64(1)
+	var walk func(value Value)
+	walk = func(value Value) {
+		visits++
+		if value.Ref != 0 {
+			if seen[value.Ref] {
+				return
+			}
+			seen[value.Ref] = true
+			if index.known(value.Ref) && index.locations(value.Ref).contains(location) {
+				visits += vm.forgetStaticOccurrenceHints(value, location)
+				return
+			}
+			index.add(value.Ref, location)
+			if delta.slotOK {
+				vm.rememberStaticAliasChildHintEntry(staticAliasChildHintKey{Ref: value.Ref, Kind: value.Kind, Location: location}, delta.slot)
+			}
+		}
+		aliasChildren(value, walk)
+	}
+	for i := range delta.children {
+		walk(delta.children[i])
+	}
+	if vm.perfRecorder != nil {
+		vm.perfRecorder.recordStaticAliasRefScanVisits(visits)
+	}
+}
+
+// staticOccurrenceHintBudget bounds the walk below a reference that gained a
+// second slot. Past it, dropping every hint of the field is cheaper.
+const staticOccurrenceHintBudget = 256
+
+func (vm *VM) forgetStaticOccurrenceHints(value Value, location staticFieldRef) uint64 {
+	if len(vm.staticAliasChildHints) == 0 {
+		return 0
+	}
+	seen := make(map[uint64]bool)
+	var visits uint64
+	var walk func(value Value)
+	walk = func(value Value) {
+		if visits > staticOccurrenceHintBudget || value.Ref != 0 && seen[value.Ref] {
+			return
+		}
+		visits++
+		if value.Ref != 0 {
+			seen[value.Ref] = true
+			vm.forgetStaticAliasChildHintForRef(value.Ref, location)
+		}
+		aliasChildren(value, walk)
+	}
+	walk(value)
+	if visits > staticOccurrenceHintBudget {
+		vm.forgetStaticAliasChildHintsInField(location)
+	}
+	return visits
+}
+
+// aliasChildren calls visit for every value that could carry a reference
+// directly below an object or a collection.
+func aliasChildren(value Value, visit func(Value)) {
+	each := func(child Value) {
+		if !staticRefWalkSkipsValue(&child) {
+			visit(child)
+		}
+	}
+	switch value.Kind {
+	case ValueObject:
+		for _, child := range value.Fields {
+			each(child)
+		}
+	case ValueMap:
+		for _, child := range value.Map {
+			each(child)
+		}
+		for _, child := range value.MapKeys {
+			each(child)
+		}
+	case ValueList:
+		for _, child := range value.List {
+			each(child)
+		}
+	case ValueSet:
+		for _, child := range value.Set {
+			each(child)
+		}
+	}
 }
 
 func (vm *VM) scanStaticAliasIndexDeltaChildren(delta *staticAliasIndexDelta) {
@@ -35,7 +181,7 @@ func (vm *VM) scanStaticAliasIndexDeltaChildren(delta *staticAliasIndexDelta) {
 			if value.Ref != 0 {
 				delta.childRefs[value.Ref] = true
 			}
-			if value.Ref == delta.root.Ref && value.Kind == ValueMap {
+			if value.Ref == delta.root.Ref && value.Kind == delta.root.Kind {
 				delta.backReferences = true
 			}
 			return false
@@ -103,7 +249,7 @@ func (vm *VM) storeMapPutReceiverWithStaticIndexDelta(receiverName string, recei
 // Fully visit each inserted subtree, including children of known references;
 // their contents may have changed since their identity was first indexed.
 func (vm *VM) rememberStaticIndexDeltaInField(delta *staticAliasIndexDelta, location staticFieldRef) bool {
-	if delta == nil || delta.root.Kind != ValueMap || delta.root.Ref == 0 || vm.staticValueRefs == nil || vm.staticValueRefFields == nil {
+	if delta == nil || delta.root.Kind != ValueMap && !delta.inserted || delta.root.Ref == 0 || vm.staticValueRefs == nil || vm.staticValueRefFields == nil {
 		return false
 	}
 	location = vm.canonicalStaticFieldLocation(location)

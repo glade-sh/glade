@@ -1,0 +1,7 @@
+Four captures on campaign Dev Hubs, fresh scratch orgs, deleted after the run (capture-v7).
+developer rows: two orgs (r2-bh-dev, r2-bh-dev2) with identical answers. b2b rows: one org (r2-bh-b2b). R2AccAdm and admin.apex: one plain Developer org (r2-adm).
+The shapes are the scratch definitions in shapes/. APIs 50.0 62.0 67.0 68.0. Rows of one class and API came from one test run; they are split here by method.
+R2AccMin runs as Minimum Access - Salesforce, R2AccStd as Standard User, R2AccCus as the deployed profile R2Custom, which lists no grant.
+d: object isAccessible, isCreateable, isUpdateable, isDeletable, isQueryable. f: isAccessible, isCreateable, isUpdateable of the name field.
+put: exception of SObject.put on that field, absent when none. q: rows of a user-mode query. iu: result of Database.insert(row, false, AccessLevel.USER_MODE).
+gaps.tsv lists facts Glade does not model yet; a listed fact that starts to match fails the test.

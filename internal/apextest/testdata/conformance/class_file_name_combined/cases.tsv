@@ -1,0 +1,10 @@
+id	route	file	api
+FnmBodyErrFile	istest	FnmBodyErrFile	50.0 67.0 68.0
+FnmSyntaxFile	istest	FnmSyntaxFile	50.0 67.0 68.0
+FnmDupFile	istest	FnmDupFile	50.0 67.0 68.0
+FnmDupTarget	istest	FnmDupTarget	50.0 67.0 68.0
+FnmUsedFile	istest	FnmUsedFile	50.0 67.0 68.0
+FnmCallerUse	istest	FnmCallerUse	50.0 67.0 68.0
+FnmCallerUseTest	istest	FnmCallerUseTest	50.0 67.0 68.0
+FnmAnonUse	anonymous	FnmAnonUse.apex	50.0 67.0 68.0
+FnmAnonDup	anonymous	FnmAnonDup.apex	50.0 67.0 68.0

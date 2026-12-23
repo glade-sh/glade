@@ -1,0 +1,3 @@
+id	route	file	api
+adm_anon_describe	anonymous	synth_adm_anon_describe.apex	50.0 62.0 68.0
+adm_denied_matrix	istest	SynthAdmDeniedMatrixTest	50.0 62.0 68.0

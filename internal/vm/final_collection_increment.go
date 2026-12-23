@@ -2,27 +2,9 @@ package vm
 
 import (
 	"strconv"
-	"strings"
 
 	"github.com/glade-sh/glade/internal/ir"
 )
-
-// A prefix statement with a local index, and a bare List.get literal target,
-// must reach semantic rejection.
-// This only exposes candidates: sema still approves each type/binding/operator.
-func finalCollectionPrefixCandidate(target ir.Expr, name string, mapGet, field bool) bool {
-	if mapGet {
-		if field || target.Kind != ir.ExprCall || target.Callee != name || target.Left != nil || len(target.Args) != 1 || target.Args[0].Kind != ir.ExprLiteral {
-			return false
-		}
-		_, err := strconv.ParseInt(target.Args[0].Value, 10, 64)
-		return err == nil
-	}
-	return target.Kind == ir.ExprCall && target.Callee == "get" && target.Operator == "[]" && len(target.Args) == 1 &&
-		target.Left != nil && target.Left.Kind == ir.ExprVariable && !strings.Contains(target.Left.Name, ".") &&
-		(target.Args[0].Kind == ir.ExprVariable && !strings.ContainsAny(target.Args[0].Name, ".?") ||
-			IsSignedIntegerIndex(target.Args[0]))
-}
 
 // IsSignedIntegerIndex identifies an explicit unary sign on an Integer literal.
 // The sign may apply to a parenthesized or signed literal: +(-1) reaches the
@@ -98,47 +80,4 @@ func FinalCollectionArraySyntaxError(source string) *ApexSyntaxError {
 		}
 	}
 	return nil
-}
-
-// Initializing a Long from ++map.get(key).field retains the receiver object.
-// Concatenation observes that object, while String.valueOf uses the Long overload.
-func (vm *VM) mapFieldIncrementReceiver(inst ir.Instruction, result *Result) (Value, bool) {
-	expr := inst.Expr
-	if inst.Op != ir.OpDeclare || !strings.EqualFold(inst.Type, "Long") || expr.Kind != ir.ExprCall || expr.Callee != "__prefix:++" || expr.Left == nil {
-		return Null, false
-	}
-	target := expr.Left
-	if target.Kind != ir.ExprCall || !strings.HasPrefix(target.Callee, "__field:") || target.Left == nil {
-		return Null, false
-	}
-	get := target.Left
-	if get.Kind != ir.ExprCall || get.Left != nil || len(get.Args) != 1 || get.Args[0].Kind != ir.ExprLiteral || !strings.HasPrefix(get.Args[0].Value, "'") {
-		return Null, false
-	}
-	root, method, ok := strings.Cut(get.Callee, ".")
-	if !ok || !strings.EqualFold(method, "get") || strings.Contains(root, ".") {
-		return Null, false
-	}
-	actual, ok := vm.lookupGlobalName(root)
-	if !ok {
-		return Null, false
-	}
-	base, ok := genericBaseName(vm.VarTypes[actual])
-	args, typed := genericTypeArgs(vm.VarTypes[actual])
-	if !ok || !strings.EqualFold(base, "Map") || !typed || len(args) != 2 || !strings.EqualFold(args[0], "String") {
-		return Null, false
-	}
-	receiver, err := vm.eval(*get, result)
-	if err != nil || receiver.Kind != ValueObject {
-		return Null, false
-	}
-	field, owner, ok := vm.lookupField(receiver.Type, strings.TrimPrefix(target.Callee, "__field:"))
-	if !ok || !strings.EqualFold(owner, receiver.Type) || !strings.EqualFold(field.Type, "Long") || field.Access != "public" || field.Getter != nil || field.Setter != nil || methodHasModifier(field.Modifiers, "final") || methodHasModifier(field.Modifiers, "static") {
-		return Null, false
-	}
-	return receiver, true
-}
-
-func objectHeldAsLong(value Value) bool {
-	return value.Kind == ValueObject && strings.EqualFold(canonicalRuntimePlatformType(value.Static), "Long")
 }

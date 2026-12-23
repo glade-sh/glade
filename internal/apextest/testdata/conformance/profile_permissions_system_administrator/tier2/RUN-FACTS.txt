@@ -9,3 +9,9 @@ APIs recaptured: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.
 New rows: 30
 Both selected saved methods ran at each listed source API. Their test logs supplied the inventory projections. The full C27FIELDS lists from all 15 new saved-test APIs matched the corresponding plain Developer permission field catalogs.
 Deletion verified against the owned ActiveScratchOrg record in the Dev Hub.
+
+Correction, 2026-12-21. Two fresh orgs of the plain shape and two with Person Accounts returned equal rows
+at 66.0, 67.0 and 68.0, on the anonymous and the saved route. Profile and PermissionSet permission fields:
+407/408 at 66.0, 428/429 at 67.0, 445/446 at 68.0. PermissionsShowPlannedRoute is no longer returned at any
+of these versions, and seven fields were added at 68.0. The 66.0-68.0 rows here come from those runs;
+older counts named in this file (408/409, 429/430, 439/440) describe the earlier runs.

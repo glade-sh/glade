@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities><application>CtrAppOnlyApp</application><visible>true</visible></applicationVisibilities>
+    <applicationVisibilities><application>CtrOneTabApp</application><visible>true</visible></applicationVisibilities>
+    <applicationVisibilities><application>CtrFullApp</application><visible>true</visible></applicationVisibilities>
+    <label>Ctr Grants</label>
+    <tabSettings><tab>CtrToA</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>CtrToB</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>CtrOtA</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>CtrFuA</tab><visibility>Visible</visibility></tabSettings>
+    <tabSettings><tab>CtrFuB</tab><visibility>Visible</visibility></tabSettings>
+</PermissionSet>

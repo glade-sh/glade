@@ -1,0 +1,46 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+top_or_paren_join_left	50.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+top_or_paren_join_left	67.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+top_or_paren_join_left	68.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+top_or_paren_join_right	50.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+top_or_paren_join_right	67.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+top_or_paren_join_right	68.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+top_or_group_and	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+top_or_group_and	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+top_or_group_and	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+top_or_group_and_right	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+top_or_group_and_right	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+top_or_group_and_right	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+child_top_or_paren_join	50.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+child_top_or_paren_join	67.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+child_top_or_paren_join	68.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+group_antijoin	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_antijoin	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_antijoin	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_reference_join	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_reference_join	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+group_reference_join	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_group_first	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_group_first	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_group_first	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_group_second	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_group_second	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_group_second	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_in_group	50.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_in_group	67.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+two_joins_in_group	68.0	anonymous	False	False	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+dyn_entry_points	50.0	anonymous	True	True	OBS countQuery System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.;OBS getQueryLocator System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.;OBS queryTopOr System.QueryException: Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+dyn_entry_points	67.0	anonymous	True	True	OBS countQuery System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.;OBS getQueryLocator System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.;OBS queryTopOr System.QueryException: Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+dyn_entry_points	68.0	anonymous	True	True	OBS countQuery System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.;OBS getQueryLocator System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.;OBS queryTopOr System.QueryException: Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+dyn_query_with_binds	62.0	anonymous	True	True	OBS queryWithBinds System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+dyn_query_with_binds	67.0	anonymous	True	True	OBS queryWithBinds System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+dyn_query_with_binds	68.0	anonymous	True	True	OBS queryWithBinds System.QueryException: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	n/a	n/a	0
+top_or_paren_join_test	50.0	istest	false	false	SjwTopOrParenJoinTest: Semi join sub-selects are not allowed with the 'OR' operator	50.0	n/a	n/a
+top_or_paren_join_test	67.0	istest	false	false	SjwTopOrParenJoinTest: Semi join sub-selects are not allowed with the 'OR' operator	67.0	n/a	n/a
+top_or_paren_join_test	68.0	istest	false	false	SjwTopOrParenJoinTest: Semi join sub-selects are not allowed with the 'OR' operator	68.0	n/a	n/a
+top_or_group_and_test	50.0	istest	false	false	SjwTopOrGroupAndTest: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	50.0	n/a	n/a
+top_or_group_and_test	67.0	istest	false	false	SjwTopOrGroupAndTest: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	67.0	n/a	n/a
+top_or_group_and_test	68.0	istest	false	false	SjwTopOrGroupAndTest: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.	68.0	n/a	n/a
+dyn_entry_test	50.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: Expected: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions., Actual: Semi join sub-selects are not allowed with the 'OR' operator	50.0	n/a	n/a
+dyn_entry_test	67.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: Expected: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions., Actual: Semi join sub-selects are not allowed with the 'OR' operator	67.0	n/a	n/a
+dyn_entry_test	68.0	istest	true	Failed	run=Fail System.AssertException: Assertion Failed: Expected: Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions., Actual: Semi join sub-selects are not allowed with the 'OR' operator	68.0	n/a	n/a

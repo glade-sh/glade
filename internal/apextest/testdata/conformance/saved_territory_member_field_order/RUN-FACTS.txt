@@ -1,0 +1,22 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest methods, default list insert
+The supplied Salesforce results contain no capture timestamp.
+
+Each probe inserts operating hours and a territory with IsActive unset.
+The member omits ServiceResourceId. Each probe asserts INVALID_FIELD on
+the member insert. A pass confirms that status. A failed assertion
+records the DML status Salesforce returned instead.
+
+MemberBadLatitude writes Latitude 95 and Longitude 0.
+MemberWrongHoursType writes a User id to OperatingHoursId.
+MemberUnknownType writes TerritoryType 'Unknown'.
+MemberReversedDates ends the member one day before it starts.
+MemberAfterActiveError inserts a member of an active territory at index 0
+and a member of the inactive territory at index 1. It asserts
+REQUIRED_FIELD_MISSING at 0 and INVALID_FIELD at 1.
+MemberFromFlow leaves ServiceTerritoryId unset. The API 68 before-save
+flow AssignMemberTerritory copies the territory id from City.
+
+All classes run without sharing. No Apex trigger is deployed.

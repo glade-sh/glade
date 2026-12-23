@@ -1,0 +1,12 @@
+Salesforce saved Apex tests at APIs 65.0, 66.0, 67.0 and 68.0
+
+The supplied istest export was received on 2026-12-18. It does not
+report the capture time, org settings or cleanup. No extra metadata
+accompanied the class. The class is without sharing and ran at the
+indicated source API.
+
+The .apex file contains the complete submitted class. It saves the
+parent lookup through Database.insert(records) with a one-row list and
+no allOrNone argument. The probe asserts the value Glade returned before
+capture, assigned:inserted. All four assertions passed. Replay the
+original assertion and compare with org.tsv.

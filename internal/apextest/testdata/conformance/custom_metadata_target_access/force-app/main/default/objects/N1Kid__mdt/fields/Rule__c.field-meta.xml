@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Rule__c</fullName><label>Rule</label><type>MetadataRelationship</type><referenceTo>N1Rule__mdt</referenceTo><relationshipLabel>Rules</relationshipLabel><relationshipName>Rule</relationshipName><unique>false</unique></CustomField>

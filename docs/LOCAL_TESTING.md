@@ -607,7 +607,9 @@ GLADE_TEST_TIMEOUT=0 glade test
 
 With a finite memory limit, `--gc-aggressive` sets `GOGC=off`, making garbage
 collection follow Go's soft memory limit instead of a heap-growth percentage.
-Glade uses a 4 GiB default for `glade test` and honors an explicit `GOMEMLIMIT`.
+Without that flag the default limit for `glade test` is half the memory of the
+machine or container, at least 4 GiB and at most 16 GiB. With the flag it is
+4 GiB. An explicit `GOMEMLIMIT` always wins.
 Set a limit appropriate for the host and leave room for other processes:
 
 ```bash

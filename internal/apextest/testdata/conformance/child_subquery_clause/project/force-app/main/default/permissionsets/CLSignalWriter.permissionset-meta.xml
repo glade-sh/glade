@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>CL Signal Writer</label>
+    <hasActivationRequired>false</hasActivationRequired>
+    <!-- Create on the signal object that fires the probe trigger. The lookup fields stay unreadable. -->
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>CLSignal__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

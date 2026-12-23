@@ -1,0 +1,15 @@
+id	route	file	api
+PtrStatementsLow	istest	PtrStatementsLow	50.0 55.0 60.0 61.0
+PtrStatementsMid	istest	PtrStatementsMid	62.0 66.0
+PtrStatementsHigh	istest	PtrStatementsHigh	67.0 68.0
+PtrExplicitLow	istest	PtrExplicitLow	60.0 62.0 66.0
+PtrExplicitHigh	istest	PtrExplicitHigh	67.0 68.0
+PtrProvenanceLow	istest	PtrProvenanceLow	60.0 62.0 66.0
+PtrProvenanceHigh	istest	PtrProvenanceHigh	67.0 68.0
+PtrMixedRowsLow	istest	PtrMixedRowsLow	62.0 66.0
+PtrMixedRowsHigh	istest	PtrMixedRowsHigh	67.0 68.0
+PtrRunAsLow	istest	PtrRunAsLow	62.0 66.0
+PtrRunAsHigh	istest	PtrRunAsHigh	67.0 68.0
+PtrCustomFieldLow	istest	PtrCustomFieldLow	62.0 66.0
+PtrCustomFieldHigh	istest	PtrCustomFieldHigh	67.0 68.0
+PtrAdjacent	istest	PtrAdjacent	55.0 60.0 61.0 63.0 64.0 65.0

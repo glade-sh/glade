@@ -1,0 +1,9 @@
+capture: capd1 (lane D1), 2026-12-21, sf project deploy start --dry-run, one scratch org per run, deleted after the run
+apis: 50.0 62.0 68.0 (source API and class API are the same); the rows of the three APIs are identical
+org: plain Developer scratch org (no features, no settings). It has none of Nope__c, Nada__c, Nix__c, Zork__c, Account__c on Account, Contact, Event or User, no Account.Missing__c and no object Missing__c.
+bundles: SoB* and SoC* (soql2), SoD* and SoE* (soql3), SoF* and SoG* (soql4), SoH* (soql5), SoI* (soql6), HySosl (mg-x)
+rows: every problem of every component in the project
+left out, answered by other rules: classes whose problem is a parser message, a FIELDS or SECURITY_ENFORCED version message, a duplicate SELECT field, an undeclared assignment target, a count() result assigned to a list, a FROM alias path, or a member read inside a bind
+anonymous.tsv: sf apex run in the same org as mg-x, the API of the request; the reported line and column are those of the anonymous block
+left out of anonymous.tsv, not modelled on the anonymous route yet: the first problem of a search, and an undeclared bind in a query that also breaks the aggregate rule
+Sp*: bundle mg-y, same request form, another scratch org of the same shape

@@ -1,0 +1,6 @@
+capture: increments in constructors, accessors, init blocks, loop headers and triggers
+captured: 2026-12-21 UTC
+apis: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0
+route: istest, one class per case
+org: disposable scratch orgs, deleted after the run
+org.tsv: outcomes as returned; the volatile incident id reads <id>

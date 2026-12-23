@@ -291,8 +291,8 @@ The Client fault for a partner executeAnonymous operation on the version-only Ap
 
 1608 VARIES. The One wrappers below had identical class source, source API,
 route, payload and initialization flag. Each original run faulted and its
-paired repeat succeeded. The replay checks each result against the two
-complete observations only for matching inputs.
+paired repeat succeeded. Each replay must match the
+outcome, message and stack for its own startup heap.
 
 | API | Method | Original capture | Repeat capture |
 | --- | --- | --- | --- |
@@ -305,13 +305,19 @@ complete observations only for matching inputs.
 | 67.0 | n08 | g2p_heap_class_boundary/org.tsv:324 | g2p_heap_boundary_repeat/org.tsv:36 |
 | 67.0 | c08 | g2p_heap_class_boundary/org.tsv:325 | g2p_heap_boundary_repeat/org.tsv:37 |
 
-The setup-stage replay uses the captured entry footprint at
-g2p_heap_setup_stages/org.tsv:8 to calibrate the project's startup heap.
-It compares all eleven absolute readings and all eight API 67 deltas.
+The API 62 one-line sample measured 991 bytes twice, including one
+executable-line byte (g2p_heap_setup_stages/org.tsv:3839–3840). Both
+submissions reproduced all eleven original readings at a 990-byte startup
+(rows 2–12 and 3661–3682). The 1000-byte estimate included five bytes
+for the Boolean and five for the prefix in the assertion
+(g2p_heap_boundary_repeat/org.tsv:14872–14875 and 14917–14920).
+Setting startup to 1000 in Glade adds exactly ten bytes to every reading,
+including entry from 1049 to 1059. The eight API 67 Math deltas are
+checked separately.
 
-The historical wrapper replay uses the 990-byte startup calibration.
-The repeat replay uses the default startup footprint. Both compare
-the captured wrapper exception, bytes and stack exactly. The four
-unpaired API 68.0 cold-read faults at
-g2p_heap_class_boundary/org.tsv:331,333,335,337 still differ. The same
-capture passes at the next two payloads (lines 339 and 341).
+The historical wrappers use the 990-byte startup. The first repeat
+uses the default 174 bytes. At 990 bytes, API 68 c02 through c05 throw
+on the first static field read in exercise at line 10. The c06 and c07
+controls pass (g2p_heap_class_boundary/org.tsv:331–341). Two submissions
+in the org with the measured 990-byte startup reproduce all six outcomes
+(g2p_heap_boundary_repeat/org.tsv:15379–15389 and 15424–15434).

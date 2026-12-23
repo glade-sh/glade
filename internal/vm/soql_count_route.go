@@ -2,16 +2,22 @@ package vm
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Invalid filters win over the scalar COUNT route rejection. Use the normal
+const nonCountRouteMessage = "Use query() for non-count queries"
+
+func (vm *VM) scalarCountRouteError(raw string, expand func(string) (string, error)) error {
+	return vm.countRouteError(raw, expand, "use countQuery() for [select count()...] queries")
+}
+
+// Invalid names and filters win over the rejection of a scalar COUNT on a query
+// method and of any other query on countQuery. Use the normal
 // bind, literal and schema checks without executing the query or spending limits.
 // Keep the caller's bind source, independent of any downstream bookkeeping map.
-func (vm *VM) scalarCountRouteError(raw string, expand func(string) (string, error)) error {
+func (vm *VM) countRouteError(raw string, expand func(string) (string, error), message string) error {
 	if query, err := vm.parseSOQLAt(raw); err == nil {
 		if err := vm.validateSOQLSelection(query, true); err != nil {
 			return err
@@ -19,7 +25,7 @@ func (vm *VM) scalarCountRouteError(raw string, expand func(string) (string, err
 	}
 	text, err := expand(raw)
 	if err != nil {
-		return newExceptionError("QueryException", fmt.Sprintf("%s in query %q", err, raw))
+		return newExceptionError("QueryException", err.Error())
 	}
 	query, err := vm.parseSOQLAt(text)
 	if err == nil {
@@ -47,5 +53,5 @@ func (vm *VM) scalarCountRouteError(raw string, expand func(string) (string, err
 		}
 		return newExceptionError("QueryException", err.Error())
 	}
-	return newExceptionError("QueryException", "use countQuery() for [select count()...] queries")
+	return newExceptionError("QueryException", message)
 }

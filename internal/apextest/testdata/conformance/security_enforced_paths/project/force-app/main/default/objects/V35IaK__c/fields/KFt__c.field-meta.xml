@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>KFt__c</fullName><label>KFt__c</label><formula>Name</formula><type>Text</type></CustomField>

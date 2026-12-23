@@ -4009,8 +4009,15 @@ func TestRunCheckSharedFieldTypeSummary(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
 		t.Fatal(err)
 	}
-	if len(report.Diagnostics) != 1 || report.Diagnostics[0].Message != "Invalid type: EmAbsent__c" || report.Summary.Diagnostics != 1 {
-		t.Fatalf("check emitted %+v, summary count %d", report.Diagnostics, report.Summary.Diagnostics)
+	// One error for the type token both fields share, and one for the constructor
+	// (absent_type_uses/rows.tsv DnFields and DxbC).
+	var got []string
+	for _, d := range report.Diagnostics {
+		got = append(got, fmt.Sprintf("%d:%d %s", d.Range.Start.Line, d.Range.Start.Column, d.Message))
+	}
+	want := []string{"2:13 Invalid type: EmAbsent__c", "4:24 Invalid type: EmAbsent__c"}
+	if !slices.Equal(got, want) || report.Summary.Diagnostics != 2 {
+		t.Fatalf("check emitted %v, summary count %d; want %v", got, report.Summary.Diagnostics, want)
 	}
 }
 

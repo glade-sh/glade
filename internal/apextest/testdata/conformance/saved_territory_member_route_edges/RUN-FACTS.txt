@@ -1,0 +1,39 @@
+Salesforce native run
+
+Captured: 2026-12-19T01:36:28Z to 01:37:39Z
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest method in a with sharing test class, run by the
+default administrator
+Org: scratch Developer org on the campaign Dev Hub, deleted after the run
+Mode: rename. Every class ran as a per-version copy, so at each API the test
+class, EdgeWriter, EdgeSharedWriter and EdgeHop all had that API
+(ApexClass.ApiVersion 62.0, 67.0 and 68.0). The meta files here say 68.0;
+the replay gives every class the row's API, as the copies had.
+
+The probe inserts operating hours and a territory with IsActive unset.
+Every member omits ServiceResourceId. A typed row also writes TerritoryType
+'Unknown', Latitude 95 and Longitude 0; a plain row writes no other field.
+The probe joins each cell as label:index=DmlType/fields and asserts the
+value Glade gave before this capture. The org disagreed, so the Actual text
+in the failure is the native result for every cell:
+
+  sharedwriter   typed row, insert in EdgeSharedWriter, a with sharing
+                 non-test class: TerritoryType
+  twohop         typed row, test -> EdgeHop -> EdgeWriter (both without
+                 sharing, non-test), insert in EdgeWriter: TerritoryType
+  writerplain    plain row, insert in EdgeWriter: INVALID_FIELD on
+                 ServiceTerritoryId
+  runasplain     plain row, test class inside System.runAs(new
+                 User(Id=UserInfo.getUserId())): INVALID_FIELD on
+                 ServiceTerritoryId
+  nested         typed row, test class inside two nested runAs blocks of
+                 the running user: TerritoryType
+  writerinrunas  typed row, insert in EdgeWriter inside runAs of the
+                 running user: TerritoryType
+  runasother     typed row, test class inside runAs of a new, unsaved User
+                 with the System Administrator profile: TerritoryType
+
+No row covers a class at an API other than the test entry's, runAs of a
+non-administrator, runAs of a Package.Version, or other APIs.
+
+No Apex trigger and no flow is deployed.

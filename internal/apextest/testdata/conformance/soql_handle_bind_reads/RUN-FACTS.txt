@@ -1,0 +1,5 @@
+Observed outcomes: org.tsv (query/route, API, route, outcome). An outcome is "ok", or the exception type and the last 60 characters of its message, then the number of times that the bind getter ran.
+
+Setup: Developer Edition scratch org, no custom metadata.
+Source: N1BindEval.cls (istest). The message of the test ends after aggTwo; the later queries were not returned.
+Capture: 2026-12-23, scratch org deleted after the run.

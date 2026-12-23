@@ -118,7 +118,9 @@ func runNativeBoundaryConformance(t *testing.T, file, family string, shapeCount 
 							}
 							index := nativeBoundaryIndexWithClassAPIs(t, api, classes, objects, source.FixedClassAPIVersions, nativeBoundaryMetadata{roles: source.RoleMetadata, groups: source.GroupMetadata, sharingRules: source.SharingRuleMetadata})
 							analysis := sema.Analyze(index)
-							diagnostics := append(append([]diagnostic.Diagnostic{}, index.Diagnostics...), analysis.Diagnostics...)
+							// The analysis holds the index diagnostics too, in the order
+							// in which the native compiler reports them.
+							diagnostics := analysis.Diagnostics
 							if source.Stage == "setup-rejected" {
 								if route != "anonymous" || source.NativeSetupRejection == "" || want.Outcome != "reject" {
 									t.Fatal("invalid native setup rejection")
@@ -257,6 +259,8 @@ type nativeBoundaryMetadata struct {
 	// permissionSets are deployed and assigned to the running user, as the
 	// fixture's capture recorded.
 	permissionSets map[string]string
+	// namespace is written to sfdx-project.json when set.
+	namespace string
 }
 
 func nativeBoundaryIndexWithClassAPIs(t *testing.T, api string, classes, objects, fixedClassAPIs map[string]string, metadata ...nativeBoundaryMetadata) typesys.Index {
@@ -283,6 +287,9 @@ func nativeBoundaryIndexWithClassAPIs(t *testing.T, api string, classes, objects
 		}
 		if setup.scratchDefinition != "" {
 			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), setup.scratchDefinition)
+		}
+		if setup.namespace != "" {
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"namespace":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api, setup.namespace))
 		}
 		for name, source := range setup.sharingRules {
 			writeFile(t, filepath.Join(root, "force-app/main/default/sharingRules", name+".sharingRules-meta.xml"), source)

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Read_Flags</name>
+        <label>Read Flags</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <actionName>GridFlowAction</actionName>
+        <actionType>apex</actionType>
+    </actionCalls>
+    <apiVersion>60.0</apiVersion>
+    <interviewLabel>GridFlagFlow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>GridFlagFlow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Read_Flags</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>

@@ -17,10 +17,37 @@ func plainInstanceField(field Field) bool {
 // A retained source property has its own backing value just like a retained
 // plain field. Unbound properties preserve their existing aliases.
 func sourcePropertyStorageName(field Field, fallback string) string {
+	if !field.Static && isInheritedInstanceFieldStorage(field.StorageName) {
+		return field.StorageName
+	}
 	if !field.Static && field.Property && field.SourceUnit != "" && field.StorageName != "" {
 		return field.StorageName
 	}
 	return fallback
+}
+
+// ownFieldSlot returns the slot of a field that owner declares under name. The
+// platform keeps the text of setMessage and of new X('text') in the slot
+// "message" of an exception. A field or property that an exception class
+// declares with that name is another variable.
+// NATIVE final and other members named message of an exception internal/apextest/testdata/conformance/exception-own-message/org.tsv
+func ownFieldSlot(owner, name string) string {
+	if strings.EqualFold(name, "message") && owner != "" && isExceptionType(owner) {
+		return inheritedInstanceFieldStoragePrefix + owner + ":" + name // spelled as declared
+	}
+	return name
+}
+
+// declaredFieldValue reads the field that owner declares under name for code
+// that reflects over the fields of an object, such as JSON. Only the own
+// message of an exception class lives in another slot there.
+// NATIVE JSON of an exception's own message internal/apextest/testdata/conformance/exception-own-message-json/org.tsv
+func declaredFieldValue(object Value, owner string, field Field, name string) (string, Value, bool) {
+	if slot := ownFieldSlot(owner, name); !field.Static && slot != name {
+		value, ok := object.Fields[slot]
+		return field.Name, value, ok
+	}
+	return objectFieldValue(object, name)
 }
 
 // Hidden plain fields retain slots belonging to their declaring class.
@@ -28,6 +55,9 @@ func (vm *VM) instanceFieldStorageName(receiverType, owner string, field Field) 
 	name := field.StorageName
 	if name == "" {
 		name = field.Name
+	}
+	if !field.Static {
+		name = ownFieldSlot(owner, name)
 	}
 	if !plainInstanceField(field) || owner == "" || name == "" || strings.EqualFold(receiverType, owner) {
 		return name

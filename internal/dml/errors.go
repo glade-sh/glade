@@ -49,6 +49,9 @@ type dmlError struct {
 	duplicate                    *DuplicateResult
 	additionalErrors             []Error
 	platformFault                bool
+	platformFaultMessageOnly     bool
+	platformFaultType            string
+	savedLetterheadFault         SavedLetterheadFault
 	retryPartialTriggers         bool
 	workOrderLinePricebookInsert bool
 }
@@ -91,6 +94,9 @@ func resultFromError(id storage.ID, err error) Result {
 		}
 		result.occupiedSlot, _ = errors.AsType[*occupiedEmailSlot](err)
 		result.PlatformFault = typed.platformFault
+		result.platformFaultMessageOnly = typed.platformFaultMessageOnly
+		result.platformFaultType = typed.platformFaultType
+		result.savedLetterheadFault = typed.savedLetterheadFault
 		result.RetryPartialTriggers = typed.retryPartialTriggers
 		return result
 	}

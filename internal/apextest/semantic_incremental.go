@@ -2,8 +2,11 @@ package apextest
 
 import (
 	"context"
+	"path/filepath"
+	"strings"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/semanticcache"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -23,12 +26,19 @@ func WithIncrementalSemantic(ctx context.Context, state *sema.IncrementalState) 
 	return context.WithValue(ctx, semanticIncrementalKey{}, state)
 }
 
-func analyzeSemantic(ctx context.Context, index typesys.Index, options sema.AnalyzeOptions) sema.Result {
+// analyzeSemantic runs the gate's analysis. A long-lived caller's state wins.
+// Otherwise, if the run may use disk caches, the analysis continues from the
+// state the previous process left. The returned function leaves the new one;
+// the caller runs it once the captured generation is known to be current.
+func analyzeSemantic(ctx context.Context, index typesys.Index, options sema.AnalyzeOptions, diskAllowed bool, slot string) (sema.Result, func()) {
 	if ctx != nil {
 		if state, ok := ctx.Value(semanticIncrementalKey{}).(*sema.IncrementalState); ok && state != nil && options.BuildArtifacts != nil {
 			result, _ := state.Analyze(index, options)
-			return result
+			return result, func() {}
 		}
 	}
-	return sema.AnalyzeWithOptions(index, options)
+	if root := strings.TrimSpace(index.Project.Root); diskAllowed && root != "" && diskCacheEnabled() && options.BuildArtifacts != nil {
+		return semanticcache.AnalyzeIncremental(filepath.Clean(root), slot, index, options)
+	}
+	return sema.AnalyzeWithOptions(index, options), func() {}
 }

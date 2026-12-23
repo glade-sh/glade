@@ -1,0 +1,4 @@
+source: version grid of 2026-11-25, probe anonfixture-b9d34eab1d82096c87c6c602, one row for each API from 50.0 to 68.0
+org: plain Developer scratch org. The deployed project declares no record type; its Apex names the record type Synthetic_Client of Account.
+query_undeclared: String.valueOf([SELECT Id FROM RecordType WHERE SObjectType = 'Account' AND DeveloperName = 'Synthetic_Client'].size())
+describe_undeclared_is_null: String.valueOf(Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Synthetic_Client') == null)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lk__c</fullName>
+    <label>L</label>
+    <referenceTo>Zork__c</referenceTo>
+    <relationshipLabel>Lks</relationshipLabel>
+    <relationshipName>Lks</relationshipName>
+    <type>Lookup</type>
+</CustomField>

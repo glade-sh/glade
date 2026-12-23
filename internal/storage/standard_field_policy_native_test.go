@@ -132,8 +132,13 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 	if err := json.Unmarshal(standardFieldPolicyData, &policy); err != nil {
 		t.Fatal(err)
 	}
-	if policy.Version != 1 || len(policy.Sources) != 194 || len(policy.Gates) != 164 {
+	// standard_field_policy_combinations/org.tsv:43–53 adds the two
+	// references that require both Orders and Quotes to be enabled.
+	if policy.Version != 1 || len(policy.Sources) != 195 || len(policy.Gates) != 166 {
 		t.Fatal("incomplete native field policy")
+	}
+	if _, exists := policy.Sources["../standard_field_policy_combinations/RUN-FACTS.txt"]; !exists {
+		t.Fatal("missing Orders and Quotes setting capture provenance")
 	}
 	for _, name := range []string{"definition.json", "org.tsv", "observations.json"} {
 		path := "../standard_case_source_evidence/" + name
@@ -285,6 +290,7 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 		captured["union"] = read("PU", api)
 		captured["case-source"] = read("P11", api)
 		captured["commerce-enabled"] = read("P10", api)
+		captured["quotes-and-orders"] = read("P5", api)
 		for _, gate := range policy.Gates {
 			if gate.Legacy {
 				if api == "62" {
@@ -337,6 +343,12 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 					t.Fatal("pricebook availability differs from the Commerce enablement control")
 				}
 				key = "commerce-enabled"
+			} else if (gate.Object == "Order" && gate.Field.Name == "QuoteId") ||
+				(gate.Object == "OrderItem" && gate.Field.Name == "QuoteLineItemId") {
+				if !reflect.DeepEqual(gate.Features, []string{"OrdersEnabled", "Quotes"}) {
+					t.Fatal("quote reference availability differs from the combined settings capture")
+				}
+				key = "quotes-and-orders"
 			} else if len(gate.Features) > 1 {
 				key = "union"
 			}
@@ -344,7 +356,8 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 			if !ok {
 				t.Fatalf("gate lacks native positive row: %s/%s.%s", api, gate.Object, gate.Field.Name)
 			}
-			if (api == "62" || key == "case-source" || key == "commerce-enabled") && !reflect.DeepEqual(gate.Field, field) {
+			if (api == "62" || key == "case-source" || key == "commerce-enabled" || key == "quotes-and-orders") &&
+				!reflect.DeepEqual(gate.Field, field) {
 				t.Fatalf("gate metadata differs: %s.%s", gate.Object, gate.Field.Name)
 			}
 		}

@@ -10,11 +10,11 @@ import (
 
 // The IR checker already owns switch-binding validity and redeclaration checks.
 // Give text-based call and assignment checks the same case-local bindings.
-func collectSemaSwitchTypeBindings(typ typesys.TypeSymbol, member typesys.MemberSymbol, body string, scopes *semaScopeModel, model *semaTypeMemberView) {
+func collectSemaSwitchTypeBindings(typ typesys.TypeSymbol, body string, scopes *semaScopeModel, model *semaTypeMemberView) {
 	if !strings.Contains(strings.ToLower(body), "switch") {
 		return
 	}
-	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{PrefixStatementCandidates: semaPrefixStatementCandidates(typ, member, false)})
+	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{PrefixStatementCandidates: true})
 	if err != nil {
 		return
 	}

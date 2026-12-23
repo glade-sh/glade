@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -181,7 +182,7 @@ func assertSavedDebugRecords(t *testing.T, root string, expected map[string][]st
 				for first < min(len(got), len(want)) && got[first] == want[first] {
 					first++
 				}
-				t.Errorf("%s: got %d debug records, want %d; first difference at record %d", entry, len(got), len(want), first+1)
+				t.Errorf("%s: got %d debug records, want %d; first difference at record %d; only in Glade %q, only native %q", entry, len(got), len(want), first+1, debugWordsMissing(got, want), debugWordsMissing(want, got))
 			}
 		}
 	}
@@ -190,4 +191,21 @@ func assertSavedDebugRecords(t *testing.T, root string, expected map[string][]st
 			t.Errorf("missing saved result for %s", entry)
 		}
 	}
+}
+
+var debugWord = regexp.MustCompile(`\w+`)
+
+// debugWordsMissing lists the words of the left records absent from the right ones.
+func debugWordsMissing(left, right []string) []string {
+	known := map[string]bool{}
+	for _, word := range debugWord.FindAllString(strings.Join(right, " "), -1) {
+		known[word] = true
+	}
+	missing := []string{}
+	for _, word := range debugWord.FindAllString(strings.Join(left, " "), -1) {
+		if !known[word] {
+			missing = append(missing, word)
+		}
+	}
+	return missing
 }

@@ -1,0 +1,19 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ITQ_Plain	45.0	istest	false	false	ItqPlainTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITQ_Plain	49.0	istest	false	false	ItqPlainTest: Inner types are not allowed to have inner types	49.0	n/a	n/a
+ITQ_Plain	68.0	istest	false	false	ItqPlainTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITQ_SameLineAnnot	45.0	istest	false	false	ItqSameLineAnnotTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITQ_SameLineAnnot	49.0	istest	false	false	ItqSameLineAnnotTest: Inner types are not allowed to have inner types	49.0	n/a	n/a
+ITQ_SameLineAnnot	68.0	istest	false	false	ItqSameLineAnnotTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITQ_CommentShapes	45.0	istest	false	false	ItqCommentShapesTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITQ_CommentShapes	49.0	istest	false	false	ItqCommentShapesTest: Inner types are not allowed to have inner types	49.0	n/a	n/a
+ITQ_CommentShapes	68.0	istest	false	false	ItqCommentShapesTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITQ_DeepKinds	45.0	istest	false	false	ItqDeepKindsTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITQ_DeepKinds	49.0	istest	false	false	ItqDeepKindsTest: Inner types are not allowed to have inner types	49.0	n/a	n/a
+ITQ_DeepKinds	68.0	istest	false	false	ItqDeepKindsTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITQ_DeepMods	45.0	istest	false	false	ItqDeepModsTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITQ_DeepMods	49.0	istest	false	false	ItqDeepModsTest: Inner types are not allowed to have inner types	49.0	n/a	n/a
+ITQ_DeepMods	68.0	istest	false	false	ItqDeepModsTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITQ_DepthTwoMods	45.0	istest	false	false	ItqDepthTwoModsTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITQ_DepthTwoMods	49.0	istest	false	false	ItqDepthTwoModsTest: Inner types are not allowed to have inner types	49.0	n/a	n/a
+ITQ_DepthTwoMods	68.0	istest	false	false	ItqDepthTwoModsTest: Inner types are not allowed to have inner types	68.0	n/a	n/a

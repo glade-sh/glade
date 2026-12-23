@@ -1,0 +1,4 @@
+{
+  "name": "QCS_positions_extends",
+  "class": "@IsTest private class QCS_positions_extends extends qcsAbsentNs.QcsFlat {\n    @IsTest static void run() {\n        System.assert(true);\n    }\n}\n"
+}

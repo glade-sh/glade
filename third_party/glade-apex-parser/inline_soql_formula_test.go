@@ -46,8 +46,14 @@ func TestNormalizeInlineSOQLFormulaPredicateRoutes(t *testing.T) {
 			source: `[SELECT Id FROM Account WHERE Parent.FORMULA('true')=true OR Id=:FORMULA('true') OR DAY_ONLY(FORMULA('true'))=null]`,
 		},
 		{
-			name:   "subquery_does_not_supply_outer_where_operand",
-			source: `[SELECT Id,(SELECT Id FROM Contacts WHERE FORMULA('true')=true) FROM Account WHERE Name='FORMULA(\'true\')']`,
+			name:   "child_query_has_its_own_where",
+			source: `[SELECT Id,(SELECT FORMULA('Name') FROM Contacts WHERE FORMULA('true')=true ORDER BY FORMULA('x')) FROM Account WHERE Name='FORMULA(\'true\')' AND FORMULA('1')=1]`,
+			calls:  []string{`FORMULA('true')`, `FORMULA('1')`},
+		},
+		{
+			name:   "semi_join_has_its_own_where",
+			source: `[SELECT Id FROM Account WHERE (Id IN (SELECT AccountId FROM Contact WHERE FORMULA('true')=true) OR FORMULA('1')=1) AND FORMULA('2')=2]`,
+			calls:  []string{`FORMULA('true')`, `FORMULA('1')`, `FORMULA('2')`},
 		},
 		{
 			name:   "malformed_calls_and_unclosed_query",

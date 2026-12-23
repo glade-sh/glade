@@ -8,7 +8,10 @@ The other files use existing captures under internal/apextest/testdata/conforman
 insert-org.tsv projects the insert refusal from nulls_order_required_lookup
 and nulls_order_callcenter_lookup for each object and API.
 describe-org.tsv projects object CRUD flags from standard_describe_profiles P0,
-default route, APIs 62.0 and 67.0.
+default route, APIs 62.0 and 67.0. describe-apex-org.tsv holds the Apex answers
+for BusinessHours, from limited_profile_baseline_access/org.tsv, R2AccAdm admin,
+istest 50.0, 62.0, 67.0 and 68.0: the REST describe in P0 reports the object as
+createable and updateable, Apex does not.
 privacy-org.tsv and prompt-org.tsv preserve the full observations from
 nulls_order_privacy_parent_boundary and nulls_order_prompt_site_boundary.
 

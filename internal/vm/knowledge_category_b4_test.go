@@ -28,6 +28,7 @@ func TestKnowledgeCategorySelectionB4(t *testing.T) {
 				org.Metadata.DataCategoryGroups = []storage.DataCategoryGroup{{Name: "Guides", Categories: []storage.DataCategory{{Name: "All", Children: []storage.DataCategory{{Name: "General"}}}}}}
 				m := New(nil)
 				m.SetOrg(&org)
+				m.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}})
 				m.EnableTestContext()
 				if _, err = m.Execute(p); err != nil {
 					t.Fatal(err)

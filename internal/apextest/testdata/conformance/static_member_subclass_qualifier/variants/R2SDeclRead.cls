@@ -1,0 +1,1 @@
+public class R2SDeclRead { public static String go() { return R2Inner.publish; } }

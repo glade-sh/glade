@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>CL Lookup Reader</label>
+    <hasActivationRequired>false</hasActivationRequired>
+    <!-- Read on the child lookups, on top of CLReader. -->
+    <fieldPermissions><editable>false</editable><field>CLChild__c.Parent__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>CLAcctChild__c.Account__c</field><readable>true</readable></fieldPermissions>
+</PermissionSet>

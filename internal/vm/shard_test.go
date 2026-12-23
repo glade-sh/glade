@@ -29,7 +29,12 @@ func TestMain(m *testing.M) {
 	// not opt in: measured there, the release added work and saved no memory.
 	// gladecli and server drive the same runner and stay off until measured.
 	storage.SetStandardCatalogReleaseEnabled(true)
-	os.Exit(m.Run())
+	code := m.Run()
+	if stale := storage.StaleSharedDefinition(); stale != "" {
+		fmt.Fprintf(os.Stderr, "vm: a test changed the shared definition %s\n", stale)
+		code = 1
+	}
+	os.Exit(code)
 }
 
 func TestShardPartitionMatchesUnshardedTestSet(t *testing.T) {

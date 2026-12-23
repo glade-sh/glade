@@ -1,0 +1,29 @@
+Salesforce native rows, archived fast grid (apex-anon), APIs 50.0-68.0.
+
+Source: the join file of the archived fast grid (apex-anon run, 2026-11-25);
+oracle_line in org.tsv is the line number in that file. API 68.0 rows were
+rebound to the same inputs on 2026-12-16 (docs/api68 on the api68-bindings
+branch: same kind, org shape, source fingerprint and scratch definition).
+
+Org: Developer scratch definition with features PublicSectorAccess and
+RecordTypes. The project deployed a BusinessLicenseApplication record type RT
+(Category picklist: License default, Permit) and a permission set RTP that
+grants it. RTP was not assigned and no profile was deployed, so nothing granted
+RT to the running user. The same project also deployed Account and X__c record
+types; those rows are owned elsewhere and are not copied here.
+
+Route: anonymous Apex calls a public class at the same API. The class inserts a
+RegulatoryAuthorizationType (RegulatoryAuthCategory=License) and then a
+BusinessLicenseApplication with LicenseTypeId and AppliedDate:
+  bla_rt   sets RecordTypeId to RT's describe ID
+  bla_nort omits RecordTypeId
+Two independent runs per case: the debug channel (System.debug from the class,
+anonymous then rolls back) and the exception channel (System.assert(false)
+carrying the same text). Both agree at every API.
+
+Scrubbing: record type IDs in diagnostics are replaced by <rtid>. The archive
+holds no other record, org or user identifiers for these rows.
+
+Fixture project: RT and RTP as deployed (RTP reduced to its
+BusinessLicenseApplication grant) and BlaRtProbe, which returns the line the
+native class wrote. The class body is otherwise the native probe.

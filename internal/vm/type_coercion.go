@@ -1377,6 +1377,9 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 			return Null, newExceptionError("StringException", strings.TrimPrefix(err.Error(), "System.StringException: "))
 		}
 	}
+	if coerced, handled, err := vm.coerceNumericSlot(typeName, value); handled {
+		return coerced, err
+	}
 	value = value.currentMapKeySet()
 	typeName = vm.resolveAssignableTargetType(typeName)
 	if value.Kind == ValueObject {
@@ -1710,7 +1713,7 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 						value.Runtime = ""
 						continue
 					}
-					if !collectionElementCarriesSObjectType(sourceElementType) {
+					if !collectionElementCarriesSObjectType(sourceElementType) && !vm.outboundTemplateStockRowType(sourceElementType) {
 						return Null, newExceptionError("System.TypeException", fmt.Sprintf("Invalid conversion from runtime type %s to %s", typeExceptionAnyName(sourceType), typeExceptionAnyName(typeName)))
 					}
 				}
@@ -1904,6 +1907,7 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 			rollback = captureCoercionMapBranches(value, rawKeys)
 			// Branches are rewritten in place, outside the mutation sites.
 			vm.dropHeapStaticSnapshot()
+			defer vm.heapBoundReach([]Value{value})
 		}
 		restoreBranches := func() {
 			if !readOnly {
@@ -1933,6 +1937,10 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 		for index, rawKey := range rawKeys {
 			item := value.Map[rawKey]
 			keyValue := mapStoredKey(value, rawKey)
+			if keyValue.classInstance {
+				// Its hashCode or equals runs Apex between the rewrites.
+				vm.heapBoundInvalidate("in-place-rewrite")
+			}
 			coercedKey, err := vm.coerceAssignable(keyType, keyValue)
 			if err != nil {
 				restoreBranches()
@@ -2049,6 +2057,10 @@ func (vm *VM) coerceLiteralDeclaration(typeName string, value Value, literal boo
 		}
 		if detachFieldMapHolder {
 			recordFieldMapHolderDetach(published)
+		}
+		if detachSharedBacking {
+			// The same identity on storage of its own.
+			vm.heapBoundReach([]Value{published})
 		}
 		return published, nil
 	}

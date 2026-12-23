@@ -29,8 +29,7 @@ func TestPermissionSetInventoryNativeSOQLRoutes(t *testing.T) {
 	earlierProfiles := map[string][]string{}
 	quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "\\'") + "'" }
 	body.WriteString(`Map<String,PermissionSet> sets=new Map<String,PermissionSet>();
-for(PermissionSet p:[SELECT Name,Label,Type,NamespacePrefix,IsCustom,IsOwnedByProfile,LicenseId,PermissionsApiUserOnly,PermissionsModifyAllData,PermissionsViewAllData FROM PermissionSet WHERE IsOwnedByProfile=false]) sets.put(p.Name,p);
-System.assertEquals(50,sets.size());`)
+for(PermissionSet p:[SELECT Name,Label,Type,NamespacePrefix,IsCustom,IsOwnedByProfile,LicenseId,PermissionsApiUserOnly,PermissionsModifyAllData,PermissionsViewAllData FROM PermissionSet WHERE IsOwnedByProfile=false]) sets.put(p.Name,p);`)
 	count := 0
 	for _, row := range rows[1:] {
 		if row[5] != "queryRow" {
@@ -68,7 +67,11 @@ System.assertEquals(50,sets.size());`)
 		}
 		count++
 		ref := "sets.get(" + quote(v.Name) + ")"
-		fmt.Fprintf(&body, "System.assertEquals(%s,%s.Label);System.assertEquals(%s,%s.Type);System.assertEquals(%t,%s.IsCustom);System.assertEquals(%t,%s.PermissionsApiUserOnly);System.assertEquals(%t,%s.PermissionsModifyAllData);System.assertEquals(%t,%s.PermissionsViewAllData);System.assertNotEquals(null,%s.LicenseId);", quote(v.Label), ref, quote(v.Type), ref, v.Custom, ref, v.API, ref, v.Modify, ref, v.View, ref, ref)
+		label := laterNativeSetLabel(t, "62.0", v.Name, v.Label)
+		if label != laterNativeSetLabel(t, "67.0", v.Name, v.Label) {
+			t.Fatalf("%s: label differs by API in the later capture", v.Name)
+		}
+		fmt.Fprintf(&body, "System.assertEquals(%s,%s.Label);System.assertEquals(%s,%s.Type);System.assertEquals(%t,%s.IsCustom);System.assertEquals(%t,%s.PermissionsApiUserOnly);System.assertEquals(%t,%s.PermissionsModifyAllData);System.assertEquals(%t,%s.PermissionsViewAllData);System.assertNotEquals(null,%s.LicenseId);", quote(label), ref, quote(v.Type), ref, v.Custom, ref, v.API, ref, v.Modify, ref, v.View, ref, ref)
 		namespace := "null"
 		if v.Namespace != nil {
 			namespace = quote(*v.Namespace)
@@ -83,14 +86,17 @@ for(PermissionSet p:[SELECT Name,Label FROM PermissionSet WHERE IsOwnedByProfile
 	later := readNativeTSV(t, "testdata/conformance/permission_set_inventory/inventory-test/org.tsv")
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
+			// The later capture lists the sets Salesforce added since.
+			_, other := laterNativeSetCounts(t, api)
+			setQueries := body.String() + fmt.Sprintf("System.assertEquals(%d,sets.size());", other)
 			saved := earlierProfiles[api+"/test"]
 			anonymous := earlierProfiles[api+"/anonymous"]
 			if len(saved) != 31 || len(anonymous) != 31 {
 				t.Fatalf("earlier stock label rows: saved %d, anonymous %d; want 31 each", len(saved), len(anonymous))
 			}
 			t.Run("earlier", func(t *testing.T) {
-				testPermissionSetInventoryQueries(t, api, "", body.String()+profileQuery+strings.Join(saved, ""),
-					body.String()+profileQuery+strings.Join(anonymous, ""))
+				testPermissionSetInventoryQueries(t, api, "", setQueries+profileQuery+strings.Join(saved, ""),
+					setQueries+profileQuery+strings.Join(anonymous, ""))
 			})
 			t.Run("later", func(t *testing.T) {
 				observations := 0

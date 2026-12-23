@@ -1,0 +1,35 @@
+# Work Capacity multi-row insert: anonymous floors, user mode and runAs
+
+capture: review capture request, run 20261220T085801Z
+apis: 50.0-68.0 (every version; user mode 55.0-68.0)
+routes: istest anonymous
+org: default Developer scratch org without Work Capacity, deleted after the run
+mode: rename (every class ran as a per-version copy; class_api is the
+version the org reported)
+
+org.tsv holds the 90 rows the capture recorded, unchanged. cases.tsv, the
+anonymous bodies and classes/ are the probe sources as captured.
+
+The capture tool exited 6 because the anonymous runs that fail natively
+report as failed runs. The deploy itself succeeded with no component errors.
+Those failed runs are the observation: the SOAP fault string is in the
+outcome column.
+
+Cases:
+
+- wc3_user_mode (istest, 55-68): the test method builds rows N, L, H of
+  WorkCapacityLimit with Wc3Step.rows and runs `insert as user` inside
+  try/catch. 55-57: System.SecurityException. 58-68: the test ends with an
+  internal error.
+- wc3_runas (istest, 50-68): System.runAs for the running user around
+  Wc3Step.plainInsert('WorkCapacityLimit', 'NLH'). 50-54: the object is
+  absent (NullPointerException). 55-68: internal error.
+- wc3_anon_limit_nl, wc3_anon_limit_nlh, wc3_anon_avail_nlh (anonymous,
+  50-68): anonymous Apex calls the without sharing class Wc3Step inside
+  try/catch. Below each object's first API (55 for WorkCapacityLimit, 58 for
+  WorkCapacityAvailability) the object is absent (NullPointerException).
+  From that API on, every run fails with UNKNOWN_EXCEPTION, whose code is
+  fixed per object.
+
+Shapes: N is an explicit null ServiceTerritoryId, L and H two live
+ServiceTerritory records.

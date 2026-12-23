@@ -208,7 +208,7 @@ func Build(namespace, version string, p project.Project, s schema.Schema, apexTy
 		SourceHash:            sourceHash,
 		SourceAPIVersion:      sourceAPIVersion,
 		BuiltAt:               time.Now().UTC(),
-		ApexTypes:             globalContractTypes(apexTypes),
+		ApexTypes:             globalContractTypes(withEnumConstants(apexTypes)),
 		Objects:               namespaceObjects(namespace, s.Objects),
 		CustomMetadataRecords: namespaceCustomMetadataRecords(namespace, s.CustomMetadataRecords),
 		LabelNames:            labels,
@@ -577,10 +577,106 @@ func globalContractTypes(types []ApexType) []ApexType {
 		if typ.IsTest || !hasModifier(typ.Modifiers, "global") {
 			continue
 		}
-		typ.Members = globalContractMembers(typ.Members)
+		if typ.Kind == apexast.DeclarationEnum {
+			typ.Members = enumContractMembers(typ)
+		} else {
+			typ.Members = globalContractMembers(typ.Members)
+		}
 		out = append(out, typ)
 	}
 	return out
+}
+
+// enumContractMembers keeps every constant of a global enum: a constant has no
+// modifier of its own. Readers before 0.5 take it as a static field.
+func enumContractMembers(typ ApexType) []ApexMember {
+	out := make([]ApexMember, 0, len(typ.Members))
+	for _, member := range typ.Members {
+		if member.Kind != apexast.DeclarationField {
+			continue
+		}
+		member.Type = typ.Name
+		member.Modifiers = []string{"global", "static"}
+		out = append(out, member)
+	}
+	return out
+}
+
+// withEnumConstants reads the constants of each enum from its source, because
+// the symbol table does not hold them.
+func withEnumConstants(types []ApexType) []ApexType {
+	out := append([]ApexType(nil), types...)
+	for i, typ := range out {
+		if typ.Kind != apexast.DeclarationEnum || len(typ.Members) != 0 || typ.File == "" {
+			continue
+		}
+		source, err := os.ReadFile(typ.File) // #nosec G304 -- discovered project source path.
+		if err != nil {
+			continue
+		}
+		out[i].Members = enumConstants(string(source), typ.Range)
+	}
+	return out
+}
+
+func enumConstants(source string, declaration diagnostic.Range) []ApexMember {
+	start, end := declaration.Start.Offset, declaration.End.Offset
+	if start < 0 || end <= start || end > len(source) {
+		return nil
+	}
+	text := blankComments(source[start:end])
+	open, closing := strings.IndexByte(text, '{'), strings.LastIndexByte(text, '}')
+	if open < 0 || closing <= open {
+		return nil
+	}
+	var out []ApexMember
+	at := start + open + 1
+	for _, part := range strings.Split(text[open+1:closing], ",") {
+		if name := strings.TrimSpace(part); name != "" {
+			first := at + strings.Index(part, name)
+			out = append(out, ApexMember{
+				Kind: apexast.DeclarationField,
+				Name: name,
+				Range: diagnostic.Range{
+					Start: sourcePosition(source, first),
+					End:   sourcePosition(source, first+len(name)),
+				},
+			})
+		}
+		at += len(part) + 1
+	}
+	return out
+}
+
+func sourcePosition(source string, offset int) diagnostic.Position {
+	before := source[:offset]
+	return diagnostic.Position{Line: strings.Count(before, "\n") + 1, Column: offset - strings.LastIndexByte(before, '\n'), Offset: offset}
+}
+
+// blankComments replaces comments with spaces, so offsets stay valid.
+func blankComments(source string) string {
+	out := []byte(source)
+	for i := 0; i+1 < len(source); i++ {
+		size, closing := 0, ""
+		switch source[i : i+2] {
+		case "//":
+			closing = "\n"
+		case "/*":
+			closing = "*/"
+		default:
+			continue
+		}
+		if size = strings.Index(source[i+2:], closing); size < 0 {
+			size = len(source) - i
+		} else {
+			size += 2 + len(closing)
+		}
+		for end := i + size; i < end; i++ {
+			out[i] = ' '
+		}
+		i--
+	}
+	return string(out)
 }
 
 func globalContractMembers(members []ApexMember) []ApexMember {

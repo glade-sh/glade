@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+scan_copy_catch_all	62.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	62.0	n/a	n/a
+scan_copy_catch_all	67.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	67.0	n/a	n/a
+scan_copy_catch_all	68.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	68.0	n/a	n/a
+scan_copy_start_test	62.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	62.0	n/a	n/a
+scan_copy_start_test	67.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	67.0	n/a	n/a
+scan_copy_start_test	68.0	istest	true	Failed	verifyInsert=Fail System.UnexpectedException: Cannot invoke "common.apex.spi.RowProvider.getKeys(java.util.Set)" because "this.delegate" is null	68.0	n/a	n/a

@@ -539,7 +539,7 @@ func TestEnsureDeterministicPlatformData(t *testing.T) {
 	EnsureDeterministicPlatformData(&org)
 	for _, objectName := range []string{"Organization", "UserRole", "User", "UserLogin", "Profile", "UserLicense", "Network", "PermissionSet", "PermissionSetAssignment", "ObjectPermissions", "RecordType"} {
 		want := 1
-		// permission_set_inventory (API 62.0/67.0): 88 sets; profile_usertype: 38 profiles
+		// standard_catalog_additions (API 50.0-68.0): 92 sets; profile_usertype: 38 profiles
 		// (13 setup profiles plus 25 inventory-only ones), 31 user licenses.
 		// profile_account_contact_rows: 56 Account/Contact rows, two of which
 		// merge into the fixed-ID seed rows; the seed adds 4 more rows.
@@ -552,7 +552,13 @@ func TestEnsureDeterministicPlatformData(t *testing.T) {
 		if objectName == "ObjectPermissions" {
 			// Native profile_object_inventory rows add 10 captured
 			// Standard User/Campaign,Case,Lead,Pricebook2,Product2 grants.
-			want = 68
+			// standard_permission_set_rows adds 62 Account and Contact rows
+			// of standard sets and 82 rows whose parent is a license.
+			// standard_catalog_additions adds the Account and Contact rows of
+			// IdentityWasmRefAppC2CPermSet and one C2CScsPermSet row.
+			// shipped_profile_access/rows.tsv adds 84 rows of the shipped
+			// profiles' own sets for the eight sales objects.
+			want = 68 + 62 + 82 + 3 + 84
 		}
 		if objectName == "UserRole" {
 			want = 18
@@ -567,7 +573,7 @@ func TestEnsureDeterministicPlatformData(t *testing.T) {
 			want = 0
 		}
 		if objectName == "PermissionSet" {
-			want = 88
+			want = 92
 		}
 		if objectName == "RecordType" {
 			want = 0

@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
@@ -117,6 +118,17 @@ func (g *compileGate) withoutScopedDependencyErrors(diagnostics []diagnostic.Dia
 		}
 	}
 	return out
+}
+
+// withoutUndeclaredPackageErrors drops the errors of classes that only lack a
+// managed package the project does not declare. The org that runs the tests has
+// the package, so the classes and the triggers that use them still run.
+func withoutUndeclaredPackageErrors(diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	marked := func(d diagnostic.Diagnostic) bool { return d.UndeclaredPackage }
+	if !slices.ContainsFunc(diagnostics, marked) {
+		return diagnostics
+	}
+	return slices.DeleteFunc(slices.Clone(diagnostics), marked)
 }
 
 func compileGateReferencesMissingNamespace(file, source string, units compileGateUnits, namespaces []string) bool {

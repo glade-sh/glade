@@ -1,0 +1,23 @@
+id	route	API	minimal synthetic Apex description	what it decides
+flow-anonymous	Execute Anonymous	50-68	Deploy the two API 62 flows once. Submit the two starts with each explicit request API, then read step IDs in a new transaction.	Which request APIs allow the start and persist two steps? Record the reader API separately.
+flow-early	saved test	50-52	Deploy just the active API 62 graphs and the two-start test without the work-item companion classes.	Separate runtime availability from companion deployment failures.
+flow-helper	saved non-test	50-68	Invoke the same two starts in a saved non-test class from anonymous Apex with separately recorded request and class versions.	Which saved non-test starts succeed?
+flow-subflow	autolaunched subflow	62	Call the active orchestration as a subflow from a second active flow.	Record validation and runtime availability independently.
+flow-filter	saved test	53-68	Add one start filter to the captured parent and test both outcomes.	Check whether deployment or execution rejects the filter or applies it.
+flow-formula	saved test	53-68	Add a false start filter formula to the captured parent.	Determine formula support and whether the stage runs.
+flow-graph	saved test	53-68	Add a decision to the parent graph.	Determine validation and start behavior for an additional element.
+flow-status	saved test	53-68	Keep the parent active and deploy the child separately as Draft or Obsolete.	Determine deployment and start behavior for each child status.
+flow-label	saved test	53-68	Use a child interview label expression with a defaulted local and a different same-named parent input.	Read any persisted child label to identify the evaluation frame.
+flow-writes	saved test	53-68	After two starts read instances, stages, steps, both relationship IDs and paused interviews alongside an independent pause.	Identify records and links written before rollback.
+flow-committed	Execute Anonymous	50-68	After successful versioned setup read instances, stages, both step links and paused interviews in a separate transaction.	Identify committed writes and link targets for each proven request API.
+flow-single	saved test	53-68	Create and start just one interview.	Does the single call return normally?
+flow-create	saved test	53-68	Create an interview and omit start.	Does creation alone return an interview?
+flow-split	saved test	53-68	Construct in the test method and invoke start in a helper.	Which operation succeeds and does the receiver become started?
+flow-arguments	saved test	53-68	Replace the literal flow name or the fresh input map with a local variable, one at a time.	Does the alternate argument form permit the start?
+flow-input	saved test	53-68	Pass one nonempty input to the two-argument overload.	Record creation and start outcomes.
+flow-namespace	saved test	53-68	Use the three-argument overload with an empty namespace.	Record creation and start outcomes.
+flow-wait	saved test	53-68	Change only the child wait to one day or add isGoTo to its event connector, separately.	Record validation and start outcomes.
+flow-saved-stage-link	saved test	62,67,68	After two starts count stages with a null OrchestrationInstanceId.	Does a saved-test start link its stage to its instance?
+flow-anonymous-commit	Execute Anonymous	62,67,68	After a successful two-start request count instances and steps in a second request, then repeat with a request that fails after the starts.	Which committed rows besides stages remain, and does a failed request keep any?
+flow-anonymous-reader-api	Execute Anonymous	62,66,67,68,63	Run the same two-start request at each API in that order in one org; before the starts, count stages whose OrchestrationInstanceId names no existing instance, and stages minus instances and minus steps.	Do later readers at other APIs see committed stages, and do committed stages point at a committed instance and step?
+flow-anonymous-link-split	Execute Anonymous	62,67,68	After two starts count new steps with a non-null OrchestrationInstanceId, with a non-null StageInstanceId, and steps whose stage and instance pair with a new stage; then catch a second start and recount all three objects.	Which step link fields an anonymous start sets, and does a caught repeat start write any row?

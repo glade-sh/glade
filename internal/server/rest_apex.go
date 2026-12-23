@@ -86,9 +86,13 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		writeSalesforceError(w, errUnsupportedFeature, apexRestUnsupportedMessage+"; start the server with --project to load local Apex sources")
 		return
 	}
-	route, ok := s.apexRestRoute(r)
+	route, resource, ok := s.apexRestRoute(r)
+	if !resource {
+		writeSalesforceError(w, errUnknownEndpoint, "No local @RestResource route matched "+r.URL.EscapedPath())
+		return
+	}
 	if !ok {
-		writeSalesforceError(w, errUnsupportedFeature, "No local @RestResource route matched "+r.URL.EscapedPath())
+		writeSalesforceError(w, errMethodNotAllowed, "HTTP method "+r.Method+" has no @"+apexRestVerbAnnotation(r.Method)+" method on @RestResource "+route.ClassName)
 		return
 	}
 	if !route.MethodStaticNoArgs() {
@@ -317,10 +321,15 @@ func (r apexRestRoute) MethodStaticNoArgs() bool {
 	return hasServerModifier(r.Method.Modifiers, "static") && len(r.Method.Parameters) == 0
 }
 
-func (s *Server) apexRestRoute(r *http.Request) (apexRestRoute, bool) {
+// apexRestRoute picks the most specific @RestResource urlMapping for the
+// request path before looking at the HTTP verb, as Salesforce does (glade-dx
+// INT-03): resource reports whether any mapping matched, and ok whether the
+// chosen resource has a method for the verb. A matched resource without the
+// verb answers 405 even when a less specific mapping has a handler.
+func (s *Server) apexRestRoute(r *http.Request) (route apexRestRoute, resource, ok bool) {
 	resourcePath := apexRestResourcePath(r.URL.Path)
-	verbAnnotation := apexRestVerbAnnotation(r.Method)
 	var best apexRestRoute
+	var bestMembers []typesys.MemberSymbol
 	for _, typ := range s.Index.Types {
 		if typ.Kind != apexast.DeclarationClass {
 			continue
@@ -333,16 +342,16 @@ func (s *Server) apexRestRoute(r *http.Request) (apexRestRoute, bool) {
 		if !ok {
 			continue
 		}
-		method, ok := restResourceMethod(typ.Members, verbAnnotation)
-		if !ok {
-			continue
-		}
-		candidate := apexRestRoute{ClassName: typ.Name, File: typ.File, Mapping: mapping, Method: method, PrefixLen: prefixLen, Exact: exact}
+		candidate := apexRestRoute{ClassName: typ.Name, File: typ.File, Mapping: mapping, PrefixLen: prefixLen, Exact: exact}
 		if candidate.betterThan(best) {
-			best = candidate
+			best, bestMembers = candidate, typ.Members
 		}
 	}
-	return best, best.ClassName != ""
+	if best.ClassName == "" {
+		return best, false, false
+	}
+	best.Method, ok = restResourceMethod(bestMembers, apexRestVerbAnnotation(r.Method))
+	return best, true, ok
 }
 
 func (r apexRestRoute) betterThan(other apexRestRoute) bool {

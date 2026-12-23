@@ -1,0 +1,17 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+MemberBadLatitude	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: NUMBER_OUTSIDE_VALID_RANGE	62.0	n/a	n/a
+MemberBadLatitude	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: NUMBER_OUTSIDE_VALID_RANGE	67.0	n/a	n/a
+MemberBadLatitude	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: NUMBER_OUTSIDE_VALID_RANGE	68.0	n/a	n/a
+MemberWrongHoursType	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: FIELD_INTEGRITY_EXCEPTION	62.0	n/a	n/a
+MemberWrongHoursType	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: FIELD_INTEGRITY_EXCEPTION	67.0	n/a	n/a
+MemberWrongHoursType	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: FIELD_INTEGRITY_EXCEPTION	68.0	n/a	n/a
+MemberUnknownType	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	62.0	n/a	n/a
+MemberUnknownType	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	67.0	n/a	n/a
+MemberUnknownType	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD, Actual: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST	68.0	n/a	n/a
+MemberReversedDates	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MemberReversedDates	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+MemberReversedDates	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+MemberAfterActiveError	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MemberAfterActiveError	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+MemberAfterActiveError	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+MemberFromFlow	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a

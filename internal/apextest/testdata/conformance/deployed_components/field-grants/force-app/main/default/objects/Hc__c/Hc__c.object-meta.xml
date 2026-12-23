@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Hc</label>
+    <customSettingsType>List</customSettingsType>
+    <visibility>Public</visibility>
+    <fields>
+        <fullName>Tx__c</fullName>
+        <label>Tx</label>
+        <type>Text</type>
+        <length>40</length>
+    </fields>
+</CustomObject>

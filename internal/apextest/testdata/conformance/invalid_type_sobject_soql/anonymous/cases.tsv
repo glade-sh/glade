@@ -1,0 +1,8 @@
+id	route	file	api
+soql_custom_count	anonymous	soql_custom_count.apex	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+soql_custom_list	anonymous	soql_custom_list.apex	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+soql_share_count	anonymous	soql_share_count.apex	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+soql_custom_offset	anonymous	soql_custom_offset.apex	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+soql_declared_control	anonymous	soql_declared_control.apex	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+schema_token_boundary	anonymous	schema_token_boundary.apex	50.0 66.0 67.0 68.0
+dynamic_soql_boundary	anonymous	dynamic_soql_boundary.apex	50.0 66.0 67.0 68.0

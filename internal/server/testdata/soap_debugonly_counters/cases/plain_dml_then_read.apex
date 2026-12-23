@@ -1,0 +1,1 @@
+insert new Contact(LastName='r');R2Work.note+='read='+Limits.getCpuTime()+' ';System.assert(false,'R2|'+R2Work.note);

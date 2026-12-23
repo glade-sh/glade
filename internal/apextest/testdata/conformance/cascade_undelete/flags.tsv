@@ -1,0 +1,3 @@
+apis	parent	child	field	relationship	cascade	restrict
+50.0 62.0 67.0 68.0	Contact	OpportunityContactRole	ContactId	OpportunityContactRoles	true	false
+50.0 62.0 67.0 68.0	Opportunity	OpportunityContactRole	OpportunityId	OpportunityContactRoles	true	false

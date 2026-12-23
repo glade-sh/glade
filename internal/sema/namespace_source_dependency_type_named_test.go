@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -54,14 +55,17 @@ func TestSourceDependencyNamedTypeNative(t *testing.T) {
 				t.Fatalf("index: %+v", index.Diagnostics)
 			}
 			result := Analyze(index)
-			want, _, _ := strings.Cut(row[4], "; ")
-			matched := false
+			natives := strings.Split(strings.ReplaceAll(row[4], "{{NAMESPACE}}", "synthetic"), "; ")
+			want := natives[0]
+			matched := make(map[string]bool)
 			var errors []string
 			for _, d := range result.Diagnostics {
 				if d.Severity == diagnostic.Error {
 					errors = append(errors, d.Message+" | "+d.NativeMessage)
-					matched = matched || d.Message == want || d.NativeMessage == want
-					if row[3] == "COMPILE_ERROR" && d.Message != want && d.NativeMessage != want {
+					native := slices.IndexFunc(natives, func(text string) bool { return d.Message == text || d.NativeMessage == text })
+					if native >= 0 {
+						matched[natives[native]] = true
+					} else if row[3] == "COMPILE_ERROR" {
 						t.Errorf("unexpected error in native rejection: %+v", d)
 					}
 				}
@@ -69,8 +73,8 @@ func TestSourceDependencyNamedTypeNative(t *testing.T) {
 			if row[3] == "COMPILED" && len(errors) > 0 {
 				t.Fatalf("native compiled; offline errors=%v", errors)
 			}
-			if row[3] == "COMPILE_ERROR" && !matched {
-				t.Fatalf("native error %q not found; diagnostics=%+v", want, result.Diagnostics)
+			if row[3] == "COMPILE_ERROR" && len(matched) != len(natives) {
+				t.Fatalf("native errors %q, found %v; diagnostics=%+v", natives, matched, result.Diagnostics)
 			}
 			if row[3] == "COMPILE_ERROR" {
 				modes := []string{"partial"}

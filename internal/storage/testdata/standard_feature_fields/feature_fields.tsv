@@ -757,6 +757,8 @@ ShippingCarrierMethod	ThursdayPickUpTime	OrderManagement	67.0	-	time	00000000000
 ShippingCarrierMethod	TuesdayPickUpTime	OrderManagement	67.0	-	time	0000000000000000011	-
 ShippingCarrierMethod	WednesdayPickUpTime	OrderManagement	67.0	-	time	0000000000000000011	-
 Site	OptionsRtlEnabled	-	67.0	-	boolean	0000000000000000011	1
+TimeSheetEntry	Category	-	61.0	-	picklist	0000000000011111111	1
+TimeSheetEntry	ReferenceRecordId	-	66.0	-	reference	0000000000000000111	1
 UriEvent	ProfileId	EventLogFile	67.0	-	reference	0000000000000000011	-
 UriEvent	RoleId	EventLogFile	67.0	-	reference	0000000000000000011	-
 UserPermissionAccess	PermissionsAcceptInboundBundling	-	67.0	-	boolean	0000000000000000011	1

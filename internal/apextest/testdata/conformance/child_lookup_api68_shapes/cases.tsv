@@ -1,0 +1,4 @@
+id	route	file	apis
+cl3-dynamic-map-shape	istest	CL3DynamicShapeProbe.cls	68.0
+cl3-forloop-shape	istest	CL3ForLoopProbe.cls	68.0
+cl3-nosuffix-record-route	istest	CL3NoSuffixRecordProbe.cls	50.0 61.0 68.0

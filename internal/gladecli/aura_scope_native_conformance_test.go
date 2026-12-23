@@ -98,12 +98,15 @@ func TestAuraScopeDiagnosticColumnNativeConformance(t *testing.T) {
 	}
 }
 
-// The invalid-value shape has the same diagnostic as origin/main at both
-// sides of the measured boundary, and a cacheable-only method stays valid.
-func TestAuraScopeOutsideCapture(t *testing.T) {
-	for _, api := range []string{"54.0", "55.0"} {
+// NATIVE internal/sema/testdata/conformance/aura-enabled-properties/org.tsv
+// UaSBadScopeOnly: the version comes first, then the value.
+func TestAuraScopeInvalidValue(t *testing.T) {
+	for api, invalid := range map[string]string{
+		"54.0": "Annotation property, scope on AuraEnabled, must be in version 55 or higher",
+		"55.0": "Annotation property, scope on AuraEnabled, unknown value: invalid",
+	} {
 		for _, tc := range []struct{ name, args, want string }{
-			{"invalid scope", "scope='invalid'", "AuraEnabled is only valid on methods, fields, and properties with supported property values"},
+			{"invalid scope", "scope='invalid'", invalid},
 			{"cacheable only", "cacheable=true", ""},
 		} {
 			t.Run(api+"/"+tc.name, func(t *testing.T) {
@@ -142,7 +145,7 @@ func TestAuraScopeSavedMethodSignatures(t *testing.T) {
 	const combination = "Invalid combination of values for properties cacheable and scope on AuraEnabled"
 	for _, tc := range []struct{ api, method, message string }{
 		{"56.0", "public static String probe() { return 'ok'; }", "Invalid combination of values for properties cacheable and scope on AuraEnabled"},
-		{"62.0", "public static void probe(Integer value) {}", ""},
+		{"62.0", "public static void probe(Integer value) {}", combination},
 		{"62.0", "public static void probe() {}", combination},
 	} {
 		t.Run(tc.api+tc.method, func(t *testing.T) {
@@ -155,12 +158,6 @@ func TestAuraScopeSavedMethodSignatures(t *testing.T) {
 			var report diagnostic.Report
 			if err := json.Unmarshal(out.Bytes(), &report); err != nil {
 				t.Fatalf("decode %v: %s", err, stderr.String())
-			}
-			if tc.message == "" {
-				if code != 0 || len(report.Diagnostics) != 0 {
-					t.Fatalf("code=%d diagnostics=%+v", code, report.Diagnostics)
-				}
-				return
 			}
 			if code != 1 || len(report.Diagnostics) != 1 {
 				t.Fatalf("code=%d diagnostics=%+v", code, report.Diagnostics)

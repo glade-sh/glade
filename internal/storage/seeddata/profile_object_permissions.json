@@ -790,5 +790,1097 @@ true,
 true,
 true
 ]
+},
+{
+"profile": "Analytics Cloud Integration User",
+"object": "Campaign",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Integration User",
+"object": "Case",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Integration User",
+"object": "Lead",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Integration User",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Integration User",
+"object": "Pricebook2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Integration User",
+"object": "Product2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Security User",
+"object": "Campaign",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Security User",
+"object": "Case",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Security User",
+"object": "Lead",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Security User",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Security User",
+"object": "Pricebook2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Analytics Cloud Security User",
+"object": "Product2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Authenticated Website",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Authenticated Website",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "CPQ Integration User",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+true,
+true
+]
+},
+{
+"profile": "CPQ Integration User",
+"object": "Pricebook2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "CPQ Integration User",
+"object": "Product2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+true,
+false
+]
+},
+{
+"profile": "Company Communities User",
+"object": "Case",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Company Communities User",
+"object": "Product2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Contract Manager",
+"object": "Campaign",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Contract Manager",
+"object": "Case",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Contract Manager",
+"object": "Lead",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Contract Manager",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Contract Manager",
+"object": "Pricebook2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Contract Manager",
+"object": "Product2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Login User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Login User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Login User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Plus Login User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Plus Login User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Plus Login User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Plus User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Plus User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community Plus User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Community User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Portal Manager Custom",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Portal Manager Custom",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Portal Manager Custom",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Portal Manager Standard",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Portal Manager Standard",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Customer Portal Manager Standard",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Gold Partner User",
+"object": "Campaign",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Gold Partner User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Gold Partner User",
+"object": "Lead",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Gold Partner User",
+"object": "Opportunity",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Gold Partner User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Gold Partner User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "High Volume Customer Portal",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "High Volume Customer Portal",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "High Volume Customer Portal",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "High Volume Customer Portal User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "High Volume Customer Portal User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "High Volume Customer Portal User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Marketing User",
+"object": "Campaign",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Marketing User",
+"object": "Case",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Marketing User",
+"object": "Lead",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Marketing User",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Marketing User",
+"object": "Pricebook2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Marketing User",
+"object": "Product2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community Login User",
+"object": "Campaign",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community Login User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community Login User",
+"object": "Lead",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community Login User",
+"object": "Opportunity",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community Login User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community Login User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community User",
+"object": "Campaign",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community User",
+"object": "Case",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community User",
+"object": "Lead",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community User",
+"object": "Opportunity",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community User",
+"object": "Pricebook2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Partner Community User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Silver Partner User",
+"object": "Campaign",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Silver Partner User",
+"object": "Lead",
+"access": "stored",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Silver Partner User",
+"object": "Product2",
+"access": "stored",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Solution Manager",
+"object": "Campaign",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Solution Manager",
+"object": "Case",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+false,
+false,
+false
+]
+},
+{
+"profile": "Solution Manager",
+"object": "Lead",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Solution Manager",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "Solution Manager",
+"object": "Pricebook2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Solution Manager",
+"object": "Product2",
+"access": "istest",
+"flags": [
+true,
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"profile": "Standard User",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+false,
+false
+]
+},
+{
+"profile": "System Administrator",
+"object": "Opportunity",
+"access": "istest",
+"flags": [
+true,
+true,
+true,
+true,
+true,
+true
+]
 }
 ]

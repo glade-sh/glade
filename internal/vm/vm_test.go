@@ -1846,15 +1846,16 @@ System.assertEquals(3, 1 ^ 3 & 2);
 }
 
 func TestCompileAnonymousRejectsInvalidLocalIdentifierShapes(t *testing.T) {
-	for _, name := range []string{
-		"_value",
-		"value_",
-		"value__part",
-		"A" + strings.Repeat("a", 255),
+	for _, tc := range []struct{ name, message string }{
+		{"_value", "Invalid character in identifier: "},
+		{"value_", "Invalid character in identifier: "},
+		{"value__part", "Invalid character in identifier: "},
+		{"A" + strings.Repeat("a", 255), "Identifier name is too long: "},
 	} {
-		t.Run(name, func(t *testing.T) {
-			if _, err := CompileAnonymous("String " + name + " = 'x';"); err == nil || !strings.Contains(strings.ToLower(err.Error()), "invalid identifier") {
-				t.Fatalf("CompileAnonymous invalid identifier %q error = %v", name, err)
+		t.Run(tc.name, func(t *testing.T) {
+			want := tc.message + tc.name + " at byte 7"
+			if _, err := CompileAnonymous("String " + tc.name + " = 'x';"); err == nil || err.Error() != want {
+				t.Fatalf("CompileAnonymous invalid identifier %q error = %v, want %q", tc.name, err, want)
 			}
 		})
 	}
@@ -1862,8 +1863,9 @@ func TestCompileAnonymousRejectsInvalidLocalIdentifierShapes(t *testing.T) {
 
 func TestCompileAnonymousRejectsInvalidSwitchBindingIdentifier(t *testing.T) {
 	source := "SObject value = new Account(); switch on value { when Account _account { System.debug(_account); } }"
-	if _, err := CompileAnonymous(source); err == nil || !strings.Contains(strings.ToLower(err.Error()), "invalid identifier") {
-		t.Fatalf("CompileAnonymous invalid switch binding error = %v", err)
+	const want = "Invalid character in identifier: _account at byte 62"
+	if _, err := CompileAnonymous(source); err == nil || err.Error() != want {
+		t.Fatalf("CompileAnonymous invalid switch binding error = %v, want %q", err, want)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/ir"
@@ -175,7 +176,7 @@ func TestDecodedDiskRuntimeRejectsDeepExpressionPayloads(t *testing.T) {
 	deepArgs := ir.Expr{}
 	deepNamedArgs := ir.Expr{}
 	deepPointers := ir.Expr{}
-	for range runtimeStructuralMaxDepth + 32 {
+	for range runtimeExprMaxDepth + 32 {
 		deepArgs = ir.Expr{Args: []ir.Expr{deepArgs}}
 		deepNamedArgs = ir.Expr{NamedArgs: []ir.NamedArg{{Name: "value", Expr: deepNamedArgs}}}
 		nested := deepPointers
@@ -204,6 +205,44 @@ func TestDecodedDiskRuntimeRejectsDeepExpressionPayloads(t *testing.T) {
 				t.Fatalf("decoded disk runtime accepted deeply nested %s: %#v", name, restored)
 			}
 		})
+	}
+}
+
+// A concatenation nests one level per operand. Test classes hold JSON bodies
+// of several hundred lines that way, and one of them must not turn the startup
+// cache off for its project.
+func TestDiskRuntimeRestoresLongConcatenations(t *testing.T) {
+	InvalidateRuntimeCaches()
+	t.Cleanup(InvalidateRuntimeCaches)
+	wasDisabled := disableDiskCache.Load()
+	disableDiskCache.Store(false)
+	t.Cleanup(func() { disableDiskCache.Store(wasDisabled) })
+
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFile(t, filepath.Join(root, "force-app/main/default/classes/LongConcatenationTest.cls"), `
+@isTest private class LongConcatenationTest {
+  @isTest static void passes() {
+    String body = ''`+strings.Repeat("\n      + 'ab'", 1200)+`;
+    System.assertEquals(2400, body.length());
+  }
+}
+`)
+	index := loadTestIndex(t, root)
+	if _, _, err := runtimeFromIndexWithSourceDigests(index, nil, newSourceCache(), true); err != nil {
+		t.Fatal(err)
+	}
+	InvalidateRuntimeCaches()
+	counters := newRunPerfCounters(true)
+	_, restored, err := runtimeFromIndexWithSourceDigestsAndPerf(index, nil, newSourceCache(), true, counters)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if phases := snapshotPerfCounters(counters).Phases; phases.DiskCacheHits != 1 || phases.CacheMisses != 0 {
+		t.Fatalf("second start: %d disk hits, %d misses, want the cached runtime", phases.DiskCacheHits, phases.CacheMisses)
+	}
+	if !restored.restored.Valid() {
+		t.Fatal("restored runtime is invalid")
 	}
 }
 

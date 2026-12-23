@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldPermissions>
+        <field>Account.OwnerId</field>
+        <readable>false</readable>
+        <editable>false</editable>
+    </fieldPermissions>
+    <recordTypeVisibilities>
+        <recordType>Account.Nope</recordType>
+        <visible>false</visible>
+    </recordTypeVisibilities>
+
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Dh33</label>
+</PermissionSet>

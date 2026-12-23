@@ -1,0 +1,1 @@
+Integer c=0;while(Limits.getCpuTime()<5){c++;}System.debug('CPU='+Limits.getCpuTime()+' HEAP='+Limits.getHeapSize());

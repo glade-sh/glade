@@ -5,6 +5,14 @@ import (
 	"testing"
 )
 
+// putAccountGrant writes through PutRecord, as all production code does: the
+// grant index follows those writes only.
+func putAccountGrant(org *storage.OrgState, record storage.Record) {
+	state := org.Objects[record.Object]
+	state.PutRecord(record.ID, record)
+	org.Objects[record.Object] = state
+}
+
 func TestStandardProfileAccountFallbackIdentityAndGrants(t *testing.T) {
 	for _, name := range []string{"Work.com Only User", "Minimum Access - Salesforce"} {
 		t.Run(name, func(t *testing.T) {
@@ -35,7 +43,7 @@ func TestStandardProfileAccountFallbackIdentityAndGrants(t *testing.T) {
 			const setID storage.ID = "0PS000000000091"
 			org.Objects["PermissionSet"].Records[setID] = storage.Record{ID: setID, Object: "PermissionSet", Fields: map[string]storage.Value{"IsCustom": storage.BooleanValue(true)}}
 			org.Objects["PermissionSetAssignment"].Records["0Pa000000000091"] = storage.Record{ID: "0Pa000000000091", Object: "PermissionSetAssignment", Fields: map[string]storage.Value{"AssigneeId": storage.IDValue("005000000000091"), "PermissionSetId": storage.IDValue(setID)}}
-			org.Objects["ObjectPermissions"].Records["110000000000091"] = storage.Record{ID: "110000000000091", Object: "ObjectPermissions", Fields: map[string]storage.Value{"ParentId": storage.IDValue(setID), "SObjectType": storage.StringValue("Account"), "PermissionsRead": storage.BooleanValue(true)}}
+			putAccountGrant(&org, storage.Record{ID: "110000000000091", Object: "ObjectPermissions", Fields: map[string]storage.Value{"ParentId": storage.IDValue(setID), "SObjectType": storage.StringValue("Account"), "PermissionsRead": storage.BooleanValue(true)}})
 			if !machine.currentUserObjectPermission("Account", "isAccessible") {
 				t.Error("assigned grant must allow Account")
 			}
@@ -56,7 +64,7 @@ func TestStandardProfileAccountFallbackIdentityAndGrants(t *testing.T) {
 		if !machine.currentUserObjectPermission("Account", "isAccessible") {
 			t.Error("custom profile must retain fallback despite colliding name")
 		}
-		org.Objects["ObjectPermissions"].Records["110000000000091"] = storage.Record{ID: "110000000000091", Object: "ObjectPermissions", Fields: map[string]storage.Value{"ParentId": storage.IDValue(setID), "SObjectType": storage.StringValue("Account"), "PermissionsRead": storage.BooleanValue(true)}}
+		putAccountGrant(&org, storage.Record{ID: "110000000000091", Object: "ObjectPermissions", Fields: map[string]storage.Value{"ParentId": storage.IDValue(setID), "SObjectType": storage.StringValue("Account"), "PermissionsRead": storage.BooleanValue(true)}})
 		if !machine.currentUserObjectPermission("Account", "isAccessible") {
 			t.Error("custom profile grant must allow Account")
 		}

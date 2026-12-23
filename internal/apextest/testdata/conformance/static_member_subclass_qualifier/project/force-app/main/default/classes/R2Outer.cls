@@ -1,0 +1,1 @@
+public virtual class R2Outer { public static String publish = 'outer'; public static String m() { return 'outerM'; } }

@@ -1,0 +1,24 @@
+# WorkCapacityLimit.ServiceTerritoryId from two classes anonymous Apex calls
+
+capture: fix capture request, run 20261220 (review round 4 case)
+apis: 50.0-68.0 (every version)
+routes: anonymous
+org: default Developer scratch org without Work Capacity, deleted after the run
+mode: rename (every class ran as a per-version copy; class_api is the
+version the org reported)
+
+org.tsv holds the 19 rows the capture recorded, unchanged. cases.tsv, the
+anonymous body and classes/ are the probe sources as captured.
+
+Case wc5_relay_called_band: anonymous Apex calls the without sharing classes
+Wc5RelayAt55 and Wc5RelayAt57. Each class gets the WorkCapacityLimit token
+from the global describe, puts and gets ServiceTerritoryId on a
+newSObject() row, and runs a dynamic query ordered by the field.
+
+The request asked for the classes at fixed API 55.0 and 57.0 (their meta
+files). The capture rewrote every class meta apiVersion to the case API, so
+class_api equals api in every row: these rows show same-API chains only.
+They do not show anonymous Apex calling a class saved at another API.
+
+50-54: the token is null (object absent). 55-68: put, get and the ordered
+query succeed in both classes.

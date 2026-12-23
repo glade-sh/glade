@@ -1,0 +1,27 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest methods, default list insert
+The supplied Salesforce results contain no capture timestamp.
+
+Each probe inserts operating hours and a territory with IsActive unset.
+Each member omits ServiceResourceId. Each probe joins every variant as
+label:index=DmlType/fields and asserts one expected string. A pass confirms
+that string. A failed assertion records the string Salesforce returned.
+
+MemberCoordinateBounds writes latitude -95, longitude 181 and -181,
+latitude 95 alone, longitude 200 alone, and latitude 90.000001.
+MemberTypeValueSet writes TerritoryType P, R, S, p, Primary and Secondary.
+MemberOtherFieldErrors writes GeocodeAccuracy 'Bogus', then a User id to
+TravelModeId. It records travel:NOFIELD if the field does not exist.
+MemberSeveralFieldErrors combines two field errors in one row: coordinates
+and type, type and operating hours, coordinates and operating hours,
+coordinates and an end date before the start.
+MemberFieldErrorLaterRow inserts a plain row then a bad-coordinate row, and
+a type error, a coordinate error and a plain row.
+MemberFieldErrorOrigin runs with sharing. It inserts a bad-coordinate row,
+then two rows whose territory the API 68 before-save flow
+SetMemberTerritory copies from City: one with bad coordinates and one with
+TerritoryType 'Unknown'.
+
+No Apex trigger is deployed.

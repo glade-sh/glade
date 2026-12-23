@@ -1,0 +1,6 @@
+public class SoD41 {
+  public static void run() {
+    Account a; Integer i; String s;
+    List<SObject> r = [SELECT Id, Nope__c FROM Account a];
+  }
+}

@@ -1,0 +1,794 @@
+id	api	compiled	message	line	column
+UaSAbstract	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAbstract	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAbstract	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAbstract	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAbstract	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAbstract	55.0	true			
+UaSAbstract	56.0	true			
+UaSAbstract	57.0	true			
+UaSAbstract	58.0	true			
+UaSAbstract	59.0	true			
+UaSAbstract	60.0	true			
+UaSAbstract	61.0	true			
+UaSAbstract	62.0	true			
+UaSAbstract	63.0	true			
+UaSAbstract	64.0	true			
+UaSAbstract	65.0	true			
+UaSAbstract	66.0	true			
+UaSAbstract	67.0	true			
+UaSAbstract	68.0	true			
+UaSAccount	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAccount	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAccount	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAccount	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAccount	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSAccount	55.0	true			
+UaSAccount	56.0	true			
+UaSAccount	57.0	true			
+UaSAccount	58.0	true			
+UaSAccount	59.0	true			
+UaSAccount	60.0	true			
+UaSAccount	61.0	true			
+UaSAccount	62.0	true			
+UaSAccount	63.0	true			
+UaSAccount	64.0	true			
+UaSAccount	65.0	true			
+UaSAccount	66.0	true			
+UaSAccount	67.0	true			
+UaSAccount	68.0	true			
+UaSBadBoth	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	32
+UaSBadBoth	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	32
+UaSBadBoth	55.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	32
+UaSBadBoth	62.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	32
+UaSBadBoth	68.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	32
+UaSBadCache	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	30
+UaSBadCache	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	30
+UaSBadCache	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	30
+UaSBadCache	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	30
+UaSBadCache	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	30
+UaSBadCache	55.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	56.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	57.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	58.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	59.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	60.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	61.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	62.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	63.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	64.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	65.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	66.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	67.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadCache	68.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	30
+UaSBadScope	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSBadScope	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSBadScope	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSBadScope	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSBadScope	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSBadScope	55.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	56.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	57.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	58.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	59.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	60.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	61.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	62.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	63.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	64.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	65.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	66.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	67.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScope	68.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	31
+UaSBadScopeOnly	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSBadScopeOnly	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSBadScopeOnly	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSBadScopeOnly	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSBadScopeOnly	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSBadScopeOnly	55.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	56.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	57.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	58.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	59.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	60.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	61.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	62.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	63.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	64.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	65.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	66.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	67.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSBadScopeOnly	68.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSCacheBadOnly	50.0	true			
+UaSCacheBadOnly	54.0	true			
+UaSCacheBadOnly	55.0	true			
+UaSCacheBadOnly	62.0	true			
+UaSCacheBadOnly	68.0	true			
+UaSCacheFalse	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	32
+UaSCacheFalse	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	32
+UaSCacheFalse	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	32
+UaSCacheFalse	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	32
+UaSCacheFalse	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	32
+UaSCacheFalse	55.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	56.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	57.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	58.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	59.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	60.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	61.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	62.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	63.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	64.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	65.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	66.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	67.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheFalse	68.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	32
+UaSCacheStr	50.0	true			
+UaSCacheStr	54.0	true			
+UaSCacheStr	55.0	true			
+UaSCacheStr	62.0	true			
+UaSCacheStr	68.0	true			
+UaSCacheStrScope	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	33
+UaSCacheStrScope	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	33
+UaSCacheStrScope	55.0	true			
+UaSCacheStrScope	62.0	true			
+UaSCacheStrScope	68.0	true			
+UaSClassAnn	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSClassAnn	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSClassAnn	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSClassAnn	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSClassAnn	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSClassAnn	55.0	true			
+UaSClassAnn	56.0	true			
+UaSClassAnn	57.0	true			
+UaSClassAnn	58.0	true			
+UaSClassAnn	59.0	true			
+UaSClassAnn	60.0	true			
+UaSClassAnn	61.0	true			
+UaSClassAnn	62.0	true			
+UaSClassAnn	63.0	true			
+UaSClassAnn	64.0	true			
+UaSClassAnn	65.0	true			
+UaSClassAnn	66.0	true			
+UaSClassAnn	67.0	true			
+UaSClassAnn	68.0	true			
+UaSContBad	50.0	true			
+UaSContBad	54.0	true			
+UaSContBad	55.0	true			
+UaSContBad	62.0	true			
+UaSContBad	68.0	true			
+UaSContOnly	50.0	true			
+UaSContOnly	54.0	true			
+UaSContOnly	55.0	true			
+UaSContOnly	62.0	true			
+UaSContOnly	68.0	true			
+UaSContScope	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	34
+UaSContScope	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	34
+UaSContScope	55.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	34
+UaSContScope	62.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	34
+UaSContScope	68.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	34
+UaSContinuation	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	49
+UaSContinuation	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	49
+UaSContinuation	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	49
+UaSContinuation	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	49
+UaSContinuation	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	49
+UaSContinuation	55.0	true			
+UaSContinuation	56.0	true			
+UaSContinuation	57.0	true			
+UaSContinuation	58.0	true			
+UaSContinuation	59.0	true			
+UaSContinuation	60.0	true			
+UaSContinuation	61.0	true			
+UaSContinuation	62.0	true			
+UaSContinuation	63.0	true			
+UaSContinuation	64.0	true			
+UaSContinuation	65.0	true			
+UaSContinuation	66.0	true			
+UaSContinuation	67.0	true			
+UaSContinuation	68.0	true			
+UaSDupCache	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	46
+UaSDupCache	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	46
+UaSDupCache	55.0	true			
+UaSDupCache	62.0	true			
+UaSDupCache	68.0	true			
+UaSField	50.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	51.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	52.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	53.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	54.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	55.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	56.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	57.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	58.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	59.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	60.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	61.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	62.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	63.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	64.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	65.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	66.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	67.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSField	68.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on fields	3	17
+UaSFieldBad	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSFieldBad	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSFieldBad	55.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSFieldBad	62.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSFieldBad	68.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	16
+UaSFieldCont	50.0	false	Annotation property, continuation on AuraEnabled, is not allowed on fields	3	17
+UaSFieldCont	54.0	false	Annotation property, continuation on AuraEnabled, is not allowed on fields	3	17
+UaSFieldCont	55.0	false	Annotation property, continuation on AuraEnabled, is not allowed on fields	3	17
+UaSFieldCont	62.0	false	Annotation property, continuation on AuraEnabled, is not allowed on fields	3	17
+UaSFieldCont	68.0	false	Annotation property, continuation on AuraEnabled, is not allowed on fields	3	17
+UaSFieldPriv	50.0	false	AuraEnabled fields require at least one of the following global, public	3	18
+UaSFieldPriv	54.0	false	AuraEnabled fields require at least one of the following global, public	3	18
+UaSFieldPriv	55.0	false	AuraEnabled fields require at least one of the following global, public	3	18
+UaSFieldPriv	62.0	false	AuraEnabled fields require at least one of the following global, public	3	18
+UaSFieldPriv	68.0	false	AuraEnabled fields require at least one of the following global, public	3	18
+UaSFieldScope	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSFieldScope	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSFieldScope	55.0	false	Annotation property, scope on AuraEnabled, is not allowed on fields	3	17
+UaSFieldScope	62.0	false	Annotation property, scope on AuraEnabled, is not allowed on fields	3	17
+UaSFieldScope	68.0	false	Annotation property, scope on AuraEnabled, is not allowed on fields	3	17
+UaSFieldUnk	50.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSFieldUnk	54.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSFieldUnk	55.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSFieldUnk	62.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSFieldUnk	68.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSGetInst	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSGetInst	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSGetInst	55.0	true			
+UaSGetInst	62.0	true			
+UaSGetInst	68.0	true			
+UaSGlobal	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSGlobal	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSGlobal	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSGlobal	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSGlobal	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSGlobal	55.0	true			
+UaSGlobal	56.0	true			
+UaSGlobal	57.0	true			
+UaSGlobal	58.0	true			
+UaSGlobal	59.0	true			
+UaSGlobal	60.0	true			
+UaSGlobal	61.0	true			
+UaSGlobal	62.0	true			
+UaSGlobal	63.0	true			
+UaSGlobal	64.0	true			
+UaSGlobal	65.0	true			
+UaSGlobal	66.0	true			
+UaSGlobal	67.0	true			
+UaSGlobal	68.0	true			
+UaSInnGet	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	33
+UaSInnGet	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	33
+UaSInnGet	55.0	true			
+UaSInnGet	62.0	true			
+UaSInnGet	68.0	true			
+UaSInnPlain	50.0	true			
+UaSInnPlain	54.0	true			
+UaSInnPlain	55.0	true			
+UaSInnPlain	62.0	true			
+UaSInnPlain	68.0	true			
+UaSInstCache	50.0	true			
+UaSInstCache	54.0	true			
+UaSInstCache	55.0	true			
+UaSInstCache	62.0	true			
+UaSInstCache	68.0	true			
+UaSInstance	50.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	51.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	52.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	53.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	54.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	55.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	56.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	57.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	58.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	59.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	60.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	61.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	62.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	63.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	64.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	65.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	66.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	67.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSInstance	68.0	false	Non static AuraEnabled methods must be named with a prefix 'get'	3	17
+UaSNoAccess	50.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	51.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	52.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	53.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	54.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	55.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	56.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	57.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	58.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	59.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	60.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	61.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	62.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	63.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	64.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	65.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	66.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	67.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSNoAccess	68.0	false	AuraEnabled methods require at least one of the following global, public	3	17
+UaSParam	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSParam	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSParam	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSParam	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSParam	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSParam	55.0	true			
+UaSParam	56.0	true			
+UaSParam	57.0	true			
+UaSParam	58.0	true			
+UaSParam	59.0	true			
+UaSParam	60.0	true			
+UaSParam	61.0	true			
+UaSParam	62.0	true			
+UaSParam	63.0	true			
+UaSParam	64.0	true			
+UaSParam	65.0	true			
+UaSParam	66.0	true			
+UaSParam	67.0	true			
+UaSParam	68.0	true			
+UaSPrivUnk	50.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivUnk	54.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivUnk	55.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivUnk	62.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivUnk	68.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	50.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	51.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	52.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	53.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	54.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	55.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	56.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	57.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	58.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	59.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	60.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	61.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	62.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	63.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	64.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	65.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	66.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	67.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSPrivate	68.0	false	AuraEnabled methods require at least one of the following global, public	3	25
+UaSProp	50.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	51.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	52.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	53.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	54.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	55.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	56.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	57.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	58.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	59.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	60.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	61.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	62.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	63.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	64.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	65.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	66.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	67.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSProp	68.0	false	Annotation property, cacheable on AuraEnabled, is not allowed on properties	3	17
+UaSPropScope	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSPropScope	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSPropScope	55.0	false	Annotation property, scope on AuraEnabled, is not allowed on properties	3	17
+UaSPropScope	62.0	false	Annotation property, scope on AuraEnabled, is not allowed on properties	3	17
+UaSPropScope	68.0	false	Annotation property, scope on AuraEnabled, is not allowed on properties	3	17
+UaSScopeBool	50.0	false	Invalid value for property scope expected type String	2	31
+UaSScopeBool	54.0	false	Invalid value for property scope expected type String	2	31
+UaSScopeBool	55.0	false	Invalid value for property scope expected type String	2	31
+UaSScopeBool	62.0	false	Invalid value for property scope expected type String	2	31
+UaSScopeBool	68.0	false	Invalid value for property scope expected type String	2	31
+UaSScopeEmpty	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSScopeEmpty	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSScopeEmpty	55.0	false	Annotation property, scope on AuraEnabled, unknown value:	2	31
+UaSScopeEmpty	62.0	false	Annotation property, scope on AuraEnabled, unknown value:	2	31
+UaSScopeEmpty	68.0	false	Annotation property, scope on AuraEnabled, unknown value:	2	31
+UaSScopeFirst	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeFirst	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeFirst	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeFirst	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeFirst	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeFirst	55.0	true			
+UaSScopeFirst	56.0	true			
+UaSScopeFirst	57.0	true			
+UaSScopeFirst	58.0	true			
+UaSScopeFirst	59.0	true			
+UaSScopeFirst	60.0	true			
+UaSScopeFirst	61.0	true			
+UaSScopeFirst	62.0	true			
+UaSScopeFirst	63.0	true			
+UaSScopeFirst	64.0	true			
+UaSScopeFirst	65.0	true			
+UaSScopeFirst	66.0	true			
+UaSScopeFirst	67.0	true			
+UaSScopeFirst	68.0	true			
+UaSScopeOnly	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeOnly	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeOnly	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeOnly	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeOnly	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	16
+UaSScopeOnly	55.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	56.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	57.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	58.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	59.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	60.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	61.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	62.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	63.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	64.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	65.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	66.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	67.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSScopeOnly	68.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	16
+UaSTestParam	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestParam	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestParam	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestParam	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestParam	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestParam	55.0	true			
+UaSTestParam	56.0	true			
+UaSTestParam	57.0	true			
+UaSTestParam	58.0	true			
+UaSTestParam	59.0	true			
+UaSTestParam	60.0	true			
+UaSTestParam	61.0	true			
+UaSTestParam	62.0	true			
+UaSTestParam	63.0	true			
+UaSTestParam	64.0	true			
+UaSTestParam	65.0	true			
+UaSTestParam	66.0	true			
+UaSTestParam	67.0	true			
+UaSTestParam	68.0	true			
+UaSTestVoid	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestVoid	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestVoid	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestVoid	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestVoid	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	3	31
+UaSTestVoid	55.0	true			
+UaSTestVoid	56.0	true			
+UaSTestVoid	57.0	true			
+UaSTestVoid	58.0	true			
+UaSTestVoid	59.0	true			
+UaSTestVoid	60.0	true			
+UaSTestVoid	61.0	true			
+UaSTestVoid	62.0	true			
+UaSTestVoid	63.0	true			
+UaSTestVoid	64.0	true			
+UaSTestVoid	65.0	true			
+UaSTestVoid	66.0	true			
+UaSTestVoid	67.0	true			
+UaSTestVoid	68.0	true			
+UaSTwo	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSTwo	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSTwo	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSTwo	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSTwo	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSTwo	55.0	true			
+UaSTwo	56.0	true			
+UaSTwo	57.0	true			
+UaSTwo	58.0	true			
+UaSTwo	59.0	true			
+UaSTwo	60.0	true			
+UaSTwo	61.0	true			
+UaSTwo	62.0	true			
+UaSTwo	63.0	true			
+UaSTwo	64.0	true			
+UaSTwo	65.0	true			
+UaSTwo	66.0	true			
+UaSTwo	67.0	true			
+UaSTwo	68.0	true			
+UaSUnkOnly	50.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnkOnly	54.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnkOnly	55.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnkOnly	62.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnkOnly	68.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknown	50.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	51.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	52.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	53.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	54.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	55.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	56.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	57.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	58.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	59.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	60.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	61.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	62.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	63.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	64.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	65.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	66.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	67.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknown	68.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	46
+UaSUnknownFirst	50.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	51.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	52.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	53.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	54.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	55.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	56.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	57.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	58.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	59.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	60.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	61.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	62.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	63.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	64.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	65.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	66.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	67.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUnknownFirst	68.0	false	No such property, foo, defined on this annotation: AuraEnabled	2	16
+UaSUpperName	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperName	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperName	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperName	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperName	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperName	55.0	true			
+UaSUpperName	56.0	true			
+UaSUpperName	57.0	true			
+UaSUpperName	58.0	true			
+UaSUpperName	59.0	true			
+UaSUpperName	60.0	true			
+UaSUpperName	61.0	true			
+UaSUpperName	62.0	true			
+UaSUpperName	63.0	true			
+UaSUpperName	64.0	true			
+UaSUpperName	65.0	true			
+UaSUpperName	66.0	true			
+UaSUpperName	67.0	true			
+UaSUpperName	68.0	true			
+UaSUpperValue	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperValue	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperValue	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperValue	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperValue	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSUpperValue	55.0	true			
+UaSUpperValue	56.0	true			
+UaSUpperValue	57.0	true			
+UaSUpperValue	58.0	true			
+UaSUpperValue	59.0	true			
+UaSUpperValue	60.0	true			
+UaSUpperValue	61.0	true			
+UaSUpperValue	62.0	true			
+UaSUpperValue	63.0	true			
+UaSUpperValue	64.0	true			
+UaSUpperValue	65.0	true			
+UaSUpperValue	66.0	true			
+UaSUpperValue	67.0	true			
+UaSUpperValue	68.0	true			
+UaSVoid	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSVoid	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSVoid	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSVoid	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSVoid	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSVoid	55.0	true			
+UaSVoid	56.0	true			
+UaSVoid	57.0	true			
+UaSVoid	58.0	true			
+UaSVoid	59.0	true			
+UaSVoid	60.0	true			
+UaSVoid	61.0	true			
+UaSVoid	62.0	true			
+UaSVoid	63.0	true			
+UaSVoid	64.0	true			
+UaSVoid	65.0	true			
+UaSVoid	66.0	true			
+UaSVoid	67.0	true			
+UaSVoid	68.0	true			
+UaSWithout	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSWithout	51.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSWithout	52.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSWithout	53.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSWithout	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaSWithout	55.0	true			
+UaSWithout	56.0	true			
+UaSWithout	57.0	true			
+UaSWithout	58.0	true			
+UaSWithout	59.0	true			
+UaSWithout	60.0	true			
+UaSWithout	61.0	true			
+UaSWithout	62.0	true			
+UaSWithout	63.0	true			
+UaSWithout	64.0	true			
+UaSWithout	65.0	true			
+UaSWithout	66.0	true			
+UaSWithout	67.0	true			
+UaSWithout	68.0	true			
+UaTCacheDec	50.0	false	Unexpected token '@'.	2	3
+UaTCacheDec	54.0	false	Unexpected token '@'.	2	3
+UaTCacheDec	55.0	false	Unexpected token '@'.	2	3
+UaTCacheDec	62.0	false	Unexpected token '@'.	2	3
+UaTCacheDec	68.0	false	Unexpected token '@'.	2	3
+UaTCacheFT	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	47
+UaTCacheFT	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	47
+UaTCacheFT	55.0	true			
+UaTCacheFT	62.0	true			
+UaTCacheFT	68.0	true			
+UaTCacheInt	50.0	false	Unexpected token '@'.	2	3
+UaTCacheInt	54.0	false	Unexpected token '@'.	2	3
+UaTCacheInt	55.0	false	Unexpected token '@'.	2	3
+UaTCacheInt	62.0	false	Unexpected token '@'.	2	3
+UaTCacheInt	68.0	false	Unexpected token '@'.	2	3
+UaTCacheName	50.0	false	Unexpected token '@'.	2	3
+UaTCacheName	54.0	false	Unexpected token '@'.	2	3
+UaTCacheName	55.0	false	Unexpected token '@'.	2	3
+UaTCacheName	62.0	false	Unexpected token '@'.	2	3
+UaTCacheName	68.0	false	Unexpected token '@'.	2	3
+UaTCacheNeg	50.0	false	Unexpected token '@'.	2	3
+UaTCacheNeg	54.0	false	Unexpected token '@'.	2	3
+UaTCacheNeg	55.0	false	Unexpected token '@'.	2	3
+UaTCacheNeg	62.0	false	Unexpected token '@'.	2	3
+UaTCacheNeg	68.0	false	Unexpected token '@'.	2	3
+UaTCacheNull	50.0	false	Unexpected token '@'.	2	3
+UaTCacheNull	54.0	false	Unexpected token '@'.	2	3
+UaTCacheNull	55.0	false	Unexpected token '@'.	2	3
+UaTCacheNull	62.0	false	Unexpected token '@'.	2	3
+UaTCacheNull	68.0	false	Unexpected token '@'.	2	3
+UaTCacheTF	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	47
+UaTCacheTF	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	47
+UaTCacheTF	55.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	47
+UaTCacheTF	62.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	47
+UaTCacheTF	68.0	false	Invalid combination of values for properties cacheable and scope on AuraEnabled	2	47
+UaTCacheUp	50.0	true			
+UaTCacheUp	54.0	true			
+UaTCacheUp	55.0	true			
+UaTCacheUp	62.0	true			
+UaTCacheUp	68.0	true			
+UaTContInt	50.0	false	Unexpected token '@'.	2	3
+UaTContInt	54.0	false	Unexpected token '@'.	2	3
+UaTContInt	55.0	false	Unexpected token '@'.	2	3
+UaTContInt	62.0	false	Unexpected token '@'.	2	3
+UaTContInt	68.0	false	Unexpected token '@'.	2	3
+UaTFieldInt	50.0	false	Unexpected token '@'.	2	3
+UaTFieldInt	54.0	false	Unexpected token '@'.	2	3
+UaTFieldInt	55.0	false	Unexpected token '@'.	2	3
+UaTFieldInt	62.0	false	Unexpected token '@'.	2	3
+UaTFieldInt	68.0	false	Unexpected token '@'.	2	3
+UaTIface	50.0	false	Expecting '}' but was: '@'	2	3
+UaTIface	54.0	false	Expecting '}' but was: '@'	2	3
+UaTIface	55.0	false	Expecting '}' but was: '@'	2	3
+UaTIface	62.0	false	Expecting '}' but was: '@'	2	3
+UaTIface	68.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceGlob	50.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceGlob	54.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceGlob	55.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceGlob	62.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceGlob	68.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceNoGet	50.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceNoGet	54.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceNoGet	55.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceNoGet	62.0	false	Expecting '}' but was: '@'	2	3
+UaTIfaceNoGet	68.0	false	Expecting '}' but was: '@'	2	3
+UaTNoSuchInt	50.0	false	Unexpected token '@'.	2	3
+UaTNoSuchInt	54.0	false	Unexpected token '@'.	2	3
+UaTNoSuchInt	55.0	false	Unexpected token '@'.	2	3
+UaTNoSuchInt	62.0	false	Unexpected token '@'.	2	3
+UaTNoSuchInt	68.0	false	Unexpected token '@'.	2	3
+UaTPropNull	50.0	false	Unexpected token '@'.	2	3
+UaTPropNull	54.0	false	Unexpected token '@'.	2	3
+UaTPropNull	55.0	false	Unexpected token '@'.	2	3
+UaTPropNull	62.0	false	Unexpected token '@'.	2	3
+UaTPropNull	68.0	false	Unexpected token '@'.	2	3
+UaTScopeGS	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	46
+UaTScopeGS	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	46
+UaTScopeGS	55.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	46
+UaTScopeGS	62.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	46
+UaTScopeGS	68.0	false	Annotation property, scope on AuraEnabled, unknown value: session	2	46
+UaTScopeInt	50.0	false	Unexpected token '@'.	2	3
+UaTScopeInt	54.0	false	Unexpected token '@'.	2	3
+UaTScopeInt	55.0	false	Unexpected token '@'.	2	3
+UaTScopeInt	62.0	false	Unexpected token '@'.	2	3
+UaTScopeInt	68.0	false	Unexpected token '@'.	2	3
+UaTScopeNull	50.0	false	Unexpected token '@'.	2	3
+UaTScopeNull	54.0	false	Unexpected token '@'.	2	3
+UaTScopeNull	55.0	false	Unexpected token '@'.	2	3
+UaTScopeNull	62.0	false	Unexpected token '@'.	2	3
+UaTScopeNull	68.0	false	Unexpected token '@'.	2	3
+UaTScopeSG	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	47
+UaTScopeSG	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	47
+UaTScopeSG	55.0	true			
+UaTScopeSG	62.0	true			
+UaTScopeSG	68.0	true			
+UaTWeb	50.0	true			
+UaTWeb	54.0	true			
+UaTWeb	55.0	true			
+UaTWeb	62.0	true			
+UaTWeb	68.0	true			
+UaTWebScope	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaTWebScope	54.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaTWebScope	55.0	true			
+UaTWebScope	62.0	true			
+UaTWebScope	68.0	true			
+UaVAccBody	50.0	false	Unexpected token '@'.	2	21
+UaVAccBody	55.0	false	Unexpected token '@'.	2	21
+UaVAccBody	62.0	false	Unexpected token '@'.	2	21
+UaVAccBody	68.0	false	Unexpected token '@'.	2	21
+UaVAccDep	50.0	false	Unexpected token '@'.	2	21
+UaVAccDep	55.0	false	Unexpected token '@'.	2	21
+UaVAccDep	62.0	false	Unexpected token '@'.	2	21
+UaVAccDep	68.0	false	Unexpected token '@'.	2	21
+UaVAccFoo	50.0	false	Unexpected token '@'.	2	21
+UaVAccFoo	55.0	false	Unexpected token '@'.	2	21
+UaVAccFoo	62.0	false	Unexpected token '@'.	2	21
+UaVAccFoo	68.0	false	Unexpected token '@'.	2	21
+UaVAccInt	50.0	false	Unexpected token '@'.	2	21
+UaVAccInt	55.0	false	Unexpected token '@'.	2	21
+UaVAccInt	62.0	false	Unexpected token '@'.	2	21
+UaVAccInt	68.0	false	Unexpected token '@'.	2	21
+UaVAccPlain	50.0	false	Unexpected token '@'.	2	21
+UaVAccPlain	55.0	false	Unexpected token '@'.	2	21
+UaVAccPlain	62.0	false	Unexpected token '@'.	2	21
+UaVAccPlain	68.0	false	Unexpected token '@'.	2	21
+UaVAccPriv	50.0	true			
+UaVAccPriv	55.0	true			
+UaVAccPriv	62.0	true			
+UaVAccPriv	68.0	true			
+UaVAccScope	50.0	false	Unexpected token '@'.	2	21
+UaVAccScope	55.0	false	Unexpected token '@'.	2	21
+UaVAccScope	62.0	false	Unexpected token '@'.	2	21
+UaVAccScope	68.0	false	Unexpected token '@'.	2	21
+UaVAccSet	50.0	false	Missing '}' at '@'	2	26
+UaVAccSet	55.0	false	Missing '}' at '@'	2	26
+UaVAccSet	62.0	false	Missing '}' at '@'	2	26
+UaVAccSet	68.0	false	Missing '}' at '@'	2	26
+UaVAccStr	50.0	false	Unexpected token '@'.	2	21
+UaVAccStr	55.0	false	Unexpected token '@'.	2	21
+UaVAccStr	62.0	false	Unexpected token '@'.	2	21
+UaVAccStr	68.0	false	Unexpected token '@'.	2	21
+UaVAccTrue	50.0	false	Unexpected token '@'.	2	21
+UaVAccTrue	55.0	false	Unexpected token '@'.	2	21
+UaVAccTrue	62.0	false	Unexpected token '@'.	2	21
+UaVAccTrue	68.0	false	Unexpected token '@'.	2	21
+UaVAccVis	50.0	false	Unexpected token '@'.	2	21
+UaVAccVis	55.0	false	Unexpected token '@'.	2	21
+UaVAccVis	62.0	false	Unexpected token '@'.	2	21
+UaVAccVis	68.0	false	Unexpected token '@'.	2	21
+UaVComBlk	50.0	true			
+UaVComBlk	55.0	true			
+UaVComBlk	62.0	true			
+UaVComBlk	68.0	true			
+UaVComLine	50.0	true			
+UaVComLine	55.0	true			
+UaVComLine	62.0	true			
+UaVComLine	68.0	true			
+UaVComMid	50.0	true			
+UaVComMid	55.0	true			
+UaVComMid	62.0	true			
+UaVComMid	68.0	true			
+UaVComOnly	50.0	true			
+UaVComOnly	55.0	true			
+UaVComOnly	62.0	true			
+UaVComOnly	68.0	true			
+UaVComPre	50.0	true			
+UaVComPre	55.0	true			
+UaVComPre	62.0	true			
+UaVComPre	68.0	true			
+UaVComStr	50.0	false	Annotation property, scope on AuraEnabled, must be in version 55 or higher	2	31
+UaVComStr	55.0	true			
+UaVComStr	62.0	true			
+UaVComStr	68.0	true			
+UaWBoth	50.0	false	Unexpected token '@'.	2	21
+UaWBoth	68.0	false	Unexpected token '@'.	2	21
+UaWSupBody	50.0	false	Missing '}' at '@'	2	41
+UaWSupBody	68.0	false	Missing '}' at '@'	2	41
+UaWUnk	50.0	false	Missing '}' at '@'	2	26
+UaWUnk	68.0	false	Missing '}' at '@'	2	26
+UaWVisAfter	50.0	false	Expecting 'SET' but was: '@'	2	34
+UaWVisAfter	68.0	false	Expecting 'SET' but was: '@'	2	34
+UaWVisOnly	50.0	false	Unexpected token '@'.	2	21
+UaWVisOnly	68.0	false	Unexpected token '@'.	2	21
+UaWVisSet	50.0	false	Missing '}' at '@'	2	26
+UaWVisSet	68.0	false	Missing '}' at '@'	2	26
+UaWVisSetNl	50.0	false	Missing '}' at '@'	4	5
+UaWVisSetNl	68.0	false	Missing '}' at '@'	4	5
+UaWVisStat	50.0	false	Missing '}' at '@'	2	49
+UaWVisStat	68.0	false	Missing '}' at '@'	2	49

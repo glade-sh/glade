@@ -1,0 +1,27 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Supplied: 2026-12-18
+Observed outcomes: org.tsv
+
+The supplied Salesforce results cover six isolated saved Apex tests at each
+source API. All 18 methods passed their assertions. Every class runs one
+inspectResult method; no trigger ran and no custom metadata was deployed.
+
+MapTaskBind binds a Task record to Id through Database.queryWithBinds with
+AccessLevel.SYSTEM_MODE. TaskWithoutParent binds a Task record that has no
+What parent through Database.query WITH SYSTEM_MODE. Both observe
+"System.QueryException: Invalid bind expression type of Task for column of
+type Id".
+
+MapTimeZone (queryWithBinds, AccessLevel.SYSTEM_MODE) and ModifiedZone
+(Database.query WITH SYSTEM_MODE) select FORMAT(convertTimezone(CreatedDate))
+and FORMAT(convertTimezone(LastModifiedDate)) beside a TYPEOF What column. Both
+observe "System.QueryException: Invalid aggregate function: convertTimezone".
+
+SharedTaskKeys runs the TYPEOF query in a with sharing test class.
+FutureTaskKeys runs it inside an @future method drained at Test.stopTest().
+Both observe populated-map keys "Id,WhatId,What".
+
+The replay uses the captured Apex sources as saved classes. In cases.tsv
+the file column names the class and the api column lists the class versions.

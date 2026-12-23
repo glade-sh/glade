@@ -1,0 +1,1 @@
+{"edition": "Developer", "features": ["ProductsAndSchedules"], "settings": {"productSettings": {"enableQuantitySchedule": true, "enableRevenueSchedule": true}}}

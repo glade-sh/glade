@@ -1,0 +1,3 @@
+id	route	file	api
+lookupnullistest	istest	BindingProbeTest	50.0 54.0 58.0 61.0 64.0 66.0 68.0
+lookupnullanon	anonymous	LookupNullAnonProbe.apex	50.0 54.0 58.0 61.0 64.0 66.0 68.0

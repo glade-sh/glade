@@ -2,6 +2,7 @@ package dml
 
 import (
 	"errors"
+	"sort"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -22,9 +23,21 @@ func (e *flowCreateReferenceTypeError) Error() string {
 }
 
 // flowCreateReferenceTypeCheck validates the Id-shaped lookup values a Create
-// Records element assigns. It returns nil for values it cannot classify.
+// Records element assigns. It returns nil for values it cannot classify. With
+// several bad lookups it reports the first by field name, so one input always
+// gives one result: OperatingHoursId precedes TravelModeId.
+// After-save Create Records reports Account ID before ReportsToId in either
+// assignment order.
+// NATIVE territory-type-lookup-pair internal/apextest/testdata/conformance/saved_territory_member_type_precedence/org.tsv:5-7 istest 62,67,68.
+// NATIVE flow-create-lookup-order internal/apextest/testdata/conformance/flow_create_lookup_order/org.tsv:2-4 istest 62,67,68.
 func (e *Engine) flowCreateReferenceTypeCheck(target storage.ObjectDefinition, record storage.Record) error {
-	for name, field := range target.Fields {
+	names := make([]string, 0, len(target.Fields))
+	for name := range target.Fields {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		field := target.Fields[name]
 		if field.Type != storage.FieldReference || len(field.ReferenceTo) == 0 {
 			continue
 		}
@@ -96,6 +109,19 @@ func (e *flowCoreRecordCreateFailure) Unwrap() error { return e.cause }
 func flowCoreRecordCreateTriggerError(rule storage.FlowRule, typed *flowCreateReferenceTypeError) error {
 	message := "We can't save this record because the “" + rule.Name + "” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: This error occurred when the flow tried to create records: " + typed.code + ": " + typed.label + ": id value of incorrect type: " + typed.value + ". You can look up ExceptionCode values in the SOAP API Developer Guide. Error ID: 0-0 (0)"
 	return &flowCoreRecordCreateFailure{cause: dmlErrorf(typed.code, nil, "%s", message)}
+}
+
+// flowUniqueUpdateFailure wraps the duplicate value a flow gave its own
+// triggering record in the process failure of that flow.
+//
+// NATIVE internal/apextest/testdata/conformance/recordset_filter_criteria/org.tsv L2Bf.flow
+func flowUniqueUpdateFailure(rule storage.FlowRule, err error) error {
+	row := resultFromError("", err)
+	if row.StatusCode != "DUPLICATE_VALUE" {
+		return err
+	}
+	message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+processUpdateDetail(row))
+	return &flowCoreRecordCreateFailure{cause: dmlErrorf(row.StatusCode, nil, "%s", message), saved: true}
 }
 
 // FlowRecordCreateFailureResult exposes the captured Create Records type

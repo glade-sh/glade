@@ -1,0 +1,115 @@
+[
+ {
+  "id": "UcArg",
+  "source": "@IsTest\nprivate class UcArg {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; l.add(x++); l[0] = l[1]; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcAsgIdx",
+  "source": "@IsTest\nprivate class UcAsgIdx {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; Integer i = 0; l[i++] = 7; x = i; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcBinary",
+  "source": "@IsTest\nprivate class UcBinary {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; x = x++ + ++x; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcComment",
+  "source": "@IsTest\nprivate class UcComment {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; ++/*c*/l[0]; -- // c\n o[0].v; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcCompound",
+  "source": "@IsTest\nprivate class UcCompound {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; x += x++; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcConcat",
+  "source": "@IsTest\nprivate class UcConcat {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; String s = '' + x++; l[0] = Integer.valueOf(s); System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcCtor",
+  "source": "@IsTest\nprivate class UcCtor {\n    public class V { public Integer v = 5; }\n    public class K { public String s; public Integer f = 5; public final Integer g; public K() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; ++l[0]; l[0]++; --o[0].v; --o[0].v; x++; ++x;  f++; ++this.f; s = 'OUT:' + l[0] + ':' + o[0].v + ':' + x + ':' + f; } public K(Integer p) { g = p; g++; s = 'OUT:' + g; } }\n    @IsTest static void tCtor() { System.assert(false, new K().s); }\n    @IsTest static void tFinal() { System.assert(false, new K(5).s); }\n}\n"
+ },
+ {
+  "id": "UcCtorUse",
+  "source": "@IsTest\nprivate class UcCtorUse {\n    public class K { public Integer r; public Integer q; public K(Integer p) { r = p++; q = --p; } }\n    @IsTest static void t() { K k = new K(5); System.assert(false, 'OUT:' + k.r + ':' + k.q); }\n}\n"
+ },
+ {
+  "id": "UcForCond",
+  "source": "@IsTest\nprivate class UcForCond {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; for (Integer i = 0; x++ < 8; i++) { l[0]++; } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcForField",
+  "source": "@IsTest\nprivate class UcForField {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; for (Integer i = 0; o[0].v < 8; ++o[0].v) { i++; } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcForFieldPost",
+  "source": "@IsTest\nprivate class UcForFieldPost {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; for (Integer i = 0; o[0].v < 8; o[0].v++) { i++; } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcForInit",
+  "source": "@IsTest\nprivate class UcForInit {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; for (Integer i = x++; i < 8; i++) { x++; } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcForPost",
+  "source": "@IsTest\nprivate class UcForPost {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; for (Integer i = 0; l[0] < 8; l[0]++) { i++; } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcForPre",
+  "source": "@IsTest\nprivate class UcForPre {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; for (Integer i = 0; l[0] < 8; ++l[0]) { i++; } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcGetter",
+  "source": "@IsTest\nprivate class UcGetter {\n    public class V { public Integer v = 5; }\n    public class K { public String s { get { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; ++l[0]; l[0]++; --o[0].v; --o[0].v; x++; ++x;  return 'OUT:' + l[0] + ':' + o[0].v + ':' + x; } } public Integer u { get { Integer y = 5; return y++; } } public Integer t { get; set { t = value; value++; t = ++value; } } }\n    @IsTest static void tGet() { System.assert(false, new K().s); }\n    @IsTest static void tUse() { System.assert(false, 'OUT:' + new K().u); }\n    @IsTest static void tSet() { K k = new K(); k.t = 5; System.assert(false, 'OUT:' + k.t); }\n}\n"
+ },
+ {
+  "id": "UcIdx",
+  "source": "@IsTest\nprivate class UcIdx {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; l.add(9); Integer i = 0; x = l[i++]; o[0].v = l[i]; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcIf",
+  "source": "@IsTest\nprivate class UcIf {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; if (x++ == 5) { l[0]++; } else { l[0]--; } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcInstBlock",
+  "source": "@IsTest\nprivate class UcInstBlock {\n    public class V { public Integer v = 5; }\n    public class K { public String s; { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; ++l[0]; l[0]++; --o[0].v; --o[0].v; x++; ++x;  s = 'OUT:' + l[0] + ':' + o[0].v + ':' + x; } public Integer a = 5; public Integer b = a++; public Integer c = ++a; }\n    @IsTest static void t() { System.assert(false, new K().s); }\n    @IsTest static void u() { K k = new K(); System.assert(false, 'OUT:' + k.a + ':' + k.b + ':' + k.c); }\n}\n"
+ },
+ {
+  "id": "UcLambdaNew",
+  "source": "@IsTest\nprivate class UcLambdaNew {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; l = new List<Integer>{x++, ++x}; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcMulti",
+  "source": "@IsTest\nprivate class UcMulti {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; Integer a = x++, b = ++x; l[0] = a; o[0].v = b; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcMultiEl",
+  "source": "@IsTest\nprivate class UcMultiEl {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; Integer a = 1, b = l[0]++; x = b; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcNeg",
+  "source": "@IsTest\nprivate class UcNeg {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; x = -x++; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcParenStmt",
+  "source": "@IsTest\nprivate class UcParenStmt {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; (x)++; System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcStaticBlock",
+  "source": "@IsTest\nprivate class UcStaticBlock {\n    public class V { public Integer v = 5; }\n    static String s; static { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; ++l[0]; l[0]++; --o[0].v; --o[0].v; x++; ++x;  s = 'OUT:' + l[0] + ':' + o[0].v + ':' + x; }\n    @IsTest static void t() { System.assert(false, s); }\n}\n"
+ },
+ {
+  "id": "UcStaticInit",
+  "source": "@IsTest\nprivate class UcStaticInit {\n    static Integer a = 5; static Integer b = a++; static Integer c = ++a;\n    @IsTest static void t() { System.assert(false, 'OUT:' + a + ':' + b + ':' + c); }\n}\n"
+ },
+ {
+  "id": "UcSwitch",
+  "source": "@IsTest\nprivate class UcSwitch {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; switch on x++ { when 5 { l[0]++; } when else { l[0]--; } } System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ },
+ {
+  "id": "UcTrigTest",
+  "source": "@IsTest\nprivate class UcTrigTest {\n    @IsTest static void t() { Account a = new Account(Name = 'x', NumberOfEmployees = 5); insert a; System.assert(false, [SELECT Site FROM Account WHERE Id = :a.Id].Site); }\n}\n",
+  "trigger": "trigger UcTrig on Account (before insert) {\n    List<Integer> l = new List<Integer>{5}; Integer x = 5;\n    ++l[0]; l[0]++; x++; Integer y = x++;\n    Trigger.new[0].NumberOfEmployees++; ++Trigger.new[0].NumberOfEmployees;\n    for (Account a : Trigger.new) { a.NumberOfEmployees++; Integer z = ++a.NumberOfEmployees; a.Site = 'OUT:' + l[0] + ':' + x + ':' + y + ':' + z + ':' + a.NumberOfEmployees; }\n}\n"
+ },
+ {
+  "id": "UcWhile",
+  "source": "@IsTest\nprivate class UcWhile {\n    public class V { public Integer v = 5; }\n    @IsTest static void t() { List<Integer> l = new List<Integer>{5}; List<V> o = new List<V>{new V()}; Integer x = 5; while (x++ < 8) { l[0]++; } do { l[0]--; } while (--x > 5); System.assert(false, 'OUT:' + l[0] + ':' + o[0].v + ':' + x); }\n}\n"
+ }
+]

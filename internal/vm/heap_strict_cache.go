@@ -53,6 +53,8 @@ type heapCheckCache struct {
 	// sections are the open native sections (enterHeapOpaque) since the
 	// innermost Apex callback.
 	sections []*heapOpaqueSection
+	// closed holds sections to use again (openHeapSection).
+	closed []*heapOpaqueSection
 	// apexCallees caches heapClassDeclares for the current class set.
 	apexCallees map[heapApexKey]bool
 	apexClasses int
@@ -103,6 +105,10 @@ type heapCheckCache struct {
 	loopVars map[string]uint64
 	// walked counts checks that walked the heap in full, for tests.
 	walked int
+	// framed counts the locals walked by full frame checks, for tests.
+	framed int
+	// measured counts checks that visited the whole frame, for tests.
+	measured int
 }
 
 // heapStatementPlansOff makes every strict check walk the heap. Tests compare
@@ -147,6 +153,11 @@ func heapRootSigOf(value Value) heapRootSig {
 
 // heapMapAddr is the address of a map's storage, zero for a nil map.
 func heapMapAddr(m map[string]Value) uintptr {
+	return uintptr(*(*unsafe.Pointer)(unsafe.Pointer(&m)))
+}
+
+// heapFieldsAddr is heapMapAddr for a map of fields.
+func heapFieldsAddr(m map[string]Field) uintptr {
 	return uintptr(*(*unsafe.Pointer)(unsafe.Pointer(&m)))
 }
 
@@ -205,6 +216,7 @@ type heapStatementPlan struct {
 }
 
 func (vm *VM) invalidateHeapCheckCache() {
+	vm.heapBoundInvalidate("reset")
 	vm.heapCheck.statics = nil
 	vm.invalidateHeapCheckLocals()
 }
@@ -872,9 +884,9 @@ func (vm *VM) evalHeapNeutral(expr ir.Expr, result *Result) (Value, error) {
 // evalHeapNeutralCollection evaluates the iterable of an enhanced for. A
 // local List or Set read writes nothing and runs no Apex code, so it keeps the
 // strict heap cache current like a pure condition.
-func (vm *VM) evalHeapNeutralCollection(expr ir.Expr, result *Result) (Value, error) {
+func (vm *VM) evalHeapNeutralCollection(expr ir.Expr, elementType string, result *Result) (Value, error) {
 	if vm.limitMode != LimitModeStrict || expr.Kind != ir.ExprVariable || !vm.heapCheckCurrent(vm.work.instructions) {
-		return vm.eval(expr, result)
+		return vm.evalExpression(expr, evalOptions{iterationType: elementType}, result)
 	}
 	if !heapLocalName(expr.Name) {
 		return vm.evalHeapNeutralChildRead(expr, result)
@@ -1294,8 +1306,8 @@ func (vm *VM) heapFreshItemSize(item Value, refMark uint64, shared []uint64) (in
 		return approxValueSizeSeen(item, nil), !heapLongString(item)
 	}
 	if item.Kind == ValueObject && item.Type == "Id" && item.Ref != 0 && slices.Contains(shared, item.Ref) {
-		// An Id read from a record local, already counted through it.
-		return 0, true
+		// An Id read from a record local, which holds only its text.
+		return heapHandleSize, true
 	}
 	if item.Kind != ValueObject || item.classInstance || !vm.isSObjectLikeType(item.Type) || !heapFreshTreeShared(item, refMark, 0, shared) {
 		return 0, false
@@ -1326,7 +1338,7 @@ func heapFreshTree(value Value, refMark uint64, depth int) bool {
 }
 
 // heapFreshTreeShared is heapFreshTree where an Id value named in shared
-// also qualifies: it is already counted and the new tree adds nothing for it.
+// also qualifies: a record takes its text and any other slot its handle.
 func heapFreshTreeShared(value Value, refMark uint64, depth int, shared []uint64) bool {
 	if heapScalarKind(value.Kind) {
 		return true
@@ -1371,6 +1383,8 @@ func heapFreshTreeShared(value Value, refMark uint64, depth int, shared []uint64
 // the cache prices later statements from.
 func (vm *VM) heapSizeAndArm() int {
 	c := &vm.heapCheck
+	c.framed += len(vm.Globals)
+	c.measured++
 	c.recordLoop = nil
 	c.valid = false
 	if c.roots == nil {

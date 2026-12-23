@@ -2,8 +2,10 @@ package sema
 
 import (
 	"crypto/sha256"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/schema"
@@ -246,22 +248,23 @@ func (r *incrementalRun) expandDependents(a *Analyzer, index typesys.Index) {
 		for name := range names {
 			needles = append(needles, name)
 		}
+		// A type shares its source with its inner types.
+		mentions := make(map[typesys.SourceOccurrenceKey]bool)
 		for i, typ := range index.Types {
 			if recheck[i] || skipProjectDiagnosticType(typ) || !typ.HasSourceSnapshot() {
 				continue
 			}
-			source, ok := a.sources.normalizedForType(typ)
+			text, key, ok := a.sources.forType(typ)
 			if !ok {
 				recheck[i] = true
 				continue
 			}
-			lowered := strings.ToLower(source)
-			for _, needle := range needles {
-				if containsIdentifierMention(source, lowered, needle) {
-					recheck[i] = true
-					break
-				}
+			mentioned, searched := mentions[key]
+			if !searched {
+				mentioned = mentionsAny(text.normalized, needles)
+				mentions[key] = mentioned
 			}
+			recheck[i] = mentioned
 		}
 	}
 	r.recheck = recheck
@@ -292,6 +295,40 @@ func subtypeClosure(index typesys.Index, changed []bool) (marked []bool, names m
 		}
 	}
 	return marked, names
+}
+
+// mentionsAny reports whether containsIdentifierMention finds one of the
+// lowercased names in source. An edit asks this of every source of the project,
+// so source of the usual kind is read once and not copied: a mention there is
+// an identifier that equals the name or ends in it after a digit.
+func mentionsAny(source string, names []string) bool {
+	usual := true
+	for i := 0; usual && i < len(source); i++ {
+		usual = source[i] < 0x80 && source[i] != '\\'
+	}
+	for _, name := range names {
+		usual = usual && name != "" && isASCIIIdentifier(name)
+	}
+	if !usual {
+		lowered := strings.ToLower(source)
+		return slices.ContainsFunc(names, func(name string) bool { return containsIdentifierMention(source, lowered, name) })
+	}
+	for i := 0; i < len(source); i++ {
+		start := i
+		for i < len(source) && isASCIIIdentifierByte(source[i]) {
+			i++
+		}
+		for _, name := range names {
+			at := i - len(name)
+			if at < start || at > start && (source[at-1] < '0' || source[at-1] > '9') {
+				continue
+			}
+			if strings.EqualFold(source[at:i], name) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // containsIdentifierMention keeps uncertain non-ASCII and escaped source
@@ -564,9 +601,10 @@ func (a *Analyzer) checkFieldInitializersRecovering(index typesys.Index, view *s
 
 // checkMethodBodiesTraced runs the body task of every type include admits on
 // up to workers goroutines. Each worker starts from its own copy of pre and
-// carries a trace with the oracle; each task starts with empty view memos. It
-// mirrors checkMethodBodiesRun's parallel branch: worker w takes tasks w,
-// w+n, ..., in serial order.
+// carries a trace with the oracle; each task starts with empty view memos. A
+// worker takes the next open task, so a large class or a slow core does not
+// hold up the others. Each worker still meets its types in serial order, which
+// is what semaValidateHydration relies on; its records settle the rest.
 func (a *Analyzer) checkMethodBodiesTraced(index typesys.Index, pre *semaTypeMemberView, preFields map[string]struct{}, oracle map[string]int, workers, round int, include func(int) bool) (results []semaMethodBodyResult, records []*semaTypeHydration, unsafe bool, recovered any) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -601,6 +639,7 @@ func (a *Analyzer) checkMethodBodiesTraced(index typesys.Index, pre *semaTypeMem
 		traces[workerID] = newSemaHydrationTrace(preFields, oracle, workerID, round)
 		views[workerID].trace = traces[workerID]
 	}
+	var next atomic.Int64
 	var group sync.WaitGroup
 	for workerID := 0; workerID < workers; workerID++ {
 		workerID := workerID
@@ -608,7 +647,11 @@ func (a *Analyzer) checkMethodBodiesTraced(index typesys.Index, pre *semaTypeMem
 		go func() {
 			defer group.Done()
 			view, trace := views[workerID], traces[workerID]
-			for taskIndex := workerID; taskIndex < len(tasks); taskIndex += workers {
+			for {
+				taskIndex := int(next.Add(1)) - 1
+				if taskIndex >= len(tasks) {
+					return
+				}
 				task := tasks[taskIndex]
 				record := trace.begin(task.typeIndex)
 				view.resetBodyMemos()

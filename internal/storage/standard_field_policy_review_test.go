@@ -5,6 +5,7 @@ import (
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -97,7 +98,17 @@ func TestStandardFieldPolicyNativeToIdsConstructorAndDescribeRouteTwins(t *testi
 }
 
 func TestStandardFieldPolicyRetainedNativeAbsentCatalogAndRefreshRoutes(t *testing.T) {
-	file, err := os.Open("../apextest/testdata/conformance/standard_field_policy_review/org.tsv")
+	const captureRoot = "../apextest/testdata/conformance"
+	legacy, err := os.ReadFile(filepath.Join(captureRoot, "standard_field_policy_review/RUN-FACTS.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacyDigest := sha256.Sum256(legacy)
+	if hex.EncodeToString(legacyDigest[:]) != "6710cf1f0f796e70cdf4a8268243bc70e3021a260aa341b5a21f9ac8463139f9" {
+		t.Fatal("rolling native membership input changed")
+	}
+
+	file, err := os.Open(filepath.Join(captureRoot, "standard_field_policy_review/org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,11 +119,26 @@ func TestStandardFieldPolicyRetainedNativeAbsentCatalogAndRefreshRoutes(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1+10+85 {
+	expected := make(map[[2]string]bool)
+	for version := 50; version <= 68; version++ {
+		for _, field := range []string{"Event.IsClosed", "User.AssistantName", "User.LeadSource", "User.Salutation", "Opportunity.RecordTypeId"} {
+			expected[[2]string{fmt.Sprintf("%d.0", version), field}] = true
+		}
+	}
+	if len(rows)-1 != len(expected) {
 		t.Fatal("incomplete retained native membership matrix")
 	}
 	for _, row := range rows[1:] {
-		raw, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance", row[3]))
+		key := [2]string{row[0], row[1]}
+		if !expected[key] {
+			t.Fatalf("duplicate or unexpected membership row %v", key)
+		}
+		delete(expected, key)
+		if row[0] != "62.0" && row[0] != "67.0" &&
+			!strings.Contains(string(legacy), "\n"+strings.Join(row[:3], "\t")+"\n") {
+			t.Fatalf("missing rolling named describe observation: %q", row[:3])
+		}
+		raw, err := os.ReadFile(filepath.Join(captureRoot, row[3]))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -125,6 +151,31 @@ func TestStandardFieldPolicyRetainedNativeAbsentCatalogAndRefreshRoutes(t *testi
 			t.Fatalf("missing named describe observation: %q", row[:3])
 		}
 		object, field, _ := strings.Cut(row[1], ".")
+		if row[0] != "62.0" && row[0] != "67.0" {
+			wantMap := "standard_field_policy_review/api" + strings.TrimSuffix(row[0], ".0") + "/named-fields.tsv"
+			if row[3] != wantMap {
+				t.Fatalf("missing versioned native map for %s at %s: %s", row[1], row[0], row[3])
+			}
+			reader := csv.NewReader(strings.NewReader(string(raw)))
+			reader.Comma = '\t'
+			fields, err := reader.ReadAll()
+			if err != nil || len(fields) < 2 {
+				t.Fatalf("invalid named describe map %s: %v", row[3], err)
+			}
+			objectPresent := false
+			for _, observed := range fields[1:] {
+				if observed[0] != object || observed[2] != "true" {
+					continue
+				}
+				objectPresent = true
+				if observed[1] == field {
+					t.Fatalf("native named map %s contains the absent field %s", row[3], row[1])
+				}
+			}
+			if !objectPresent {
+				t.Fatalf("native named map %s is missing %s", row[3], object)
+			}
+		}
 		for _, route := range []string{"catalog-import", "persisted-refresh"} {
 			t.Run(row[0]+"/"+row[1]+"/"+route, func(t *testing.T) {
 				definition := ObjectDefinition{APIName: object}

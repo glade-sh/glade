@@ -1,0 +1,2 @@
+behavior	predicate	first_api	last_api	expected	native_file	first_line	last_line
+parameter_custom_field_increment_result	static method of a public with-sharing top-level non-test class / custom-object parameter / Number(18,0) custom field / Decimal local initialized from ++ or -- (prefix and postfix)	50.0	68.0	compiled	org.tsv	2	20

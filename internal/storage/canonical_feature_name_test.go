@@ -18,6 +18,7 @@ func TestCanonicalFeatureNameRuntimeNormalization(t *testing.T) {
 		{"CommerceEnabled:1", "CommerceEnabled"},
 		{"quotes", "Quotes"},
 		{"Quotes:1", "Quotes"},
+		{"ordersEnabled", "OrdersEnabled"},
 		{"ordermanagement", "OrderManagement"},
 		{"OrderManagement", "OrderManagement"},
 	} {

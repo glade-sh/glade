@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -29,7 +30,40 @@ func (vm *VM) capturedFieldMapAPI(object string) string {
 	return vm.capturedApexDescribeAPI(object)
 }
 
+// isolatedCommerceDescribeEdition recognizes the two captured Commerce-enabled
+// scratch configurations from b5b9_probe and standard_industries_schema.
+func (vm *VM) isolatedCommerceDescribeEdition() string {
+	if vm.Org == nil || vm.Org.Namespace != "" {
+		return ""
+	}
+	features := vm.Org.ResolvedFeaturesReadOnly()
+	for _, edition := range []string{project.StandardFieldEditionDeveloper, project.StandardFieldEditionEnterprise} {
+		if slices.Equal(features, []string{"B2BCommerce", "CommerceEnabled", "Communities", "NetworksEnabled", edition}) {
+			return edition
+		}
+	}
+	return ""
+}
+
 func (vm *VM) capturedApexDescribeAPI(object string) string {
+	if strings.EqualFold(object, "PricebookEntry") {
+		if !(apexversion.Range{Since: 50, Until: 55}).Allows(vm.currentMethod.APIVersion) ||
+			vm.Org == nil || vm.Org.Namespace != "" || vm.currentCallerNamespace() != "" || vm.currentTrigger ||
+			!vm.describeAsEnglishUSAdministrator() {
+			return ""
+		}
+		features := vm.Org.ResolvedFeaturesReadOnly()
+		if slices.Equal(features, []string{"B2BCommerce", "CommerceEnabled", "Communities", "ContactsToMultipleAccounts",
+			"MiddleNameEnabled", "NetworksEnabled", "OrderManagement", "OrderManagementEnabled", "PublicSectorAccess",
+			project.StandardFieldEditionEnterprise}) {
+			return vm.currentMethod.APIVersion
+		}
+		if edition := vm.isolatedCommerceDescribeEdition(); edition != "" &&
+			(vm.inTopLevelAnonymousSource() || edition == project.StandardFieldEditionDeveloper && vm.testContext != nil) {
+			return vm.currentMethod.APIVersion
+		}
+		return ""
+	}
 	if strings.EqualFold(object, "Network") {
 		if vm.Org != nil && vm.Org.HasFeature("NetworksEnabled") {
 			return vm.currentSourceExecutionPolicy().APIVersion

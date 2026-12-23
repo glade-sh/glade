@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lb__c</fullName>
+    <label>L</label>
+    <referenceTo>BusinessLicenseApplication</referenceTo>
+    <relationshipLabel>Lbs</relationshipLabel>
+    <relationshipName>Lbs</relationshipName>
+    <type>Lookup</type>
+</CustomField>

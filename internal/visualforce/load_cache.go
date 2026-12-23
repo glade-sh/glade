@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
 )
 
 // loadCache memoizes the project-wide work of one strict load sequence: the
@@ -26,6 +27,7 @@ type loadCache struct {
 	alternates memo[struct{}]
 	parsed     memo[parsedIndex]
 	rejected   memo[map[string]bool]
+	objects    memo[[]string]
 }
 
 type memo[T any] struct {
@@ -54,10 +56,18 @@ type parsedIndex struct {
 // apexSourceParses counts Apex files parsed for expression validation and
 // controller compiles run by the controller gate. Tests use them to prove that
 // registering N pages over M classes parses each class once.
+// standardControllerSchemaLoads counts reads of the project's object metadata
+// for pages with a custom standard controller.
 var (
-	apexSourceParses   atomic.Uint64
-	controllerCompiles atomic.Uint64
+	apexSourceParses              atomic.Uint64
+	controllerCompiles            atomic.Uint64
+	standardControllerSchemaLoads atomic.Uint64
 )
+
+// ControllerProjectCompiles reports how often this process compiled a whole
+// project to find the controllers its pages may not use. It is a diagnostic
+// for route tests.
+func ControllerProjectCompiles() uint64 { return controllerCompiles.Load() }
 
 func apexFilesKey(p project.Project) string {
 	return strings.Join(p.ApexFiles, "\x00")
@@ -80,6 +90,30 @@ func (c *loadCache) expressionSources(p project.Project) (*expressionValidationS
 	return c.sources.get(apexFilesKey(p)+"\x01"+p.Root+"\x01"+p.Namespace, func() (*expressionValidationSources, error) {
 		return sharedExpressionSources(p)
 	})
+}
+
+// objectNames returns the names of the project's objects. The loads of one
+// sequence differ only in their page files, so the object files identify them.
+func (c *loadCache) objectNames(p project.Project) ([]string, error) {
+	if c == nil {
+		return loadObjectNames(p)
+	}
+	return c.objects.get(strings.Join(p.ObjectFiles, "\x00")+"\x01"+p.Root, func() ([]string, error) {
+		return loadObjectNames(p)
+	})
+}
+
+func loadObjectNames(p project.Project) ([]string, error) {
+	standardControllerSchemaLoads.Add(1)
+	objects, err := schema.LoadProject(p)
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, len(objects.Objects))
+	for i, object := range objects.Objects {
+		names[i] = object.Name
+	}
+	return names, nil
 }
 
 func (c *loadCache) rejectedControllers(p project.Project, compilation *ControllerCompilation) (map[string]bool, error) {

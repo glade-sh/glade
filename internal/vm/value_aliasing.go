@@ -990,6 +990,7 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.genericSObjectList == after.genericSObjectList &&
 		before.schemaIDConstructor == after.schemaIDConstructor &&
 		before.schemaBlankConstructor == after.schemaBlankConstructor &&
+		before.schemaLoadedConstructor == after.schemaLoadedConstructor &&
 		before.sobjectClonedFromIdentifiedRecord == after.sobjectClonedFromIdentifiedRecord &&
 		before.pluginBatchableDetached == after.pluginBatchableDetached &&
 		before.sobjectListNullMapKey == after.sobjectListNullMapKey &&
@@ -1171,6 +1172,7 @@ func (vm *VM) propagateValueMutationToStatics(previous, updated Value) {
 		if !ok {
 			return
 		}
+		was := field.Value
 		previousAlias := snapshotAlias(previous)
 		if handled, changed := vm.tryIndexedStaticObjectAliasRoot(field.Value, previousAlias, updated); handled {
 			if !changed {
@@ -1178,14 +1180,14 @@ func (vm *VM) propagateValueMutationToStatics(previous, updated Value) {
 				return
 			}
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			vm.rememberStaticAliasUpdateRefs(previousAlias, updated, location)
 			return
 		}
 		if replaced, hint, ok := vm.replaceStaticAliasUsingDirectChildIndex(field.Value, location, previousAlias, updated); ok {
 			field.Value = replaced
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			vm.rememberStaticAliasUpdateRefs(previousAlias, updated, location)
 			vm.rememberStaticAliasDirectChildHint(previousAlias, updated, location, hint)
 			return
@@ -1193,7 +1195,7 @@ func (vm *VM) propagateValueMutationToStatics(previous, updated Value) {
 		if replaced, hint, ok := vm.replaceStaticAliasUsingChildHint(field.Value, location, previousAlias, updated); ok {
 			field.Value = replaced
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			vm.rememberStaticAliasUpdateRefs(previousAlias, updated, location)
 			vm.rememberStaticAliasChildHint(previousAlias, updated, location, hint)
 			return
@@ -1208,7 +1210,7 @@ func (vm *VM) propagateValueMutationToStatics(previous, updated Value) {
 		previousFieldValue := field.Value
 		field.Value = replaced
 		class.StaticFields[location.FieldName] = field
-		vm.storeMutableClassAtAlias(location.ClassName, class)
+		vm.storeStaticAliasField(location, class, was)
 		if wasTopLevelAlias {
 			vm.rememberAdditionalStaticValueRefsInField(previousFieldValue, updated, location)
 		} else {
@@ -1411,7 +1413,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 		}
 	}()
 	locations.forEach(func(location staticFieldRef) {
-		if delta == nil {
+		if delta == nil || delta.inserted {
 			vm.forgetStaticMapPutPathsInField(location)
 		}
 		if len(vm.platformCache) != 0 && vm.propagateAliasSnapshotToCacheEntryWithIndexDelta(location, previous, updated, delta) {
@@ -1425,6 +1427,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 		if !ok {
 			return
 		}
+		was := field.Value
 		var fieldPerfName string
 		var fieldPerfKind string
 		var fieldPerfChildren int
@@ -1444,7 +1447,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 			previousFieldValue := field.Value
 			field.Value = aliasReplacementKeepingSlotView(field.Value, updated)
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			// This exact static field already indexed the original list. A scalar
 			// append or replacement introduces no references. Other aliases can
 			// have different backing and must still discover the updated contents.
@@ -1454,6 +1457,8 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 				if perfOn {
 					recorder.recordStaticAliasRefScanVisits(1)
 				}
+			} else if delta != nil && delta.inserted && sameStaticCollectionWriteback(previousFieldValue, updated) {
+				vm.indexInsertedStaticRefs(delta, location)
 			} else if !vm.rememberStaticIndexDeltaInField(delta, location) {
 				vm.rememberAdditionalStaticValueRefsInField(previousFieldValue, updated, location)
 			}
@@ -1468,7 +1473,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 				return
 			}
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			if !vm.rememberStaticIndexDeltaInField(delta, location) {
 				vm.rememberStaticAliasUpdateRefs(previous, updated, location)
 			}
@@ -1479,7 +1484,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 		if replaced, ok := vm.replaceStaticAliasUsingMapPutPath(field.Value, location, previous, updated, delta); ok {
 			field.Value = replaced
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			if !vm.rememberStaticIndexDeltaInField(delta, location) {
 				vm.rememberStaticAliasUpdateRefs(previous, updated, location)
 			}
@@ -1490,7 +1495,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 		if replaced, hint, ok := vm.replaceStaticAliasUsingDirectChildIndex(field.Value, location, previous, updated); ok {
 			field.Value = replaced
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			if !vm.rememberStaticIndexDeltaInField(delta, location) {
 				vm.rememberStaticAliasUpdateRefsAtSlot(previous, updated, location, hint, true)
 			}
@@ -1502,7 +1507,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 		if replaced, hint, ok := vm.replaceStaticAliasUsingChildHint(field.Value, location, previous, updated); ok {
 			field.Value = replaced
 			class.StaticFields[location.FieldName] = field
-			vm.storeMutableClassAtAlias(location.ClassName, class)
+			vm.storeStaticAliasField(location, class, was)
 			if !vm.rememberStaticIndexDeltaInField(delta, location) {
 				vm.rememberStaticAliasUpdateRefsAtSlot(previous, updated, location, hint, true)
 			}
@@ -1524,7 +1529,7 @@ func (vm *VM) propagateAliasSnapshotToStaticsAfterWriteback(previous aliasSnapsh
 		}
 		field.Value = replaced
 		class.StaticFields[location.FieldName] = field
-		vm.storeMutableClassAtAlias(location.ClassName, class)
+		vm.storeStaticAliasField(location, class, was)
 		if !vm.rememberStaticIndexDeltaInField(delta, location) {
 			vm.rememberStaticAliasUpdateRefsAtSlot(previous, updated, location, hint, hintOK)
 		}
@@ -4370,9 +4375,12 @@ func valueCannotContainAliasRef(value Value, previousRef uint64, previousKind Va
 	if (previousKind != ValueObject || mutableCollectionKind(value.Kind)) && valueDeclaredTypesCannotContainAliasKind(value, previousKind) {
 		return true
 	}
+	if mutableCollectionKind(value.Kind) && mutableCollectionKind(previousKind) && valueDeclaredElementsCannotContainAliasKind(value, previousKind) {
+		return true
+	}
 	switch value.Kind {
 	case ValueObject:
-		return value.Ref != previousRef && len(value.Fields) == 0
+		return value.Ref != previousRef && (len(value.Fields) == 0 || platformTokenReader(value))
 	case ValueList:
 		return value.Ref != previousRef && len(value.List) == 0
 	case ValueSet:
@@ -4382,6 +4390,85 @@ func valueCannotContainAliasRef(value Value, previousRef uint64, previousKind Va
 	default:
 		return false
 	}
+}
+
+// valueDeclaredElementsCannotContainAliasKind is for a collection already known
+// not to be the alias itself. Its own kind then proves nothing: a List<String>
+// cannot hold another List, however many strings it has. Every declared name
+// has to agree, and a platform marker such as the one on the global describe
+// map counts as the scalar it is.
+func valueDeclaredElementsCannotContainAliasKind(value Value, previousKind ValueKind) bool {
+	sawCollection := false
+	for _, name := range [...]string{value.Type, value.Static, value.Runtime} {
+		if name == "" {
+			continue
+		}
+		switch declaredElementsAliasVerdict(name, previousKind) {
+		case aliasElementsFree:
+			sawCollection = true
+		case aliasMarker:
+		default:
+			return false
+		}
+	}
+	return sawCollection
+}
+
+type aliasElementVerdict uint8
+
+const (
+	aliasElementsUnknown aliasElementVerdict = iota
+	aliasElementsFree                        // a collection whose elements cannot hold the kind
+	aliasMarker                              // not a collection type, and nothing that could hold one
+)
+
+// Verdicts for List, Set and Map targets, by exact type spelling.
+var declaredElementAliasCaches [3]sync.Map
+
+func declaredElementsAliasVerdict(typeName string, kind ValueKind) aliasElementVerdict {
+	var cache *sync.Map
+	switch kind {
+	case ValueList:
+		cache = &declaredElementAliasCaches[0]
+	case ValueSet:
+		cache = &declaredElementAliasCaches[1]
+	case ValueMap:
+		cache = &declaredElementAliasCaches[2]
+	default:
+		return aliasElementsUnknown
+	}
+	if cached, ok := cache.Load(typeName); ok {
+		return cached.(aliasElementVerdict)
+	}
+	verdict := aliasElementsUnknown
+	name := strings.TrimSpace(typeName)
+	if rest, ok := stripLeadingSystemNamespace(name); ok {
+		name = rest
+	}
+	if element, ok := strings.CutSuffix(name, "[]"); ok {
+		if !declaredTypeCanContainAliasKind(element, kind) {
+			verdict = aliasElementsFree
+		}
+	} else if base := collectionBase(name); base == "List" || base == "Set" {
+		if element, ok := collectionElementType(name); ok && !declaredTypeCanContainAliasKind(element, kind) {
+			verdict = aliasElementsFree
+		}
+	} else if isMapType(name) {
+		if key, item, ok := mapTypeArgs(name); ok && !declaredTypeCanContainAliasKind(key, kind) && !declaredTypeCanContainAliasKind(item, kind) {
+			verdict = aliasElementsFree
+		}
+	} else if scalarTypeCannotContainCollectionAlias(name) {
+		verdict = aliasMarker
+	}
+	cache.Store(typeName, verdict)
+	return verdict
+}
+
+// platformTokenReader reports a reader over parsed text. Its token graph is
+// built from that text and handed out as scalars, so no Apex collection or
+// object can be reached through it, however many tokens it holds.
+func platformTokenReader(value Value) bool {
+	return !value.classInstance && (value.Type == "XmlStreamReader" || value.Type == "JSONParser")
 }
 
 func valueDeclaredTypesCannotContainAliasKind(value Value, previousKind ValueKind) bool {

@@ -1,0 +1,10 @@
+Salesforce native run
+
+API versions: 50.0, 57.0, 62.0, 66.0, 67.0 and 68.0
+Captured at: 2026-12-23
+Sources: delete.apex (anonymous Apex)
+Observed outcomes: org.tsv (object/route, API, outcome). An outcome is the exception type and message, then "/" and the DML statements that the call spent.
+
+Setup: Developer Edition scratch org with a platform event N1Ev__e and a custom metadata type N1Mdt__mdt, both without fields. The user is a system administrator.
+Routes: st = delete record, li = delete list, db = Database.delete(record), dbp = Database.delete(list, false), um = Database.delete(list, AccessLevel.USER_MODE), ump = Database.delete(list, false, AccessLevel.USER_MODE).
+A test method gave the same outcomes for the first 11 objects.

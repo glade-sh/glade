@@ -72,7 +72,7 @@ func TestExecAdminOptionalFieldVisibility(t *testing.T) {
 				if granted != (code == 0) {
 					t.Fatalf("static SOQL exit=%d: %s", code, output)
 				}
-				if !granted && (!strings.Contains(output, "GLADESEMA") || !strings.Contains(output, "Optional__c")) {
+				if !granted && (!strings.Contains(output, `ERROR at Row:1:Column:12\nNo such column 'Optional__c' on entity 'CapObj__c'.`)) {
 					t.Fatalf("static SOQL is not a compile error naming the field: %s", output)
 				}
 				code, output = exec(probe)
@@ -209,7 +209,7 @@ func TestExecDeveloperDeployedPermissionSetQueries(t *testing.T) {
 			switch result {
 			case "compile-error":
 				err := runExec(t.Context(), []string{"--project", root, body + "System.debug(" + query + ");"}, io.Discard)
-				if err == nil || !strings.Contains(err.Error(), "GLADESEMA_QUERY_FIELD: SOQL query references unknown field X__c.P__c") {
+				if err == nil || !strings.Contains(err.Error(), "ERROR at Row:1:Column:8\nNo such column 'P__c' on entity 'X__c'.") {
 					t.Fatalf("expected anonymous compilation to reject P__c, got %v", err)
 				}
 				return

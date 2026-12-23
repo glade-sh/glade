@@ -1,0 +1,4 @@
+{
+  "name": "QCS_lit_two_part",
+  "class": "@IsTest private class QCS_lit_two_part {\n    @IsTest static void run() {\n        System.assertEquals('qcsAbsentNs.QcsFlat', qcsAbsentNs.QcsFlat.class.getName());\n    }\n}\n"
+}

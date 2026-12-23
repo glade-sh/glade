@@ -243,6 +243,28 @@ func StandardSchemaNamespaceTypeNames() []string {
 	return append([]string(nil), standardSchemaNamespaceTypeNamesCache...)
 }
 
+var standardPlatformNamespaces = sync.OnceValue(func() map[string]bool {
+	namespaces := make(map[string]bool)
+	for _, specs := range [][]StandardSymbolSpec{
+		standardPlatformSymbolSpecs,
+		systemStubSymbolSpecs,
+		standardPlatformSymbolOverlays,
+	} {
+		for _, spec := range specs {
+			if namespace, _, qualified := strings.Cut(spec.Name, "."); qualified {
+				namespaces[strings.ToLower(namespace)] = true
+			}
+		}
+	}
+	return namespaces
+})
+
+// IsStandardPlatformNamespace reports whether a platform type is named with
+// name before its first dot, in any letter case.
+func IsStandardPlatformNamespace(name string) bool {
+	return IsGatedPlatformNamespace(name) || standardPlatformNamespaces()[strings.ToLower(strings.TrimSpace(name))]
+}
+
 func buildStandardSystemNamespaceTypeNames() []string {
 	seen := map[string]string{}
 	add := func(name string) {

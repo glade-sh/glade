@@ -1,0 +1,250 @@
+[
+ {
+  "id": "UySobj",
+  "source": "@IsTest\nprivate class UySobj {\n    public class O { public Account a = new Account(AnnualRevenue = 5.5, NumberOfEmployees = 5); public Contact c = new Contact(Account = new Account(AnnualRevenue = 5.5)); }\n    @IsTest static void cPostad() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').a.AnnualRevenue++; System.assert(false, 'OUT:' + r); }\n    @IsTest static void vPostad() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').a.AnnualRevenue++; System.assert(false, 'OUT:' + p.get('k').a.AnnualRevenue); }\n    @IsTest static void nPostad() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').a.AnnualRevenue++; System.assert(false, 'OUT:' + (r == null)); }\n    @IsTest static void dPostad() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').a.AnnualRevenue++; System.assert(false, 'OUT:ran'); }\n    @IsTest static void cPread() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').a.AnnualRevenue; System.assert(false, 'OUT:' + r); }\n    @IsTest static void vPread() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').a.AnnualRevenue; System.assert(false, 'OUT:' + p.get('k').a.AnnualRevenue); }\n    @IsTest static void nPread() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').a.AnnualRevenue; System.assert(false, 'OUT:' + (r == null)); }\n    @IsTest static void dPread() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').a.AnnualRevenue; System.assert(false, 'OUT:ran'); }\n    @IsTest static void cPostai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').a.NumberOfEmployees++; System.assert(false, 'OUT:' + r); }\n    @IsTest static void vPostai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').a.NumberOfEmployees++; System.assert(false, 'OUT:' + p.get('k').a.NumberOfEmployees); }\n    @IsTest static void nPostai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').a.NumberOfEmployees++; System.assert(false, 'OUT:' + (r == null)); }\n    @IsTest static void dPostai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').a.NumberOfEmployees++; System.assert(false, 'OUT:ran'); }\n    @IsTest static void cPreai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').a.NumberOfEmployees; System.assert(false, 'OUT:' + r); }\n    @IsTest static void vPreai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').a.NumberOfEmployees; System.assert(false, 'OUT:' + p.get('k').a.NumberOfEmployees); }\n    @IsTest static void nPreai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').a.NumberOfEmployees; System.assert(false, 'OUT:' + (r == null)); }\n    @IsTest static void dPreai() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').a.NumberOfEmployees; System.assert(false, 'OUT:ran'); }\n    @IsTest static void cPostrel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').c.Account.AnnualRevenue++; System.assert(false, 'OUT:' + r); }\n    @IsTest static void vPostrel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').c.Account.AnnualRevenue++; System.assert(false, 'OUT:' + p.get('k').c.Account.AnnualRevenue); }\n    @IsTest static void nPostrel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').c.Account.AnnualRevenue++; System.assert(false, 'OUT:' + (r == null)); }\n    @IsTest static void dPostrel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').c.Account.AnnualRevenue++; System.assert(false, 'OUT:ran'); }\n    @IsTest static void cPrerel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').c.Account.AnnualRevenue; System.assert(false, 'OUT:' + r); }\n    @IsTest static void vPrerel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').c.Account.AnnualRevenue; System.assert(false, 'OUT:' + p.get('k').c.Account.AnnualRevenue); }\n    @IsTest static void nPrerel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').c.Account.AnnualRevenue; System.assert(false, 'OUT:' + (r == null)); }\n    @IsTest static void dPrerel() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').c.Account.AnnualRevenue; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxDec01Postc",
+  "source": "@IsTest\nprivate class UxDec01Postc {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').y.a++; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxDec01Postd",
+  "source": "@IsTest\nprivate class UxDec01Postd {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').y.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxDec01Postv",
+  "source": "@IsTest\nprivate class UxDec01Postv {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').y.a++; System.assert(false, 'OUT:' + p.get('k').y.a); }\n}\n"
+ },
+ {
+  "id": "UxDec01Prec",
+  "source": "@IsTest\nprivate class UxDec01Prec {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').y.a; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxDec01Pred",
+  "source": "@IsTest\nprivate class UxDec01Pred {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').y.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxDec01Prev",
+  "source": "@IsTest\nprivate class UxDec01Prev {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').y.a; System.assert(false, 'OUT:' + p.get('k').y.a); }\n}\n"
+ },
+ {
+  "id": "UxDec11Postc",
+  "source": "@IsTest\nprivate class UxDec11Postc {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').y.b++; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxDec11Postd",
+  "source": "@IsTest\nprivate class UxDec11Postd {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').y.b++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxDec11Postv",
+  "source": "@IsTest\nprivate class UxDec11Postv {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').y.b++; System.assert(false, 'OUT:' + p.get('k').y.b); }\n}\n"
+ },
+ {
+  "id": "UxDec11Prec",
+  "source": "@IsTest\nprivate class UxDec11Prec {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').y.b; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxDec11Pred",
+  "source": "@IsTest\nprivate class UxDec11Pred {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').y.b; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxDec11Prev",
+  "source": "@IsTest\nprivate class UxDec11Prev {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').y.b; System.assert(false, 'OUT:' + p.get('k').y.b); }\n}\n"
+ },
+ {
+  "id": "UxInt01Postc",
+  "source": "@IsTest\nprivate class UxInt01Postc {\n    public class I { public Integer a = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').y.a++; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxInt01Postd",
+  "source": "@IsTest\nprivate class UxInt01Postd {\n    public class I { public Integer a = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').y.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxInt01Postv",
+  "source": "@IsTest\nprivate class UxInt01Postv {\n    public class I { public Integer a = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').y.a++; System.assert(false, 'OUT:' + p.get('k').y.a); }\n}\n"
+ },
+ {
+  "id": "UxInt01Prec",
+  "source": "@IsTest\nprivate class UxInt01Prec {\n    public class I { public Integer a = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').y.a; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxInt01Pred",
+  "source": "@IsTest\nprivate class UxInt01Pred {\n    public class I { public Integer a = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').y.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxInt01Prev",
+  "source": "@IsTest\nprivate class UxInt01Prev {\n    public class I { public Integer a = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').y.a; System.assert(false, 'OUT:' + p.get('k').y.a); }\n}\n"
+ },
+ {
+  "id": "UxInt11Postc",
+  "source": "@IsTest\nprivate class UxInt11Postc {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').y.b++; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxInt11Postd",
+  "source": "@IsTest\nprivate class UxInt11Postd {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').y.b++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxInt11Postv",
+  "source": "@IsTest\nprivate class UxInt11Postv {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').y.b++; System.assert(false, 'OUT:' + p.get('k').y.b); }\n}\n"
+ },
+ {
+  "id": "UxInt11Prec",
+  "source": "@IsTest\nprivate class UxInt11Prec {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').y.b; System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UxInt11Pred",
+  "source": "@IsTest\nprivate class UxInt11Pred {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').y.b; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxInt11Prev",
+  "source": "@IsTest\nprivate class UxInt11Prev {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer x = 1; public I y = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').y.b; System.assert(false, 'OUT:' + p.get('k').y.b); }\n}\n"
+ },
+ {
+  "id": "UvDec01",
+  "source": "@IsTest\nprivate class UvDec01 {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec05",
+  "source": "@IsTest\nprivate class UvDec05 {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public I f = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').f.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec11",
+  "source": "@IsTest\nprivate class UvDec11 {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').b.b++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec15",
+  "source": "@IsTest\nprivate class UvDec15 {\n    public class I { public Integer a = 1; public Decimal b = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public I f = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').f.b++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec51",
+  "source": "@IsTest\nprivate class UvDec51 {\n    public class I { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Decimal f = 5.5; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').b.f++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec55",
+  "source": "@IsTest\nprivate class UvDec55 {\n    public class I { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Decimal f = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public I f = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').f.f++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDou01",
+  "source": "@IsTest\nprivate class UvDou01 {\n    public class I { public Double a = 5.5d; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Double r = p.get('k').b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDou02",
+  "source": "@IsTest\nprivate class UvDou02 {\n    public class I { public Double a = 5.5d; }\n    public class O { public Integer a = 1; public Integer b = 1; public I c = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Double r = p.get('k').c.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt01",
+  "source": "@IsTest\nprivate class UvInt01 {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt02",
+  "source": "@IsTest\nprivate class UvInt02 {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public I c = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').c.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt05",
+  "source": "@IsTest\nprivate class UvInt05 {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public I f = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').f.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt11",
+  "source": "@IsTest\nprivate class UvInt11 {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').b.b++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt12",
+  "source": "@IsTest\nprivate class UvInt12 {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public I c = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').c.b++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt15",
+  "source": "@IsTest\nprivate class UvInt15 {\n    public class I { public Integer a = 1; public Integer b = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public I f = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').f.b++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt51",
+  "source": "@IsTest\nprivate class UvInt51 {\n    public class I { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Integer f = 5; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').b.f++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt52",
+  "source": "@IsTest\nprivate class UvInt52 {\n    public class I { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Integer f = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public I c = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').c.f++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt55",
+  "source": "@IsTest\nprivate class UvInt55 {\n    public class I { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Integer f = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public I f = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').f.f++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvLon01",
+  "source": "@IsTest\nprivate class UvLon01 {\n    public class I { public Long a = 5L; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Long r = p.get('k').b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvLon02",
+  "source": "@IsTest\nprivate class UvLon02 {\n    public class I { public Long a = 5L; }\n    public class O { public Integer a = 1; public Integer b = 1; public I c = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Long r = p.get('k').c.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UwDec10",
+  "source": "@IsTest\nprivate class UwDec10 {\n    public class I { public Decimal a = 5.5; }\n    public class M { public I a = new I(); }\n    public class O { public Integer a = 1; public M b = new M(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').b.a.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UwDec11",
+  "source": "@IsTest\nprivate class UwDec11 {\n    public class I { public Decimal a = 5.5; }\n    public class M { public Integer a = 1; public I b = new I(); }\n    public class O { public Integer a = 1; public M b = new M(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').b.b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UwInt10",
+  "source": "@IsTest\nprivate class UwInt10 {\n    public class I { public Integer a = 5; }\n    public class M { public I a = new I(); }\n    public class O { public Integer a = 1; public M b = new M(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').b.a.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UwInt11",
+  "source": "@IsTest\nprivate class UwInt11 {\n    public class I { public Integer a = 5; }\n    public class M { public Integer a = 1; public I b = new I(); }\n    public class O { public Integer a = 1; public M b = new M(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').b.b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UwpDec1",
+  "source": "@IsTest\nprivate class UwpDec1 {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public I b { get; set; } { b = new I(); } }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UwpInt1",
+  "source": "@IsTest\nprivate class UwpInt1 {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public I b { get; set; } { b = new I(); } }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').b.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec01Pre",
+  "source": "@IsTest\nprivate class UvDec01Pre {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public I b = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').b.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec04",
+  "source": "@IsTest\nprivate class UvDec04 {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public I e = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').e.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec04Pre",
+  "source": "@IsTest\nprivate class UvDec04Pre {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public I e = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').e.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec05Pre",
+  "source": "@IsTest\nprivate class UvDec05Pre {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public I f = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').f.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec06",
+  "source": "@IsTest\nprivate class UvDec06 {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Integer f = 1; public I g = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = p.get('k').g.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvDec06Pre",
+  "source": "@IsTest\nprivate class UvDec06Pre {\n    public class I { public Decimal a = 5.5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Integer f = 1; public I g = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Decimal r = ++p.get('k').g.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt03",
+  "source": "@IsTest\nprivate class UvInt03 {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public I d = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').d.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt03Pre",
+  "source": "@IsTest\nprivate class UvInt03Pre {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public I d = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').d.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt04",
+  "source": "@IsTest\nprivate class UvInt04 {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public I e = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').e.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt04Pre",
+  "source": "@IsTest\nprivate class UvInt04Pre {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public I e = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').e.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt06",
+  "source": "@IsTest\nprivate class UvInt06 {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Integer f = 1; public I g = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = p.get('k').g.a++; System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvInt06Pre",
+  "source": "@IsTest\nprivate class UvInt06Pre {\n    public class I { public Integer a = 5; }\n    public class O { public Integer a = 1; public Integer b = 1; public Integer c = 1; public Integer d = 1; public Integer e = 1; public Integer f = 1; public I g = new I(); }\n    @IsTest static void t() { Map<String,O> p = new Map<String,O>{'k' => new O()}; Integer r = ++p.get('k').g.a; System.assert(false, 'OUT:ran'); }\n}\n"
+ }
+]

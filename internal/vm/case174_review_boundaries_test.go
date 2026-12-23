@@ -24,8 +24,9 @@ func TestCase174OrdinaryInvalidFieldPreservesShipping(t *testing.T) {
 						call = "Database.query(q)"
 					}
 					expected := "System.QueryException"
-					if route == "binds" {
-						// Shipping validates this access-level argument before parsing fields.
+					if route != "clause" {
+						// Anonymous Apex refuses the access-level argument before it reads the query.
+						// NATIVE anonymous system mode internal/apextest/testdata/conformance/anonymous_system_mode/org.tsv:15 anonymous 50.0,58.0,66.0,67.0,68.0
 						expected = "System.SecurityException"
 					}
 					src := fmt.Sprintf("String q='%s';String got='';try{%s;}catch(Exception e){got=e.getTypeName();}System.assertEquals('%s',got);", q, call, expected)

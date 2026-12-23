@@ -1,0 +1,24 @@
+capture: l2-perm (2026-12-21T20:29:36Z)
+apis: 50.0 through 68.0
+routes: istest (each class deployed once per API version, class ApiVersion as listed)
+hub: campaign Dev Hub (scratch org, Developer edition, 1 day, deleted after the run)
+script: capture-v7, rename mode
+outcome: the assertion message of the test method, cut by the org at about 3,900 characters.
+Flags are accessible, createable, updateable, deletable, queryable, undeletable for an
+object and accessible, createable, updateable for a field.
+L6Objs rows: capture l2-objs (2026-12-21T23:09:59Z, same setup). The captured classes listed
+every object of the global describe under the same three users; the rows keep eight of them
+and L6Objs.cls reads only those.
+L2Vad rows: capture l2-mad (2026-12-22T04:37:21Z, same setup, 0 tainted). View All Data on a
+profile without object rows, Modify All Data in a set assigned under a bare custom profile
+and under Standard User, and the same user before, inside and after System.runAs. "OP" lines
+are ObjectPermissions rows. An earlier run of the shared methods (l2-vad) gave the same rows.
+L2Vad v5 to v7: capture l2-mdc (2026-12-22T04:47:30Z, same setup, 0 tainted). Customize
+Application and View Setup in a set assigned under a bare custom profile and Standard User.
+L2Ro rows: capture l2-ro (2026-12-22T11:33:20Z, same setup, same rows at every API).
+A read-only and a read-write set assigned to the administrator inside the test, on five standard
+objects and three field types, before, inside and after System.runAs; Modify All Data added to an
+assigned set after a describe and taken away again; Modify All Data in a group with and without a
+muting set. Enabling Modify All Data writes ObjectPermissions rows that stay when it is turned off
+("third", in gaps.tsv). The captured class also had three View All Data methods; the org refused
+to enable that permission without read access to every object, so they are not kept.

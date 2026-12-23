@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><fields><fullName>Subject</fullName></fields><fields><fullName>In__c</fullName><label>L</label><length>20</length><type>Text</type></fields></CustomObject>

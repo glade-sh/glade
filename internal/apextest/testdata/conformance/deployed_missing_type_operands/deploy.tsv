@@ -1,0 +1,1264 @@
+source_api	type	component	file	line	column	diagnostic
+50.0	ApexClass	HiI00	HiI00.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI00	HiI00.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI00	HiI00.cls	4	10	Illegal assignment from Boolean to String
+50.0	ApexClass	HiI01	HiI01.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI01	HiI01.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI01	HiI01.cls	4	11	Illegal assignment from String to Integer
+50.0	ApexClass	HiI02	HiI02.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI02	HiI02.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI02	HiI02.cls	4	11	Illegal assignment from String to Integer
+50.0	ApexClass	HiI03	HiI03.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI03	HiI03.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI03	HiI03.cls	4	11	Illegal assignment from String to Integer
+50.0	ApexClass	HiI04	HiI04.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI04	HiI04.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI04	HiI04.cls	4	10	Illegal assignment from Integer to String
+50.0	ApexClass	HiI05	HiI05.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI05	HiI05.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI05	HiI05.cls	4	6	Illegal assignment from Boolean to Id
+50.0	ApexClass	HiI06	HiI06.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI06	HiI06.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI06	HiI06.cls	4	30	Variable does not exist: nope
+50.0	ApexClass	HiI07	HiI07.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI07	HiI07.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI07	HiI07.cls	4	21	Method does not exist or incorrect signature: void nope() from the type String
+50.0	ApexClass	HiI08	HiI08.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI08	HiI08.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI08	HiI08.cls	4	14	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiI08
+50.0	ApexClass	HiI09	HiI09.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI09	HiI09.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI09	HiI09.cls	4	14	Illegal assignment from Boolean to String
+50.0	ApexClass	HiI10	HiI10.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI10	HiI10.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI10	HiI10.cls	4	20	Initial expression is of incorrect type, expected: String but was: Boolean
+50.0	ApexClass	HiI11	HiI11.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI11	HiI11.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI11	HiI11.cls	4	14	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiI12	HiI12.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI12	HiI12.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI13	HiI13.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI13	HiI13.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI13	HiI13.cls	4	27	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiI14	HiI14.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI14	HiI14.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI14	HiI14.cls	4	14	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiI15	HiI15.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiI15	HiI15.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiI15	HiI15.cls	4	17	Illegal assignment from List<List<SObject>> to List<Account>
+50.0	ApexClass	HiM00	HiM00.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM00	HiM00.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM00	HiM00.cls	5	12	Illegal assignment from Boolean to String
+50.0	ApexClass	HiM01	HiM01.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM01	HiM01.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM01	HiM01.cls	5	13	Illegal assignment from String to Integer
+50.0	ApexClass	HiM02	HiM02.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM02	HiM02.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM02	HiM02.cls	5	13	Illegal assignment from String to Integer
+50.0	ApexClass	HiM03	HiM03.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM03	HiM03.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM03	HiM03.cls	5	13	Illegal assignment from String to Integer
+50.0	ApexClass	HiM04	HiM04.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM04	HiM04.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM04	HiM04.cls	5	12	Illegal assignment from Integer to String
+50.0	ApexClass	HiM05	HiM05.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM05	HiM05.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM05	HiM05.cls	5	8	Illegal assignment from Boolean to Id
+50.0	ApexClass	HiM06	HiM06.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM06	HiM06.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM06	HiM06.cls	5	32	Variable does not exist: nope
+50.0	ApexClass	HiM07	HiM07.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM07	HiM07.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM07	HiM07.cls	5	23	Method does not exist or incorrect signature: void nope() from the type String
+50.0	ApexClass	HiM08	HiM08.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM08	HiM08.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM08	HiM08.cls	5	16	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiM08
+50.0	ApexClass	HiM09	HiM09.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM09	HiM09.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM09	HiM09.cls	5	16	Illegal assignment from Boolean to String
+50.0	ApexClass	HiM10	HiM10.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM10	HiM10.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM10	HiM10.cls	5	22	Initial expression is of incorrect type, expected: String but was: Boolean
+50.0	ApexClass	HiM11	HiM11.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM11	HiM11.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM11	HiM11.cls	5	16	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiM12	HiM12.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM12	HiM12.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM13	HiM13.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM13	HiM13.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM13	HiM13.cls	5	29	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiM14	HiM14.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM14	HiM14.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM14	HiM14.cls	5	16	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiM15	HiM15.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiM15	HiM15.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiM15	HiM15.cls	5	19	Illegal assignment from List<List<SObject>> to List<Account>
+50.0	ApexClass	HiS00	HiS00.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS00	HiS00.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS00	HiS00.cls	4	17	Illegal assignment from Boolean to String
+50.0	ApexClass	HiS01	HiS01.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS01	HiS01.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS01	HiS01.cls	4	18	Illegal assignment from String to Integer
+50.0	ApexClass	HiS02	HiS02.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS02	HiS02.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS02	HiS02.cls	4	18	Illegal assignment from String to Integer
+50.0	ApexClass	HiS03	HiS03.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS03	HiS03.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS03	HiS03.cls	4	18	Illegal assignment from String to Integer
+50.0	ApexClass	HiS04	HiS04.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS04	HiS04.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS04	HiS04.cls	4	17	Illegal assignment from Integer to String
+50.0	ApexClass	HiS05	HiS05.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS05	HiS05.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS05	HiS05.cls	4	13	Illegal assignment from Boolean to Id
+50.0	ApexClass	HiS06	HiS06.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS06	HiS06.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS06	HiS06.cls	4	37	Variable does not exist: nope
+50.0	ApexClass	HiS07	HiS07.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS07	HiS07.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS07	HiS07.cls	4	28	Method does not exist or incorrect signature: void nope() from the type String
+50.0	ApexClass	HiS08	HiS08.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS08	HiS08.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS08	HiS08.cls	4	21	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiS08
+50.0	ApexClass	HiS09	HiS09.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS09	HiS09.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS09	HiS09.cls	4	21	Illegal assignment from Boolean to String
+50.0	ApexClass	HiS10	HiS10.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS10	HiS10.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS10	HiS10.cls	4	27	Initial expression is of incorrect type, expected: String but was: Boolean
+50.0	ApexClass	HiS11	HiS11.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS11	HiS11.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS11	HiS11.cls	4	21	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiS12	HiS12.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS12	HiS12.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS13	HiS13.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS13	HiS13.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS13	HiS13.cls	4	34	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiS14	HiS14.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS14	HiS14.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS14	HiS14.cls	4	21	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HiS15	HiS15.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HiS15	HiS15.cls	3	26	Invalid type: Zork
+50.0	ApexClass	HiS15	HiS15.cls	4	24	Illegal assignment from List<List<SObject>> to List<Account>
+50.0	ApexClass	HiX00	HiX00.cls	3	10	Invalid type: Zork
+50.0	ApexClass	HiX00	HiX00.cls	4	26	Invalid type: Zork
+50.0	ApexClass	HiX00	HiX00.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HiX00	HiX00.cls	6	31	Illegal assignment from String to Integer
+50.0	ApexClass	HiX01	HiX01.cls	3	10	Invalid type: Zork
+50.0	ApexClass	HiX01	HiX01.cls	4	26	Invalid type: Zork
+50.0	ApexClass	HiX01	HiX01.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HiX02	HiX02.cls	3	10	Invalid type: Zork
+50.0	ApexClass	HiX02	HiX02.cls	4	26	Invalid type: Zork
+50.0	ApexClass	HiX02	HiX02.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL00	HjL00.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HjL00	HjL00.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL00	HjL00.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL01	HjL01.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	HjL01	HjL01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL01	HjL01.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL03	HjL03.cls	3	5	Invalid type: Zed__mdt
+50.0	ApexClass	HjL03	HjL03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL03	HjL03.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL04	HjL04.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HjL04	HjL04.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL04	HjL04.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL05	HjL05.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	HjL05	HjL05.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL05	HjL05.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL06	HjL06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL06	HjL06.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL07	HjL07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL07	HjL07.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL08	HjL08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL08	HjL08.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL09	HjL09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL09	HjL09.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL10	HjL10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL10	HjL10.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL11	HjL11.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL12	HjL12.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjL13	HjL13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjL13	HjL13.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	HjM00	HjM00.cls	2	15	Invalid type: Zork
+50.0	ApexClass	HjM00	HjM00.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM00
+50.0	ApexClass	HjM01	HjM01.cls	2	17	Invalid type: Zed__c
+50.0	ApexClass	HjM01	HjM01.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM01
+50.0	ApexClass	HjM03	HjM03.cls	2	19	Invalid type: Zed__mdt
+50.0	ApexClass	HjM03	HjM03.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM03
+50.0	ApexClass	HjM04	HjM04.cls	2	21	Invalid type: Zork
+50.0	ApexClass	HjM04	HjM04.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM04
+50.0	ApexClass	HjM05	HjM05.cls	2	23	Invalid type: Zed__c
+50.0	ApexClass	HjM05	HjM05.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM05
+50.0	ApexClass	HjM06	HjM06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjM07	HjM07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjM08	HjM08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjM09	HjM09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjM10	HjM10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjM13	HjM13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS00	HjS00.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HjS00	HjS00.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS01	HjS01.cls	2	10	Invalid type: Zed__c
+50.0	ApexClass	HjS01	HjS01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS03	HjS03.cls	2	10	Invalid type: Zed__mdt
+50.0	ApexClass	HjS03	HjS03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS04	HjS04.cls	2	10	Invalid type: Zork
+50.0	ApexClass	HjS04	HjS04.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS05	HjS05.cls	2	10	Invalid type: Zed__c
+50.0	ApexClass	HjS05	HjS05.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS06	HjS06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS07	HjS07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS08	HjS08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS09	HjS09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS10	HjS10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HjS13	HjS13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk00	Hk00.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk00	Hk00.cls	4	23	Variable does not exist: z
+50.0	ApexClass	Hk01	Hk01.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk01	Hk01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk01	Hk01.cls	4	34	Variable does not exist: nada
+50.0	ApexClass	Hk02	Hk02.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk02	Hk02.cls	4	23	Variable does not exist: nada
+50.0	ApexClass	Hk03	Hk03.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk03	Hk03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk04	Hk04.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk04	Hk04.cls	4	23	Variable does not exist: z
+50.0	ApexClass	Hk05	Hk05.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk05	Hk05.cls	4	23	Method does not exist or incorrect signature: void noSuch() from the type Hk05
+50.0	ApexClass	Hk06	Hk06.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk06	Hk06.cls	4	23	Invalid type: Zork
+50.0	ApexClass	Hk07	Hk07.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk07	Hk07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk07	Hk07.cls	5	5	Variable does not exist: z
+50.0	ApexClass	Hk08	Hk08.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk08	Hk08.cls	4	5	Variable does not exist: z
+50.0	ApexClass	Hk08	Hk08.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk09	Hk09.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk09	Hk09.cls	4	15	Zed__c is not a valid switch expression type
+50.0	ApexClass	Hk09	Hk09.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk10	Hk10.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk10	Hk10.cls	4	11	Variable does not exist: z
+50.0	ApexClass	Hk10	Hk10.cls	4	42	Invalid type: Zork
+50.0	ApexClass	Hk10	Hk10.cls	4	44	Variable does not exist: e
+50.0	ApexClass	Hk10	Hk10.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk11	Hk11.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk11	Hk11.cls	5	31	Invalid type: Zed__c
+50.0	ApexClass	Hk11	Hk11.cls	5	31	Zed__c value in when expression cannot be implicitly converted to the SObject type in switch expression
+50.0	ApexClass	Hk11	Hk11.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk12	Hk12.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk12	Hk12.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk12	Hk12.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk13	Hk13.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk13	Hk13.cls	4	5	Invalid type: Zed__c
+50.0	ApexClass	Hk13	Hk13.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk14	Hk14.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk14	Hk14.cls	5	25	Variable does not exist: Nope
+50.0	ApexClass	Hk15	Hk15.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk15	Hk15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk15	Hk15.cls	4	34	Variable does not exist: nada
+50.0	ApexClass	Hk16	Hk16.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk16	Hk16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk16	Hk16.cls	4	31	Illegal assignment from String to Integer
+50.0	ApexClass	Hk17	Hk17.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk17	Hk17.cls	4	23	Variable does not exist: nada
+50.0	ApexClass	Hk18	Hk18.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk18	Hk18.cls	4	25	Method does not exist or incorrect signature: void nope() from the type Account
+50.0	ApexClass	Hk19	Hk19.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk19	Hk19.cls	4	27	Variable does not exist: nada
+50.0	ApexClass	Hk20	Hk20.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk20	Hk20.cls	4	25	Variable does not exist: nada
+50.0	ApexClass	Hk21	Hk21.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk21	Hk21.cls	4	23	Variable does not exist: nada
+50.0	ApexClass	Hk22	Hk22.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk22	Hk22.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk23	Hk23.cls	3	5	Invalid type: Zed__c
+50.0	ApexClass	Hk23	Hk23.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	Hk23	Hk23.cls	4	31	Duplicate variable: n
+50.0	ApexClass	HmA00	HmA00.cls	4	31	Method does not exist or incorrect signature: void nope() from the type Integer
+50.0	ApexClass	HmA01	HmA01.cls	4	23	Void method must not return a value
+50.0	ApexClass	HmA02	HmA02.cls	4	31	Unreachable statement
+50.0	ApexClass	HmA03	HmA03.cls	4	23	Break statement must be in loop
+50.0	ApexClass	HmA04	HmA04.cls	4	23	Throw expression must be of type exception: Integer
+50.0	ApexClass	HmA05	HmA05.cls	4	23	DML requires SObject or SObject list type: Integer
+50.0	ApexClass	HmA06	HmA06.cls	4	23	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HmA07	HmA07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmA07	HmA07.cls	4	41	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HmA08	HmA08.cls	4	26	Variable does not exist: Nope
+50.0	ApexClass	HmA09	HmA09.cls	4	23	Illegal assignment from String to Integer
+50.0	ApexClass	HmA10	HmA10.cls	4	23	Loop must iterate over collection: Integer
+50.0	ApexClass	HmA11	HmA11.cls	4	23	String value in when expression cannot be implicitly converted to the Integer type in switch expression
+50.0	ApexClass	HmA12	HmA12.cls	4	49	Catch block variable must be of type exception: Account
+50.0	ApexClass	HmA13	HmA13.cls	4	30	Method is not visible: Integer HmHost.priv()
+50.0	ApexClass	HmA14	HmA14.cls	4	23	Field does not exist: Nope on Account
+50.0	ApexClass	HmA15	HmA15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmA16	HmA16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmA17	HmA17.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmA18	HmA18.cls	4	27	Condition expression must be of type Boolean: Integer
+50.0	ApexClass	HmA19	HmA19.cls	4	23	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmX00	HmX00.cls	4	18	Field does not exist: Nope on Account
+50.0	ApexClass	HmX01	HmX01.cls	4	18	Illegal assignment from Integer to String
+50.0	ApexClass	HmX02	HmX02.cls	4	18	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HmX03	HmX03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmX04	HmX04.cls	4	18	Incompatible types since an instance of Integer is never an instance of User
+50.0	ApexClass	HmX05	HmX05.cls	4	18	Variable does not exist: nada
+50.0	ApexClass	HmX06	HmX06.cls	4	21	Variable does not exist: Nope
+50.0	ApexClass	HmX07	HmX07.cls	4	18	Invalid type: Nope
+50.0	ApexClass	HmX08	HmX08.cls	4	25	Method is not visible: Integer HmHost.priv()
+50.0	ApexClass	HmX09	HmX09.cls	4	18	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	HmZ00	HmZ00.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ00	HmZ00.cls	4	31	Method does not exist or incorrect signature: void nope() from the type Integer
+50.0	ApexClass	HmZ01	HmZ01.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ01	HmZ01.cls	4	23	Void method must not return a value
+50.0	ApexClass	HmZ02	HmZ02.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ02	HmZ02.cls	4	31	Unreachable statement
+50.0	ApexClass	HmZ03	HmZ03.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ03	HmZ03.cls	4	23	Break statement must be in loop
+50.0	ApexClass	HmZ04	HmZ04.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ04	HmZ04.cls	4	23	Throw expression must be of type exception: Integer
+50.0	ApexClass	HmZ05	HmZ05.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ05	HmZ05.cls	4	23	DML requires SObject or SObject list type: Integer
+50.0	ApexClass	HmZ06	HmZ06.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ06	HmZ06.cls	4	23	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HmZ07	HmZ07.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ07	HmZ07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmZ07	HmZ07.cls	4	41	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	ApexClass	HmZ08	HmZ08.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ08	HmZ08.cls	4	26	Variable does not exist: Nope
+50.0	ApexClass	HmZ09	HmZ09.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ09	HmZ09.cls	4	23	Illegal assignment from String to Integer
+50.0	ApexClass	HmZ10	HmZ10.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ10	HmZ10.cls	4	23	Loop must iterate over collection: Integer
+50.0	ApexClass	HmZ11	HmZ11.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ11	HmZ11.cls	4	23	String value in when expression cannot be implicitly converted to the Integer type in switch expression
+50.0	ApexClass	HmZ12	HmZ12.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ12	HmZ12.cls	4	49	Catch block variable must be of type exception: Account
+50.0	ApexClass	HmZ13	HmZ13.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ13	HmZ13.cls	4	30	Method is not visible: Integer HmHost.priv()
+50.0	ApexClass	HmZ14	HmZ14.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ14	HmZ14.cls	4	23	Field does not exist: Nope on Account
+50.0	ApexClass	HmZ15	HmZ15.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ15	HmZ15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmZ16	HmZ16.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ16	HmZ16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmZ17	HmZ17.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ17	HmZ17.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HmZ18	HmZ18.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ18	HmZ18.cls	4	27	Condition expression must be of type Boolean: Integer
+50.0	ApexClass	HmZ19	HmZ19.cls	3	5	Invalid type: Zork
+50.0	ApexClass	HmZ19	HmZ19.cls	4	23	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HxAssign	HxAssign.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxAssign	HxAssign.cls	6	5	Illegal assignment from Boolean to String
+50.0	ApexClass	HxAssign	HxAssign.cls	7	5	Illegal assignment from Boolean to String
+50.0	ApexClass	HxAssign	HxAssign.cls	8	10	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	HxAssign	HxAssign.cls	9	18	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	HxAssign	HxAssign.cls	10	5	Illegal assignment from Boolean to String
+50.0	ApexClass	HxAssign	HxAssign.cls	11	9	List index must be of type Integer: Boolean
+50.0	ApexClass	HxAssign	HxAssign.cls	12	9	List index must be of type Integer: Boolean
+50.0	ApexClass	HxAssign	HxAssign.cls	13	5	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	HxAssign	HxAssign.cls	15	19	Illegal assignment from Boolean to Integer
+50.0	ApexClass	HxAssign	HxAssign.cls	17	13	Constructor not defined: [HxAssign.Foo].<Constructor>(Integer, Boolean)
+50.0	ApexClass	HxAssign	HxAssign.cls	18	8	Illegal assignment from Boolean to Id
+50.0	ApexClass	HxCall	HxCall.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxCall	HxCall.cls	6	5	Method does not exist or incorrect signature: void take(Integer, Boolean) from the type HxCall
+50.0	ApexClass	HxCall	HxCall.cls	7	7	Method does not exist or incorrect signature: void noSuch(Boolean) from the type String
+50.0	ApexClass	HxCall	HxCall.cls	8	12	Method does not exist or incorrect signature: void take(Integer, Boolean) from the type HxCall
+50.0	ApexClass	HxCall	HxCall.cls	9	5	Method does not exist or incorrect signature: void give(Boolean) from the type HxCall
+50.0	ApexClass	HxCall	HxCall.cls	10	9	Method does not exist or incorrect signature: void give(Boolean) from the type HxCall
+50.0	ApexClass	HxCall	HxCall.cls	11	16	Constructor not defined: [HxCall.Foo].<Constructor>(Integer, Boolean)
+50.0	ApexClass	HxCall	HxCall.cls	12	7	Method does not exist or incorrect signature: void add(Boolean) from the type List<String>
+50.0	ApexClass	HxCall	HxCall.cls	13	12	Method does not exist or incorrect signature: void debug(Boolean, Integer, Integer) from the type System
+50.0	ApexClass	HxCall	HxCall.cls	14	11	Method does not exist or incorrect signature: void indexOf(Boolean) from the type String
+50.0	ApexClass	HxCall	HxCall.cls	15	5	Method does not exist or incorrect signature: void noSuchAtAll(Boolean) from the type HxCall
+50.0	ApexClass	HxCall	HxCall.cls	16	31	Method does not exist or incorrect signature: void nope() from the type String
+50.0	ApexClass	HxCall	HxCall.cls	17	10	Variable does not exist: nope
+50.0	ApexClass	HxCall	HxCall.cls	18	7	Method does not exist or incorrect signature: void put(Boolean, Integer) from the type Map<String,Integer>
+50.0	ApexClass	HxCall	HxCall.cls	19	12	Method does not exist or incorrect signature: void missing(Boolean) from the type HxCall
+50.0	ApexClass	HxCoal	HxCoal.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxCoal	HxCoal.cls	6	10	Incompatible types in null coalescing operator: Boolean, String
+50.0	ApexClass	HxCoal	HxCoal.cls	8	5	Illegal assignment from String to Integer
+50.0	ApexClass	HxCoal	HxCoal.cls	9	17	Method does not exist or incorrect signature: void nope(Boolean) from the type String
+50.0	ApexClass	HxCoal	HxCoal.cls	10	17	Method does not exist or incorrect signature: void foo() from the type Boolean
+50.0	ApexClass	HxCoal	HxCoal.cls	11	21	Variable does not exist: foo
+50.0	ApexClass	HxNew	HxNew.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxNew	HxNew.cls	6	23	Initial expression is of incorrect type, expected: String but was: Boolean
+50.0	ApexClass	HxNew	HxNew.cls	7	23	Initial expression is of incorrect type, expected: Integer but was: Boolean
+50.0	ApexClass	HxNew	HxNew.cls	8	57	Invalid key type Boolean for String
+50.0	ApexClass	HxNew	HxNew.cls	9	64	Invalid value type Boolean for Integer
+50.0	ApexClass	HxNew	HxNew.cls	10	20	Invalid initializer type Boolean found for List<Integer>: expected an Integer or a List of type Integer
+50.0	ApexClass	HxNew	HxNew.cls	11	18	Illegal assignment from Boolean to String
+50.0	ApexClass	HxNew	HxNew.cls	12	18	Field does not exist: Nope__c on Account
+50.0	ApexClass	HxNew	HxNew.cls	13	17	Constructor not defined: [HxNew.Foo].<Constructor>(Boolean, Integer)
+50.0	ApexClass	HxOps	HxOps.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxOps	HxOps.cls	7	9	Unary negation must use a numeric argument
+50.0	ApexClass	HxOps	HxOps.cls	8	10	Logical operator can only be applied to Boolean
+50.0	ApexClass	HxOps	HxOps.cls	9	10	Comparison arguments must be compatible types: Boolean, Integer
+50.0	ApexClass	HxOps	HxOps.cls	10	10	Comparison arguments must be compatible types: Boolean, String
+50.0	ApexClass	HxOps	HxOps.cls	11	9	Operation instanceof is always true since an instance of String is always an instance of String
+50.0	ApexClass	HxOps	HxOps.cls	12	5	Illegal assignment from Integer to String
+50.0	ApexClass	HxOps	HxOps.cls	13	10	Incompatible types in ternary operator: String, Integer
+50.0	ApexClass	HxOps	HxOps.cls	14	9	Incompatible types since an instance of Boolean is never an instance of String
+50.0	ApexClass	HxOps	HxOps.cls	15	9	Incompatible types since an instance of Boolean is never an instance of Integer
+50.0	ApexClass	HxOps	HxOps.cls	16	10	Operation instanceof is always false since an instance of Boolean is never an instance of String
+50.0	ApexClass	HxOps	HxOps.cls	17	11	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	HxOps	HxOps.cls	18	9	Condition expression must be of type Boolean: String
+50.0	ApexClass	HxOps	HxOps.cls	19	9	Logical operator can only be applied to Boolean
+50.0	ApexClass	HxStmt	HxStmt.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxStmt	HxStmt.cls	6	5	Throw expression must be of type exception: Boolean
+50.0	ApexClass	HxStmt2	HxStmt2.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxStmt2	HxStmt2.cls	6	10	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	HxStmt2	HxStmt2.cls	7	12	Condition expression must be of type Boolean: Integer
+50.0	ApexClass	HxStmt2	HxStmt2.cls	8	5	Loop must iterate over collection: Boolean
+50.0	ApexClass	HxStmt2	HxStmt2.cls	9	16	Boolean is not a valid switch expression type
+50.0	ApexClass	HxStmt2	HxStmt2.cls	10	5	runAs requires a single argument of type 'User' or 'Version'
+50.0	ApexClass	HxStmt2	HxStmt2.cls	11	5	DML requires SObject or SObject list type: Boolean
+50.0	ApexClass	HxStmt2	HxStmt2.cls	12	25	Arithmetic expressions must use numeric arguments
+50.0	ApexClass	HxStmt2	HxStmt2.cls	13	9	Invalid bind expression type of Boolean for column of type String
+50.0	ApexClass	HxStmt2	HxStmt2.cls	14	9	Invalid bind expression type of Boolean for column of type Integer
+50.0	ApexClass	HxStmt2	HxStmt2.cls	15	5	Void method must not return a value
+50.0	ApexClass	HxStr	HxStr.cls	5	23	Invalid type: Zork
+50.0	ApexClass	HxStr	HxStr.cls	7	5	Illegal assignment from String to Integer
+50.0	ApexClass	HxStr	HxStr.cls	8	7	Method does not exist or incorrect signature: void noSuch(String) from the type String
+50.0	ApexClass	HxStr	HxStr.cls	9	11	Method does not exist or incorrect signature: void length(String) from the type String
+50.0	ApexClass	HxStr	HxStr.cls	10	5	Method does not exist or incorrect signature: void take(String, String) from the type HxStr
+50.0	ApexClass	HxStr	HxStr.cls	11	5	Illegal assignment from String to Integer
+62.0	ApexClass	HiI00	HiI00.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI00	HiI00.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI00	HiI00.cls	4	10	Illegal assignment from Boolean to String
+62.0	ApexClass	HiI01	HiI01.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI01	HiI01.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI01	HiI01.cls	4	11	Illegal assignment from String to Integer
+62.0	ApexClass	HiI02	HiI02.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI02	HiI02.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI02	HiI02.cls	4	11	Illegal assignment from String to Integer
+62.0	ApexClass	HiI03	HiI03.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI03	HiI03.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI03	HiI03.cls	4	11	Illegal assignment from String to Integer
+62.0	ApexClass	HiI04	HiI04.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI04	HiI04.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI04	HiI04.cls	4	10	Illegal assignment from Integer to String
+62.0	ApexClass	HiI05	HiI05.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI05	HiI05.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI05	HiI05.cls	4	6	Illegal assignment from Boolean to Id
+62.0	ApexClass	HiI06	HiI06.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI06	HiI06.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI06	HiI06.cls	4	30	Variable does not exist: nope
+62.0	ApexClass	HiI07	HiI07.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI07	HiI07.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI07	HiI07.cls	4	21	Method does not exist or incorrect signature: void nope() from the type String
+62.0	ApexClass	HiI08	HiI08.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI08	HiI08.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI08	HiI08.cls	4	14	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiI08
+62.0	ApexClass	HiI09	HiI09.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI09	HiI09.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI09	HiI09.cls	4	14	Illegal assignment from Boolean to String
+62.0	ApexClass	HiI10	HiI10.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI10	HiI10.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI10	HiI10.cls	4	20	Initial expression is of incorrect type, expected: String but was: Boolean
+62.0	ApexClass	HiI11	HiI11.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI11	HiI11.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI11	HiI11.cls	4	14	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiI12	HiI12.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI12	HiI12.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI13	HiI13.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI13	HiI13.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI13	HiI13.cls	4	27	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiI14	HiI14.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI14	HiI14.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI14	HiI14.cls	4	14	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiI15	HiI15.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiI15	HiI15.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiI15	HiI15.cls	4	17	Illegal assignment from List<List<SObject>> to List<Account>
+62.0	ApexClass	HiM00	HiM00.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM00	HiM00.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM00	HiM00.cls	5	12	Illegal assignment from Boolean to String
+62.0	ApexClass	HiM01	HiM01.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM01	HiM01.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM01	HiM01.cls	5	13	Illegal assignment from String to Integer
+62.0	ApexClass	HiM02	HiM02.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM02	HiM02.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM02	HiM02.cls	5	13	Illegal assignment from String to Integer
+62.0	ApexClass	HiM03	HiM03.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM03	HiM03.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM03	HiM03.cls	5	13	Illegal assignment from String to Integer
+62.0	ApexClass	HiM04	HiM04.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM04	HiM04.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM04	HiM04.cls	5	12	Illegal assignment from Integer to String
+62.0	ApexClass	HiM05	HiM05.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM05	HiM05.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM05	HiM05.cls	5	8	Illegal assignment from Boolean to Id
+62.0	ApexClass	HiM06	HiM06.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM06	HiM06.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM06	HiM06.cls	5	32	Variable does not exist: nope
+62.0	ApexClass	HiM07	HiM07.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM07	HiM07.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM07	HiM07.cls	5	23	Method does not exist or incorrect signature: void nope() from the type String
+62.0	ApexClass	HiM08	HiM08.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM08	HiM08.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM08	HiM08.cls	5	16	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiM08
+62.0	ApexClass	HiM09	HiM09.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM09	HiM09.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM09	HiM09.cls	5	16	Illegal assignment from Boolean to String
+62.0	ApexClass	HiM10	HiM10.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM10	HiM10.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM10	HiM10.cls	5	22	Initial expression is of incorrect type, expected: String but was: Boolean
+62.0	ApexClass	HiM11	HiM11.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM11	HiM11.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM11	HiM11.cls	5	16	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiM12	HiM12.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM12	HiM12.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM13	HiM13.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM13	HiM13.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM13	HiM13.cls	5	29	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiM14	HiM14.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM14	HiM14.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM14	HiM14.cls	5	16	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiM15	HiM15.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiM15	HiM15.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiM15	HiM15.cls	5	19	Illegal assignment from List<List<SObject>> to List<Account>
+62.0	ApexClass	HiS00	HiS00.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS00	HiS00.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS00	HiS00.cls	4	17	Illegal assignment from Boolean to String
+62.0	ApexClass	HiS01	HiS01.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS01	HiS01.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS01	HiS01.cls	4	18	Illegal assignment from String to Integer
+62.0	ApexClass	HiS02	HiS02.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS02	HiS02.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS02	HiS02.cls	4	18	Illegal assignment from String to Integer
+62.0	ApexClass	HiS03	HiS03.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS03	HiS03.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS03	HiS03.cls	4	18	Illegal assignment from String to Integer
+62.0	ApexClass	HiS04	HiS04.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS04	HiS04.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS04	HiS04.cls	4	17	Illegal assignment from Integer to String
+62.0	ApexClass	HiS05	HiS05.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS05	HiS05.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS05	HiS05.cls	4	13	Illegal assignment from Boolean to Id
+62.0	ApexClass	HiS06	HiS06.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS06	HiS06.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS06	HiS06.cls	4	37	Variable does not exist: nope
+62.0	ApexClass	HiS07	HiS07.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS07	HiS07.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS07	HiS07.cls	4	28	Method does not exist or incorrect signature: void nope() from the type String
+62.0	ApexClass	HiS08	HiS08.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS08	HiS08.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS08	HiS08.cls	4	21	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiS08
+62.0	ApexClass	HiS09	HiS09.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS09	HiS09.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS09	HiS09.cls	4	21	Illegal assignment from Boolean to String
+62.0	ApexClass	HiS10	HiS10.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS10	HiS10.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS10	HiS10.cls	4	27	Initial expression is of incorrect type, expected: String but was: Boolean
+62.0	ApexClass	HiS11	HiS11.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS11	HiS11.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS11	HiS11.cls	4	21	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiS12	HiS12.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS12	HiS12.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS13	HiS13.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS13	HiS13.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS13	HiS13.cls	4	34	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiS14	HiS14.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS14	HiS14.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS14	HiS14.cls	4	21	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HiS15	HiS15.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HiS15	HiS15.cls	3	26	Invalid type: Zork
+62.0	ApexClass	HiS15	HiS15.cls	4	24	Illegal assignment from List<List<SObject>> to List<Account>
+62.0	ApexClass	HiX00	HiX00.cls	3	10	Invalid type: Zork
+62.0	ApexClass	HiX00	HiX00.cls	4	26	Invalid type: Zork
+62.0	ApexClass	HiX00	HiX00.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HiX00	HiX00.cls	6	31	Illegal assignment from String to Integer
+62.0	ApexClass	HiX01	HiX01.cls	3	10	Invalid type: Zork
+62.0	ApexClass	HiX01	HiX01.cls	4	26	Invalid type: Zork
+62.0	ApexClass	HiX01	HiX01.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HiX02	HiX02.cls	3	10	Invalid type: Zork
+62.0	ApexClass	HiX02	HiX02.cls	4	26	Invalid type: Zork
+62.0	ApexClass	HiX02	HiX02.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL00	HjL00.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HjL00	HjL00.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL00	HjL00.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL01	HjL01.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	HjL01	HjL01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL01	HjL01.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL03	HjL03.cls	3	5	Invalid type: Zed__mdt
+62.0	ApexClass	HjL03	HjL03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL03	HjL03.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL04	HjL04.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HjL04	HjL04.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL04	HjL04.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL05	HjL05.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	HjL05	HjL05.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL05	HjL05.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL06	HjL06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL06	HjL06.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL07	HjL07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL07	HjL07.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL08	HjL08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL08	HjL08.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL09	HjL09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL09	HjL09.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL10	HjL10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL10	HjL10.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL11	HjL11.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL12	HjL12.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjL13	HjL13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjL13	HjL13.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	HjM00	HjM00.cls	2	15	Invalid type: Zork
+62.0	ApexClass	HjM00	HjM00.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM00
+62.0	ApexClass	HjM01	HjM01.cls	2	17	Invalid type: Zed__c
+62.0	ApexClass	HjM01	HjM01.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM01
+62.0	ApexClass	HjM03	HjM03.cls	2	19	Invalid type: Zed__mdt
+62.0	ApexClass	HjM03	HjM03.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM03
+62.0	ApexClass	HjM04	HjM04.cls	2	21	Invalid type: Zork
+62.0	ApexClass	HjM04	HjM04.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM04
+62.0	ApexClass	HjM05	HjM05.cls	2	23	Invalid type: Zed__c
+62.0	ApexClass	HjM05	HjM05.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM05
+62.0	ApexClass	HjM06	HjM06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjM07	HjM07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjM08	HjM08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjM09	HjM09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjM10	HjM10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjM13	HjM13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS00	HjS00.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HjS00	HjS00.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS01	HjS01.cls	2	10	Invalid type: Zed__c
+62.0	ApexClass	HjS01	HjS01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS03	HjS03.cls	2	10	Invalid type: Zed__mdt
+62.0	ApexClass	HjS03	HjS03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS04	HjS04.cls	2	10	Invalid type: Zork
+62.0	ApexClass	HjS04	HjS04.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS05	HjS05.cls	2	10	Invalid type: Zed__c
+62.0	ApexClass	HjS05	HjS05.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS06	HjS06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS07	HjS07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS08	HjS08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS09	HjS09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS10	HjS10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HjS13	HjS13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk00	Hk00.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk00	Hk00.cls	4	23	Variable does not exist: z
+62.0	ApexClass	Hk01	Hk01.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk01	Hk01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk01	Hk01.cls	4	34	Variable does not exist: nada
+62.0	ApexClass	Hk02	Hk02.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk02	Hk02.cls	4	23	Variable does not exist: nada
+62.0	ApexClass	Hk03	Hk03.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk03	Hk03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk04	Hk04.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk04	Hk04.cls	4	23	Variable does not exist: z
+62.0	ApexClass	Hk05	Hk05.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk05	Hk05.cls	4	23	Method does not exist or incorrect signature: void noSuch() from the type Hk05
+62.0	ApexClass	Hk06	Hk06.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk06	Hk06.cls	4	23	Invalid type: Zork
+62.0	ApexClass	Hk07	Hk07.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk07	Hk07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk07	Hk07.cls	5	5	Variable does not exist: z
+62.0	ApexClass	Hk08	Hk08.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk08	Hk08.cls	4	5	Variable does not exist: z
+62.0	ApexClass	Hk08	Hk08.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk09	Hk09.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk09	Hk09.cls	4	15	Zed__c is not a valid switch expression type
+62.0	ApexClass	Hk09	Hk09.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk10	Hk10.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk10	Hk10.cls	4	11	Variable does not exist: z
+62.0	ApexClass	Hk10	Hk10.cls	4	42	Invalid type: Zork
+62.0	ApexClass	Hk10	Hk10.cls	4	44	Variable does not exist: e
+62.0	ApexClass	Hk10	Hk10.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk11	Hk11.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk11	Hk11.cls	5	31	Invalid type: Zed__c
+62.0	ApexClass	Hk11	Hk11.cls	5	31	Zed__c value in when expression cannot be implicitly converted to the SObject type in switch expression
+62.0	ApexClass	Hk11	Hk11.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk12	Hk12.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk12	Hk12.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk12	Hk12.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk13	Hk13.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk13	Hk13.cls	4	5	Invalid type: Zed__c
+62.0	ApexClass	Hk13	Hk13.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk14	Hk14.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk14	Hk14.cls	5	25	Variable does not exist: Nope
+62.0	ApexClass	Hk15	Hk15.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk15	Hk15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk15	Hk15.cls	4	34	Variable does not exist: nada
+62.0	ApexClass	Hk16	Hk16.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk16	Hk16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk16	Hk16.cls	4	31	Illegal assignment from String to Integer
+62.0	ApexClass	Hk17	Hk17.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk17	Hk17.cls	4	23	Variable does not exist: nada
+62.0	ApexClass	Hk18	Hk18.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk18	Hk18.cls	4	25	Method does not exist or incorrect signature: void nope() from the type Account
+62.0	ApexClass	Hk19	Hk19.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk19	Hk19.cls	4	27	Variable does not exist: nada
+62.0	ApexClass	Hk20	Hk20.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk20	Hk20.cls	4	25	Variable does not exist: nada
+62.0	ApexClass	Hk21	Hk21.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk21	Hk21.cls	4	23	Variable does not exist: nada
+62.0	ApexClass	Hk22	Hk22.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk22	Hk22.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk23	Hk23.cls	3	5	Invalid type: Zed__c
+62.0	ApexClass	Hk23	Hk23.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	Hk23	Hk23.cls	4	31	Duplicate variable: n
+62.0	ApexClass	HmA00	HmA00.cls	4	31	Method does not exist or incorrect signature: void nope() from the type Integer
+62.0	ApexClass	HmA01	HmA01.cls	4	23	Void method must not return a value
+62.0	ApexClass	HmA02	HmA02.cls	4	31	Unreachable statement
+62.0	ApexClass	HmA03	HmA03.cls	4	23	Break statement must be in loop
+62.0	ApexClass	HmA04	HmA04.cls	4	23	Throw expression must be of type exception: Integer
+62.0	ApexClass	HmA05	HmA05.cls	4	23	DML requires SObject or SObject list type: Integer
+62.0	ApexClass	HmA06	HmA06.cls	4	23	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HmA07	HmA07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmA07	HmA07.cls	4	41	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HmA08	HmA08.cls	4	26	Variable does not exist: Nope
+62.0	ApexClass	HmA09	HmA09.cls	4	23	Illegal assignment from String to Integer
+62.0	ApexClass	HmA10	HmA10.cls	4	23	Loop must iterate over collection: Integer
+62.0	ApexClass	HmA11	HmA11.cls	4	23	String value in when expression cannot be implicitly converted to the Integer type in switch expression
+62.0	ApexClass	HmA12	HmA12.cls	4	49	Catch block variable must be of type exception: Account
+62.0	ApexClass	HmA13	HmA13.cls	4	30	Method is not visible: Integer HmHost.priv()
+62.0	ApexClass	HmA14	HmA14.cls	4	23	Field does not exist: Nope on Account
+62.0	ApexClass	HmA15	HmA15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmA16	HmA16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmA17	HmA17.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmA18	HmA18.cls	4	27	Condition expression must be of type Boolean: Integer
+62.0	ApexClass	HmA19	HmA19.cls	4	23	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmX00	HmX00.cls	4	18	Field does not exist: Nope on Account
+62.0	ApexClass	HmX01	HmX01.cls	4	18	Illegal assignment from Integer to String
+62.0	ApexClass	HmX02	HmX02.cls	4	18	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HmX03	HmX03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmX04	HmX04.cls	4	18	Incompatible types since an instance of Integer is never an instance of User
+62.0	ApexClass	HmX05	HmX05.cls	4	18	Variable does not exist: nada
+62.0	ApexClass	HmX06	HmX06.cls	4	21	Variable does not exist: Nope
+62.0	ApexClass	HmX07	HmX07.cls	4	18	Invalid type: Nope
+62.0	ApexClass	HmX08	HmX08.cls	4	25	Method is not visible: Integer HmHost.priv()
+62.0	ApexClass	HmX09	HmX09.cls	4	18	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	HmZ00	HmZ00.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ00	HmZ00.cls	4	31	Method does not exist or incorrect signature: void nope() from the type Integer
+62.0	ApexClass	HmZ01	HmZ01.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ01	HmZ01.cls	4	23	Void method must not return a value
+62.0	ApexClass	HmZ02	HmZ02.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ02	HmZ02.cls	4	31	Unreachable statement
+62.0	ApexClass	HmZ03	HmZ03.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ03	HmZ03.cls	4	23	Break statement must be in loop
+62.0	ApexClass	HmZ04	HmZ04.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ04	HmZ04.cls	4	23	Throw expression must be of type exception: Integer
+62.0	ApexClass	HmZ05	HmZ05.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ05	HmZ05.cls	4	23	DML requires SObject or SObject list type: Integer
+62.0	ApexClass	HmZ06	HmZ06.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ06	HmZ06.cls	4	23	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HmZ07	HmZ07.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ07	HmZ07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmZ07	HmZ07.cls	4	41	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	ApexClass	HmZ08	HmZ08.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ08	HmZ08.cls	4	26	Variable does not exist: Nope
+62.0	ApexClass	HmZ09	HmZ09.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ09	HmZ09.cls	4	23	Illegal assignment from String to Integer
+62.0	ApexClass	HmZ10	HmZ10.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ10	HmZ10.cls	4	23	Loop must iterate over collection: Integer
+62.0	ApexClass	HmZ11	HmZ11.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ11	HmZ11.cls	4	23	String value in when expression cannot be implicitly converted to the Integer type in switch expression
+62.0	ApexClass	HmZ12	HmZ12.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ12	HmZ12.cls	4	49	Catch block variable must be of type exception: Account
+62.0	ApexClass	HmZ13	HmZ13.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ13	HmZ13.cls	4	30	Method is not visible: Integer HmHost.priv()
+62.0	ApexClass	HmZ14	HmZ14.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ14	HmZ14.cls	4	23	Field does not exist: Nope on Account
+62.0	ApexClass	HmZ15	HmZ15.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ15	HmZ15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmZ16	HmZ16.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ16	HmZ16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmZ17	HmZ17.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ17	HmZ17.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HmZ18	HmZ18.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ18	HmZ18.cls	4	27	Condition expression must be of type Boolean: Integer
+62.0	ApexClass	HmZ19	HmZ19.cls	3	5	Invalid type: Zork
+62.0	ApexClass	HmZ19	HmZ19.cls	4	23	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HxAssign	HxAssign.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxAssign	HxAssign.cls	6	5	Illegal assignment from Boolean to String
+62.0	ApexClass	HxAssign	HxAssign.cls	7	5	Illegal assignment from Boolean to String
+62.0	ApexClass	HxAssign	HxAssign.cls	8	10	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	HxAssign	HxAssign.cls	9	18	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	HxAssign	HxAssign.cls	10	5	Illegal assignment from Boolean to String
+62.0	ApexClass	HxAssign	HxAssign.cls	11	9	List index must be of type Integer: Boolean
+62.0	ApexClass	HxAssign	HxAssign.cls	12	9	List index must be of type Integer: Boolean
+62.0	ApexClass	HxAssign	HxAssign.cls	13	5	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	HxAssign	HxAssign.cls	15	19	Illegal assignment from Boolean to Integer
+62.0	ApexClass	HxAssign	HxAssign.cls	17	13	Constructor not defined: [HxAssign.Foo].<Constructor>(Integer, Boolean)
+62.0	ApexClass	HxAssign	HxAssign.cls	18	8	Illegal assignment from Boolean to Id
+62.0	ApexClass	HxCall	HxCall.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxCall	HxCall.cls	6	5	Method does not exist or incorrect signature: void take(Integer, Boolean) from the type HxCall
+62.0	ApexClass	HxCall	HxCall.cls	7	7	Method does not exist or incorrect signature: void noSuch(Boolean) from the type String
+62.0	ApexClass	HxCall	HxCall.cls	8	12	Method does not exist or incorrect signature: void take(Integer, Boolean) from the type HxCall
+62.0	ApexClass	HxCall	HxCall.cls	9	5	Method does not exist or incorrect signature: void give(Boolean) from the type HxCall
+62.0	ApexClass	HxCall	HxCall.cls	10	9	Method does not exist or incorrect signature: void give(Boolean) from the type HxCall
+62.0	ApexClass	HxCall	HxCall.cls	11	16	Constructor not defined: [HxCall.Foo].<Constructor>(Integer, Boolean)
+62.0	ApexClass	HxCall	HxCall.cls	12	7	Method does not exist or incorrect signature: void add(Boolean) from the type List<String>
+62.0	ApexClass	HxCall	HxCall.cls	13	12	Method does not exist or incorrect signature: void debug(Boolean, Integer, Integer) from the type System
+62.0	ApexClass	HxCall	HxCall.cls	14	11	Method does not exist or incorrect signature: void indexOf(Boolean) from the type String
+62.0	ApexClass	HxCall	HxCall.cls	15	5	Method does not exist or incorrect signature: void noSuchAtAll(Boolean) from the type HxCall
+62.0	ApexClass	HxCall	HxCall.cls	16	31	Method does not exist or incorrect signature: void nope() from the type String
+62.0	ApexClass	HxCall	HxCall.cls	17	10	Variable does not exist: nope
+62.0	ApexClass	HxCall	HxCall.cls	18	7	Method does not exist or incorrect signature: void put(Boolean, Integer) from the type Map<String,Integer>
+62.0	ApexClass	HxCall	HxCall.cls	19	12	Method does not exist or incorrect signature: void missing(Boolean) from the type HxCall
+62.0	ApexClass	HxCoal	HxCoal.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxCoal	HxCoal.cls	6	10	Incompatible types in null coalescing operator: Boolean, String
+62.0	ApexClass	HxCoal	HxCoal.cls	8	5	Illegal assignment from String to Integer
+62.0	ApexClass	HxCoal	HxCoal.cls	9	17	Method does not exist or incorrect signature: void nope(Boolean) from the type String
+62.0	ApexClass	HxCoal	HxCoal.cls	10	17	Method does not exist or incorrect signature: void foo() from the type Boolean
+62.0	ApexClass	HxCoal	HxCoal.cls	11	21	Variable does not exist: foo
+62.0	ApexClass	HxNew	HxNew.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxNew	HxNew.cls	6	23	Initial expression is of incorrect type, expected: String but was: Boolean
+62.0	ApexClass	HxNew	HxNew.cls	7	23	Initial expression is of incorrect type, expected: Integer but was: Boolean
+62.0	ApexClass	HxNew	HxNew.cls	8	57	Invalid key type Boolean for String
+62.0	ApexClass	HxNew	HxNew.cls	9	64	Invalid value type Boolean for Integer
+62.0	ApexClass	HxNew	HxNew.cls	10	20	Invalid initializer type Boolean found for List<Integer>: expected an Integer or a List of type Integer
+62.0	ApexClass	HxNew	HxNew.cls	11	18	Illegal assignment from Boolean to String
+62.0	ApexClass	HxNew	HxNew.cls	12	18	Field does not exist: Nope__c on Account
+62.0	ApexClass	HxNew	HxNew.cls	13	17	Constructor not defined: [HxNew.Foo].<Constructor>(Boolean, Integer)
+62.0	ApexClass	HxOps	HxOps.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxOps	HxOps.cls	7	9	Unary negation must use a numeric argument
+62.0	ApexClass	HxOps	HxOps.cls	8	10	Logical operator can only be applied to Boolean
+62.0	ApexClass	HxOps	HxOps.cls	9	10	Comparison arguments must be compatible types: Boolean, Integer
+62.0	ApexClass	HxOps	HxOps.cls	10	10	Comparison arguments must be compatible types: Boolean, String
+62.0	ApexClass	HxOps	HxOps.cls	11	9	Operation instanceof is always true since an instance of String is always an instance of String
+62.0	ApexClass	HxOps	HxOps.cls	12	5	Illegal assignment from Integer to String
+62.0	ApexClass	HxOps	HxOps.cls	13	10	Incompatible types in ternary operator: String, Integer
+62.0	ApexClass	HxOps	HxOps.cls	14	9	Incompatible types since an instance of Boolean is never an instance of String
+62.0	ApexClass	HxOps	HxOps.cls	15	9	Incompatible types since an instance of Boolean is never an instance of Integer
+62.0	ApexClass	HxOps	HxOps.cls	16	10	Operation instanceof is always false since an instance of Boolean is never an instance of String
+62.0	ApexClass	HxOps	HxOps.cls	17	11	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	HxOps	HxOps.cls	18	9	Condition expression must be of type Boolean: String
+62.0	ApexClass	HxOps	HxOps.cls	19	9	Logical operator can only be applied to Boolean
+62.0	ApexClass	HxStmt	HxStmt.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxStmt	HxStmt.cls	6	5	Throw expression must be of type exception: Boolean
+62.0	ApexClass	HxStmt2	HxStmt2.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxStmt2	HxStmt2.cls	6	10	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	HxStmt2	HxStmt2.cls	7	12	Condition expression must be of type Boolean: Integer
+62.0	ApexClass	HxStmt2	HxStmt2.cls	8	5	Loop must iterate over collection: Boolean
+62.0	ApexClass	HxStmt2	HxStmt2.cls	9	16	Boolean is not a valid switch expression type
+62.0	ApexClass	HxStmt2	HxStmt2.cls	10	5	runAs requires a single argument of type 'User' or 'Version'
+62.0	ApexClass	HxStmt2	HxStmt2.cls	11	5	DML requires SObject or SObject list type: Boolean
+62.0	ApexClass	HxStmt2	HxStmt2.cls	12	25	Arithmetic expressions must use numeric arguments
+62.0	ApexClass	HxStmt2	HxStmt2.cls	13	9	Invalid bind expression type of Boolean for column of type String
+62.0	ApexClass	HxStmt2	HxStmt2.cls	14	9	Invalid bind expression type of Boolean for column of type Integer
+62.0	ApexClass	HxStmt2	HxStmt2.cls	15	5	Void method must not return a value
+62.0	ApexClass	HxStr	HxStr.cls	5	23	Invalid type: Zork
+62.0	ApexClass	HxStr	HxStr.cls	7	5	Illegal assignment from String to Integer
+62.0	ApexClass	HxStr	HxStr.cls	8	7	Method does not exist or incorrect signature: void noSuch(String) from the type String
+62.0	ApexClass	HxStr	HxStr.cls	9	11	Method does not exist or incorrect signature: void length(String) from the type String
+62.0	ApexClass	HxStr	HxStr.cls	10	5	Method does not exist or incorrect signature: void take(String, String) from the type HxStr
+62.0	ApexClass	HxStr	HxStr.cls	11	5	Illegal assignment from String to Integer
+68.0	ApexClass	HiI00	HiI00.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI00	HiI00.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI00	HiI00.cls	4	10	Illegal assignment from Boolean to String
+68.0	ApexClass	HiI01	HiI01.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI01	HiI01.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI01	HiI01.cls	4	11	Illegal assignment from String to Integer
+68.0	ApexClass	HiI02	HiI02.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI02	HiI02.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI02	HiI02.cls	4	11	Illegal assignment from String to Integer
+68.0	ApexClass	HiI03	HiI03.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI03	HiI03.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI03	HiI03.cls	4	11	Illegal assignment from String to Integer
+68.0	ApexClass	HiI04	HiI04.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI04	HiI04.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI04	HiI04.cls	4	10	Illegal assignment from Integer to String
+68.0	ApexClass	HiI05	HiI05.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI05	HiI05.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI05	HiI05.cls	4	6	Illegal assignment from Boolean to Id
+68.0	ApexClass	HiI06	HiI06.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI06	HiI06.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI06	HiI06.cls	4	30	Variable does not exist: nope
+68.0	ApexClass	HiI07	HiI07.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI07	HiI07.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI07	HiI07.cls	4	21	Method does not exist or incorrect signature: void nope() from the type String
+68.0	ApexClass	HiI08	HiI08.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI08	HiI08.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI08	HiI08.cls	4	14	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiI08
+68.0	ApexClass	HiI09	HiI09.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI09	HiI09.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI09	HiI09.cls	4	14	Illegal assignment from Boolean to String
+68.0	ApexClass	HiI10	HiI10.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI10	HiI10.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI10	HiI10.cls	4	20	Initial expression is of incorrect type, expected: String but was: Boolean
+68.0	ApexClass	HiI11	HiI11.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI11	HiI11.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI11	HiI11.cls	4	14	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiI12	HiI12.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI12	HiI12.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI13	HiI13.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI13	HiI13.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI13	HiI13.cls	4	27	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiI14	HiI14.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI14	HiI14.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI14	HiI14.cls	4	14	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiI15	HiI15.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiI15	HiI15.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiI15	HiI15.cls	4	17	Illegal assignment from List<List<SObject>> to List<Account>
+68.0	ApexClass	HiM00	HiM00.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM00	HiM00.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM00	HiM00.cls	5	12	Illegal assignment from Boolean to String
+68.0	ApexClass	HiM01	HiM01.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM01	HiM01.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM01	HiM01.cls	5	13	Illegal assignment from String to Integer
+68.0	ApexClass	HiM02	HiM02.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM02	HiM02.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM02	HiM02.cls	5	13	Illegal assignment from String to Integer
+68.0	ApexClass	HiM03	HiM03.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM03	HiM03.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM03	HiM03.cls	5	13	Illegal assignment from String to Integer
+68.0	ApexClass	HiM04	HiM04.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM04	HiM04.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM04	HiM04.cls	5	12	Illegal assignment from Integer to String
+68.0	ApexClass	HiM05	HiM05.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM05	HiM05.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM05	HiM05.cls	5	8	Illegal assignment from Boolean to Id
+68.0	ApexClass	HiM06	HiM06.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM06	HiM06.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM06	HiM06.cls	5	32	Variable does not exist: nope
+68.0	ApexClass	HiM07	HiM07.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM07	HiM07.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM07	HiM07.cls	5	23	Method does not exist or incorrect signature: void nope() from the type String
+68.0	ApexClass	HiM08	HiM08.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM08	HiM08.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM08	HiM08.cls	5	16	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiM08
+68.0	ApexClass	HiM09	HiM09.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM09	HiM09.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM09	HiM09.cls	5	16	Illegal assignment from Boolean to String
+68.0	ApexClass	HiM10	HiM10.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM10	HiM10.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM10	HiM10.cls	5	22	Initial expression is of incorrect type, expected: String but was: Boolean
+68.0	ApexClass	HiM11	HiM11.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM11	HiM11.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM11	HiM11.cls	5	16	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiM12	HiM12.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM12	HiM12.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM13	HiM13.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM13	HiM13.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM13	HiM13.cls	5	29	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiM14	HiM14.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM14	HiM14.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM14	HiM14.cls	5	16	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiM15	HiM15.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiM15	HiM15.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiM15	HiM15.cls	5	19	Illegal assignment from List<List<SObject>> to List<Account>
+68.0	ApexClass	HiS00	HiS00.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS00	HiS00.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS00	HiS00.cls	4	17	Illegal assignment from Boolean to String
+68.0	ApexClass	HiS01	HiS01.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS01	HiS01.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS01	HiS01.cls	4	18	Illegal assignment from String to Integer
+68.0	ApexClass	HiS02	HiS02.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS02	HiS02.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS02	HiS02.cls	4	18	Illegal assignment from String to Integer
+68.0	ApexClass	HiS03	HiS03.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS03	HiS03.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS03	HiS03.cls	4	18	Illegal assignment from String to Integer
+68.0	ApexClass	HiS04	HiS04.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS04	HiS04.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS04	HiS04.cls	4	17	Illegal assignment from Integer to String
+68.0	ApexClass	HiS05	HiS05.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS05	HiS05.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS05	HiS05.cls	4	13	Illegal assignment from Boolean to Id
+68.0	ApexClass	HiS06	HiS06.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS06	HiS06.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS06	HiS06.cls	4	37	Variable does not exist: nope
+68.0	ApexClass	HiS07	HiS07.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS07	HiS07.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS07	HiS07.cls	4	28	Method does not exist or incorrect signature: void nope() from the type String
+68.0	ApexClass	HiS08	HiS08.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS08	HiS08.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS08	HiS08.cls	4	21	Method does not exist or incorrect signature: void noSuch(Boolean) from the type HiS08
+68.0	ApexClass	HiS09	HiS09.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS09	HiS09.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS09	HiS09.cls	4	21	Illegal assignment from Boolean to String
+68.0	ApexClass	HiS10	HiS10.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS10	HiS10.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS10	HiS10.cls	4	27	Initial expression is of incorrect type, expected: String but was: Boolean
+68.0	ApexClass	HiS11	HiS11.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS11	HiS11.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS11	HiS11.cls	4	21	SELECT Nope__c FROM Contact WHERE Name\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiS12	HiS12.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS12	HiS12.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS13	HiS13.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS13	HiS13.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS13	HiS13.cls	4	34	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:46\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiS14	HiS14.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS14	HiS14.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS14	HiS14.cls	4	21	IN ALL FIELDS RETURNING Contact(Nope__c)\n                                ^\nERROR at Row:1:Column:43\nNo such column 'Nope__c' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HiS15	HiS15.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HiS15	HiS15.cls	3	26	Invalid type: Zork
+68.0	ApexClass	HiS15	HiS15.cls	4	24	Illegal assignment from List<List<SObject>> to List<Account>
+68.0	ApexClass	HiX00	HiX00.cls	3	10	Invalid type: Zork
+68.0	ApexClass	HiX00	HiX00.cls	4	26	Invalid type: Zork
+68.0	ApexClass	HiX00	HiX00.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HiX00	HiX00.cls	6	31	Illegal assignment from String to Integer
+68.0	ApexClass	HiX01	HiX01.cls	3	10	Invalid type: Zork
+68.0	ApexClass	HiX01	HiX01.cls	4	26	Invalid type: Zork
+68.0	ApexClass	HiX01	HiX01.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HiX02	HiX02.cls	3	10	Invalid type: Zork
+68.0	ApexClass	HiX02	HiX02.cls	4	26	Invalid type: Zork
+68.0	ApexClass	HiX02	HiX02.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL00	HjL00.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HjL00	HjL00.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL00	HjL00.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL01	HjL01.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	HjL01	HjL01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL01	HjL01.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL03	HjL03.cls	3	5	Invalid type: Zed__mdt
+68.0	ApexClass	HjL03	HjL03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL03	HjL03.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL04	HjL04.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HjL04	HjL04.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL04	HjL04.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL05	HjL05.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	HjL05	HjL05.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL05	HjL05.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL06	HjL06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL06	HjL06.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL07	HjL07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL07	HjL07.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL08	HjL08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL08	HjL08.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL09	HjL09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL09	HjL09.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL10	HjL10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL10	HjL10.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL11	HjL11.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL12	HjL12.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjL13	HjL13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjL13	HjL13.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	HjM00	HjM00.cls	2	15	Invalid type: Zork
+68.0	ApexClass	HjM00	HjM00.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM00
+68.0	ApexClass	HjM01	HjM01.cls	2	17	Invalid type: Zed__c
+68.0	ApexClass	HjM01	HjM01.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM01
+68.0	ApexClass	HjM03	HjM03.cls	2	19	Invalid type: Zed__mdt
+68.0	ApexClass	HjM03	HjM03.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM03
+68.0	ApexClass	HjM04	HjM04.cls	2	21	Invalid type: Zork
+68.0	ApexClass	HjM04	HjM04.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM04
+68.0	ApexClass	HjM05	HjM05.cls	2	23	Invalid type: Zed__c
+68.0	ApexClass	HjM05	HjM05.cls	4	18	Method does not exist or incorrect signature: void z() from the type HjM05
+68.0	ApexClass	HjM06	HjM06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjM07	HjM07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjM08	HjM08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjM09	HjM09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjM10	HjM10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjM13	HjM13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS00	HjS00.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HjS00	HjS00.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS01	HjS01.cls	2	10	Invalid type: Zed__c
+68.0	ApexClass	HjS01	HjS01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS03	HjS03.cls	2	10	Invalid type: Zed__mdt
+68.0	ApexClass	HjS03	HjS03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS04	HjS04.cls	2	10	Invalid type: Zork
+68.0	ApexClass	HjS04	HjS04.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS05	HjS05.cls	2	10	Invalid type: Zed__c
+68.0	ApexClass	HjS05	HjS05.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS06	HjS06.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS07	HjS07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS08	HjS08.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS09	HjS09.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS10	HjS10.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HjS13	HjS13.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk00	Hk00.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk00	Hk00.cls	4	23	Variable does not exist: z
+68.0	ApexClass	Hk01	Hk01.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk01	Hk01.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk01	Hk01.cls	4	34	Variable does not exist: nada
+68.0	ApexClass	Hk02	Hk02.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk02	Hk02.cls	4	23	Variable does not exist: nada
+68.0	ApexClass	Hk03	Hk03.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk03	Hk03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk04	Hk04.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk04	Hk04.cls	4	23	Variable does not exist: z
+68.0	ApexClass	Hk05	Hk05.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk05	Hk05.cls	4	23	Method does not exist or incorrect signature: void noSuch() from the type Hk05
+68.0	ApexClass	Hk06	Hk06.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk06	Hk06.cls	4	23	Invalid type: Zork
+68.0	ApexClass	Hk07	Hk07.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk07	Hk07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk07	Hk07.cls	5	5	Variable does not exist: z
+68.0	ApexClass	Hk08	Hk08.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk08	Hk08.cls	4	5	Variable does not exist: z
+68.0	ApexClass	Hk08	Hk08.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk09	Hk09.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk09	Hk09.cls	4	15	Zed__c is not a valid switch expression type
+68.0	ApexClass	Hk09	Hk09.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk10	Hk10.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk10	Hk10.cls	4	11	Variable does not exist: z
+68.0	ApexClass	Hk10	Hk10.cls	4	42	Invalid type: Zork
+68.0	ApexClass	Hk10	Hk10.cls	4	44	Variable does not exist: e
+68.0	ApexClass	Hk10	Hk10.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk11	Hk11.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk11	Hk11.cls	5	31	Invalid type: Zed__c
+68.0	ApexClass	Hk11	Hk11.cls	5	31	Zed__c value in when expression cannot be implicitly converted to the SObject type in switch expression
+68.0	ApexClass	Hk11	Hk11.cls	6	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk12	Hk12.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk12	Hk12.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk12	Hk12.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk13	Hk13.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk13	Hk13.cls	4	5	Invalid type: Zed__c
+68.0	ApexClass	Hk13	Hk13.cls	5	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk14	Hk14.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk14	Hk14.cls	5	25	Variable does not exist: Nope
+68.0	ApexClass	Hk15	Hk15.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk15	Hk15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk15	Hk15.cls	4	34	Variable does not exist: nada
+68.0	ApexClass	Hk16	Hk16.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk16	Hk16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk16	Hk16.cls	4	31	Illegal assignment from String to Integer
+68.0	ApexClass	Hk17	Hk17.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk17	Hk17.cls	4	23	Variable does not exist: nada
+68.0	ApexClass	Hk18	Hk18.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk18	Hk18.cls	4	25	Method does not exist or incorrect signature: void nope() from the type Account
+68.0	ApexClass	Hk19	Hk19.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk19	Hk19.cls	4	27	Variable does not exist: nada
+68.0	ApexClass	Hk20	Hk20.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk20	Hk20.cls	4	25	Variable does not exist: nada
+68.0	ApexClass	Hk21	Hk21.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk21	Hk21.cls	4	23	Variable does not exist: nada
+68.0	ApexClass	Hk22	Hk22.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk22	Hk22.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk23	Hk23.cls	3	5	Invalid type: Zed__c
+68.0	ApexClass	Hk23	Hk23.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	Hk23	Hk23.cls	4	31	Duplicate variable: n
+68.0	ApexClass	HmA00	HmA00.cls	4	31	Method does not exist or incorrect signature: void nope() from the type Integer
+68.0	ApexClass	HmA01	HmA01.cls	4	23	Void method must not return a value
+68.0	ApexClass	HmA02	HmA02.cls	4	31	Unreachable statement
+68.0	ApexClass	HmA03	HmA03.cls	4	23	Break statement must be in loop
+68.0	ApexClass	HmA04	HmA04.cls	4	23	Throw expression must be of type exception: Integer
+68.0	ApexClass	HmA05	HmA05.cls	4	23	DML requires SObject or SObject list type: Integer
+68.0	ApexClass	HmA06	HmA06.cls	4	23	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HmA07	HmA07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmA07	HmA07.cls	4	41	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HmA08	HmA08.cls	4	26	Variable does not exist: Nope
+68.0	ApexClass	HmA09	HmA09.cls	4	23	Illegal assignment from String to Integer
+68.0	ApexClass	HmA10	HmA10.cls	4	23	Loop must iterate over collection: Integer
+68.0	ApexClass	HmA11	HmA11.cls	4	23	String value in when expression cannot be implicitly converted to the Integer type in switch expression
+68.0	ApexClass	HmA12	HmA12.cls	4	49	Catch block variable must be of type exception: Account
+68.0	ApexClass	HmA13	HmA13.cls	4	30	Method is not visible: Integer HmHost.priv()
+68.0	ApexClass	HmA14	HmA14.cls	4	23	Field does not exist: Nope on Account
+68.0	ApexClass	HmA15	HmA15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmA16	HmA16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmA17	HmA17.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmA18	HmA18.cls	4	27	Condition expression must be of type Boolean: Integer
+68.0	ApexClass	HmA19	HmA19.cls	4	23	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmX00	HmX00.cls	4	18	Field does not exist: Nope on Account
+68.0	ApexClass	HmX01	HmX01.cls	4	18	Illegal assignment from Integer to String
+68.0	ApexClass	HmX02	HmX02.cls	4	18	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HmX03	HmX03.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmX04	HmX04.cls	4	18	Incompatible types since an instance of Integer is never an instance of User
+68.0	ApexClass	HmX05	HmX05.cls	4	18	Variable does not exist: nada
+68.0	ApexClass	HmX06	HmX06.cls	4	21	Variable does not exist: Nope
+68.0	ApexClass	HmX07	HmX07.cls	4	18	Invalid type: Nope
+68.0	ApexClass	HmX08	HmX08.cls	4	25	Method is not visible: Integer HmHost.priv()
+68.0	ApexClass	HmX09	HmX09.cls	4	18	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	HmZ00	HmZ00.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ00	HmZ00.cls	4	31	Method does not exist or incorrect signature: void nope() from the type Integer
+68.0	ApexClass	HmZ01	HmZ01.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ01	HmZ01.cls	4	23	Void method must not return a value
+68.0	ApexClass	HmZ02	HmZ02.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ02	HmZ02.cls	4	31	Unreachable statement
+68.0	ApexClass	HmZ03	HmZ03.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ03	HmZ03.cls	4	23	Break statement must be in loop
+68.0	ApexClass	HmZ04	HmZ04.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ04	HmZ04.cls	4	23	Throw expression must be of type exception: Integer
+68.0	ApexClass	HmZ05	HmZ05.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ05	HmZ05.cls	4	23	DML requires SObject or SObject list type: Integer
+68.0	ApexClass	HmZ06	HmZ06.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ06	HmZ06.cls	4	23	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HmZ07	HmZ07.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ07	HmZ07.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmZ07	HmZ07.cls	4	41	SELECT Nope__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	ApexClass	HmZ08	HmZ08.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ08	HmZ08.cls	4	26	Variable does not exist: Nope
+68.0	ApexClass	HmZ09	HmZ09.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ09	HmZ09.cls	4	23	Illegal assignment from String to Integer
+68.0	ApexClass	HmZ10	HmZ10.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ10	HmZ10.cls	4	23	Loop must iterate over collection: Integer
+68.0	ApexClass	HmZ11	HmZ11.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ11	HmZ11.cls	4	23	String value in when expression cannot be implicitly converted to the Integer type in switch expression
+68.0	ApexClass	HmZ12	HmZ12.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ12	HmZ12.cls	4	49	Catch block variable must be of type exception: Account
+68.0	ApexClass	HmZ13	HmZ13.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ13	HmZ13.cls	4	30	Method is not visible: Integer HmHost.priv()
+68.0	ApexClass	HmZ14	HmZ14.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ14	HmZ14.cls	4	23	Field does not exist: Nope on Account
+68.0	ApexClass	HmZ15	HmZ15.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ15	HmZ15.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmZ16	HmZ16.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ16	HmZ16.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmZ17	HmZ17.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ17	HmZ17.cls	4	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HmZ18	HmZ18.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ18	HmZ18.cls	4	27	Condition expression must be of type Boolean: Integer
+68.0	ApexClass	HmZ19	HmZ19.cls	3	5	Invalid type: Zork
+68.0	ApexClass	HmZ19	HmZ19.cls	4	23	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HxAssign	HxAssign.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxAssign	HxAssign.cls	6	5	Illegal assignment from Boolean to String
+68.0	ApexClass	HxAssign	HxAssign.cls	7	5	Illegal assignment from Boolean to String
+68.0	ApexClass	HxAssign	HxAssign.cls	8	10	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	HxAssign	HxAssign.cls	9	18	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	HxAssign	HxAssign.cls	10	5	Illegal assignment from Boolean to String
+68.0	ApexClass	HxAssign	HxAssign.cls	11	9	List index must be of type Integer: Boolean
+68.0	ApexClass	HxAssign	HxAssign.cls	12	9	List index must be of type Integer: Boolean
+68.0	ApexClass	HxAssign	HxAssign.cls	13	5	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	HxAssign	HxAssign.cls	15	19	Illegal assignment from Boolean to Integer
+68.0	ApexClass	HxAssign	HxAssign.cls	17	13	Constructor not defined: [HxAssign.Foo].<Constructor>(Integer, Boolean)
+68.0	ApexClass	HxAssign	HxAssign.cls	18	8	Illegal assignment from Boolean to Id
+68.0	ApexClass	HxCall	HxCall.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxCall	HxCall.cls	6	5	Method does not exist or incorrect signature: void take(Integer, Boolean) from the type HxCall
+68.0	ApexClass	HxCall	HxCall.cls	7	7	Method does not exist or incorrect signature: void noSuch(Boolean) from the type String
+68.0	ApexClass	HxCall	HxCall.cls	8	12	Method does not exist or incorrect signature: void take(Integer, Boolean) from the type HxCall
+68.0	ApexClass	HxCall	HxCall.cls	9	5	Method does not exist or incorrect signature: void give(Boolean) from the type HxCall
+68.0	ApexClass	HxCall	HxCall.cls	10	9	Method does not exist or incorrect signature: void give(Boolean) from the type HxCall
+68.0	ApexClass	HxCall	HxCall.cls	11	16	Constructor not defined: [HxCall.Foo].<Constructor>(Integer, Boolean)
+68.0	ApexClass	HxCall	HxCall.cls	12	7	Method does not exist or incorrect signature: void add(Boolean) from the type List<String>
+68.0	ApexClass	HxCall	HxCall.cls	13	12	Method does not exist or incorrect signature: void debug(Boolean, Integer, Integer) from the type System
+68.0	ApexClass	HxCall	HxCall.cls	14	11	Method does not exist or incorrect signature: void indexOf(Boolean) from the type String
+68.0	ApexClass	HxCall	HxCall.cls	15	5	Method does not exist or incorrect signature: void noSuchAtAll(Boolean) from the type HxCall
+68.0	ApexClass	HxCall	HxCall.cls	16	31	Method does not exist or incorrect signature: void nope() from the type String
+68.0	ApexClass	HxCall	HxCall.cls	17	10	Variable does not exist: nope
+68.0	ApexClass	HxCall	HxCall.cls	18	7	Method does not exist or incorrect signature: void put(Boolean, Integer) from the type Map<String,Integer>
+68.0	ApexClass	HxCall	HxCall.cls	19	12	Method does not exist or incorrect signature: void missing(Boolean) from the type HxCall
+68.0	ApexClass	HxCoal	HxCoal.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxCoal	HxCoal.cls	6	10	Incompatible types in null coalescing operator: Boolean, String
+68.0	ApexClass	HxCoal	HxCoal.cls	8	5	Illegal assignment from String to Integer
+68.0	ApexClass	HxCoal	HxCoal.cls	9	17	Method does not exist or incorrect signature: void nope(Boolean) from the type String
+68.0	ApexClass	HxCoal	HxCoal.cls	10	17	Method does not exist or incorrect signature: void foo() from the type Boolean
+68.0	ApexClass	HxCoal	HxCoal.cls	11	21	Variable does not exist: foo
+68.0	ApexClass	HxNew	HxNew.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxNew	HxNew.cls	6	23	Initial expression is of incorrect type, expected: String but was: Boolean
+68.0	ApexClass	HxNew	HxNew.cls	7	23	Initial expression is of incorrect type, expected: Integer but was: Boolean
+68.0	ApexClass	HxNew	HxNew.cls	8	57	Invalid key type Boolean for String
+68.0	ApexClass	HxNew	HxNew.cls	9	64	Invalid value type Boolean for Integer
+68.0	ApexClass	HxNew	HxNew.cls	10	20	Invalid initializer type Boolean found for List<Integer>: expected an Integer or a List of type Integer
+68.0	ApexClass	HxNew	HxNew.cls	11	18	Illegal assignment from Boolean to String
+68.0	ApexClass	HxNew	HxNew.cls	12	18	Field does not exist: Nope__c on Account
+68.0	ApexClass	HxNew	HxNew.cls	13	17	Constructor not defined: [HxNew.Foo].<Constructor>(Boolean, Integer)
+68.0	ApexClass	HxOps	HxOps.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxOps	HxOps.cls	7	9	Unary negation must use a numeric argument
+68.0	ApexClass	HxOps	HxOps.cls	8	10	Logical operator can only be applied to Boolean
+68.0	ApexClass	HxOps	HxOps.cls	9	10	Comparison arguments must be compatible types: Boolean, Integer
+68.0	ApexClass	HxOps	HxOps.cls	10	10	Comparison arguments must be compatible types: Boolean, String
+68.0	ApexClass	HxOps	HxOps.cls	11	9	Operation instanceof is always true since an instance of String is always an instance of String
+68.0	ApexClass	HxOps	HxOps.cls	12	5	Illegal assignment from Integer to String
+68.0	ApexClass	HxOps	HxOps.cls	13	10	Incompatible types in ternary operator: String, Integer
+68.0	ApexClass	HxOps	HxOps.cls	14	9	Incompatible types since an instance of Boolean is never an instance of String
+68.0	ApexClass	HxOps	HxOps.cls	15	9	Incompatible types since an instance of Boolean is never an instance of Integer
+68.0	ApexClass	HxOps	HxOps.cls	16	10	Operation instanceof is always false since an instance of Boolean is never an instance of String
+68.0	ApexClass	HxOps	HxOps.cls	17	11	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	HxOps	HxOps.cls	18	9	Condition expression must be of type Boolean: String
+68.0	ApexClass	HxOps	HxOps.cls	19	9	Logical operator can only be applied to Boolean
+68.0	ApexClass	HxStmt	HxStmt.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxStmt	HxStmt.cls	6	5	Throw expression must be of type exception: Boolean
+68.0	ApexClass	HxStmt2	HxStmt2.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxStmt2	HxStmt2.cls	6	10	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	HxStmt2	HxStmt2.cls	7	12	Condition expression must be of type Boolean: Integer
+68.0	ApexClass	HxStmt2	HxStmt2.cls	8	5	Loop must iterate over collection: Boolean
+68.0	ApexClass	HxStmt2	HxStmt2.cls	9	16	Boolean is not a valid switch expression type
+68.0	ApexClass	HxStmt2	HxStmt2.cls	10	5	runAs requires a single argument of type 'User' or 'Version'
+68.0	ApexClass	HxStmt2	HxStmt2.cls	11	5	DML requires SObject or SObject list type: Boolean
+68.0	ApexClass	HxStmt2	HxStmt2.cls	12	25	Arithmetic expressions must use numeric arguments
+68.0	ApexClass	HxStmt2	HxStmt2.cls	13	9	Invalid bind expression type of Boolean for column of type String
+68.0	ApexClass	HxStmt2	HxStmt2.cls	14	9	Invalid bind expression type of Boolean for column of type Integer
+68.0	ApexClass	HxStmt2	HxStmt2.cls	15	5	Void method must not return a value
+68.0	ApexClass	HxStr	HxStr.cls	5	23	Invalid type: Zork
+68.0	ApexClass	HxStr	HxStr.cls	7	5	Illegal assignment from String to Integer
+68.0	ApexClass	HxStr	HxStr.cls	8	7	Method does not exist or incorrect signature: void noSuch(String) from the type String
+68.0	ApexClass	HxStr	HxStr.cls	9	11	Method does not exist or incorrect signature: void length(String) from the type String
+68.0	ApexClass	HxStr	HxStr.cls	10	5	Method does not exist or incorrect signature: void take(String, String) from the type HxStr
+68.0	ApexClass	HxStr	HxStr.cls	11	5	Illegal assignment from String to Integer

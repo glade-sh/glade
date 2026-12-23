@@ -1,0 +1,28 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Captured at: 2026-12-18
+Observed outcomes: org.tsv
+
+The rows cover the two anonymous sources in cases.tsv. The flows are
+the ones in orchestration_links: DelaySequence is an active
+orchestration with one stage and one background step, and its
+autolaunched child DelayTask starts at a duration wait. Both flows use
+metadata API 62.0 and SystemModeWithoutSharing.
+
+AnonStepLinkSplit counts, within one run, the steps that gained an
+OrchestrationInstanceId, the steps that gained a StageInstanceId and the
+stages that gained an OrchestrationInstanceId across two starts. Org
+residue does not affect these deltas.
+
+AnonCommittedRows reads four counts before its two starts: every
+instance, every stage, the stages whose OrchestrationInstanceId is one of
+the returned instances, and every step. It ran once per API in the order
+62.0, 67.0, 68.0 in one org, and each run succeeded. The org already
+held 6 rows of each kind before the 62.0 run; the capture does not record
+where they came from. Each later run counts the two instances, two
+stages and two steps of the run before it, and every counted stage
+links to a returned instance.
+
+The residue check covers ordinary records only. It does not cover
+orchestration instance, stage or step rows.

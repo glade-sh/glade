@@ -1,0 +1,1 @@
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><label>GridReadBare</label><objectPermissions><allowRead>true</allowRead><object>GridParcel__c</object></objectPermissions></PermissionSet>

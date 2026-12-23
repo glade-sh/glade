@@ -1,0 +1,12 @@
+id	route	file	apis
+cl68-inline-shape	istest	CL68InlineShapeProbe.cls	68.0
+cl68-inline-consumer	istest	CL68InlineConsumerProbe.cls	68.0
+cl68-inline-rowcount	istest	CL68InlineRowCountProbe.cls	68.0
+cl68-standard-parent	istest	CL68StandardParentProbe.cls	68.0
+cl68-runas-shape	istest	CL68RunAsShapeProbe.cls	68.0
+cl68-sharing	istest	CL68SharingProbe.cls	68.0
+cl68-origin	istest	CL68TriggerOriginProbe.cls	68.0
+cl68-relay	istest	CL68RelayProbe.cls	50.0 62.0 67.0 68.0
+cl-recbind-access	istest	CLRecordBindAccessProbe.cls	50.0 55.0 61.0 68.0
+cl-recbind-shape	istest	CLRecordBindShapeProbe.cls	50.0 55.0 61.0 68.0
+cl-recbind-value	istest	CLRecordBindValueProbe.cls	50.0 55.0 61.0 68.0

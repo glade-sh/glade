@@ -1,0 +1,13 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Captured at: 2026-12-17
+Observed outcomes: org.tsv
+
+The supplied rows cover six probes at each of the three APIs in cases.tsv.
+The five flows under force-app use metadata API 62.0.
+step_delta counts step instances before and after two starts in the same
+Execute Anonymous transaction. Residue is reported as 0. There is no
+second-transaction read.
+The five istest sources are statement blocks. All 15 deployments failed
+on the first token. No assertion ran and no runtime outcome was captured.

@@ -1,0 +1,89 @@
+api	field	difference
+50.0	ConsumptionRate.PricingMethod	 want r
+50.0	ConsumptionSchedule.BillingTermUnit	 want r
+50.0	ConsumptionSchedule.RatingMethod	 want r
+50.0	ConsumptionSchedule.Type	 want r
+50.0	CustomReportType.*	error want none
+50.0	CustomReportType.Category	 want r
+50.0	DigitalSignature.CurrencyIsoCode	d want none
+50.0	OrgWideEmailAddress.Purpose	r want none
+50.0	WorkloadShare.*	error want none
+50.0	WorkloadShare.AccessLevel	 want r
+51.0	ConsumptionRate.PricingMethod	 want r
+51.0	ConsumptionSchedule.BillingTermUnit	 want r
+51.0	ConsumptionSchedule.RatingMethod	 want r
+51.0	ConsumptionSchedule.Type	 want r
+51.0	CustomReportType.*	error want none
+51.0	CustomReportType.Category	 want r
+51.0	DigitalSignature.CurrencyIsoCode	d want none
+51.0	WorkforceCapacityShare.*	error want none
+51.0	WorkforceCapacityShare.AccessLevel	 want r
+51.0	WorkloadShare.*	error want none
+51.0	WorkloadShare.AccessLevel	 want r
+52.0	ConsumptionRate.PricingMethod	 want r
+52.0	ConsumptionSchedule.BillingTermUnit	 want r
+52.0	ConsumptionSchedule.RatingMethod	 want r
+52.0	ConsumptionSchedule.Type	 want r
+52.0	CustomReportType.*	error want none
+52.0	CustomReportType.Category	 want r
+52.0	DigitalSignature.CurrencyIsoCode	d want none
+52.0	WorkforceCapacityShare.*	error want none
+52.0	WorkforceCapacityShare.AccessLevel	 want r
+52.0	WorkloadShare.*	error want none
+52.0	WorkloadShare.AccessLevel	 want r
+55.0	ConsumptionRate.PricingMethod	 want r
+55.0	ConsumptionSchedule.BillingTermUnit	 want r
+55.0	ConsumptionSchedule.RatingMethod	 want r
+55.0	ConsumptionSchedule.Type	 want r
+55.0	CustomReportType.*	error want none
+55.0	CustomReportType.Category	 want r
+55.0	DigitalSignature.CurrencyIsoCode	d want none
+55.0	MLEngagementEvent.*	error want none
+55.0	MLEngagementEvent.Feature	 want r
+55.0	SchedulingObjectiveParameter.ParameterKey	 want r
+55.0	WorkforceCapacityShare.*	error want none
+55.0	WorkforceCapacityShare.AccessLevel	 want r
+55.0	WorkloadShare.*	error want none
+55.0	WorkloadShare.AccessLevel	 want r
+62.0	ApprovalWorkItemShare.*	error want none
+62.0	ApprovalWorkItemShare.AccessLevel	 want r
+62.0	ConsumptionRate.PricingMethod	 want r
+62.0	ConsumptionSchedule.BillingTermUnit	 want r
+62.0	ConsumptionSchedule.RatingMethod	 want r
+62.0	ConsumptionSchedule.Type	 want r
+62.0	CustomReportType.*	error want none
+62.0	CustomReportType.Category	 want r
+62.0	DigitalSignature.CurrencyIsoCode	d want none
+62.0	MLEngagementEvent.*	error want none
+62.0	MLEngagementEvent.Feature	 want r
+62.0	SchedulingObjectiveParameter.ParameterKey	 want r
+62.0	WorkforceCapacityShare.*	error want none
+62.0	WorkforceCapacityShare.AccessLevel	 want r
+62.0	WorkloadShare.*	error want none
+62.0	WorkloadShare.AccessLevel	 want r
+68.0	ApprovalWorkItemShare.*	error want none
+68.0	ApprovalWorkItemShare.AccessLevel	 want r
+68.0	ConsumptionRate.PricingMethod	 want r
+68.0	ConsumptionSchedule.BillingTermUnit	 want r
+68.0	ConsumptionSchedule.RatingMethod	 want r
+68.0	ConsumptionSchedule.Type	 want r
+68.0	CustomReportType.*	error want none
+68.0	CustomReportType.Category	 want r
+68.0	DigitalSignature.CurrencyIsoCode	d want none
+68.0	FieldMappingConfig.*	error want none
+68.0	FieldMappingConfig.SourceObjectId	 want r
+68.0	FieldMappingConfigItem.*	error want none
+68.0	FieldMappingConfigItem.DestinationFieldId	 want r
+68.0	FieldMappingConfigItem.DestinationObjectId	 want r
+68.0	FieldMappingConfigItem.SourceFieldId	 want r
+68.0	GisPrvdCnctrJobObjRun.*	error want none
+68.0	GisPrvdCnctrJobObjRun.Status	 want r
+68.0	MLEngagementEvent.*	error want none
+68.0	MLEngagementEvent.Feature	 want r
+68.0	OutboundEngmtContentRsrcShare.*	error want none
+68.0	OutboundEngmtContentRsrcShare.AccessLevel	 want r
+68.0	SchedulingObjectiveParameter.ParameterKey	 want r
+68.0	WorkforceCapacityShare.*	error want none
+68.0	WorkforceCapacityShare.AccessLevel	 want r
+68.0	WorkloadShare.*	error want none
+68.0	WorkloadShare.AccessLevel	 want r

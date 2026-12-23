@@ -1,0 +1,36 @@
+capture: prof-ns, 2026-12-23T14:44Z to 15:01Z, the package test org with a namespace (Developer Edition, not a scratch org);
+the use was reported as allowed by the owner on 2026-12-23
+apis: 50.0, 62.0, 67.0, 68.0; one copy of every class per version (suffix _NN), deployed with its own -meta.xml, metadata at
+68.0; ApexClass.ApiVersion of the 48 copies read back, all as labelled
+routes: istest, inside the namespace; the classes are not packaged
+org.tsv: the answers in the namespace, one row per distinct observation with the APIs that gave it. The namespace is written
+myns, ids ID; the class suffix is taken out of the texts.
+The control (prof-ns-capture/unpackaged.tsv of the campaign notes, not kept here), not a namespaced capture: the same request in two scratch orgs without a namespace (campaign Dev
+Hub, Developer edition, deleted and verified gone), 14:42Z (all classes but GpnSys and GpnFld) and 14:52Z (those two). The first
+control ran the classes before the helper GpnPfUtil.ns() was added; without a namespace that helper returns an empty text.
+GpnFld.keys has no control row.
+Sources: the classes of shipped_profile_access, custom_setting_access and deployed_profile_object_access with the prefix Gpn,
+plus GpnSys (system mode insert, update, query, delete) and GpnFld (an ungranted field on Account and GpnObj__c). In GpnFld f is a
+user of the profile, o the same user with a set that grants the object and not the field, self the running administrator.
+GpnOvAcc: c0 a new custom profile with Product2 read and edit, c1 a new custom profile with Account all false and Product2
+read, c2 no permission; o0-o3 stock profiles, NOT deployed here, because existing metadata of the org was not to be changed.
+Map keys: Schema.getGlobalDescribe() and fields.getMap() hold a component of the namespace only under its prefixed name;
+containsKey and get answer false and null for the plain name, also inside the namespace (GpnFld.keys, all four versions).
+Repeats: GpnPfDml, GpnPfSelf, GpnOvAcc and GpnSys ran twice, 104 of 104 answers the same.
+Running user: in this org the administrator has UserPermissionsMarketingUser false, in a scratch org true; GpnPfSelf.self
+differs for that reason (1000 against 1111 on Campaign). It follows the flag, not the namespace.
+Not captured: a stock profile replaced by a deployed file in a namespace; routes outside tests; an installed package.
+Removed after the run: 71 deployed components (with their fields). Compared with an inventory taken before: classes, objects,
+profiles, permission sets, profile object permissions and user count unchanged; no records or users left. Left over: the four
+deleted fields GpnPfTxt on Account, Campaign, Case and Product2 still stand under Deleted Fields; the API does not erase them.
+Result, namespace against the control and against the kept unpackaged rows, all four versions, names compared without prefix:
+- Equal: describe and plain, user mode and system mode DML of the profiles; the Campaign rule; granted and ungranted custom
+  fields, the administrator included; custom settings (list and hierarchy) and custom metadata types, granted and not; the new
+  custom profiles c0 and c1. System mode DML, the custom object field, the administrator and c0-c1 have the control only.
+- Different, names only: "Access to entity", "No access to entity", "not allowed on", "on entity" and "on Sobject" name a
+  component of the namespace with the prefix; "sObject type '...'" and "No such column '...'" repeat the name as the query wrote it.
+- Different, map keys: see above.
+gaps.tsv lists the facts Glade answers differently. Most are the gaps of the three captures without a namespace. The rest: the
+administrator reads and writes an ungranted Account field, the text for a refused Account field, the standard object names of the
+Standard Platform User (p06) as the query wrote them, that user's wider defaults, the plain map keys, and Campaign for the
+administrator outside System.runAs without the Marketing User flag.

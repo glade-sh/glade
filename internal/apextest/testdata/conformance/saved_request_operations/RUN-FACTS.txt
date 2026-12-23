@@ -1,0 +1,11 @@
+Salesforce saved Apex tests at APIs 65.0, 66.0, 67.0 and 68.0
+
+The supplied istest export was received on 2026-12-17. It does not
+report the capture time, org settings or cleanup. No extra metadata
+accompanied the six classes. Each class ran at the indicated source API.
+
+The .apex files contain the complete submitted classes. Each probe
+asserts the result expected before capture. Twenty assertions passed.
+The four partial insert assertions failed because Salesforce returned
+inserted. Replay the original assertions and compare the full outcomes,
+including that failure, with org.tsv.

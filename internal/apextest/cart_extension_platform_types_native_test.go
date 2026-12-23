@@ -49,8 +49,8 @@ func TestCartExtensionPlatformTypesProjectNamedNativeConformance(t *testing.T) {
 		checked++
 		t.Run(row[0]+"/project-isTest/"+row[2], func(t *testing.T) {
 			files := map[string]string{
-				c.Name + ".cls":                 c.Source,
-				"GardenPlatformCompileTest.cls": "@IsTest private class GardenPlatformCompileTest { @IsTest static void observe() { " + c.Name + " probe = new " + c.Name + "(); System.assertNotEquals(null, probe); } }",
+				c.Name:                      c.Source,
+				"GardenPlatformCompileTest": "@IsTest private class GardenPlatformCompileTest { @IsTest static void observe() { " + c.Name + " probe = new " + c.Name + "(); System.assertNotEquals(null, probe); } }",
 			}
 			index := nativeBoundaryIndex(t, row[0], files, nil)
 			run := Run(index, Options{SelectedClasses: []string{"GardenPlatformCompileTest"}, SelectedMethod: "observe", NoDiskCache: true, Parallelism: 1})

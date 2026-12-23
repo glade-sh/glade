@@ -1,0 +1,24 @@
+Salesforce native run
+
+Source API versions: 50.0, 61.0, 62.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-18
+Observed outcomes: org.tsv
+
+Each row records the result of the isolated saved test method observe at
+the class API in cases.tsv. Every class ran as a per-version copy in a
+Developer scratch org with the metadata in force-app deployed. The Minimum
+Access reader owns the Task and its custom What target. The test calls
+Database.query with WITH USER_MODE inside System.runAs, binding a local Id,
+and selects Id and one TYPEOF What branch with a plain Text field. No flow
+or trigger participates.
+
+Every test asserts in Apex: one row, the Task keySet sequence
+Id,WhatId,What, the What keySet sequence Id,Note__c, and the serialized
+key order {"What":{"Note__c":1,"Id":1},"WhatId":1,"Id":1} of a map built
+from getPopulatedFieldsAsMap in keySet order. observe=Pass records that
+Salesforce returned exactly that value.
+
+LunarBaseOrder is the single direct grant with EditTask, a private target
+and a without sharing entry. The other eight classes are the committed
+probes of query_projection_typeof_assertions and
+query_projection_typeof_grants, unchanged, run at APIs 62.0, 67.0 and 68.0.

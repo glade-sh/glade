@@ -1,0 +1,6 @@
+capture: white space, line ends and comments before the first text of a saved class or trigger
+captured: 2026-12-22 UTC
+apis: 50.0, 68.0
+route: istest, one class per case
+org: disposable scratch orgs, deleted after the run
+org.tsv: compile errors read <line>:<column> <message> as the deploy returned them; the API suffix of a deployed class name is removed from stack traces

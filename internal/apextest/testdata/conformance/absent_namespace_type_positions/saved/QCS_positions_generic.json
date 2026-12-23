@@ -1,0 +1,4 @@
+{
+  "name": "QCS_positions_generic",
+  "class": "@IsTest private class QCS_positions_generic {\n    @IsTest static void run() {\n        Map<String, qcsAbsentNs.QcsFlat.Pn> m = new Map<String, QcsFlat.Pn>();\n        System.assertEquals(0, m.size());\n    }\n}\n"
+}

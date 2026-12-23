@@ -31,8 +31,11 @@ func TestHTTPOrgConformance(t *testing.T) {
 		Compile                   bool
 		Isolated                  bool
 		NativeDiagnostic          string
-		NamedOwner, NamedReason   string
-		Owner, Reason             string
+		// NamedDiagnostic is the wording of a deployed test class where it
+		// differs: NATIVE final REST fields testdata/conformance/dependent_columns/rest_test_classes.tsv:2-9 deploy 50.0-68.0
+		NamedDiagnostic         string
+		NamedOwner, NamedReason string
+		Owner, Reason           string
 	}
 	var data struct {
 		APIVersions  []string `json:"apiVersions"`
@@ -327,7 +330,11 @@ func TestHTTPOrgConformance(t *testing.T) {
 								}
 							}
 						}
-						assertRejection(t, tc, diagnostics, compileErr)
+						named := tc
+						if tc.NamedDiagnostic != "" {
+							named.NativeDiagnostic = tc.NamedDiagnostic
+						}
+						assertRejection(t, named, diagnostics, compileErr)
 					})
 				})
 			}

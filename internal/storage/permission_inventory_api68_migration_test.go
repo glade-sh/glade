@@ -32,8 +32,8 @@ func TestAPI68AdministratorPermissionSetSeedMigration(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			org := NewOrgState()
 			org.APIVersion = "68.0"
-			// Seed before choosing the captured Developer shape. Removing the
-			// single newly seeded flag restores the base PermissionSet fields.
+			// Removing the grants seeded later restores the base PermissionSet
+			// fields.
 			EnsureDeterministicPlatformData(&org)
 			var id ID
 			for candidate, set := range org.Objects["PermissionSet"].Records {
@@ -47,8 +47,8 @@ func TestAPI68AdministratorPermissionSetSeedMigration(t *testing.T) {
 			}
 			sets, _ := EnsureMutableObjectRecords(&org, "PermissionSet")
 			legacy := sets.Records[id].Clone()
-			if _, exists := legacy.Fields[workCalibration]; exists {
-				t.Fatalf("legacy seed unexpectedly contains %s", workCalibration)
+			for _, field := range developerAdditionalAdministratorPermissions {
+				delete(legacy.Fields, field)
 			}
 			delete(legacy.Fields, fieldServiceAccessPermission)
 			if tc.edit != nil {

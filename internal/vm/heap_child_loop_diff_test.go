@@ -268,6 +268,10 @@ func TestStrictHeapChildRelationshipLoopMatchesFullWalk(t *testing.T) {
 				if got.errCalls != want.errCalls {
 					t.Fatalf("%s: cancellation polls %d, full walk %d", v.label, got.errCalls, want.errCalls)
 				}
+				SkipHeapChecksForTest(func() { got = runStrictHeapChildLoop(t, source, v.caps, false, v.cancel) })
+				if !reflect.DeepEqual(got.outcome, want.outcome) || got.errCalls != want.errCalls {
+					t.Fatalf("%s: outcome with skipped checks differs from full walk:\n got  %+v\n want %+v", v.label, got.outcome, want.outcome)
+				}
 				switch {
 				case strings.Contains(want.outcome.err, "Too many heapSize: "):
 					if want.outcome.errType != "System.LimitException" || len(want.outcome.stack) == 0 || want.outcome.stack[0].Line == 0 {

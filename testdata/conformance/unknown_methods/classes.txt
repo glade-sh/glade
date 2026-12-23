@@ -1,0 +1,398 @@
+=== f1-method FmArgs
+@IsTest private class FmArgs {
+    @IsTest static void exercise() {
+        FmOk.start().accept(
+            new FmOk().none()
+        ).done();
+        FmOk.start().accept(
+            new FmOk.Builder().none()
+        ).none();
+        System.assertEquals(1, new FmOk().none());
+        System.assertEquals('x', FmOk.start().accept('a').none(1), 'm');
+        System.debug(FmOk.none());
+    }
+}
+=== f1-method FmCtor
+public class FmCtor {
+    public FmCtor(Integer a) {}
+    public class Kid extends FmCtor { public Kid() { super('x'); } public Kid(Integer a) { super(a); } public Kid(String s) { this(s, 1); } }
+    public void run() {
+        FmCtor a = new FmCtor();
+        FmCtor b = new FmCtor('x');
+        Object c = new FmOk(1);
+        Object d = new FmOk.Builder(2);
+        Object e = new
+            FmOk(1);
+        Kid k = new Kid(1, 2);
+        Exception x = new DmlException(1, 2, 3);
+        Http h = new Http(1);
+    }
+}
+=== f1-method FmExpr
+public class FmExpr {
+    Integer f1 = FmOk.none();
+    static Integer f2 = new FmOk().none();
+    Integer p { get { return FmOk.none(); } set; }
+    static { FmOk.none(); }
+    { FmOk.none(); }
+    public Integer run(FmOk o) {
+        Integer a = o.none() + o.none(2);
+        String s = 'x' + o.none();
+        Boolean b = o.none() == 1 || !o.none(2);
+        Integer t = b ? o.none() : o.none(2);
+        if (o.none()) { a = 1; }
+        while (o.none(3)) { a = 2; }
+        for (Integer i = o.none(); i < o.none(4); i = o.none(5)) { a = 3; }
+        for (String x : o.none()) { a = 4; }
+        List<Integer> l = new List<Integer>{ o.none(), o.none(2) };
+        Map<String, Integer> m = new Map<String, Integer>{ 'a' => o.none() };
+        Account acc = new Account(Name = o.none());
+        List<Account> q = [SELECT Id FROM Account WHERE Name = :o.none()];
+        o.two(o.none());
+        o.two(FmOk.start().none(o.none(1)));
+        o.two(zz.none());
+        zz.none();
+        zz.yy.none();
+        Zz.Yy.none(1);
+        switch on o.none() { when else { a = 5; } }
+        do { a = 6; } while (o.none(6));
+        insert o.none(7);
+        throw o.none(8);
+    }
+    public Integer ret(FmOk o) { return o.none(); }
+    public Integer cast1(FmOk o) { return (Integer) o.none(); }
+    public Integer lam(FmOk o) { return o.two(o.two(o.none(9))); }
+}
+=== f1-method FmOk
+public virtual class FmOk {
+    public Integer num; public String text; public FmOk next; public static FmOk shared; public Account acct;
+    public class Builder { public Builder accept(String v) { return this; } public String done() { return ''; } }
+    public static Builder start() { return new Builder(); }
+    public FmOk chain() { return this; }
+    public static Integer one() { return 1; }
+    public Integer two(Integer a) { return a; }
+}
+=== f1-method FmPlat
+public class FmPlat {
+    public void run(String s, Integer i, Account a, SObject so, Datetime dt, List<String> ls, Set<Id> si, Map<String, String> mp, Object ob, Finalizer fin, System.Queueable q) {
+        s.none();
+        i.none();
+        a.none();
+        so.none(1);
+        dt.none();
+        ls.none();
+        si.none(1);
+        mp.none('a', 1);
+        ob.none();
+        fin.add(1);
+        q.none();
+        s.trim().none();
+        ls[0].none();
+        ls.size().none();
+        'lit'.none();
+        a.Name.none();
+        System.none();
+        System.none('x');
+        String.none();
+        String.valueOf();
+        Math.abs('x');
+        System.Math.none(1);
+        Database.none(a);
+        JSON.none();
+        Test.none();
+        KbManagement.PublishingService.none('a', 'b');
+        KbManagement.PublishingService.archiveOnlineArticle('ka0000000000001', 'tomorrow');
+        Schema.Account.none();
+        Account.none();
+        Account.SObjectType.none();
+        ls.add(1, 2, 3);
+        mp.put('a');
+        s.substring('a');
+        UserInfo.getNone();
+        System.debug();
+        Messaging.none();
+        System.Label.none();
+    }
+}
+=== f1-method FmRecv
+public class FmRecv extends FmOk {
+    FmOk held = new FmOk();
+    public void run(FmOk arg, List<FmOk> many, Map<String, FmOk> named) {
+        FmOk loc = arg;
+        loc.none();
+        arg.none(1, 'x');
+        held.none();
+        this.held.none();
+        this.none();
+        super.none();
+        none();
+        none(loc, null);
+        new FmOk().none();
+        new FmOk.Builder().none('x');
+        (new FmOk()).none();
+        ((FmOk) loc).none();
+        many[0].none();
+        many.get(0).none();
+        named.get('a').none();
+        loc.next.none();
+        loc.next.next.none();
+        loc.chain().none();
+        loc.chain().chain().none();
+        FmOk.start().accept('x').none();
+        FmOk.none();
+        FmOk.shared.none();
+        FmRecv.none();
+        loc?.none();
+        loc?.chain()?.none();
+        loc.two('x');
+        FmOk.start().accept(1);
+        FmOk.start().accept(1).done();
+        loc . none ();
+        loc./* c */none();
+        loc
+            .chain()
+            .none();
+        FmOk
+            .none();
+        new FmOk()
+            .chain()
+            .none();
+    }
+}
+=== f1-method FvField
+public class FvField {
+    public Object run(Account a, User u, FmOk o, SObject so, List<Account> la, Contact c) {
+        Object r = a.Nope;
+        r = a.Nope__c;
+        r = a.Nope__r.Name;
+        r = a.Owner.Nope;
+        r = u.IsPortalEnabled;
+        r = u.IsPortalSelfRegistered;
+        r = u.UserRole.PortalRole;
+        r = u.PortalRole;
+        r = o.nope;
+        r = o.next.nope;
+        r = o.acct.Nope;
+        r = la[0].Nope;
+        r = c.Account.Nope;
+        r = c?.Nope;
+        r = so.Nope;
+        r = FmOk.nope;
+        r = FmOk.shared.nope;
+        r = o.chain().nope;
+        r = new FmOk().nope;
+        r = nope;
+        r = this.nope;
+        a.Nope = 1;
+        u.IsPortalEnabled = true;
+        o.nope = 1;
+        nope = 1;
+        a.Nope.other();
+        return new Map<String, Object>{ 'x' => a.Nope, 'y' => u.IsPortalEnabled,
+            'z' => o.nope };
+    }
+}
+=== f1-method FvQuery
+public class FvQuery {
+    public Object run(Id i) {
+        User one = [SELECT Id, IsPortalEnabled FROM User WHERE Id = :i];
+        User two = [SELECT Id, UserRole.PortalRole FROM User WHERE Id = :i];
+        User three = [SELECT Id FROM User WHERE IsPortalEnabled = true];
+        User four = new User(IsPortalEnabled = true, Nope = 1);
+        Object f = User.IsPortalEnabled;
+        Object g = Schema.User.fields.IsPortalEnabled;
+        Object h = UserRole.PortalRole;
+        return one.IsPortalEnabled;
+    }
+}
+=== f1-meth2 GmAbs
+public abstract class GmAbs implements GmFaceSub, Comparable { public abstract void own(); public void inside() { act(); more(); compareTo(null); this.act(); gone(); this.gone(); } }
+=== f1-meth2 GmChain
+public class GmChain {
+    public void run(GmOk loc, List<GmOk> many, Map<String, Integer> named) {
+        loc.none().none();
+        loc.none().chain();
+        GmOk.start().accept(1).none();
+        GmOk.start().accept(1).accept(2);
+        loc.two(loc.none()).none();
+        loc.none(nope);
+        loc.none(loc.none());
+        loc.two(loc.two('x'));
+        nope.none(loc.none());
+        String.join(new Set<String>{ 'a' }, '-').containsAny(1);
+        String.join(1, 2).none();
+        many[nope].none();
+        many.get('x').none();
+        named.get('a').none();
+        loc.none() .none();
+        loc.none(new Missing());
+        loc.kind.none();
+        GmOk.Kind.A.none();
+        GmOk.Kind.none();
+        GmOk.Kind.values().none();
+        loc.none(null);
+        loc.none(new List<Integer>(), new Map<String, Object>(), Date.today(), 1.5, 2L, true, loc, Account.Name, [SELECT Id FROM Account], new Account(), Blob.valueOf('x'), GmOk.Kind.A, GmOk.class);
+    }
+}
+=== f1-meth2 GmExc
+public class GmExc extends Exception { public void own() { none(); this.none(); super.none(); getMessage(); } }
+=== f1-meth2 GmFace
+public interface GmFace { void act(); }
+=== f1-meth2 GmFaceSub
+public interface GmFaceSub extends GmFace { void more(); }
+=== f1-meth2 GmIface
+public class GmIface {
+    public void run(GmFaceSub f, GmAbs a, GmExc e, GmPlain p, GmImpl i) {
+        f.act(); f.more(); f.none(); f.toString(); f.hashCode(); f.equals(f);
+        a.act(); a.more(); a.compareTo(null); a.own(); a.none(); a.toString();
+        e.none(); e.getMessage(); e.getCause().none();
+        p.toString(); p.hashCode(); p.equals(p); p.none(); p.getClass(); p.clone();
+        i.act(); i.compareTo(null); i.none(); i.execute(null);
+    }
+}
+=== f1-meth2 GmImpl
+public class GmImpl implements Schedulable, GmFace { public void execute(SchedulableContext c) { c.none(); c.getTriggerId(); } public void act() {} }
+=== f1-meth2 GmMulti
+public class GmMulti { public void run(GmOk o) { o.none(); o.none(); o.nada(); Integer a = o.two('x') + o.two('y'); String s = o.none() + o.none(); } public Integer f = GmOk.none(); public static Integer g = nope; public Integer h { get { return nope; } } }
+=== f1-meth2 GmOk
+public virtual class GmOk {
+    public class Builder { public Builder accept(String v) { return this; } public String done() { return ''; } }
+    public static Builder start() { return new Builder(); }
+    public GmOk chain() { return this; }
+    public Integer two(Integer a) { return a; }
+    public enum Kind { A, B }
+    public Kind kind;
+}
+=== f1-meth2 GmOuter
+public virtual class GmOuter {
+    public void inst() {}
+    public static void stat() {}
+    private Integer num;
+    public class In { public void go() { stat(); inst(); this.stat(); GmOuter.stat(); GmOuter.inst(); num = 1; gone(); } }
+    public class Kid extends GmOuter { public void go() { inst(); stat(); this.inst(); super.inst(); this.stat(); super.stat(); gone(); super.gone(); } }
+    public static void st() { inst(); this.inst(); gone(); In.go(); new In().go(); new In().stat(); new Kid().stat(); new Kid().inst(); }
+}
+=== f1-meth2 GmPlain
+public class GmPlain { public Integer x; }
+=== f1-meth2 GmShadow
+public class GmShadow { public void run(HttpResponse a, System.HttpResponse b) { a.none(); a.getBody(); b.getBody(); b.mine(); new Http().send(new HttpRequest()).getBody(); new Http().send(new HttpRequest()).mine(); } }
+=== f1-meth2 HttpResponse
+public class HttpResponse { public Integer mine() { return 1; } }
+=== f1-meth2 GmTrg.trigger
+trigger GmTrg on Account (before insert) { GmOk o = new GmOk(); o.none(); o.none(); }
+=== f1-ctor GpArg
+public class GpArg {
+    public void run() {
+        Integer n = GpOk.nonexistent(new GpOk(5));
+        Integer m = GpOk.nonexistent(new Account(Name = missing));
+        Integer k = GpOk.s(new GpOk(5));
+        GpOk.nonexistent(GpOk.gone());
+    }
+}
+=== f1-ctor GpField
+public class GpField {
+    static Integer f = new GpOk(5).none();
+    Integer g = GpOk.nonexistent(new GpOk(5));
+}
+=== f1-ctor GpOk
+public class GpOk { public Integer a() { return 1; } public static Integer s(Object o) { return 1; } }
+=== f1-ctor GpRecv
+public class GpRecv {
+    public void run() {
+        new GpOk(5).none();
+        (new GpOk(5)).none();
+        new GpOk(5).a().none();
+        Integer n = new GpOk(5).none();
+        new GpOk( new GpOk(6) ).none();
+        new Missing().none();
+        new Missing(5).none().more();
+        new GpOk(5).a();
+    }
+}
+=== f1-ctor GpTypes
+public class GpTypes {
+    public void run(HttpRequest a, HttpResponse b, Http c, SelectOption d, Exception e, QueueableContext f, SchedulableContext g, Url h, Pattern i, Matcher j) {
+        GpOk.none(a); GpOk.none(b); GpOk.none(c); GpOk.none(d); GpOk.none(e);
+        GpOk.none(f); GpOk.none(g); GpOk.none(h); GpOk.none(i); GpOk.none(j);
+    }
+    public void run2(Version a, Cookie b, TimeZone c, JSONParser d, JSONGenerator e, AccessLevel f, LoggingLevel g, RoundingMode h, TriggerOperation i, JSONToken j) {
+        GpOk.none(a); GpOk.none(b); GpOk.none(c); GpOk.none(d); GpOk.none(e);
+        GpOk.none(f); GpOk.none(g); GpOk.none(h); GpOk.none(i); GpOk.none(j);
+    }
+    public void run3(DmlException a, QueryException b, NullPointerException c, Comparable d, Callable e, Queueable f, Schedulable g, Iterator<Integer> h, Iterable<String> i, Finalizer j) {
+        GpOk.none(a); GpOk.none(b); GpOk.none(c); GpOk.none(d); GpOk.none(e);
+        GpOk.none(f); GpOk.none(g); GpOk.none(h); GpOk.none(i); GpOk.none(j);
+    }
+    public void run4(List<HttpRequest> a, Map<String, AccessLevel> b, Set<Url> c, Database.SaveResult d, Messaging.SingleEmailMessage e, ApexPages.Message f, Schema.DescribeFieldResult g, SObjectType h, DescribeSObjectResult i, AggregateResult j) {
+        GpOk.none(a); GpOk.none(b); GpOk.none(c); GpOk.none(d); GpOk.none(e);
+        GpOk.none(f); GpOk.none(g); GpOk.none(h); GpOk.none(i); GpOk.none(j);
+    }
+    public void run5(Id a, Blob b, Date c, Datetime d, Time e, SObject f, Account g, System.HttpRequest h, system.string i, Quiddity j) {
+        GpOk.none(a); GpOk.none(b); GpOk.none(c); GpOk.none(d); GpOk.none(e);
+        GpOk.none(f); GpOk.none(g); GpOk.none(h); GpOk.none(i); GpOk.none(j);
+    }
+}
+=== f1-ctor GpTypesB
+public class GpTypesB {
+    public void run(StubProvider a, Savepoint b, Type c, PageReference d, InstallHandler e, StaticResourceCalloutMock f, HttpCalloutMock g, AsyncException h, Address i, SandboxPostCopy j) {
+        GpOk.none(a); GpOk.none(b); GpOk.none(c); GpOk.none(d); GpOk.none(e);
+        GpOk.none(f); GpOk.none(g); GpOk.none(h); GpOk.none(i); GpOk.none(j);
+    }
+}
+=== f1-ctor GpTypesC
+public class GpTypesC {
+    public void run(UUID a) { GpOk.none(a); }
+}
+=== f1-ctor GpTypesD
+public class GpTypesD {
+    public void run(Savepoint a) { GpOk.none(a); }
+}
+=== f1-ctor GpTypesE
+public class GpTypesE {
+    public void run(Formula a, XmlStreamReader b, XmlStreamWriter c, StatusCode d) { GpOk.none(a); GpOk.none(b); GpOk.none(c); GpOk.none(d); }
+}
+=== f1-ctr2 GqArgs
+public class GqArgs {
+    public void run() {
+        GqOk k = new GqOk(GqOk.gone(), new GqOk(5));
+        GqOk.t(new GqOk(5), GqOk.gone());
+        GqOk.none(new GqOk(5), GqOk.gone());
+        GqOk m = new GqOk(missing);
+        GqOk.In i = new GqOk.In(GqOk.gone());
+        GqOk.In j = new GqOk.In(new GqOk(5));
+        new List<GqOk>().none(new GqOk(5));
+        new List<GqOk>{ new GqOk(5) }.size();
+        new List<GqOk>{ new GqOk(5) }.none();
+    }
+}
+=== f1-ctr2 GqOk
+public class GqOk { public Integer a() { return 1; } public static Integer s(Object o) { return 1; } public static Integer t(Object o, Object p) { return 1; }
+    public class In { public In(String s) { } } }
+=== f1-ctr2 GqRecv
+public class GqRecv {
+    public void run() {
+        new GqOk(5).none();
+        (new GqOk(5)).none();
+        new GqOk(5).a().none();
+        Integer n = new GqOk(5).none();
+        new GqOk( new GqOk(6) ).none();
+        new GqOk(5).a();
+        GqOk k = new GqOk( new GqOk(6) );
+        new GqOk.In(5).none();
+        new GqOk.In('x').none();
+    }
+}
+=== f1-ctr2 GqStmt
+public class GqStmt {
+    public Integer run(List<GqOk> l) {
+        if (new GqOk(5).none() == 1) { return 1; }
+        for (Integer i = new GqOk(5).none(); i < 2; i++) { }
+        l.add(new GqOk(5));
+        l.add(new GqOk()); l[0].none(new GqOk(5)); l[0].none();
+        insert new GqOk(5).none();
+        throw new GqOk(5).none();
+    }
+    public Integer ret() { return new GqOk(5).none(); }
+    public Integer tern(Boolean b) { return b ? new GqOk(5).none() : GqOk.gone(new GqOk(5)); }
+    public Integer sum() { return new GqOk(5).none() + GqOk.gone(); }
+}

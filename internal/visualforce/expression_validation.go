@@ -18,8 +18,7 @@ import (
 type expressionValidationContext struct {
 	index               *Index
 	registry            storage.MetadataRegistry
-	classes             map[string]apexast.Declaration
-	declaredTypes       map[string]bool // the project's interfaces and enums
+	classes             *apexClasses
 	objects             map[string]schema.Object
 	namespace           string
 	tabFiles            []string
@@ -39,39 +38,24 @@ type expressionValidationContext struct {
 // schema. It does not depend on which pages a load validates, so one load
 // sequence computes it once (see loadCache).
 type expressionValidationSources struct {
-	registry storage.MetadataRegistry
-	classes  map[string]apexast.Declaration
-	// declaredTypes holds the project's interfaces and enums, which a component
-	// attribute may name like a class.
-	declaredTypes map[string]bool
-	objects       map[string]schema.Object
-	namespace     string
-	tabFiles      []string
-	inputs        *inputview.View
+	registry  storage.MetadataRegistry
+	classes   *apexClasses
+	objects   map[string]schema.Object
+	namespace string
+	tabFiles  []string
+	inputs    *inputview.View
 }
 
 func loadExpressionValidationSources(p project.Project) (*expressionValidationSources, error) {
-	src := &expressionValidationSources{classes: map[string]apexast.Declaration{}, declaredTypes: map[string]bool{}, objects: map[string]schema.Object{}, namespace: strings.TrimSpace(p.Namespace), tabFiles: p.TabFiles, inputs: p.Inputs()}
+	src := &expressionValidationSources{objects: map[string]schema.Object{}, namespace: strings.TrimSpace(p.Namespace), tabFiles: p.TabFiles, inputs: p.Inputs()}
 	if len(p.ApexFiles) != 0 {
-		parser := apexast.NewParser()
-		defer parser.Close()
-		for _, path := range p.ApexFiles {
-			source, err := p.ReadFile(path)
-			if err != nil {
-				apexSourceParses.Add(1)
-				return nil, err
-			}
-			for _, declaration := range parseApexDeclarations(parser, path, string(source)) {
-				if declaration.Kind == apexast.DeclarationClass {
-					src.classes[strings.ToLower(declaration.Name)] = declaration
-				}
-				if declaration.Kind == apexast.DeclarationInterface || declaration.Kind == apexast.DeclarationEnum {
-					src.declaredTypes[strings.ToLower(declaration.Name)] = true
-				}
-			}
+		classes, err := newApexClasses(p)
+		if err != nil {
+			return nil, err
 		}
+		src.classes = classes
 	}
-	if len(src.classes) == 0 {
+	if src.classes.empty() {
 		// A page without a controller can still reference a declared custom
 		// object through $Action. Load only object definitions on this path;
 		// unrelated field and resource metadata are not prerequisites.
@@ -206,7 +190,7 @@ func newExpressionValidationContextWith(p project.Project, index *Index, cache *
 	if err != nil {
 		return nil, err
 	}
-	return &expressionValidationContext{index: index, registry: src.registry, classes: src.classes, declaredTypes: src.declaredTypes, objects: src.objects, namespace: src.namespace, tabFiles: src.tabFiles, inputs: src.inputs}, nil
+	return &expressionValidationContext{index: index, registry: src.registry, classes: src.classes, objects: src.objects, namespace: src.namespace, tabFiles: src.tabFiles, inputs: src.inputs}, nil
 }
 
 // Expression validation is separate from markup/metadata checks. Bindings
@@ -229,12 +213,12 @@ func (ctx *expressionValidationContext) validate(tree *MarkupNode, sourceName st
 	local.formControllers = nil
 	local.standardFormActions = nil
 	for _, name := range append(splitCSV(root.Attribute("extensions")), local.controller) {
-		if class, ok := local.classes[strings.ToLower(name)]; ok {
+		if class, ok := local.classes.class(strings.ToLower(name)); ok {
 			local.formControllers = append(local.formControllers, class)
 		}
 	}
 	for _, class := range append([]string{local.controller}, splitCSV(root.Attribute("extensions"))...) {
-		if _, known := local.classes[strings.ToLower(class)]; known {
+		if _, known := local.classes.class(strings.ToLower(class)); known {
 			local.sourceBindings = true
 		}
 		local.addBindings(class, map[string]bool{})
@@ -413,7 +397,7 @@ func (ctx *expressionValidationContext) addBindings(name string, seen map[string
 		return
 	}
 	seen[key] = true
-	class, ok := ctx.classes[key]
+	class, ok := ctx.classes.class(key)
 	if !ok {
 		return
 	}
@@ -752,7 +736,7 @@ func (ctx *expressionValidationContext) identifierType(parts []string) (string, 
 	}
 	typ, ok := ctx.bindings[root]
 	if !ok {
-		if _, known := ctx.classes[strings.ToLower(ctx.controller)]; known {
+		if _, known := ctx.classes.class(strings.ToLower(ctx.controller)); known {
 			return "", fmt.Errorf("Unknown property '%s.%s'", ctx.controller, parts[0])
 		}
 		if ctx.sourceBindings && ctx.standardController != "" && len(parts) > 1 {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>E__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>E</label>
+    <referenceTo>EntityDefinition</referenceTo>
+    <relationshipLabel>RE</relationshipLabel>
+    <relationshipName>RE</relationshipName>
+    <required>false</required>
+    <type>MetadataRelationship</type>
+    <unique>false</unique>
+</CustomField>

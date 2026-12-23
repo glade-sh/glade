@@ -1,0 +1,6 @@
+capture: reading the value of an element or indexed field increment
+captured: 2026-12-21 UTC
+apis: 50.0, 55.0, 62.0, 66.0, 67.0, 68.0
+route: istest, one class per case
+org: disposable scratch orgs, deleted after the run
+org.tsv: outcomes as returned; the volatile incident id reads <id>

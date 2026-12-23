@@ -1,0 +1,9 @@
+capture: null-order lookup grid, 2026-11-25 (lookup_model_grid/org.tsv at f9e68f0220, lines 1, 18-20, 151-153, 170-172, 208-210)
+kind: saved Apex tests (route istest)
+apis: 66.0 67.0 68.0
+org: one plain Developer scratch org (default shape); the running user is the scratch org administrator, locale en_US
+probe: saved_lookup_inputs/OracleNullOrder.cls through one @IsTest wrapper per API calling OracleNullOrder.probe('<Object>', '<Field>'); helper and wrapper at the same source API
+shape: parents and children are generic List<SObject> rows built with newSObject(null, true) and written values, inserted with a bare insert statement
+rows: org.tsv holds 12 rows (CampaignMember.LeadId, Event.WhatId, Event.WhoId, ExternalEventMapping.EventId at 66.0-68.0). Columns: api, object, field, status, kind, debug_json
+debug_json: the probe's ordered debug lines exactly as captured
+residue: the probe inserts only inside test methods; test data rolls back

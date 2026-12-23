@@ -1,0 +1,7 @@
+key	native_outcome	glade_outcome
+loose-217905f2bdba31979f12ac49	C:31388	BusinessLicenseApplication insert with an explicit record type succeeded and returned Category=License in debug output.
+loose-44100cd3177c1a9c4c017c61	C:36328	System.AssertException recorded INVALID_CROSS_REFERENCE_KEY on RecordTypeId. The record type ID is the only difference in the diagnostic.
+loose-7c9073cb3aea705e89b0b10d	C:43016	System.AssertException recorded a successful BusinessLicenseApplication insert with Category=License and no explicit record type.
+loose-7f7ff49d64b319901f8c11f8	C:43415	System.AssertException recorded a successful BusinessLicenseApplication insert with Category=License and an explicit record type.
+loose-cc6ea85b85e4173fb3d84ea6	C:52763	BusinessLicenseApplication insert without an explicit record type succeeded and returned Category=License in debug output.
+loose-f92c643f6c3257b2a66100fb	C:58273	System.AssertException recorded INVALID_CROSS_REFERENCE_KEY on RecordTypeId. The record type ID is the only difference in the diagnostic.

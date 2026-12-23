@@ -66,6 +66,9 @@ func prepareAnonymousSource(source string, projectIndex typesys.Index, apiVersio
 		prepared.Index = projectIndex
 	}
 	parsed := apexast.ParseSource("__glade_anonymous.cls", source)
+	if problem := anonymousDeclarationQueryProblem(source, parsed); problem != nil {
+		return prepared, problem
+	}
 	declarations, err := anonymousTypeDeclarations(parsed, len(source), tooling)
 	if err != nil {
 		return prepared, err
@@ -334,6 +337,25 @@ type AnonymousDeclarationCompileError struct {
 
 func (e *AnonymousDeclarationCompileError) Error() string {
 	return fmt.Sprintf("%d:%d %s", e.Position.Line, e.Position.Column, e.Problem)
+}
+
+// anonymousDeclarationQueryProblem returns the error of a declared class whose
+// query does not parse: Salesforce reports the first word of the declaration.
+// NATIVE soql_excerpt_columns/org.tsv aTokRet, kCls, kPub anonymous 50.0-68.0
+func anonymousDeclarationQueryProblem(source string, parsed apexast.File) *AnonymousDeclarationCompileError {
+	if !slices.ContainsFunc(parsed.Declarations, func(item apexast.Declaration) bool { return item.Kind == apexast.DeclarationClass }) {
+		return nil
+	}
+	item, ok := sema.AnonymousQuerySyntaxDiagnostic(source)
+	if !ok {
+		return nil
+	}
+	for _, declaration := range parsed.Declarations {
+		if declaration.Kind == apexast.DeclarationClass && declaration.Range.Start.Offset <= item.Range.Start.Offset && item.Range.Start.Offset < declaration.Range.End.Offset {
+			return &AnonymousDeclarationCompileError{Position: declaration.Range.Start, Problem: item.Message}
+		}
+	}
+	return nil
 }
 
 func anonymousTypeDeclarations(parsed apexast.File, sourceLength int, tooling bool) ([]apexast.Declaration, error) {

@@ -44,6 +44,32 @@ func userRecordAccessSegment(field string) int {
 	return -1
 }
 
+// SavedUserRecordAccessIDError returns the explicit Id diagnostic for a saved
+// Apex SYSTEM_MODE lookup that names both its user and its target records.
+func SavedUserRecordAccessIDError(query Query) string {
+	if query.SecurityMode != "SYSTEM_MODE" || !strings.EqualFold(query.Object, "UserRecordAccess") ||
+		query.ForView || query.ForReference || query.ForUpdate {
+		return ""
+	}
+	var id, recordID bool
+	for _, field := range query.Fields {
+		switch strings.ToLower(field) {
+		case "id":
+			id = true
+		case "recordid":
+			recordID = true
+		default:
+			if _, ok := storage.UserRecordAccessRelationshipField(field); !ok {
+				return ""
+			}
+		}
+	}
+	if id && recordID {
+		return "Can select only RecordId, a Has*Access field, and MaxAccessLevel"
+	}
+	return ""
+}
+
 // UserRecordAccessQueryError rejects clauses unavailable on the pseudo-parent.
 // Direct query filter operands are validated after bind expansion.
 func UserRecordAccessQueryError(query Query) error {
@@ -207,4 +233,52 @@ func userRecordAccessProjectionValue(org storage.OrgState, record storage.Record
 		value = storage.NullValue()
 	}
 	return key, value.Clone(), true
+}
+
+// UserRecordAccessRecordIDs returns the Ids that the RecordId filter of a direct
+// UserRecordAccess query names. It reports false when a row for another record
+// could still match, and for an operand that is not a plain Id.
+func UserRecordAccessRecordIDs(where *Condition) ([]storage.ID, bool) {
+	switch {
+	case where == nil || where.Not:
+		return nil, false
+	case len(where.And) != 0:
+		for i := range where.And {
+			// Every condition of an AND must match, so one that names Ids will do.
+			if ids, named := UserRecordAccessRecordIDs(&where.And[i]); named {
+				return ids, true
+			}
+		}
+		return nil, false
+	case len(where.Or) != 0:
+		var all []storage.ID
+		for i := range where.Or {
+			ids, named := UserRecordAccessRecordIDs(&where.Or[i])
+			if !named {
+				return nil, false
+			}
+			all = append(all, ids...)
+		}
+		return all, true
+	}
+	if userRecordAccessDirectField(where.Field) != "recordid" || where.Formula != nil || where.Range || where.Subquery != nil {
+		return nil, false
+	}
+	values := where.Values
+	switch where.Op {
+	case "=":
+		values = []storage.Value{where.Value}
+	case "IN":
+	default:
+		return nil, false
+	}
+	ids := make([]storage.ID, 0, len(values))
+	for _, value := range values {
+		id := idFromValue(value)
+		if storage.ValidateID(id) != nil {
+			return nil, false
+		}
+		ids = append(ids, id)
+	}
+	return ids, true
 }

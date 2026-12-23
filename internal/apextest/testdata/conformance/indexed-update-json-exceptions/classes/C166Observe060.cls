@@ -1,0 +1,3 @@
+ public class C166Observe060{ static void observe(){String r;final Map<String,Account> a=new Map<String,Account>{'k'=>new Account(AnnualRevenue=1)};Decimal o=a.get('k').AnnualRevenue++;r=String.valueOf(o)+'|'+String.valueOf(a.get('k').AnnualRevenue);System.assert(false,'C126_RESULT|C166PF_060|'+JSON.serialize(new Map<String,Object>{'value'=>r}));}
+public static void oracleAnonymousBridge() { observe(); }
+}

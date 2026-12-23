@@ -138,9 +138,9 @@ When developing Glade from a source checkout, install that checkout's toolchain
 with `glade toolchain install --from path/to/glade`. Do not run `--from .` in a
 Salesforce project; it is not a Glade source tree.
 
-Explicit LWC bundle versions must be whole versions from 59.0 through 68.0.
-Unversioned bundles use compiler default 68.0. The supported preview window is
-still LWC 59.0-67.0. The bundle version is independent of the Apex project default and
+Explicit LWC bundle versions must be whole versions from 49.0 through 68.0.
+Unversioned bundles use compiler default 68.0. The supported window is LWC
+50.0-68.0, and bundles below 58.0 are compiled with 58.0 semantics. The bundle version is independent of the Apex project default and
 local HTTP endpoint version. Keep the version intended for Salesforce. Do not
 raise it merely to make local preview compile.
 

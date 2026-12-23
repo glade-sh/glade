@@ -1,0 +1,3 @@
+id	route	file	api
+reseed_edge_rows	anonymous	synth_reseed_edge_rows.apex	50.0 62.0 68.0
+reseed_edge_runas	istest	SynthReseedEdgeTest	50.0 62.0 68.0

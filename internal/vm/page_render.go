@@ -73,7 +73,7 @@ func (vm *VM) ReadInstanceProperty(receiver Value, name string) (_ Value, _ bool
 				value, err := vm.callGetter(owner, field, receiver)
 				return value, true, err
 			}
-			if _, value, ok := objectFieldValue(receiver, name); ok {
+			if _, value, ok := declaredFieldValue(receiver, owner, field, name); ok {
 				return value, true, nil
 			}
 			return defaultValue(field.Type, field.InitialValue), true, nil

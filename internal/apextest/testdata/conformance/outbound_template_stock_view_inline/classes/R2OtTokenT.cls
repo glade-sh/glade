@@ -1,0 +1,3 @@
+@IsTest(SeeAllData=true) private class R2OtTokenT {
+    @IsTest static void probe() { String out;try{Schema.SObjectType v=OutboundEngagementTmplView.SObjectType;out=String.valueOf(v);}catch(Exception e){out=e.getTypeName()+'|'+e.getMessage();} System.assert(false,'R2|'+out); }
+}

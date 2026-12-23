@@ -1,0 +1,9 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+lic_xver_anon	50.0	anonymous	True	True	OBS Ho62=121/0/121 Ho68=203/82/203 Hw62=121/0/121 Hw68=203/82/203	n/a	n/a	0
+lic_xver_anon	62.0	anonymous	True	True	OBS Ho62=121/0/121 Ho68=203/82/203 Hw62=121/0/121 Hw68=203/82/203	n/a	n/a	0
+lic_xver_anon	63.0	anonymous	True	True	OBS Ho62=121/0/121 Ho68=203/82/203 Hw62=121/0/121 Hw68=203/82/203	n/a	n/a	0
+lic_xver_anon	68.0	anonymous	True	True	OBS Ho62=121/0/121 Ho68=203/82/203 Hw62=121/0/121 Hw68=203/82/203	n/a	n/a	0
+lic_istest_relay	50.0	istest	true	Passed	helperSavedVersionDecidesLicenseRows=Pass	50.0	n/a	n/a
+lic_istest_relay	62.0	istest	true	Passed	helperSavedVersionDecidesLicenseRows=Pass	62.0	n/a	n/a
+lic_istest_relay	63.0	istest	true	Passed	helperSavedVersionDecidesLicenseRows=Pass	63.0	n/a	n/a
+lic_istest_relay	68.0	istest	true	Passed	helperSavedVersionDecidesLicenseRows=Pass	68.0	n/a	n/a

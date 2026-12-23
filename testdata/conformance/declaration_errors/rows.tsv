@@ -1,0 +1,335 @@
+class	line	column	count	problem
+FiBadErr__A	1	14	1	Invalid character in identifier: FiBadErr__A
+FiBadTrail_	1	14	1	Invalid character in identifier: FiBadTrail_
+FiBad__A	1	14	1	Invalid character in identifier: FiBad__A
+FiBad__E	1	13	1	Invalid character in identifier: FiBad__E
+FiBad__I	1	18	1	Invalid character in identifier: FiBad__I
+FiBad__T	1	23	1	Invalid character in identifier: FiBad__T
+FiBad__Trg.trigger	1	9	1	Invalid character in identifier: FiBad__Trg
+FiCallOnly	1	14	1	Dependent class is invalid and needs recompilation:\n Class FiBad__A : Invalid character in identifier: FiBad__A
+FiCtorName	1	52	1	Invalid constructor name: Fi__Other
+FiDigit	4	20	1	Invalid character in identifier: x1__2
+FiDigit	5	20	1	Invalid character in identifier: A_
+FiField	2	20	1	Invalid character in identifier: _lead
+FiField	3	27	1	Invalid character in identifier: dbl__name
+FiField	4	20	1	Invalid character in identifier: trail_
+FiField	5	19	1	Invalid character in identifier: both__a
+FiField	5	28	1	Invalid character in identifier: both__b
+FiInner	2	18	1	Invalid character in identifier: In__Class
+FiInner	3	22	1	Invalid character in identifier: In__Face
+FiInner	4	17	1	Invalid character in identifier: In__Enum
+FiInner	5	24	1	Invalid character in identifier: ONE__A
+FiInner	5	32	1	Invalid character in identifier: _TWO
+FiInner	5	38	1	Invalid character in identifier: THREE_
+FiInner	6	18	1	Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+FiInner	6	18	1	Invalid character in identifier: Trail_
+FiKeep	3	17	1	Invalid character in identifier: a__a
+FiKeep	4	16	1	Illegal assignment from Integer to String
+FiKeep	5	9	1	Invalid type: Missing
+FiKeep	6	14	1	Method does not exist or incorrect signature: void nothing() from the type Integer
+FiKeep	7	9	1	Method does not exist or incorrect signature: void undefinedThing() from the type FiKeep
+FiLocal	3	17	1	Invalid character in identifier: _lead
+FiLocal	4	17	1	Invalid character in identifier: __dbl
+FiLocal	5	17	1	Invalid character in identifier: trail_
+FiLocal	6	17	1	Invalid character in identifier: mid__dle
+FiLocal	8	17	1	Invalid character in identifier: dol$lar
+FiLocalMulti	3	17	1	Invalid character in identifier: a__a
+FiLocalMulti	3	27	1	Invalid character in identifier: b__b
+FiLocalMulti	4	17	1	Invalid character in identifier: same__one
+FiLocalMulti	5	16	1	Duplicate variable: same__one
+FiLocalMulti	5	16	1	Invalid character in identifier: same__one
+FiLocalMulti	6	17	1	Illegal assignment from String to Integer
+FiLocalMulti	6	17	1	Invalid character in identifier: typed__one
+FiLong	3	20	1	Identifier name is too long: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FiLong	4	33	1	Identifier name is too long: yxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+FiLoop	3	22	1	Invalid character in identifier: i__i
+FiLoop	4	21	1	Invalid character in identifier: s__s
+FiLoop	5	22	1	Invalid character in identifier: a__a
+FiLoop	6	49	1	Invalid character in identifier: e__e
+FiLoop	7	32	1	Invalid character in identifier: w__w
+FiMethod	2	27	1	Invalid character in identifier: do__it
+FiMethod	3	20	1	Invalid character in identifier: _lead
+FiMethod	3	34	1	Invalid character in identifier: arg__one
+FiMethod	3	51	1	Invalid character in identifier: arg_
+FiMethod	4	17	1	Invalid character in identifier: trail_
+FiMethod	4	70	1	Variable does not exist: zz
+FiSameLine	1	42	1	Invalid character in identifier: a__a
+FiSameLine	1	63	1	Invalid character in identifier: b__b
+FiSameLine	1	76	1	Invalid character in identifier: c__c
+FiSameLine	1	92	1	Invalid character in identifier: d__d
+FiSameLine	1	140	1	Variable does not exist: nope
+FiTrg.trigger	1	52	1	Invalid character in identifier: a__a
+FiUseBad	1	14	1	Dependent class is invalid and needs recompilation:\n Class FiBadTrail_ : Invalid character in identifier: FiBadTrail_
+FiUseBadImpl	1	61	1	Invalid character in identifier: go__go
+FiUseInner	6	18	1	Dependent class is invalid and needs recompilation:\n Class FiInner : Classes extending Exception must have a name ending in Exception: FiInner.Trail_
+FiUseOk	4	20	1	Dependent class is invalid and needs recompilation:\n Class FiField : Invalid character in identifier: trail_
+FoClash1	1	82	1	Method return types clash: Integer vs String from the type FoClash1
+FoClash2	2	29	1	Method return types clash: Integer vs String from the type FoClash2
+FoClash2	3	28	1	Method return types clash: String vs Integer from the type FoClash2
+FoClash2	4	35	1	Method return types clash: List<Integer> vs Map<String,List<Integer>> from the type FoClash2
+FoClash3	1	14	1	Class FoClash3 must implement the method: String FoFace.label(Integer)
+FoClash3	1	14	1	Class FoClash3 must implement the method: void FoFace.act()
+FoClash4	1	64	1	Method must use the override keyword: Integer FoClash4.value()
+FoClash4	1	100	1	Method must use the override keyword: String FoClash4.count(Integer)
+FoDup	1	56	1	Method already defined: a Integer FoDup.a() from the type FoDup
+FoDup	1	106	1	Duplicate field: f
+FoDup	1	134	1	Method already defined: <init> void FoDup.<init>() from the type FoDup
+FoFixed1	1	72	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed1.fixed()
+FoFixed2	1	63	1	Non-virtual, non-abstract methods cannot be overridden: String FoFixed2.fixed()
+FoInner	3	44	1	Method must use the override keyword: void FoInner.C.a()
+FoInner	3	74	1	Method return types clash: String vs Integer from the type FoInner.C
+FoInner	3	114	1	@Override specified for non-overriding method: void FoInner.C.c()
+FoMissing1	2	28	1	Class FoMissing1 must implement the abstract method: String FoBase.value()
+FoMissing2	1	14	1	Class FoMissing2 must implement the method: String FoFace.label(Integer)
+FoMissing2	1	14	1	Class FoMissing2 must implement the method: void FoFace.act()
+FoMust1	1	71	1	Method must use the override keyword: String FoMust1.value()
+FoMust2	2	19	1	Method must use the override keyword: String FoMust2.value()
+FoMust2	3	28	1	Method must use the override keyword: Integer FoMust2.count(Integer)
+FoMust2	4	20	1	Method must use the override keyword: void FoMust2.hidden()
+FoMust2	5	39	1	Method must use the override keyword: Map<String,List<Integer>> FoMust2.many()
+FoNone1	1	80	1	@Override specified for non-overriding method: String FoNone1.missing()
+FoNone2	2	28	1	@Override specified for non-overriding method: String FoNone2.missing()
+FoNone2	3	29	1	@Override specified for non-overriding method: Integer FoNone2.count(String)
+FoNone2	4	48	1	@Override specified for non-overriding method: Map<String,List<Integer>> FoNone2.lots(Integer, List<String>)
+FoNone2	5	40	1	@Override specified for non-overriding method: void FoNone2.gone()
+FoNone2	5	40	1	override methods require at least one of the following global, public, protected
+FoNone2	9	9	1	@Override specified for non-overriding method: Integer FoNone2.spread(Integer)
+FoNone3	1	47	1	@Override specified for non-overriding method: String FoNone3.missing()
+FoNone4	1	14	1	Class FoNone4 must implement the method: String FoFace.label(Integer)
+FoNone4	1	14	1	Class FoNone4 must implement the method: void FoFace.act()
+FoNone4	1	65	1	@Override specified for non-overriding method: String FoNone4.label(Integer)
+FoNone4	1	118	1	@Override specified for non-overriding method: void FoNone4.act()
+FoNone4	1	148	1	@Override specified for non-overriding method: void FoNone4.extra()
+FoStat1	1	122	1	static methods cannot be override
+FoVis1	1	74	1	Cannot reduce the visibility of method: Integer FoVis1.count(Integer)
+FoVis1	1	127	1	Cannot reduce the visibility of method: void FoVis1.hidden()
+FoVis1	1	127	1	override methods require at least one of the following global, public, protected
+FsDecl	1	38	1	Identifier name is reserved: inner
+FsDecl	1	60	1	Identifier name is reserved: join
+FsDecl	1	90	1	Identifier name is reserved: inner
+FsDecl	1	107	1	Identifier name is reserved: outer
+FsDecl	1	126	1	Identifier name is reserved: number
+FsDecl	1	172	1	Variable does not exist: nope
+FsIface	1	48	1	Missing '}' at 'static'
+FsIface	1	60	1	Method must have a body
+FsIface	1	68	1	Extra '<EOF>', at '}'.
+FsInner1	1	38	1	Identifier name is reserved: Inner
+FsInner1	1	68	1	static can only be used on methods of a top level type
+FsInner2	2	18	1	Identifier name is reserved: Inner
+FsInner2	3	31	1	static can only be used on fields of a top level type
+FsInner2	4	23	1	static can only be used on fields of a top level type
+FsInner2	5	28	1	static can only be used on methods of a top level type
+FsInner2	8	62	1	Illegal assignment from Integer to String
+FsInner2	8	81	1	Variable does not exist: nope
+FsInner3	1	38	1	Identifier name is reserved: Inner
+FsInner4	1	42	1	Identifier name is reserved: Inner
+FsInner5	1	37	1	Identifier name is reserved: Inner
+FsInner6	0	0	1	static can only be used on fields of a top level type
+FsInner6	1	38	1	Identifier name is reserved: Inner
+FsInner6	1	68	1	static can only be used on properties of a top level type
+FsInner6	1	91	1	Inner types are not allowed to have static blocks
+FsInner7	2	27	1	Identifier name is reserved: INNER
+FsInner7	2	77	1	static can only be used on fields of a top level type
+FsInner7	2	142	1	static can only be used on methods of a top level type
+FsNamed	0	0	1	static can only be used on fields of a top level type
+FsNamed	2	48	1	static can only be used on fields of a top level type
+FsNamed	3	49	1	static can only be used on methods of a top level type
+FsNamed	4	34	1	Inner types are not allowed to have static blocks
+FsNamed	5	49	1	static can only be used on properties of a top level type
+FsNamed	6	55	1	static can only be used on fields of a top level type
+FsNamed	6	78	1	static can only be used on fields of a top level type
+FsNamed	6	81	1	static can only be used on fields of a top level type
+FsNamed	7	68	1	static can only be used on methods of a top level type
+FsNest	1	49	1	Inner types are not allowed to have inner types
+FsNest	1	114	1	static can only be used on fields of a top level type
+FsWord1	1	37	1	Identifier name is reserved: Join
+FsWord1	1	66	1	static can only be used on fields of a top level type
+FsWord2	1	37	1	Identifier name is reserved: Number
+FsWord2	1	68	1	static can only be used on methods of a top level type
+FsWord3	1	37	1	Identifier name is reserved: Group
+FsWord3	1	67	1	static can only be used on fields of a top level type
+FsWord3	1	93	1	static can only be used on methods of a top level type
+FsWord4	1	37	1	Identifier name is reserved: Object
+FsWord4	1	68	1	static can only be used on fields of a top level type
+FsWord5	1	37	1	Identifier name is reserved: Outer
+FsWord5	1	67	1	static can only be used on fields of a top level type
+FsWord5	1	93	1	static can only be used on methods of a top level type
+GoConcrete	1	48	1	Defining type for abstract methods must be declared as abstract
+GoConcrete	1	95	1	New protected methods cannot be defined in non-virtual classes
+GoConcrete	1	125	1	New protected methods cannot be defined in non-virtual classes
+GoDup2	1	58	1	Method already defined: <init> void GoDup2.<init>(Integer) from the type GoDup2
+GoDup2	1	119	1	Method already defined: a void GoDup2.a(Integer) from the type GoDup2
+GoDup2	1	154	1	Method already defined: a void GoDup2.a(Integer) from the type GoDup2
+GoDup2	1	215	1	Duplicate field: p
+GoDup2	1	249	1	Type name already in use: GoDup2.a
+GoDup2	1	273	1	Duplicate field: x
+GoFaceClash	1	18	1	Method return types clash: String vs Integer from the type GoFace
+GoFinal	1	43	1	classes are by default final
+GoFinal	1	80	1	abstract are by default virtual
+GoFinal	1	107	1	static is not allowed on classes
+GoFinal	1	144	1	abstract are by default virtual
+GoHide1	1	113	1	Non-virtual, non-abstract methods cannot be overridden: void GoHide1.protFixed()
+GoHide1	1	143	1	Non-virtual, non-abstract methods cannot be overridden: Integer GoHide1.inst()
+GoHide2	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide2.stat()
+GoHide3	1	62	1	Non-virtual, non-abstract methods cannot be overridden: String GoHide3.inst()
+GoHide4	1	23	1	Cannot override static method: Integer GoBase.stat() with Integer GoHide4.stat()
+GoHide4	1	71	1	Non-virtual, non-abstract methods cannot be overridden: Integer GoHide4.inst()
+GoHide4	1	140	1	Method must use the override keyword: Integer GoHide4.virt()
+GoImpAbs2	1	85	1	@Override specified for non-overriding method: String GoImpAbs2.label(Integer)
+GoImpOv	1	14	1	Class GoImpOv must implement the method: String GoFace.label(Integer)
+GoImpOv	1	14	1	Class GoImpOv must implement the method: String GoFaceSub.label(Integer)
+GoImpOv	1	14	1	Class GoImpOv must implement the method: void GoFaceSub.more()
+GoImpOv	1	68	1	@Override specified for non-overriding method: String GoImpOv.label(Integer)
+GoImpOv	1	158	1	@Override specified for non-overriding method: void GoImpOv.more()
+GoImpPriv	1	14	1	GoImpPriv: Overriding implementations of global or public interface methods must be global or public: Integer GoFace.total()
+GoImpPriv	1	14	1	GoImpPriv: Overriding implementations of global or public interface methods must be global or public: String GoFace.label(Integer)
+GoLeafMiss	1	122	1	Class GoLeafMiss must implement the abstract method: void GoAbsOk.prot()
+GoLeafMiss	1	163	1	Class GoLeafMiss must implement the abstract method: Integer GoAbsOk.virt()
+GoLong	1	38	1	Invalid character in identifier: a__xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GoLong	1	311	1	Identifier name is too long: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GoLong	1	586	1	Identifier name is too long: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GoModsBad	2	34	1	abstract are by default virtual
+GoModsBad	3	33	1	static methods cannot be abstract
+GoModsBad	4	32	1	virtual methods cannot be static
+GoModsBad	5	23	1	methods are by default final
+GoModsBad	6	27	1	transient is not allowed on methods
+GoModsBad	7	26	1	Abstract methods cannot have a body
+GoModsBad	8	17	1	Method must have a body
+GoModsBad	9	27	1	protected methods cannot be static
+GoModsBad	10	17	1	Defining type for global methods must be declared as global
+GoModsBad	11	25	1	Declarations can only have one scope
+GoModsBad	12	24	1	Duplicate modifier: static
+GoResCtor	1	33	1	Invalid constructor name: Number
+GoResCtor	1	52	1	Invalid constructor name: Go__Bad
+GoResCtor	1	52	1	Method already defined: <init> void GoResCtor.<init>() from the type GoResCtor
+GoResCtor	1	72	1	Invalid constructor name: GoOther
+GoResCtor	1	72	1	Method already defined: <init> void GoResCtor.<init>() from the type GoResCtor
+GoResInner	2	18	1	Identifier name is reserved: Outer
+GoResInner	3	18	1	Invalid character in identifier: Bad__In
+GoResInner	3	114	1	static can only be used on fields of a top level type
+GoResInner	4	57	1	Method does not exist or incorrect signature: void none() from the type GoResInner.Outer
+GoResInner	4	94	1	Method does not exist or incorrect signature: void none() from the type GoResInner.Bad__In
+GoResUse	1	14	1	Dependent class is invalid and needs recompilation:\n Class Join : Identifier name is reserved: Join
+GoRet1	1	71	1	Method return types clash: Contact vs Account from the type GoRet1
+GoRet1	1	117	1	Method return types clash: String vs Object from the type GoRet1
+GoRet1	1	164	1	Method return types clash: Account vs SObject from the type GoRet1
+GoRet2	1	71	1	Method return types clash: Integer vs Long from the type GoRet2
+GoRet2	1	115	1	Method return types clash: Integer vs void from the type GoRet2
+GoRet2	1	160	1	Method return types clash: void vs Integer from the type GoRet2
+GoRet3	1	70	1	Method return types clash: GoRet3 vs GoBase from the type GoRet3
+GoRet3	1	124	1	Method return types clash: List<SObject> vs List<Account> from the type GoRet3
+GoRet3	1	172	1	Method return types clash: SObject vs Account from the type GoRet3
+GoRet4	1	80	1	Method return types clash: Integer vs String from the type GoRet4
+GoRet4	1	122	1	Method return types clash: Account vs Object from the type GoRet4
+GoRet4	1	155	1	Method return types clash: String vs void from the type GoRet4
+GoRetToString	1	54	1	Method return types clash: Integer vs String from the type GoRetToString
+GoRetToString2	1	46	1	Method must use the override keyword: Integer GoRetToString2.toString()
+GoStat	0	0	1	static can only be used on fields of a top level type
+GoStat	3	28	1	static can only be used on methods of a top level type
+GoStat	4	31	1	static can only be used on fields of a top level type
+GoStat	5	31	1	Invalid type: Missing
+GoStat	6	16	1	Inner types are not allowed to have static blocks
+GoStat	7	31	1	static can only be used on properties of a top level type
+GoStat	11	46	1	static can only be used on fields of a top level type
+GoStat	11	75	1	Duplicate field: a
+GoStat	11	101	1	static can only be used on methods of a top level type
+GoStat	11	127	1	Method already defined: m void GoStat.In2.m() from the type GoStat.In2
+GoStat	12	59	1	virtual methods cannot be static
+GoStat	12	96	1	static can only be used on methods of a top level type
+GoStat	13	39	1	static can only be used on fields of a top level type
+GoStat	13	49	1	Inner types are not allowed to have inner types
+GoStat2	0	0	2	static can only be used on fields of a top level type
+GoStat2	1	37	1	Unexpected token 'In'.
+GoStat2	1	49	1	Inner types are not allowed to have static blocks
+GoStat2	1	60	1	Inner types are not allowed to have static blocks
+GoStat2	1	122	1	static can only be used on properties of a top level type
+GoStat2	1	153	1	static can only be used on properties of a top level type
+GoTrg.trigger	1	57	1	Invalid character in identifier: r__r
+GoTrg2.trigger	1	52	1	Illegal assignment from Integer to String
+GoTrg3.trigger	1	64	1	Method does not exist or incorrect signature: void none() from the type Integer
+Go__TopErr	1	14	1	Invalid character in identifier: Go__TopErr
+Go__TopErr	1	33	1	Invalid type: Missing
+Go__TopSyn	1	14	1	Invalid character in identifier: Go__TopSyn
+Go__TopSyn	1	57	1	Unexpected token ';'.
+Join	1	14	1	Identifier name is reserved: Join
+Join.trigger	1	9	1	Identifier name is reserved: Join
+HoBodyDup	1	56	1	Variable does not exist: nope
+HoBodyDup	1	76	1	Method already defined: a void HoBodyDup.a() from the type HoBodyDup
+HoBodyDup	1	94	1	Variable does not exist: nope
+HoBodyDup	1	133	1	Variable does not exist: nope
+HoBodyDupF	1	60	1	Duplicate field: x
+HoBodyDupF	1	94	1	Variable does not exist: nope
+HoBodyFace	1	14	1	Class HoBodyFace must implement the method: void HoFaceOne.act()
+HoBodyFixed	1	59	1	Non-virtual, non-abstract methods cannot be overridden: Integer HoBodyFixed.inst()
+HoBodyInner	2	37	1	static can only be used on fields of a top level type
+HoBodyInner	2	55	1	Invalid character in identifier: in__x
+HoBodyInner	2	74	1	Invalid character in identifier: go__x
+HoBodyInner	2	88	1	Invalid character in identifier: p__p
+HoBodyInner	2	104	1	Invalid character in identifier: l__l
+HoBodyInner	2	131	1	Identifier name is reserved: number
+HoBodyInner	3	53	1	Variable does not exist: nope
+HoBodyInner	4	29	1	Inner types are not allowed to have inner types
+HoBodyInner	5	37	1	Invalid character in identifier: in__x
+HoBodyInner	5	75	1	Variable does not exist: nope
+HoBodyInner	6	36	1	Variable does not exist: nope
+HoBodyInner2	1	85	1	Method return types clash: String vs Integer from the type HoBodyInner2.Q
+HoBodyInner2	1	179	1	Variable does not exist: nope
+HoBodyMiss	1	55	1	Class HoBodyMiss must implement the abstract method: String HoBase.value()
+HoBodyMiss	1	88	1	Class HoBodyMiss must implement the abstract method: Integer HoBase.num()
+HoBodyMods	1	45	1	methods are by default final
+HoBodyMods	1	63	1	Variable does not exist: nope
+HoBodyMods	1	102	1	Variable does not exist: nope
+HoBodyMust	1	58	1	Method must use the override keyword: Integer HoBodyMust.virt()
+HoBodyNone	1	50	1	@Override specified for non-overriding method: String HoBodyNone.none()
+HoBodyOv	1	64	1	Method return types clash: String vs Integer from the type HoBodyOv
+HoBodyType	1	34	1	Invalid type: Missing
+HoBodyType	1	76	1	Variable does not exist: nope
+HoClashConc	1	67	1	Method return types clash: Integer vs String from the type HoClashConc
+HoGen	1	83	1	Illegal assignment from Integer to String
+HoHash	1	46	1	@Override specified for non-overriding method: String HoHash.hashCode()
+HoHash	1	96	1	@Override specified for non-overriding method: Integer HoHash.equals(Object)
+HoHash2	0	0	1	Method already defined: clone HoHash2 HoHash2.clone() from the type HoHash2
+HoHash2	1	97	1	@Override specified for non-overriding method: Boolean HoHash2.equals(Object)
+HoHash2	1	154	1	@Override specified for non-overriding method: Object HoHash2.clone()
+HoMany	1	14	1	HoMany: Overriding implementations of global or public interface methods must be global or public: void HoFaceOne.act()
+HoMany	1	89	1	@Override specified for non-overriding method: String HoMany.toString(Integer)
+HoMustConc	1	55	1	Class HoMustConc must implement the abstract method: String HoBase.value()
+HoMustConc	1	56	1	Method must use the override keyword: String HoMustConc.value()
+HoNoneConc	1	55	1	Class HoNoneConc must implement the abstract method: String HoBase.value()
+HoNoneConc	1	65	1	@Override specified for non-overriding method: String HoNoneConc.values()
+HoNoneSame	1	55	1	Class HoNoneSame must implement the abstract method: String HoBase.value()
+HoNoneSame	1	65	1	@Override specified for non-overriding method: String HoNoneSame.value(Integer)
+HoResB	1	36	1	Identifier name is reserved: Number
+HoResB	1	76	1	Method already defined: x void HoResB.Number.x() from the type HoResB.Number
+HoResB	1	104	1	@Override specified for non-overriding method: void HoResB.Number.h()
+HoResB	1	147	1	methods are by default final
+HoResB	1	169	1	Invalid character in identifier: Bad__C
+HoResB	1	184	1	Invalid type: Missing
+HoResB	1	225	1	Method already defined: x void HoResB.Bad__C.x() from the type HoResB.Bad__C
+HoRes__A	1	14	1	Invalid character in identifier: HoRes__A
+HoRes__A	1	63	1	Unexpected token 'In'.
+HoRes__A	1	83	1	static can only be used on fields of a top level type
+HoRes__A	1	93	1	Inner types are not allowed to have inner types
+HoRes__A	1	138	1	Method already defined: x void HoRes__A.x() from the type HoRes__A
+HoRes__A	1	178	1	Duplicate field: f
+HoRes__A	1	199	1	methods are by default final
+HoRes__A	1	227	1	@Override specified for non-overriding method: void HoRes__A.h()
+HoStat3	1	71	1	static methods cannot be override
+HoStat4	1	14	1	Cannot override static method: Integer HoPlain.stat() with Integer HoStat4.stat()
+HoStat4	1	64	1	@Override specified for non-overriding method: Integer HoStat4.stat()
+HoStat5	1	71	1	static methods cannot be override
+HoStat6	1	55	1	static methods cannot be override
+HoTypes	1	362	1	Unexpected token 'In'.
+HoTypesBad	1	66	1	Method return types clash: String vs System.Type from the type HoTypesBad
+HoTypesBad	1	110	1	Method return types clash: String vs Schema.SObjectType from the type HoTypesBad
+HoTypesBad	1	171	1	Method return types clash: Map<Id,List<Contact>> vs Map<Id,List<Account>> from the type HoTypesBad
+HoTypesBad	1	215	1	Method return types clash: String vs System.PageReference from the type HoTypesBad
+HoTypesBad	1	265	1	Method return types clash: Set<Integer> vs List<Integer> from the type HoTypesBad
+HoTypesBad	1	309	1	Method return types clash: HoOk vs HoTypes.In from the type HoTypesBad
+HoTypesBad2	1	180	1	Unexpected token 'In'.
+HoTypesBad3	1	69	1	Method return types clash: System.Type vs String from the type HoTypesBad3
+HoTypesBad3	1	116	1	Method return types clash: List<Integer> vs String from the type HoTypesBad3
+HoTypesBad3	1	168	1	Method return types clash: HoTypesBad2.In vs String from the type HoTypesBad3
+HoTypesOk	1	321	1	Unexpected token 'In'.
+HoTypesOk	1	324	1	Invalid constructor name: inn
+HoVirt	1	22	1	Enclosing type for global classes in apex classes must be declared as global

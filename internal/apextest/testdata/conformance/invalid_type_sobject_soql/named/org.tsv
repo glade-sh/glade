@@ -1,0 +1,21 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+cls_soql_custom_50	50.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_soql_custom_66	66.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_soql_custom_67	67.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_soql_custom_68	68.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_soql_share_50	50.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__Share","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_soql_share_66	66.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__Share","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_soql_share_67	67.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__Share","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_soql_share_68	68.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__Share","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+cls_control_50	50.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a
+cls_control_66	66.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a
+cls_control_67	67.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a
+cls_control_68	68.0	tooling	n/a	true	HTTP 201\n{"id":"01pREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a
+trg_soql_custom_50	50.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+trg_soql_custom_66	66.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+trg_soql_custom_67	67.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+trg_soql_custom_68	68.0	tooling	n/a	false	HTTP 400\n[{"message":"Invalid type: Schema.Ghost__c","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]	n/a	n/a	n/a
+trg_control_50	50.0	tooling	n/a	true	HTTP 201\n{"id":"01qREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a
+trg_control_66	66.0	tooling	n/a	true	HTTP 201\n{"id":"01qREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a
+trg_control_67	67.0	tooling	n/a	true	HTTP 201\n{"id":"01qREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a
+trg_control_68	68.0	tooling	n/a	true	HTTP 201\n{"id":"01qREDACTED","success":true,"errors":[],"warnings":[],"infos":[]}	n/a	n/a	n/a

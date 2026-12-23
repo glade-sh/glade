@@ -1,0 +1,438 @@
+{
+ "stInstOther": {
+  "name": "ShwStInstOther",
+  "class": "public class ShwStInstOther extends ShwTop {\n  private static final String pubinst = 'own';\n  static String s2 = 's:' + pubinst;\n  String i2 = 'i:' + pubinst;\n  static String st() { return pubinst; }\n  String inst() { return pubinst; }\n  ShwStInstOther() { super(pubinst); }\n  ShwStInstOther(Integer n) { this(pubinst, n); }\n  ShwStInstOther(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStInstOther a = new ShwStInstOther();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStInstOther(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stInstSame": {
+  "name": "ShwStInstSame",
+  "class": "public class ShwStInstSame extends ShwTop {\n  private static final String pubInst = 'own';\n  static String s2 = 's:' + pubInst;\n  String i2 = 'i:' + pubInst;\n  static String st() { return pubInst; }\n  String inst() { return pubInst; }\n  ShwStInstSame() { super(pubInst); }\n  ShwStInstSame(Integer n) { this(pubInst, n); }\n  ShwStInstSame(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStInstSame a = new ShwStInstSame();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStInstSame(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stInstParentSpelling": {
+  "name": "ShwStInstParentSpelling",
+  "class": "public class ShwStInstParentSpelling extends ShwTop {\n  private static final String pubinst = 'own';\n  static String s2 = 's:' + pubInst;\n  String i2 = 'i:' + pubInst;\n  static String st() { return pubInst; }\n  String inst() { return pubInst; }\n  ShwStInstParentSpelling() { super(pubInst); }\n  ShwStInstParentSpelling(Integer n) { this(pubInst, n); }\n  ShwStInstParentSpelling(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStInstParentSpelling a = new ShwStInstParentSpelling();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStInstParentSpelling(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stProtected": {
+  "name": "ShwStProtected",
+  "class": "public class ShwStProtected extends ShwTop {\n  private static final String proinst = 'own';\n  static String s2 = 's:' + proinst;\n  String i2 = 'i:' + proinst;\n  static String st() { return proinst; }\n  String inst() { return proinst; }\n  ShwStProtected() { super(proinst); }\n  ShwStProtected(Integer n) { this(proinst, n); }\n  ShwStProtected(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStProtected a = new ShwStProtected();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStProtected(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stPrivate": {
+  "name": "ShwStPrivate",
+  "class": "public class ShwStPrivate extends ShwTop {\n  private static final String priinst = 'own';\n  static String s2 = 's:' + priinst;\n  String i2 = 'i:' + priinst;\n  static String st() { return priinst; }\n  String inst() { return priinst; }\n  ShwStPrivate() { super(priinst); }\n  ShwStPrivate(Integer n) { this(priinst, n); }\n  ShwStPrivate(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStPrivate a = new ShwStPrivate();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStPrivate(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stProperty": {
+  "name": "ShwStProperty",
+  "class": "public class ShwStProperty extends ShwTop {\n  private static final String pubprop = 'own';\n  static String s2 = 's:' + pubprop;\n  String i2 = 'i:' + pubprop;\n  static String st() { return pubprop; }\n  String inst() { return pubprop; }\n  ShwStProperty() { super(pubprop); }\n  ShwStProperty(Integer n) { this(pubprop, n); }\n  ShwStProperty(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStProperty a = new ShwStProperty();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStProperty(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stStatic": {
+  "name": "ShwStStatic",
+  "class": "public class ShwStStatic extends ShwTop {\n  private static final String pubstat = 'own';\n  static String s2 = 's:' + pubstat;\n  String i2 = 'i:' + pubstat;\n  static String st() { return pubstat; }\n  String inst() { return pubstat; }\n  ShwStStatic() { super(pubstat); }\n  ShwStStatic(Integer n) { this(pubstat, n); }\n  ShwStStatic(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStStatic a = new ShwStStatic();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStStatic(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stStaticParentSpelling": {
+  "name": "ShwStStaticParentSpelling",
+  "class": "public class ShwStStaticParentSpelling extends ShwTop {\n  private static final String pubstat = 'own';\n  static String s2 = 's:' + pubStat;\n  String i2 = 'i:' + pubStat;\n  static String st() { return pubStat; }\n  String inst() { return pubStat; }\n  ShwStStaticParentSpelling() { super(pubStat); }\n  ShwStStaticParentSpelling(Integer n) { this(pubStat, n); }\n  ShwStStaticParentSpelling(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStStaticParentSpelling a = new ShwStStaticParentSpelling();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStStaticParentSpelling(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stPrivateStatic": {
+  "name": "ShwStPrivateStatic",
+  "class": "public class ShwStPrivateStatic extends ShwTop {\n  private static final String pristat = 'own';\n  static String s2 = 's:' + pristat;\n  String i2 = 'i:' + pristat;\n  static String st() { return pristat; }\n  String inst() { return pristat; }\n  ShwStPrivateStatic() { super(pristat); }\n  ShwStPrivateStatic(Integer n) { this(pristat, n); }\n  ShwStPrivateStatic(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStPrivateStatic a = new ShwStPrivateStatic();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStPrivateStatic(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stConst": {
+  "name": "ShwStConst",
+  "class": "public class ShwStConst extends ShwTop {\n  private static final String pcon = 'own';\n  static String s2 = 's:' + pcon;\n  String i2 = 'i:' + pcon;\n  static String st() { return pcon; }\n  String inst() { return pcon; }\n  ShwStConst() { super(pcon); }\n  ShwStConst(Integer n) { this(pcon, n); }\n  ShwStConst(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStConst a = new ShwStConst();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStConst(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stTwoUp": {
+  "name": "ShwStTwoUp",
+  "class": "public class ShwStTwoUp extends ShwMid {\n  private static final String pubinst = 'own';\n  static String s2 = 's:' + pubinst;\n  String i2 = 'i:' + pubinst;\n  static String st() { return pubinst; }\n  String inst() { return pubinst; }\n  ShwStTwoUp() { super(pubinst); }\n  ShwStTwoUp(Integer n) { this(pubinst, n); }\n  ShwStTwoUp(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStTwoUp a = new ShwStTwoUp();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStTwoUp(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stTwoUpPrivate": {
+  "name": "ShwStTwoUpPrivate",
+  "class": "public class ShwStTwoUpPrivate extends ShwMid {\n  private static final String priinst = 'own';\n  static String s2 = 's:' + priInst;\n  String i2 = 'i:' + priInst;\n  static String st() { return priInst; }\n  String inst() { return priInst; }\n  ShwStTwoUpPrivate() { super(priInst); }\n  ShwStTwoUpPrivate(Integer n) { this(priInst, n); }\n  ShwStTwoUpPrivate(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStTwoUpPrivate a = new ShwStTwoUpPrivate();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStTwoUpPrivate(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stOwnProp": {
+  "name": "ShwStOwnProp",
+  "class": "public class ShwStOwnProp extends ShwTop {\n  private static String pubinst { get { return 'own'; } }\n  static String s2 = 's:' + pubinst;\n  String i2 = 'i:' + pubinst;\n  static String st() { return pubinst; }\n  String inst() { return pubinst; }\n  ShwStOwnProp() { super(pubinst); }\n  ShwStOwnProp(Integer n) { this(pubinst, n); }\n  ShwStOwnProp(String s, Integer n) { super('this:' + s); }\n  public static String out() {\n    ShwStOwnProp a = new ShwStOwnProp();\n    return s2 + '|' + a.i2 + '|' + st() + '|' + a.inst() + '|' + a.got + '|' + new ShwStOwnProp(1).got + '|' + a.all();\n  }\n}\n"
+ },
+ "stType": {
+  "name": "ShwStType",
+  "class": "public class ShwStType extends ShwTop {\n  private static final Integer pubinst = 4;\n  static Integer s2 = pubinst + 1;\n  Integer i2 = pubinst + 2;\n  static Integer st() { return pubinst; }\n  static Integer stParent() { return pubInst; }\n  Integer inst() { Integer x = pubInst; return x * 10; }\n  ShwStType() { super(String.valueOf(pubInst + 3)); }\n  public static String out() { ShwStType a = new ShwStType(); return s2 + '|' + a.i2 + '|' + st() + '|' + stParent() + '|' + a.inst() + '|' + a.got + '|' + a.all(); }\n}\n"
+ },
+ "pathThis": {
+  "name": "ShwPathThis",
+  "class": "public class ShwPathThis extends ShwTop {\n  private static String pubinst = 'own';\n  String rd() { return this.pubinst; }\n  public static String out() { return new ShwPathThis().rd(); }\n}\n"
+ },
+ "pathSuper": {
+  "name": "ShwPathSuper",
+  "class": "public class ShwPathSuper extends ShwTop {\n  private static String pubinst = 'own';\n  String rd() { return super.pubInst; }\n  public static String out() { return new ShwPathSuper().rd(); }\n}\n"
+ },
+ "pathCast": {
+  "name": "ShwPathCast",
+  "class": "public class ShwPathCast extends ShwTop {\n  private static String pubinst = 'own';\n  String rd() { return ((ShwTop) this).pubInst; }\n  public static String out() { return new ShwPathCast().rd(); }\n}\n"
+ },
+ "pathVar": {
+  "name": "ShwPathVar",
+  "class": "public class ShwPathVar extends ShwTop {\n  private static String pubinst = 'own';\n  static String rd() { ShwPathVar a = new ShwPathVar(); return a.pubinst; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "pathClass": {
+  "name": "ShwPathClass",
+  "class": "public class ShwPathClass extends ShwTop {\n  private static String pubinst = 'own';\n  static String rd() { return ShwPathClass.pubInst; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "writeInst": {
+  "name": "ShwWriteInst",
+  "class": "public class ShwWriteInst extends ShwTop {\n  private static String pubinst = 'own';\n  String rd() { pubInst = 'new'; return ShwWriteInst.pubinst + '|' + all(); }\n  public static String out() { return new ShwWriteInst().rd(); }\n}\n"
+ },
+ "writeStatic": {
+  "name": "ShwWriteStatic",
+  "class": "public class ShwWriteStatic extends ShwTop {\n  private static String pubinst = 'own';\n  static String rd() { pubInst = 'new'; return ShwWriteStatic.pubinst + '|' + new ShwWriteStatic().all(); }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "inInst": {
+  "name": "ShwInInst",
+  "class": "public class ShwInInst extends ShwTop {\n  public Integer pubinst = 7;\n  String rd() { return pubinst + '|' + pubInst + '|' + this.pubInst + '|' + all(); }\n  public static String out() { return new ShwInInst().rd(); }\n}\n"
+ },
+ "inInstType": {
+  "name": "ShwInInstType",
+  "class": "public class ShwInInstType extends ShwTop {\n  public Integer pubinst = 7;\n  String rd() { Integer x = pubInst; return '' + x; }\n  public static String out() { return new ShwInInstType().rd(); }\n}\n"
+ },
+ "inInstTypeParent": {
+  "name": "ShwInInstTypeParent",
+  "class": "public class ShwInInstTypeParent extends ShwTop {\n  public Integer pubinst = 7;\n  String rd() { String x = pubInst; return x; }\n  public static String out() { return new ShwInInstTypeParent().rd(); }\n}\n"
+ },
+ "inInstVar": {
+  "name": "ShwInInstVar",
+  "class": "public class ShwInInstVar extends ShwTop {\n  public Integer pubinst = 7;\n  static String rd() { ShwInInstVar a = new ShwInInstVar(); Integer x = a.pubInst; return '' + x; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "inStat": {
+  "name": "ShwInStat",
+  "class": "public class ShwInStat extends ShwTop {\n  public String pubstat = 'own';\n  String rd() { return pubstat + '|' + pubStat + '|' + all(); }\n  public static String out() { return new ShwInStat().rd(); }\n}\n"
+ },
+ "inStatStatic": {
+  "name": "ShwInStatStatic",
+  "class": "public class ShwInStatStatic extends ShwTop {\n  public String pubstat = 'own';\n  static String rd() { return pubstat; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "inStatStaticParent": {
+  "name": "ShwInStatStaticParent",
+  "class": "public class ShwInStatStaticParent extends ShwTop {\n  public String pubstat = 'own';\n  static String rd() { return pubStat; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "inStatSuper": {
+  "name": "ShwInStatSuper",
+  "class": "public class ShwInStatSuper extends ShwTop {\n  public String pubstat = 'own';\n  ShwInStatSuper() { super(pubstat); }\n  public static String out() { return new ShwInStatSuper().got; }\n}\n"
+ },
+ "noneStatic": {
+  "name": "ShwNoneStatic",
+  "class": "public class ShwNoneStatic extends ShwTop {\n  static String rd() { return pubInst; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "noneStat": {
+  "name": "ShwNoneStat",
+  "class": "public class ShwNoneStat extends ShwTop {\n  static String rd() { return pubstat; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "noneSuper": {
+  "name": "ShwNoneSuper",
+  "class": "public class ShwNoneSuper extends ShwTop {\n  ShwNoneSuper() { super(pubInst); }\n  public static String out() { return new ShwNoneSuper().got; }\n}\n"
+ },
+ "noneSuperStat": {
+  "name": "ShwNoneSuperStat",
+  "class": "public class ShwNoneSuperStat extends ShwTop {\n  ShwNoneSuperStat() { super(pubstat); }\n  public static String out() { return new ShwNoneSuperStat().got; }\n}\n"
+ },
+ "param": {
+  "name": "ShwParam",
+  "class": "public class ShwParam extends ShwTop {\n  private static String pubinst = 'own';\n  static String st(String pubInst) { return pubinst; }\n  String inst(String PUBINST) { return pubInst + ',' + ShwParam.pubinst; }\n  ShwParam() { super(); }\n  ShwParam(String pubInst) { super(pubinst); }\n  public static String out() { return st('par') + '|' + new ShwParam().inst('par') + '|' + new ShwParam('par').got; }\n}\n"
+ },
+ "innerType": {
+  "name": "ShwInnerType",
+  "class": "public class ShwInnerType extends ShwTop {\n  private static String pubinst = 'own';\n  enum PubInst { ONE }\n  static String st() { return pubinst; }\n  ShwInnerType() { super(pubinst); }\n  public static String out() { return st() + '|' + new ShwInnerType().got; }\n}\n"
+ },
+ "innerTypePath": {
+  "name": "ShwInnerTypePath",
+  "class": "public class ShwInnerTypePath extends ShwTop {\n  private static String pubinst = 'own';\n  enum PubInst { ONE }\n  static String st() { return String.valueOf(PubInst.ONE); }\n  public static String out() { return st(); }\n}\n"
+ },
+ "rPriS": {
+  "name": "ShwRPriS",
+  "class": "public class ShwRPriS {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return a.pubInst; }\n}\n"
+ },
+ "rPriSOwn": {
+  "name": "ShwRPriSOwn",
+  "class": "public class ShwRPriSOwn {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return a.pubinst; }\n}\n"
+ },
+ "rPriSClass": {
+  "name": "ShwRPriSClass",
+  "class": "public class ShwRPriSClass {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return '' + ShwKPriS.pubinst; }\n}\n"
+ },
+ "rPriSWrite": {
+  "name": "ShwRPriSWrite",
+  "class": "public class ShwRPriSWrite {\n  public static String out() { ShwKPriS a = new ShwKPriS(); a.pubinst = 'w'; return a.all(); }\n}\n"
+ },
+ "rPriSNew": {
+  "name": "ShwRPriSNew",
+  "class": "public class ShwRPriSNew {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return new ShwKPriS().pubinst; }\n}\n"
+ },
+ "rPriSSafe": {
+  "name": "ShwRPriSSafe",
+  "class": "public class ShwRPriSSafe {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return a?.pubinst; }\n}\n"
+ },
+ "rPriSCall": {
+  "name": "ShwRPriSCall",
+  "class": "public class ShwRPriSCall {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return a.pubinst.toUpperCase(); }\n}\n"
+ },
+ "rPubS": {
+  "name": "ShwRPubS",
+  "class": "public class ShwRPubS {\n  public static String out() { ShwKPubS a = new ShwKPubS(); return a.pubinst; }\n}\n"
+ },
+ "rPubSClass": {
+  "name": "ShwRPubSClass",
+  "class": "public class ShwRPubSClass {\n  public static String out() { ShwKPubS a = new ShwKPubS(); Integer x = ShwKPubS.pubInst; return '' + x; }\n}\n"
+ },
+ "rPriI": {
+  "name": "ShwRPriI",
+  "class": "public class ShwRPriI {\n  public static String out() { ShwKPriI a = new ShwKPriI(); return a.pubInst; }\n}\n"
+ },
+ "rPubI": {
+  "name": "ShwRPubI",
+  "class": "public class ShwRPubI {\n  public static String out() { ShwKPubI a = new ShwKPubI(); Integer x = a.pubInst; return '' + x; }\n}\n"
+ },
+ "rStI": {
+  "name": "ShwRStI",
+  "class": "public class ShwRStI {\n  public static String out() { ShwKStI a = new ShwKStI(); Integer x = a.pubStat; return '' + x; }\n}\n"
+ },
+ "rStIClass": {
+  "name": "ShwRStIClass",
+  "class": "public class ShwRStIClass {\n  public static String out() { ShwKStI a = new ShwKStI(); return ShwKStI.pubStat; }\n}\n"
+ },
+ "rOnlyStat": {
+  "name": "ShwROnlyStat",
+  "class": "public class ShwROnlyStat {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return a.pubStat; }\n}\n"
+ },
+ "rOnlyInstClass": {
+  "name": "ShwROnlyInstClass",
+  "class": "public class ShwROnlyInstClass {\n  public static String out() { ShwKPriS a = new ShwKPriS(); return ShwKPriS.proInst; }\n}\n"
+ },
+ "sPriS": {
+  "name": "ShwSPriS",
+  "class": "public class ShwSPriS extends ShwKPriS {\n  String rd() { return '' + pubInst; }\n  public static String out() { return new ShwSPriS().rd(); }\n}\n"
+ },
+ "sPriSStatic": {
+  "name": "ShwSPriSStatic",
+  "class": "public class ShwSPriSStatic extends ShwKPriS {\n  static String rd() { return '' + pubInst; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "sPriSThis": {
+  "name": "ShwSPriSThis",
+  "class": "public class ShwSPriSThis extends ShwKPriS {\n  String rd() { return '' + this.pubinst; }\n  public static String out() { return new ShwSPriSThis().rd(); }\n}\n"
+ },
+ "sPubS": {
+  "name": "ShwSPubS",
+  "class": "public class ShwSPubS extends ShwKPubS {\n  String rd() { return '' + pubInst; }\n  public static String out() { return new ShwSPubS().rd(); }\n}\n"
+ },
+ "sPubSStatic": {
+  "name": "ShwSPubSStatic",
+  "class": "public class ShwSPubSStatic extends ShwKPubS {\n  static String rd() { return '' + pubInst; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "sPubSSuper": {
+  "name": "ShwSPubSSuper",
+  "class": "public class ShwSPubSSuper extends ShwKPubS {\n  String rd() { return '' + super.pubInst; }\n  public static String out() { return new ShwSPubSSuper().rd(); }\n}\n"
+ },
+ "sPubSArg": {
+  "name": "ShwSPubSArg",
+  "class": "public class ShwSPubSArg extends ShwKPubS {\n  ShwSPubSArg() { super('' + pubInst); }\n  public static String out() { return new ShwSPubSArg().got; }\n}\n"
+ },
+ "sPriSArg": {
+  "name": "ShwSPriSArg",
+  "class": "public class ShwSPriSArg extends ShwKPriS {\n  ShwSPriSArg() { super('' + pubInst); }\n  public static String out() { return new ShwSPriSArg().got; }\n}\n"
+ },
+ "sPriI": {
+  "name": "ShwSPriI",
+  "class": "public class ShwSPriI extends ShwKPriI {\n  String rd() { return '' + pubInst; }\n  public static String out() { return new ShwSPriI().rd(); }\n}\n"
+ },
+ "sPriIStatic": {
+  "name": "ShwSPriIStatic",
+  "class": "public class ShwSPriIStatic extends ShwKPriI {\n  static String rd() { return '' + pubInst; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "sStI": {
+  "name": "ShwSStI",
+  "class": "public class ShwSStI extends ShwKStI {\n  String rd() { return '' + pubStat; }\n  public static String out() { return new ShwSStI().rd(); }\n}\n"
+ },
+ "sStIStatic": {
+  "name": "ShwSStIStatic",
+  "class": "public class ShwSStIStatic extends ShwKStI {\n  static String rd() { return '' + pubStat; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "callList": {
+  "name": "ShwCallList",
+  "class": "public class ShwCallList extends ShwTop {\n  private static List<String> pubinst = new List<String>{'a'};\n  ShwCallList() { super('' + pubInst.size()); }\n  static Integer st() { pubInst.add('b'); return pubinst.size(); }\n  Integer inst() { return pubInst.size(); }\n  public static String out() { return st() + '|' + new ShwCallList().inst() + '|' + new ShwCallList().got; }\n}\n"
+ },
+ "compound": {
+  "name": "ShwCompound",
+  "class": "public class ShwCompound extends ShwTop {\n  private static Integer pubinst = 4;\n  static void st() { pubInst += 1; }\n  void inst() { pubInst += 1; pubInst++; }\n  public static String out() { st(); new ShwCompound().inst(); return '' + pubinst; }\n}\n"
+ },
+ "bind": {
+  "name": "ShwBind",
+  "class": "public class ShwBind extends ShwTop {\n  private static Id pubinst = UserInfo.getUserId();\n  static Integer st() { return [SELECT COUNT() FROM User WHERE Id = :pubInst]; }\n  Integer inst() { return [SELECT COUNT() FROM User WHERE Id = :pubInst]; }\n  public static String out() { return st() + '|' + new ShwBind().inst(); }\n}\n"
+ },
+ "thisOnlyStat": {
+  "name": "ShwThisOnlyStat",
+  "class": "public class ShwThisOnlyStat extends ShwTop {\n  String rd() { return this.pubStat; }\n  public static String out() { return new ShwThisOnlyStat().rd(); }\n}\n"
+ },
+ "innerReads": {
+  "name": "ShwInnerReads",
+  "class": "public class ShwInnerReads extends ShwTop {\n  private static String pubinst = 'own';\n  class Nest { String rd() { return pubInst; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "innerExtends": {
+  "name": "ShwInnerExtends",
+  "class": "public class ShwInnerExtends {\n  private static String pubinst = 'own';\n  class Nest extends ShwTop { String rd() { return pubInst; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "innerSuper": {
+  "name": "ShwInnerSuper",
+  "class": "public class ShwInnerSuper {\n  private static String pubinst = 'own';\n  class Nest extends ShwTop { Nest() { super(pubInst); } }\n  public static String out() { return new Nest().got; }\n}\n"
+ },
+ "innerExtendsPri": {
+  "name": "ShwInnerExtendsPri",
+  "class": "public class ShwInnerExtendsPri {\n  private static String priinst = 'own';\n  class Nest extends ShwTop { String rd() { return priInst; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "dInstCall": {
+  "name": "ShwDInstCall",
+  "class": "public class ShwDInstCall extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { return box.get(); }\n  public static String out() { return new ShwDInstCall().rd(); }\n}\n"
+ },
+ "dStatCall": {
+  "name": "ShwDStatCall",
+  "class": "public class ShwDStatCall extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  static String rd() { return box.get(); }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "dArgCall": {
+  "name": "ShwDArgCall",
+  "class": "public class ShwDArgCall extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  ShwDArgCall() { super(box.get()); }\n  public static String out() { return new ShwDArgCall().got; }\n}\n"
+ },
+ "dInstField": {
+  "name": "ShwDInstField",
+  "class": "public class ShwDInstField extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { return box.v; }\n  public static String out() { return new ShwDInstField().rd(); }\n}\n"
+ },
+ "dStatField": {
+  "name": "ShwDStatField",
+  "class": "public class ShwDStatField extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  static String rd() { return box.v; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "dArgField": {
+  "name": "ShwDArgField",
+  "class": "public class ShwDArgField extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  ShwDArgField() { super(box.v); }\n  public static String out() { return new ShwDArgField().got; }\n}\n"
+ },
+ "dInstOtherCase": {
+  "name": "ShwDInstOtherCase",
+  "class": "public class ShwDInstOtherCase extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { return BOX.v; }\n  public static String out() { return new ShwDInstOtherCase().rd(); }\n}\n"
+ },
+ "dInstSafe": {
+  "name": "ShwDInstSafe",
+  "class": "public class ShwDInstSafe extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { return box?.v; }\n  public static String out() { return new ShwDInstSafe().rd(); }\n}\n"
+ },
+ "dInstSafeCall": {
+  "name": "ShwDInstSafeCall",
+  "class": "public class ShwDInstSafeCall extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { return box?.get(); }\n  public static String out() { return new ShwDInstSafeCall().rd(); }\n}\n"
+ },
+ "dInstParen": {
+  "name": "ShwDInstParen",
+  "class": "public class ShwDInstParen extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { return (box).get(); }\n  public static String out() { return new ShwDInstParen().rd(); }\n}\n"
+ },
+ "dInstParenField": {
+  "name": "ShwDInstParenField",
+  "class": "public class ShwDInstParenField extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { return (box).v; }\n  public static String out() { return new ShwDInstParenField().rd(); }\n}\n"
+ },
+ "dInstWrite": {
+  "name": "ShwDInstWrite",
+  "class": "public class ShwDInstWrite extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { box.v = 'w'; return ShwDInstWrite.box.v + '|' + all(); }\n  public static String out() { return new ShwDInstWrite().rd(); }\n}\n"
+ },
+ "dInstWhole": {
+  "name": "ShwDInstWhole",
+  "class": "public class ShwDInstWhole extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String rd() { ShwBox b = box; return b.v; }\n  public static String out() { return new ShwDInstWhole().rd(); }\n}\n"
+ },
+ "dInstPro": {
+  "name": "ShwDInstPro",
+  "class": "public class ShwDInstPro extends ShwBoxTop {\n  private static ShwBox probox = new ShwBox('own');\n  String rd() { return probox.v; }\n  public static String out() { return new ShwDInstPro().rd(); }\n}\n"
+ },
+ "dInstPri": {
+  "name": "ShwDInstPri",
+  "class": "public class ShwDInstPri extends ShwBoxTop {\n  private static ShwBox pribox = new ShwBox('own');\n  String rd() { return pribox.v; }\n  public static String out() { return new ShwDInstPri().rd(); }\n}\n"
+ },
+ "dInstPriCall": {
+  "name": "ShwDInstPriCall",
+  "class": "public class ShwDInstPriCall extends ShwBoxTop {\n  private static ShwBox pribox = new ShwBox('own');\n  String rd() { return pribox.get(); }\n  public static String out() { return new ShwDInstPriCall().rd(); }\n}\n"
+ },
+ "dInstProp": {
+  "name": "ShwDInstProp",
+  "class": "public class ShwDInstProp extends ShwBoxTop {\n  private static ShwBox propbox = new ShwBox('own');\n  String rd() { return propbox.v; }\n  public static String out() { return new ShwDInstProp().rd(); }\n}\n"
+ },
+ "dInstIndex": {
+  "name": "ShwDInstIndex",
+  "class": "public class ShwDInstIndex extends ShwBoxTop {\n  private static List<String> many = new List<String>{ 'own' };\n  String rd() { return many[0]; }\n  public static String out() { return new ShwDInstIndex().rd(); }\n}\n"
+ },
+ "dInstListCall": {
+  "name": "ShwDInstListCall",
+  "class": "public class ShwDInstListCall extends ShwBoxTop {\n  private static List<String> many = new List<String>{ 'own' };\n  String rd() { return many.get(0); }\n  public static String out() { return new ShwDInstListCall().rd(); }\n}\n"
+ },
+ "dArgIndex": {
+  "name": "ShwDArgIndex",
+  "class": "public class ShwDArgIndex extends ShwBoxTop {\n  private static List<String> many = new List<String>{ 'own' };\n  ShwDArgIndex() { super(many[0]); }\n  public static String out() { return new ShwDArgIndex().got; }\n}\n"
+ },
+ "dInstLoop": {
+  "name": "ShwDInstLoop",
+  "class": "public class ShwDInstLoop extends ShwBoxTop {\n  private static List<String> many = new List<String>{ 'own' };\n  String rd() { String o = ''; for (String m : many) { o += m; } return o; }\n  public static String out() { return new ShwDInstLoop().rd(); }\n}\n"
+ },
+ "dInstIndexWrite": {
+  "name": "ShwDInstIndexWrite",
+  "class": "public class ShwDInstIndexWrite extends ShwBoxTop {\n  private static List<String> many = new List<String>{ 'own' };\n  String rd() { many[0] = 'w'; return ShwDInstIndexWrite.many[0] + '|' + all(); }\n  public static String out() { return new ShwDInstIndexWrite().rd(); }\n}\n"
+ },
+ "dOwnInst": {
+  "name": "ShwDOwnInst",
+  "class": "public class ShwDOwnInst extends ShwBoxTop {\n  private ShwBox stbox = new ShwBox('own');\n  String rd() { return stbox.v; }\n  public static String out() { return new ShwDOwnInst().rd(); }\n}\n"
+ },
+ "dOwnInstCall": {
+  "name": "ShwDOwnInstCall",
+  "class": "public class ShwDOwnInstCall extends ShwBoxTop {\n  private ShwBox stbox = new ShwBox('own');\n  String rd() { return stbox.get(); }\n  public static String out() { return new ShwDOwnInstCall().rd(); }\n}\n"
+ },
+ "dOwnInstStatic": {
+  "name": "ShwDOwnInstStatic",
+  "class": "public class ShwDOwnInstStatic extends ShwBoxTop {\n  private ShwBox stbox = new ShwBox('own');\n  static String rd() { return stbox.v; }\n  public static String out() { return rd(); }\n}\n"
+ },
+ "dMidStat": {
+  "name": "ShwDMidStat",
+  "class": "public class ShwDMidStat extends ShwBoxMid {\n  String rd() { return box.v; }\n  public static String out() { return new ShwDMidStat().rd(); }\n}\n"
+ },
+ "dMidStatCall": {
+  "name": "ShwDMidStatCall",
+  "class": "public class ShwDMidStatCall extends ShwBoxMid {\n  String rd() { return box.get(); }\n  public static String out() { return new ShwDMidStatCall().rd(); }\n}\n"
+ },
+ "dInit": {
+  "name": "ShwDInit",
+  "class": "public class ShwDInit extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  String a = box.v;\n  String b = box.get();\n  public static String out() { ShwDInit x = new ShwDInit(); return x.a + '|' + x.b; }\n}\n"
+ },
+ "dThisArg": {
+  "name": "ShwDThisArg",
+  "class": "public class ShwDThisArg extends ShwBoxTop {\n  private static ShwBox box = new ShwBox('own');\n  ShwDThisArg() { this(box.v, 1); }\n  ShwDThisArg(String s, Integer n) { super(s); }\n  public static String out() { return new ShwDThisArg().got; }\n}\n"
+ },
+ "nInstField": {
+  "name": "ShwNInstField",
+  "class": "public class ShwNInstField {\n  private static ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { return box.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nInstCall": {
+  "name": "ShwNInstCall",
+  "class": "public class ShwNInstCall {\n  private static ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { return box.get(); } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nInstWhole": {
+  "name": "ShwNInstWhole",
+  "class": "public class ShwNInstWhole {\n  private static ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { ShwBox b = box; return b.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nInstThis": {
+  "name": "ShwNInstThis",
+  "class": "public class ShwNInstThis {\n  private static ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { return this.box.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nInstWrite": {
+  "name": "ShwNInstWrite",
+  "class": "public class ShwNInstWrite {\n  private static ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { box = new ShwBox('w'); return ShwNInstWrite.box.v + '|' + all(); } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nOwn": {
+  "name": "ShwNOwn",
+  "class": "public class ShwNOwn {\n  private static ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { ShwBox box = new ShwBox('nest'); String rd() { return box.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nOuterInherits": {
+  "name": "ShwNOuterInherits",
+  "class": "public class ShwNOuterInherits {\n  class Nest extends ShwBoxTop { String rd() { return stBox.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nOuterInstance": {
+  "name": "ShwNOuterInstance",
+  "class": "public class ShwNOuterInstance {\n  ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { return box.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ },
+ "nOuterInstanceWhole": {
+  "name": "ShwNOuterInstanceWhole",
+  "class": "public class ShwNOuterInstanceWhole {\n  ShwBox box = new ShwBox('own');\n  class Nest extends ShwBoxTop { String rd() { ShwBox b = box; return b.v; } }\n  public static String out() { return new Nest().rd(); }\n}\n"
+ }
+}

@@ -1,0 +1,11 @@
+Salesforce native run
+
+API versions: 50.0, 66.0, 67.0 and 68.0
+Captured at: 2026-12-21
+Sources: cases.tsv (case, anonymous Apex as a JSON string)
+Observed outcomes: org.tsv (case, API, outcome as a JSON string: "ok", the compile problem, or exception type and message)
+
+Setup: Developer Edition scratch org, no custom metadata.
+Route: Tooling API execute anonymous ran each case at each API. Cases named a* hold an inline query, cases named d* pass it to Database.query or Database.countQuery.
+Cases named b* hold an undefined bind. *Join* cases put two rejections in one query with a semi-join, *Csemi* cases put a semi-join in a child query.
+The capture cut the outcome of bMethod after "from the type anon".

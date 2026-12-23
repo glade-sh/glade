@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Obj__c</fullName>
+    <label>Obj L</label>
+    <required>true</required>
+    <referenceTo>EntityDefinition</referenceTo>
+    <relationshipLabel>Objs</relationshipLabel>
+    <relationshipName>FnReqObj</relationshipName>
+    <type>MetadataRelationship</type>
+    <unique>false</unique>
+</CustomField>

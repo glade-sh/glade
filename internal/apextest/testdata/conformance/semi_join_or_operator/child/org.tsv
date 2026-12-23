@@ -1,0 +1,33 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+or_first	50.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_first	66.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_first	67.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_first	68.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_first_test	50.0	istest	false	false	SjOrFirstTest: Semi join sub-selects are not allowed with the 'OR' operator	50.0	n/a	n/a
+or_first_test	66.0	istest	false	false	SjOrFirstTest: Semi join sub-selects are not allowed with the 'OR' operator	66.0	n/a	n/a
+or_first_test	67.0	istest	false	false	SjOrFirstTest: Semi join sub-selects are not allowed with the 'OR' operator	67.0	n/a	n/a
+or_first_test	68.0	istest	false	false	SjOrFirstTest: Semi join sub-selects are not allowed with the 'OR' operator	68.0	n/a	n/a
+or_second	50.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_second	66.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_second	67.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_second	68.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_second_test	50.0	istest	false	false	SjOrSecondTest: Semi join sub-selects are not allowed with the 'OR' operator	50.0	n/a	n/a
+or_second_test	66.0	istest	false	false	SjOrSecondTest: Semi join sub-selects are not allowed with the 'OR' operator	66.0	n/a	n/a
+or_second_test	67.0	istest	false	false	SjOrSecondTest: Semi join sub-selects are not allowed with the 'OR' operator	67.0	n/a	n/a
+or_second_test	68.0	istest	false	false	SjOrSecondTest: Semi join sub-selects are not allowed with the 'OR' operator	68.0	n/a	n/a
+or_notin	50.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_notin	66.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_notin	67.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_notin	68.0	anonymous	False	False	Semi join sub-selects are not allowed with the 'OR' operator	n/a	n/a	0
+or_notin_test	50.0	istest	false	false	SjOrNotinTest: Semi join sub-selects are not allowed with the 'OR' operator	50.0	n/a	n/a
+or_notin_test	66.0	istest	false	false	SjOrNotinTest: Semi join sub-selects are not allowed with the 'OR' operator	66.0	n/a	n/a
+or_notin_test	67.0	istest	false	false	SjOrNotinTest: Semi join sub-selects are not allowed with the 'OR' operator	67.0	n/a	n/a
+or_notin_test	68.0	istest	false	false	SjOrNotinTest: Semi join sub-selects are not allowed with the 'OR' operator	68.0	n/a	n/a
+or_ungrouped_and	50.0	anonymous	False	False	Unexpected token '<'.	n/a	n/a	0
+or_ungrouped_and	66.0	anonymous	False	False	Unexpected token '<'.	n/a	n/a	0
+or_ungrouped_and	67.0	anonymous	False	False	Unexpected token '<'.	n/a	n/a	0
+or_ungrouped_and	68.0	anonymous	False	False	Unexpected token '<'.	n/a	n/a	0
+or_ungrouped_and_test	50.0	istest	false	false	SjOrUngroupedAndTest: Expecting ')' but was: 'OR'	50.0	n/a	n/a
+or_ungrouped_and_test	66.0	istest	false	false	SjOrUngroupedAndTest: Expecting ')' but was: 'OR'	66.0	n/a	n/a
+or_ungrouped_and_test	67.0	istest	false	false	SjOrUngroupedAndTest: Expecting ')' but was: 'OR'	67.0	n/a	n/a
+or_ungrouped_and_test	68.0	istest	false	false	SjOrUngroupedAndTest: Expecting ')' but was: 'OR'	68.0	n/a	n/a

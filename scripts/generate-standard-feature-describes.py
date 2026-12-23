@@ -107,6 +107,15 @@ def pack_apex_schema_capture():
                 raise ValueError("missing persisted Contract lookup descriptor")
             record(captured, "stored", True)
             record(captured, "dynamicQuery", True)
+    # The setup probes assigned these lookups through SObject.put and went on
+    # to insert the child, so the field accepts writes as well as describes.
+    with (APEX_SCHEMA / "stored-lookups.tsv").open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            captured = observations[row["object"].lower()][row["api"]][row["field"].lower()]
+            if "field" not in captured:
+                raise ValueError(f"missing assigned lookup descriptor: {row}")
+            record(captured, "stored", True)
+            record(captured, "dynamicQuery", True)
     inputs = ROOT / "internal/apextest/testdata/conformance/saved_lookup_inputs/inputs.tsv"
     with inputs.open(newline="") as source:
         for row in csv.DictReader(source, delimiter="\t"):
@@ -556,6 +565,15 @@ def pack_apex_describe_order():
             if facets[obj].setdefault(field, data) != data:
                 raise ValueError(f"conflicting field definition: {row}")
     projections["network"], facets["network"] = pack_network_field_map()
+    # The combined Commerce field maps agree across all three Apex routes.
+    # Present fields come from the org definition. Apply only versioned omissions.
+    industries = ROOT / "internal/apextest/testdata/conformance/standard_industries_schema/org.tsv"
+    with industries.open(newline="") as source:
+        for row in csv.DictReader(source, delimiter="\t"):
+            if row["profile"] == "combined" and row["route"] == "test-runner" and row["result"] == "field_absent":
+                obj, field = row["case"].lower().split(".")
+                projection = projections.setdefault(obj, {}).setdefault(row["api"], {"presence": {}})
+                projection["presence"][field] = False
     return projections, supplements, facets
 
 

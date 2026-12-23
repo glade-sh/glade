@@ -218,6 +218,12 @@ func DeleteObject(org *OrgState, name string) {
 	org.ClearRuntimeSchemaStamp()
 }
 
+// ObjectNameFolding returns the name of the org's object that equals name when
+// case is ignored. If there are several, it is the smallest.
+func ObjectNameFolding(org OrgState, name string) (string, bool) {
+	return firstObjectNameFolding(org, objectNameIndexFor(org), name)
+}
+
 // firstObjectNameFolding returns the smallest object name that equals one of
 // names under strings.EqualFold.
 func firstObjectNameFolding(org OrgState, index *objectNameIndex, names ...string) (string, bool) {

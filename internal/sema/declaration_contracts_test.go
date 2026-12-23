@@ -85,9 +85,7 @@ func TestInnerTypeEqualToAncestor(t *testing.T) {
 	result := analyzeDeclarationProject(t, map[string]string{
 		"Holder.cls": `
 public class Holder {
-  class Mid {
-    class Holder {}
-  }
+  class Holder {}
 }
 `,
 	})
@@ -386,7 +384,6 @@ func TestDeclarationContractIllegalMethodModifierCombinations(t *testing.T) {
 		"BadMethods.cls": `
 public abstract class BadMethods {
   public abstract virtual void both() {}
-  public abstract override void absOverride() {}
   public abstract static void absStatic() {}
   public virtual static void virtStatic() {}
   public override static void overStatic() {}
@@ -396,7 +393,7 @@ public abstract class BadMethods {
 	if !result.HasErrors() {
 		t.Fatalf("expected method modifier errors, got %#v", result.Diagnostics)
 	}
-	for _, needle := range []string{"abstract and virtual", "abstract and override", "abstract and static", "virtual and static", "override and static"} {
+	for _, needle := range []string{"abstract and virtual", "abstract and static", "virtual and static", "override and static"} {
 		if !declarationDiagnosticMatching(result, needle) {
 			t.Fatalf("missing %q diagnostic in %#v", needle, result.Diagnostics)
 		}
@@ -517,7 +514,8 @@ func TestDeclarationContractAllowsStaticFinalDeclarationInitialization(t *testin
 	}
 }
 
-func TestDeclarationContractRejectsStaticFinalReassignmentInSecondStaticInitializer(t *testing.T) {
+// NATIVE a second static final write compiles testdata/conformance/increment-final-fields/org.tsv UnTwo, UnAfter, UnShadow
+func TestDeclarationContractAllowsStaticFinalReassignmentInSecondStaticInitializer(t *testing.T) {
 	result := analyzeDeclarationProject(t, map[string]string{
 		"Probe.cls": `
 public class Probe {
@@ -530,36 +528,8 @@ public class Probe {
   }
 }`,
 	})
-	if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA027") {
-		t.Fatalf("second static initializer assignment to static final field was accepted: %#v", result.Diagnostics)
-	}
-}
-
-func TestDeclarationContractIgnoresAnnotationArgumentsWhenTrackingStaticFinalInitialization(t *testing.T) {
-	source := `
-public class Probe {
-  @AuraEnabled(cacheable=true)
-  public static final String Value;
-  static {
-    Value = 'first';
-  }
-  static {
-    Value = 'second';
-  }
-}`
-	result := analyzeDeclarationProject(t, map[string]string{"Probe.cls": source})
-	var staticFinalDiagnostics []diagnostic.Diagnostic
-	for _, diag := range result.Diagnostics {
-		if diag.Code == "GLADESEMA027" {
-			staticFinalDiagnostics = append(staticFinalDiagnostics, diag)
-		}
-	}
-	if len(staticFinalDiagnostics) != 1 {
-		t.Fatalf("expected only the second static initializer assignment to be rejected, got %#v", result.Diagnostics)
-	}
-	secondAssignment := strings.LastIndex(source, "Value = 'second'")
-	if staticFinalDiagnostics[0].Range == nil || staticFinalDiagnostics[0].Range.Start.Offset != secondAssignment {
-		t.Fatalf("expected static-final diagnostic at second assignment offset %d, got %#v", secondAssignment, staticFinalDiagnostics)
+	if result.HasErrors() {
+		t.Fatalf("a second write in a static initializer fails at run time, not at compile time: %#v", result.Diagnostics)
 	}
 }
 
@@ -571,7 +541,7 @@ func TestStaticFinalFieldDeclarationInitializerExcludesAnnotationArguments(t *te
 	}
 }
 
-func TestDeclarationContractRejectsStaticFinalReassignmentAfterLaterInnerLocalShadow(t *testing.T) {
+func TestDeclarationContractAllowsStaticFinalReassignmentAfterLaterInnerLocalShadow(t *testing.T) {
 	result := analyzeDeclarationProject(t, map[string]string{
 		"Probe.cls": `
 public class Probe {
@@ -588,8 +558,8 @@ public class Probe {
   }
 }`,
 	})
-	if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA027") {
-		t.Fatalf("static final reassignment after an inner local shadow was accepted: %#v", result.Diagnostics)
+	if result.HasErrors() {
+		t.Fatalf("a second write in a static initializer fails at run time, not at compile time: %#v", result.Diagnostics)
 	}
 }
 
@@ -612,7 +582,7 @@ public class Probe {
 	}
 }
 
-func TestDeclarationContractRejectsStaticFinalReassignmentAfterDeclarationInitialization(t *testing.T) {
+func TestDeclarationContractAllowsStaticFinalReassignmentAfterDeclarationInitialization(t *testing.T) {
 	result := analyzeDeclarationProject(t, map[string]string{
 		"Probe.cls": `
 public class Probe {
@@ -622,23 +592,100 @@ public class Probe {
   }
 }`,
 	})
-	if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA027") {
-		t.Fatalf("static initializer reassignment after declaration initialization was accepted: %#v", result.Diagnostics)
+	if result.HasErrors() {
+		t.Fatalf("a second write in a static initializer fails at run time, not at compile time: %#v", result.Diagnostics)
 	}
 }
 
-func TestDeclarationContractRejectsStaticFinalAssignmentBeforeDeclarationInitialization(t *testing.T) {
-	result := analyzeDeclarationProject(t, map[string]string{
-		"Probe.cls": `
-public class Probe {
-  static {
-    Value = 'first';
-  }
-  public static final String Value = 'second';
-}`,
-	})
-	if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA027") {
-		t.Fatalf("static initializer assignment before declaration initialization was accepted: %#v", result.Diagnostics)
+func TestDeclarationContractForwardReferences(t *testing.T) {
+	for _, tc := range []struct{ name, body, field string }{
+		{"static final write", "static { S = 'a'; } static final String S = 'b';", "S"},
+		{"static final write without initializer", "static { S = 'a'; } static final String S;", "S"},
+		{"static write", "static { S = 'a'; } static String S;", "S"},
+		{"instance write", "{ s = 'a'; } final String s;", "s"},
+		{"static property", "static { S = 'a'; } static String S { get; set; }", "S"},
+		{"read", "static { String x = S; } static String S = 'b';", "S"},
+		{"instance block to static field", "{ s = 'a'; } static String s;", "s"},
+		{"increment", "static { N++; } static Integer N = 1;", "N"},
+		{"compound", "static { N += 1; } static Integer N = 1;", "N"},
+		{"field initializer", "Integer a = b; Integer b = 1;", "b"},
+		{"index store", "static { L[0] = 1; } static List<Integer> L = new List<Integer>{0};", "L"},
+		{"nested block", "static { if (true) { S = 'a'; } } static String S;", "S"},
+		{"argument", "static { String.valueOf(S); } static String S = 'b';", "S"},
+		{"qualified", "static { Probe.S = 'a'; } static String S;", ""},
+		{"this", "{ this.s = 'a'; } String s;", ""},
+		{"method receiver", "static { L.add(1); } static List<Integer> L = new List<Integer>();", ""},
+		{"constructor", "public Probe() { s = 'a'; } String s;", ""},
+		{"later static final constant", "String name = DEF; static final String DEF = 'x';", "DEF"},
+		{"path", "static String A = R.Name; static Account R = new Account();", "R"},
+		{"path in block", "static { R.Name = 'x'; } static Account R = new Account();", "R"},
+		{"field over type", "static Schema.SObjectField F = Account.Name; static Account account;", "account"},
+		{"own name", "Integer a = a;", "a"},
+		{"query bind", "static { List<Account> x = [SELECT Id FROM Account WHERE Name = :S]; } static String S = 'b';", "S"},
+		{"query bind path in field", "static List<Account> A = [SELECT Id FROM Account WHERE Name = :R.Name]; static Account R = new Account();", "R"},
+		{"query bind of an earlier field", "static Account R = new Account(); static List<Account> A = [SELECT Id FROM Account WHERE Name = :R.Name];", ""},
+		{"query bind of a block local", "{ Account r = new Account(); List<Account> x = [SELECT Id FROM Account WHERE Name = :r.Name]; }", ""},
+		{"query bind of a missing name", "static List<Account> A = [SELECT Id FROM Account WHERE Name = :missing.Name];", "?Variable does not exist: missing"},
+		{"query bind receiver in field", "static List<Account> A = [SELECT Id FROM Account WHERE Name = :S.trim()]; static String S = 'b';", ""},
+		{"query bind receiver", "static { List<Account> x = [SELECT Id FROM Account WHERE Name = :S.trim()]; } static String S = 'b';", ""},
+		{"receiver path", "static String A = R.Name.trim(); static Account R = new Account(Name = 'n');", ""},
+		{"own receiver", "static List<Integer> L = new List<Integer>{ L.size() };", ""},
+		{"accessor", "String p { get { return DEF; } set; } static final String DEF = 'x';", ""},
+		{"instanceof type name", "Object o = null; Boolean b = o instanceof Account; Account account;", ""},
+		{"static instanceof type name", "static Object o = null; static Boolean b = o instanceof Inn; static Inn inn; class Inn {}", ""},
+		{"earlier name in the same declaration", "Integer a = 1, b = a;", ""},
+		{"earlier path", "static Account R = new Account(); static String A = R.Name;", ""},
+		{"type name and instance field in static code", "static Level A = Level.LOW; static { Level x = Level.LOW; } Level level; enum Level { LOW }", ""},
+		{"type name and static field in instance code", "Level a = Level.LOW; static Level level; enum Level { LOW }", "level"},
+		{"class literal", "static Type T = Account.class; Object account = Account.class;", ""},
+		{"class literal with a later static field", "static { Type t = Account.class; } static Type T = Account.class; static Account account;", ""},
+		{"safe receiver in field", "static Integer A = L?.size(); static List<Integer> L = new List<Integer>{ 1 };", "L"},
+		{"safe receiver in block", "static { Integer a = L?.size(); } static List<Integer> L = new List<Integer>{ 1 };", "L"},
+		{"parenthesized receiver in field", "static Integer A = (L).size(); static List<Integer> L = new List<Integer>{ 1 };", "L"},
+		{"parenthesized receiver in block", "static { Integer a = (L).size(); } static List<Integer> L = new List<Integer>{ 1 };", "L"},
+		{"safe receiver of an earlier field", "static List<Integer> L = new List<Integer>{ 1 }; static Integer A = L?.size();", ""},
+		{"safe path", "static String A = R?.Name; static Account R = new Account();", "R"},
+		{"indexed receiver", "static Integer A = L[0].length(); static List<String> L = new List<String>{ 'a' };", "L"},
+		{"enum type named like its field", "Level level = Level.LOW; enum Level { LOW }", "level"},
+		{"class type named like its field", "Account account = new Account();", ""},
+		{"query bind of an instance field in static field", "String s; static List<Account> A = [SELECT Id FROM Account WHERE Name = :s];", "?Variable does not exist: s"},
+		{"query bind of a later instance field in static field", "static List<Account> A = [SELECT Id FROM Account WHERE Name = :s]; String s;", "?Variable does not exist: s"},
+		{"query bind of a static field", "static String s = 'a'; static List<Account> A = [SELECT Id FROM Account WHERE Name = :s];", ""},
+		{"query bind of value in a setter", "String p { set { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; } }", ""},
+		{"query bind of an instance field in a static accessor", "String s; static Integer P { get { List<Account> x = [SELECT Id FROM Account WHERE Name = :s]; return x.size(); } }", "?Variable does not exist: s"},
+		{"query bind of a static field in a static accessor", "static String s = 'a'; static Integer P { get { List<Account> x = [SELECT Id FROM Account WHERE Name = :s]; return x.size(); } }", ""},
+		{"query bind of value in a nested setter block", "String p { get; set { if (value != null) { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; } } }", ""},
+		{"query bind of a path on value", "Account p { set { List<Account> x = [SELECT Id FROM Account WHERE Name = :value.Name]; } }", ""},
+		{"query bind of value in a getter", "Integer p { get { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; return x.size(); } }", "?Variable does not exist: value"},
+		{"query bind of value in a block", "{ List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; }", "?Variable does not exist: value"},
+		{"cast receiver in block", "static { Integer a = ((List<Integer>) M).size(); } static Object M = new List<Integer>{ 1 };", "M"},
+		{"safe receiver through this", "{ Integer a = this.l?.size(); } List<Integer> l = new List<Integer>{ 1 };", ""},
+		{"safe receiver of a shadowing local", "static { List<Integer> l = new List<Integer>{ 1 }; Integer a = l?.size(); } static List<Integer> L = new List<Integer>{ 1 };", ""},
+		{"safe receiver in an accessor", "Integer p { get { return L?.size(); } } static List<Integer> L = new List<Integer>{ 1 };", ""},
+		{"inner class", "class Inn { String x = S; } static String S = 'b';", ""},
+		{"shadowing local", "static { String S; S = 'a'; } static String S = 'b';", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			result := analyzeDeclarationProject(t, map[string]string{"Probe.cls": "public class Probe { " + tc.body + " }"})
+			if tc.field == "" {
+				if result.HasErrors() {
+					t.Fatalf("diagnostics = %#v", result.Diagnostics)
+				}
+				return
+			}
+			want, other := strings.CutPrefix(tc.field, "?")
+			if !other {
+				want = "Illegal forward reference: " + tc.field
+			}
+			for _, d := range result.Diagnostics {
+				if d.NativeMessage != want && d.Message != want {
+					t.Errorf("unexpected diagnostic %#v", d)
+				}
+			}
+			if !result.HasErrors() {
+				t.Errorf("want %q", want)
+			}
+		})
 	}
 }
 
@@ -658,7 +705,8 @@ public class Child extends Base {
   }
 }`,
 	})
-	if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA027") {
+	// NATIVE internal/apextest/testdata/conformance/increment-final-fields/org.tsv UyBlkW
+	if !declarationDiagnosticMatching(result, "Variable does not exist: Value") {
 		t.Fatalf("inherited static final field assignment was accepted: %#v", result.Diagnostics)
 	}
 }
@@ -805,7 +853,7 @@ func TestDeclarationContractUserGenericClass(t *testing.T) {
 func TestDeclarationContractConstructorChaining(t *testing.T) {
 	t.Parallel()
 	notFirst := analyzeDeclarationProject(t, map[string]string{
-		"Base.cls": `public class Base { public Base(Integer value) {} }`,
+		"Base.cls": `public virtual class Base { public Base(Integer value) {} }`,
 		"Child.cls": `
 public class Child extends Base {
   public Child() {
@@ -835,7 +883,7 @@ public class Plain {
 	}
 
 	implicit := analyzeDeclarationProject(t, map[string]string{
-		"Base.cls": `public class Base { public Base(Integer value) {} }`,
+		"Base.cls": `public virtual class Base { public Base(Integer value) {} }`,
 		"Child.cls": `
 public class Child extends Base {
   public Child() {}

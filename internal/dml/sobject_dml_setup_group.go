@@ -213,10 +213,14 @@ func (e *Engine) validatePermissionSetAssignmentInsert(objectName string, record
 		return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", nil, "invalid user id")
 	}
 	if setID == "" {
-		return nil
+		return e.validatePermissionSetAssignmentUnique(record)
 	}
 	if _, set, found := storage.LookupRecordByID(e.Org.Objects["PermissionSet"].Records, setID); found && !set.System.IsDeleted {
-		return nil
+		// NATIVE permission_set_assignment_duplicate/org.tsv profileSet 50.0-68.0
+		if set.Fields["IsOwnedByProfile"].Boolean {
+			return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", nil, "You can't assign or unassign this permission set because it's associated with a profile.")
+		}
+		return e.validatePermissionSetAssignmentUnique(record)
 	}
 	prefix := storage.StandardKeyPrefix("PermissionSet")
 	if prefix == "" {
@@ -226,4 +230,77 @@ func (e *Engine) validatePermissionSetAssignmentInsert(objectName string, record
 		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", nil, "Permission set doesn't exist")
 	}
 	return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"PermissionSetId"}, "Permission Set ID: id value of incorrect type: %s", storage.ID18(string(setID)))
+}
+
+// permissionSetAssignmentTarget identifies what an assignment grants. A group
+// assignment is stored against the group's aggregate permission set.
+func (e *Engine) permissionSetAssignmentTarget(record storage.Record) (target storage.ID, group bool) {
+	groupID := idFromStorageValue(record.Fields["PermissionSetGroupId"])
+	if groupID == "" {
+		return idFromStorageValue(record.Fields["PermissionSetId"]), false
+	}
+	return groupID, true
+}
+
+func permissionSetAssignmentKey(assignee, target storage.ID) string {
+	return storage.ID18(string(assignee)) + "/" + storage.ID18(string(target))
+}
+
+// beginPermissionSetAssignmentBatch counts the assignments one statement
+// inserts, because equal rows of a statement all fail.
+func (e *Engine) beginPermissionSetAssignmentBatch(records []storage.Record) func() {
+	previous := e.assignmentBatch
+	e.assignmentBatch = nil
+	if len(records) > 1 {
+		for _, record := range records {
+			if record.ID != "" || !strings.EqualFold(record.Object, "PermissionSetAssignment") {
+				continue
+			}
+			target, _ := e.permissionSetAssignmentTarget(record)
+			assignee := idFromStorageValue(record.Fields["AssigneeId"])
+			if assignee == "" || target == "" {
+				continue
+			}
+			if e.assignmentBatch == nil {
+				e.assignmentBatch = make(map[string]int)
+			}
+			e.assignmentBatch[permissionSetAssignmentKey(assignee, target)]++
+		}
+	}
+	return func() { e.assignmentBatch = previous }
+}
+
+// A user holds a permission set or a permission set group once. Every row of a
+// statement that repeats a stored or a sibling assignment fails.
+// NATIVE permission_set_assignment_duplicate/org.tsv 50.0-68.0
+func (e *Engine) validatePermissionSetAssignmentUnique(record storage.Record) error {
+	assignee := idFromStorageValue(record.Fields["AssigneeId"])
+	target, group := e.permissionSetAssignmentTarget(record)
+	duplicate := e.assignmentBatch[permissionSetAssignmentKey(assignee, target)] > 1
+	field := "PermissionSetId"
+	if group {
+		field = "PermissionSetGroupId"
+	}
+	if !duplicate {
+		for _, stored := range e.Org.Objects["PermissionSetAssignment"].Records {
+			if !stored.System.IsDeleted && storage.IDsEqual(idFromStorageValue(stored.Fields["AssigneeId"]), assignee) &&
+				storage.IDsEqual(idFromStorageValue(stored.Fields[field]), target) &&
+				(group || idFromStorageValue(stored.Fields["PermissionSetGroupId"]) == "") {
+				duplicate = true
+				break
+			}
+		}
+	}
+	if !duplicate {
+		return nil
+	}
+	if group {
+		defaulted := record.Clone()
+		e.applyPermissionSetAssignmentDefaults("PermissionSetAssignment", &defaulted)
+		if set := idFromStorageValue(defaulted.Fields["PermissionSetId"]); set != "" {
+			target = set
+		}
+	}
+	return dmlErrorf("DUPLICATE_VALUE", []string{"AssigneeId", "PermissionSetId"},
+		"Duplicate PermissionSetAssignment.  Assignee: %.15s; Permission Set: %.15s", string(assignee), string(target))
 }

@@ -94,7 +94,7 @@ func (ctx *expressionValidationContext) validateRemoteActionReference(parts []st
 	seen, methodFound := map[string]bool{}, false
 	for name := className; name != ""; {
 		key := strings.ToLower(name)
-		class, known := ctx.classes[key]
+		class, known := ctx.classes.class(key)
 		if !known || seen[key] {
 			break
 		}

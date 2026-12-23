@@ -14,9 +14,14 @@ type mapKeySetBacking struct {
 	membersVersion uint64
 	// Keep only deployment order for a later read after the org is detached.
 	describeOrdinals map[string]int
+	// entries is the map's size at the last write a view was told of.
+	entries int
 	// frozen is set only on field-map holder descriptors (see
 	// describe_field_map_holder.go); key-set backings leave it nil.
 	frozen map[string]Value
+	// pending is set only on the placeholder of a field map nobody has asked
+	// for (see describe_field_map_plan.go).
+	pending *pendingFieldMap
 }
 
 type mapKeySetSourceRef = weak.Pointer[mapKeySetBacking]
@@ -44,7 +49,7 @@ func (vm *VM) bindMapKeySet(source Value, keys *Value) {
 	vm.mapKeySetBinds++
 	backing := vm.mapKeySetBackings[source.Ref].Value()
 	if backing == nil {
-		backing = &mapKeySetBacking{value: source, members: keys.Set}
+		backing = &mapKeySetBacking{value: source, members: keys.Set, entries: len(source.Map)}
 		vm.mapKeySetBackings[source.Ref] = weak.Make(backing)
 	}
 	keys.mapKeySetSource = backing
@@ -63,6 +68,10 @@ func (vm *VM) updateMapKeySetBacking(value Value) {
 	backing.version++
 	// A map write can also resize a key set held by another heap root.
 	vm.invalidateHeapCheckLocals()
+	if backing.entries != len(value.Map) {
+		backing.entries = len(value.Map)
+		vm.heapBoundInvalidate("keyset-view")
+	}
 	if isGlobalDescribeMap(value) {
 		backing.describeOrdinals = vm.globalDescribeDeploymentOrdinals()
 	}

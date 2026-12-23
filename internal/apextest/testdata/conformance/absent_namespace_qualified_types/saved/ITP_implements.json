@@ -1,0 +1,4 @@
+{
+  "name": "ITP_implements",
+  "class": "@IsTest private class ITP_implements {\n    private class InnerTone implements itpAbsentNs.ITPTone { public String echo(String p) { return p; } }\n    @IsTest static void run() {\n        System.assertEquals('a', new InnerTone().echo('a'));\n    }\n}\n"
+}

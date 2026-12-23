@@ -1,0 +1,14 @@
+# Saved lookup child insert
+
+The API 68 observer and lookup helper ran at the same source API in a plain
+Developer scratch org. The table records the complete ordered observations.
+The independent repeat confirmed the traces.
+
+Read-only loaded values and the field order of the resulting insert errors
+are in the `lookup_shape/constructor-fields.tsv` statement rows at
+`99d96d13d0`. The saved API 68 queue item reaches its insert and reports
+`CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY`. The WorkCapacityUsage fixture reaches
+the disabled-feature check. See the versioned ServiceTerritoryId rows in
+`../../nulls_order_required_lookup/org.tsv`.
+
+This table preserves the selected traces from lookup-child-insert at 1ef0e9d3b1.

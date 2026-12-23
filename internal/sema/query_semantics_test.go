@@ -338,11 +338,23 @@ public class QueryProbe {
 	if !hasDiagnosticCode(invalid, "GLADESEMA_QUERY_BIND") {
 		t.Fatalf("expected nonnumeric LIMIT bind diagnostic: %#v", invalid)
 	}
+	// deployed_components/deploy.tsv Nc202: a Long is refused too.
+	long := newQuerySemanticsChecker(typesys.Index{}).checkFile("QueryProbe.cls", `
+public class QueryProbe {
+  public void run() {
+    Long offsetValue = 0;
+    List<Account> accounts = [SELECT Id FROM Account LIMIT 1 OFFSET :offsetValue];
+  }
+}
+`)
+	if !hasDiagnosticCode(long, "GLADESEMA_QUERY_BIND") {
+		t.Fatalf("expected Long OFFSET bind diagnostic: %#v", long)
+	}
 	valid := newQuerySemanticsChecker(typesys.Index{}).checkFile("QueryProbe.cls", `
 public class QueryProbe {
   public void run() {
     Integer limitValue = 1;
-    Long offsetValue = 0;
+    Integer offsetValue = 0;
     List<Account> accounts = [SELECT Id FROM Account LIMIT :limitValue OFFSET :offsetValue];
   }
 }
@@ -1136,6 +1148,18 @@ func TestQuerySemanticsLayeredFieldLookupAllocationBound(t *testing.T) {
 	}
 }
 
+func BenchmarkQuerySemanticsFieldLookup(b *testing.B) {
+	checker := newQuerySemanticsChecker(typesys.Index{Objects: []schema.Object{{Name: "Account"}, {Name: "Profile"}}})
+	for _, field := range [][2]string{{"Account", "Name"}, {"Profile", "PermissionsApiEnabled"}} {
+		b.Run(field[0], func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				checker.field(field[0], field[1])
+			}
+		})
+	}
+}
+
 func TestAnalyzeSOQLRelationshipAndAggregateAliasDiagnostics(t *testing.T) {
 	t.Parallel()
 	source := `
@@ -1711,8 +1735,10 @@ public class QueryProbe {
 `
 	result := analyzeQueryProbe(t, source, queryDiagnosticSchema())
 
+	// Deployment stops at the first problem of a search.
+	// NATIVE internal/apextest/testdata/conformance/soql_query_problem/deploy.tsv HySosl
 	assertDiagnosticAt(t, result, "GLADESEMA_SOSL_FIELD", "Missing__c", 4, 67)
-	assertDiagnosticAt(t, result, "GLADESEMA_QUERY_OBJECT", "Missing__c", 4, 80)
+	assertNoDiagnosticContaining(t, result, "GLADESEMA_QUERY_OBJECT", "Missing__c")
 }
 
 func analyzeQueryProbe(t *testing.T, source string, sch schema.Schema) Result {

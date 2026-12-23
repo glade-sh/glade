@@ -1,0 +1,153 @@
+api	class	method	outcome
+50.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+50.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+50.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+50.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+50.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;No such column 'HasActivationRequired' on entity 'PermissionSetGroup'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+50.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+50.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+51.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+51.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+51.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+51.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+51.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;No such column 'HasActivationRequired' on entity 'PermissionSetGroup'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+51.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+51.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+51.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+52.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+52.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+52.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+52.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+52.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;No such column 'HasActivationRequired' on entity 'PermissionSetGroup'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+52.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+52.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+52.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+53.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+53.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+53.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+53.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+53.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+53.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+53.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+53.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+54.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+54.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+54.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+54.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+54.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+54.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+54.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+54.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+55.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+55.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+55.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+55.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+55.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+55.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+55.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+55.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+56.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+56.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+56.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+56.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+56.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+56.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+56.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+56.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+57.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+57.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+57.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+57.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+57.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+57.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+57.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+57.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+58.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+58.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+58.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+58.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+58.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+58.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+58.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+58.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+59.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+59.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+59.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+59.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+59.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+59.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+59.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+59.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+60.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+60.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+60.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+60.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+60.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+60.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+60.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+60.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+61.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+61.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+61.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+61.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+61.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+61.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+61.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+61.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+62.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+62.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+62.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+62.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+62.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+62.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+62.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+62.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+63.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+63.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+63.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+63.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+63.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+63.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+63.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+63.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+64.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+64.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+64.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+64.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+64.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+64.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+64.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+64.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+65.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+65.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+65.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+65.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+65.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+65.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+65.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+65.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+66.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+66.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+66.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=0
+66.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=0
+66.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+66.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=0
+66.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=0
+66.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+67.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+67.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+67.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=System.QueryException
+67.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=System.QueryException
+67.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+67.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=System.QueryException
+67.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=System.QueryException
+67.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException
+68.0	L2Ses	dmlSet	SES|obj=false,false,false,false custom=false query=System.QueryException
+68.0	L2Ses	groupAct	SES|obj=false,false,false,false custom=false query=System.QueryException
+68.0	L2Ses	groupOff	SES|obj=true,true,true,true custom=true query=System.QueryException
+68.0	L2Ses	groupOn	SES|obj=true,true,true,true custom=true query=System.QueryException
+68.0	L2Ses	rowsOf	ROWS|SesOff,Regular,false;SesOn,Session,true;SesGrpAct,true;SesGrpOff,false;SesGrpOn,false;
+68.0	L2Ses	setBoth	SES|obj=true,true,true,true custom=true query=System.QueryException
+68.0	L2Ses	setOff	SES|obj=true,true,true,true custom=true query=System.QueryException
+68.0	L2Ses	setOn	SES|obj=false,false,false,false custom=false query=System.QueryException

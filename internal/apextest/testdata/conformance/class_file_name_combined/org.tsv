@@ -1,0 +1,28 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+FnmBodyErrFile	50.0	istest	false	false	FnmBodyErrFile: Illegal assignment from String to Integer	50.0	n/a	n/a
+FnmBodyErrFile	67.0	istest	false	false	FnmBodyErrFile: Illegal assignment from String to Integer	67.0	n/a	n/a
+FnmBodyErrFile	68.0	istest	false	false	FnmBodyErrFile: Illegal assignment from String to Integer	68.0	n/a	n/a
+FnmSyntaxFile	50.0	istest	false	false	FnmSyntaxFile: Unexpected token ';'.	50.0	n/a	n/a
+FnmSyntaxFile	67.0	istest	false	false	FnmSyntaxFile: Unexpected token ';'.	67.0	n/a	n/a
+FnmSyntaxFile	68.0	istest	false	false	FnmSyntaxFile: Unexpected token ';'.	68.0	n/a	n/a
+FnmDupFile	50.0	istest	false	false	FnmDupFile: File name mismatch with class name: FnmDupTarget;FnmDupTarget: Type name already in use: FnmDupTarget	50.0	n/a	n/a
+FnmDupFile	67.0	istest	false	false	FnmDupFile: File name mismatch with class name: FnmDupTarget;FnmDupTarget: Type name already in use: FnmDupTarget	67.0	n/a	n/a
+FnmDupFile	68.0	istest	false	false	FnmDupFile: File name mismatch with class name: FnmDupTarget;FnmDupTarget: Type name already in use: FnmDupTarget	68.0	n/a	n/a
+FnmDupTarget	50.0	istest	false	false	FnmDupTarget: Type name already in use: FnmDupTarget	50.0	n/a	n/a
+FnmDupTarget	67.0	istest	false	false	FnmDupTarget: Type name already in use: FnmDupTarget	67.0	n/a	n/a
+FnmDupTarget	68.0	istest	false	false	FnmDupTarget: Type name already in use: FnmDupTarget	68.0	n/a	n/a
+FnmUsedFile	50.0	istest	false	false	FnmUsedFile: File name mismatch with class name: FnmUsedDeclared	50.0	n/a	n/a
+FnmUsedFile	67.0	istest	false	false	FnmUsedFile: File name mismatch with class name: FnmUsedDeclared	67.0	n/a	n/a
+FnmUsedFile	68.0	istest	false	false	FnmUsedFile: File name mismatch with class name: FnmUsedDeclared	68.0	n/a	n/a
+FnmCallerUse	50.0	istest	false	false	FnmCallerUse: Variable does not exist: FnmUsedDeclared	50.0	n/a	n/a
+FnmCallerUse	67.0	istest	false	false	FnmCallerUse: Variable does not exist: FnmUsedDeclared	67.0	n/a	n/a
+FnmCallerUse	68.0	istest	false	false	FnmCallerUse: Variable does not exist: FnmUsedDeclared	68.0	n/a	n/a
+FnmCallerUseTest	50.0	istest	false	false	FnmCallerUseTest: Variable does not exist: FnmUsedDeclared	50.0	n/a	n/a
+FnmCallerUseTest	67.0	istest	false	false	FnmCallerUseTest: Variable does not exist: FnmUsedDeclared	67.0	n/a	n/a
+FnmCallerUseTest	68.0	istest	false	false	FnmCallerUseTest: Variable does not exist: FnmUsedDeclared	68.0	n/a	n/a
+FnmAnonUse	50.0	anonymous	False	False	Variable does not exist: FnmUsedDeclared	n/a	n/a	0
+FnmAnonUse	67.0	anonymous	False	False	Variable does not exist: FnmUsedDeclared	n/a	n/a	0
+FnmAnonUse	68.0	anonymous	False	False	Variable does not exist: FnmUsedDeclared	n/a	n/a	0
+FnmAnonDup	50.0	anonymous	false	false	FnmDupTarget: Type name already in use: FnmDupTarget	50.0	n/a	0
+FnmAnonDup	67.0	anonymous	false	false	FnmDupTarget: Type name already in use: FnmDupTarget	67.0	n/a	0
+FnmAnonDup	68.0	anonymous	false	false	FnmDupTarget: Type name already in use: FnmDupTarget	68.0	n/a	0

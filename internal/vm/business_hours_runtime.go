@@ -212,7 +212,7 @@ func (vm *VM) businessHoursCalendar(id string) (businessHoursCalendar, error) {
 	if zoneID == "" {
 		zoneID = "UTC"
 	}
-	location, err := time.LoadLocation(zoneID)
+	location, err := storage.LoadTimeZone(zoneID)
 	if err != nil {
 		return businessHoursCalendar{}, unsupportedCallError("BusinessHours timezone " + zoneID)
 	}

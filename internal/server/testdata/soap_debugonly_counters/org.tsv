@@ -1,0 +1,308 @@
+case	api	org	success	cpu_by_scope	heap_by_scope	message
+read_dml_01	62.0	A	false	16	0	CPU=16 HEAP=1051 LOG=from=1
+read_dml_01	62.0	B	false	12	0	CPU=12 HEAP=235 LOG=from=0
+read_dml_01	67.0	A	false	15	0	CPU=15 HEAP=1051 LOG=from=0
+read_dml_01	67.0	B	false	18	0	CPU=18 HEAP=235 LOG=from=0
+read_dml_01	68.0	A	false	13	0	CPU=13 HEAP=1051 LOG=from=0
+read_dml_03	62.0	A	false	23	0	CPU=23 HEAP=1051 LOG=from=0
+read_dml_03	62.0	B	false	25	0	CPU=25 HEAP=235 LOG=from=0
+read_dml_03	67.0	A	false	30	0	CPU=30 HEAP=1051 LOG=from=0
+read_dml_03	67.0	B	false	26	0	CPU=26 HEAP=235 LOG=from=0
+read_dml_03	68.0	A	false	54	0	CPU=54 HEAP=1051 LOG=from=0
+read_dml_10	62.0	A	false	80	0	CPU=80 HEAP=1051 LOG=from=0
+read_dml_10	62.0	B	false	78	0	CPU=78 HEAP=235 LOG=from=0
+read_dml_10	67.0	A	false	82	0	CPU=82 HEAP=1051 LOG=from=0
+read_dml_10	67.0	B	false	86	0	CPU=86 HEAP=235 LOG=from=0
+read_dml_10	68.0	A	false	82	0	CPU=82 HEAP=1051 LOG=from=0
+read_dml_30	62.0	A	false	186	0	CPU=186 HEAP=1052 LOG=from=0
+read_dml_30	62.0	B	false	235	0	CPU=235 HEAP=236 LOG=from=0
+read_dml_30	67.0	A	false	259	0	CPU=259 HEAP=1052 LOG=from=0
+read_dml_30	67.0	B	false	225	0	CPU=225 HEAP=236 LOG=from=0
+read_dml_30	68.0	A	false	321	0	CPU=321 HEAP=1052 LOG=from=0
+read_dml_60	62.0	A	false	405	0	CPU=405 HEAP=1052 LOG=from=0
+read_dml_60	62.0	B	false	403	0	CPU=403 HEAP=236 LOG=from=0
+read_dml_60	67.0	A	false	438	0	CPU=438 HEAP=1052 LOG=from=0
+read_dml_60	67.0	B	false	442	0	CPU=442 HEAP=236 LOG=from=0
+read_dml_60	68.0	A	false	350	0	CPU=350 HEAP=1052 LOG=from=0
+read_dml_list200	62.0	A	false	140	0	CPU=140 HEAP=10546 LOG=from=2
+read_dml_list200	62.0	B	false	151	0	CPU=151 HEAP=9730 LOG=from=2
+read_dml_list200	67.0	A	false	137	0	CPU=137 HEAP=10546 LOG=from=2
+read_dml_list200	67.0	B	false	154	0	CPU=154 HEAP=9730 LOG=from=2
+read_dml_list200	68.0	A	false	144	0	CPU=144 HEAP=10546 LOG=from=2
+read_heap_100000	62.0	A	false	0	0	CPU=0 HEAP=101007 len=100000 LOG=
+read_heap_100000	62.0	B	false	0	0	CPU=0 HEAP=100191 len=100000 LOG=
+read_heap_100000	67.0	A	false	0	0	CPU=0 HEAP=101007 len=100000 LOG=
+read_heap_100000	67.0	B	false	0	0	CPU=0 HEAP=100191 len=100000 LOG=
+read_heap_100000	68.0	A	false	0	0	CPU=0 HEAP=101007 len=100000 LOG=
+read_heap_1000000	62.0	A	false	0	0	CPU=0 HEAP=1001007 len=1000000 LOG=
+read_heap_1000000	62.0	B	false	0	0	CPU=0 HEAP=1000191 len=1000000 LOG=
+read_heap_1000000	67.0	A	false	0	0	CPU=0 HEAP=1001007 len=1000000 LOG=
+read_heap_1000000	67.0	B	false	0	0	CPU=0 HEAP=1000191 len=1000000 LOG=
+read_heap_1000000	68.0	A	false	0	0	CPU=0 HEAP=1001007 len=1000000 LOG=
+read_heap_5000000	62.0	A	false	1	0	CPU=1 HEAP=5001007 len=5000000 LOG=
+read_heap_5000000	62.0	B	false	1	0	CPU=1 HEAP=5000191 len=5000000 LOG=
+read_heap_5000000	67.0	A	false	1	0	CPU=1 HEAP=5001007 len=5000000 LOG=
+read_heap_5000000	67.0	B	false	1	0	CPU=1 HEAP=5000191 len=5000000 LOG=
+read_heap_5000000	68.0	A	false	1	0	CPU=1 HEAP=5001007 len=5000000 LOG=
+read_soql_01	62.0	A	false	5	0	CPU=5 HEAP=1094 LOG=
+read_soql_01	62.0	B	false	4	0	CPU=4 HEAP=278 LOG=
+read_soql_01	67.0	A	false	3	0	CPU=3 HEAP=1094 LOG=
+read_soql_01	67.0	B	false	3	0	CPU=3 HEAP=278 LOG=
+read_soql_01	68.0	A	false	2	0	CPU=2 HEAP=1094 LOG=
+read_soql_30	62.0	A	false	35	0	CPU=35 HEAP=1095 LOG=
+read_soql_30	62.0	B	false	39	0	CPU=39 HEAP=279 LOG=
+read_soql_30	67.0	A	false	34	0	CPU=34 HEAP=1095 LOG=
+read_soql_30	67.0	B	false	39	0	CPU=39 HEAP=279 LOG=
+read_soql_30	68.0	A	false	46	0	CPU=46 HEAP=1095 LOG=
+read_spin_000	62.0	A	false	0	0	CPU=0 HEAP=1019 LOG=
+read_spin_000	62.0	B	false	0	0	CPU=0 HEAP=203 LOG=
+read_spin_000	67.0	A	false	0	0	CPU=0 HEAP=1019 LOG=
+read_spin_000	68.0	A	false	0	0	CPU=0 HEAP=1019 LOG=
+read_spin_001	62.0	A	false	1	0	CPU=1 HEAP=1019 LOG=
+read_spin_001	62.0	B	false	1	0	CPU=1 HEAP=203 LOG=
+read_spin_001	67.0	A	false	1	0	CPU=1 HEAP=1019 LOG=
+read_spin_001	68.0	A	false	1	0	CPU=1 HEAP=1019 LOG=
+read_spin_002	62.0	A	false	2	0	CPU=2 HEAP=1019 LOG=
+read_spin_002	62.0	B	false	2	0	CPU=2 HEAP=203 LOG=
+read_spin_002	67.0	A	false	2	0	CPU=2 HEAP=1019 LOG=
+read_spin_002	68.0	A	false	2	0	CPU=2 HEAP=1019 LOG=
+read_spin_003	62.0	A	false	3	0	CPU=3 HEAP=1019 LOG=
+read_spin_003	62.0	B	false	3	0	CPU=3 HEAP=203 LOG=
+read_spin_003	67.0	A	false	3	0	CPU=3 HEAP=1019 LOG=
+read_spin_003	68.0	A	false	3	0	CPU=3 HEAP=1019 LOG=
+read_spin_005	62.0	A	false	5	0	CPU=5 HEAP=1019 LOG=
+read_spin_005	62.0	B	false	5	0	CPU=5 HEAP=203 LOG=
+read_spin_005	67.0	A	false	5	0	CPU=5 HEAP=1019 LOG=
+read_spin_005	68.0	A	false	5	0	CPU=5 HEAP=1019 LOG=
+read_spin_007	62.0	A	false	7	0	CPU=7 HEAP=1019 LOG=
+read_spin_007	62.0	B	false	7	0	CPU=7 HEAP=203 LOG=
+read_spin_007	67.0	A	false	7	0	CPU=7 HEAP=1019 LOG=
+read_spin_007	68.0	A	false	7	0	CPU=7 HEAP=1019 LOG=
+read_spin_009	62.0	A	false	9	0	CPU=9 HEAP=1019 LOG=
+read_spin_009	62.0	B	false	9	0	CPU=9 HEAP=203 LOG=
+read_spin_009	67.0	A	false	9	0	CPU=9 HEAP=1019 LOG=
+read_spin_009	68.0	A	false	9	0	CPU=9 HEAP=1019 LOG=
+read_spin_010	62.0	A	false	10	0	CPU=10 HEAP=1020 LOG=
+read_spin_010	62.0	B	false	10	0	CPU=10 HEAP=204 LOG=
+read_spin_010	67.0	A	false	10	0	CPU=10 HEAP=1020 LOG=
+read_spin_010	68.0	A	false	10	0	CPU=10 HEAP=1020 LOG=
+read_spin_011	62.0	A	false	11	0	CPU=11 HEAP=1020 LOG=
+read_spin_011	62.0	B	false	11	0	CPU=11 HEAP=204 LOG=
+read_spin_011	67.0	A	false	11	0	CPU=11 HEAP=1020 LOG=
+read_spin_011	68.0	A	false	11	0	CPU=11 HEAP=1020 LOG=
+read_spin_012	62.0	A	false	12	0	CPU=12 HEAP=1020 LOG=
+read_spin_012	62.0	B	false	12	0	CPU=12 HEAP=204 LOG=
+read_spin_012	67.0	A	false	12	0	CPU=12 HEAP=1020 LOG=
+read_spin_012	68.0	A	false	12	0	CPU=12 HEAP=1020 LOG=
+read_spin_014	62.0	A	false	14	0	CPU=14 HEAP=1020 LOG=
+read_spin_014	62.0	B	false	14	0	CPU=14 HEAP=204 LOG=
+read_spin_014	67.0	A	false	14	0	CPU=14 HEAP=1020 LOG=
+read_spin_014	68.0	A	false	14	0	CPU=14 HEAP=1020 LOG=
+read_spin_016	62.0	A	false	16	0	CPU=16 HEAP=1020 LOG=
+read_spin_016	62.0	B	false	16	0	CPU=16 HEAP=204 LOG=
+read_spin_016	67.0	A	false	16	0	CPU=16 HEAP=1020 LOG=
+read_spin_016	68.0	A	false	16	0	CPU=16 HEAP=1020 LOG=
+read_spin_018	62.0	A	false	18	0	CPU=18 HEAP=1020 LOG=
+read_spin_018	62.0	B	false	18	0	CPU=18 HEAP=204 LOG=
+read_spin_018	67.0	A	false	18	0	CPU=18 HEAP=1020 LOG=
+read_spin_018	68.0	A	false	18	0	CPU=18 HEAP=1020 LOG=
+read_spin_020	62.0	A	false	20	0	CPU=20 HEAP=1020 LOG=
+read_spin_020	62.0	B	false	20	0	CPU=20 HEAP=204 LOG=
+read_spin_020	67.0	A	false	20	0	CPU=20 HEAP=1020 LOG=
+read_spin_020	68.0	A	false	20	0	CPU=20 HEAP=1020 LOG=
+read_spin_025	62.0	A	false	25	0	CPU=25 HEAP=1020 LOG=
+read_spin_025	62.0	B	false	25	0	CPU=25 HEAP=204 LOG=
+read_spin_025	67.0	A	false	25	0	CPU=25 HEAP=1020 LOG=
+read_spin_025	68.0	A	false	25	0	CPU=25 HEAP=1020 LOG=
+read_spin_030	62.0	A	false	30	0	CPU=30 HEAP=1020 LOG=
+read_spin_030	62.0	B	false	30	0	CPU=30 HEAP=204 LOG=
+read_spin_030	67.0	A	false	30	0	CPU=30 HEAP=1020 LOG=
+read_spin_030	68.0	A	false	30	0	CPU=30 HEAP=1020 LOG=
+read_spin_040	62.0	A	false	40	0	CPU=40 HEAP=1020 LOG=
+read_spin_040	62.0	B	false	40	0	CPU=40 HEAP=204 LOG=
+read_spin_040	67.0	A	false	40	0	CPU=40 HEAP=1020 LOG=
+read_spin_040	68.0	A	false	40	0	CPU=40 HEAP=1020 LOG=
+read_spin_060	62.0	A	false	60	0	CPU=60 HEAP=1020 LOG=
+read_spin_060	62.0	B	false	60	0	CPU=60 HEAP=204 LOG=
+read_spin_060	67.0	A	false	60	0	CPU=60 HEAP=1020 LOG=
+read_spin_060	68.0	A	false	60	0	CPU=60 HEAP=1020 LOG=
+read_spin_100	62.0	A	false	100	0	CPU=100 HEAP=1021 LOG=
+read_spin_100	62.0	B	false	100	0	CPU=100 HEAP=205 LOG=
+read_spin_100	67.0	A	false	100	0	CPU=100 HEAP=1021 LOG=
+read_spin_100	68.0	A	false	100	0	CPU=100 HEAP=1021 LOG=
+read_spin_300	62.0	A	false	300	0	CPU=300 HEAP=1021 LOG=
+read_spin_300	62.0	B	false	300	0	CPU=300 HEAP=205 LOG=
+read_spin_300	67.0	A	false	300	0	CPU=300 HEAP=1021 LOG=
+read_spin_300	68.0	A	false	300	0	CPU=300 HEAP=1021 LOG=
+read_spinok_005	62.0	A	true	5	0	CPU=5 HEAP=1014
+read_spinok_005	62.0	B	true	5	0	CPU=5 HEAP=198
+read_spinok_005	67.0	A	true	5	0	CPU=5 HEAP=1014
+read_spinok_005	68.0	A	true	5	0	CPU=5 HEAP=1014
+read_spinok_030	62.0	A	true	30	0	CPU=30 HEAP=1015
+read_spinok_030	62.0	B	true	30	0	CPU=30 HEAP=199
+read_spinok_030	67.0	A	true	30	0	CPU=30 HEAP=1015
+read_spinok_030	68.0	A	true	30	0	CPU=30 HEAP=1015
+read_spinok_100	62.0	A	true	100	0	CPU=100 HEAP=1016
+read_spinok_100	62.0	B	true	100	0	CPU=100 HEAP=200
+read_spinok_100	67.0	A	true	100	0	CPU=100 HEAP=1016
+read_spinok_100	68.0	A	true	100	0	CPU=100 HEAP=1016
+read_trig_000	62.0	A	false	5,25	0,0	CPU=25 HEAP=1055 LOG=[trigger in=5 out=5 heap=1197]
+read_trig_000	62.0	B	false	6,27	0,0	CPU=27 HEAP=238 LOG=[trigger in=6 out=6 heap=381]
+read_trig_000	67.0	A	false	5,23	0,0	CPU=23 HEAP=1055 LOG=[trigger in=5 out=5 heap=1202]
+read_trig_000	68.0	A	false	6,25	0,0	CPU=25 HEAP=1055 LOG=[trigger in=6 out=6 heap=1202]
+read_trig_005	62.0	A	false	9,29	0,0	CPU=29 HEAP=1055 LOG=[trigger in=4 out=9 heap=1197]
+read_trig_005	62.0	B	false	8,28	0,0	CPU=28 HEAP=238 LOG=[trigger in=3 out=8 heap=381]
+read_trig_005	67.0	A	false	8,25	0,0	CPU=25 HEAP=1055 LOG=[trigger in=3 out=8 heap=1202]
+read_trig_005	68.0	A	false	8,28	0,0	CPU=28 HEAP=1055 LOG=[trigger in=3 out=8 heap=1202]
+read_trig_010	62.0	A	false	14,34	0,0	CPU=34 HEAP=1056 LOG=[trigger in=4 out=14 heap=1198]
+read_trig_010	62.0	B	false	14,32	0,0	CPU=32 HEAP=239 LOG=[trigger in=4 out=14 heap=382]
+read_trig_010	67.0	A	false	13,24	0,0	CPU=24 HEAP=1056 LOG=[trigger in=3 out=13 heap=1203]
+read_trig_010	68.0	A	false	13,23	0,0	CPU=23 HEAP=1056 LOG=[trigger in=3 out=13 heap=1203]
+read_trig_015	62.0	A	false	18,28	0,0	CPU=28 HEAP=1056 LOG=[trigger in=3 out=18 heap=1198]
+read_trig_015	62.0	B	false	18,28	0,0	CPU=28 HEAP=239 LOG=[trigger in=3 out=18 heap=382]
+read_trig_015	67.0	A	false	18,30	0,0	CPU=30 HEAP=1056 LOG=[trigger in=3 out=18 heap=1203]
+read_trig_015	68.0	A	false	18,31	0,0	CPU=31 HEAP=1056 LOG=[trigger in=3 out=18 heap=1203]
+read_trig_020	62.0	A	false	23,42	0,0	CPU=42 HEAP=1056 LOG=[trigger in=3 out=23 heap=1198]
+read_trig_020	62.0	B	false	24,45	0,0	CPU=45 HEAP=239 LOG=[trigger in=4 out=24 heap=382]
+read_trig_020	67.0	A	false	24,43	0,0	CPU=43 HEAP=1056 LOG=[trigger in=4 out=24 heap=1203]
+read_trig_020	68.0	A	false	22,31	0,0	CPU=31 HEAP=1056 LOG=[trigger in=2 out=22 heap=1203]
+read_trig_030	62.0	A	false	35,57	0,0	CPU=57 HEAP=1056 LOG=[trigger in=5 out=35 heap=1198]
+read_trig_030	62.0	B	false	36,61	0,0	CPU=61 HEAP=239 LOG=[trigger in=6 out=36 heap=382]
+read_trig_030	67.0	A	false	33,45	0,0	CPU=45 HEAP=1056 LOG=[trigger in=3 out=33 heap=1203]
+read_trig_030	68.0	A	false	33,49	0,0	CPU=49 HEAP=1056 LOG=[trigger in=3 out=33 heap=1203]
+read_trig_060	62.0	A	false	64,86	0,0	CPU=86 HEAP=1056 LOG=[trigger in=4 out=64 heap=1198]
+read_trig_060	62.0	B	false	63,74	0,0	CPU=74 HEAP=239 LOG=[trigger in=3 out=63 heap=382]
+read_trig_060	67.0	A	false	63,82	0,0	CPU=82 HEAP=1056 LOG=[trigger in=3 out=63 heap=1203]
+read_trig_060	68.0	A	false	63,74	0,0	CPU=74 HEAP=1056 LOG=[trigger in=3 out=63 heap=1203]
+read_trig_100	62.0	A	false	103,114	0,0	CPU=114 HEAP=1058 LOG=[trigger in=3 out=103 heap=1199]
+read_trig_100	62.0	B	false	104,126	0,0	CPU=126 HEAP=241 LOG=[trigger in=4 out=104 heap=383]
+read_trig_100	67.0	A	false	103,122	0,0	CPU=122 HEAP=1058 LOG=[trigger in=3 out=103 heap=1204]
+read_trig_100	68.0	A	false	107,130	0,0	CPU=130 HEAP=1058 LOG=[trigger in=7 out=107 heap=1204]
+read_trig_heap	62.0	A	false	4,18	0,0	CPU=18 HEAP=2001058 LOG=[trigger in=3 out=4 heap=2001197]
+read_trig_heap	62.0	B	false	4,26	0,0	CPU=26 HEAP=2000242 LOG=[trigger in=4 out=4 heap=2000381]
+read_trig_heap	67.0	A	false	3,14	0,0	CPU=14 HEAP=2001058 LOG=[trigger in=2 out=3 heap=2001202]
+read_trig_heap	68.0	A	false	4,25	0,0	CPU=25 HEAP=2001058 LOG=[trigger in=4 out=4 heap=2001202]
+read_trig_outer60	62.0	A	false	64,85	0,0	CPU=85 HEAP=1069 LOG=[trigger in=64 out=64 heap=1207]
+read_trig_outer60	62.0	B	false	63,83	0,0	CPU=83 HEAP=252 LOG=[trigger in=63 out=63 heap=391]
+read_trig_outer60	67.0	A	false	63,77	0,0	CPU=77 HEAP=1069 LOG=[trigger in=63 out=63 heap=1212]
+read_trig_outer60	68.0	A	false	62,70	0,0	CPU=70 HEAP=1069 LOG=[trigger in=62 out=62 heap=1212]
+read_trig_twice60	62.0	A	false	64,137,144	0,0,0	CPU=144 HEAP=1090 LOG=[trigger in=4 out=64 heap=1198][trigger in=77 out=137 heap=1231]
+read_trig_twice60	62.0	B	false	64,145,151	0,0,0	CPU=151 HEAP=272 LOG=[trigger in=4 out=64 heap=382][trigger in=85 out=145 heap=414]
+read_trig_twice60	67.0	A	false	63,143,149	0,0,0	CPU=149 HEAP=1090 LOG=[trigger in=3 out=63 heap=1203][trigger in=83 out=143 heap=1236]
+read_trig_twice60	68.0	A	false	63,151,160	0,0,0	CPU=160 HEAP=1090 LOG=[trigger in=3 out=63 heap=1203][trigger in=91 out=151 heap=1236]
+plain_acct200_trigspin	62.0	A	false	0,0	0,0	-
+plain_acct200_trigspin	62.0	B	false	0,0	0,0	-
+plain_acct50	62.0	A	false	0,0	0,0	-
+plain_acct50	62.0	B	false	0,0	0,0	-
+plain_build200	62.0	A	false	0	0	-
+plain_build200	62.0	B	false	0	0	-
+plain_call_0001000	50.0	A	false	0	0	-
+plain_call_0001000	50.0	B	false	0	0	-
+plain_call_0100000	50.0	A	false	0	0	-
+plain_call_0100000	50.0	B	false	0	0	-
+plain_class_0300000	62.0	A	false	251	0	-
+plain_class_0300000	62.0	B	false	252	0	-
+plain_crypto	62.0	A	false	0	0	-
+plain_crypto	62.0	B	false	0	0	-
+plain_describe	62.0	A	false	0	0	-
+plain_describe	62.0	B	false	0	0	-
+plain_dml_01	50.0	A	false	0	0	-
+plain_dml_01	50.0	B	false	0	0	-
+plain_dml_10	50.0	A	false	0	0	-
+plain_dml_10	50.0	B	false	0	0	-
+plain_dml_30	50.0	A	false	0	0	-
+plain_dml_30	50.0	B	false	0	0	-
+plain_dml_list200	50.0	A	false	144	0	-
+plain_dml_list200	50.0	B	false	136	0	-
+plain_dml_then_read	50.0	A	false	11	0	read=11
+plain_dml_then_read	50.0	B	false	11	0	read=11
+plain_dyn_soql	50.0	A	false	0	0	-
+plain_dyn_soql	50.0	B	false	0	0	-
+plain_heavy_000500	62.0	A	false	0	0	-
+plain_heavy_000500	62.0	B	false	0	0	-
+plain_heavy_003000	62.0	A	false	0	0	-
+plain_heavy_003000	62.0	B	false	0	0	-
+plain_heavy_008000	62.0	A	false	504	0	-
+plain_heavy_008000	62.0	B	false	553	0	-
+plain_json	50.0	A	false	0	0	-
+plain_json	50.0	B	false	0	0	-
+plain_list200_then_dml	62.0	A	false	289	0	-
+plain_list200_then_dml	62.0	B	false	300	0	-
+plain_list200_then_read	62.0	A	false	173	0	read=173
+plain_list200_then_read	62.0	B	false	191	0	read=191
+plain_list_001	62.0	A	false	0	0	-
+plain_list_001	62.0	B	false	0	0	-
+plain_list_002	62.0	A	false	0	0	-
+plain_list_002	62.0	B	false	0	0	-
+plain_list_005	62.0	A	false	0	0	-
+plain_list_005	62.0	B	false	0	0	-
+plain_list_010	62.0	A	false	0	0	-
+plain_list_010	62.0	B	false	0	0	-
+plain_list_020	62.0	A	false	0	0	-
+plain_list_020	62.0	B	false	0	0	-
+plain_list_050	62.0	A	false	0	0	-
+plain_list_050	62.0	B	false	0	0	-
+plain_list_100	62.0	A	false	0	0	-
+plain_list_100	62.0	B	false	0	0	-
+plain_list_199	62.0	A	false	0	0	-
+plain_list_199	62.0	B	false	0	0	-
+plain_list_201	62.0	A	false	0	0	-
+plain_list_201	62.0	B	false	0	0	-
+plain_list_400	62.0	A	false	0	0	-
+plain_list_400	62.0	B	false	0	0	-
+plain_list_upd50	62.0	A	false	47	0	b47
+plain_list_upd50	62.0	B	false	46	0	b46
+plain_long_then_dml	62.0	A	false	134	0	-
+plain_long_then_dml	62.0	B	false	107	0	-
+plain_loop1_012000	62.0	A	false	0	0	-
+plain_loop1_012000	62.0	B	false	0	0	-
+plain_loop1_015000	62.0	A	false	0	0	-
+plain_loop1_015000	62.0	B	false	0	0	-
+plain_loop1_020000	62.0	A	false	0	0	-
+plain_loop1_020000	62.0	B	false	0	0	-
+plain_loop1_025000	62.0	A	false	0	0	-
+plain_loop1_025000	62.0	B	false	0	0	-
+plain_loop_0000100	50.0	A	false	0	0	-
+plain_loop_0000100	50.0	B	false	0	0	-
+plain_loop_0000200	50.0	A	false	0	0	-
+plain_loop_0000200	50.0	B	false	0	0	-
+plain_loop_0000500	50.0	A	false	0	0	-
+plain_loop_0000500	50.0	B	false	0	0	-
+plain_loop_0001000	50.0	A	false	0	0	-
+plain_loop_0001000	50.0	B	false	0	0	-
+plain_loop_0002000	50.0	A	false	0	0	-
+plain_loop_0002000	50.0	B	false	0	0	-
+plain_loop_0005000	50.0	A	false	0	0	-
+plain_loop_0005000	50.0	B	false	0	0	-
+plain_loop_0010000	50.0	A	false	0	0	-
+plain_loop_0010000	50.0	B	false	0	0	-
+plain_loop_0100000	50.0	A	false	296	0	-
+plain_loop_0100000	50.0	B	false	250	0	-
+plain_none	50.0	A	false	0	0	-
+plain_none	50.0	B	false	0	0	-
+plain_npe_dml	50.0	A	false	0	0	System.NullPointerException: Attempt to de-reference a null object
+plain_npe_dml	50.0	B	false	0	0	System.NullPointerException: Attempt to de-reference a null object
+plain_ok_dml	50.0	A	true	0	0	-
+plain_ok_dml	50.0	B	true	0	0	-
+plain_ok_read	50.0	A	true	12	0	CPU=12
+plain_ok_read	50.0	B	true	12	0	CPU=12
+plain_other_dmlstatements	50.0	A	false	0	0	-
+plain_other_dmlstatements	50.0	B	false	0	0	-
+plain_other_heap	50.0	A	false	0	0	-
+plain_other_heap	50.0	B	false	0	0	-
+plain_other_limitcpu	50.0	A	false	20	0	-
+plain_other_limitcpu	50.0	B	false	17	0	-
+plain_other_queries	50.0	A	false	0	0	-
+plain_other_queries	50.0	B	false	0	0	-
+plain_outer40_trig_plain	50.0	A	false	40,40	0,0	-
+plain_outer40_trig_plain	50.0	B	false	40,40	0,0	-
+plain_outer40_trig_spin30	50.0	A	false	73,73	0,0	-
+plain_outer40_trig_spin30	50.0	B	false	73,73	0,0	-
+plain_read_first	50.0	A	false	0	0	read=0
+plain_read_first	50.0	B	false	0	0	read=0
+plain_savepoint	50.0	A	false	0	0	-
+plain_savepoint	50.0	B	false	0	0	-
+plain_soql_30	50.0	A	false	0	0	-
+plain_soql_30	50.0	B	false	0	0	-
+plain_spin40_then_dml	50.0	A	false	40	0	read=40
+plain_spin40_then_dml	50.0	B	false	40	0	read=40

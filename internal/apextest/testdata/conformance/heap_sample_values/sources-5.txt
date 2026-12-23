@@ -1,0 +1,17 @@
+-- T6Hd --
+public class T6Hd { public static Integer e(){return Limits.getHeapSize();} public static void f(){System.assert(false,'F|'+Limits.getHeapSize());} public static void n(){} public static Integer e2(){return e();} public static Integer a(String s){return Limits.getHeapSize();} public static void g(){Integer k=Limits.getHeapSize();System.assert(false,'F|'+k);} public static Integer two(){Integer p=Limits.getHeapSize();Integer q=Limits.getHeapSize();return q-p;} public static Integer blk(){if(true){String s='abcdefghijklmnopqrst'.repeat(3);}Integer k=Limits.getHeapSize();return k;} }
+-- T6Hf --
+@IsTest private class T6Hf {
+ @IsTest static void d1(){Integer h=Limits.getHeapSize();Integer k=T6Hd.blk();System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d2(){Integer h=Limits.getHeapSize();Integer k=T6Hd.e2();System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d3(){Integer h=Limits.getHeapSize();Integer k=T6Hg.o();System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d4(){Integer h=Limits.getHeapSize();Integer k=T6Hg.b();System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d5(){Integer h=Limits.getHeapSize();Integer k=T6Hg.l();System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d6(){Integer h=Limits.getHeapSize();Integer k=T6Hg.a(7);System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d7(){Integer h=Limits.getHeapSize();Integer k=T6Hd.a('qwertyuiop'.repeat(4));System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d8(){Integer h=Limits.getHeapSize();Integer k=T6Hd.two();System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d9(){Integer h=Limits.getHeapSize();if(true){String s='abcdefghijklmnopqrst'.repeat(3);}Integer k=T6Hd.e();System.assert(false,'T|'+h+'|'+k);}
+ @IsTest static void d10(){Integer h=Limits.getHeapSize();if(true){String s='abcdefghijklmnopqrst'.repeat(3);}Integer k=T6Hg.b();System.assert(false,'T|'+h+'|'+k);}
+}
+-- T6Hg --
+public class T6Hg { public static Integer o(){String s='abcdefghij'.repeat(5);Integer k=T6Hd.e();return k;} public static Integer b(){if(true){String s='abcdefghijklmnopqrst'.repeat(3);}Integer k=T6Hd.e();return k;} public static Integer l(){List<Integer> x=new List<Integer>{1,2,3};Integer k=o();return k;} public static Integer a(Integer q){Integer k=T6Hd.e();return k;} }

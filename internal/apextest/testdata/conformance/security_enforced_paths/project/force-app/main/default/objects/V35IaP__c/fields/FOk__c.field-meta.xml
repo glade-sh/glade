@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>FOk__c</fullName><label>FOk__c</label><formula>Name &amp; &quot;x&quot;</formula><type>Text</type></CustomField>

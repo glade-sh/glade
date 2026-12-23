@@ -101,7 +101,7 @@ func TestSavedAppointmentTopicLookupNative(t *testing.T) {
 	})
 }
 
-func testHistoricalLookupTraces(t *testing.T, nativeFile string, methods []string) {
+func testHistoricalLookupTraces(t *testing.T, nativeFile string, methods []string, sourceAPIs ...int) {
 	t.Helper()
 	const fixture = "testdata/conformance/historical_lookup_debug"
 	read := func(name string) string {
@@ -147,6 +147,9 @@ func testHistoricalLookupTraces(t *testing.T, nativeFile string, methods []strin
 		}
 	}
 	for api := 50; api <= 68; api++ {
+		if len(sourceAPIs) > 0 && !slices.Contains(sourceAPIs, api) {
+			continue
+		}
 		t.Run(strconv.Itoa(api), func(t *testing.T) {
 			expected := traces[api]
 			if len(expected) != len(methods) {

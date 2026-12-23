@@ -2,8 +2,8 @@ package storage
 
 import "testing"
 
-// Both saved inventory probes emit all 88 PermissionSet records in ID order.
-// See permission_set_inventory/carrier-native.tsv for the live counts.
+// The later capture lists 92 PermissionSet records, 38 of them owned by a profile.
+// See standard_catalog_additions/org.tsv for the live counts.
 func TestPermissionSetLabelRelationshipByOwnership(t *testing.T) {
 	org := NewOrgState()
 	EnsureDeterministicPlatformData(&org)
@@ -23,7 +23,7 @@ func TestPermissionSetLabelRelationshipByOwnership(t *testing.T) {
 			}
 		}
 	}
-	if owned != 38 || standalone != 50 || matching != owned {
+	if owned != 38 || standalone != 54 || matching != owned {
 		t.Fatalf("%d of %d profile labels match, %d standalone sets", matching, owned, standalone)
 	}
 }

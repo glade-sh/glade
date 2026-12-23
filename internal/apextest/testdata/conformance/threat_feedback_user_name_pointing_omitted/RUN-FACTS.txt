@@ -1,0 +1,25 @@
+Salesforce native run
+
+Source API versions: 50.0, 56.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-19
+Observed outcomes: org.tsv
+Cases: cases.tsv
+Script: capture-v7, rename mode (every class ran as a per-version copy;
+class_api is ApexClass.ApiVersion as reported by the org)
+
+Developer scratch org from the definition
+{"orgName":"glade capture","edition":"Developer"}: the features and settings
+keys are omitted, not declared empty. Default administrator, no namespace, no
+custom objects. The org was deleted after the run.
+
+np_omit_anon is anonymous Apex. It prints isNamePointing() for
+ThreatDetectionFeedback.UserId read from the global describe field map, from
+the compiled token Schema.ThreatDetectionFeedback.UserId, and through the
+without-sharing helper NpOmitReader.
+
+np_omit_istest runs the @IsTest class NpOmitTest. Each method asserts that the
+flag is true: entryMap reads the global describe field map, typedToken reads
+the compiled token, helper calls NpOmitReader.
+
+Every row compiled. Every anonymous row printed true. Every test method
+passed at every API.

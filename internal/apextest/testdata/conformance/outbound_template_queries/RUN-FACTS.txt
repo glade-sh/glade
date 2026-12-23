@@ -1,0 +1,15 @@
+Salesforce saved Apex, API 68.0, istest, plain Developer org.
+
+The supplied cases were statement fragments. Salesforce rejected the first
+token of each fragment before any test method ran. The rows record no query
+result, exception type, trigger execution or residue measurement. The supplied
+rows include no capture timestamp.
+
+cases.tsv retains the two statements per fragment with whitespace normalized.
+The helpers in classes use API 68.0 except the relay at 67.0. The default
+access checks use an isolated administrator test. Only the shared helper
+declares with sharing.
+
+The local runtime controls put the calls in valid test methods and preserve
+the previous unsupported-object result. The successful ordered lookup traces
+are in ../historical_lookup_debug/outbound-template-parent/org.tsv.

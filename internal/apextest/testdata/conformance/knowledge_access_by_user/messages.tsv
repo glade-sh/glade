@@ -1,0 +1,7 @@
+name	message
+<NOACC>	System.NoAccessException:Insufficient Privileges: You do not have the level of access necessary to perform the operation you requested. Please contact the owner of the record or your administrator if access is necessary.
+<CANT>	System.HandledException:You can't perform this action. Be sure the action is valid for the current state of the article, and that you have permission to perform it.
+<TRANS>	System.HandledException:You don't have permission to perform this action.
+<BADID>	System.InvalidParameterValueException:Invalid ID.
+<ASSIGNEE>	System.InvalidParameterValueException:You have selected an invalid assignee.
+<VERSION>	System.InvalidParameterValueException:ID or version number are invalid.

@@ -8,6 +8,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apexlang"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -82,7 +83,7 @@ func annotationPlacementDiagnostics(typ typesys.TypeSymbol, target string, name,
 		if strings.EqualFold(annotationName, "future") {
 			annotationName = "Future"
 		}
-		message := ""
+		message, position := "", annotation.Range
 		key := strings.ToLower(annotation.Name)
 		if seen[key] {
 			message = "Duplicate modifier: " + annotationName
@@ -138,17 +139,9 @@ func annotationPlacementDiagnostics(typ typesys.TypeSymbol, target string, name,
 					message = "Only managed identifiers can be marked deprecated: " + identifier
 				}
 			case "auraenabled":
-				if target == "methods" && !hasModifier(modifiers, "static") && !strings.HasPrefix(strings.ToLower(name), "get") {
-					message = "Non static AuraEnabled methods must be named with a prefix 'get'"
-				} else if (target == "fields" || target == "properties") && !hasEitherModifier(modifiers, "global", "public") {
-					message = "AuraEnabled " + target + " require at least one of the following global, public"
-				} else if target == "fields" || target == "properties" {
-					for _, argument := range annotation.Arguments {
-						if strings.EqualFold(argument.Name, "cacheable") {
-							message = "Annotation property, cacheable on AuraEnabled, is not allowed on " + target
-							break
-						}
-					}
+				message, position = auraEnabledProblem(typ.EffectiveAPIVersion, target, name, modifiers, annotation)
+				if typ.Kind == apexast.DeclarationInterface && target == "methods" {
+					message, position = "Expecting '}' but was: '@'", annotation.Range
 				}
 			case "invocablemethod", "future":
 				if !hasModifier(modifiers, "static") {
@@ -214,7 +207,7 @@ func annotationPlacementDiagnostics(typ typesys.TypeSymbol, target string, name,
 			message = annotationNativeArgumentMessage(annotation, target)
 		}
 		if message != "" {
-			d := nativeAnnotationDiagnostic(typ.File, annotation.Range, message)
+			d := nativeAnnotationDiagnostic(typ.File, position, message)
 			if strings.HasPrefix(message, "Enclosing type for NamespaceAccessible") {
 				line := 1
 				d.NativeLine = &line
@@ -285,14 +278,76 @@ func annotationNativeArgumentMessage(annotation apexast.Annotation, target strin
 			}
 		}
 	}
-	if strings.EqualFold(annotation.Name, "AuraEnabled") {
-		for _, argument := range annotation.Arguments {
-			if !strings.EqualFold(argument.Name, "cacheable") && !strings.EqualFold(argument.Name, "scope") {
-				return "No such property, " + argument.Name + ", defined on this annotation: AuraEnabled"
-			}
+	return ""
+}
+
+// auraEnabledProblem returns the first error Salesforce reports for an
+// AuraEnabled annotation, and its position. A property value that is not true,
+// false or a string is a syntax error. Then come the declaration, the names and
+// types of the properties, and the value of scope. A repeated property has its
+// last value.
+// NATIVE internal/sema/testdata/conformance/aura-enabled-properties/org.tsv
+func auraEnabledProblem(version, target, name string, modifiers []string, annotation apexast.Annotation) (string, diagnostic.Range) {
+	supported := !apexversion.Before(version, 55)
+	for _, argument := range annotation.Arguments {
+		_, text := apexStringLiteralValue(argument.Value)
+		if argument.Name != "" && !text && !strings.EqualFold(argument.Value, "true") && !strings.EqualFold(argument.Value, "false") {
+			return "Unexpected token '@'.", annotation.Range
 		}
 	}
-	return ""
+	switch {
+	case !hasEitherModifier(modifiers, "global", "public") && !hasModifier(modifiers, "webservice"):
+		return "AuraEnabled " + target + " require at least one of the following global, public", annotation.Range
+	case target == "methods" && !hasModifier(modifiers, "static") && !strings.HasPrefix(strings.ToLower(name), "get"):
+		return "Non static AuraEnabled methods must be named with a prefix 'get'", annotation.Range
+	}
+	cacheable := false
+	var scope *apexast.AnnotationArgument
+	restricted := ""
+	for i, argument := range annotation.Arguments {
+		switch strings.ToLower(argument.Name) {
+		case "cacheable":
+			cacheable = strings.EqualFold(strings.Trim(argument.Value, "'"), "true")
+			if restricted == "" {
+				restricted = "cacheable"
+			}
+		case "continuation":
+			if restricted == "" {
+				restricted = "continuation"
+			}
+		case "scope":
+			scope = &annotation.Arguments[i]
+		}
+	}
+	if target != "methods" && restricted != "" {
+		return "Annotation property, " + restricted + " on AuraEnabled, is not allowed on " + target, annotation.Range
+	}
+	for _, argument := range annotation.Arguments {
+		switch strings.ToLower(argument.Name) {
+		case "cacheable", "continuation":
+		case "scope":
+			if _, ok := apexStringLiteralValue(argument.Value); !ok {
+				return "Invalid value for property scope expected type String", argument.Range
+			}
+		default:
+			return "No such property, " + argument.Name + ", defined on this annotation: AuraEnabled", argument.Range
+		}
+	}
+	if scope == nil {
+		return "", annotation.Range
+	}
+	value, _ := apexStringLiteralValue(scope.Value)
+	switch {
+	case !supported:
+		return "Annotation property, scope on AuraEnabled, must be in version 55 or higher", scope.Range
+	case !strings.EqualFold(value, "global"):
+		return strings.TrimSpace("Annotation property, scope on AuraEnabled, unknown value: " + value), scope.Range
+	case target != "methods":
+		return "Annotation property, scope on AuraEnabled, is not allowed on " + target, annotation.Range
+	case !cacheable:
+		return "Invalid combination of values for properties cacheable and scope on AuraEnabled", scope.Range
+	}
+	return "", annotation.Range
 }
 
 // Exposure errors can precede the implicit anonymous type's static restriction

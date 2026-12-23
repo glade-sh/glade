@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 2,
+  "namespace": "nslib",
+  "version": "1.2.3.4",
+  "sourceRoot": "/src/nslib",
+  "sourceHash": "6b4e6101450151f2817f2e8d85e1171e856d992ccbb911ec5e1fa86806260532",
+  "sourceApiVersion": "62.0",
+  "builtAt": "2026-12-23T04:11:08.489170142Z",
+  "capture": {
+    "capturedAt": "0001-01-01T00:00:00Z"
+  },
+  "apexTypes": [
+    {
+      "kind": "enum",
+      "name": "Dir",
+      "file": "/src/nslib/src/classes/Dir.cls",
+      "namespace": "nslib",
+      "sourceRoot": "/src/nslib",
+      "modifiers": [
+        "global"
+      ],
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+        }
+      }
+    },
+    {
+      "kind": "class",
+      "name": "Tool",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "namespace": "nslib",
+      "sourceRoot": "/src/nslib",
+      "modifiers": [
+        "global"
+      ],
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 1,
+          "column": 134,
+          "offset": 133
+        }
+      },
+      "members": [
+        {
+          "kind": "enum",
+          "name": "Mode",
+          "modifiers": [
+            "global"
+          ],
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 21,
+              "offset": 20
+            },
+            "end": {
+              "line": 1,
+              "column": 49,
+              "offset": 48
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "name": "one",
+          "type": "Integer",
+          "modifiers": [
+            "global",
+            "static"
+          ],
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 50,
+              "offset": 49
+            },
+            "end": {
+              "line": 1,
+              "column": 91,
+              "offset": 90
+            }
+          }
+        },
+        {
+          "kind": "class",
+          "name": "Inner",
+          "modifiers": [
+            "global"
+          ],
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 92,
+              "offset": 91
+            },
+            "end": {
+              "line": 1,
+              "column": 132,
+              "offset": 131
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "Tool.Inner",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "namespace": "nslib",
+      "sourceRoot": "/src/nslib",
+      "modifiers": [
+        "global"
+      ],
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 92,
+          "offset": 91
+        },
+        "end": {
+          "line": 1,
+          "column": 132,
+          "offset": 131
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "name": "n",
+          "type": "Integer",
+          "modifiers": [
+            "global"
+          ],
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 128,
+              "offset": 127
+            },
+            "end": {
+              "line": 1,
+              "column": 129,
+              "offset": 128
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "enum",
+      "name": "Tool.Mode",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "namespace": "nslib",
+      "sourceRoot": "/src/nslib",
+      "modifiers": [
+        "global"
+      ],
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+        },
+        "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        }
+      }
+    }
+  ],
+  "labelNames": [
+    "nslib__Lb"
+  ],
+  "labels": 1,
+  "staticResources": 0,
+  "codeIntelSymbolsVersion": 1,
+  "codeIntelSymbols": [
+    {
+      "id": "apex:member:nslib:Tool.Inner:field:n:Integer()",
+      "kind": "apex_member",
+      "name": "n",
+      "container": "apex:type:nslib:Tool.Inner",
+      "namespace": "nslib",
+      "type": "Integer",
+      "signature": "Integer()",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 128,
+          "offset": 127
+        },
+        "end": {
+          "line": 1,
+          "column": 129,
+          "offset": 128
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "field",
+        "owner": "Tool.Inner",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "apex:member:nslib:Tool:class:Inner:()",
+      "kind": "apex_member",
+      "name": "Inner",
+      "container": "apex:type:nslib:Tool",
+      "namespace": "nslib",
+      "signature": "()",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 92,
+          "offset": 91
+        },
+        "end": {
+          "line": 1,
+          "column": 132,
+          "offset": 131
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "class",
+        "owner": "Tool",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "apex:member:nslib:Tool:enum:Mode:()",
+      "kind": "apex_member",
+      "name": "Mode",
+      "container": "apex:type:nslib:Tool",
+      "namespace": "nslib",
+      "signature": "()",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+        },
+        "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "enum",
+        "owner": "Tool",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "apex:member:nslib:Tool:method:one:Integer()",
+      "kind": "apex_member",
+      "name": "one",
+      "container": "apex:type:nslib:Tool",
+      "namespace": "nslib",
+      "type": "Integer",
+      "signature": "Integer()",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 50,
+          "offset": 49
+        },
+        "end": {
+          "line": 1,
+          "column": 91,
+          "offset": 90
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "method",
+        "owner": "Tool",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "apex:type:nslib:Dir",
+      "kind": "apex_type",
+      "name": "Dir",
+      "namespace": "nslib",
+      "file": "/src/nslib/src/classes/Dir.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "enum",
+        "sourceRoot": "/src/nslib",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "apex:type:nslib:Tool",
+      "kind": "apex_type",
+      "name": "Tool",
+      "namespace": "nslib",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 1,
+          "column": 134,
+          "offset": 133
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "class",
+        "sourceRoot": "/src/nslib",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "apex:type:nslib:Tool.Inner",
+      "kind": "apex_type",
+      "name": "Tool.Inner",
+      "namespace": "nslib",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 92,
+          "offset": 91
+        },
+        "end": {
+          "line": 1,
+          "column": 132,
+          "offset": 131
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "class",
+        "sourceRoot": "/src/nslib",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "apex:type:nslib:Tool.Mode",
+      "kind": "apex_type",
+      "name": "Tool.Mode",
+      "namespace": "nslib",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+        },
+        "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        }
+      },
+      "dependency": true,
+      "artifact": true,
+      "metadata": {
+        "declarationKind": "enum",
+        "sourceRoot": "/src/nslib",
+        "version": "1.2.3.4"
+      }
+    },
+    {
+      "id": "metadata:label:nslib__Lb",
+      "kind": "label",
+      "name": "nslib__Lb",
+      "namespace": "nslib",
+      "range": {
+        "start": {},
+        "end": {}
+      },
+      "dependency": true,
+      "artifact": true
+    }
+  ],
+  "codeIntelUsesVersion": 1,
+  "codeIntelUses": [
+    {
+      "symbolId": "apex:member:nslib:Tool.Inner:field:n:Integer()",
+      "kind": "declaration",
+      "name": "n",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 128,
+          "offset": 127
+        },
+        "end": {
+          "line": 1,
+          "column": 129,
+          "offset": 128
+        }
+      },
+      "context": "apex:type:nslib:Tool.Inner",
+      "resolved": true
+    },
+    {
+      "symbolId": "apex:member:nslib:Tool:class:Inner:()",
+      "kind": "declaration",
+      "name": "Inner",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 92,
+          "offset": 91
+        },
+        "end": {
+          "line": 1,
+          "column": 132,
+          "offset": 131
+        }
+      },
+      "context": "apex:type:nslib:Tool",
+      "resolved": true
+    },
+    {
+      "symbolId": "apex:member:nslib:Tool:enum:Mode:()",
+      "kind": "declaration",
+      "name": "Mode",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+        },
+        "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        }
+      },
+      "context": "apex:type:nslib:Tool",
+      "resolved": true
+    },
+    {
+      "symbolId": "apex:member:nslib:Tool:method:one:Integer()",
+      "kind": "declaration",
+      "name": "one",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 50,
+          "offset": 49
+        },
+        "end": {
+          "line": 1,
+          "column": 91,
+          "offset": 90
+        }
+      },
+      "context": "apex:type:nslib:Tool",
+      "resolved": true
+    },
+    {
+      "symbolId": "apex:type:nslib:Dir",
+      "kind": "declaration",
+      "name": "Dir",
+      "file": "/src/nslib/src/classes/Dir.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 1,
+          "column": 29,
+          "offset": 28
+        }
+      },
+      "resolved": true
+    },
+    {
+      "symbolId": "apex:type:nslib:Tool",
+      "kind": "declaration",
+      "name": "Tool",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "line": 1,
+          "column": 134,
+          "offset": 133
+        }
+      },
+      "resolved": true
+    },
+    {
+      "symbolId": "apex:type:nslib:Tool.Inner",
+      "kind": "declaration",
+      "name": "Tool.Inner",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 92,
+          "offset": 91
+        },
+        "end": {
+          "line": 1,
+          "column": 132,
+          "offset": 131
+        }
+      },
+      "resolved": true
+    },
+    {
+      "symbolId": "apex:type:nslib:Tool.Mode",
+      "kind": "declaration",
+      "name": "Tool.Mode",
+      "file": "/src/nslib/src/classes/Tool.cls",
+      "range": {
+        "start": {
+          "line": 1,
+          "column": 21,
+          "offset": 20
+        },
+        "end": {
+          "line": 1,
+          "column": 49,
+          "offset": 48
+        }
+      },
+      "resolved": true
+    },
+    {
+      "symbolId": "metadata:label:nslib__Lb",
+      "kind": "declaration",
+      "name": "nslib__Lb",
+      "file": "",
+      "range": {
+        "start": {},
+        "end": {}
+      },
+      "resolved": true
+    }
+  ]
+}
