@@ -8,12 +8,12 @@
 
 ### Behavior changes / upgrading
 
-- `glade test`, `glade check` and `glade dev watch` now fail with exit code 1 in
-  a folder that has no Salesforce project and no Apex, instead of passing. A
-  folder that holds only metadata counts as having no project. Scripts and CI
-  jobs that relied on a pass there must run in the project folder or pass it
-  with `--project`. Folders with `sfdx-project.json` or `glade.yml`, there or
-  above, or with Apex files run as before.
+- `glade test`, `glade check`, `glade dev test` and `glade dev watch` now fail
+  with exit code 1 in a folder that has no Salesforce project and no Apex,
+  instead of passing. A folder that holds only metadata counts as having no
+  project. Scripts and CI jobs that relied on a pass there must run in the
+  project folder or pass it with `--project`. Folders with `sfdx-project.json`
+  or `glade.yml`, there or above, or with Apex files run as before.
 - Stop local servers and test daemons before upgrading, then upgrade the CLI
   and test daemon together. The first run rebuilds the derived caches: the
   release uses `sema-v109`, `salesforce-platform-v85` and
@@ -25,8 +25,9 @@
 - `glade dev lwc`, `glade dev vf`, `glade playground` and `glade db ui` print a
   one-time sign-in link, and `--open` uses it, so the browser no longer asks
   for a user name and password. The link works once, on this computer only, and
-  the owner credentials file still works. Other local programs and websites
-  still have no access.
+  the owner credentials file still works. Browsers send a sign-in cookie to
+  every port on 127.0.0.1, so while a preview runs, do not open a local server
+  that you do not trust in the same browser.
 - `glade dev vf --open` opens the project's page, or a list when the project
   has more than one. The list is at `/apex`.
 - `glade dev vf` and `glade dev lwc` render Visualforce pages as the seeded
