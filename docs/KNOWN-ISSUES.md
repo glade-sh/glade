@@ -64,7 +64,7 @@ A static initializer that calls a method can read a static field that is
 declared after it. Salesforce returns `null` for the later field. Glade can
 return the value of its initializer:
 
-```apex
+```text
 static String first = make();
 static String second = 's';
 static String make() { return second; }

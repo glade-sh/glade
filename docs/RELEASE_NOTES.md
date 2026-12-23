@@ -17,7 +17,7 @@
   compiled in v0.4.3 and is now refused with `Illegal forward reference: stage`,
   as Salesforce refuses it at every API version tested from 50.0 to 68.0:
 
-  ```apex
+  ```text
   public Stage stage = Stage.OPEN;
   String config = Config.NAME;
   ```
