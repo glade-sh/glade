@@ -190,7 +190,7 @@ func (vm *VM) projectReportTypeMetadata(report storage.ProjectReportMetadata) (V
 	if !vm.projectReportCustomCatalog(raw, name, user) {
 		return Null, false
 	}
-	loc, err := time.LoadLocation(vm.currentUserTimeZoneID())
+	loc, err := storage.LoadTimeZone(vm.currentUserTimeZoneID())
 	if err != nil {
 		return Null, false
 	}

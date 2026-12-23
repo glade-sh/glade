@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>EnTwoR</label>
+    <recordTypeVisibilities>
+        <recordType>Account.Nb</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>Account.Na</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+</PermissionSet>

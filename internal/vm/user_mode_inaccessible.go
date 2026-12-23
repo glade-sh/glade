@@ -1,7 +1,6 @@
 package vm
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -9,84 +8,9 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// The captured rows capture a runAs test user's flat,
-// identity-scoped SECURITY_ENFORCED denial at 59/62. Other versions, permission
-// scopes and query shapes retain their existing diagnostics pending captures.
-func (vm *VM) userModeInaccessibleSecureDenial(query soql.Query, permissionSetID string) bool {
-	if vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" ||
-		(vm.currentMethod.APIVersion != "59.0" && vm.currentMethod.APIVersion != "62.0") ||
-		!strings.EqualFold(query.SecurityMode, "SECURITY_ENFORCED") {
-		return false
-	}
-	return vm.userModeInaccessibleFlatIDQuery(query)
-}
-
 func plainTextNameField(definition storage.ObjectDefinition) bool {
 	name, ok := definition.Fields["Name"]
 	return ok && strings.EqualFold(definition.Metadata["nameFieldType"], "Text") && name.Type == storage.FieldString && strings.EqualFold(name.DisplayType, "STRING") && name.Formula == "" && !name.AutoNumber
-}
-
-// api62DynamicSecurePermissionDenial covers the dynamic projections captured
-// for an inaccessible ReadWrite custom object at source API 62. It does not
-// change static SOQL, other APIs, field-only denials, or other projections.
-func (vm *VM) api62DynamicSecurePermissionDenial(query soql.Query, permissionSetID string) bool {
-	if vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" ||
-		vm.currentMethod.APIVersion != "62.0" || vm.dynamicSOQLBindRoute != "Database.query" ||
-		!strings.EqualFold(query.SecurityMode, "SECURITY_ENFORCED") ||
-		query.Where != nil || query.Having != nil || len(query.Order) != 0 || query.OrderBy != "" ||
-		query.HasLimit || query.HasOffset || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 ||
-		len(query.Aggregates) != 0 || len(query.GroupBy) != 0 || query.Count || query.ForUpdate ||
-		query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" {
-		return false
-	}
-	user := vm.executionUser
-	if vm.testContext.CurrentUser.Kind != "" {
-		user = vm.testContext.CurrentUser
-	}
-	if !strings.EqualFold(vm.currentUserProfileName(user), "Standard User") || vm.Org == nil ||
-		!isCustomSchemaName(query.Object) {
-		return false
-	}
-	objectName, ok := vm.resolveObjectName(query.Object)
-	if !ok {
-		return false
-	}
-	definition := vm.Org.Objects[objectName].Definition
-	if !vm.ordinaryCustomPermissionObject(objectName) || !strings.EqualFold(definition.SharingModel, "ReadWrite") || !plainTextNameField(definition) {
-		return false
-	}
-	fields := make([]string, len(query.Fields))
-	var customText string
-	for i, field := range query.Fields {
-		fields[i] = strings.TrimSpace(field)
-		if fields[i] == "" || strings.ContainsAny(fields[i], ". ()\t\r\n") {
-			return false
-		}
-		canonical, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), fields[i])
-		if !ok {
-			return false
-		}
-		fieldDefinition := definition.Fields[canonical]
-		if isCustomSchemaName(canonical) && fieldDefinition.Type == storage.FieldString &&
-			strings.EqualFold(fieldDefinition.DisplayType, "STRING") && fieldDefinition.Formula == "" && !fieldDefinition.AutoNumber {
-			if customText != "" {
-				return false
-			}
-			customText = canonical
-		} else if !strings.EqualFold(canonical, "Id") && !strings.EqualFold(canonical, "Name") {
-			return false
-		}
-	}
-	switch {
-	case len(fields) == 1 && strings.EqualFold(fields[0], "Id"):
-		return true
-	case len(fields) == 1 && customText != "":
-		return true
-	case len(fields) == 2 && strings.EqualFold(fields[0], "Name") && customText != "" && strings.EqualFold(fields[1], customText):
-		return true
-	default:
-		return false
-	}
 }
 
 // The captured rows capture the same flat USER_MODE denial
@@ -94,16 +18,15 @@ func (vm *VM) api62DynamicSecurePermissionDenial(query soql.Query, permissionSet
 // every API 59-67; the same rule therefore covers 59-68. Anonymous twins reject
 // runAs. Documented USER_MODE access details also cover the narrowly admitted
 // ordered four-field projection below; its exact native maps remain pending.
-// At API 62 to 68 the user_mode_inaccessible_shapes rows replace these shape
-// gates with one rule (user_mode_access_scan.go). Scoped permissions and
-// API 50 to 61 keep the shape-gated checks.
+// The whole-query scan (user_mode_access_scan.go) now runs at API 50 to 68.
+// The shape-gated checks here still run before it at API 50 to 61, for the
+// details route and for scoped permissions.
 func (vm *VM) userModeInaccessibleDenial(query soql.Query, permissionSetID string) error {
 	if (apexversion.Range{Since: 62, Until: 69}).Allows(vm.currentMethod.APIVersion) {
 		// Native rows for 104 query shapes (user_mode_inaccessible_shapes) show
 		// one general rule at API 62 to 68, applied by userModeAccessScanError
-		// in enforceSOQLSecurity. The shape-gated checks below remain for the
-		// older APIs and for the child-to-parent lookup row, which the scan
-		// does not model.
+		// in enforceSOQLSecurity. Only the child-to-parent lookup row, which
+		// the scan does not model, is checked here.
 		if vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" || !strings.EqualFold(query.SecurityMode, "USER_MODE") {
 			return nil
 		}
@@ -111,15 +34,6 @@ func (vm *VM) userModeInaccessibleDenial(query soql.Query, permissionSetID strin
 			return userModeFieldExceptionMessage(objectName, []string{field}, soql.MissingRelationshipMessage(relationship, "FROM part of query call"))
 		}
 		return nil
-	}
-	if err := vm.userModeInaccessiblePredicateDenial(query, permissionSetID); err != nil {
-		return err
-	}
-	if objectName, field, denied := vm.userModeInaccessibleAggregateField(query, permissionSetID); denied {
-		return userModeFieldException(objectName, []string{field}, false)
-	}
-	if objectName, field, denied := vm.userModeInaccessibleSumField(query, permissionSetID); denied {
-		return userModeFieldExceptionMessage(objectName, []string{field}, fmt.Sprintf("Invalid field: '%s'", field))
 	}
 	if objectName, field, denied := vm.userModeInaccessibleTypeofField(query, permissionSetID); denied {
 		return userModeFieldException(objectName, []string{field}, false)
@@ -136,9 +50,14 @@ func (vm *VM) userModeInaccessibleDenial(query soql.Query, permissionSetID strin
 
 // A captured USER_MODE child query rejects an inaccessible child-to-parent
 // lookup, even when the lookup was omitted from the child SELECT list.
+// APIs 62–67 keep the 050b shape conditions. APIs 50–61 and 68 add the
+// conditions of the only native rows that record the lookup entry there
+// (capturedChildLookupShape; rule C1 in
+// docs/api68/api68-query-proj-child-lookup.md).
 func (vm *VM) userModeInaccessibleChildLookup(query soql.Query, permissionSetID string) (string, string, string, bool) {
+	widened := !(apexversion.Range{Since: 62, Until: 68}).Allows(vm.currentMethod.APIVersion)
 	if vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" ||
-		!(apexversion.Range{Since: 62, Until: 68}).Allows(vm.currentMethod.APIVersion) || !strings.EqualFold(query.SecurityMode, "USER_MODE") ||
+		!(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) || !strings.EqualFold(query.SecurityMode, "USER_MODE") ||
 		len(query.Fields) != 1 || !strings.EqualFold(query.Fields[0], "Id") || len(query.ChildQueries) != 1 || len(query.Typeofs) != 0 ||
 		len(query.Aggregates) != 0 || len(query.GroupBy) != 0 || query.Having != nil || len(query.Order) != 0 || query.HasLimit || query.HasOffset ||
 		query.ForUpdate || query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" {
@@ -153,6 +72,9 @@ func (vm *VM) userModeInaccessibleChildLookup(query soql.Query, permissionSetID 
 		child.Query.Where != nil || child.Query.HasLimit || child.Query.HasOffset || len(child.Query.ChildQueries) != 0 || len(child.Query.Typeofs) != 0 {
 		return "", "", "", false
 	}
+	if widened && !vm.capturedChildLookupShape(where.Value, child) {
+		return "", "", "", false
+	}
 	parent, ok := vm.resolveObjectName(query.Object)
 	if !ok || !vm.currentUserObjectPermissionWithScope(parent, "isAccessible", "") {
 		return "", "", "", false
@@ -165,11 +87,127 @@ func (vm *VM) userModeInaccessibleChildLookup(query soql.Query, permissionSetID 
 	for _, relation := range state.Definition.Relations {
 		if relation.Field != "" && relation.ChildRelationship != "" && relationshipTargetsObject(relation, parent) &&
 			vmRelationshipNameMatches(vm.soqlExecutionNamespace(), relation.ChildRelationship, child.Relationship) &&
+			(!widened || exactCustomChildRelationship(relation.ChildRelationship, child.Relationship)) &&
 			!vm.currentUserFieldPermissionWithScope(childName, relation.Field, "isAccessible", "") {
 			return childName, relation.Field, child.Relationship, true
 		}
 	}
 	return "", "", "", false
+}
+
+// capturedChildLookupShape holds the conditions under which native rows record
+// the denied child lookup in getInaccessibleFields() at APIs 50–61 and 68
+// (c11sharing_child_denied/org.tsv:4-6): Database.query run directly in the
+// saved test method (not a helper or utility), the child subquery after the
+// outer Id, a child subquery with no ORDER BY, GROUP BY, aggregate or FOR
+// clause, and an Id predicate bound to a null, String or Id value. Inline
+// SOQL (query_projection_child/org.tsv:93), child ORDER BY (:106), the child
+// first (:119) and helpers (:210) record only the diagnostic and keep the
+// 050b empty field map. A record bind fails earlier as an invalid bind
+// (:158-170, dynamicRecordBindIDColumnError).
+func (vm *VM) capturedChildLookupShape(value storage.Value, child soql.ChildQuery) bool {
+	entry := vm.testExecutionEntry
+	if vm.dynamicSOQLBindRoute != "Database.query" || entry == nil || !strings.EqualFold(vm.currentClass, entry.className) ||
+		len(vm.callStack) != entry.depth || child.After != 1 {
+		return false
+	}
+	inner := child.Query
+	if len(inner.Order) != 0 || inner.OrderBy != "" || len(inner.GroupBy) != 0 || inner.Having != nil || len(inner.Aggregates) != 0 ||
+		inner.ForUpdate || inner.ForView || inner.ForReference || inner.AllRows || inner.UsingScope != "" {
+		return false
+	}
+	name, bound := strings.CutPrefix(string(value.ID), ":")
+	if value.Kind != storage.ValueID || !bound {
+		return true
+	}
+	bind, err := vm.lookupSOQLBind(name)
+	if err != nil {
+		return false
+	}
+	switch bind.Kind {
+	case ValueNull, ValueString:
+		return true
+	case ValueObject:
+		return strings.EqualFold(bind.Type, "Id") || strings.EqualFold(bind.Type, "String")
+	}
+	return false
+}
+
+// dynamicRecordBindIDColumnError rejects a custom record bound to the Id
+// predicate of a one-argument Database.query before the query runs.
+// NATIVE invalid-record-bind query_projection_child/org.tsv:158-170 istest
+// 50.0-61.0 and 68.0: in a saved test inside System.runAs, a USER_MODE query
+// with a child subquery and the single predicate `Id = :record`, where the
+// record is of the queried custom object, fails with "Invalid bind expression
+// type of <object> for column of type Id". APIs 62-67, standard objects,
+// queries without a child subquery, other predicates and other routes have no
+// row and keep their existing result.
+//
+//	NATIVE invalid-record-bind child_lookup_api68_routes/org.tsv:7-8 istest 68.0 (sharing keywords, API 68 trigger)
+//	NATIVE invalid-record-bind child_lookup_api68_routes/org.tsv:9-12 istest 50.0 62.0 67.0 68.0 (helpers at 60.0 and 68.0)
+//	NATIVE invalid-record-bind child_lookup_api68_routes/org.tsv:13-24 istest 50.0 55.0 61.0 68.0 (readable lookup,
+//	runAs of the current user, query shapes, SObject variable, unsaved record)
+func (vm *VM) dynamicRecordBindIDColumnError(raw string) error {
+	api := vm.currentMethod.APIVersion
+	if vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth == 0 ||
+		!((apexversion.Range{Since: 50, Until: 62}).Allows(api) || (apexversion.Range{Since: 68, Until: 69}).Allows(api)) {
+		return nil
+	}
+	query, err := vm.parseSOQLAt(raw)
+	if err != nil || !strings.EqualFold(query.SecurityMode, "USER_MODE") || len(query.ChildQueries) == 0 {
+		return nil
+	}
+	where := query.Where
+	if where == nil || !strings.EqualFold(where.Field, "Id") || where.Op != "=" || where.Not || where.Range || where.Subquery != nil ||
+		len(where.And) != 0 || len(where.Or) != 0 {
+		return nil
+	}
+	name, bound := strings.CutPrefix(string(where.Value.ID), ":")
+	if where.Value.Kind != storage.ValueID || !bound {
+		return nil
+	}
+	value, err := vm.lookupSOQLBind(name)
+	if err != nil || value.Kind != ValueObject {
+		return nil
+	}
+	parent, ok := vm.resolveObjectName(query.Object)
+	record, known := vm.resolveObjectName(value.Type)
+	if !ok || !known || !strings.EqualFold(parent, record) || !isCustomSchemaName(parent) {
+		return nil
+	}
+	for _, child := range query.ChildQueries {
+		childObject, found := vm.soqlChildRelationshipObject(parent, child.Relationship)
+		if !found {
+			continue
+		}
+		if canonical, resolved := vm.resolveObjectName(childObject); resolved {
+			childObject = canonical
+		}
+		relation, denied := vm.childRelationshipUnreadableLookup(parent, childObject, child.Relationship)
+		if relation.ChildRelationship == "" || exactCustomChildRelationship(relation.ChildRelationship, child.Relationship) {
+			continue
+		}
+		// NATIVE relationship-before-bind child_lookup_api68_routes/org.tsv:17-20
+		// istest 50.0 55.0 61.0 68.0 (relationshipNoSuffix): a custom child
+		// relationship written without __r over the unreadable lookup fails
+		// as a relationship the query does not understand, with no field
+		// entry, before the bind is checked. A readable lookup has no row and
+		// keeps the merge-base result.
+		if !denied {
+			return nil
+		}
+		return newExceptionError("QueryException", soql.MissingRelationshipMessage(child.Relationship, "FROM part of query call"))
+	}
+	return newExceptionError("QueryException", "Invalid bind expression type of "+record+" for column of type Id")
+}
+
+// exactCustomChildRelationship reports whether the query names the declared
+// custom child relationship with its __r suffix and no other namespace.
+func exactCustomChildRelationship(declared, written string) bool {
+	if !hasSuffixFold(declared, "__r") {
+		declared += "__r"
+	}
+	return strings.EqualFold(declared, written)
 }
 
 // Captured Task.What custom-object TYPEOF queries reject an inaccessible WHEN
@@ -236,157 +274,6 @@ func userModeFieldExceptionMessage(objectName string, fields []string, message s
 	exception.Fields["message"] = String(message)
 	exception.Fields["__inaccessibleFields"] = inaccessible
 	return &apexThrowError{value: exception}
-}
-
-// The C11 capture records an inaccessible numeric SUM over an Id-IN scope,
-// together with readable and SYSTEM_MODE controls at both supported endpoints.
-func (vm *VM) userModeInaccessibleSumField(query soql.Query, permissionSetID string) (string, string, bool) {
-	if vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" ||
-		!(apexversion.Range{Since: 62, Until: 68}).Allows(vm.currentMethod.APIVersion) || !strings.EqualFold(query.SecurityMode, "USER_MODE") ||
-		len(query.Aggregates) != 1 || !strings.EqualFold(query.Aggregates[0].Func, "SUM") || len(query.GroupBy) != 0 || query.Having != nil ||
-		len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 || len(query.Order) != 0 || query.HasLimit || query.HasOffset ||
-		query.ForUpdate || query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" {
-		return "", "", false
-	}
-	where := query.Where
-	if where == nil || !strings.EqualFold(where.Field, "Id") || !strings.EqualFold(where.Op, "IN") || where.Not || where.Range || where.Subquery != nil || len(where.And) != 0 || len(where.Or) != 0 {
-		return "", "", false
-	}
-	objectName, ok := vm.resolveObjectName(query.Object)
-	if !ok || !vm.currentUserObjectPermissionWithScope(objectName, "isAccessible", "") {
-		return "", "", false
-	}
-	definition := vm.Org.Objects[objectName].Definition
-	field, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), query.Aggregates[0].Field)
-	if !ok || definition.Fields[field].Type != storage.FieldDecimal || vm.currentUserFieldPermissionWithScope(objectName, field, "isAccessible", "") {
-		return "", "", false
-	}
-	return objectName, field, true
-}
-
-// Q14 captures denied grouping and HAVING fields on a grouped COUNT(Id)
-// with an identity membership filter, together with readable and system controls.
-func (vm *VM) userModeInaccessibleAggregateField(query soql.Query, permissionSetID string) (string, string, bool) {
-	if vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" ||
-		!(apexversion.Range{Since: 62, Until: 68}).Allows(vm.currentMethod.APIVersion) || !strings.EqualFold(query.SecurityMode, "USER_MODE") ||
-		len(query.GroupBy) != 1 || len(query.Aggregates) != 1 || !strings.EqualFold(query.Aggregates[0].Func, "COUNT") ||
-		!strings.EqualFold(query.Aggregates[0].Field, "Id") || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 ||
-		len(query.Order) != 0 || query.HasLimit || query.HasOffset || query.ForUpdate || query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" {
-		return "", "", false
-	}
-	where := query.Where
-	if where == nil || !strings.EqualFold(where.Field, "Id") || !strings.EqualFold(where.Op, "IN") || where.Not || where.Range || where.Subquery != nil || len(where.And) != 0 || len(where.Or) != 0 {
-		return "", "", false
-	}
-	if (query.Having == nil && len(query.HavingAggregates) != 0) || (query.Having != nil && (len(query.HavingAggregates) != 1 || !strings.EqualFold(query.HavingAggregates[0].Func, "SUM"))) {
-		return "", "", false
-	}
-	objectName, ok := vm.resolveObjectName(query.Object)
-	if !ok || !vm.currentUserObjectPermissionWithScope(objectName, "isAccessible", "") {
-		return "", "", false
-	}
-	definition := vm.Org.Objects[objectName].Definition
-	candidates := []string{query.GroupBy[0]}
-	if query.Having != nil {
-		candidates = append(candidates, query.HavingAggregates[0].Field)
-	}
-	for _, candidate := range candidates {
-		field, exists := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), candidate)
-		if !exists {
-			return "", "", false
-		}
-		if !vm.currentUserFieldPermissionWithScope(objectName, field, "isAccessible", "") {
-			return objectName, field, true
-		}
-	}
-	return "", "", false
-}
-
-// C11 Q4 captures an inaccessible text equality in an identity-scoped
-// predicate, including the same predicate inside a semi- or anti-join.
-func (vm *VM) userModeInaccessiblePredicateDenial(query soql.Query, permissionSetID string) error {
-	if vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" ||
-		!(apexversion.Range{Since: 62, Until: 68}).Allows(vm.currentMethod.APIVersion) || !strings.EqualFold(query.SecurityMode, "USER_MODE") ||
-		len(query.Fields) != 1 || !strings.EqualFold(query.Fields[0], "Id") || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 ||
-		len(query.Aggregates) != 0 || len(query.GroupBy) != 0 || query.Having != nil || len(query.Order) != 0 ||
-		query.HasLimit || query.HasOffset || query.Count || query.ForUpdate || query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" {
-		return nil
-	}
-	objectName, ok := vm.resolveObjectName(query.Object)
-	if !ok || !vm.currentUserObjectPermissionWithScope(objectName, "isAccessible", "") {
-		return nil
-	}
-	other, ok := userModeIdentityAndOther(query.Where)
-	if !ok {
-		return nil
-	}
-	if other.Subquery != nil {
-		inner := other.Subquery
-		if !strings.EqualFold(other.Field, "Id") || (other.Op != "IN" && other.Op != "NOT IN") || other.Not ||
-			len(inner.Fields) != 1 || inner.Where == nil || len(inner.ChildQueries) != 0 || len(inner.Typeofs) != 0 ||
-			len(inner.Aggregates) != 0 || len(inner.GroupBy) != 0 || inner.Having != nil || len(inner.Order) != 0 ||
-			inner.HasLimit || inner.HasOffset || inner.Count || inner.ForUpdate || inner.ForView || inner.ForReference || inner.AllRows || inner.UsingScope != "" {
-			return nil
-		}
-		innerName, exists := vm.resolveObjectName(inner.Object)
-		if !exists || !vm.currentUserObjectPermissionWithScope(innerName, "isAccessible", "") {
-			return nil
-		}
-		definition := vm.Org.Objects[innerName].Definition
-		joinField, exists := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), inner.Fields[0])
-		if !exists || definition.Fields[joinField].Type != storage.FieldReference || !vm.currentUserFieldPermissionWithScope(innerName, joinField, "isAccessible", "") {
-			return nil
-		}
-		condition, valid := userModeIdentityAndOther(inner.Where)
-		if !valid {
-			return nil
-		}
-		field, denied := vm.userModeDeniedTextEquality(innerName, condition)
-		if denied {
-			return newExceptionError("QueryException", soql.MissingColumnMessage(field, innerName))
-		}
-		return nil
-	}
-	field, denied := vm.userModeDeniedTextEquality(objectName, other)
-	if !denied {
-		return nil
-	}
-	set := Set(String(field))
-	set.Type = "Set<String>"
-	inaccessible := Map()
-	inaccessible.Type = "Map<String,Set<String>>"
-	key := String(objectName)
-	inaccessible.Map[mapKey(key)] = set
-	inaccessible.MapKeys[mapKey(key)] = key
-	exception := Object("QueryException")
-	exception.Fields["message"] = String(soql.MissingColumnMessage(field, objectName))
-	exception.Fields["__inaccessibleFields"] = inaccessible
-	return &apexThrowError{value: exception}
-}
-
-func userModeIdentityAndOther(condition *soql.Condition) (*soql.Condition, bool) {
-	if condition == nil || condition.Not || len(condition.Or) != 0 || len(condition.And) != 2 {
-		return nil, false
-	}
-	for i := range condition.And {
-		c := &condition.And[i]
-		if strings.EqualFold(c.Field, "Id") && c.Op == "=" && !c.Not && c.Subquery == nil && len(c.And) == 0 && len(c.Or) == 0 && !c.Range {
-			return &condition.And[1-i], true
-		}
-	}
-	return nil, false
-}
-
-func (vm *VM) userModeDeniedTextEquality(objectName string, condition *soql.Condition) (string, bool) {
-	if condition == nil || condition.Op != "=" || condition.Not || condition.Range || condition.Subquery != nil || len(condition.And) != 0 || len(condition.Or) != 0 {
-		return "", false
-	}
-	definition := vm.Org.Objects[objectName].Definition
-	field, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), condition.Field)
-	if !ok || definition.Fields[field].Type != storage.FieldString {
-		return "", false
-	}
-	return field, !vm.currentUserFieldPermissionWithScope(objectName, field, "isAccessible", "")
 }
 
 // Selecting the details route must not change execution of readable queries.

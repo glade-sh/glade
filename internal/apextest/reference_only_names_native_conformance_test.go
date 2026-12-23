@@ -40,7 +40,7 @@ func TestReferenceOnlyNamesNativeConformance(t *testing.T) {
 	}
 	cases := readTable("cases.tsv", 2)
 	rows := readTable("org.tsv", 5)
-	overlayReferenceOnlyWinterRows(t, rows, "testdata/conformance/reference_only_surfaces/org.tsv", map[string]string{"FieldServiceMobileExtension_for_name": "construct_type_forName", "FieldServiceMobileExtension_for_name_schema": "construct_type_forName_schema"}, map[string]string{"isTest": "isTest"})
+	overlayReferenceOnlyWinterRows(t, rows, "testdata/conformance/reference_only_surfaces/org-v50-68-20261207.tsv", map[string]string{"FieldServiceMobileExtension_for_name": "construct_type_forName", "FieldServiceMobileExtension_for_name_schema": "construct_type_forName_schema"}, map[string]string{"isTest": "isTest"})
 	bodies := make(map[string]string)
 	for _, row := range cases[1:] {
 		if _, exists := bodies[row[0]]; exists {
@@ -281,7 +281,6 @@ func TestReferenceOnlyNameAllowsOwnedClassNativeConformance(t *testing.T) {
 func TestReferenceOnlyNameFieldServiceContextNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/reference_only_names"
 	rows := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "context-org.tsv"), 5)
-	overlayReferenceOnlyWinterRows(t, rows, filepath.Join(fixture, "org-winter27-warm-recheck.tsv"), map[string]string{"warm_named_availability": "warm_named_availability"}, map[string]string{"anonymous": "anonymous", "isTest": "isTest"})
 	if len(rows) != 5 {
 		t.Fatalf("context rows=%d want=4", len(rows)-1)
 	}
@@ -379,7 +378,6 @@ func TestReferenceOnlyNameFieldServiceContextNativeConformance(t *testing.T) {
 func TestReferenceOnlyNameFieldServiceReflectionVersionsNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/reference_only_names"
 	rows := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "reflection-version-org.tsv"), 5)
-	overlayReferenceOnlyWinterRows(t, rows, "testdata/conformance/reference_only_surfaces/org.tsv", map[string]string{"bare": "construct_type_forName", "schema": "construct_type_forName_schema"}, map[string]string{"isTest": "isTest"})
 	cases := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "reflection-version-cases.tsv"), 2)
 	if len(rows) != 13 || len(cases) != 3 {
 		t.Fatalf("reflection rows=%d cases=%d", len(rows)-1, len(cases)-1)
@@ -437,7 +435,14 @@ func readReferenceOnlyNativeTable(t *testing.T, path string, columns int) [][]st
 // TestReferenceOnlyWinterReflectionControls replays the fresh positive and
 // missing-name controls next to the reference-only target at both API bounds.
 func TestReferenceOnlyWinterReflectionControls(t *testing.T) {
-	rows := readReferenceOnlyNativeTable(t, "testdata/conformance/reference_only_names/org-winter27-controls.tsv", 5)[1:]
+	rows := readReferenceOnlyNativeTable(t, "testdata/conformance/reference_only_names/org-winter27-controls.tsv", 5)
+	rows = rows[1:]
+	cases := map[string]string{"fsme_bare": "target", "none_bare": "missing", "acc_bare": "available"}
+	for _, row := range readReferenceOnlyNativeTable(t, "testdata/conformance/reference_only_sharing/names-org.tsv", 5)[1:] {
+		if id := cases[row[2]]; id != "" && row[0] == "62.0" {
+			rows = append(rows, []string{row[0], row[1], id, row[3], row[4]})
+		}
+	}
 	names := map[string]string{"target": "FieldServiceMobileExtension", "missing": "RefOnlyMissingType", "available": "Account"}
 	if len(rows) != 6 {
 		t.Fatalf("control rows=%d", len(rows))

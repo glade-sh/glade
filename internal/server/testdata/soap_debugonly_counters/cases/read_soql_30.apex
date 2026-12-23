@@ -1,0 +1,1 @@
+for(Integer i=0;i<30;i++){List<Account> x=[SELECT Id,Name FROM Account LIMIT 200];}System.assert(false,'CPU='+Limits.getCpuTime()+' HEAP='+Limits.getHeapSize()+' LOG='+R2Work.note);

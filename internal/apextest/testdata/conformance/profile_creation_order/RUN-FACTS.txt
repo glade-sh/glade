@@ -1,0 +1,7 @@
+capture: l2-perm (2026-12-21T20:29:35Z), class L2Prof
+apis: 50.0 through 68.0
+routes: istest
+hub: campaign Dev Hub (scratch org, Developer edition, 1 day, deleted after the run)
+script: capture-v7, rename mode
+org: the request also deployed four custom profiles (PermBare, PermObj, PermPart, PermPlat); they follow the standard profiles
+outcome: one line per query, names in result order; the org cut the message near 4,000 characters

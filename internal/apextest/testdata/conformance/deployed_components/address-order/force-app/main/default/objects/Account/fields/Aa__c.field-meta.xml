@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- note one -->
+    <fullName>Aa__c</fullName>
+    <description>one
+two
+  three</description><externalId>false</externalId>
+    <inlineHelpText></inlineHelpText>
+    <label>T</label>
+    <length>20</length>
+    <!-- note
+ two -->
+    <type>Text</type>
+</CustomField>

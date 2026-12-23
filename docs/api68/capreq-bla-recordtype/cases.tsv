@@ -1,0 +1,5 @@
+id	route	file	api	glade_after_change
+toplevel_bla_rt	anonymous	toplevel_bla_rt.apex	50.0 62.0 66.0 67.0 68.0	INVALID_CROSS_REFERENCE_KEY on RecordTypeId at every API
+toplevel_bla_nort	anonymous	toplevel_bla_nort.apex	50.0 62.0 66.0 67.0 68.0	REQUIRED_FIELD_MISSING [Category] at every API
+istest_bla_rt	istest	BlaRtRouteTest.cls#bla_rt	50.0 62.0 66.0 67.0 68.0	Category=License at 50.0-66.0; INVALID_CROSS_REFERENCE_KEY at 67.0-68.0
+istest_bla_nort	istest	BlaRtRouteTest.cls#bla_nort	50.0 62.0 66.0 67.0 68.0	REQUIRED_FIELD_MISSING [Category] at every API

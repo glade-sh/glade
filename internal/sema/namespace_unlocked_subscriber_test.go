@@ -17,7 +17,11 @@ import (
 // remains in the index as an independent negative control.
 func TestUnlockedSubscriberNestedTypeNativeControls(t *testing.T) {
 	const root = "../../testdata/conformance/namespace_unlocked_subscriber"
-	for _, state := range []string{"installed", "absent"} {
+	for _, fixture := range []struct {
+		state string
+		rows  int
+	}{{"installed", 229}, {"absent", 25}} {
+		state := fixture.state
 		f, err := os.Open(filepath.Join(root, state, "org.tsv"))
 		if err != nil {
 			t.Fatal(err)
@@ -26,7 +30,7 @@ func TestUnlockedSubscriberNestedTypeNativeControls(t *testing.T) {
 		r.Comma = '\t'
 		rows, err := r.ReadAll()
 		f.Close()
-		if err != nil || len(rows) != 25 {
+		if err != nil || len(rows) != fixture.rows {
 			t.Fatalf("%s native rows: %d, %v", state, len(rows), err)
 		}
 		for _, row := range rows[1:] {
@@ -45,7 +49,7 @@ func TestUnlockedSubscriberNestedTypeNativeControls(t *testing.T) {
 				if state == "installed" {
 					p.ApexFiles = append(p.ApexFiles, unlockedCapturedProvider(t, projectRoot))
 				}
-				if route == "istest-checkonly" {
+				if route == "istest-checkonly" || route == "istest-deploy" {
 					path = filepath.Join(projectRoot, filepath.Base(path))
 					writeSemaFile(t, path, string(code))
 					p.ApexFiles = append(p.ApexFiles, path)
@@ -61,7 +65,7 @@ func TestUnlockedSubscriberNestedTypeNativeControls(t *testing.T) {
 				switch route {
 				case "anonymous":
 					ds = AnalyzeAnonymous(index, string(code), api).Diagnostics
-				case "istest-checkonly":
+				case "istest-checkonly", "istest-deploy":
 					ds = Analyze(index).Diagnostics
 				default:
 					t.Fatalf("unexpected route %q", route)

@@ -77,11 +77,22 @@ func TestExecAccountInsertWithUnassignedRecordType(t *testing.T) {
 			writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 			dir := filepath.Join(root, "force-app/main/default")
 			fixture := filepath.Join("../apextest/testdata/conformance/standard_recordtype_picklist_default/project/force-app/main/default")
-			for _, name := range []string{"objects", "permissionsets"} {
+			for _, name := range []string{"objects/Account", "objects/X__c"} {
 				if err := os.CopyFS(filepath.Join(dir, name), os.DirFS(filepath.Join(fixture, name))); err != nil {
 					t.Fatal(err)
 				}
 			}
+			// A plain Developer org has no BusinessLicenseApplication: it rejects the
+			// record type (NATIVE record_type_parent_object/org.tsv:2-20).
+			permissions, err := os.ReadFile(filepath.Join(fixture, "permissionsets/RTP.permissionset-meta.xml"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			const absent = "<recordTypeVisibilities><recordType>BusinessLicenseApplication.RT</recordType><visible>true</visible></recordTypeVisibilities>\n"
+			if !strings.Contains(string(permissions), absent) {
+				t.Fatal("the fixture permission set no longer names the BusinessLicenseApplication record type")
+			}
+			writeTestFile(t, filepath.Join(dir, "permissionsets/RTP.permissionset-meta.xml"), strings.Replace(string(permissions), absent, "", 1))
 			class := filepath.Join(dir, "classes/AccountWriter.cls")
 			writeTestFile(t, class+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
 			writeTestFile(t, class, `public class AccountWriter {

@@ -64,6 +64,18 @@ func (vm *VM) describeInventoryTokenDefinition(token Value, name string) (string
 	if ok {
 		return canonical, definition, true
 	}
+	if canonical, definition, ok = vm.capturedInventoryTokenDefinition(token, name); ok {
+		return canonical, definition, true
+	}
+	// NATIVE describe_object_identity/org.tsv: every token of the global
+	// describe answers getDescribe, also one Glade has no schema for.
+	if _, captured := storage.StandardObjectDescribeIdentityFor(name); captured {
+		return name, storage.ObjectDefinition{APIName: name, Metadata: map[string]string{measuredGlobalInventoryField: name}}, true
+	}
+	return "", storage.ObjectDefinition{}, false
+}
+
+func (vm *VM) capturedInventoryTokenDefinition(token Value, name string) (string, storage.ObjectDefinition, bool) {
 	// The anonymous inventory capture also describes every enumerated token.
 	if canonical := token.Fields[measuredGlobalInventoryField].Text; canonical != "" && strings.EqualFold(canonical, name) {
 		return canonical, storage.ObjectDefinition{
@@ -79,7 +91,7 @@ func (vm *VM) describeInventoryTokenDefinition(token Value, name string) (string
 	if !present {
 		return "", storage.ObjectDefinition{}, false
 	}
-	definition = storage.ObjectDefinition{
+	definition := storage.ObjectDefinition{
 		APIName:  canonical,
 		Metadata: map[string]string{plainTestInventoryTokenField: canonical},
 	}

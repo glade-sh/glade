@@ -81,8 +81,8 @@ test("installation docs disclose both destinations, shell setup, and strict veri
 
 for (const [route, doc] of [["quickstart", quickstart], ["support-map", supportMap]]) {
 	test(`${route} keeps v0.3.0 API axes and Salesforce proof separate`, () => {
-		assert.match(doc, /Apex 62\.0-68\.0, LWC and Visualforce 59\.0-67\.0/);
-		assert.match(doc, /(?:Historical Apex source below 62\.0[^\n]*Unsupported[^\n]*preserved|Apex source API below 62\.0 is unsupported,[\s\S]*?loader preserves the\s+version)/);
+		assert.match(doc, /Salesforce API 50\.0-68\.0 for Apex, LWC and Visualforce/);
+		assert.match(doc, /(?:Historical Apex source below 50\.0[^\n]*Unsupported[^\n]*preserved|Apex source API below 50\.0 is unsupported,[\s\S]*?loader preserves the\s+version)/);
 		assert.match(doc, /Do not (?:bump|raise|upgrade|change)[\s\S]*?metadata/i);
 		assert.match(doc, /65\.0, 66\.0, 67\.0, (?:and )?68\.0/);
 		assert.match(doc, /60\.0, 65\.0, 66\.0, 67\.0, (?:and )?68\.0[^\n]*default 65\.0/);
@@ -91,7 +91,7 @@ for (const [route, doc] of [["quickstart", quickstart], ["support-map", supportM
 }
 
 test("lwc-local-shell keeps bundle versions separate from source, HTTP, and Salesforce proof", () => {
-	assert.match(lwcShell, /Explicit LWC bundle versions must be whole versions from 59\.0 through 68\.0/);
+	assert.match(lwcShell, /Explicit LWC bundle versions must be whole versions from 49\.0 through 68\.0/);
 	assert.match(lwcShell, /[Uu]nversioned bundles use compiler default 68\.0/);
 	assert.match(lwcShell, /bundle version is independent of the Apex project default and\s+local HTTP endpoint version/);
 	assert.match(lwcShell, /does not contact Salesforce/);
@@ -107,7 +107,7 @@ test("CLI, JSON schema, and release notes describe first-run contracts", () => {
 	assert.match(cliReference, /`schemaVersion`[\s\S]{0,125}`1\.1`/);
 	assert.match(cliReference, /`--once` to write a managed example project without starting a server/);
 	assert.match(jsonSchema, /v0\.3\.0[\s\S]{0,100}flattened `1\.1`/);
-	assert.match(jsonSchema, /62\.0 through 68\.0 checked window/);
+	assert.match(jsonSchema, /50\.0 through 68\.0 checked window/);
 	assert.match(jsonSchema, /does not mean Salesforce was queried/);
 	assert.match(cliOutputContract, /currently `1\.1`/);
 	const v030Notes = releaseNotes.split(/^## v0\.3\.0 - \d{4}-\d{2}-\d{2}$/m)[1]?.split(/\n## /)[0];

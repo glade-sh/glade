@@ -1,0 +1,471 @@
+class	line	column	count	problem
+GM0019	2	29	1	protected methods cannot be static
+GM0020	2	42	1	protected methods cannot be static
+GM0041	2	28	1	Duplicate modifier: private
+GM0042	2	41	1	Duplicate modifier: private
+GM0043	2	36	1	Duplicate modifier: private
+GM0044	2	49	1	Duplicate modifier: private
+GM0045	2	37	1	Duplicate modifier: private
+GM0046	2	50	1	Duplicate modifier: private
+GM0047	2	37	1	Cannot reduce the visibility of method: String GM0047.g()
+GM0047	2	37	1	Duplicate modifier: private
+GM0048	2	50	1	Cannot reduce the visibility of method: String GM0048.g()
+GM0048	2	50	1	Duplicate modifier: private
+GM0049	2	35	1	Duplicate modifier: private
+GM0050	2	48	1	Duplicate modifier: private
+GM0059	2	37	1	protected methods cannot be static
+GM0060	2	50	1	protected methods cannot be static
+GM0061	2	27	1	Declarations can only have one scope
+GM0062	2	40	1	Declarations can only have one scope
+GM0063	2	35	1	Declarations can only have one scope
+GM0064	2	48	1	Declarations can only have one scope
+GM0065	2	36	1	Declarations can only have one scope
+GM0066	2	49	1	Declarations can only have one scope
+GM0067	2	36	1	Declarations can only have one scope
+GM0068	2	49	1	Declarations can only have one scope
+GM0069	2	34	1	Declarations can only have one scope
+GM0070	2	47	1	Declarations can only have one scope
+GM0071	2	27	1	Declarations can only have one scope
+GM0072	2	40	1	Declarations can only have one scope
+GM0073	2	35	1	Declarations can only have one scope
+GM0074	2	48	1	Declarations can only have one scope
+GM0075	2	36	1	Declarations can only have one scope
+GM0076	2	49	1	Declarations can only have one scope
+GM0077	2	36	1	Declarations can only have one scope
+GM0078	2	49	1	Declarations can only have one scope
+GM0079	2	34	1	Declarations can only have one scope
+GM0080	2	47	1	Declarations can only have one scope
+GM0089	2	37	1	protected methods cannot be static
+GM0090	2	50	1	protected methods cannot be static
+GM0091	2	32	1	Duplicate modifier: protected
+GM0092	2	45	1	Duplicate modifier: protected
+GM0093	2	40	1	Duplicate modifier: protected
+GM0094	2	53	1	Duplicate modifier: protected
+GM0095	2	41	1	Duplicate modifier: protected
+GM0096	2	54	1	Duplicate modifier: protected
+GM0097	2	41	1	Duplicate modifier: protected
+GM0098	2	54	1	Duplicate modifier: protected
+GM0099	2	39	1	Duplicate modifier: protected
+GM0100	2	52	1	Duplicate modifier: protected
+GM0109	2	36	1	protected methods cannot be static
+GM0110	2	49	1	protected methods cannot be static
+GM0119	2	36	1	protected methods cannot be static
+GM0120	2	49	1	protected methods cannot be static
+GM0121	2	27	1	Declarations can only have one scope
+GM0122	2	40	1	Declarations can only have one scope
+GM0123	2	35	1	Declarations can only have one scope
+GM0124	2	48	1	Declarations can only have one scope
+GM0125	2	36	1	Declarations can only have one scope
+GM0126	2	49	1	Declarations can only have one scope
+GM0127	2	36	1	Declarations can only have one scope
+GM0128	2	49	1	Declarations can only have one scope
+GM0129	2	34	1	Declarations can only have one scope
+GM0130	2	47	1	Declarations can only have one scope
+GM0139	2	36	1	protected methods cannot be static
+GM0140	2	49	1	protected methods cannot be static
+GM0141	2	26	1	Duplicate modifier: public
+GM0142	2	39	1	Duplicate modifier: public
+GM0143	2	34	1	Duplicate modifier: public
+GM0144	2	47	1	Duplicate modifier: public
+GM0145	2	35	1	Duplicate modifier: public
+GM0146	2	48	1	Duplicate modifier: public
+GM0147	2	35	1	Duplicate modifier: public
+GM0148	2	48	1	Duplicate modifier: public
+GM0149	2	33	1	Duplicate modifier: public
+GM0150	2	46	1	Duplicate modifier: public
+GM0151	2	26	1	Declarations can only have one scope
+GM0152	2	39	1	Declarations can only have one scope
+GM0153	2	34	1	Declarations can only have one scope
+GM0154	2	47	1	Declarations can only have one scope
+GM0155	2	35	1	Declarations can only have one scope
+GM0156	2	48	1	Declarations can only have one scope
+GM0157	2	35	1	Declarations can only have one scope
+GM0158	2	48	1	Declarations can only have one scope
+GM0159	2	33	1	Declarations can only have one scope
+GM0160	2	46	1	Declarations can only have one scope
+GM0161	2	27	1	Declarations can only have one scope
+GM0162	2	40	1	Declarations can only have one scope
+GM0163	2	35	1	Declarations can only have one scope
+GM0164	2	48	1	Declarations can only have one scope
+GM0165	2	36	1	Declarations can only have one scope
+GM0166	2	49	1	Declarations can only have one scope
+GM0167	2	36	1	Declarations can only have one scope
+GM0168	2	49	1	Declarations can only have one scope
+GM0169	2	34	1	Declarations can only have one scope
+GM0170	2	47	1	Declarations can only have one scope
+GM0179	2	36	1	protected methods cannot be static
+GM0180	2	49	1	protected methods cannot be static
+GM0181	2	26	1	Declarations can only have one scope
+GM0182	2	39	1	Declarations can only have one scope
+GM0183	2	34	1	Declarations can only have one scope
+GM0184	2	47	1	Declarations can only have one scope
+GM0185	2	35	1	Declarations can only have one scope
+GM0186	2	48	1	Declarations can only have one scope
+GM0187	2	35	1	Declarations can only have one scope
+GM0188	2	48	1	Declarations can only have one scope
+GM0189	2	33	1	Declarations can only have one scope
+GM0190	2	46	1	Declarations can only have one scope
+GM0191	2	26	1	Duplicate modifier: global
+GM0192	2	39	1	Duplicate modifier: global
+GM0193	2	34	1	Duplicate modifier: global
+GM0194	2	47	1	Duplicate modifier: global
+GM0195	2	35	1	Duplicate modifier: global
+GM0196	2	48	1	Duplicate modifier: global
+GM0197	2	35	1	Duplicate modifier: global
+GM0198	2	48	1	Duplicate modifier: global
+GM0199	2	33	1	Duplicate modifier: global
+GM0200	2	46	1	Duplicate modifier: global
+GM0207	2	37	1	protected methods cannot be static
+GM0208	2	37	1	protected methods cannot be static
+GM0209	2	35	1	Declarations can only have one scope
+GM0210	2	35	1	Declarations can only have one scope
+GM0211	2	36	1	Declarations can only have one scope
+GM0212	2	36	1	Declarations can only have one scope
+GM0213	2	36	1	Declarations can only have one scope
+GM0214	2	36	1	Declarations can only have one scope
+GM0215	2	34	1	Declarations can only have one scope
+GM0216	2	34	1	Declarations can only have one scope
+GM0217	2	35	1	Declarations can only have one scope
+GM0218	2	35	1	Declarations can only have one scope
+GM0219	2	36	1	Declarations can only have one scope
+GM0220	2	36	1	Declarations can only have one scope
+GM0221	2	36	1	Declarations can only have one scope
+GM0222	2	36	1	Declarations can only have one scope
+GM0223	2	34	1	Declarations can only have one scope
+GM0224	2	34	1	Declarations can only have one scope
+GM0231	2	37	1	protected methods cannot be static
+GM0232	2	37	1	protected methods cannot be static
+GM0239	2	36	1	protected methods cannot be static
+GM0240	2	36	1	protected methods cannot be static
+GM0247	2	36	1	protected methods cannot be static
+GM0248	2	36	1	protected methods cannot be static
+GM0249	2	35	1	Declarations can only have one scope
+GM0250	2	35	1	Declarations can only have one scope
+GM0251	2	36	1	Declarations can only have one scope
+GM0252	2	36	1	Declarations can only have one scope
+GM0253	2	36	1	Declarations can only have one scope
+GM0254	2	36	1	Declarations can only have one scope
+GM0255	2	34	1	Declarations can only have one scope
+GM0256	2	34	1	Declarations can only have one scope
+GM0263	2	36	1	protected methods cannot be static
+GM0264	2	36	1	protected methods cannot be static
+GM0265	2	34	1	Declarations can only have one scope
+GM0266	2	34	1	Declarations can only have one scope
+GM0267	2	35	1	Declarations can only have one scope
+GM0268	2	35	1	Declarations can only have one scope
+GM0269	2	35	1	Declarations can only have one scope
+GM0270	2	35	1	Declarations can only have one scope
+GM0271	2	33	1	Declarations can only have one scope
+GM0272	2	33	1	Declarations can only have one scope
+GM0273	2	35	1	Declarations can only have one scope
+GM0274	2	35	1	Declarations can only have one scope
+GM0275	2	36	1	Declarations can only have one scope
+GM0276	2	36	1	Declarations can only have one scope
+GM0277	2	36	1	Declarations can only have one scope
+GM0278	2	36	1	Declarations can only have one scope
+GM0279	2	34	1	Declarations can only have one scope
+GM0280	2	34	1	Declarations can only have one scope
+GM0287	2	36	1	protected methods cannot be static
+GM0288	2	36	1	protected methods cannot be static
+GM0289	2	34	1	Declarations can only have one scope
+GM0290	2	34	1	Declarations can only have one scope
+GM0291	2	35	1	Declarations can only have one scope
+GM0292	2	35	1	Declarations can only have one scope
+GM0293	2	35	1	Declarations can only have one scope
+GM0294	2	35	1	Declarations can only have one scope
+GM0295	2	33	1	Declarations can only have one scope
+GM0296	2	33	1	Declarations can only have one scope
+GM0297	2	30	1	New protected methods cannot be defined in non-virtual classes
+GM0298	2	30	1	New protected methods cannot be defined in non-virtual classes
+GM0299	2	43	1	New protected methods cannot be defined in non-virtual classes
+GM0301	2	22	1	New protected methods cannot be defined in non-virtual classes
+GM0302	2	29	1	New protected methods cannot be defined in non-virtual classes
+GM0303	2	29	1	New protected methods cannot be defined in non-virtual classes
+GM0308	2	37	1	Declarations can only have one scope
+GM0309	2	37	1	Declarations can only have one scope
+GM0319	2	28	1	Duplicate modifier: private
+GM0320	2	41	1	Duplicate modifier: private
+GM0323	2	27	1	Declarations can only have one scope
+GM0324	2	40	1	Declarations can only have one scope
+GM0325	2	27	1	Declarations can only have one scope
+GM0326	2	40	1	Declarations can only have one scope
+GM0329	2	32	1	Duplicate modifier: protected
+GM0330	2	45	1	Duplicate modifier: protected
+GM0335	2	27	1	Declarations can only have one scope
+GM0336	2	40	1	Declarations can only have one scope
+GM0339	2	26	1	Duplicate modifier: public
+GM0340	2	39	1	Duplicate modifier: public
+GM0341	2	26	1	Declarations can only have one scope
+GM0342	2	39	1	Declarations can only have one scope
+GM0343	2	27	1	Declarations can only have one scope
+GM0344	2	40	1	Declarations can only have one scope
+GM0347	2	26	1	Declarations can only have one scope
+GM0348	2	39	1	Declarations can only have one scope
+GM0349	2	26	1	Duplicate modifier: global
+GM0350	2	39	1	Duplicate modifier: global
+GM0359	2	28	1	Duplicate modifier: private
+GM0360	2	41	1	Duplicate modifier: private
+GM0363	2	27	1	Declarations can only have one scope
+GM0364	2	40	1	Declarations can only have one scope
+GM0365	2	27	1	Declarations can only have one scope
+GM0366	2	40	1	Declarations can only have one scope
+GM0369	2	32	1	Duplicate modifier: protected
+GM0370	2	45	1	Duplicate modifier: protected
+GM0375	2	27	1	Declarations can only have one scope
+GM0376	2	40	1	Declarations can only have one scope
+GM0379	2	26	1	Duplicate modifier: public
+GM0380	2	39	1	Duplicate modifier: public
+GM0381	2	26	1	Declarations can only have one scope
+GM0382	2	39	1	Declarations can only have one scope
+GM0383	2	27	1	Declarations can only have one scope
+GM0384	2	40	1	Declarations can only have one scope
+GM0387	2	26	1	Declarations can only have one scope
+GM0388	2	39	1	Declarations can only have one scope
+GM0389	2	26	1	Duplicate modifier: global
+GM0390	2	39	1	Duplicate modifier: global
+GM0393	2	21	1	protected is not allowed on classes
+GM0394	2	34	1	protected is not allowed on classes
+GM0399	2	27	1	Duplicate modifier: private
+GM0400	2	40	1	Duplicate modifier: private
+GM0401	2	29	1	protected is not allowed on classes
+GM0402	2	42	1	protected is not allowed on classes
+GM0403	2	26	1	Declarations can only have one scope
+GM0404	2	39	1	Declarations can only have one scope
+GM0405	2	26	1	Declarations can only have one scope
+GM0406	2	39	1	Declarations can only have one scope
+GM0407	2	29	1	protected is not allowed on classes
+GM0408	2	42	1	protected is not allowed on classes
+GM0409	2	31	1	Duplicate modifier: protected
+GM0409	2	31	1	protected is not allowed on classes
+GM0410	2	44	1	Duplicate modifier: protected
+GM0410	2	44	1	protected is not allowed on classes
+GM0411	2	28	1	protected is not allowed on classes
+GM0412	2	41	1	protected is not allowed on classes
+GM0413	2	28	1	protected is not allowed on classes
+GM0414	2	41	1	protected is not allowed on classes
+GM0415	2	26	1	Declarations can only have one scope
+GM0416	2	39	1	Declarations can only have one scope
+GM0417	2	28	1	protected is not allowed on classes
+GM0418	2	41	1	protected is not allowed on classes
+GM0419	2	25	1	Duplicate modifier: public
+GM0420	2	38	1	Duplicate modifier: public
+GM0421	2	25	1	Declarations can only have one scope
+GM0422	2	38	1	Declarations can only have one scope
+GM0423	2	26	1	Declarations can only have one scope
+GM0424	2	39	1	Declarations can only have one scope
+GM0425	2	28	1	protected is not allowed on classes
+GM0426	2	41	1	protected is not allowed on classes
+GM0427	2	25	1	Declarations can only have one scope
+GM0428	2	38	1	Declarations can only have one scope
+GM0429	2	25	1	Duplicate modifier: global
+GM0430	2	38	1	Duplicate modifier: global
+GM0439	2	21	1	Duplicate modifier: private
+GM0440	2	34	1	Duplicate modifier: private
+GM0443	2	20	1	Declarations can only have one scope
+GM0444	2	33	1	Declarations can only have one scope
+GM0445	2	20	1	Declarations can only have one scope
+GM0446	2	33	1	Declarations can only have one scope
+GM0449	2	25	1	Duplicate modifier: protected
+GM0450	2	38	1	Duplicate modifier: protected
+GM0455	2	20	1	Declarations can only have one scope
+GM0456	2	33	1	Declarations can only have one scope
+GM0459	2	19	1	Duplicate modifier: public
+GM0460	2	32	1	Duplicate modifier: public
+GM0461	2	19	1	Declarations can only have one scope
+GM0462	2	32	1	Declarations can only have one scope
+GM0463	2	20	1	Declarations can only have one scope
+GM0464	2	33	1	Declarations can only have one scope
+GM0467	2	19	1	Declarations can only have one scope
+GM0468	2	32	1	Declarations can only have one scope
+GM0469	2	19	1	Duplicate modifier: global
+GM0470	2	32	1	Duplicate modifier: global
+GM0471	2	28	1	virtual is not allowed on properties
+GM0472	2	29	2	Abstract methods cannot have a body
+GM0472	2	29	1	abstract is not allowed on properties
+GM0473	2	29	1	override is not allowed on properties
+GM0475	2	30	1	virtual is not allowed on properties
+GM0476	2	31	2	Abstract methods cannot have a body
+GM0476	2	31	1	abstract is not allowed on properties
+GM0477	2	31	1	override is not allowed on properties
+GM0478	2	29	1	protected properties cannot be static
+GM0479	2	27	1	virtual is not allowed on properties
+GM0480	2	28	2	Abstract methods cannot have a body
+GM0480	2	28	1	abstract is not allowed on properties
+GM0481	2	28	1	override is not allowed on properties
+GM0483	2	27	1	virtual is not allowed on properties
+GM0484	2	28	2	Abstract methods cannot have a body
+GM0484	2	28	1	abstract is not allowed on properties
+GM0485	2	28	1	override is not allowed on properties
+GM0487	2	36	1	Duplicate modifier: private
+GM0487	2	36	1	virtual is not allowed on properties
+GM0488	2	37	2	Abstract methods cannot have a body
+GM0488	2	37	1	Duplicate modifier: private
+GM0488	2	37	1	abstract is not allowed on properties
+GM0489	2	37	1	Duplicate modifier: private
+GM0489	2	37	1	override is not allowed on properties
+GM0490	2	35	1	Duplicate modifier: private
+GM0491	2	38	1	virtual is not allowed on properties
+GM0492	2	39	2	Abstract methods cannot have a body
+GM0492	2	39	1	abstract is not allowed on properties
+GM0493	2	39	1	override is not allowed on properties
+GM0494	2	37	1	protected properties cannot be static
+GM0495	2	35	1	Declarations can only have one scope
+GM0495	2	35	1	virtual is not allowed on properties
+GM0496	2	36	2	Abstract methods cannot have a body
+GM0496	2	36	1	Declarations can only have one scope
+GM0496	2	36	1	abstract is not allowed on properties
+GM0497	2	36	1	Declarations can only have one scope
+GM0497	2	36	1	override is not allowed on properties
+GM0498	2	34	1	Declarations can only have one scope
+GM0499	2	35	1	Declarations can only have one scope
+GM0499	2	35	1	virtual is not allowed on properties
+GM0500	2	36	2	Abstract methods cannot have a body
+GM0500	2	36	1	Declarations can only have one scope
+GM0500	2	36	1	abstract is not allowed on properties
+GM0501	2	36	1	Declarations can only have one scope
+GM0501	2	36	1	override is not allowed on properties
+GM0502	2	34	1	Declarations can only have one scope
+GM0503	2	38	1	virtual is not allowed on properties
+GM0504	2	39	2	Abstract methods cannot have a body
+GM0504	2	39	1	abstract is not allowed on properties
+GM0505	2	39	1	override is not allowed on properties
+GM0506	2	37	1	protected properties cannot be static
+GM0507	2	40	1	Duplicate modifier: protected
+GM0507	2	40	1	virtual is not allowed on properties
+GM0508	2	41	2	Abstract methods cannot have a body
+GM0508	2	41	1	Duplicate modifier: protected
+GM0508	2	41	1	abstract is not allowed on properties
+GM0509	2	41	1	Duplicate modifier: protected
+GM0509	2	41	1	override is not allowed on properties
+GM0510	2	39	1	Duplicate modifier: protected
+GM0511	2	37	1	virtual is not allowed on properties
+GM0512	2	38	2	Abstract methods cannot have a body
+GM0512	2	38	1	abstract is not allowed on properties
+GM0513	2	38	1	override is not allowed on properties
+GM0514	2	36	1	protected properties cannot be static
+GM0515	2	37	1	virtual is not allowed on properties
+GM0516	2	38	2	Abstract methods cannot have a body
+GM0516	2	38	1	abstract is not allowed on properties
+GM0517	2	38	1	override is not allowed on properties
+GM0518	2	36	1	protected properties cannot be static
+GM0519	2	35	1	Declarations can only have one scope
+GM0519	2	35	1	virtual is not allowed on properties
+GM0520	2	36	2	Abstract methods cannot have a body
+GM0520	2	36	1	Declarations can only have one scope
+GM0520	2	36	1	abstract is not allowed on properties
+GM0521	2	36	1	Declarations can only have one scope
+GM0521	2	36	1	override is not allowed on properties
+GM0522	2	34	1	Declarations can only have one scope
+GM0523	2	37	1	virtual is not allowed on properties
+GM0524	2	38	2	Abstract methods cannot have a body
+GM0524	2	38	1	abstract is not allowed on properties
+GM0525	2	38	1	override is not allowed on properties
+GM0526	2	36	1	protected properties cannot be static
+GM0527	2	34	1	Duplicate modifier: public
+GM0527	2	34	1	virtual is not allowed on properties
+GM0528	2	35	2	Abstract methods cannot have a body
+GM0528	2	35	1	Duplicate modifier: public
+GM0528	2	35	1	abstract is not allowed on properties
+GM0529	2	35	1	Duplicate modifier: public
+GM0529	2	35	1	override is not allowed on properties
+GM0530	2	33	1	Duplicate modifier: public
+GM0531	2	34	1	Declarations can only have one scope
+GM0531	2	34	1	virtual is not allowed on properties
+GM0532	2	35	2	Abstract methods cannot have a body
+GM0532	2	35	1	Declarations can only have one scope
+GM0532	2	35	1	abstract is not allowed on properties
+GM0533	2	35	1	Declarations can only have one scope
+GM0533	2	35	1	override is not allowed on properties
+GM0534	2	33	1	Declarations can only have one scope
+GM0535	2	35	1	Declarations can only have one scope
+GM0535	2	35	1	virtual is not allowed on properties
+GM0536	2	36	2	Abstract methods cannot have a body
+GM0536	2	36	1	Declarations can only have one scope
+GM0536	2	36	1	abstract is not allowed on properties
+GM0537	2	36	1	Declarations can only have one scope
+GM0537	2	36	1	override is not allowed on properties
+GM0538	2	34	1	Declarations can only have one scope
+GM0539	2	37	1	virtual is not allowed on properties
+GM0540	2	38	2	Abstract methods cannot have a body
+GM0540	2	38	1	abstract is not allowed on properties
+GM0541	2	38	1	override is not allowed on properties
+GM0542	2	36	1	protected properties cannot be static
+GM0543	2	34	1	Declarations can only have one scope
+GM0543	2	34	1	virtual is not allowed on properties
+GM0544	2	35	2	Abstract methods cannot have a body
+GM0544	2	35	1	Declarations can only have one scope
+GM0544	2	35	1	abstract is not allowed on properties
+GM0545	2	35	1	Declarations can only have one scope
+GM0545	2	35	1	override is not allowed on properties
+GM0546	2	33	1	Declarations can only have one scope
+GM0547	2	34	1	Duplicate modifier: global
+GM0547	2	34	1	virtual is not allowed on properties
+GM0548	2	35	2	Abstract methods cannot have a body
+GM0548	2	35	1	Duplicate modifier: global
+GM0548	2	35	1	abstract is not allowed on properties
+GM0549	2	35	1	Duplicate modifier: global
+GM0549	2	35	1	override is not allowed on properties
+GM0550	2	33	1	Duplicate modifier: global
+GM0553	2	29	1	protected fields cannot be static
+GM0559	2	35	1	Duplicate modifier: private
+GM0560	2	34	1	Duplicate modifier: private
+GM0561	2	37	1	protected fields cannot be static
+GM0563	2	34	1	Declarations can only have one scope
+GM0564	2	33	1	Declarations can only have one scope
+GM0565	2	34	1	Declarations can only have one scope
+GM0566	2	33	1	Declarations can only have one scope
+GM0567	2	37	1	protected fields cannot be static
+GM0569	2	39	1	Duplicate modifier: protected
+GM0570	2	38	1	Duplicate modifier: protected
+GM0571	2	36	1	protected fields cannot be static
+GM0573	2	36	1	protected fields cannot be static
+GM0575	2	34	1	Declarations can only have one scope
+GM0576	2	33	1	Declarations can only have one scope
+GM0577	2	36	1	protected fields cannot be static
+GM0579	2	33	1	Duplicate modifier: public
+GM0580	2	32	1	Duplicate modifier: public
+GM0581	2	33	1	Declarations can only have one scope
+GM0582	2	32	1	Declarations can only have one scope
+GM0583	2	34	1	Declarations can only have one scope
+GM0584	2	33	1	Declarations can only have one scope
+GM0585	2	36	1	protected fields cannot be static
+GM0587	2	33	1	Declarations can only have one scope
+GM0588	2	32	1	Declarations can only have one scope
+GM0589	2	33	1	Duplicate modifier: global
+GM0590	2	32	1	Duplicate modifier: global
+GM0593	2	29	1	protected is not allowed on classes
+GM0594	2	30	1	protected is not allowed on classes
+GM0599	2	35	1	Duplicate modifier: private
+GM0600	2	36	1	Duplicate modifier: private
+GM0601	2	37	1	protected is not allowed on classes
+GM0602	2	38	1	protected is not allowed on classes
+GM0603	2	34	1	Declarations can only have one scope
+GM0604	2	35	1	Declarations can only have one scope
+GM0605	2	34	1	Declarations can only have one scope
+GM0606	2	35	1	Declarations can only have one scope
+GM0607	2	37	1	protected is not allowed on classes
+GM0608	2	38	1	protected is not allowed on classes
+GM0609	2	39	1	Duplicate modifier: protected
+GM0609	2	39	1	protected is not allowed on classes
+GM0610	2	40	1	Duplicate modifier: protected
+GM0610	2	40	1	protected is not allowed on classes
+GM0611	2	36	1	protected is not allowed on classes
+GM0612	2	37	1	protected is not allowed on classes
+GM0613	2	36	1	protected is not allowed on classes
+GM0614	2	37	1	protected is not allowed on classes
+GM0615	2	34	1	Declarations can only have one scope
+GM0616	2	35	1	Declarations can only have one scope
+GM0617	2	36	1	protected is not allowed on classes
+GM0618	2	37	1	protected is not allowed on classes
+GM0619	2	33	1	Duplicate modifier: public
+GM0620	2	34	1	Duplicate modifier: public
+GM0621	2	33	1	Declarations can only have one scope
+GM0622	2	34	1	Declarations can only have one scope
+GM0623	2	34	1	Declarations can only have one scope
+GM0624	2	35	1	Declarations can only have one scope
+GM0625	2	36	1	protected is not allowed on classes
+GM0626	2	37	1	protected is not allowed on classes
+GM0627	2	33	1	Declarations can only have one scope
+GM0628	2	34	1	Declarations can only have one scope
+GM0629	2	33	1	Duplicate modifier: global
+GM0630	2	34	1	Duplicate modifier: global

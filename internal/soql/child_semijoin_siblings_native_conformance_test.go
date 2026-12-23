@@ -5,8 +5,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/glade-sh/glade/internal/storage"
 )
 
 // NATIVE child query with sibling relationships and a conjunctive semi-join:
@@ -48,51 +46,20 @@ func TestChildSemiJoinSiblingNativeConformance(t *testing.T) {
 	}
 }
 
-func TestChildSemiJoinSiblingUncapturedNeighborRejected(t *testing.T) {
-	const query = "SELECT Id, (SELECT Id FROM Contacts WHERE Email != null), (SELECT Id, Name FROM Opportunities WHERE StageName = 'Prospecting' AND Id IN (SELECT OpportunityId FROM OpportunityContactRole WHERE Role = 'Decision Maker') ORDER BY Name LIMIT 1), (SELECT Id FROM Cases LIMIT 1) FROM Account"
-	_, err := Parse(query)
-	if err == nil || err.Error() != "soql: semi-join and anti-join subqueries are allowed only in the main WHERE clause" {
-		t.Fatalf("uncaptured ordered child: %v", err)
-	}
-}
-
-func TestChildSemiJoinSiblingUncapturedModifiersRejected(t *testing.T) {
+// Salesforce puts no limit on the parent query or on the clauses of a child
+// query with a semi-join.
+// NATIVE internal/apextest/testdata/conformance/soql_access_mode_order/org.tsv
+// anonymous 50.0-68.0: aCsemiParentLimit, aCsemiParentMode, aCsemiOrder
+func TestChildSemiJoinNeighborsAccepted(t *testing.T) {
 	const base = "SELECT Id, (SELECT Id FROM Contacts WHERE Email != null), (SELECT Id, Name FROM Opportunities WHERE StageName = 'Prospecting' AND Id IN (SELECT OpportunityId FROM OpportunityContactRole WHERE Role = 'Decision Maker') LIMIT 1), (SELECT Id FROM Cases LIMIT 1) FROM Account"
-	for _, tc := range []struct{ name, query string }{
-		{"parent_limit", base + " LIMIT 1"},
-		{"dotted_join_field", strings.Replace(base, "Id IN (SELECT OpportunityId", "Account.Id IN (SELECT OpportunityId", 1)},
+	for name, query := range map[string]string{
+		"child_order":  strings.Replace(base, ") LIMIT 1), (SELECT Id FROM Cases", ") ORDER BY Name LIMIT 1), (SELECT Id FROM Cases", 1),
+		"parent_limit": base + " LIMIT 1",
+		"parent_mode":  base + " WITH USER_MODE",
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			_, err := Parse(tc.query)
-			if err == nil || err.Error() != "soql: semi-join and anti-join subqueries are allowed only in the main WHERE clause" {
-				t.Fatalf("uncaptured modifier: %v", err)
-			}
-		})
-	}
-}
-
-func TestChildSemiJoinSiblingConstructedModifierRejections(t *testing.T) {
-	const source = "SELECT Id, (SELECT Id FROM Contacts WHERE Email != null), (SELECT Id, Name FROM Opportunities WHERE StageName = 'Prospecting' AND Id IN (SELECT OpportunityId FROM OpportunityContactRole WHERE Role = 'Decision Maker') LIMIT 1), (SELECT Id FROM Cases LIMIT 1) FROM Account"
-	for _, tc := range []struct {
-		name   string
-		change func(*Query)
-	}{
-		{"parent_scope", func(q *Query) { q.UsingScope = "Mine" }},
-		{"child_update", func(q *Query) { q.ChildQueries[1].Query.ForUpdate = true }},
-		{"child_security", func(q *Query) { q.ChildQueries[1].Query.SecurityMode = "USER_MODE" }},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			query, err := Parse(source)
-			if err != nil {
+		t.Run(name, func(t *testing.T) {
+			if _, err := Parse(query); err != nil {
 				t.Fatal(err)
-			}
-			tc.change(&query)
-			const want = "soql: semi-join and anti-join subqueries are allowed only in the main WHERE clause"
-			if err := validateSemiAntiQuery(query); err == nil || err.Error() != want {
-				t.Fatalf("validation = %v", err)
-			}
-			if _, err := Execute(storage.NewOrgState(), query); err == nil || err.Error() != want {
-				t.Fatalf("execution = %v", err)
 			}
 		})
 	}

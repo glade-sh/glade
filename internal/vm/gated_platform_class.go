@@ -2,6 +2,7 @@ package vm
 
 import (
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"github.com/glade-sh/glade/internal/typesys"
@@ -17,6 +18,11 @@ import (
 // before a namespace table of a gated namespace is built. The bound class goes
 // through RegisterClass into this VM only; a frozen shared prefix is never
 // written.
+//
+// A bind copies the class table and takes the VM off the shared lookup index,
+// and simple names collide often: a variable called topic is enough. A test
+// runner therefore turns on LearnGatedPlatformClasses for the machine it
+// clones for each test. What one clone bound, later clones start with.
 
 // GatedPlatformClassSource builds the passive class a VM held for a gated stub
 // type before the gate, by its runtime name, ignoring case.
@@ -95,7 +101,89 @@ func (vm *VM) bindGatedPlatformClass(runtimeName string) bool {
 	if vm.topLevelTypeCache == nil {
 		vm.topLevelTypeCache = make(map[string]uniqueNestedTypeLookup)
 	}
+	if err == nil {
+		gatedPlatformBinds.Add(1)
+		vm.gatedPlatformReport.add(runtimeName)
+	}
 	return err == nil
+}
+
+// gatedPlatformBinds counts bound stub classes; tests read it to prove that
+// clones of one machine do not bind the same class again.
+var gatedPlatformBinds atomic.Int64
+
+// gatedPlatformLearned collects the stub classes that clones of one machine
+// bound. Before the gate every machine held them all, so a clone that has them
+// from the start answers as one that binds them on the way.
+type gatedPlatformLearned struct {
+	// parent collects for the machine this one was cloned from.
+	parent *gatedPlatformLearned
+
+	mu      sync.Mutex
+	known   map[string]struct{}
+	names   []string
+	layered int // names[:layered] are bound in layer.
+	// pending: names holds more than layer does.
+	pending atomic.Bool
+	// layer is a clone of the machine that holds the names, frozen again.
+	layer atomic.Pointer[VM]
+}
+
+// LearnGatedPlatformClasses has later clones of vm start with the gated stub
+// classes that earlier clones had to bind. The caller has frozen the class
+// lookup and does not change vm any more.
+func (vm *VM) LearnGatedPlatformClasses() {
+	if vm.gatedPlatformLateBind && vm.frozenClassLookup != nil && vm.gatedPlatformLearned == nil {
+		vm.gatedPlatformLearned = &gatedPlatformLearned{parent: vm.gatedPlatformReport}
+	}
+}
+
+func (l *gatedPlatformLearned) add(runtimeName string) {
+	for ; l != nil; l = l.parent {
+		l.mu.Lock()
+		if _, ok := l.known[runtimeName]; !ok {
+			if l.known == nil {
+				l.known = make(map[string]struct{})
+			}
+			l.known[runtimeName] = struct{}{}
+			l.names = append(l.names, runtimeName)
+			l.pending.Store(true)
+		}
+		l.mu.Unlock()
+	}
+}
+
+// gatedPlatformCloneSource returns the machine the next clone of vm copies: vm
+// itself, or a layer over it that holds what earlier clones bound.
+func (vm *VM) gatedPlatformCloneSource() *VM {
+	l := vm.gatedPlatformLearned
+	if l == nil {
+		return vm
+	}
+	source := func() *VM {
+		if layer := l.layer.Load(); layer != nil {
+			return layer
+		}
+		return vm
+	}
+	if !l.pending.Load() {
+		return source()
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.layered < len(l.names) {
+		layer := source().cloneRuntime(nil, true)
+		layer.gatedPlatformReport = nil
+		for _, name := range l.names[l.layered:] {
+			layer.lookupClassRaw(name)
+		}
+		layer.FreezeClassLookup()
+		layer.gatedPlatformReport = l
+		l.layered = len(l.names)
+		l.layer.Store(layer)
+	}
+	l.pending.Store(false)
+	return source()
 }
 
 // bindGatedPlatformClassesNamed binds every gated stub class whose simple name

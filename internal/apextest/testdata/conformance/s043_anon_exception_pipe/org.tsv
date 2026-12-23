@@ -1,0 +1,31 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+caught_custom	50.0	anonymous	True	True	P11&#124;caught_custom&#124;P11PipeException&#124;a&#124;b	50.0	n/a	0
+caught_custom	51.0	anonymous	True	True	P11&#124;caught_custom&#124;P11PipeException&#124;a&#124;b	51.0	n/a	0
+caught_custom	52.0	anonymous	True	True	P11&#124;caught_custom&#124;P11PipeException&#124;a&#124;b	52.0	n/a	0
+caught_custom	53.0	anonymous	True	True	P11&#124;caught_custom&#124;P11PipeException&#124;a&#124;b	53.0	n/a	0
+caught_custom	54.0	anonymous	True	True	P11&#124;caught_custom&#124;P11PipeException&#124;a&#124;b	54.0	n/a	0
+caught_custom	67.0	anonymous	True	True	P11&#124;caught_custom&#124;P11PipeException&#124;a&#124;b	67.0	n/a	0
+caught_assert	50.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+caught_assert	51.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+caught_assert	52.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+caught_assert	53.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+caught_assert	54.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+caught_assert	67.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+uncaught_custom	50.0	anonymous	True	False	P11PipeException: a|b	50.0	n/a	0
+uncaught_custom	51.0	anonymous	True	False	P11PipeException: a|b	51.0	n/a	0
+uncaught_custom	52.0	anonymous	True	False	P11PipeException: a|b	52.0	n/a	0
+uncaught_custom	53.0	anonymous	True	False	P11PipeException: a|b	53.0	n/a	0
+uncaught_custom	54.0	anonymous	True	False	P11PipeException: a|b	54.0	n/a	0
+uncaught_custom	67.0	anonymous	True	False	P11PipeException: a|b	67.0	n/a	0
+uncaught_assert	50.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+uncaught_assert	51.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+uncaught_assert	52.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+uncaught_assert	53.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+uncaught_assert	54.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+uncaught_assert	67.0	anonymous	True	False	System.AssertException: Assertion Failed: a|b	n/a	n/a	0
+uncaught_builtin	50.0	anonymous	True	False	System.CalloutException: a|b|c	n/a	n/a	0
+uncaught_builtin	51.0	anonymous	True	False	System.CalloutException: a|b|c	n/a	n/a	0
+uncaught_builtin	52.0	anonymous	True	False	System.CalloutException: a|b|c	n/a	n/a	0
+uncaught_builtin	53.0	anonymous	True	False	System.CalloutException: a|b|c	n/a	n/a	0
+uncaught_builtin	54.0	anonymous	True	False	System.CalloutException: a|b|c	n/a	n/a	0
+uncaught_builtin	67.0	anonymous	True	False	System.CalloutException: a|b|c	n/a	n/a	0

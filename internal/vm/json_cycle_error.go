@@ -17,15 +17,20 @@ func (vm *VM) jsonCircularReferenceError(value Value, state *jsonSerializationSt
 	budget := 1024
 	text := vm.jsonCycleDiagnostic(value, make(map[jsonSerializationIdentity]bool), &budget)
 	message := "Cycle detected. Multiple references to " + text
+	return newExceptionError("System.JSONException", message+state.referenceChain())
+}
+
+// referenceChain is what a JSONGenerator adds to an error inside a collection.
+func (state *jsonSerializationState) referenceChain() string {
 	if state.generator {
 		switch state.rootValue.Kind {
 		case ValueMap:
-			message += fmt.Sprintf(" (through reference chain: java.util.LinkedHashMap[%q])", state.rootKey)
+			return fmt.Sprintf(" (through reference chain: java.util.LinkedHashMap[%q])", state.rootKey)
 		case ValueList:
-			message += fmt.Sprintf(" (through reference chain: java.util.ArrayList[%d])", state.rootIndex)
+			return fmt.Sprintf(" (through reference chain: java.util.ArrayList[%d])", state.rootIndex)
 		}
 	}
-	return newExceptionError("System.JSONException", message)
+	return ""
 }
 
 func jsonCycleListSnapshot(value Value, ref uint64, seen map[jsonSerializationIdentity]bool) (Value, bool) {

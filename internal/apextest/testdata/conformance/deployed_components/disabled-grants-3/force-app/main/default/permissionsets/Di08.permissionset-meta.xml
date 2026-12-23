@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <recordTypeVisibilities>
+        <recordType>Account.Nope</recordType>
+        <visible>false</visible>
+    </recordTypeVisibilities>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>1</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Di__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Di08</label>
+</PermissionSet>

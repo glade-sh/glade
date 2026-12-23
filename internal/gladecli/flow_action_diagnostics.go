@@ -92,8 +92,14 @@ func withFlowActionNamespaceDiagnostics(result sema.Result, p project.Project, i
 		}
 	}
 	if len(diagnostics) > 0 {
-		result.Diagnostics = append(slices.Clone(result.Diagnostics), diagnostics...)
-		result.Summary.Diagnostics += len(diagnostics)
+		// The missing action hides a refused apiVersion (NATIVE
+		// internal/apextest/testdata/conformance/flow_api_version/deploy.tsv
+		// ActSet 50.0 62.0 68.0).
+		kept := slices.DeleteFunc(slices.Clone(result.Diagnostics), func(item diagnostic.Diagnostic) bool {
+			return item.Code == project.FlowAPIVersionCode && slices.ContainsFunc(diagnostics, func(action diagnostic.Diagnostic) bool { return action.File == item.File })
+		})
+		result.Summary.Diagnostics += len(diagnostics) + len(kept) - len(result.Diagnostics)
+		result.Diagnostics = append(kept, diagnostics...)
 	}
 	return result
 }

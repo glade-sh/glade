@@ -1,0 +1,15 @@
+capture: capreq-fix
+started: 2026-12-19T16:06:15Z
+finished: 2026-12-19T16:08:04Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest
+cases: 1
+sf: @salesforce/cli/2.160.6
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+source: project/ (synthetic probe; class and trigger metadata set to the row's api when replayed)
+probe contract: GridAxisProbeTest runs as the deploying administrator. Each method creates its own user on a deployed custom profile and reads describe flags inside System.runAs. GridFacets.typed() prints object isAccessible/isCreateable/isUpdateable/isDeletable, then isAccessible/isCreateable/isUpdateable for Flag__c (Checkbox), Note__c (Text 40), Score__c (Number 18,0) and Name. GridFacets.dynamic() prints the object flags and Flag__c and Note__c through Schema.getGlobalDescribe() and fields.getMap(). Methods: wide (Grid Observer profile, then GridEmpty, GridObject, GridFull assigned in turn), dynamicDescribe (dynamic route, profile then GridObject), sharingReaders (calls from a with sharing and a without sharing class), queueableOrigin (Queueable run by Test.stopTest inside runAs with GridObject), triggerOrigin (before insert trigger fired by an insert inside runAs with GridObject), profileGrant (Grid Holder profile, which grants object CRUD and no field rows), platformLicense (Grid Platform profile on the Salesforce Platform license, then GridObject). Every method fails by design at a final assert carrying its payload.
+scrub: payloads hold booleans and exception type names only; no ids, usernames or org names
+row map: org.tsv:2 api 50.0, org.tsv:3 api 62.0, org.tsv:4 api 67.0, org.tsv:5 api 68.0 (one row per API; the outcome column lists every method)

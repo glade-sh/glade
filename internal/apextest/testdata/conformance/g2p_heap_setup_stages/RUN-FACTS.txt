@@ -82,3 +82,110 @@ at 67.0 and 68.0 (org.tsv:1273, :1625, :1647 and :1669).
 
 The Dev Hub reported ScratchOrgInfo status Deleted and zero matching
 ActiveScratchOrg records at 2026-12-10T00:41:45Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T01:49:39Z, 2026-12-10T02:01:03Z
+Observed outcomes: org.tsv
+
+On one fresh Developer scratch org, Tooling verified each deployed class
+body, source API and empty namespace. Each class ran twice in separate
+synchronous whole-class requests at its source API.
+
+Rows 1685–2102 reproduce all eleven absolute readings from rows 13–430 in
+both submissions. The entry control measured 233 bytes through API 66.0
+and 243 bytes at APIs 67.0 and 68.0 (org.tsv:1691 and org.tsv:2065).
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T02:01:18Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T02:27:43Z, 2026-12-10T02:39:24Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org ran each saved class twice in separate
+synchronous requests at its source API. Tooling verified the deployed
+class bodies, API versions and empty namespaces.
+
+Rows 2103–2520 reproduce all eleven absolute readings from rows 431–848.
+The entry control measured 1049 bytes through 66.0 and 1059 bytes at 67.0
+and 68.0 (org.tsv:2109, org.tsv:2483 and org.tsv:2505).
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T02:39:39Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T03:32:44Z, 2026-12-10T03:46:58Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org. Tooling verified the deployed class bodies,
+source API versions and empty namespaces against the synthetic sources.
+
+Rows 2521–2938 contain the eleven absolute setup readings in each of two
+independent synchronous whole-class submissions per API. They reproduce
+rows 13–430. The API 62.0 entry measured 233 bytes twice (rows 2791 and
+2802). The same entry in the original capture measured 1049 (row 8).
+
+Rows 2939 and 2940 are separate synchronous runs at API 62.0 of the
+one-line HeapSeedGateTest from docs/CONFIG.md. The assignment samples
+the heap before the assertion is evaluated. Each sample failed with
+System.AssertException: Assertion Failed: seed=175 at
+Class.HeapSeedGateTest.sample: line 1, column 1. Subtracting its one-byte
+line table gives a startup heap of 174. The unchanged setup class retained
+816 more bytes in the historical capture, giving a startup heap of 990.
+The old estimate of 1000 included the waiting Boolean and string prefix.
+The paired operand controls measured those ten bytes independently
+(../g2p_heap_boundary_repeat/org.tsv:11452–11455).
+
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records
+at 2026-12-10T03:47:15Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T04:08:16Z, 2026-12-10T04:24:13Z
+Observed outcomes: org.tsv
+
+Rows 2941–3358 contain two independent whole-class submissions of the eleven
+setup methods at every API. The source and Tooling APIs matched, and Tooling
+verified the unchanged class body and empty namespace on the same fresh
+Developer scratch org as the boundary and Math cases. Each absolute reading
+reproduced rows 13–430. In particular, entry measured 233 bytes at API 62.0
+in both submissions (rows 3211 and 3222).
+
+Rows 3359–3396 contain the two independent submissions of the one-line
+HeapSeedGateTest at each of the 19 source and Tooling APIs. Its assigned
+reading was 175 bytes at APIs 50.0–66.0 and 180 bytes at APIs 67.0–68.0.
+Every method returned the seed assertion at HeapSeedGateTest.sample line 1,
+column 1. The API 62.0 readings reproduced rows 2939 and 2940.
+
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T05:13:34Z, 2026-12-10T05:25:46Z
+Observed outcomes: org.tsv
+
+Rows 3397–3814 contain two independent synchronous whole-class submissions
+of the eleven setup methods at each source and Tooling API from 50.0 through
+68.0. Tooling verified the class bodies, versions and empty namespaces on
+the same fresh Developer scratch org as the boundary and Math cases.
+Both submissions reproduced every absolute reading in rows 431–848.
+
+Rows 3815–3852 record two independent submissions of the one-line
+HeapSeedGateTest at each API. The seed measured 991 bytes through 66.0
+and 996 at 67.0 and 68.0. After the line-table and test-frame charges,
+both measurements give a startup heap of 990 bytes.
+
+At 62.0 the seed measured 991 (rows 3839–3840) and entry measured 1049
+(rows 3667 and 3678). All eleven readings matched the original API 62.0
+capture in rows 2–12. That capture did not include a one-line seed.
+
+The Dev Hub confirmed ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T05:26:08Z.

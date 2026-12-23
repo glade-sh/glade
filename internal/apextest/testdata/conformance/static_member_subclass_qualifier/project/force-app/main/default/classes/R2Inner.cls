@@ -1,0 +1,1 @@
+public virtual class R2Inner { public static String publish = 'inner'; public static String m() { return 'innerM'; } }

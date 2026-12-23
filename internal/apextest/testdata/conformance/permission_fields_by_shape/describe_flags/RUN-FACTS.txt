@@ -1,0 +1,5 @@
+Salesforce native run
+Captured at: 2026-12-21
+Route: anonymous Apex, sf apex run, at the source API versions below, as the org's System Administrator.
+Org shapes: P0 and PU (../shapes/*.json), one fresh scratch org per shape, at source API versions 50.0 through 68.0.
+org.tsv: shapes P0 and PU, anonymous Apex at each API version: for each describe method, the number of Permissions fields in the map (PermissionSetGroupId left out) that answer true and false. Every field of a shape gives the same answer.

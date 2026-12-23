@@ -1,0 +1,7 @@
+id	route	file	api
+dyn_root_or_group_and	anonymous	dyn_root_or_group_and.apex	50.0 66.0 67.0 68.0
+dyn_root_or_group_and_test	istest	SjDynRootOrGroupAndTest	50.0 66.0 67.0 68.0
+dyn_child_or_group_and	anonymous	dyn_child_or_group_and.apex	50.0 66.0 67.0 68.0
+dyn_child_or_group_and_test	istest	SjDynChildOrGroupAndTest	50.0 66.0 67.0 68.0
+dyn_child_or	anonymous	dyn_child_or.apex	50.0 66.0 67.0 68.0
+dyn_child_or_test	istest	SjDynChildOrTest	50.0 66.0 67.0 68.0

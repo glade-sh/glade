@@ -1,7 +1,6 @@
 package sema
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -71,8 +70,7 @@ func (a *Analyzer) semaQualifiedReceiverCallDiagnostic(typ typesys.TypeSymbol, m
 	default:
 		return diagnostic.Diagnostic{}, false
 	}
-	message := fmt.Sprintf("Method does not exist or incorrect signature: void %s(%s) from the type %s", method, strings.Join(irCallArgTypes(a, expr.Args, scope, model, typ.Name), ","), owner)
 	d := unknownCallDiagnostic(typ, member, expr.Callee, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)
-	d.NativeMessage = message
+	d.NativeMessage = missingMethodText(model, method, irCallArgTypes(a, expr.Args, scope, model, typ.Name), owner)
 	return d, true
 }

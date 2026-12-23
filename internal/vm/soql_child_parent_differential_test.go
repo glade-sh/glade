@@ -21,12 +21,12 @@ Account explicitLookup = [SELECT Id,(SELECT Id, AccountId FROM Contacts)
                           FROM Account WHERE Id = :parent.Id];
 System.assertEquals(parent.Id, explicitLookup.Contacts[0].AccountId);
 Account defaultLookup = [SELECT Id,(SELECT Id FROM Contacts) FROM Account WHERE Id = :parent.Id];
-System.assertEquals(false, defaultLookup.Contacts[0].getPopulatedFieldsAsMap().containsKey('AccountId'));
+System.assertEquals(true, defaultLookup.Contacts[0].getPopulatedFieldsAsMap().containsKey('AccountId'));
 Account systemLookup = [SELECT Id,(SELECT Id FROM Contacts) FROM Account WHERE Id = :parent.Id WITH SYSTEM_MODE];
-System.assertEquals(false, systemLookup.Contacts[0].getPopulatedFieldsAsMap().containsKey('AccountId'));
+System.assertEquals(true, systemLookup.Contacts[0].getPopulatedFieldsAsMap().containsKey('AccountId'));
 Account childWindow = [SELECT Id,(SELECT Id FROM Contacts LIMIT 1)
                        FROM Account WHERE Id = :parent.Id WITH USER_MODE];
-System.assertEquals(false, childWindow.Contacts[0].getPopulatedFieldsAsMap().containsKey('AccountId'));
+System.assertEquals(true, childWindow.Contacts[0].getPopulatedFieldsAsMap().containsKey('AccountId'));
 `
 			switch api {
 			case "61.0":
@@ -139,7 +139,13 @@ Account selected = Database.query('SELECT Id,(SELECT Id FROM Opportunities) FROM
 Opportunity child = selected.Opportunities[0];
 System.assertEquals(parentId, child.getPopulatedFieldsAsMap().get('AccountId'));
 child.Name = 'Updated';
-update as user child;
+try {
+    update as user child;
+    System.assert(false, 'Expected the queried lookup to require edit access');
+} catch (DmlException e) {
+    System.assert(e.getMessage().contains('fields being inaccessible on Sobject Opportunity'), e.getMessage());
+}
+update child;
 System.assertEquals('Updated', [SELECT Name FROM Opportunity WHERE Id = :original.Id].Name);
 child.put('accountid', parentId);
 try {

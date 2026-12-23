@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+CapacityDynQueryIstest	55.0	istest	true	Passed	probe=Pass	55.0	n/a	n/a
+CapacityDynQueryIstest	56.0	istest	true	Passed	probe=Pass	56.0	n/a	n/a
+CapacityDynQueryIstest	58.0	istest	true	Passed	probe=Pass	58.0	n/a	n/a
+CapacityGetIstest	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: null, Actual: null	55.0	n/a	n/a
+CapacityGetIstest	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: null, Actual: null	56.0	n/a	n/a
+CapacityGetIstest	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: null, Actual: null	58.0	n/a	n/a
+CapacityDynQueryAnon	55.0	anonymous	True	True	OBS ok&#124;ok	n/a	n/a	0
+CapacityDynQueryAnon	56.0	anonymous	True	True	OBS ok&#124;ok	n/a	n/a	0
+CapacityDynQueryAnon	58.0	anonymous	True	True	OBS ok&#124;ok	n/a	n/a	0
+CapacityPutAnon	55.0	anonymous	True	True	OBS put=ok;get=null	n/a	n/a	0
+CapacityPutAnon	56.0	anonymous	True	True	OBS put=ok;get=null	n/a	n/a	0
+CapacityPutAnon	58.0	anonymous	True	True	OBS put=ok;get=null	n/a	n/a	0

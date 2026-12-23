@@ -1,0 +1,9 @@
+capture: sf apex run, 2026-12-22, one plain Developer scratch org, deleted after the run
+UpeHost.cls was deployed once, at API 50.0; every script ran at 50.0, 62.0 and 68.0 with identical answers
+org.tsv: the first compile problem of each script, as the org gives it; anonymous Apex reports one problem only
+rule: a missing method of a project class, a nested type or an interface is an error at the method name, after any receiver
+left out: scripts of the same run with a class declared in the script (b15 to b17: same rule, "from the type Loc"; the test does not prepare such classes), and with other rules, which
+  Glade reports otherwise or not at all (open, listed as a follow-up): h.stat() of a static method ("Static method cannot be referenced from a non static context: void UpeHost.stat()" at 2:3),
+  UpeHost.self() of an instance method ("Non static method cannot be referenced from a static context: UpeHost UpeHost.self()" at 1:9), h.one('a') with an argument of
+  the wrong type ("void one(String) from the type UpeHost" at 2:3, not at the start of the statement), and h.equals(1, 2)
+  ("Method does not exist or incorrect signature: void equals(Integer, Integer) from the type UpeHost" at 2:3)

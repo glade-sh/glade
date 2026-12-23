@@ -1,0 +1,6 @@
+id	route	source	apis
+scan_cleared_value	istest	scan_cleared_value.cls	62.0 67.0 68.0
+scan_cleared_pair	istest	scan_cleared_pair.cls	62.0 67.0 68.0
+scan_cleared_deep_clone	istest	scan_cleared_deep_clone.cls	62.0 67.0 68.0
+scan_cleared_catch_all	istest	scan_cleared_catch_all.cls	62.0 67.0 68.0
+scan_cleared_typed	istest	scan_cleared_typed.cls	62.0 67.0 68.0

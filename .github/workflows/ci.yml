@@ -1428,6 +1428,9 @@ jobs:
       GLADE_ROOT: ${{ github.workspace }}
       CGO_ENABLED: "1"
       CI_TEST_BIN_DIR: /tmp/glade-test-binaries
+      # The LWC browser tests wait for pages most of the time: their shards
+      # used a quarter of one CPU. The Visualforce tests keep one CPU busy.
+      CI_TEST_PROCESSES: "4"
       GOMAXPROCS: "2"
       CI_LWC_COMPILE_HISTORY_PATH: /tmp/glade-lwc-compile-duration-history/lwc-compile-duration-history.json
       CI_VISUALFORCE_HISTORY_PATH: /tmp/glade-visualforce-duration-history/visualforce-duration-history.json
@@ -1670,12 +1673,18 @@ jobs:
       CGO_ENABLED: "1"
       CI_TEST_BIN_DIR: /tmp/glade-test-binaries
       # Hosted ubuntu-24.04 runners for public repositories have four CPUs and
-      # 16 GB. Apex conformance tests run their API versions as parallel
-      # subtests capped at GOMAXPROCS; at two, those phases were 41% of each
-      # shard's wall time at 1.6x parallelism. Four lets three-version tests
-      # run together; the memory limit keeps the GC pacing below the runner.
-      GOMAXPROCS: "4"
-      GOMEMLIMIT: "12GiB"
+      # 16 GB. Most top-level Apex tests run one after another: with one
+      # process the shards kept 1.5 CPUs busy. Four processes share the tests
+      # of a shard out by their recorded durations. Each may use two CPUs,
+      # because parts of the product run in parallel only then. A process
+      # keeps something of every project its tests build. After a few hundred
+      # tests it collected garbage most of the time, so each takes 20 tests
+      # and the next process starts afresh.
+      CI_TEST_PROCESSES: "4"
+      CI_TESTS_PER_PROCESS: "20"
+      GOMAXPROCS: "2"
+      GOGC: "400"
+      GOMEMLIMIT: "3GiB"
       CI_APEXTEST_ARTIFACT_DIR: ci-artifacts/apextest-${{ matrix.shard }}
       CI_APEXTEST_SHARDS: "16"
       CI_APEXTEST_HISTORY_PATH: /tmp/glade-apextest-duration-history/apextest-duration-history.json
@@ -2138,9 +2147,9 @@ jobs:
     if: ${{ !cancelled() && needs.pr-select.result == 'success' && needs.history-input.result == 'success' && needs.test-binaries-apextest.result == 'success' && needs.test-binaries.result == 'success' && (github.event_name == 'pull_request' && !startsWith(github.head_ref, 'train/') && !startsWith(github.head_ref, 'release/')) }}
     needs: [pr-select, history-input, test-binaries-apextest, test-binaries]
     runs-on: ubuntu-24.04
-    # The Apex shards (0-11) need over an hour each: the suite measures about
-    # 47,000 s of shard time, and the run's job cap leaves room for 12 shards,
-    # not the full suite's 16.
+    # The Apex shards (0-11) needed over an hour each with one test process: the
+    # suite measured about 47,000 s of shard time, and the run's job cap leaves
+    # room for 12 shards, not the full suite's 16.
     timeout-minutes: ${{ matrix.shard < 12 && 120 || 45 }}
     strategy:
       fail-fast: false
@@ -2321,12 +2330,15 @@ jobs:
             chmod +x "$RUNNER_TEMP/pr-browser-bin/npm"
             echo "$RUNNER_TEMP/pr-browser-bin" >> "$GITHUB_PATH"
           fi
-      # The same CPU and memory limits as the full apextest job.
+      # The same processes and limits as the full apextest job, which says why.
       - name: Raise Go limits for Apex shards
         if: ${{ matrix.shard < 12 }}
         run: |
-          echo "GOMAXPROCS=4" >> "$GITHUB_ENV"
-          echo "GOMEMLIMIT=12GiB" >> "$GITHUB_ENV"
+          echo "CI_TEST_PROCESSES=4" >> "$GITHUB_ENV"
+          echo "CI_TESTS_PER_PROCESS=20" >> "$GITHUB_ENV"
+          echo "GOMAXPROCS=2" >> "$GITHUB_ENV"
+          echo "GOGC=400" >> "$GITHUB_ENV"
+          echo "GOMEMLIMIT=3GiB" >> "$GITHUB_ENV"
       - name: Build and run selected packages
         env:
           SHARD: ${{ matrix.shard }}

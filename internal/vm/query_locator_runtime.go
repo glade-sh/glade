@@ -151,6 +151,139 @@ func unresolvedCursorJSON(receiver Value) bool {
 	return hasToken && token.Kind == ValueString && !hasRecords
 }
 
+const (
+	cursorAggregateMessage = "Query contains aggregate expressions, these are not permitted in cursor queries"
+	cursorLockMessage      = "You cannot lock records with Cursor using FOR UPDATE"
+)
+
+// queryHandleReferenceError is the error that a locator or cursor reports
+// before it refuses the shape of the query. The order is: an unknown object, an
+// unknown name before WHERE, a removed access clause, ORDER BY or OFFSET with FOR
+// UPDATE, a filter that the field does not take, any other unknown name, an
+// unknown bind, and a clause next to an AccessLevel argument.
+//
+// NATIVE soql_handle_refusal_order/org.tsv anonymous 50.0-68.0
+func (vm *VM) queryHandleReferenceError(raw string, query soql.Query, accessLevel Value, expand func(string) (string, error)) error {
+	if vm.Org == nil {
+		return nil
+	}
+	var selection, reference error
+	objectKnown := false
+	vm.soqlNamesKnown(query, func(org storage.OrgState, name string, query soql.Query) error {
+		objectKnown = true
+		selection = soql.ValidateSelectionReferences(org, name, org.Objects[name].Definition, query, "")
+		reference = soql.ValidateReferences(org, org.Objects[name].Definition, query)
+		return nil
+	})
+	if !objectKnown {
+		return newExceptionError("QueryException", soql.MissingObjectMessage(query.Object))
+	}
+	if selection == nil {
+		if err := vm.validateSOQLSelection(query, true); err != nil {
+			return err
+		}
+	}
+	if reference != nil {
+		var named *soql.QueryError
+		if errors.As(reference, &named) && named.Message != "" {
+			return soqlQueryException(named, raw)
+		}
+		return nil
+	}
+	if expand != nil {
+		if _, err := expand(raw); err != nil {
+			var thrown *apexThrowError
+			if errors.As(err, &thrown) {
+				return err
+			}
+			return newExceptionError("QueryException", err.Error())
+		}
+	}
+	if !isDatabaseAccessLevelValue(accessLevel) {
+		return nil
+	}
+	return vm.accessLevelClauseConflict(query, databaseAccessLevelSecurityMode(accessLevel), true)
+}
+
+// queryHandleCountError refuses COUNT() in a locator or cursor. An unknown
+// object comes first. A cursor that runs in user mode, from a clause, an argument
+// or the default of its class, then reports only FOR UPDATE, and only for a query
+// without other clauses. Every other route reports a removed access clause, FOR
+// UPDATE and the errors of the filter.
+//
+// NATIVE soql_handle_refusal_order/org.tsv anonymous 50.0-68.0
+// NATIVE soql_handle_count_lock/org.tsv anonymous, istest 50.0-68.0
+func (vm *VM) queryHandleCountError(raw string, query soql.Query, accessLevel Value, expand func(string) (string, error), cursor bool) error {
+	if !vm.soqlNamesKnown(query, func(storage.OrgState, string, soql.Query) error { return nil }) {
+		return newExceptionError("QueryException", soql.MissingObjectMessage(query.Object))
+	}
+	locking := newExceptionError("QueryException", "Count queries cannot specify row locking")
+	if cursor && vm.cursorCountUserMode(query, accessLevel) {
+		plain := query.SecurityMode == "" && query.Where == nil && len(query.Order) == 0 && query.OrderBy == "" &&
+			!query.HasLimit && query.LimitBind == "" && !query.HasOffset && query.OffsetBind == ""
+		if query.ForUpdate && plain {
+			return locking
+		}
+		if !query.ForUpdate {
+			// The binds are read, and only an exception of a getter is reported: an
+			// unknown bind is not.
+			// NATIVE soql_handle_bind_reads/org.tsv cnt/cur, cntLock/cur istest 50.0-68.0
+			_, err := expand(raw)
+			var thrown *apexThrowError
+			if errors.As(err, &thrown) && exceptionQualifiedTypeName(thrown.value.Type) != "System.QueryException" {
+				return err
+			}
+		}
+		return newExceptionError("QueryException", "use countQuery() for [select count()...] queries")
+	}
+	if err := vm.soqlAccessModeError(query); err != nil {
+		return err
+	}
+	if query.ForUpdate {
+		return locking
+	}
+	return vm.scalarCountRouteError(raw, expand)
+}
+
+// cursorCountUserMode reports whether a COUNT() cursor runs in user mode. A
+// clause wins over the argument. Without both, saved code has the default of its
+// API version, and an anonymous block has none.
+func (vm *VM) cursorCountUserMode(query soql.Query, accessLevel Value) bool {
+	switch {
+	case strings.EqualFold(query.SecurityMode, "USER_MODE"):
+		return true
+	case strings.EqualFold(query.SecurityMode, "SYSTEM_MODE"):
+		return false
+	case isDatabaseAccessLevelValue(accessLevel):
+		return isUserModeAccessLevel(accessLevel)
+	}
+	return !vm.inAnonymousBlockSource() && vm.defaultAccessLevelMode() == "USER_MODE"
+}
+
+// cursorShapeError refuses COUNT(), aggregates, relationship subqueries and
+// FOR UPDATE in a cursor or pagination cursor.
+//
+// NATIVE soql_handle_refusal_order/org.tsv cur, pag anonymous 50.0-68.0
+func (vm *VM) cursorShapeError(raw string, query soql.Query, accessLevel Value, expand func(string) (string, error)) error {
+	message := ""
+	switch {
+	case query.Count:
+		return vm.queryHandleCountError(raw, query, accessLevel, expand, true)
+	case len(query.Aggregates) > 0 || len(query.GroupBy) > 0:
+		message = cursorAggregateMessage
+	case len(query.ChildQueries) > 0:
+		message = cursorChildProjectionMessage
+	case query.ForUpdate:
+		message = cursorLockMessage
+	default:
+		return nil
+	}
+	if err := vm.queryHandleReferenceError(raw, query, accessLevel, expand); err != nil {
+		return err
+	}
+	return newExceptionError("QueryException", message)
+}
+
 func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, cursor bool, result *Result) (Value, error) {
 	inlineQuery := vm.inlineQueryLocatorCall
 	vm.inlineQueryLocatorCall = false
@@ -181,7 +314,18 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 	emptyDateConstruction := false
 	expand := vm.expandSOQLBinds
 	if binds.Kind == ValueMap {
-		expand = func(raw string) (string, error) { return vm.expandSOQLBindsFromMap(raw, binds, "") }
+		userLocator := !cursor && isUserModeAccessLevel(accessLevel)
+		expand = func(raw string) (string, error) {
+			text, err := vm.expandSOQLBindsFromMap(raw, binds, "")
+			if err != nil && userLocator && strings.HasPrefix(batchErrorMessage(err), "Key '") {
+				// A user-mode locator then looks for the name in the Apex scope.
+				// NATIVE soql_handle_refusal_order/org.tsv locB_clause/childBind anonymous 50.0-68.0
+				if scopeErr := vm.userModeLocatorScopeBindError(raw); scopeErr != nil {
+					return text, scopeErr
+				}
+			}
+			return text, err
+		}
 	} else {
 		binds = typedMap("Map<String,Object>")
 	}
@@ -193,43 +337,50 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 	// Validate restrictions on query handles before the ordinary SOQL engine.
 	// Normal queries still support COUNT, aggregates, OFFSET and FOR UPDATE.
 	if parsed, err := vm.parseSOQLAt(query.Text); err == nil {
-		if parsed.Count {
-			if parsed.ForUpdate || !cursor && !mapBinds && accessLevel.Kind == ValueNull {
-				return Null, vm.scalarCountRouteError(query.Text, expand)
+		if cursor {
+			// V006/V008: relationship subqueries are rejected on cursor routes,
+			// including WithBinds. Locators retain their child projections.
+			if err := vm.cursorShapeError(query.Text, parsed, accessLevel, expand); err != nil {
+				return Null, err
 			}
-			return Null, newExceptionError("QueryException", "use countQuery() for [select count()...] queries")
 		}
-		if len(parsed.Aggregates) > 0 || len(parsed.GroupBy) > 0 {
-			if !cursor && !mapBinds && accessLevel.Kind == ValueNull {
+		if parsed.Count {
+			return Null, vm.queryHandleCountError(query.Text, parsed, accessLevel, expand, false)
+		}
+		aggregate := len(parsed.Aggregates) > 0 || len(parsed.GroupBy) > 0
+		if aggregate || parsed.ForUpdate {
+			// An inline query may still run: evaluate its binds once.
+			checkBinds := expand
+			if inlineQuery {
+				checkBinds = nil
+			}
+			if err := vm.queryHandleReferenceError(query.Text, parsed, accessLevel, checkBinds); err != nil {
+				return Null, err
+			}
+		}
+		if parsed.ForUpdate {
+			return Null, newExceptionError("QueryException", "You cannot lock records in Batch Apex using FOR UPDATE")
+		}
+		if aggregate {
+			if !mapBinds {
+				if err := vm.userModeAggregateLocatorDenial(parsed, accessLevel); err != nil {
+					return Null, err
+				}
+			}
+			if !mapBinds && accessLevel.Kind == ValueNull {
 				emptySumConstruction = vm.emptyReferenceSumLocatorConstruction(parsed) || vm.emptyReferenceSumCriteriaConstruction(parsed, query.Text)
 				if !emptySumConstruction {
 					emptyDateConstruction = vm.emptyReferenceDateAggregateLocatorConstruction(parsed, query.Text)
 				}
 			}
 			if !emptySumConstruction && !emptyDateConstruction {
-				if !cursor && !mapBinds && accessLevel.Kind == ValueNull {
+				if !mapBinds && accessLevel.Kind == ValueNull {
 					if err := vm.emptyReferenceSumMissingCriterion(parsed); err != nil {
 						return Null, err
 					}
 				}
-				message := "Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch"
-				if cursor {
-					message = "Query contains aggregate expressions, these are not permitted in cursor queries"
-				}
-				return Null, newExceptionError("QueryException", message)
+				return Null, newExceptionError("QueryException", "Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch")
 			}
-		}
-		if cursor && len(parsed.ChildQueries) > 0 {
-			// V006/V008: relationship subqueries are rejected on cursor routes,
-			// including WithBinds. Locators retain their child projections.
-			return Null, newExceptionError("QueryException", cursorChildProjectionMessage)
-		}
-		if parsed.ForUpdate {
-			message := "You cannot lock records in Batch Apex using FOR UPDATE"
-			if cursor {
-				message = "You cannot lock records with Cursor using FOR UPDATE"
-			}
-			return Null, newExceptionError("QueryException", message)
 		}
 		// The anonymous_system_mode captures cover explicit SYSTEM_MODE on
 		// UserRecordAccess cursor and locator routes from API 50 through 68.
@@ -264,7 +415,7 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 		return text, err
 	}
 	var querySource queryHandleSource
-	values, err := vm.executeSOQLRowsWithAccountingAndSource(query.Text, result, expandAtCreation, binds, mode, accessLevelPermissionSetID(accessLevel), accounting, &querySource)
+	values, err := vm.executeSOQLRowsWithSecurityDetails(query.Text, result, expandAtCreation, binds, mode, accessLevelPermissionSetID(accessLevel), accounting, &querySource, soqlExecutionOptions{accessLevelArgument: isDatabaseAccessLevelValue(accessLevel)})
 	if err != nil {
 		if mapBinds && !cursor && strings.EqualFold(mode, "USER_MODE") && vm.locatorScopeBindPrecedesDenial(err) {
 			if scopeErr := vm.userModeLocatorScopeBindError(query.Text); scopeErr != nil {
@@ -313,6 +464,26 @@ func (vm *VM) databaseQueryHandle(query Value, binds Value, accessLevel Value, c
 		return Null, err
 	}
 	return handle, nil
+}
+
+// A locator over an aggregate query in USER_MODE reports the fields the user
+// cannot read before the queryMore() restriction, with WITH USER_MODE in the
+// text and with AccessLevel.USER_MODE (user_mode_access_modes Ag7Loc and
+// Ag7LocA, APIs 50.0 to 68.0).
+func (vm *VM) userModeAggregateLocatorDenial(query soql.Query, accessLevel Value) error {
+	mode := query.SecurityMode
+	if mode == "" && isDatabaseAccessLevelValue(accessLevel) {
+		mode = databaseAccessLevelSecurityMode(accessLevel)
+	}
+	if !strings.EqualFold(mode, "USER_MODE") || accessLevelPermissionSetID(accessLevel) != "" || vm.Org == nil {
+		return nil
+	}
+	objectName, ok := vm.resolveObjectName(query.Object)
+	if !ok || !vm.currentUserObjectPermissionWithScope(objectName, "isAccessible", "") {
+		return nil
+	}
+	err, _ := vm.userModeAccessScanError(query, objectName, false)
+	return err
 }
 
 // This isolated precedence candidate validates one missing scalar string
@@ -584,6 +755,7 @@ func (vm *VM) emptyReferenceSumLocatorConstruction(query soql.Query) bool {
 // R131/R188-R193: positions retain the creation-time IDs, while each retrieval
 // reads current stored fields and omits deleted rows. Returned rows are private.
 func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, error) {
+	vm.heapQuerySequence++
 	page := List(append([]Value(nil), snapshots...)...)
 	page.Type = "List<SObject>"
 	querySource := vm.Org
@@ -719,8 +891,10 @@ func (vm *VM) callQueryLocatorIterator(receiver Value, method string, args []Val
 		if err := vm.incrementLimit("queryRows", len(page.List)); err != nil {
 			return Null, receiver, false, true, err
 		}
+		written := vm.heapBoundNativeWrite(&receiver)
 		receiver.Fields["__values"] = page
 		receiver.Fields["__loaded"] = Bool(true)
+		written()
 		mutated = true
 	}
 	value, updated, advanced, handled, err := callIteratorMember(receiver, method, args)

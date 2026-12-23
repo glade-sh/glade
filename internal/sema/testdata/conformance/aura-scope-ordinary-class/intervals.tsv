@@ -1,0 +1,3 @@
+behavior	predicate	first_api	last_api	expected	native_file	first_line	last_line
+aura_scope_version_message	public top-level non-test class / public static parameterless String method / @AuraEnabled(cacheable=true scope='global')	50.0	54.0	Annotation property, scope on AuraEnabled, must be in version 55 or higher	org.tsv	2	6
+aura_scope_accepted	same class and method	55.0	68.0	compiled	org.tsv	7	20

@@ -38,7 +38,8 @@ func (vm *VM) hierarchyCustomSettingQueryDenied(objectName, permissionSetID stri
 	}
 	profileID := stringField(user, "ProfileId")
 	profileSetID := vm.profileOwnedPermissionSetID(profileID)
-	if vm.customSettingManagementPermission(user, profileSetID) || userHasPermission(user, "ViewAllCustomSettings") {
+	if vm.customSettingManagementPermission(user, profileSetID) || userHasPermission(user, "ViewAllCustomSettings") ||
+		vm.customEntityGranted(user, objectName) {
 		return false
 	}
 	parents := append([]string{profileID, profileSetID}, vm.assignedPermissionSetIDs(stringField(user, "Id"))...)

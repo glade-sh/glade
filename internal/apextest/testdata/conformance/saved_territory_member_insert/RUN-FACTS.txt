@@ -1,0 +1,15 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest methods, default list insert
+The supplied Salesforce results contain no capture timestamp.
+
+Each probe inserts operating hours and a territory with IsActive unset.
+It asserts INVALID_FIELD on the member insert. A pass confirms that status.
+The three failed assertions record FIELD_INTEGRITY_EXCEPTION for a member
+with an out-of-range EffectiveEndDate.
+
+The classes run without sharing except for MemberWithSharing. At API 68,
+MemberFromTrigger leaves the territory for the before-insert trigger to
+assign. MemberViaOlderClass calls the API 62 relay, which calls back into
+the API 68 test class. The supporting components retain their own metadata.

@@ -1,0 +1,4 @@
+{
+  "name": "QCS_positions_cast",
+  "class": "@IsTest private class QCS_positions_cast {\n    @IsTest static void run() {\n        Object o = new QcsFlat.Pn();\n        QcsFlat.Pn f = (qcsAbsentNs.QcsFlat.Pn) o;\n        System.assertNotEquals(null, f);\n    }\n}\n"
+}

@@ -189,7 +189,7 @@ func TestFrontendSnapshotDependencyViewsAndOptionalMetadata(t *testing.T) {
 	p := project.Project{Root: root, SourceAPIVersion: "67.0", ManagedPackageDependencies: []project.ManagedPackageDependency{{Namespace: "first", SourceRoot: root, Status: "loaded", Project: &dependency}, {Namespace: "second", SourceRoot: root, Status: "loaded", Project: &dependency}}, PackageShims: []project.PackageShim{{Namespace: "shim", SourceRoot: shimRoot, Status: "loaded", Project: &shim}}}
 	no := false
 	zero := 0
-	s := schema.Schema{Objects: []schema.Object{{Name: "Owned__c", GeneratedHistoryParent: "Parent__c", Triggerable: &no, Fields: []schema.Field{{Name: "Lookup__c", File: "owned.field-meta.xml", ChildRelationshipNameInferred: true, RelationshipOrder: &zero, Updateable: &no}}}}}
+	s := schema.Schema{Objects: []schema.Object{{Name: "Owned__c", GeneratedHistoryParent: "Parent__c", GeneratedFeedParent: "Parent__c", Triggerable: &no, Fields: []schema.Field{{Name: "Lookup__c", File: "owned.field-meta.xml", ChildRelationshipNameInferred: true, RelationshipOrder: &zero, Updateable: &no}}}}}
 	index, artifacts := BuildWithArtifacts(p, s)
 	base := int64(0)
 	index.Types[0].ConstructorsAuthoritative = true

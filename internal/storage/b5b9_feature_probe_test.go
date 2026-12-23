@@ -7,7 +7,8 @@ import (
 	"testing"
 )
 
-// Membership only: native positive and negative rows from two fresh profiles.
+// The Commerce catalog is unversioned. Compare it with the original Commerce
+// snapshots and replay all versioned field maps in TestB5B9CommerceNative.
 func TestB5B9FeatureFieldProbe(t *testing.T) {
 	f, err := os.Open("../apextest/testdata/conformance/standard_describe_profiles/b5b9_probe/org.tsv")
 	if err != nil {
@@ -21,7 +22,7 @@ func TestB5B9FeatureFieldProbe(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range rows[1:] {
-		if row[2] != "anonymous" || (row[4] != "true" && row[4] != "false") {
+		if (row[1] == "commerce" && row[0] != "62.0" && row[0] != "67.0") || row[2] != "anonymous" || (row[4] != "true" && row[4] != "false") {
 			continue
 		}
 		parts := strings.Split(row[3], ".")

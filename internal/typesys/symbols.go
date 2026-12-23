@@ -3,11 +3,13 @@ package typesys
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -46,7 +48,13 @@ type Index struct {
 	// Subset marks an index a caller derived by dropping parts of the project
 	// (for example the compile gate's dependency-scoped rerun). It is not the
 	// complete compilation of the project and must not stand in for one.
-	Subset             bool `json:"-"`
+	Subset bool `json:"-"`
+	// CustomSchemaClosed says the target org has no custom object or field
+	// but those in Objects, so any other custom name is a missing component.
+	CustomSchemaClosed bool `json:"customSchemaClosed,omitempty"` // precheck:allow no gob-encoded cache entry holds an Index
+	// RejectedComponents names the objects and fields the project declares and
+	// the target org refuses. Objects no longer lists them.
+	RejectedComponents []string `json:"rejectedComponents,omitempty"` // precheck:allow no gob-encoded cache entry holds an Index
 	projectIdentity    string
 	sourceDigests      *SourceDigestSet
 	*SourceCapture     `json:"-"`
@@ -327,7 +335,10 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 			NativeMessage: rejection.Message,
 		})
 	}
+	deployed := p
 	for _, rejection := range project.FlowVersionRejectionsFromShapes(p, flowShapes) {
+		// A refused flow has no Interview type (flow_api_version/deploy.tsv, EUse).
+		deployed.FlowFiles = slices.DeleteFunc(slices.Clone(deployed.FlowFiles), func(file string) bool { return file == rejection.File })
 		item := diagnostic.Diagnostic{
 			Severity:      diagnostic.Error,
 			Code:          rejection.Code,
@@ -348,9 +359,9 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 			Message:  rejection.Message,
 		})
 	}
-	appendFlowInterviewSymbols(&idx, p, "", false)
+	appendFlowInterviewSymbols(&idx, deployed, "", false)
 	if p.Namespace != "" {
-		appendFlowInterviewSymbols(&idx, p, p.Namespace, false)
+		appendFlowInterviewSymbols(&idx, deployed, p.Namespace, false)
 	}
 	appendDataWeaveScriptResourceSymbols(&idx, p, false, "")
 	appendSlackResourceSymbols(&idx, p)
@@ -666,6 +677,7 @@ func setApexMetadataCaptureHookForTesting(hook func(string)) func() {
 }
 
 type apexSourceVersions struct {
+	metadata                          []byte
 	effective, requested, floorNotice string
 	diagnostic                        *string
 }
@@ -676,7 +688,7 @@ type apexSourceVersions struct {
 func captureApexMetadataInput(read func(string) ([]byte, error), path, fallback string) (ApexMetadataInput, apexSourceVersions) {
 	data, err := read(path + "-meta.xml") // #nosec G304 -- fixed metadata companion for an indexed Apex source.
 	input := ApexMetadataInput{}
-	versions := apexSourceVersions{effective: fallback}
+	versions := apexSourceVersions{effective: fallback, metadata: data}
 	if err == nil {
 		input = capturePresentApexMetadata(data)
 		if input.SavedAPIVersion != "" {
@@ -826,6 +838,20 @@ func projectSymbolFileFromPath(read func(string) ([]byte, error), pinned bool, p
 	if hasBlockingParserDiagnostic(file.Diagnostics) {
 		return out
 	}
+	// orchestration_start_observations/org.tsv:5-19 submitted statements
+	// as saved classes. Only the ApexClass route rejected the first token.
+	// Use the same sidecar snapshot as the version check.
+	if len(file.Declarations) == 0 && len(file.Diagnostics) == 0 && !dependency && namespace == "" {
+		api, _ := apexversion.Major(metadata.SavedAPIVersion)
+		var class struct {
+			XMLName xml.Name `xml:"ApexClass"`
+		}
+		if (api == 62 || api == 67 || api == 68) && xml.Unmarshal(versions.metadata, &class) == nil {
+			if d := apexast.MissingDeclarationDiagnostic(path, normalized); d != nil {
+				out.Diagnostics = append(out.Diagnostics, *d)
+			}
+		}
+	}
 	for _, decl := range file.Declarations {
 		switch decl.Kind {
 		case apexast.DeclarationClass, apexast.DeclarationInterface, apexast.DeclarationEnum:
@@ -916,6 +942,11 @@ func namespaceDependencySchema(in schema.Schema, namespace string) schema.Schema
 	out.Objects = make([]schema.Object, len(in.Objects))
 	for i, object := range in.Objects {
 		object.Name = namespaceAPIName(namespace, object.Name)
+		// A feed type follows its object into the namespace.
+		if object.GeneratedFeedParent != "" && !hasNamespaceToken(object.Name) {
+			object.Name = namespace + "__" + object.Name
+			object.GeneratedFeedParent = namespaceAPIName(namespace, object.GeneratedFeedParent)
+		}
 		for j, field := range object.Fields {
 			field.Name = namespaceAPIName(namespace, field.Name)
 			for k, referenceTo := range field.ReferenceTo {

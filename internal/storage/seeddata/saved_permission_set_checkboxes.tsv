@@ -75,6 +75,7 @@ PermissionsCanSendInitialSMSToIndividual	62	68	1
 PermissionsCanUpdateEmailMessage	58	68	1
 PermissionsCanUseNewDashboardBuilder	50	68	1
 PermissionsCanVerifyComment	50	68	1
+PermissionsCanViewDataCloudQueryPlans	68	68	1
 PermissionsCaptureAndReversePayments	58	68	1
 PermissionsCdcReportingCreateReports	58	68	1
 PermissionsCdcReportingManageFolders	58	68	1
@@ -181,6 +182,7 @@ PermissionsHasUnlimitedNBAExecutions	50	68	1
 PermissionsHeadlessCMSAccess	50	68	1
 PermissionsHeadlessPlatformInteractions	68	68	1
 PermissionsHeadlessPublishNudges	61	68	1
+PermissionsHeadlessToolkitAccess	68	68	1
 PermissionsHideReadByList	50	68	1
 PermissionsIdentityConnect	50	68	1
 PermissionsIdentityEnabled	50	68	1
@@ -207,6 +209,7 @@ PermissionsMCPMetadataApi	64	68	1
 PermissionsMakePayments	58	68	1
 PermissionsManageAccessPolicies	61	68	1
 PermissionsManageAgentforceServiceAgent	62	68	1
+PermissionsManageAgenticIdentity	68	68	1
 PermissionsManageAnalyticSnapshots	50	68	1
 PermissionsManageApiNamedQueries	64	68	1
 PermissionsManageAuthProviders	50	68	1
@@ -333,6 +336,8 @@ PermissionsRebookWithAgentforceFromDispatchConsole	64	68	1
 PermissionsRefundPayments	58	68	1
 PermissionsRemoveDirectMessageMembers	50	68	1
 PermissionsResetPasswords	50	68	1
+PermissionsRevAgenticApiAccess	68	68	1
+PermissionsRevAgenticApiAdminAccess	68	68	1
 PermissionsRunFlow	50	68	1
 PermissionsRunGlobalOptimization	67	68	1
 PermissionsRunInDayOptimization	67	68	1
@@ -353,7 +358,6 @@ PermissionsSetAdvancedOptimizationFilters	67	68	1
 PermissionsShareInternalArticles	50	68	1
 PermissionsShowCompanyNameAsUserBadge	50	68	1
 PermissionsShowExplanationsForCandidateResults	66	68	1
-PermissionsShowPlannedRoute	66	68	1
 PermissionsShowPreWorkBriefGA	60	68	1
 PermissionsSimpleCsvDataImportUser	60	68	1
 PermissionsSkipIdentityConfirmation	50	68	1
@@ -400,6 +404,7 @@ PermissionsUserCanDeployStore	64	68	1
 PermissionsUserHasALMSimpleDeployAccess	50	68	1
 PermissionsUserInteractionInsights	65	68	1
 PermissionsViewAccessPolicies	62	68	1
+PermissionsViewAgentObservability	68	68	1
 PermissionsViewAllActivities	50	68	1
 PermissionsViewAllCustomSettings	50	68	1
 PermissionsViewAllData	50	68	1

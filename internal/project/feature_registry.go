@@ -247,6 +247,14 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		},
 	},
 	{
+		Name: "OrdersEnabled",
+		Consumers: []FeatureConsumer{
+			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
+			{"vm", "internal/vm/describe_runtime.go"},
+			{"project", "internal/project/project.go"},
+		},
+	},
+	{
 		Name: "EnhancedCommerceOrders",
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
@@ -294,6 +302,13 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		},
 	},
 	{
+		Name: "WorkCapacity",
+		Consumers: []FeatureConsumer{
+			{"vm", "internal/vm/saved_work_capacity_fault.go"},
+			{"dml", "internal/dml/saved_capacity_insert.go"},
+		},
+	},
+	{
 		Name: "SocialCustomerService",
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
@@ -304,7 +319,7 @@ var scratchFeatureRegistry = []ScratchFeatureDescriptor{
 		Consumers: []FeatureConsumer{
 			{"storage-policy-data", "internal/storage/standard_field_policy.json"},
 			{"project", "internal/project/project.go"},
-			{"dml", "internal/dml/validation.go"},
+			{"dml", "internal/dml/related_record_validation.go"},
 		},
 	},
 	{

@@ -1,0 +1,14 @@
+capture: three capreq runs of the denied child lookup campaign (child GROUP BY and child FOR UPDATE in Database.query)
+runs: cl4-child-clause-route 2026-12-19T04:17:18Z..04:19:37Z (org.tsv:2-4); cl5-child-clause-overload 2026-12-19T06:18:54Z..06:20:49Z (org.tsv:5-7); cl6-child-clause-api 2026-12-19T06:36:57Z..06:38:22Z (org.tsv:8-10)
+rows: 9
+apis: 50.0 55.0 61.0 62.0 67.0 68.0 (per case in cases.tsv)
+routes: istest
+cases: 3 (cl4-child-clause-route, cl5-child-clause-overload, cl6-child-clause-api)
+sf: @salesforce/cli/2.160.6
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run; one org per run)
+mode: live
+run mode: phase; every class and the trigger CLSignalProbeTrigger were deployed at the row API (class_api = ApexClass.ApiVersion, trigger_api = ApexTrigger.ApiVersion as reported by the org)
+source: project/force-app (probe classes, CL4ClauseUtil, CLProbeUtil, trigger CLSignalProbeTrigger with the groupby and forupdate kinds, objects CLParent__c, CLChild__c, CLAcctChild__c, CLSignal__c, permission sets CLReader, CLLookupReader, CLSignalWriter); the three runs deployed identical shared metadata
+probe contract: each method builds "<exception type>: <message before ' in FROM' or ' in generated SOQL'> | <getInaccessibleFields()>" and asserts the value Glade returned at the time of the request; Pass means Salesforce returned that value; Fail records the native value after "Actual: "
+running users: Minimum Access - Salesforce users inside System.runAs; reader() has CLReader (object read, no field permission on CLChild__c.Parent__c); lookupReader() adds CLLookupReader (the lookup is readable)
+residue rows: n/a=9

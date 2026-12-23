@@ -145,6 +145,9 @@ func TestStaticInitializerBucketsNamespacedEntityDefinitionRelationships(t *test
 				"force-app/main/default/objects/Grouped__mdt/fields/Field__c.field-meta.xml":  `<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Field__c</fullName><label>Field</label><type>MetadataRelationship</type><referenceTo>FieldDefinition</referenceTo><relationshipLabel>Fields</relationshipLabel><relationshipName>Field</relationshipName><metadataRelationshipControllingField>Grouped__mdt.Object__c</metadataRelationshipControllingField></CustomField>` + "\n",
 				"force-app/main/default/objects/Grouped__mdt/fields/Status__c.field-meta.xml": text("Status__c"),
 				"force-app/main/default/customMetadata/Grouped.Open.md-meta.xml":              rec("Delivery__c", "Status__c", "Open"),
+				// The API 67 query runs in user mode, which hides a record that points to
+				// a field the user cannot read.
+				"force-app/main/default/permissionsets/Delivery.permissionset-meta.xml": `<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata"><label>Delivery</label><objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>true</modifyAllRecords><object>Delivery__c</object><viewAllRecords>true</viewAllRecords></objectPermissions><fieldPermissions><editable>true</editable><field>Delivery__c.Status__c</field><readable>true</readable></fieldPermissions></PermissionSet>` + "\n",
 				"force-app/main/default/classes/Loader.cls": `public class Loader {
  public Map<String, List<String>> get(String objectName, String fieldName) {
   Map<String, List<String>> out = new Map<String, List<String>>();
@@ -173,6 +176,7 @@ private class SvcNsTest {
 			for path, content := range files {
 				writeFile(t, filepath.Join(root, path), content)
 			}
+			writeCapturedAssignments(t, root, "Delivery")
 			run := Run(loadTestIndex(t, root), Options{NoDiskCache: true})
 			data, _ := json.Marshal(run)
 			if got := run.Summary(); got.Total != 1 || got.Passed != 1 || got.Errors != 0 {

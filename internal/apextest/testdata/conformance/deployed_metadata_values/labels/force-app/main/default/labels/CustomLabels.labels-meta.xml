@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels><fullName>Zeta</fullName><language>en_US</language><protected>false</protected><value>v</value></labels>
+    <labels><fullName>alpha</fullName><language>en_US</language><protected>false</protected><value>v</value></labels>
+    <labels><fullName>Beta</fullName><language>en_US</language><protected>false</protected><value>v</value><shortDescription>s</shortDescription></labels>
+    <labels><categories>x,y</categories><fullName>beta2</fullName><language>en_US</language><protected>false</protected><value>v</value></labels>
+    <!-- a note -->
+    <labels><fullName>B_c</fullName><language>en_US</language><protected>false</protected><value>v</value></labels>
+    <labels><value>v</value><protected>false</protected><language>en_US</language><fullName>Ba</fullName></labels>
+    <labels><fullName>B1</fullName><language>en_US</language><protected>false</protected><value>v</value></labels>
+</CustomLabels>

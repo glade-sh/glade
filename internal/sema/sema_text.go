@@ -82,7 +82,16 @@ func statementOrBlockBoundsAfter(body string, pos int) (int, int) {
 		case ';':
 			return i, i
 		}
-		end := semaStatementEnd(body, i)
+		end := i
+		for end < len(body) && semaIdentifierByte(body[end]) {
+			end++
+		}
+		switch strings.ToLower(body[i:end]) {
+		case "for", "while", "if", "do", "try", "switch":
+			// Such a statement ends with its own block, not at a semicolon.
+			return i, semaControlledEnd(body, i, len(body), newSemaCodeSpans(body))
+		}
+		end = semaStatementEnd(body, i)
 		if end < i {
 			return i, i
 		}

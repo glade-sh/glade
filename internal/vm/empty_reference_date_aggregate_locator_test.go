@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -50,6 +51,8 @@ func TestEmptyReferenceDateAggregateLocatorInputShape(t *testing.T) {
 
 // These retain local scope and validator boundaries, without claiming native
 // acceptance for an aggregate constructor or changing its error precedence.
+// Errors of the query, and FOR UPDATE, come before the aggregate refusal.
+// NATIVE internal/apextest/testdata/conformance/soql_handle_refusal_order/org.tsv locN_shape, locN_clause anonymous 50.0-68.0
 func TestEmptyReferenceDateAggregateLocatorControls(t *testing.T) {
 	const aggregateError = "Aggregate query does not support queryMore(), use LIMIT to restrict the results to a single batch"
 	for _, api := range []string{"62.0", "67.0", "68.0"} {
@@ -69,11 +72,11 @@ func TestEmptyReferenceDateAggregateLocatorControls(t *testing.T) {
 				{"dateOtherDate", "MAX(CloseDate)", "LastActivityDate < TODAY", "", "", ""},
 				{"unparenthesized", "MAX(CloseDate)", "CloseDate < TODAY", "", "", ""},
 				{"groupId", "MAX(CloseDate)", "CloseDate < TODAY", "", "", ""},
-				{"dateMissing", "MAX(CloseDate)", "MissingDate < TODAY", "", "", ""},
+				{"dateMissing", "MAX(CloseDate)", "MissingDate < TODAY", "", "", soql.MissingColumnMessage("MissingDate", "Opportunity")},
 				{"dateString", "MAX(CloseDate)", "CloseDate < 'invalid'", "", "", ""},
-				{"numberString", "COUNT(CloseDate)", "Amount < 'invalid'", "", "", ""},
+				{"numberString", "COUNT(CloseDate)", "Amount < 'invalid'", "", "", "value of filter criterion for field 'Amount' must be of type double and should not be enclosed in quotes"},
 				{"numberOperator", "COUNT(CloseDate)", "Amount >= 200", "", "", ""},
-				{"numberMissing", "COUNT(CloseDate)", "MissingNumber < 200", "", "", ""},
+				{"numberMissing", "COUNT(CloseDate)", "MissingNumber < 200", "", "", soql.MissingColumnMessage("MissingNumber", "Opportunity")},
 				{"orReversed", "MAX(CloseDate)", "Amount > 100 OR CloseDate < TODAY", "", "", ""},
 				{"orWrongOperator", "MAX(CloseDate)", "CloseDate < TODAY OR Amount < 100", "", "", ""},
 				{"andNested", "MAX(CloseDate)", "CloseDate < TODAY AND Amount > 100", "", "", ""},
@@ -82,7 +85,7 @@ func TestEmptyReferenceDateAggregateLocatorControls(t *testing.T) {
 				{"multipleAggregates", "MAX(CloseDate),COUNT(CloseDate)", "CloseDate < TODAY", "", "", ""},
 				{"ordered", "MAX(CloseDate)", "CloseDate < TODAY", " ORDER BY AccountId", "", ""},
 				{"limited", "MAX(CloseDate)", "CloseDate < TODAY", " LIMIT 10", "", ""},
-				{"forUpdate", "MAX(CloseDate)", "CloseDate < TODAY", " FOR UPDATE", "", ""},
+				{"forUpdate", "MAX(CloseDate)", "CloseDate < TODAY", " FOR UPDATE", "", "You cannot lock records in Batch Apex using FOR UPDATE"},
 				{"cursor", "MAX(CloseDate)", "CloseDate < TODAY", "", "Database.getCursor(text)", "Query contains aggregate expressions, these are not permitted in cursor queries"},
 				{"access", "MAX(CloseDate)", "CloseDate < TODAY", "", "Database.getQueryLocator(text,AccessLevel.SYSTEM_MODE)", ""},
 				{"mapBinds", "MAX(CloseDate)", "CloseDate < TODAY", "", "Database.getQueryLocatorWithBinds(text,new Map<String,Object>{'parents'=>parents},AccessLevel.SYSTEM_MODE)", ""},
@@ -160,11 +163,20 @@ func TestEmptyReferenceDateAggregateLocatorBindControls(t *testing.T) {
 					machine.currentMethod = Method{ClassName: class.Name, IsStatic: source == "static"}
 				}
 				_, err := machine.databaseQueryHandle(String(dateAggregateLocatorQuery(tc.aggregate, tc.criterion)), Null, Null, false, &Result{})
-				assertEmptyReferenceSumBindingScopeRejection(t, err)
+				if source == "closed" {
+					const message = "Variable does not exist: parents"
+					if err == nil || exceptionQualifiedTypeName(batchErrorExceptionType(err)) != "System.QueryException" || batchErrorMessage(err) != message {
+						t.Fatalf("closed source: %v", err)
+					}
+				} else {
+					assertEmptyReferenceSumBindingScopeRejection(t, err)
+				}
 				if source == "getter" {
+					// Salesforce reads the bind before it refuses the query.
+					// NATIVE internal/apextest/testdata/conformance/soql_handle_bind_reads/org.tsv ev agg/locN istest 50.0-68.0
 					calls, err := machine.lookup("AggregateBindSource.calls")
-					if err != nil || calls.Int != 0 {
-						t.Fatalf("getter evaluated: %v, %v", calls, err)
+					if err != nil || calls.Int == 0 {
+						t.Fatalf("getter not evaluated: %v, %v", calls, err)
 					}
 				}
 			})

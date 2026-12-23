@@ -1,0 +1,1 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Motto__c</fullName><label>Motto</label><type>Text</type><length>20</length><defaultValue>"x"</defaultValue></CustomField>

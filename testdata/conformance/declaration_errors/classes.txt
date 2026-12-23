@@ -1,0 +1,472 @@
+=== f1-ident FiBadErr__A
+public class FiBadErr__A {
+    Integer v__v;
+    public FiBadErr__A(Integer a__a) { this.v__v = nope; }
+    public static void run() { Integer l__l = 1; String s = 5; Missing m; }
+    public class In__Side {}
+}
+=== f1-ident FiBadTrail_
+public class FiBadTrail_ { public void run() { Integer x = nope; } }
+=== f1-ident FiBad__A
+public class FiBad__A {
+    Integer v;
+    public FiBad__A(Integer v) { this.v = v; }
+    public FiBad__A() { this(1); }
+    public static FiBad__A make() { return new FiBad__A(2); }
+}
+=== f1-ident FiBad__E
+public enum FiBad__E { ONE__A, TWO }
+=== f1-ident FiBad__I
+public interface FiBad__I { void go__go(); }
+=== f1-ident FiBad__T
+@IsTest private class FiBad__T { @IsTest static void t__t() { System.assertEquals(1, FiOk.one()); } }
+=== f1-ident FiCallOnly
+public class FiCallOnly { public static void run() { FiBad__A.make(); } }
+=== f1-ident FiCtorName
+public class FiCtorName { public Integer x; public Fi__Other() { x = 1; } }
+=== f1-ident FiDigit
+public class FiDigit {
+    public Integer a1_2 = 1;
+    public Integer a_1_b = 1;
+    public Integer x1__2 = 1;
+    public Integer A_ = 1;
+}
+=== f1-ident FiField
+public class FiField {
+    public Integer _lead;
+    public static Integer dbl__name = 2;
+    public Integer trail_ { get; set; }
+    public String both__a, both__b;
+    public Integer run() { return _lead + dbl__name + this.trail_; }
+}
+=== f1-ident FiInner
+public class FiInner {
+    public class In__Class { public Integer v; public In__Class() {} public In__Class(Integer a) { this.v = a; } }
+    public interface In__Face { void go(); }
+    public enum In__Enum { ONE, TWO }
+    public enum Fine { ONE__A, _TWO, THREE_ }
+    public class Trail_ extends Exception {}
+    public static void run() {
+        In__Class c = new In__Class(1);
+        In__Enum e = In__Enum.ONE;
+        Fine f = Fine.ONE__A;
+        Integer x = c.v;
+    }
+}
+=== f1-ident FiKeep
+public class FiKeep {
+    public static void run() {
+        Integer a__a = 1;
+        String s = 5;
+        Missing m = null;
+        a__a.nothing();
+        undefinedThing();
+    }
+}
+=== f1-ident FiLocal
+public class FiLocal {
+    public static Integer run() {
+        Integer _lead = 1;
+        Integer __dbl = 2;
+        Integer trail_ = 3;
+        Integer mid__dle = 4;
+        Integer fine_name = 5;
+        Integer dol$lar = 6;
+        _lead = 7;
+        Integer other = trail_ + mid__dle + __dbl;
+        return other + fine_name;
+    }
+}
+=== f1-ident FiLocalMulti
+public class FiLocalMulti {
+    public static void run() {
+        Integer a__a = 1, b__b = 2, ok = 3;
+        Integer same__one = 1;
+        String same__one = 'x';
+        Integer typed__one = 'wrong';
+    }
+}
+=== f1-ident FiLong
+public class FiLong {
+    public Integer xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx;
+    public Integer xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx;
+    public void run() { Integer yxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx = 1; }
+}
+=== f1-ident FiLoop
+public class FiLoop {
+    public static void run() {
+        for (Integer i__i = 0; i__i < 2; i__i++) { Integer x = i__i; }
+        for (String s__s : new List<String>{ 'a' }) { String t = s__s; }
+        for (Account a__a : [SELECT Id FROM Account]) { Id i = a__a.Id; }
+        try { Integer z = 1; } catch (Exception e__e) { String m = e__e.getMessage(); }
+        while (true) { Integer w__w = 1; }
+    }
+}
+=== f1-ident FiMethod
+public class FiMethod {
+    public static Integer do__it() { return 1; }
+    public Integer _lead(Integer arg__one, String arg_) { return arg__one; }
+    public void trail_() { do__it(); this._lead(1, 'x'); Integer x = zz; }
+}
+=== f1-ident FiOk
+public class FiOk { public static Integer one() { return 1; } }
+=== f1-ident FiSameLine
+public class FiSameLine { public Integer a__a; public Integer b__b(Integer c__c) { Integer d__d = c__c; return d__d; } public Integer zz = nope; }
+=== f1-ident FiUseBad
+public class FiUseBad {
+    FiBad__A held;
+    public static void run() { FiBad__A a = new FiBad__A(1); FiBad__A.make(); FiBad__E e = FiBad__E.TWO; Object o = new FiBadTrail_(); }
+}
+=== f1-ident FiUseBadImpl
+public class FiUseBadImpl implements FiBad__I { public void go__go() {} }
+=== f1-ident FiUseInner
+public class FiUseInner {
+    public static void run() {
+        FiInner.In__Class c = new FiInner.In__Class(1);
+        FiInner.run();
+    }
+}
+=== f1-ident FiUseOk
+public class FiUseOk {
+    public static void run() { Integer x = FiField.dbl__name; FiMethod.do__it(); }
+}
+=== f1-ident FiBad__Trg.trigger
+trigger FiBad__Trg on Account (before insert) { Integer a__a = 1; String s = 5; }
+=== f1-ident FiTrg.trigger
+trigger FiTrg on Account (before insert) { Integer a__a = 1; for (Account r__r : Trigger.new) { r__r.Name = 'x'; } }
+=== f1-member FoBase
+public abstract class FoBase {
+    public abstract String value();
+    public virtual Integer count(Integer a) { return a; }
+    protected virtual void hidden() {}
+    public String fixed() { return ''; }
+    public virtual Map<String, List<Integer>> many() { return null; }
+    public static Integer stat() { return 1; }
+}
+=== f1-member FoClash1
+public abstract class FoClash1 extends FoBase { public abstract override Integer value(); }
+=== f1-member FoClash2
+public abstract class FoClash2 extends FoBase {
+    public override Integer value() { return 1; }
+    public override String count(Integer a) { return ''; }
+    public override List<Integer> many() { return null; }
+}
+=== f1-member FoClash3
+public class FoClash3 implements FoFace { public Integer label(Integer a) { return 1; } public String act() { return ''; } }
+=== f1-member FoClash4
+public abstract class FoClash4 extends FoBase { public Integer value() { return 1; } public String count(Integer a) { return ''; } }
+=== f1-member FoDup
+public class FoDup { public void a() {} public Integer a() { return 1; } public Integer f; public String f; public FoDup() {} public FoDup() {} }
+=== f1-member FoFace
+public interface FoFace { String label(Integer a); void act(); }
+=== f1-member FoFixed1
+public abstract class FoFixed1 extends FoBase { public override String fixed() { return ''; } }
+=== f1-member FoFixed2
+public abstract class FoFixed2 extends FoBase { public String fixed() { return ''; } }
+=== f1-member FoInner
+public class FoInner {
+    public virtual class B { public virtual void a() {} public virtual Integer b() { return 1; } }
+    public class C extends B { public void a() {} public override String b() { return ''; } public override void c() {} }
+}
+=== f1-member FoMissing1
+public class FoMissing1 extends FoBase { public Integer x; }
+=== f1-member FoMissing2
+public class FoMissing2 implements FoFace { public String label(String a) { return ''; } }
+=== f1-member FoMust1
+public abstract class FoMust1 extends FoBase { public abstract String value(); }
+=== f1-member FoMust2
+public abstract class FoMust2 extends FoBase {
+    public String value() { return ''; }
+    public virtual Integer count(Integer b) { return 1; }
+    protected void hidden() {}
+    public Map<String, List<Integer>> many() { return null; }
+}
+=== f1-member FoNone1
+public abstract class FoNone1 extends FoBase { public abstract override String missing(); }
+=== f1-member FoNone2
+public abstract class FoNone2 extends FoBase {
+    public override String missing() { return ''; }
+    public override Integer count(String a) { return 1; }
+    override public Map<String, List<Integer>> lots(Integer a, List<String> b) { return null; }
+    @TestVisible private override void gone() {}
+    public
+        override
+        Integer
+        spread(
+            Integer a) { return 1; }
+}
+=== f1-member FoNone3
+public class FoNone3 { public override String missing() { return ''; } public override String toString() { return ''; } public override Integer hashCode() { return 1; } }
+=== f1-member FoNone4
+public class FoNone4 implements FoFace { public override String label(Integer a) { return ''; } public override void act() {} public override void extra() {} }
+=== f1-member FoOk
+public class FoOk { public static Integer one() { return 1; } }
+=== f1-member FoStat1
+public abstract class FoStat1 extends FoBase { public static Integer stat() { return 2; } public static override Integer count(Integer a) { return 1; } }
+=== f1-member FoVis1
+public abstract class FoVis1 extends FoBase { protected override Integer count(Integer a) { return 1; } private override void hidden() {} }
+=== f1-member FsDecl
+public class FsDecl { public Integer inner; public Integer join; public void run(Integer inner) { Integer outer = 1; Integer number = 2; } public Integer inner() { return nope; } }
+=== f1-member FsIface
+public class FsIface { public interface Face { static void go(); } }
+=== f1-member FsInner1
+public class FsInner1 { public class Inner { public static Integer count() { return 1; } } }
+=== f1-member FsInner2
+public class FsInner2 {
+    public class Inner {
+        public static Integer n = 1;
+        static String s;
+        public static void go() { Integer x = nope; }
+        public Integer fine;
+    }
+    public static void run() { Inner i = new Inner(); String s = 5; Integer y = nope; }
+}
+=== f1-member FsInner3
+public class FsInner3 { public class Inner { public Integer fine; public Inner() { fine = 1; } } }
+=== f1-member FsInner4
+public class FsInner4 { public interface Inner { void go(); } }
+=== f1-member FsInner5
+public class FsInner5 { public enum Inner { A, B } }
+=== f1-member FsInner6
+public class FsInner6 { public class Inner { public static Integer p { get; set; } static { Integer z = 1; } } }
+=== f1-member FsInner7
+public class FsInner7 {
+    private virtual class INNER { private static final Map<String, Integer> m = new Map<String, Integer>(); @TestVisible static List<String> go(Integer a) { return null; } }
+}
+=== f1-member FsNamed
+public class FsNamed {
+    public class Plain { public static Integer n = 1; }
+    public class Plain2 { public static Integer count() { return 1; } }
+    public class Plain3 { static { Integer x = 1; } }
+    public class Plain4 { public static Integer p { get; set; } }
+    public class Plain5 { private static final String S = 'x'; static String t, u; }
+    public class Plain6 { static public Map<String, List<Integer>> many(Integer a) { return null; } }
+}
+=== f1-member FsNest
+public class FsNest { public class Mid { public class Low { public static Integer n = 1; } public static Integer m = 1; } }
+=== f1-member FsWord1
+public class FsWord1 { public class Join { public static Integer n = 1; } }
+=== f1-member FsWord2
+public class FsWord2 { public class Number { public static Integer count() { return 1; } } }
+=== f1-member FsWord3
+public class FsWord3 { public class Group { public static Integer n = 1; public static void go() {} } }
+=== f1-member FsWord4
+public class FsWord4 { public class Object { public static Integer n = 1; } }
+=== f1-member FsWord5
+public class FsWord5 { public class Outer { public static Integer n = 1; public static void go() {} } }
+=== f1-mem2 GoAbsOk
+public abstract class GoAbsOk extends GoBase { public abstract override String value(); protected abstract override void prot(); public abstract override Integer virt(); }
+=== f1-mem2 GoAbsOk2
+public abstract class GoAbsOk2 extends GoAbsOk { public override abstract String value(); public override Integer virt() { return 2; } }
+=== f1-mem2 GoBase
+public abstract class GoBase {
+    public abstract String value();
+    protected abstract void prot();
+    public virtual Account rec() { return null; }
+    public virtual Object obj() { return null; }
+    public virtual SObject sob() { return null; }
+    public virtual Long num() { return 1; }
+    public virtual void nothing() {}
+    private void priv() {}
+    private virtual void privVirt() {}
+    protected void protFixed() {}
+    public static Integer stat() { return 1; }
+    public Integer inst() { return 1; }
+    public virtual Integer virt() { return 1; }
+    public virtual GoBase self() { return this; }
+    public virtual List<Account> recs() { return null; }
+}
+=== f1-mem2 GoConcrete
+public class GoConcrete { public abstract void a(); public virtual void b() {} protected void c() {} protected virtual void d() {} }
+=== f1-mem2 GoDup2
+public class GoDup2 { public GoDup2(Integer a) {} public GoDup2(Integer b) {} public void a(Integer x) {} public void a(Integer y) {} public static void a(Integer z) {} public Integer p { get; set; } public String p; public class A {} public class a {} public enum E { X, x } }
+=== f1-mem2 GoFace
+public interface GoFace { String label(Integer a); Integer total(); }
+=== f1-mem2 GoFaceClash
+public interface GoFaceClash extends GoFace { Integer label(Integer a); }
+=== f1-mem2 GoFaceSub
+public interface GoFaceSub extends GoFace { String label(Integer a); void more(); }
+=== f1-mem2 GoFinal
+public class GoFinal { public final class In1 {} public abstract virtual class In2 {} public static class In3 {} public virtual abstract class In4 {} }
+=== f1-mem2 GoHide1
+public abstract class GoHide1 extends GoBase { private void priv() {} private void privVirt() {} protected void protFixed() {} public Integer inst() { return 2; } }
+=== f1-mem2 GoHide2
+public abstract class GoHide2 extends GoBase { public Integer stat() { return 2; } public static Integer inst() { return 2; } public static Integer virt() { return 2; } }
+=== f1-mem2 GoHide3
+public abstract class GoHide3 extends GoBase { public String inst() { return ''; } public String stat(Integer a) { return ''; } public static String stat() { return ''; } }
+=== f1-mem2 GoHide4
+public abstract class GoHide4 extends GoBase { public virtual Integer inst() { return 2; } public abstract Integer stat(); private Integer virt() { return 1; } }
+=== f1-mem2 GoImpAbs
+public abstract class GoImpAbs implements GoFace { public abstract String label(Integer a); }
+=== f1-mem2 GoImpAbs2
+public abstract class GoImpAbs2 implements GoFace { public abstract override String label(Integer a); public abstract Integer total(); }
+=== f1-mem2 GoImpBase
+public virtual class GoImpBase { public virtual String label(Integer a) { return ''; } public Integer total() { return 1; } }
+=== f1-mem2 GoImpInh
+public class GoImpInh extends GoImpBase implements GoFace { public override String label(Integer a) { return ''; } }
+=== f1-mem2 GoImpOk
+public class GoImpOk implements GoFaceSub { public String label(Integer a) { return ''; } public Integer total() { return 1; } public void more() {} }
+=== f1-mem2 GoImpOv
+public class GoImpOv implements GoFaceSub { public override String label(Integer a) { return ''; } public Integer total() { return 1; } public override void more() {} }
+=== f1-mem2 GoImpPriv
+public class GoImpPriv implements GoFace { String label(Integer a) { return ''; } private Integer total() { return 1; } }
+=== f1-mem2 GoLeafMiss
+public class GoLeafMiss extends GoAbsOk { public override String value() { return ''; } }
+=== f1-mem2 GoLeafOk
+public class GoLeafOk extends GoAbsOk2 { public override String value() { return ''; } protected override void prot() {} }
+=== f1-mem2 GoLong
+public class GoLong { public Integer a__xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx; public void xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx() {} public class xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx {} }
+=== f1-mem2 GoModsBad
+public abstract class GoModsBad {
+    public abstract virtual void a();
+    public abstract static void b();
+    public virtual static void c() {}
+    public final void d() {}
+    public transient void e() {}
+    public abstract void f() {}
+    public void g();
+    protected static void h() {}
+    global void i() {}
+    public private void j() {}
+    static static void k() {}
+}
+=== f1-mem2 GoOk
+public class GoOk { public static Integer one() { return 1; } }
+=== f1-mem2 GoResCtor
+public class GoResCtor { public Number() {} public Go__Bad() {} public GoOther() {} public void GoResCtor() {} }
+=== f1-mem2 GoResInner
+public class GoResInner {
+    public class Outer { public Integer x = nope; public void go() { Integer y = nope; } public Outer() { Integer z = nope; } public Integer in__x; }
+    public class Bad__In { public Integer x = nope; public void go() { Integer y = nope; } public static Integer s = 1; public Integer in__x; }
+    public static void run() { Outer o = new Outer(); o.none(); Bad__In b = new Bad__In(); b.none(); }
+}
+=== f1-mem2 GoResUse
+public class GoResUse { public static void run() { Join j = new Join(); } }
+=== f1-mem2 GoRet1
+public abstract class GoRet1 extends GoBase { public override Contact rec() { return null; } public override String obj() { return null; } public override Account sob() { return null; } }
+=== f1-mem2 GoRet2
+public abstract class GoRet2 extends GoBase { public override Integer num() { return 1; } public override Integer nothing() { return 1; } public override void virt() {} }
+=== f1-mem2 GoRet3
+public abstract class GoRet3 extends GoBase { public override GoRet3 self() { return this; } public override List<SObject> recs() { return null; } public override SObject rec() { return null; } }
+=== f1-mem2 GoRet4
+public abstract class GoRet4 extends GoBase { public abstract override Integer value(); public abstract override Account obj(); protected override String prot() { return ''; } }
+=== f1-mem2 GoRetEq
+public class GoRetEq { public Integer equals(Object o) { return 1; } public String hashCode() { return ''; } }
+=== f1-mem2 GoRetToString
+public class GoRetToString { public override Integer toString() { return 1; } }
+=== f1-mem2 GoRetToString2
+public class GoRetToString2 { public Integer toString() { return 1; } }
+=== f1-mem2 GoStat
+public class GoStat {
+    public class In1 {
+        public static void body() { Integer x = nope; String s = 5; }
+        public static Integer fieldInit = nope;
+        public static Missing badRet(Missing2 p) { return null; }
+        static { Integer y = nope; }
+        public static Integer prop { get { return nope; } }
+        public void fine() { Integer x = nope; }
+        public Integer inst = nope;
+    }
+    public class In2 { public static Integer a = 1; public static Integer a = 2; public static void m() {} public static void m() {} }
+    public virtual class In3 { public virtual static void m() {} public static override String toString() { return ''; } }
+    public class In4 { static Integer x; public class Deep { Integer y = nope; static void z() {} public void w() { Integer q = nope; } } public void v() { Integer q = nope; } }
+    public static void use() { In1.body(); Integer a = In1.fieldInit; In2.m(); }
+}
+=== f1-mem2 GoStat2
+public class GoStat2 { public class In { static { } static { } Integer a; { a = 1; } } public class In5 { static Integer p { get; set; } static Integer q { get; private set; } } }
+=== f1-mem2 Go__TopErr
+public class Go__TopErr extends Missing implements Gone { @Nope public void x() { return 1; } public class Inner {} public Integer Join; }
+=== f1-mem2 Go__TopSyn
+public class Go__TopSyn { public void x() { Integer a = ; } }
+=== f1-mem2 Join
+public class Join { public Integer x = nope; public void go() { Integer inner = 1; } public Join() {} }
+=== f1-mem2 GoTrg.trigger
+trigger GoTrg on Account (before insert) { for (Account r__r : Trigger.new) { r__r.Name = 'x'; } }
+=== f1-mem2 GoTrg2.trigger
+trigger GoTrg2 on Account (before insert) { String s = 5; Integer a__a = 1; Integer zz = nope; }
+=== f1-mem2 GoTrg3.trigger
+trigger GoTrg3 on Account (before insert) { Integer ok = 1; ok.none(); String s = 5; }
+=== f1-mem2 Join.trigger
+trigger Join on Account (before insert) { Integer b = nope; }
+=== f1-mem3 HoBase
+public abstract class HoBase { public abstract String value(); public abstract Integer num(); public virtual Integer virt() { return 1; } public Integer inst() { return 1; } public static Integer stat() { return 1; } protected Integer prot() { return 1; } public virtual void name() {} }
+=== f1-mem3 HoBodyDup
+public class HoBodyDup { public void a() { Integer b = nope; } public void a() { Integer c = nope; } public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyDupF
+public class HoBodyDupF { public Integer x; public Integer x; public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyFace
+public class HoBodyFace implements HoFaceOne { public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyFixed
+public class HoBodyFixed extends HoPlain { public Integer inst() { Integer b = nope; return 1; } public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyInner
+public class HoBodyInner {
+    public class A { static Integer s; public Integer in__x; public void go__x(Integer p__p) { Integer l__l = 1; } public Integer number; }
+    public class B { public void go() { Integer a = nope; } }
+    public class C { public class D {} public void go() { Integer a = nope; } }
+    public class E { public Integer in__x; public void go() { Integer a = nope; } }
+    public void go() { Integer a = nope; }
+}
+=== f1-mem3 HoBodyInner2
+public class HoBodyInner2 { public class Q extends HoPlain { public override String virt() { return ''; } public void go() { Integer a = nope; } } public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyMiss
+public class HoBodyMiss extends HoBase { public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyMods
+public class HoBodyMods { public final void d() { Integer b = nope; } public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyMust
+public class HoBodyMust extends HoPlain { public Integer virt() { Integer b = nope; return 1; } public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyNone
+public class HoBodyNone { public override String none() { Integer b = nope; return ''; } public void go() { Integer a = nope; } }
+=== f1-mem3 HoBodyOv
+public class HoBodyOv extends HoPlain { public override String virt() { return ''; } public void go() { Integer a = nope; } public Integer f = nope; }
+=== f1-mem3 HoBodyType
+public class HoBodyType { public Missing f; public void go() { Integer a = nope; } }
+=== f1-mem3 HoClashConc
+public class HoClashConc extends HoBase { public override Integer value() { return 1; } public override Integer num() { return 1; } }
+=== f1-mem3 HoFaceOne
+public interface HoFaceOne { void act(); }
+=== f1-mem3 HoGen
+public class HoGen { public static void run() { HoPlain p = new HoPlain(); String s = p.virt(); } }
+=== f1-mem3 HoHash
+public class HoHash { public override String hashCode() { return ''; } public override Integer equals(Object o) { return 1; } }
+=== f1-mem3 HoHash2
+public class HoHash2 { public override Integer hashCode() { return 1; } public override Boolean equals(Object o) { return true; } public override Object clone() { return null; } }
+=== f1-mem3 HoMany
+public class HoMany implements HoFaceOne { private void act() {} public override String toString(Integer a) { return ''; } }
+=== f1-mem3 HoMustConc
+public class HoMustConc extends HoBase { public String value() { return ''; } public override Integer num() { return 1; } }
+=== f1-mem3 HoNoneConc
+public class HoNoneConc extends HoBase { public override String values() { return ''; } public override Integer num() { return 1; } }
+=== f1-mem3 HoNoneSame
+public class HoNoneSame extends HoBase { public override String value(Integer a) { return ''; } public override Integer num() { return 1; } }
+=== f1-mem3 HoOk
+public class HoOk { public static Integer one() { return 1; } }
+=== f1-mem3 HoPlain
+public virtual class HoPlain { public virtual Integer virt() { return 1; } public Integer inst() { return 1; } public static Integer stat() { return 1; } public virtual String text(Integer a) { return ''; } }
+=== f1-mem3 HoResB
+public class HoResB { public class Number { public void x() {} public void x() {} public override void h() {} public Missing m; public final void g() {} } public class Bad__C extends Missing { public void x() {} public void x() {} public Missing m; public void p(Missing q) { Missing z; } } }
+=== f1-mem3 HoRes__A
+public class HoRes__A { public static Integer s; public class In { static Integer q; public class De {} } public void x() {} public void x() {} public Integer f; public Integer f; public final void g() {} public override void h() {} }
+=== f1-mem3 HoStat1
+public class HoStat1 extends HoPlain { public static Integer inst() { return 2; } }
+=== f1-mem3 HoStat2
+public class HoStat2 extends HoPlain { public static Integer virt() { return 2; } }
+=== f1-mem3 HoStat3
+public class HoStat3 extends HoPlain { public static override Integer virt() { return 2; } }
+=== f1-mem3 HoStat4
+public class HoStat4 extends HoPlain { public override Integer stat() { return 2; } }
+=== f1-mem3 HoStat5
+public class HoStat5 extends HoPlain { public static override Integer nothing() { return 2; } }
+=== f1-mem3 HoStat6
+public class HoStat6 { public static override Integer nothing() { return 2; } }
+=== f1-mem3 HoTypes
+public virtual class HoTypes { public virtual System.Type t() { return null; } public virtual Schema.SObjectType st() { return null; } public virtual Map<Id, List<Schema.Account>> m() { return null; } public virtual PageReference p() { return null; } public virtual Integer[] arr() { return null; } public virtual HoTypes.In inn() { return null; } public class In {} }
+=== f1-mem3 HoTypesBad
+public class HoTypesBad extends HoTypes { public override String t() { return null; } public override String st() { return null; } public override Map<Id, List<Contact>> m() { return null; } public override String p() { return null; } public override Set<Integer> arr() { return null; } public override HoOk inn() { return null; } }
+=== f1-mem3 HoTypesBad2
+public virtual class HoTypesBad2 { public virtual String t() { return null; } public virtual String p() { return null; } public virtual String inn() { return null; } public class In {} }
+=== f1-mem3 HoTypesBad3
+public class HoTypesBad3 extends HoTypesBad2 { public override Type t() { return null; } public override Integer[] p() { return null; } public override HoTypesBad2.In inn() { return null; } }
+=== f1-mem3 HoTypesOk
+public class HoTypesOk extends HoTypes { public override Type t() { return null; } public override SObjectType st() { return null; } public override Map<Id, List<Account>> m() { return null; } public override System.PageReference p() { return null; } public override List<Integer> arr() { return null; } public override In inn() { return null; } }
+=== f1-mem3 HoVirt
+public virtual class HoVirt { public virtual Integer virt() { return 1; } public Integer inst() { return 1; } public static Integer stat() { return 1; } global class No {} }

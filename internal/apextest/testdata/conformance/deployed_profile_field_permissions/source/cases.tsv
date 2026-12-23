@@ -1,0 +1,3 @@
+id	route	file	api
+deployed_profile_fls_rows	anonymous	synth_deployed_profile_fls.apex	50.0 62.0 68.0
+deployed_profile_fls_runas	istest	SynthDeployedProfileFlsTest	50.0 62.0 68.0

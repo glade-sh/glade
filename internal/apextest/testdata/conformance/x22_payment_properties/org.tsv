@@ -1,0 +1,22 @@
+probe	api	line	column	problem
+recapture-methodfixture-11e2c53ce61773f73424d00b	50.0	14	57	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+recapture-methodfixture-11e2c53ce61773f73424d00b	50.0	15	120	Property not added until version 51.0: paymentAuthorizationId
+recapture-methodfixture-11e2c53ce61773f73424d00b	50.0	15	185	Property not added until version 51.0: amount
+recapture-methodfixture-1bf1afd61d287d396f69e845	50.0	14	57	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+recapture-methodfixture-1bf1afd61d287d396f69e845	50.0	15	120	Property not added until version 51.0: paymentAuthorizationId
+recapture-methodfixture-1bf1afd61d287d396f69e845	50.0	15	185	Property not added until version 51.0: amount
+recapture-methodfixture-6d514c36b4510540d4660b6d	50.0	14	57	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+recapture-methodfixture-6d514c36b4510540d4660b6d	50.0	15	120	Property not added until version 51.0: paymentAuthorizationId
+recapture-methodfixture-6d514c36b4510540d4660b6d	50.0	15	185	Property not added until version 51.0: amount
+recapture-methodfixture-7242b6c051f81bf72b79bd6f	50.0	14	57	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+recapture-methodfixture-7242b6c051f81bf72b79bd6f	50.0	15	120	Property not added until version 51.0: paymentAuthorizationId
+recapture-methodfixture-7242b6c051f81bf72b79bd6f	50.0	15	185	Property not added until version 51.0: amount
+recapture-methodfixture-a6323915572346943a3c924e	50.0	14	57	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+recapture-methodfixture-a6323915572346943a3c924e	50.0	15	120	Property not added until version 51.0: paymentAuthorizationId
+recapture-methodfixture-a6323915572346943a3c924e	50.0	15	185	Property not added until version 51.0: amount
+recapture-methodfixture-c2123c47473216344e869971	50.0	14	57	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+recapture-methodfixture-c2123c47473216344e869971	50.0	15	120	Property not added until version 51.0: paymentAuthorizationId
+recapture-methodfixture-c2123c47473216344e869971	50.0	15	185	Property not added until version 51.0: amount
+recapture-methodfixture-e6e866d1c706fdb0964103f5	50.0	14	57	Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)
+recapture-methodfixture-e6e866d1c706fdb0964103f5	50.0	15	120	Property not added until version 51.0: paymentAuthorizationId
+recapture-methodfixture-e6e866d1c706fdb0964103f5	50.0	15	185	Property not added until version 51.0: amount

@@ -1,0 +1,25 @@
+capture: prof-1222 (2026-12-23T03:20:35Z, object and field rows), prof2-1222 (2026-12-23T03:31:02Z, PfObj, PfDml,
+PfDiff) and self-1222 (2026-12-23T03:43:13Z, PfSelf)
+prof3-1223 (2026-12-23T10:18:28Z, the istest classes again) and fld3-1223 (2026-12-23T10:18:28Z, PfField again)
+apis: 50.0 through 68.0; the first run of each class 50.0, 61.0, 62.0, 66.0, 67.0, 68.0 (PfSelf 50.0, 62.0, 67.0,
+68.0), prof3 and fld3 the versions between (each class deployed once per API version); rows.tsv the first run only
+routes: istest; the rows anonymous
+hub: campaign Dev Hub (one scratch org per capture, Developer edition, no features, deleted after the run)
+script: capture-v7, rename mode, 0 tainted
+rows.tsv: every ObjectPermissions row of a profile-owned set for the eight sales objects, the same at all six APIs.
+Flags are read, create, edit, delete, view all, modify all. A shipped profile it does not list has none of them.
+PfObj: a user of each shipped profile the org could create, flags accessible, createable, updateable, deletable,
+queryable, undeletable. PfDml: insert, insert in user mode, update, update in user mode, query, query in user mode,
+delete, delete in user mode per object; "." is success, a letter names the text below. m methods set
+UserPermissionsMarketingUser on the user, p methods do not. The Platform profile may not carry the flag.
+PfDiff: the fields a profile describes unlike the Standard User, after the number of fields.
+PfSelf: the user a scratch org starts with has UserPermissionsMarketingUser true, an inserted one false.
+PfField (capture fld-1222, 2026-12-23T03:57Z): an optional custom field on four standard objects, n methods without a
+grant, g methods with a read-only field grant in a permission set.
+Not created: portal and community users (the org has no portal), Authenticated Website. The org has no profile
+named Read Only.
+Field rows (not kept): FieldPermissions of Marketing User, Contract Manager and Solution Manager equal the Standard
+User's, except Case.ParentId, read-only for the three and editable for the Standard User.
+org.tsv keeps one row per distinct observation with the APIs that gave it. gaps.tsv lists the facts Glade answers
+differently.
+The same classes in a project with a namespace: namespaced_profile_access.

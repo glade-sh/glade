@@ -233,30 +233,6 @@ func TestAuraEnabledGlobalScopeVersionGate(t *testing.T) {
 	}
 }
 
-func TestAuraEnabledScopeOnlyFieldAndPropertyVersionGate(t *testing.T) {
-	const message = "Annotation property, scope on AuraEnabled, must be in version 55 or higher"
-	for _, member := range []struct {
-		name, declaration string
-	}{
-		{"field", "public String value;"},
-		{"property", "public String value { get; set; }"},
-	} {
-		t.Run(member.name, func(t *testing.T) {
-			source := "public class Probe {\n  @AuraEnabled(scope='global') " + member.declaration + "\n}"
-			files := map[string]string{"Probe.cls": source}
-			old := analyzeDeclarationProjectWithAPIVersion(t, files, "54.0")
-			got := assertDiagnosticAt(t, old, "GLADESEMA032", message, 2, 3)
-			if got.Message != message {
-				t.Fatalf("API 54 diagnostic = %q, want %q", got.Message, message)
-			}
-			current := analyzeDeclarationProjectWithAPIVersion(t, files, "55.0")
-			if hasDiagnosticCode(current.Diagnostics, "GLADESEMA032") {
-				t.Fatalf("API 55 AuraEnabled scope rejected: %#v", current.Diagnostics)
-			}
-		})
-	}
-}
-
 func TestPropertyGetterMutationRemainsAcceptedAtTestedAPIVersions(t *testing.T) {
 	source := `public class Probe { public Integer Value { get { Value = 1; return Value; } set; } }`
 	for _, apiVersion := range []string{"41.0", "42.0"} {

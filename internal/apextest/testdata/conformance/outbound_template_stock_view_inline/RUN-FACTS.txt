@@ -1,0 +1,5 @@
+Two plain Developer scratch orgs (no features) from campaign Dev Hubs, deleted after the run (capture-v7), APIs 62.0 63.0 67.0 68.0.
+org.tsv is the first org, complete. The second org was stopped to save load after 184 of the 224 rows; those 184 are equal.
+a_*: anonymous. s_*: saved class called from anonymous code. t_*_true, t_*_false: test class with SeeAllData true and false.
+The type exists to the compiler from 63.0 on all routes. At 62.0 every static use is an invalid type and only the dynamic query compiles.
+Glade serves the dynamic query alone (outbound_template_stock_view). The static uses are open: no test replays them except inline-soql in TestOutboundTemplateStockViewAxisMatrix, which declares the difference as a gap.

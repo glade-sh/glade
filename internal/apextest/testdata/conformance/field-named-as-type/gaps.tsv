@@ -1,0 +1,87 @@
+id	glade
+CallLaterMethod	Assertion Failed: Expected: null, Actual: s
+InEnumBlockI	accepted
+InEnumBlockS	accepted
+InEnumCtor	accepted
+InEnumGetterI	accepted
+InEnumGetterS	accepted
+InEnumLateI	accepted
+InEnumLateS	accepted
+InEnumMethodI	accepted
+InEnumMethodS	accepted
+InEnumThis	accepted
+NestTopCallI	accepted
+NestTopCallIf	accepted
+OtherOuterI	Illegal forward reference: fwHolder
+OtherOuterIf	Illegal forward reference: fwHolder
+OtherOuterS	Illegal forward reference: fwHolder
+OtherOuterSf	Illegal forward reference: fwHolder
+QualOwnEnumS	accepted
+SObjTypeBlockI	accepted
+SObjTypeBlockS	accepted
+SObjTypeCtor	accepted
+SObjTypeGetterI	accepted
+SObjTypeGetterS	accepted
+SObjTypeLateI	accepted
+SObjTypeLateS	accepted
+SObjTypeMethodI	accepted
+SObjTypeMethodS	accepted
+SObjTypeThis	accepted
+SelfCallI	accepted
+SelfCallIf	accepted
+SelfCallS	accepted
+SelfCallSf	accepted
+SysLevelBlockI	accepted
+SysLevelBlockS	accepted
+SysLevelCtor	accepted
+SysLevelGetterI	accepted
+SysLevelGetterS	accepted
+SysLevelLateI	accepted
+SysLevelLateS	accepted
+SysLevelMethodI	accepted
+SysLevelMethodS	accepted
+SysLevelThis	accepted
+SysMathI	accepted
+SysMathIf	accepted
+SysMathS	accepted
+SysMathSf	accepted
+TopCallBlockI	accepted
+TopCallBlockS	accepted
+TopCallCtor	accepted
+TopCallEarlyI	accepted
+TopCallEarlyS	accepted
+TopCallGetterI	accepted
+TopCallGetterS	accepted
+TopCallI	accepted
+TopCallIf	accepted
+TopCallLateI	accepted
+TopCallLateS	accepted
+TopCallMethodI	accepted
+TopCallMethodS	accepted
+TopCallS	accepted
+TopCallSf	accepted
+TopCallThis	accepted
+TopConstLateI	accepted
+TopConstLateS	accepted
+TopConstPropInitI	syntax error
+TopConstPropInitS	syntax error
+TopEnumBlockI	accepted
+TopEnumBlockS	accepted
+TopEnumCtor	accepted
+TopEnumGetterI	accepted
+TopEnumGetterS	accepted
+TopEnumLateI	accepted
+TopEnumLateS	accepted
+TopEnumMethodI	accepted
+TopEnumMethodS	accepted
+TopEnumPropInitI	syntax error
+TopEnumPropInitS	syntax error
+TopEnumThis	accepted
+TopEnumValueOfI	accepted
+TopEnumValueOfIf	accepted
+TopEnumValueOfS	accepted
+TopEnumValueOfSf	accepted
+TopEnumValuesI	accepted
+TopEnumValuesIf	accepted
+TopEnumValuesS	accepted
+TopEnumValuesSf	accepted

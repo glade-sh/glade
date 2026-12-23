@@ -5,8 +5,11 @@ import (
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -86,8 +89,9 @@ func TestStandardFieldPolicyOrderManagementNativeConstructorRoutes(t *testing.T)
 			}
 		})
 	}
-	if count != 12 {
-		t.Fatalf("constructor route matrix=%d, want 12", count)
+	const want = 19 * 2 * 3
+	if count != want {
+		t.Fatalf("constructor route matrix=%d, want %d", count, want)
 	}
 }
 
@@ -116,8 +120,9 @@ func TestStandardFieldPolicyCombinationNativeEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 54 || len(table) != 55 {
-		t.Fatalf("native observations=%d TSV rows=%d, want 54 and header", len(rows), len(table))
+	const observations = 54 + 17*(4*3+9)
+	if len(rows) != observations || len(table) != observations+1 {
+		t.Fatalf("native observations=%d TSV rows=%d, want %d and header", len(rows), len(table), observations)
 	}
 	seen := map[string]bool{}
 	for i, row := range rows {
@@ -136,11 +141,133 @@ func TestStandardFieldPolicyCombinationNativeEvidence(t *testing.T) {
 		}
 	}
 	for _, profile := range []string{"order-management", "person-address", "health-cloud", "neither", "quotes-only", "orders-only", "quotes-and-orders"} {
-		for _, api := range []string{"62.0", "67.0"} {
-			for _, route := range []string{"anonymous", "named", "test-runner"} {
-				if !seen[profile+"/"+api+"/"+route+"/fields"] {
-					t.Fatalf("missing %s/%s/%s", profile, api, route)
+		for version := 50; version <= 68; version++ {
+			switch profile {
+			case "person-address", "health-cloud":
+				if version != 62 && version != 67 {
+					continue
 				}
+			}
+			api := fmt.Sprintf("%d.0", version)
+			cases := []string{"fields"}
+			if profile == "order-management" {
+				cases = append(cases, "constructor", "missing-constructor")
+			}
+			for _, route := range []string{"anonymous", "named", "test-runner"} {
+				for _, name := range cases {
+					key := strings.Join([]string{profile, api, route, name}, "/")
+					if !seen[key] {
+						t.Fatalf("missing %s", key)
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestStandardFieldPolicyCombinationNativeFieldRoutes(t *testing.T) {
+	const dir = "testdata/conformance/standard_field_policy_combinations"
+	type observation struct {
+		API, Profile, Route, Case, Source, Observation string
+		Compiled                                       bool
+		ClassName                                      string `json:"class_name"`
+	}
+	var rows []observation
+	if err := json.Unmarshal([]byte(readTestFile(t, filepath.Join(dir, "observations.json"))), &rows); err != nil {
+		t.Fatal(err)
+	}
+	type shape struct{ profile, api string }
+	byShape := map[shape]map[string]observation{}
+	for _, row := range rows {
+		if row.Case != "fields" {
+			continue
+		}
+		switch row.Profile {
+		case "neither", "quotes-only", "orders-only", "quotes-and-orders", "order-management":
+		default:
+			continue
+		}
+		key := shape{row.Profile, row.API}
+		if byShape[key] == nil {
+			byShape[key] = map[string]observation{}
+		}
+		byShape[key][row.Route] = row
+	}
+	keys := make([]shape, 0, len(byShape))
+	for key := range byShape {
+		keys = append(keys, key)
+	}
+	slices.SortFunc(keys, func(a, b shape) int {
+		if a.profile != b.profile {
+			return strings.Compare(a.profile, b.profile)
+		}
+		return strings.Compare(a.api, b.api)
+	})
+	for _, key := range keys {
+		routes := byShape[key]
+		run := func(t *testing.T, root, scratchProfile string) {
+			definition := readTestFile(t, filepath.Join(dir, scratchProfile+"-definition.json"))
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), definition)
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+key.api+`"}`)
+			for _, route := range []string{"named", "test-runner"} {
+				row := routes[route]
+				if row.ClassName == "" || !row.Compiled {
+					t.Fatalf("expected a compiled native field probe for %s", route)
+				}
+				path := filepath.Join(root, "force-app/main/default/classes", row.ClassName+".cls")
+				writeFile(t, path, row.Source)
+				writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+key.api+"</apiVersion></ApexClass>")
+			}
+			index := loadTestIndex(t, root)
+			for _, route := range []string{"anonymous", "named", "test-runner"} {
+				row := routes[route]
+				t.Run(route, func(t *testing.T) {
+					var msg string
+					switch route {
+					case "anonymous":
+						msg = runAnonymousRouteProbe(t, index, key.api, row.Source)
+					case "named":
+						msg = runAnonymousRouteProbe(t, index, key.api, "System.assert(false,'OBSERVED|'+"+row.ClassName+".observe());")
+					case "test-runner":
+						msg = runIsTestRouteProbe(t, index, row.ClassName, "sample")
+					}
+					_, actual, found := strings.Cut(msg, "OBSERVED|")
+					var got, want map[string]bool
+					if !found || json.Unmarshal([]byte(actual), &got) != nil || json.Unmarshal([]byte(row.Observation), &want) != nil || !maps.Equal(got, want) {
+						t.Fatalf("native %s, Glade %s", row.Observation, msg)
+					}
+				})
+			}
+		}
+		t.Run(key.profile+"/"+key.api, func(t *testing.T) { run(t, t.TempDir(), key.profile) })
+		if key != (shape{"quotes-and-orders", "62.0"}) {
+			continue
+		}
+		t.Run(key.profile+"/"+key.api+"/deployed-enables", func(t *testing.T) {
+			root := t.TempDir()
+			for name, setting := range map[string]string{"Quote": "enableQuote", "Order": "enableOrders"} {
+				file := filepath.Join("main/default/settings", name+".settings-meta.xml")
+				set := func(source, value string) {
+					writeFile(t, filepath.Join(root, source, file), "<"+name+"Settings><"+setting+">"+value+"</"+setting+"></"+name+"Settings>")
+				}
+				set("force-app", "true")
+				set("zzz-examples", "false")
+			}
+			run(t, root, "neither")
+		})
+		for name, setting := range map[string]string{"Quote": "enableQuote", "Order": "enableOrders"} {
+			for _, placement := range []string{"outside-package", "forceignored"} {
+				t.Run(key.profile+"/"+key.api+"/"+name+"/"+placement, func(t *testing.T) {
+					root := t.TempDir()
+					source := "examples"
+					if placement == "forceignored" {
+						source = "force-app"
+						writeFile(t, filepath.Join(root, ".forceignore"), name+".settings-meta.xml\n")
+					}
+					path := filepath.Join(root, source, "main/default/settings", name+".settings-meta.xml")
+					writeFile(t, path, "<"+name+"Settings><"+setting+">false</"+setting+"></"+name+"Settings>")
+					run(t, root, key.profile)
+				})
 			}
 		}
 	}

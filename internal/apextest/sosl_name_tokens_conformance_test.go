@@ -95,7 +95,8 @@ func TestSOSLNameTokenConformance(t *testing.T) {
 				}
 			})
 			t.Run("anonymous", func(t *testing.T) {
-				org := orgFromIndex(index)
+				// The VM installs catalog objects on demand, as the product runner does.
+				org := orgFromIndexLazy(index)
 				machine := vm.New(nil)
 				machine.SetOrg(&org)
 				machine.SetToolingExecuteAnonymous(true)

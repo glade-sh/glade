@@ -211,6 +211,7 @@ func (writer *runtimePatchFingerprintWriter) params(tag byte, params []vm.Param)
 		writer.raw(0x11)
 		writer.string(0x01, param.Name)
 		writer.string(0x02, param.Type)
+		writer.boolean(0x03, param.Final)
 	}
 }
 
@@ -220,6 +221,7 @@ func (writer *runtimePatchFingerprintWriter) program(tag byte, program ir.Progra
 	writer.string(0x02, program.Source)
 	writer.string(0x03, program.APIVersion)
 	writer.boolean(0x04, program.Trigger)
+	writer.integer(0x05, int64(program.TrimmedLines))
 }
 
 func (writer *runtimePatchFingerprintWriter) instructions(tag byte, instructions []ir.Instruction, preserveNil bool, depth int) {

@@ -161,3 +161,43 @@ func TestFlowActionPropertyManifestVersionNative(t *testing.T) {
 		})
 	}
 }
+
+// The deploy manifest version, not the Flow's own apiVersion, selects the
+// property rejection. With the manifest at 68.0 a Flow carrying
+// flowTransactionModel, nameSegment and offset deploys whatever apiVersion the
+// Flow (or an Apex class) declares.
+// NATIVE flow at apiVersion 50.0 deploys under Metadata API 68.0
+// internal/apextest/testdata/conformance/flow_action_dependency/RUN-FACTS.txt:7-8
+// NATIVE manifest-version transport, Flow apiVersion set to the same value
+// internal/apextest/testdata/conformance/flow_filtered_conflict/RUN-FACTS.txt:37
+// NATIVE Flow apiVersion 63.0 constant, manifest 60.0 rejects and 62.0/67.0 deploy
+// internal/apextest/testdata/conformance/flow_action_offset_manifest_atomic/org.tsv:2-4
+// The Flow-apiVersion axis (50-62 at manifest 68.0) is the shape of the native
+// version grid, which deploys with package version 68.0 and writes the grid
+// version only into Apex metadata.
+// MERGE-BASE PIN (F8): the Flow apiVersion cases 51.0 to 62.0 have no native
+// row of their own (the only measured Flow apiVersion at manifest 68.0 is 50.0,
+// RUN-FACTS.txt:7-8); they pin the manifest-keyed rule at merge-base behavior.
+func TestFlowActionPropertyKeysOnManifestNotFlowAPIVersion(t *testing.T) {
+	const file = "VersionedAction.flow-meta.xml"
+	for _, flowAPI := range []string{"50.0", "51.0", "55.0", "58.0", "60.0", "62.0"} {
+		t.Run("manifest68/flow"+flowAPI, func(t *testing.T) {
+			body := `<Flow><apiVersion>` + flowAPI + `</apiVersion><actionCalls><actionType>apex</actionType>` +
+				`<flowTransactionModel>CurrentTransaction</flowTransactionModel><nameSegment>Act</nameSegment><offset>0</offset></actionCalls></Flow>`
+			p := Project{RequestedSourceAPIVersion: "68.0", SourceAPIVersion: "68.0", FlowFiles: []string{file}}
+			shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
+			if got := FlowVersionRejectionsFromShapes(p, shapes); len(got) != 0 {
+				t.Fatalf("manifest 68.0 with Flow apiVersion %s rejected: %+v", flowAPI, got)
+			}
+		})
+	}
+	// A Flow at 63.0 under a rejecting manifest is still rejected: the
+	// Flow's version does not lift the manifest check.
+	body := `<Flow><apiVersion>63.0</apiVersion><actionCalls><actionType>apex</actionType><offset>0</offset></actionCalls></Flow>`
+	p := Project{RequestedSourceAPIVersion: "60.0", SourceAPIVersion: "60.0", FlowFiles: []string{file}}
+	shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
+	got := FlowVersionRejectionsFromShapes(p, shapes)
+	if len(got) != 1 || got[0].Message != "Property 'offset' not valid in version 60.0" {
+		t.Fatalf("manifest 60.0 with Flow 63.0: %+v", got)
+	}
+}

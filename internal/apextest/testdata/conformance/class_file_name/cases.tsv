@@ -1,0 +1,8 @@
+id	route	file	api
+FnmPublicFile	istest	FnmPublicFile	49.0 50.0 67.0 68.0
+FnmGlobalFile	istest	FnmGlobalFile	49.0 50.0 67.0 68.0
+FnmTestFile	istest	FnmTestFile	49.0 50.0 67.0 68.0
+FnmIfaceFile	istest	FnmIfaceFile	49.0 50.0 67.0 68.0
+FnmEnumFile	istest	FnmEnumFile	49.0 50.0 67.0 68.0
+fnmcasecontrol	istest	fnmcasecontrol	49.0 50.0 67.0 68.0
+FnmSharingFile	istest	FnmSharingFile	49.0 50.0 67.0 68.0

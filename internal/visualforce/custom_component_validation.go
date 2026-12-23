@@ -132,8 +132,8 @@ func (v *customComponentValidation) definitionError(def customComponentDefinitio
 	var validate func(*MarkupNode) error
 	validate = func(node *MarkupNode) error {
 		if isApexStructureTag(node, "component") {
-			if controller := node.Attribute("controller"); controller != "" && len(v.expressions.classes) != 0 {
-				class, exists := v.expressions.classes[strings.ToLower(controller)]
+			if controller := node.Attribute("controller"); controller != "" && !v.expressions.classes.empty() {
+				class, exists := v.expressions.classes.class(strings.ToLower(controller))
 				if !exists {
 					return fmt.Errorf("Apex class '%s' does not exist", controller)
 				}
@@ -198,7 +198,7 @@ func (v *customComponentValidation) attributeError(node *MarkupNode, controller,
 	if !strings.HasPrefix(assign, "{!") || findExpressionTemplateEnd(assign, 2) != len(assign)-1 {
 		return fmt.Errorf("Formula expression is required for attribute assignTo in <apex:attribute>%s", componentDiagnosticLocation(node, source, displayName))
 	}
-	class, exists := v.expressions.classes[strings.ToLower(controller)]
+	class, exists := v.expressions.classes.class(strings.ToLower(controller))
 	if !exists {
 		return nil // VM-provided source-free controllers are checked at rendering.
 	}
@@ -222,7 +222,7 @@ func (v *customComponentValidation) knownAttributeType(typ string) bool {
 	if v.knownTypes[typ] {
 		return true
 	}
-	if _, known := v.expressions.classes[typ]; known {
+	if _, known := v.expressions.classes.class(typ); known {
 		return true
 	}
 	if _, known := v.expressions.objects[typ]; known {
@@ -235,7 +235,7 @@ func (v *customComponentValidation) knownAttributeType(typ string) bool {
 			return true
 		}
 	}
-	if v.expressions.declaredTypes[typ] {
+	if v.expressions.classes.hasInterfaceOrEnum(typ) {
 		return true
 	}
 	_, known := storage.StandardObjectDefinition(typ)
@@ -313,7 +313,7 @@ func componentDeclarationNodes(tree *MarkupNode) []*MarkupNode {
 	return declarations
 }
 
-func componentControllerProperty(class apexast.Declaration, name string, classes map[string]apexast.Declaration, seen map[string]bool) (apexast.Declaration, bool, bool) {
+func componentControllerProperty(class apexast.Declaration, name string, classes *apexClasses, seen map[string]bool) (apexast.Declaration, bool, bool) {
 	if seen[strings.ToLower(class.Name)] {
 		return apexast.Declaration{}, false, false
 	}
@@ -330,7 +330,7 @@ func componentControllerProperty(class apexast.Declaration, name string, classes
 			return member, false, true
 		}
 	}
-	if parent, exists := classes[strings.ToLower(class.SuperClass)]; exists {
+	if parent, exists := classes.class(strings.ToLower(class.SuperClass)); exists {
 		return componentControllerProperty(parent, name, classes, seen)
 	}
 	return apexast.Declaration{}, false, false

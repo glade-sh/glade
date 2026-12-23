@@ -1,8 +1,10 @@
 package playground
 
 import (
+	"reflect"
 	"sort"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -189,20 +191,70 @@ func (r *Runner) publicDatabaseSnapshot() (DatabaseSnapshot, bool) {
 	return boundedDatabaseSnapshot(publicDatabaseOrg(r.store.org))
 }
 
-// publicDatabaseOrg drops standard objects that hold no records. A run loads
-// the whole standard catalog (thousands of objects and columns), which would
-// exceed the public response budget before any visitor data is counted. Custom
-// and system objects, and every object with records, remain visible.
+// stockReferenceOrg is the org every session starts from, built once to tell
+// stock records from the visitor's. It is only read, and never handed out.
+var stockReferenceOrg = sync.OnceValue(baselineOrg)
+
+// publicStockRowObjects keep their stock rows: a visitor's own records and
+// queries refer to them.
+var publicStockRowObjects = map[string]bool{
+	"LeadStatus": true, "OpportunityStage": true, "Organization": true,
+	"Pricebook2": true, "TaskPriority": true, "TaskStatus": true, "User": true,
+}
+
+// publicDatabaseOrg shows the visitor's records and a few stock rows, not the
+// stock inventory, which alone would exceed the public response budget. It
+// leaves out unchanged stock records of standard and system objects, and the
+// objects that leaves empty. It also drops standard objects that hold no
+// records: a run loads the whole standard catalog. The input org shares its
+// maps with the live session and is not modified.
 func publicDatabaseOrg(org storage.OrgState) storage.OrgState {
+	stock := stockReferenceOrg()
 	objects := make(map[string]storage.ObjectState, len(org.Objects))
 	for name, object := range org.Objects {
-		if len(object.Records) == 0 && databaseObjectKind(object.Definition) == "standard" {
+		kind := databaseObjectKind(object.Definition)
+		if len(object.Records) == 0 && kind == "standard" {
 			continue
+		}
+		if (kind == "standard" || kind == "system") && !publicStockRowObjects[name] {
+			if records, filtered := withoutStockRecords(object, stock.Objects[name]); filtered {
+				if len(records) == 0 {
+					continue
+				}
+				object.SetRecords(records)
+			}
 		}
 		objects[name] = object
 	}
 	org.Objects = objects
 	return org
+}
+
+// withoutStockRecords returns the object's records without those that are
+// unchanged stock, and false when there are none to leave out.
+func withoutStockRecords(object, stock storage.ObjectState) (map[storage.ID]storage.Record, bool) {
+	unchanged := map[storage.ID]bool{}
+	for id, record := range object.Records {
+		if original, ok := stock.Records[id]; ok && sameDatabaseRow(original, record) {
+			unchanged[id] = true
+		}
+	}
+	if len(unchanged) == 0 {
+		return nil, false
+	}
+	kept := make(map[storage.ID]storage.Record, len(object.Records)-len(unchanged))
+	for id, record := range object.Records {
+		if !unchanged[id] {
+			kept[id] = record
+		}
+	}
+	return kept, true
+}
+
+// sameDatabaseRow reports whether the browser would show both records alike.
+// Comparison is exact, so a change in letter case only is a change.
+func sameDatabaseRow(left, right storage.Record) bool {
+	return reflect.DeepEqual(databaseRow(left, nil), databaseRow(right, nil))
 }
 
 func boundedDatabaseSnapshot(org storage.OrgState) (DatabaseSnapshot, bool) {

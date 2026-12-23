@@ -1,0 +1,19 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+step_delta	62.0	anonymous	True	True	OBS 2	n/a	n/a	0
+step_delta	67.0	anonymous	True	True	OBS 2	n/a	n/a	0
+step_delta	68.0	anonymous	True	True	OBS 2	n/a	n/a	0
+restart	62.0	istest	false	false	restart: Unexpected token 'Flow.Interview'.	62.0	n/a	n/a
+restart	67.0	istest	false	false	restart: Unexpected token 'Flow.Interview'.	67.0	n/a	n/a
+restart	68.0	istest	false	false	restart: Unexpected token 'Flow.Interview'.	68.0	n/a	n/a
+step_links	62.0	istest	false	false	step_links: Unexpected token 'for'.	62.0	n/a	n/a
+step_links	67.0	istest	false	false	step_links: Unexpected token 'for'.	67.0	n/a	n/a
+step_links	68.0	istest	false	false	step_links: Unexpected token 'for'.	68.0	n/a	n/a
+no_wait	62.0	istest	false	false	no_wait: Unexpected token 'for'.	62.0	n/a	n/a
+no_wait	67.0	istest	false	false	no_wait: Unexpected token 'for'.	67.0	n/a	n/a
+no_wait	68.0	istest	false	false	no_wait: Unexpected token 'for'.	68.0	n/a	n/a
+run_as	62.0	istest	false	false	run_as: Unexpected token 'System.runAs'.	62.0	n/a	n/a
+run_as	67.0	istest	false	false	run_as: Unexpected token 'System.runAs'.	67.0	n/a	n/a
+run_as	68.0	istest	false	false	run_as: Unexpected token 'System.runAs'.	68.0	n/a	n/a
+output_value	62.0	istest	false	false	output_value: Unexpected token 'Map'.	62.0	n/a	n/a
+output_value	67.0	istest	false	false	output_value: Unexpected token 'Map'.	67.0	n/a	n/a
+output_value	68.0	istest	false	false	output_value: Unexpected token 'Map'.	68.0	n/a	n/a

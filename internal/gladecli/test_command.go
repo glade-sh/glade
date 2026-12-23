@@ -50,6 +50,25 @@ func runTest(ctx context.Context, args []string, w io.Writer, progressW io.Write
 	return runTestWithProgress(ctx, args, w, progressW, nil, nil)
 }
 
+// restoredRuntimeClasses is how many selected classes still count as a small
+// run.
+const restoredRuntimeClasses = 8
+
+// restoresRuntime decides whether a run with several workers starts from the
+// compiled project of an earlier run. A few classes start much faster from it:
+// compiling is most of their time. A run of the whole project compiles again,
+// because its workers are slower on a restored runtime.
+// GLADE_TEST_RESTORED_RUNTIME=1 and =0 decide for every run.
+func restoresRuntime(setting string, classes []string, method string) bool {
+	switch setting {
+	case "1":
+		return true
+	case "0":
+		return false
+	}
+	return method != "" || len(classes) != 0 && len(classes) <= restoredRuntimeClasses
+}
+
 func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progressW io.Writer, handoffProgress func(*cliTestProgressReporter), afterTestStart func()) (finalRun testreport.Run, runErr error) {
 	// Control commands do not start a run or produce terminal test reports.
 	controlCommand := hasUIFlag(args)
@@ -759,6 +778,7 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 	if err != nil {
 		return testreport.Run{}, err
 	}
+	defer vm.HeapBoundDump()
 	defer func() {
 		if stopProfile != nil {
 			_ = stopProfile()
@@ -780,26 +800,28 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 		}
 	}
 	testOpts := apextest.Options{
-		RuntimeRESTAPIVersion: runtimeRESTAPIVersion,
-		ToolingAPIVersion:     toolingAPIVersion,
-		Filter:                filter,
-		SelectedClasses:       selectedClasses,
-		SelectedMethod:        methodName,
-		LimitMode:             limitMode,
-		LimitCaps:             limitCaps,
-		LimitCapsSet:          limitCapsSet,
-		TraceBlocked:          traceBlocked,
-		TraceAll:              tracePath != "",
-		SlowTestThresholdMS:   slowTestThresholdMS,
-		WorkSink:              riskWorkSink(riskCollector),
-		ParallelMethods:       parallelMethods,
-		TimeoutMS:             timeoutOpts.TimeoutMS,
-		TimeoutSource:         timeoutOpts.TimeoutSource,
-		NoDiskCache:           noCache,
-		PerfCounters:          perfEnabled,
-		CodeCoverage:          codeCoverage,
-		CoverageGate:          coverageGate,
-		CoverageSynchronous:   parsed.Bool("synchronous"),
+		RuntimeRESTAPIVersion:      runtimeRESTAPIVersion,
+		ToolingAPIVersion:          toolingAPIVersion,
+		Filter:                     filter,
+		SelectedClasses:            selectedClasses,
+		SelectedMethod:             methodName,
+		LimitMode:                  limitMode,
+		LimitCaps:                  limitCaps,
+		LimitCapsSet:               limitCapsSet,
+		TraceBlocked:               traceBlocked,
+		TraceAll:                   tracePath != "",
+		SlowTestThresholdMS:        slowTestThresholdMS,
+		WorkSink:                   riskWorkSink(riskCollector),
+		ParallelMethods:            parallelMethods,
+		TimeoutMS:                  timeoutOpts.TimeoutMS,
+		TimeoutSource:              timeoutOpts.TimeoutSource,
+		NoDiskCache:                noCache,
+		RestoredRuntimeMultiWorker: restoresRuntime(os.Getenv("GLADE_TEST_RESTORED_RUNTIME"), selectedClasses, methodName),
+		DeferRuntimeCacheWrite:     os.Getenv("GLADE_TEST_RESTORED_RUNTIME") != "1",
+		PerfCounters:               perfEnabled,
+		CodeCoverage:               codeCoverage,
+		CoverageGate:               coverageGate,
+		CoverageSynchronous:        parsed.Bool("synchronous"),
 	}
 	durationHistory, err := loadCLIDurationHistory(durationHistoryPath)
 	if err != nil {
@@ -2726,6 +2748,27 @@ func runTopSlowClasses(result testreport.Run, limit int) []runPerfClass {
 	return classes
 }
 
+const (
+	testMemoryLimitMin = 4 << 30
+	testMemoryLimitMax = 16 << 30
+)
+
+// testMemoryLimit is the default soft memory limit of a test run: half the
+// memory of the machine or container, between 4 and 16 GiB. A suite whose live
+// heap comes near the limit spends its time in the collector, and with one
+// worker per processor a larger machine holds a larger heap. With aggressive
+// set, the limit alone starts collections, so every run would fill it. It
+// stays at 4 GiB there.
+func testMemoryLimit(budget uint64, aggressive bool) int64 {
+	if aggressive {
+		return testMemoryLimitMin
+	}
+	return int64(min(max(budget/2, testMemoryLimitMin), testMemoryLimitMax))
+}
+
+// testMemoryBudget is replaced by tests that model a machine.
+var testMemoryBudget = hostMemoryBudget
+
 // applyTestMemoryLimits sets a default soft memory ceiling for `glade test`
 // so the runtime returns memory under pressure instead of growing without
 // bound on the long-tail of a clone-heavy workload. Honours an existing
@@ -2733,8 +2776,8 @@ func runTopSlowClasses(result testreport.Run, limit int) []runPerfClass {
 // already have picked it up and we skip the override.
 func applyTestMemoryLimits(aggressive bool) {
 	if os.Getenv("GOMEMLIMIT") == "" {
-		// 4 GiB soft cap. Workloads that need more should set GOMEMLIMIT.
-		debug.SetMemoryLimit(4 << 30)
+		// Workloads that need more should set GOMEMLIMIT.
+		debug.SetMemoryLimit(testMemoryLimit(testMemoryBudget(), aggressive))
 	}
 	if aggressive {
 		// Let the soft memory ceiling drive collection instead of heap growth.

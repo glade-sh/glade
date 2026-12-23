@@ -44,7 +44,9 @@ func TestDeclarationDiagnosticPositionParseBudget(t *testing.T) {
 	}{
 		{"overrides", overrides.String(), "Cannot reduce the visibility of method:", "run", declarations},
 		{"anonymous", nested.String(), "Inner types are not allowed to have inner types", "class", declarations},
-		{"fields", fields.String(), "Invalid type: PositionAbsent__c", "PositionAbsent__c", declarations},
+		// Native reports the shared type token once per declaration
+		// (absent_type_uses/rows.tsv DnFields).
+		{"fields", fields.String(), "Invalid type: PositionAbsent__c", "PositionAbsent__c", declarations / 2},
 		{"aura", aura.String(), "Overload of AuraEnabled method:", "ping", 2 * declarations},
 	}
 	for _, tc := range cases {

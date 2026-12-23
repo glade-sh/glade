@@ -52,6 +52,11 @@ type controllerGate struct {
 
 func computeControllerGate(p project.Project, index typesys.Index, diagnostics []diagnostic.Diagnostic) controllerGate {
 	rejected, err := rejectedControllersFromCompilation(p, index, diagnostics)
+	// These two marks are used up by now, and the saved gate leaves them out.
+	diagnostics = slices.Clone(diagnostics)
+	for i := range diagnostics {
+		diagnostics[i].NativeRow, diagnostics[i].UndeclaredPackage = false, false
+	}
 	return controllerGate{diagnostics: diagnostics, rejected: rejected, rejectedErr: err}
 }
 
@@ -81,6 +86,10 @@ func rejectedControllersFromCompilation(p project.Project, index typesys.Index, 
 	files := map[string]bool{}
 	syntaxFiles := map[string]bool{}
 	for _, diag := range diagnostics {
+		// The org that serves the page has the package, so the page still runs.
+		if diag.UndeclaredPackage {
+			continue
+		}
 		if sema.IsVisualforceControllerDiagnostic(diag) || isRemotingControllerDiagnostic(index, diag) {
 			files[filepath.Clean(diag.File)] = true
 			if diag.Code == "APEXPARSE001" {
@@ -231,18 +240,19 @@ func hasVisualforceControllerCompilationContext(p project.Project, path string) 
 
 // Metadata-backed standard controllers require an existing SObject, even if
 // their page has no expressions or Apex sources. Render-only fixtures can
-// still receive their schema from the runtime.
-func validateStandardControllerObject(root *MarkupNode, p project.Project) error {
+// still receive their schema from the runtime. objectNames lists the project's
+// objects.
+func validateStandardControllerObject(root *MarkupNode, p project.Project, objectNames func() ([]string, error)) error {
 	name := strings.TrimSpace(root.Attribute("standardcontroller"))
 	if name == "" || root.Attribute("controller") != "" || storage.IsKnownStandardObject(name) {
 		return nil
 	}
-	objects, err := schema.LoadProject(p)
+	objects, err := objectNames()
 	if err != nil {
 		return err
 	}
-	for _, object := range objects.Objects {
-		if strings.EqualFold(object.Name, name) || (p.Namespace != "" && strings.EqualFold(object.Name, p.Namespace+"__"+name)) {
+	for _, object := range objects {
+		if strings.EqualFold(object, name) || (p.Namespace != "" && strings.EqualFold(object, p.Namespace+"__"+name)) {
 			return nil
 		}
 	}
@@ -251,7 +261,7 @@ func validateStandardControllerObject(root *MarkupNode, p project.Project) error
 
 // Diagnostic captures at API 59/67 distinguish controller constructors,
 // extension constructors and action methods from ordinary property expressions.
-func validateControllerDeclarations(tree *MarkupNode, classes map[string]apexast.Declaration) error {
+func validateControllerDeclarations(tree *MarkupNode, classes *apexClasses) error {
 	if tree.Namespace != "apex" || tree.Name != "page" {
 		return nil
 	}
@@ -262,7 +272,7 @@ func validateControllerDeclarations(tree *MarkupNode, classes map[string]apexast
 	}
 	var candidates []apexast.Declaration
 	if controller != "" {
-		class, ok := classes[strings.ToLower(controller)]
+		class, ok := classes.class(strings.ToLower(controller))
 		if !ok {
 			return fmt.Errorf("Apex class '%s' does not exist", controller)
 		}
@@ -280,7 +290,7 @@ func validateControllerDeclarations(tree *MarkupNode, classes map[string]apexast
 	}
 	var extensions []apexast.Declaration
 	for _, name := range splitCSV(tree.Attribute("extensions")) {
-		class, ok := classes[strings.ToLower(name)]
+		class, ok := classes.class(strings.ToLower(name))
 		if !ok {
 			return fmt.Errorf("Apex class '%s' does not exist", name)
 		}
@@ -305,7 +315,7 @@ func validateControllerDeclarations(tree *MarkupNode, classes map[string]apexast
 	return fmt.Errorf("Unknown method '%s.%s()'", candidates[0].Name, action)
 }
 
-func visualforceControllerConstructor(class apexast.Declaration, argument string, classes map[string]apexast.Declaration) error {
+func visualforceControllerConstructor(class apexast.Declaration, argument string, classes *apexClasses) error {
 	var constructors []apexast.Declaration
 	for _, member := range class.Members {
 		if member.Kind == apexast.DeclarationConstructor {
@@ -315,6 +325,12 @@ func visualforceControllerConstructor(class apexast.Declaration, argument string
 	if argument != "" && len(constructors) > 1 {
 		// Native extension_overload_* controls select the most specific overload
 		// before checking access, independently of declaration order.
+		if only, ok := onlyStandardControllerConstructor(constructors, argument, classes); ok {
+			if !visualforceControllerMemberVisible(only) {
+				return fmt.Errorf("Constructor is not visible: [%s]<init>(%s)", class.Name, argument)
+			}
+			return nil
+		}
 		selected, ok, err := visualforceOverloadedExtensionConstructor(class, argument, classes)
 		if err != nil {
 			return err
@@ -349,10 +365,41 @@ func visualforceControllerConstructor(class apexast.Declaration, argument string
 	return fmt.Errorf("Unknown constructor '%s.%s(%s)'", class.Name, class.Name, argument)
 }
 
-func visualforceOverloadedExtensionConstructor(class apexast.Declaration, argument string, classes map[string]apexast.Declaration) (vm.Method, bool, error) {
+// onlyStandardControllerConstructor returns the constructor that declares
+// argument, a standard controller, as its one parameter, if the others with one
+// parameter declare types a standard controller is never assigned to. That is
+// what an extension with several constructors looks like. The answer is the one
+// of visualforceOverloadedExtensionConstructor, which needs every class of the
+// project for it.
+func onlyStandardControllerConstructor(constructors []apexast.Declaration, argument string, classes *apexClasses) (apexast.Declaration, bool) {
+	const standard, standardSet = "apexpages.standardcontroller", "apexpages.standardsetcontroller"
+	argument = strings.ToLower(argument)
+	if argument != standard && argument != standardSet || !classes.sure("apexpages") {
+		return apexast.Declaration{}, false
+	}
+	var found []apexast.Declaration
+	for _, constructor := range constructors {
+		if len(constructor.Parameters) != 1 {
+			continue
+		}
+		switch typ := strings.ToLower(constructor.Parameters[0].Type); {
+		case typ == argument:
+			found = append(found, constructor)
+		case typ == standard, typ == standardSet, strings.HasPrefix(typ, "list<"):
+		default:
+			return apexast.Declaration{}, false
+		}
+	}
+	if len(found) != 1 {
+		return apexast.Declaration{}, false
+	}
+	return found[0], true
+}
+
+func visualforceOverloadedExtensionConstructor(class apexast.Declaration, argument string, classes *apexClasses) (vm.Method, bool, error) {
 	machine := vm.New(nil)
 	seen := map[string]bool{}
-	for _, declaration := range classes {
+	for _, declaration := range classes.all() {
 		key := strings.ToLower(declaration.Name)
 		if seen[key] {
 			continue
@@ -390,7 +437,7 @@ func visualforceControllerModifiersVisible(modifiers []string) bool {
 	return false
 }
 
-func visualforceControllerArgumentMatches(argument, parameter string, classes map[string]apexast.Declaration) bool {
+func visualforceControllerArgumentMatches(argument, parameter string, classes *apexClasses) bool {
 	if strings.EqualFold(parameter, "Object") {
 		return true
 	}
@@ -400,7 +447,7 @@ func visualforceControllerArgumentMatches(argument, parameter string, classes ma
 			return true
 		}
 		seen[strings.ToLower(argument)] = true
-		class, ok := classes[strings.ToLower(argument)]
+		class, ok := classes.class(strings.ToLower(argument))
 		if !ok {
 			break
 		}
@@ -414,7 +461,7 @@ func visualforceControllerArgumentMatches(argument, parameter string, classes ma
 	return false
 }
 
-func visualforceDeclaredAction(class apexast.Declaration, name string, classes map[string]apexast.Declaration, seen map[string]bool) (apexast.Declaration, bool) {
+func visualforceDeclaredAction(class apexast.Declaration, name string, classes *apexClasses, seen map[string]bool) (apexast.Declaration, bool) {
 	key := strings.ToLower(class.Name)
 	if seen[key] {
 		return apexast.Declaration{}, false
@@ -425,7 +472,7 @@ func visualforceDeclaredAction(class apexast.Declaration, name string, classes m
 			return member, true
 		}
 	}
-	if parent, ok := classes[strings.ToLower(class.SuperClass)]; ok {
+	if parent, ok := classes.class(strings.ToLower(class.SuperClass)); ok {
 		return visualforceDeclaredAction(parent, name, classes, seen)
 	}
 	return apexast.Declaration{}, false

@@ -1,0 +1,8 @@
+Salesforce native run
+
+API versions: 62.0, 66.0, 67.0 and 68.0 without a grant; 50.0, 62.0, 66.0, 67.0 and 68.0 with it
+Captured at: 2026-12-23
+Observed outcomes: org.tsv (permission set assigned to the running user, API, route, probe argument, answer). EXC marks an exception with its type and message.
+
+Setup: two Developer Edition scratch orgs with the project in metadata_bare_field_relationship/fixture. One org assigned the project's MeadowAccess permission set to the running System Administrator, who has no other grant on MeadowEntry__c.State__c. The other org assigned nothing.
+Routes: execute anonymous and an Apex test. Both call MeadowProbe.observe and MeadowBareProbe.observe, whose classes have the listed API version.

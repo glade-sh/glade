@@ -1,0 +1,9 @@
+Salesforce native run
+
+API versions: 50.0, 60.0, 61.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-22
+Sources: cases.tsv (case, anonymous Apex as a JSON string)
+Observed outcomes: org.tsv (case, API, outcome as a JSON string: "ok" or the compile problem)
+
+Setup: Developer Edition scratch org with a custom object Zed__c that has a lookup to Account, and a hierarchy custom setting Hier__c.
+Route: Tooling API execute anonymous ran each case at each API. Each case is an inline query whose semi-join compares Ids.

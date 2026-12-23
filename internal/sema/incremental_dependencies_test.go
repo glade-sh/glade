@@ -3,9 +3,11 @@ package sema
 import (
 	"encoding/json"
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -131,6 +133,38 @@ func TestIncrementalIdentifierMentionBoundaries(t *testing.T) {
 		if got := containsIdentifierMention(tc.source, strings.ToLower(tc.source), "line"); got != tc.want {
 			t.Errorf("containsIdentifierMention(%q, line) = %v, want %v", tc.source, got, tc.want)
 		}
+		if got := mentionsAny(tc.source, []string{"line"}); got != tc.want {
+			t.Errorf("mentionsAny(%q, line) = %v, want %v", tc.source, got, tc.want)
+		}
+	}
+}
+
+// The one-pass search has to agree with the search over a lowercased copy.
+func TestMentionsAnyMatchesLoweredSearch(t *testing.T) {
+	pieces := []string{"line", "Line", "LINE", "lin", "e", "_", "1", "9", ".", " ", "<", "$", "item", "Lineitem", "é", "\\", "\u212a", "k", "K", "order", "Order1", "x"}
+	names := [][]string{{"line"}, {"line", "order"}, {"lineitem"}, {"line_1"}, {"k"}, {"1line"}, {"é"}, {""}, {}}
+	random := rand.New(rand.NewPCG(1, 2))
+	found := 0
+	for range 40000 {
+		var source strings.Builder
+		for range 1 + random.IntN(8) {
+			source.WriteString(pieces[random.IntN(len(pieces))])
+		}
+		text := source.String()
+		for _, wanted := range names {
+			want := slices.ContainsFunc(wanted, func(name string) bool {
+				return containsIdentifierMention(text, strings.ToLower(text), name)
+			})
+			if want {
+				found++
+			}
+			if got := mentionsAny(text, wanted); got != want {
+				t.Fatalf("mentionsAny(%q, %q) = %v, want %v", text, wanted, got, want)
+			}
+		}
+	}
+	if found < 1000 {
+		t.Fatalf("only %d mentions in the sample", found)
 	}
 }
 

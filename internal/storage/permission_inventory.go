@@ -4,8 +4,11 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -22,6 +25,8 @@ type capturedPermissionInventory struct {
 		UserType                              string
 		Custom, APIOnly, ModifyAll, ViewAll   bool
 		License                               int
+		// Enabled lists the other true checkboxes of a set, when captured.
+		Enabled []string
 	} `json:"permissionSets"`
 }
 
@@ -114,6 +119,9 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 			"PermissionsViewAllData": BooleanValue(seed.ViewAll), "LicenseId": IDValue(licenseIDs[seed.License]),
 			"NamespacePrefix": NullValue(), "PermissionSetGroupId": NullValue(),
 		}
+		for _, field := range seed.Enabled {
+			fields[field] = BooleanValue(true)
+		}
 		if seed.Namespace != "" {
 			fields["NamespacePrefix"] = StringValue(seed.Namespace)
 		}
@@ -142,7 +150,7 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 				profileID = ID(seededInventoryID("00e", i+1))
 				putSeedRecord(org, "Profile", Record{ID: profileID, Object: "Profile", Fields: map[string]Value{"Name": StringValue(seed.Profile), "UserLicenseId": IDValue(licenseIDs[seed.License])}})
 				profileRecordsChanged = true
-			} else if capturedProfileInventoryShape(org.Features) {
+			} else if CapturedProfileInventoryShape(org.Features) {
 				profile := profiles[profileID]
 				if untouchedBootstrapProfile(profileID, profile) && !IDsEqual(profile.Fields["UserLicenseId"].ID, licenseIDs[seed.License]) {
 					// Repair only an untouched reserved bootstrap profile. User edits
@@ -168,25 +176,23 @@ func seedStandardPermissionInventory(org *OrgState) map[string]ID {
 			applyCapturedProfilePermissions(fields, seed.Profile)
 			if seed.Profile == "System Administrator" {
 				fields["PermissionsInstallPackaging"] = BooleanValue(true)
-				if profile, _ := StandardAPI68DescribeProfile(org.Features); StandardAPI68HasPermissionInventory(profile, "Profile") {
-					profile := org.Objects["Profile"].Records[profileID]
-					if len(profile.ExplicitNulls) == 0 {
-						defaults := make(map[string]Value)
-						for _, field := range developerAdditionalAdministratorPermissions {
-							if _, present := profile.GetField(field); !present {
-								defaults[field] = BooleanValue(true)
-							}
-						}
-						if len(defaults) != 0 && matchesAdministratorSeed(profile, bootstrapProfileSeedFields(profileID)) {
-							putSeedRecord(org, "Profile", Record{ID: profileID, Object: "Profile", Fields: defaults})
-							profileRecordsChanged = true
+				profile := org.Objects["Profile"].Records[profileID]
+				if len(profile.ExplicitNulls) == 0 {
+					defaults := make(map[string]Value)
+					for _, field := range developerAdditionalAdministratorPermissions {
+						if _, present := profile.GetField(field); !present {
+							defaults[field] = BooleanValue(true)
 						}
 					}
-					set, exists := org.Objects["PermissionSet"].Records[id]
-					if !exists || matchesAdministratorSeed(set, fields) {
-						for _, field := range developerAdditionalAdministratorPermissions {
-							fields[field] = BooleanValue(true)
-						}
+					if len(defaults) != 0 && matchesAdministratorSeed(profile, bootstrapProfileSeedFields(profileID)) {
+						putSeedRecord(org, "Profile", Record{ID: profileID, Object: "Profile", Fields: defaults})
+						profileRecordsChanged = true
+					}
+				}
+				set, exists := org.Objects["PermissionSet"].Records[id]
+				if !exists || matchesAdministratorSeed(set, fields) {
+					for _, field := range developerAdditionalAdministratorPermissions {
+						fields[field] = BooleanValue(true)
 					}
 				}
 				fields = administratorSeedFields(org, "PermissionSet", id, fields)
@@ -315,6 +321,9 @@ func matchesAdministratorSeed(stored Record, defaults map[string]Value) bool {
 	}
 	matched := 0
 	for field, expected := range defaults {
+		if slices.Contains(developerAdditionalAdministratorPermissions, field) {
+			continue // counted below, where a missing one is allowed
+		}
 		value, present := stored.GetField(field)
 		if !present && stored.Object == "PermissionSet" && field == fieldServiceAccessPermission {
 			continue
@@ -350,14 +359,330 @@ var loadStandardProfileFieldPermissions = sync.OnceValue(func() []capturedProfil
 
 // seedStandardProfileFieldPermissions materializes the queried default field
 // junctions for the two captured built-in profiles.
+//
+// On a reseed, a Standard User row this seed put earlier that is now missing
+// stays missing while the org still holds any other Standard User row of this
+// seed: a deployed Standard User entry that is neither readable nor editable
+// removes the row, whatever rows of the object remain. Native rows, APIs
+// 50.0, 62.0 and 68.0: standard_user_unreadable_field_reseed (Account.Phone,
+// Lead.Title), standard_profile_field_reseed_edges (Contact.Fax,
+// Contact.HomePhone, all eight seeded Product2 fields). A removed System
+// Administrator row, and every Standard User row of an org that holds none of
+// them, are seeded again as before; no native row covers those.
 func seedStandardProfileFieldPermissions(org *OrgState, parents map[string]ID) {
-	for i, row := range loadStandardProfileFieldPermissions() {
+	rows := loadStandardProfileFieldPermissions()
+	existing := org.Objects["FieldPermissions"].Records
+	seededProfiles := map[string]bool{}
+	for i, row := range rows {
+		if row.Profile != "Standard User" {
+			continue
+		}
+		if _, present := existing[ID(seededInventoryID("0FP", i+1))]; present {
+			seededProfiles[row.Profile] = true
+		}
+	}
+	for i, row := range rows {
 		id := ID(seededInventoryID("0FP", i+1))
+		if seededProfiles[row.Profile] {
+			if _, present := existing[id]; !present {
+				continue
+			}
+		}
 		putSeedRecord(org, "FieldPermissions", Record{ID: id, Object: "FieldPermissions", Fields: map[string]Value{
 			"ParentId": IDValue(parents[row.Profile]), "SobjectType": StringValue(row.Object), "Field": StringValue(row.Field),
 			"PermissionsRead": BooleanValue(row.Read), "PermissionsEdit": BooleanValue(row.Edit),
 		}})
 	}
+}
+
+type seededProfileFieldRowKey struct{ profile, field string }
+
+var seededProfileFieldRowIndex = sync.OnceValue(func() map[seededProfileFieldRowKey]ID {
+	index := map[seededProfileFieldRowKey]ID{}
+	for i, row := range loadStandardProfileFieldPermissions() {
+		index[seededProfileFieldRowKey{row.Profile, strings.ToLower(row.Field)}] = ID(seededInventoryID("0FP", i+1))
+	}
+	return index
+})
+
+// StandardProfileSeededFieldRowRemoved reports that the org no longer holds
+// the seed's field row for profile and object.field although it holds another
+// row of that profile's seed: a deployed profile entry that is neither
+// readable nor editable removed it (see seedStandardProfileFieldPermissions).
+// Fields the seed does not list, and orgs without the profile's seed, report
+// false.
+func StandardProfileSeededFieldRowRemoved(org *OrgState, profile, object, field string) bool {
+	if org == nil {
+		return false
+	}
+	index := seededProfileFieldRowIndex()
+	id, seeded := index[seededProfileFieldRowKey{profile, strings.ToLower(object + "." + field)}]
+	if !seeded {
+		return false
+	}
+	records := org.Objects["FieldPermissions"].Records
+	if _, present := records[id]; present {
+		return false
+	}
+	for key, other := range index {
+		if key.profile != profile {
+			continue
+		}
+		if _, present := records[other]; present {
+			return true
+		}
+	}
+	return false
+}
+
+// deployedProfileFieldDenials is the FieldPermissions definition metadata key
+// that lists "profile|object.field" entries, lower case and comma separated.
+const deployedProfileFieldDenials = "__glade_deployed_profile_field_denials"
+
+func deployedProfileFieldDenialEntry(profile, object, field string) string {
+	return strings.ToLower(profile + "|" + object + "." + field)
+}
+
+// RecordDeployedProfileFieldDenial records that a deployed profile file lists
+// object.field neither readable nor editable while the profile-owned set
+// keeps its row. See DeployedProfileFieldDenied.
+func RecordDeployedProfileFieldDenial(org *OrgState, profile, object, field string) {
+	if org == nil || DeployedProfileFieldDenied(org, profile, object, field) {
+		return
+	}
+	if _, ok := EnsureMutableObjectDefinition(org, "FieldPermissions"); !ok {
+		return
+	}
+	state := org.Objects["FieldPermissions"]
+	// Clone shares the metadata map; copy it before writing.
+	state.Definition.Metadata = maps.Clone(state.Definition.Metadata)
+	if state.Definition.Metadata == nil {
+		state.Definition.Metadata = make(map[string]string)
+	}
+	entries := state.Definition.Metadata[deployedProfileFieldDenials]
+	if entries != "" {
+		entries += ","
+	}
+	state.Definition.Metadata[deployedProfileFieldDenials] = entries + deployedProfileFieldDenialEntry(profile, object, field)
+	org.Objects["FieldPermissions"] = state
+}
+
+// DeployedProfileFieldDenied reports a denial RecordDeployedProfileFieldDenial
+// recorded for profile and object.field.
+func DeployedProfileFieldDenied(org *OrgState, profile, object, field string) bool {
+	if org == nil {
+		return false
+	}
+	entries := org.Objects["FieldPermissions"].Definition.Metadata[deployedProfileFieldDenials]
+	if entries == "" {
+		return false
+	}
+	want := deployedProfileFieldDenialEntry(profile, object, field)
+	for _, entry := range strings.Split(entries, ",") {
+		if entry == want {
+			return true
+		}
+	}
+	return false
+}
+
+// deployedProfileFieldObjects is the FieldPermissions definition metadata key
+// that lists "set/object" entries, comma separated.
+const deployedProfileFieldObjects = "__glade_deployed_profile_field_objects"
+
+// RecordDeployedProfileFields records that a deployed profile file lists a field
+// of object that has a stock row in set.
+func RecordDeployedProfileFields(org *OrgState, set ID, object string) {
+	if org == nil || DeployedProfileListsFields(org, set, object) {
+		return
+	}
+	if _, ok := EnsureMutableObjectDefinition(org, "FieldPermissions"); !ok {
+		return
+	}
+	state := org.Objects["FieldPermissions"]
+	// Clone shares the metadata map; copy it before writing.
+	state.Definition.Metadata = maps.Clone(state.Definition.Metadata)
+	if state.Definition.Metadata == nil {
+		state.Definition.Metadata = make(map[string]string)
+	}
+	entry := string(set) + "/" + strings.ToLower(object)
+	if held := state.Definition.Metadata[deployedProfileFieldObjects]; held != "" {
+		entry = held + "," + entry
+	}
+	state.Definition.Metadata[deployedProfileFieldObjects] = entry
+	org.Objects["FieldPermissions"] = state
+}
+
+// DeployedProfileListsFields reports what RecordDeployedProfileFields recorded.
+func DeployedProfileListsFields(org *OrgState, set ID, object string) bool {
+	entries := org.Objects["FieldPermissions"].Definition.Metadata[deployedProfileFieldObjects]
+	return entries != "" && slices.Contains(strings.Split(entries, ","), string(set)+"/"+strings.ToLower(object))
+}
+
+// LaterStockFieldRow reports a row of seedStandardPermissionSetRows, which
+// Glade 0.4.3 did not hold.
+func LaterStockFieldRow(id ID) bool {
+	return len(id) == 15 && id >= seededInventoryID("0FP", firstStandardSetRow) && id <= seededInventoryID("0FP", 99999)
+}
+
+// deployedProfileObjects is the ObjectPermissions definition metadata key that
+// lists what deployed profile files gave the sets of shipped profiles in place
+// of stock rows: "set/index=flags" entries, comma separated, where index is the
+// place of the stock row in the inventory and flags has one digit a flag.
+const deployedProfileObjects = "__glade_deployed_profile_objects"
+
+type deployedProfileObject struct {
+	set   ID
+	stock int
+}
+
+func deployedProfileObjectFlags(org *OrgState) map[deployedProfileObject][6]bool {
+	listed := map[deployedProfileObject][6]bool{}
+	text := org.Objects["ObjectPermissions"].Definition.Metadata[deployedProfileObjects]
+	for text != "" {
+		var entry string
+		entry, text, _ = strings.Cut(text, ",")
+		key, digits, _ := strings.Cut(entry, "=")
+		set, index, _ := strings.Cut(key, "/")
+		stock, err := strconv.Atoi(index)
+		if err != nil || stock < 0 || stock >= len(loadStandardProfileObjectPermissions()) {
+			continue
+		}
+		var flags [6]bool
+		for i := range min(len(digits), len(flags)) {
+			flags[i] = digits[i] == '1'
+		}
+		listed[deployedProfileObject{ID(set), stock}] = flags
+	}
+	return listed
+}
+
+// DeployProfileObjectPermission gives the set of a shipped profile the
+// permissions a deployed file lists for an object, in place of the stock row,
+// and records them, so that every later seed keeps them. The row is the stock
+// row with the deployed flags; without read access there is none.
+//
+// It reports false, and changes nothing, for an object without a stock row and
+// where Glade 0.4.3 let the stock row win over the file and no capture says
+// otherwise: with a namespace, and for the administrator.
+//
+// NATIVE deployed_profile_object_access/org.tsv o0 to o2 istest 50.0-68.0
+func DeployProfileObjectPermission(org *OrgState, profile string, set ID, object string, flags [6]bool) bool {
+	if org == nil || set == "" {
+		return false
+	}
+	stock := slices.IndexFunc(loadStandardProfileObjectPermissions(), func(row capturedProfileObjectPermission) bool {
+		return row.Profile == profile && strings.EqualFold(row.Object, object)
+	})
+	if stock < 0 || loadStandardProfileObjectPermissions()[stock].earlier() && !deployedProfileCaptured(org, profile) {
+		return false
+	}
+	if _, ok := EnsureMutableObjectDefinition(org, "ObjectPermissions"); !ok {
+		return false
+	}
+	listed := deployedProfileObjectFlags(org)
+	listed[deployedProfileObject{set, stock}] = flags
+	entries := make([]string, 0, len(listed))
+	for key, held := range listed {
+		digits := []byte("000000")
+		for i, flag := range held {
+			if flag {
+				digits[i] = '1'
+			}
+		}
+		entries = append(entries, fmt.Sprintf("%s/%d=%s", key.set, key.stock, digits))
+	}
+	sort.Strings(entries)
+	state, _ := EnsureMutableObjectRecords(org, "ObjectPermissions")
+	// Clone shares the metadata map; copy it before writing.
+	state.Definition.Metadata = maps.Clone(state.Definition.Metadata)
+	if state.Definition.Metadata == nil {
+		state.Definition.Metadata = make(map[string]string)
+	}
+	state.Definition.Metadata[deployedProfileObjects] = strings.Join(entries, ",")
+	for id, record := range state.Records {
+		if record.Fields["ParentId"].ID == set && strings.EqualFold(record.Fields["SobjectType"].String, object) {
+			state.DeleteRecord(id)
+		}
+	}
+	org.Objects["ObjectPermissions"] = *state
+	seedStandardProfileObjectPermissions(org, map[string]ID{profile: set})
+	return true
+}
+
+// deployedProfileCaptured reports whether the native rows of deployed profile
+// files cover the profile: a project without a namespace, any shipped profile
+// but the administrator, whose access its file does not reduce.
+func deployedProfileCaptured(org *OrgState, profile string) bool {
+	return org.Namespace == "" && profile != "System Administrator"
+}
+
+// ObjectPermissionView says which callers an object permission counts for, and
+// with which flags.
+type ObjectPermissionView struct {
+	// Access names the callers a stock row was captured for, when not all.
+	Access string
+	// Deployed marks what a deployed file gave in place of a stock row, and
+	// Denied an object it lists without read access, which has no row.
+	Deployed, Denied bool
+	// Earlier holds the stock flags Glade 0.4.3 kept against the file. Callers
+	// no capture covers still have them.
+	Earlier map[string]Value
+}
+
+func deployedObjectPermissionView(stock int, flags [6]bool) ObjectPermissionView {
+	view := ObjectPermissionView{Deployed: true, Denied: !flags[0]}
+	if row := loadStandardProfileObjectPermissions()[stock]; row.earlier() {
+		view.Earlier = objectPermissionFlagFields(row.Flags)
+	}
+	return view
+}
+
+// ObjectPermissionViewOf returns the view of a row of the org. A row that is
+// not a stock row, or has other flags than the seed or the deployed file gave
+// it, counts as it is for every caller.
+func ObjectPermissionViewOf(org *OrgState, record Record) ObjectPermissionView {
+	stock, ok := stockObjectPermissionsByID()[record.ID]
+	if !ok {
+		return ObjectPermissionView{}
+	}
+	row := loadStandardProfileObjectPermissions()[stock]
+	parent, _ := record.GetField("ParentId")
+	if flags, deployed := deployedProfileObjectFlags(org)[deployedProfileObject{parent.ID, stock}]; deployed {
+		if !objectPermissionHasFlags(record, flags) {
+			return ObjectPermissionView{}
+		}
+		view := deployedObjectPermissionView(stock, flags)
+		view.Denied = false // The row itself says so.
+		return view
+	}
+	if row.Access == "" || !objectPermissionHasFlags(record, row.Flags) {
+		return ObjectPermissionView{}
+	}
+	return ObjectPermissionView{Access: row.Access}
+}
+
+// DeniedProfileObject is an object a deployed profile file lists without read
+// access.
+type DeniedProfileObject struct {
+	Set    ID
+	Object string
+	View   ObjectPermissionView
+}
+
+// DeniedProfileObjects lists the denied objects the sets hold no stock row for.
+func DeniedProfileObjects(org *OrgState) []DeniedProfileObject {
+	var denied []DeniedProfileObject
+	state := org.Objects["ObjectPermissions"]
+	if state.Definition.Metadata[deployedProfileObjects] == "" {
+		return nil
+	}
+	for key, flags := range deployedProfileObjectFlags(org) {
+		if _, held := state.Records[stockObjectPermissionID(key.stock)]; !held && !flags[0] {
+			denied = append(denied, DeniedProfileObject{key.set, loadStandardProfileObjectPermissions()[key.stock].Object, deployedObjectPermissionView(key.stock, flags)})
+		}
+	}
+	return denied
 }
 
 func findNamedPermissionSet(org *OrgState, name, namespace string) (ID, bool) {
@@ -465,7 +790,7 @@ func migrateLegacyPermissionInventory(org *OrgState, profileSets map[string]ID) 
 	// false. The native profile_account_contact_rows capture says true.
 	if record, ok := org.Objects["ObjectPermissions"].Records["110000000000006"]; ok {
 		marketing, seeded := profileSets["Marketing User"]
-		if seeded && IDsEqual(record.Fields["ParentId"].ID, marketing) && strings.EqualFold(record.Fields["SobjectType"].String, "Account") {
+		if seeded && !ObjectPermissionViewOf(org, record).Deployed && IDsEqual(record.Fields["ParentId"].ID, marketing) && strings.EqualFold(record.Fields["SobjectType"].String, "Account") {
 			if value, ok := record.Fields["PermissionsDelete"]; ok && value.Kind == ValueBoolean && !value.Boolean {
 				objectPermissions := mutableSeedObject(org, "ObjectPermissions")
 				record = objectPermissions.Records["110000000000006"]
@@ -558,9 +883,59 @@ func ObjectPermissionUserField(object, method string) string {
 
 type capturedProfileObjectPermission struct {
 	Profile, Object string
+	// Access names the captured callers whose access follows the row: every
+	// caller (empty), the shapes of the istest rows (istest, PfObj), or none,
+	// because only the stored row was captured (stored).
+	Access string
 	// Read, Create, Edit, Delete, ViewAllRecords, ModifyAllRecords.
 	Flags [6]bool
 }
+
+// earlier reports a row Glade 0.4.3 already held.
+func (row capturedProfileObjectPermission) earlier() bool { return row.Access == "" }
+
+func objectPermissionFlagFields(flags [6]bool) map[string]Value {
+	return map[string]Value{
+		"PermissionsRead": BooleanValue(flags[0]), "PermissionsCreate": BooleanValue(flags[1]),
+		"PermissionsEdit": BooleanValue(flags[2]), "PermissionsDelete": BooleanValue(flags[3]),
+		"PermissionsViewAllRecords": BooleanValue(flags[4]), "PermissionsModifyAllRecords": BooleanValue(flags[5]),
+	}
+}
+
+func objectPermissionHasFlags(record Record, flags [6]bool) bool {
+	for name, want := range objectPermissionFlagFields(flags) {
+		if got, ok := record.GetField(name); !ok || got.Kind != want.Kind || got.Boolean != want.Boolean {
+			return false
+		}
+	}
+	return true
+}
+
+// firstObjectPermissionIDs are the rows that had an ID before the inventory.
+var firstObjectPermissionIDs = map[[2]string]ID{
+	{"System Administrator", "Account"}:   "110000000000003",
+	{"Standard Platform User", "Account"}: "110000000000004",
+	{"Standard User", "Account"}:          "110000000000005",
+	{"Marketing User", "Account"}:         "110000000000006",
+	{"System Administrator", "Contact"}:   "110000000000007",
+	{"Standard User", "Contact"}:          "110000000000008",
+}
+
+func stockObjectPermissionID(stock int) ID {
+	row := loadStandardProfileObjectPermissions()[stock]
+	if id, ok := firstObjectPermissionIDs[[2]string{row.Profile, row.Object}]; ok {
+		return id
+	}
+	return seededInventoryID("110", stock+1)
+}
+
+var stockObjectPermissionsByID = sync.OnceValue(func() map[ID]int {
+	byID := map[ID]int{}
+	for stock := range loadStandardProfileObjectPermissions() {
+		byID[stockObjectPermissionID(stock)] = stock
+	}
+	return byID
+})
 
 var loadStandardProfileObjectPermissions = sync.OnceValue(func() []capturedProfileObjectPermission {
 	var rows []capturedProfileObjectPermission
@@ -570,24 +945,211 @@ var loadStandardProfileObjectPermissions = sync.OnceValue(func() []capturedProfi
 	return rows
 })
 
-// seedStandardProfileObjectPermissions materializes the captured Account and
-// Contact rows of every profile-owned set. Rows already seeded for the same
-// parent and object keep their IDs and gain any missing flag.
+// seedStandardProfileObjectPermissions is the one place that creates the rows
+// of the profile-owned sets for the objects PermissionableStandardObject names.
+// A row holds the captured flags, or those of the deployed profile file that
+// lists the object. Append new rows: a row's position gives its ID. Rows already
+// seeded for the same parent and object keep their IDs and gain any missing
+// flag.
 func seedStandardProfileObjectPermissions(org *OrgState, parents map[string]ID) {
 	existing := map[string]ID{}
 	for id, record := range org.Objects["ObjectPermissions"].Records {
 		existing[string(record.Fields["ParentId"].ID)+"/"+record.Fields["SobjectType"].String] = id
 	}
-	for i, row := range loadStandardProfileObjectPermissions() {
+	deployed := deployedProfileObjectFlags(org)
+	for stock, row := range loadStandardProfileObjectPermissions() {
 		parent, ok := parents[row.Profile]
 		if !ok {
 			continue
 		}
+		flags, listed := deployed[deployedProfileObject{parent, stock}]
+		if !listed {
+			flags = row.Flags
+		} else if !flags[0] && deployedProfileCaptured(org, row.Profile) {
+			continue
+		}
 		id, found := existing[string(parent)+"/"+row.Object]
 		if !found {
-			id = ID(seededInventoryID("110", i+1))
+			id = stockObjectPermissionID(stock)
 		}
-		putSeedRecord(org, "ObjectPermissions", Record{ID: id, Object: "ObjectPermissions", Fields: map[string]Value{
+		fields := objectPermissionFlagFields(flags)
+		fields["ParentId"], fields["SobjectType"] = IDValue(parent), StringValue(row.Object)
+		putSeedRecord(org, "ObjectPermissions", Record{ID: id, Object: "ObjectPermissions", Fields: fields})
+	}
+}
+
+//go:embed seeddata/standard_permission_set_rows.json
+var standardPermissionSetRowsJSON []byte
+
+type capturedStandardPermissionSetRows struct {
+	Objects []struct {
+		Set, Namespace, Object string
+		// Read, Create, Edit, Delete, ViewAllRecords, ModifyAllRecords.
+		Flags [6]bool
+	}
+	// LicenseObjects are the rows whose parent is a permission set license
+	// (Kind PermissionSetLicense, Key its DeveloperName) or a user license
+	// (Kind UserLicense, Key its LicenseDefinitionKey). SOQL lists them from
+	// API 63.0.
+	LicenseObjects []struct {
+		Kind, Key, Name, Object string
+		Flags                   [6]bool
+	} `json:"licenseObjects"`
+	Fields []struct {
+		// Set and Namespace name a standard set; Profile names every
+		// profile-owned set of that profile instead.
+		Set, Namespace, Profile, Object, Field string
+		Read, Edit                             bool
+	}
+}
+
+var loadStandardPermissionSetRows = sync.OnceValue(func() capturedStandardPermissionSetRows {
+	var rows capturedStandardPermissionSetRows
+	if err := json.Unmarshal(standardPermissionSetRowsJSON, &rows); err != nil {
+		panic("invalid embedded standard permission set rows: " + err.Error())
+	}
+	return rows
+})
+
+// firstStandardSetRow numbers the IDs of the rows below, after the inventory's.
+const firstStandardSetRow = 1001
+
+// seedStandardPermissionSetRows materializes the captured Account and Contact
+// ObjectPermissions and FieldPermissions rows of the standard permission sets,
+// and the field rows of the profile-owned sets that the two-profile field seed
+// does not cover (standard_permission_set_rows, APIs 50.0 through 68.0). A
+// parent and object, or parent and field, that already has a row keeps it. Once
+// this seed has put any field row of an object on a profile-owned set, a later
+// reseed adds no row for that set and object: a deployed profile removes the
+// rows of fields it makes unreadable (deployed_profile_field_permissions).
+func seedStandardPermissionSetRows(org *OrgState) {
+	rows := loadStandardPermissionSetRows()
+	profileSets := map[string][]ID{}
+	for i, seed := range loadStandardPermissionInventory().PermissionSets {
+		if seed.Profile != "" {
+			profileSets[seed.Profile] = append(profileSets[seed.Profile], seededInventoryID("0PS", i+1))
+		}
+	}
+	existingObjects := map[string]bool{}
+	for _, record := range org.Objects["ObjectPermissions"].Records {
+		parent, _ := record.GetField("ParentId")
+		object, _ := record.GetField("SobjectType")
+		existingObjects[strings.ToLower(string(parent.ID)+"/"+object.String)] = true
+	}
+	for i, row := range rows.Objects {
+		parent, ok := findNamedPermissionSet(org, row.Set, row.Namespace)
+		if !ok || existingObjects[strings.ToLower(string(parent)+"/"+row.Object)] {
+			continue
+		}
+		putSeedRecord(org, "ObjectPermissions", Record{ID: seededInventoryID("110", firstStandardSetRow+i), Object: "ObjectPermissions", Fields: map[string]Value{
+			"ParentId": IDValue(parent), "SobjectType": StringValue(row.Object),
+			"PermissionsRead": BooleanValue(row.Flags[0]), "PermissionsCreate": BooleanValue(row.Flags[1]),
+			"PermissionsEdit": BooleanValue(row.Flags[2]), "PermissionsDelete": BooleanValue(row.Flags[3]),
+			"PermissionsViewAllRecords": BooleanValue(row.Flags[4]), "PermissionsModifyAllRecords": BooleanValue(row.Flags[5]),
+		}})
+	}
+	seedLicenseObjectPermissions(org, rows, existingObjects)
+	existingFields := map[string]bool{}
+	fieldRecords := org.Objects["FieldPermissions"].Records
+	for _, record := range fieldRecords {
+		parent, _ := record.GetField("ParentId")
+		field, _ := record.GetField("Field")
+		existingFields[strings.ToLower(string(parent.ID)+"/"+field.String)] = true
+	}
+	type plannedField struct {
+		id, parent          ID
+		object, field       string
+		profile, read, edit bool
+	}
+	var planned []plannedField
+	// seededProfileObjects holds each profile-owned set and object for which
+	// a row this seed put earlier is still present.
+	seededProfileObjects := map[string]bool{}
+	standardSets := map[string]ID{}
+	n := firstStandardSetRow
+	for _, row := range rows.Fields {
+		parents := profileSets[row.Profile]
+		if row.Profile == "" {
+			key := row.Namespace + "__" + row.Set
+			parent, ok := standardSets[key]
+			if !ok {
+				parent, _ = findNamedPermissionSet(org, row.Set, row.Namespace)
+				standardSets[key] = parent
+			}
+			parents = nil
+			if parent != "" {
+				parents = []ID{parent}
+			}
+		}
+		for _, parent := range parents {
+			id := seededInventoryID("0FP", n)
+			n++
+			if row.Profile != "" {
+				if _, present := fieldRecords[id]; present {
+					seededProfileObjects[strings.ToLower(string(parent)+"/"+row.Object)] = true
+				}
+			}
+			if existingFields[strings.ToLower(string(parent)+"/"+row.Field)] {
+				continue
+			}
+			planned = append(planned, plannedField{id: id, parent: parent, object: row.Object, field: row.Field, profile: row.Profile != "", read: row.Read, edit: row.Edit})
+		}
+	}
+	for _, field := range planned {
+		if field.profile && seededProfileObjects[strings.ToLower(string(field.parent)+"/"+field.object)] {
+			continue
+		}
+		putSeedRecord(org, "FieldPermissions", Record{ID: field.id, Object: "FieldPermissions", Fields: map[string]Value{
+			"ParentId": IDValue(field.parent), "SobjectType": StringValue(field.object), "Field": StringValue(field.field),
+			"PermissionsRead": BooleanValue(field.read), "PermissionsEdit": BooleanValue(field.edit),
+		}})
+	}
+}
+
+// seedLicenseObjectPermissions puts the captured license-parented rows. Each
+// row finds its license by key; a license the inventory does not hold is put
+// with its captured label. A license and object that already has a row keeps
+// it.
+func seedLicenseObjectPermissions(org *OrgState, rows capturedStandardPermissionSetRows, existingObjects map[string]bool) {
+	licenses := map[string]ID{}
+	added := 0
+	ensured := map[string]bool{}
+	for i, row := range rows.LicenseObjects {
+		nameField, keyField := "Name", "LicenseDefinitionKey"
+		if row.Kind == "PermissionSetLicense" {
+			nameField, keyField = "MasterLabel", "DeveloperName"
+		}
+		lookup := row.Kind + "/" + strings.ToLower(row.Key)
+		parent, ok := licenses[lookup]
+		if !ok {
+			if !ensured[row.Kind] {
+				EnsureStandardObject(org, row.Kind)
+				ensured[row.Kind] = true
+			}
+			for id, record := range org.Objects[row.Kind].Records {
+				if key, _ := record.GetField(keyField); strings.EqualFold(key.String, row.Key) && (parent == "" || id < parent) {
+					parent = id
+				}
+			}
+			for parent == "" {
+				// A persisted record with another key may hold the ID; take the next.
+				added++
+				candidate := seededInventoryID(StandardKeyPrefix(row.Kind), 500+added)
+				if _, taken := org.Objects[row.Kind].Records[candidate]; !taken {
+					parent = candidate
+				}
+			}
+			if _, seeded := org.Objects[row.Kind].Records[parent]; !seeded {
+				putSeedRecord(org, row.Kind, Record{ID: parent, Object: row.Kind, Fields: map[string]Value{
+					nameField: StringValue(row.Name), keyField: StringValue(row.Key),
+				}})
+			}
+			licenses[lookup] = parent
+		}
+		if existingObjects[strings.ToLower(string(parent)+"/"+row.Object)] {
+			continue
+		}
+		putSeedRecord(org, "ObjectPermissions", Record{ID: seededInventoryID("110", 3001+i), Object: "ObjectPermissions", Fields: map[string]Value{
 			"ParentId": IDValue(parent), "SobjectType": StringValue(row.Object),
 			"PermissionsRead": BooleanValue(row.Flags[0]), "PermissionsCreate": BooleanValue(row.Flags[1]),
 			"PermissionsEdit": BooleanValue(row.Flags[2]), "PermissionsDelete": BooleanValue(row.Flags[3]),
@@ -663,6 +1225,26 @@ func SeededProfilePermissions(profileName string) (ProfilePermissionSeed, bool) 
 		}
 	}
 	return seed, true
+}
+
+var platformUserSeed = sync.OnceValue(func() ProfilePermissionSeed {
+	seed, _ := SeededProfilePermissions("Standard Platform User")
+	return seed
+})
+
+// PlatformLicenseDefaultFieldAccess returns the field access a Salesforce
+// Platform profile has on an object its license opens, where the profile lists
+// no field: that of the shipped Standard Platform User.
+//
+// NATIVE L2Desc.p1 L2Desc.p8 custom_profile_access/org.tsv istest 50.0-68.0
+func PlatformLicenseDefaultFieldAccess(object, field string) (read, edit bool) {
+	row, ok := platformUserSeed().FieldPermissions[strings.ToLower(object+"."+field)]
+	if !ok {
+		return false, false
+	}
+	readable, _ := row.GetField("PermissionsRead")
+	editable, _ := row.GetField("PermissionsEdit")
+	return readable.Boolean, editable.Boolean
 }
 
 // inventoryUserLicenseSeedID is the ID ensureInventoryUserLicense gives the
@@ -796,4 +1378,40 @@ func mutableSeedObject(org *OrgState, objectName string) ObjectState {
 		EnsureMutableObjectRecords(org, objectName)
 	}
 	return org.Objects[objectName]
+}
+
+// PermissionableStandardObject reports a standard object a profile reads and
+// writes only through an ObjectPermissions row. Other standard objects need
+// rows too; these are the captured sales objects.
+//
+// NATIVE L2Desc.p0 L2Desc.p1 custom_profile_access/org.tsv istest 50.0-68.0
+// (Account, Opportunity); L6Objs custom_profile_access/org.tsv
+// istest 50.0-68.0 (all). An object added here needs its row for every shipped
+// profile in profile_object_permissions.json (shipped_profile_access/rows.tsv).
+func PermissionableStandardObject(objectName string) bool {
+	switch strings.ToLower(objectName) {
+	case "account", "campaign", "case", "contact", "lead", "opportunity", "pricebook2", "product2":
+		return true
+	}
+	return false
+}
+
+// PermissionAssignmentNeedsActivation reports an assignment of a permission set
+// or group whose grants apply only in a session that activated it. A test
+// cannot activate one. A set that needs activation still grants through a group
+// that does not.
+//
+// NATIVE L2Ses.setOn L2Ses.dmlSet L2Ses.groupOn L2Ses.groupAct permission_session_activation/org.tsv istest 50.0-68.0
+func PermissionAssignmentNeedsActivation(org *OrgState, assignment Record) bool {
+	object := "PermissionSet"
+	value, _ := assignment.GetField("PermissionSetId")
+	if group, ok := assignment.GetField("PermissionSetGroupId"); ok && permissionID(group) != "" {
+		object, value = "PermissionSetGroup", group
+	}
+	_, record, ok := LookupRecordByID(org.Objects[object].Records, permissionID(value))
+	if !ok {
+		return false
+	}
+	required, ok := record.GetField("HasActivationRequired")
+	return ok && required.Kind == ValueBoolean && required.Boolean
 }

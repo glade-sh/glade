@@ -1,15 +1,114 @@
 package vm
 
 import (
-	"fmt"
+	"slices"
 	"strings"
-	"time"
 
+	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 var knowledgeArticleDMLPolicy = objectDMLPolicy{
 	storedInsertDerivedFields: initializeKnowledgeArticleVersion,
+}
+
+func knowledgeArticleObject(name string) bool {
+	return strings.EqualFold(name, "Knowledge__kav") || strings.EqualFold(name, "Knowledge__ka")
+}
+
+// knowledgeDMLDenied reports whether a user may not run a DML operation on a
+// record of an article version or article, and whether a permission decides it.
+// No user deletes or restores a version, or writes an article. In user mode the
+// other operations need the right to manage articles, for the administrator too.
+//
+// NATIVE each operation, access mode and user
+// internal/apextest/testdata/conformance/knowledge_access_by_user/org.tsv istest N1K7*, N1K8*, N1K9* 50.0-68.0
+func (vm *VM) knowledgeDMLDenied(op string, record Value, mode string) (object string, permission, denied bool) {
+	if record.Kind != ValueObject {
+		return "", false, false
+	}
+	object = vm.canonicalSObjectValueType(record)
+	version := strings.EqualFold(object, "Knowledge__kav")
+	if !version && !strings.EqualFold(object, "Knowledge__ka") {
+		return "", false, false
+	}
+	switch op {
+	case "undelete":
+		return object, true, version || mode == "USER_MODE" && !vm.currentUserCanManageArticles()
+	case "insert", "update", "upsert", "delete":
+	default:
+		return "", false, false
+	}
+	permission = mode == "USER_MODE"
+	if version == (op == "delete") {
+		return object, permission, true
+	}
+	return object, permission, permission && !vm.currentUserCanManageArticles()
+}
+
+// knowledgeDMLRefusal returns the denied rows of a partial call. It throws for
+// an all-or-none call. For an operation that no permission would allow it also
+// throws when the call names the object: a record, Ids or a list of its type,
+// but not a List<SObject>.
+func (vm *VM) knowledgeDMLRefusal(op string, value Value, allOrNone, ids bool, mode string) ([]*dml.Result, int, error) {
+	records := dmlAccessRecords(value)
+	if (op == "delete" || op == "undelete") && slices.ContainsFunc(records, func(record Value) bool { return stringField(record, "Id") == "" }) {
+		return nil, 0, nil // the missing Id is its own error
+	}
+	var failures []*dml.Result
+	denied := 0
+	for i, record := range records {
+		object, permission, refused := vm.knowledgeDMLDenied(op, record, mode)
+		if !refused {
+			continue
+		}
+		rowOp := op
+		if op == "upsert" {
+			rowOp = "insert"
+			if stringField(record, "Id") != "" {
+				rowOp = "update"
+			}
+		}
+		if op != "undelete" && (allOrNone || !permission && (ids || !strings.EqualFold(runtimeObjectType(value), "List<SObject>"))) {
+			if err := vm.chargeDMLStatement(len(records)); err != nil {
+				return nil, 0, err
+			}
+			version := "" // the same exception at every API version
+			if permission {
+				version = vm.currentSourceExecutionPolicy().APIVersion
+			}
+			if strings.EqualFold(object, "Knowledge__kav") {
+				rowOp = op
+			}
+			return nil, 0, readonlyObjectDMLException(rowOp, object, version)
+		}
+		failure := dml.Result{StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", Error: "DML operation " + strings.ToUpper(rowOp) + " not allowed on " + object}
+		switch op {
+		case "delete":
+			failure.StatusCode = "DELETE_FAILED"
+		case "undelete":
+			failure = undeleteGrantFailure(sObjectIDFromFields(record.Fields))
+		}
+		if failures == nil {
+			failures = make([]*dml.Result, len(records))
+		}
+		failures[i] = &failure
+		denied++
+	}
+	if op == "undelete" && allOrNone && denied > 0 {
+		if err := vm.chargeDMLStatement(len(records)); err != nil {
+			return nil, 0, err
+		}
+		results, objects := make([]dml.Result, len(records)), make([]string, len(records))
+		for i, failure := range failures {
+			objects[i] = vm.canonicalSObjectValueType(records[i])
+			if results[i].Success = failure == nil; failure != nil {
+				results[i] = *failure
+			}
+		}
+		return nil, 0, statementDMLException("undelete", results, objects)
+	}
+	return failures, denied, nil
 }
 
 // API 62/67 named observations generate a parent only in the stored row;
@@ -21,10 +120,6 @@ func initializeKnowledgeArticleVersion(vm *VM, record *storage.Record) error {
 	if _, err := vm.assignPendingInsertID(&parent); err != nil {
 		return err
 	}
-	if vm.knowledgeIssuedParents == nil {
-		vm.knowledgeIssuedParents = make(map[storage.ID]bool)
-	}
-	vm.knowledgeIssuedParents[parent.ID] = true
 	state, _ := storage.EnsureMutableObjectRecords(vm.Org, parent.Object)
 	vm.recordIsolationJournalMutation(parent.Object, parent.ID, storage.Record{}, false)
 	state.PutRecord(parent.ID, parent)
@@ -41,85 +136,6 @@ func initializeKnowledgeArticleVersion(vm *VM, record *storage.Record) error {
 		record.Fields["AssignedToId"] = storage.IDValue(storage.ID(user))
 	}
 	return nil
-}
-
-func (vm *VM) publishKnowledgeArticle(args []Value) (Value, error) {
-	if vm != nil && vm.Org != nil && !vm.currentUserHasKnowledgePermission() {
-		return Null, newExceptionError("System.NoAccessException", "Knowledge user permission is required")
-	}
-	if len(args) != 2 {
-		return Null, fmt.Errorf("KbManagement.PublishingService.publishArticle expects 2 arguments")
-	}
-	if args[1].Kind != ValueBool {
-		return Null, fmt.Errorf("KbManagement.PublishingService.publishArticle argument 2 has wrong type")
-	}
-	id, ok := valueIDString(args[0])
-	if !ok || storage.ValidateID(storage.ID(id)) != nil {
-		return Null, newExceptionError("System.InvalidParameterValueException", "Invalid article ID")
-	}
-	missing := func() (Value, error) {
-		return Null, newExceptionError("System.HandledException", "No draft article found")
-	}
-	if vm == nil || vm.Org == nil {
-		return missing()
-	}
-	parents := vm.Org.Objects["Knowledge__ka"]
-	if _, _, ok := storage.LookupRecordByID(parents.Records, storage.ID(id)); !ok {
-		return missing()
-	}
-	versions := vm.Org.Objects["Knowledge__kav"]
-	found := false
-	for _, record := range versions.Records {
-		if storage.IDsEqual(storage.ID(storageValueIDText(record.Fields["KnowledgeArticleId"])), storage.ID(id)) && strings.EqualFold(storageRecordStringField(record, "PublishStatus"), "Draft") {
-			found = true
-			break
-		}
-	}
-	if !found {
-		return missing()
-	}
-	mutable, _ := storage.EnsureMutableObjectRecords(vm.Org, "Knowledge__kav")
-	versions = *mutable
-	var latestVersion int64
-	for recordID, record := range versions.Records {
-		if record.System.IsDeleted || !storage.IDsEqual(storage.ID(storageValueIDText(record.Fields["KnowledgeArticleId"])), storage.ID(id)) {
-			continue
-		}
-		status := storageRecordStringField(record, "PublishStatus")
-		if strings.EqualFold(status, "Online") || strings.EqualFold(status, "Archived") {
-			if number := record.Fields["VersionNumber"].Integer; number > latestVersion {
-				latestVersion = number
-			}
-		}
-		if strings.EqualFold(status, "Online") {
-			vm.recordIsolationJournalMutation("Knowledge__kav", recordID, record, true)
-			record = cloneRuntimeSnapshotRecord(record)
-			if args[1].Bool {
-				record.Fields["PublishStatus"] = storage.StringValue("Archived")
-				record.Fields["IsLatestVersion"] = storage.BooleanValue(false)
-			} else {
-				record.System.IsDeleted = true
-			}
-			versions.PutRecord(recordID, record)
-		}
-	}
-	if args[1].Bool || latestVersion == 0 {
-		latestVersion++
-	}
-	for recordID, record := range versions.Records {
-		if !storage.IDsEqual(storage.ID(storageValueIDText(record.Fields["KnowledgeArticleId"])), storage.ID(id)) ||
-			!strings.EqualFold(storageRecordStringField(record, "PublishStatus"), "Draft") {
-			continue
-		}
-		vm.recordIsolationJournalMutation("Knowledge__kav", recordID, record, true)
-		record = cloneRuntimeSnapshotRecord(record)
-		record.Fields["PublishStatus"] = storage.StringValue("Online")
-		record.Fields["VersionNumber"] = storage.IntegerValue(latestVersion)
-		versions.PutRecord(recordID, record)
-	}
-	versions.Indexes = nil
-	vm.Org.Objects["Knowledge__kav"] = versions
-	return Null, nil
 }
 
 func (vm *VM) currentUserHasKnowledgePermission() bool {
@@ -142,119 +158,6 @@ func (vm *VM) currentUserHasKnowledgePermission() bool {
 		}
 	}
 	return false
-}
-
-// transitionKnowledgeOnline implements the observed immediate archive and edit
-// paths for Lightning Knowledge records.
-func (vm *VM) transitionKnowledgeOnline(args []Value, edit bool) (Value, error) {
-	id, ok := valueIDString(args[0])
-	if !ok || storage.ValidateID(storage.ID(id)) != nil {
-		return Null, newExceptionError("System.InvalidParameterValueException", "Invalid article ID")
-	}
-	missing := func() (Value, error) {
-		return Null, newExceptionError("System.HandledException", "No online article found")
-	}
-	if vm == nil || vm.Org == nil {
-		return Null, newExceptionError("System.InvalidParameterValueException", "Invalid article ID")
-	}
-	parents := vm.Org.Objects["Knowledge__ka"]
-	if _, _, exists := storage.LookupRecordByID(parents.Records, storage.ID(id)); !exists {
-		if !edit {
-			for issued := range vm.knowledgeIssuedParents {
-				if storage.IDsEqual(issued, storage.ID(id)) {
-					return missing()
-				}
-			}
-		}
-		return Null, newExceptionError("System.InvalidParameterValueException", "Invalid article ID")
-	}
-	versions := vm.Org.Objects["Knowledge__kav"]
-	var online storage.Record
-	var onlineID storage.ID
-	draft := false
-	for key, row := range versions.Records {
-		if row.System.IsDeleted || !storage.IDsEqual(storage.ID(storageValueIDText(row.Fields["KnowledgeArticleId"])), storage.ID(id)) {
-			continue
-		}
-		switch strings.ToLower(storageRecordStringField(row, "PublishStatus")) {
-		case "online":
-			online, onlineID = row, key
-		case "draft":
-			draft = true
-		}
-	}
-	if onlineID == "" || draft {
-		return missing()
-	}
-	mutable, _ := storage.EnsureMutableObjectRecords(vm.Org, "Knowledge__kav")
-	versions = *mutable
-	if !edit || args[1].Bool {
-		vm.recordIsolationJournalMutation("Knowledge__kav", onlineID, online, true)
-		archived := cloneRuntimeSnapshotRecord(online)
-		archived.Fields["PublishStatus"] = storage.StringValue("Archived")
-		if edit {
-			archived.Fields["IsLatestVersion"] = storage.BooleanValue(false)
-		}
-		versions.PutRecord(onlineID, archived)
-	}
-	if !edit {
-		versions.Indexes = nil
-		vm.Org.Objects["Knowledge__kav"] = versions
-		return Null, nil
-	}
-	copy := cloneRuntimeSnapshotRecord(online)
-	copy.ID = ""
-	delete(copy.Fields, "Id")
-	copy.Fields["PublishStatus"] = storage.StringValue("Draft")
-	copy.Fields["VersionNumber"] = storage.IntegerValue(0)
-	vm.recordIsolationJournalSequence(copy.Object)
-	if _, err := vm.assignPendingInsertID(&copy); err != nil {
-		return Null, err
-	}
-	vm.recordIsolationJournalMutation("Knowledge__kav", copy.ID, storage.Record{}, false)
-	versions.PutRecord(copy.ID, copy)
-	versions.Indexes = nil
-	vm.Org.Objects["Knowledge__kav"] = versions
-	return String(string(copy.ID)), nil
-}
-
-func (vm *VM) assignKnowledgeDraft(args []Value) (Value, error) {
-	id, ok := valueIDString(args[0])
-	if !ok || storage.ValidateID(storage.ID(id)) != nil {
-		return Null, newExceptionError("System.InvalidParameterValueException", "Invalid article ID")
-	}
-	if vm != nil && vm.Org != nil {
-		for recordID, row := range vm.Org.Objects["Knowledge__kav"].Records {
-			if !storage.IDsEqual(storage.ID(storageValueIDText(row.Fields["KnowledgeArticleId"])), storage.ID(id)) || !strings.EqualFold(storageRecordStringField(row, "PublishStatus"), "Draft") {
-				continue
-			}
-			user, ok := valueIDString(args[1])
-			if !ok || storage.ValidateID(storage.ID(user)) != nil || !vm.knowledgeAssigneeHasPermission(storage.ID(user)) {
-				return Null, newExceptionError("System.InvalidParameterValueException", "Invalid assignee")
-			}
-			due := storage.NullValue()
-			if args[3].Kind != ValueNull {
-				value, err := parsePlatformDatetime(args[3])
-				if err != nil {
-					return Null, err
-				}
-				due = storage.DateTimeValue(formatPlatformDatetime(value.Truncate(time.Second)))
-			}
-			mutable, _ := storage.EnsureMutableObjectRecords(vm.Org, "Knowledge__kav")
-			vm.recordIsolationJournalMutation("Knowledge__kav", recordID, row, true)
-			row = cloneRuntimeSnapshotRecord(row)
-			row.Fields["AssignedToId"] = storage.IDValue(storage.ID(user))
-			row.Fields["AssignedById"] = storage.IDValue(storage.ID(vm.currentUserID()))
-			row.Fields["AssignmentDate"] = storage.DateTimeValue(formatPlatformDatetime(vm.fakeNow.Truncate(time.Second)))
-			row.Fields["AssignmentDueDate"] = due
-			row.Fields["AssignmentNote"] = storage.StringValue(args[2].Text)
-			mutable.PutRecord(recordID, row)
-			mutable.Indexes = nil
-			vm.Org.Objects["Knowledge__kav"] = *mutable
-			return Null, nil
-		}
-	}
-	return Null, newExceptionError("System.HandledException", "No draft article found")
 }
 
 func (vm *VM) knowledgeAssigneeHasPermission(id storage.ID) bool {

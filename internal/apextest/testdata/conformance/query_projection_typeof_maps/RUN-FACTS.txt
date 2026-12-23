@@ -1,0 +1,14 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Captured at: 2026-12-17
+Observed outcomes: org.tsv
+
+The supplied Salesforce results cover six isolated saved Apex tests at each
+source API. All 18 methods passed their order assertions. The test classes
+use Database.query with WITH SYSTEM_MODE outside runAs. TaskInJob runs its
+query in the Queueable drained at Test.stopTest(). CustomNumber uses the
+Account Phone field supplied in the project metadata. No trigger ran.
+
+The replay uses the captured Apex sources as saved classes. In cases.tsv
+the file column names the class and the api column lists the class versions.

@@ -1,0 +1,28 @@
+Stock outbound engagement template view across APIs 63.0 to 68.0 in a plain
+Developer scratch org (project-scratch-def.json: no features, no settings).
+The org was created on a campaign Dev Hub for one day and deleted after the
+run.
+
+Run 1 (org.tsv lines 2-13), 2026-12-19, APIs 63.0, 64.0, 65.0, 66.0, 67.0
+and 68.0, anonymous and istest. sf CLI 2.160.6, capture script v7, live
+mode. Rename mode: every class ran as a per-version copy; the org reported
+class_api equal to the run API.
+
+Case OtvRangeAnonProbe (anonymous) prints, after "OBS", three parts joined
+by ";":
+  1. the stock Id shape: the view's type name, the first three characters
+     of the Id and its length;
+  2. Id.valueOf of a synthetic 15-character Id with the stock key prefix,
+     then getSObjectType();
+  3. seven Database.countQuery outcomes, in order: plain COUNT(), WHERE
+     Id != null, LIMIT 1, AccessLevel.SYSTEM_MODE, AccessLevel.USER_MODE,
+     WITH USER_MODE, WITH SYSTEM_MODE.
+The capture writes each "|" in that value as "&#124;".
+
+Case OtvRangeIdProbe (istest, SeeAllData=true) asserts the values an
+earlier local build returned. Pass means Salesforce agreed. Fail records
+the native value after "Actual:". stockIdShape passed. literalPrefix failed:
+the synthetic Id with the stock key prefix names the view.
+
+The anonymous runs show residue 0. The test transactions rolled back. The
+count outcomes record the exception type only.

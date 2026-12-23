@@ -1,0 +1,7 @@
+capture: capd1 (lane D1), 2026-12-21, sf project deploy start --dry-run, one scratch org, deleted after the run
+apis: 50.0 62.0 68.0 (source API and class API are the same); the rows of the three APIs are identical
+org: plain Developer scratch org (no features, no settings)
+bundle: Hg* (mi3): the same bodies in a constructor (HgC*), a getter (HgG*) and a method (HgR*)
+rows: every problem of every component in the project; a class without a row has no problem
+bundle: HnM*, HnG* (mi8): a method and a getter that end in try, if and switch statements; HnR*: runAs after return or throw
+left out: HnR01 and HnR02, a call of an unknown static method of a platform type in a runAs block; the ordinary rules miss that call

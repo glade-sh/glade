@@ -1,0 +1,5 @@
+{
+  "namespace": "",
+  "sourceApiVersion": "62.0",
+  "packageDirectories": [{"path": "force-app", "default": true, "package": "fern", "versionNumber": "1.0.0.NEXT", "dependencies": [{"package": "acme", "versionNumber": "1.0.0.LATEST"}]}]
+}

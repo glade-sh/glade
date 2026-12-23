@@ -1,0 +1,161 @@
+=== f1-dlf DfField
+public class DfField {
+    Database.DeleteFilter value;
+}
+=== f1-dlf DfList
+public class DfList {
+    public void run() {
+        List<Database.DeleteFilter> choices = new List<Database.DeleteFilter>();
+    }
+}
+=== f1-dlf DfLocal
+public class DfLocal {
+    public void run() {
+        Database.DeleteFilter f = Database.DeleteFilter.NO_FILTER;
+    }
+}
+=== f1-dlf DfOk
+public class DfOk {
+    Database.QueryLocator control;
+}
+=== f1-dlf DfParam
+public class DfParam {
+    public void run(Database.DeleteFilter f) {
+    }
+}
+=== f1-dlf DfReturn
+public class DfReturn {
+    public Database.DeleteFilter run() {
+        return null;
+    }
+}
+=== f1-dlf DfTest
+@IsTest
+private class DfTest {
+    @IsTest
+    static void t() {
+        Database.DeleteFilter f = Database.DeleteFilter.NO_FILTER;
+    }
+}
+=== f1-dlf DfUse
+public class DfUse {
+    public void run() {
+        Object a = Database.DeleteFilter.NO_FILTER;
+        Object b = Database.DeleteFilter.values();
+        Object c = Database.DeleteFilter.valueOf('NO_FILTER');
+    }
+}
+=== f1-dfc DcCallback
+public class DcCallback {
+    public void go() {
+        Object a = Database.DmlAsyncCallback.foo();
+        Object b = Database.DmlAsyncCallback.class;
+    }
+}
+=== f1-dfc DcCase
+public class DcCase {
+    database.deletefilter value;
+    public void go() {
+        Object a = DATABASE.DELETEFILTER.NO_FILTER;
+        Object b = database.deleteFilter.values();
+    }
+}
+=== f1-dfc DcCast
+public class DcCast {
+    public void go(Object p) {
+        Object a = (Database.DeleteFilter) p;
+        Boolean b = p instanceof Database.DeleteFilter;
+        Object c = new Database.DeleteFilter();
+    }
+}
+=== f1-dfc DcLit
+public class DcLit {
+    public void go() {
+        Object t = Database.DeleteFilter.class;
+    }
+}
+=== f1-dfc DcLitBeside
+public class DcLitBeside {
+    Database.DeleteFilter value;
+    public void go() {
+        Object t = Database.DeleteFilter.class;
+    }
+}
+=== f1-dfc DcLitList
+public class DcLitList {
+    public void go() {
+        Object t = List<Database.DeleteFilter>.class;
+    }
+}
+=== f1-dfc DcOk
+public class DcOk { public Integer a; }
+=== f1-dfc DcSysField
+public class DcSysField {
+    System.Database.DeleteFilter value;
+}
+=== f1-dfc DcSysLocal
+public class DcSysLocal {
+    public void go() {
+        System.Database.DeleteFilter f = System.Database.DeleteFilter.NO_FILTER;
+    }
+}
+=== f1-dfc DcSysUse
+public class DcSysUse {
+    public void go() {
+        Object a = System.Database.DeleteFilter.NO_FILTER;
+        Object b = System.Database.DeleteFilter.values();
+        Object c = System.Database.DeleteFilter.class;
+    }
+}
+=== f1-dfs DsListField
+public class DsListField {
+    List<System.Database.DeleteFilter> value;
+}
+=== f1-dfs DsListLit
+public class DsListLit {
+    public void go() {
+        Object t = List<System.Database.DeleteFilter>.class;
+    }
+}
+=== f1-dfs DsLitArg
+public class DsLitArg {
+    public void take(Type a, Type b) {}
+    public void go() {
+        take(Integer.class, Database.DeleteFilter.class); take(Database.DeleteFilter.class, String.class);
+    }
+}
+=== f1-dfs DsLitCall
+public class DsLitCall {
+    public void go() {
+        String a = Database.DeleteFilter.class.getName();
+        String b = System.Database.DeleteFilter.class.getName();
+    }
+}
+=== f1-dfs DsLitCallAlone
+public class DsLitCallAlone {
+    public void go() {
+        String a = Database.DeleteFilter.class.getName();
+    }
+}
+=== f1-dfs DsNew
+public class DsNew {
+    public void go(Object p) {
+        Object a = (System.Database.DeleteFilter) p;
+        Boolean b = p instanceof System.Database.DeleteFilter;
+        Object c = new System.Database.DeleteFilter();
+    }
+}
+=== f1-dfs DsOk
+public class DsOk { public Integer a; }
+=== f1-dfs DsSysCallback
+public class DsSysCallback {
+    System.Database.DmlAsyncCallback value;
+    public void go() {
+        Object a = System.Database.DmlAsyncCallback.foo();
+        Object b = System.Database.DmlAsyncCallback.class;
+    }
+}
+=== f1-dfs DsSysParam
+public class DsSysParam {
+    public System.Database.DeleteFilter go(System.Database.DeleteFilter p) { return p; }
+}

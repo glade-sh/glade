@@ -121,7 +121,9 @@ func (e *Engine) approvalObjectModifyAll(parent storage.ID, objectName string) b
 	for _, grant := range e.Org.Objects["ObjectPermissions"].Records {
 		object, _ := grant.GetField("SObjectType")
 		if !grant.System.IsDeleted && strings.EqualFold(object.String, objectName) && storage.IDsEqual(approvalPermissionID(grant, "ParentId"), parent) && approvalPermissionTrue(grant, "PermissionsModifyAllRecords") {
-			return true
+			// No capture shows a deployed profile open a locked record.
+			stock := storage.ObjectPermissionViewOf(e.Org, grant).Earlier
+			return stock == nil || stock["PermissionsModifyAllRecords"].Boolean
 		}
 	}
 	return false

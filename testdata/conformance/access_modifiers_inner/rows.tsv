@@ -1,0 +1,28 @@
+class	line	column	count	problem
+MfPsPlain	2	35	1	protected fields cannot be static
+MfPsVar	2	29	1	protected fields cannot be static
+MfPsRev	2	29	1	protected fields cannot be static
+MfPsProp	2	29	1	protected properties cannot be static
+MfPsPriv	2	37	1	protected fields cannot be static
+MfPsPub	2	36	1	protected fields cannot be static
+MfPsGlob	2	36	1	protected fields cannot be static
+MfPsVirt	2	29	1	protected fields cannot be static
+MfPsUse	2	35	1	protected fields cannot be static
+MfInVirt	3	31	1	virtual is not allowed on properties
+MfInAbs	3	32	2	Abstract methods cannot have a body
+MfInAbs	3	32	1	abstract is not allowed on properties
+MfInOver	3	32	1	override is not allowed on properties
+MfInScope	3	31	1	Declarations can only have one scope
+MfInDup	3	32	1	Duplicate modifier: private
+MfInProp	3	31	1	Declarations can only have one scope
+MfInMeth	3	29	1	Declarations can only have one scope
+MfInMethDup	3	37	1	Duplicate modifier: virtual
+MfInCtor	3	24	1	Declarations can only have one scope
+MfEnScope	2	25	2	Declarations can only have one scope
+MfEnDup	2	24	2	Duplicate modifier: public
+MfEnProt	2	27	1	protected is not allowed in enums
+MfEnProt	2	27	1	protected is not allowed on enums
+MfEnGlob	2	25	2	Declarations can only have one scope
+MfIfScope	2	30	1	Declarations can only have one scope
+MfIfDup	2	31	1	Duplicate modifier: private
+MfIfProt	2	32	1	protected is not allowed on interfaces

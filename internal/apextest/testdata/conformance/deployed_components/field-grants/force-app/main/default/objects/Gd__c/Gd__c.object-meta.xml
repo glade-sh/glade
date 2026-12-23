@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Gd</label>
+    <pluralLabel>Gd</pluralLabel>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ControlledByParent</sharingModel>
+    <nameField>
+        <label>N</label>
+        <type>AutoNumber</type>
+        <displayFormat>G-{0}</displayFormat>
+    </nameField>
+    <fields>
+        <fullName>Md__c</fullName>
+        <label>Md</label>
+        <type>MasterDetail</type>
+        <referenceTo>Ga__c</referenceTo>
+        <relationshipName>Gds</relationshipName>
+        <relationshipOrder>0</relationshipOrder>
+    </fields>
+</CustomObject>

@@ -1,0 +1,9 @@
+deepcopy	istest	LhDeepCopyProbe	62.0 67.0 68.0
+clearedclone	istest	LhClearedCloneProbe	62.0 67.0 68.0
+olderfactory	istest	LhOlderFactoryProbe	67.0 68.0
+runasorigin	istest	LhRunAsOriginProbe	62.0 67.0 68.0
+mixedcontent	istest	LhMixedContentProbe	62.0 67.0 68.0
+onerow	istest	LhOneRowProbe	62.0 67.0 68.0
+nullcontent	istest	LhNullContentProbe	62.0 67.0 68.0
+threerow	istest	LhThreeRowProbe	62.0 67.0 68.0
+mixedtype	istest	LhMixedTypeProbe	62.0 67.0 68.0

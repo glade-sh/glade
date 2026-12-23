@@ -16,9 +16,17 @@ import (
 // come first, so a project without contributing dependencies keeps exactly
 // OrgShapeFeatures(p.Root).
 func EffectiveOrgShapeFeatures(p Project) []string {
+	return effectiveOrgShapeFeatures(p, nil)
+}
+
+func effectiveOrgShapeFeatures(p Project, deployed *scratchOrgDefinition) []string {
 	var features []string
 	for _, root := range effectiveOrgShapeRoots(p) {
-		features = append(features, orgShapeFeatures(p.inputs, root)...)
+		if deployed != nil && root == p.Root {
+			features = append(features, orgShapeFeaturesForProject(p, deployed)...)
+		} else {
+			features = append(features, orgShapeFeatures(p.inputs, root)...)
+		}
 	}
 	return dedupeStrings(features)
 }

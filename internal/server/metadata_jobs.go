@@ -111,6 +111,10 @@ func (s *Server) handleMetadataDeployJob(w http.ResponseWriter, r *http.Request,
 			writeSalesforceError(w, errInvalidArgumentType, err.Error())
 			return
 		}
+		if message := metadataDeployTestRunUnsupported(body); message != "" {
+			writeSalesforceError(w, errUnsupportedFeature, message)
+			return
+		}
 		job := s.createMetadataJob("deploy", checkOnly)
 		writeJSON(w, http.StatusOK, metadataJobPayload(job))
 	case len(parts) == 1:
@@ -268,4 +272,26 @@ func metadataDeployCheckOnly(body map[string]json.RawMessage) (bool, error) {
 	default:
 		return false, fmt.Errorf("deployOptions.checkOnly must be a boolean")
 	}
+}
+
+// The local deploy job does not execute Apex tests. A request that names a
+// test level which runs tests must not report a successful job with an empty
+// runTestResult, so it is refused before any job or resource is published.
+func metadataDeployTestRunUnsupported(body map[string]json.RawMessage) string {
+	var options struct {
+		TestLevel string            `json:"testLevel"`
+		RunTests  []json.RawMessage `json:"runTests"`
+	}
+	if raw, ok := body["deployOptions"]; !ok || json.Unmarshal(raw, &options) != nil {
+		return ""
+	}
+	request := "testLevel " + options.TestLevel
+	switch options.TestLevel {
+	case "", "NoTestRun", "Default":
+		if len(options.RunTests) == 0 {
+			return ""
+		}
+		request = "runTests"
+	}
+	return "Metadata deploy with " + request + " is not implemented in the local server: the local deploy job does not run Apex tests; use glade test for local Apex test execution"
 }

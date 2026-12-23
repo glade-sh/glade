@@ -1,7 +1,7 @@
-<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata">
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <label>Target</label>
   <values>
     <field>Description__c</field>
-    <value>Target row</value>
+    <value xsi:type="xsd:string">Target row</value>
   </values>
 </CustomMetadata>

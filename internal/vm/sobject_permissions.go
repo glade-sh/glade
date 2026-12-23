@@ -61,13 +61,27 @@ func standardUserManagedUserField(objectName, fieldName string) bool {
 	return false
 }
 
-func isBaselineReadableObject(objectName string) bool {
+// minimumAccessObjectPermission is the access of a "Minimum Access - Salesforce"
+// user without any grant. These objects have no object permission to grant or
+// refuse, or are open to every user.
+//
+// NATIVE internal/apextest/testdata/conformance/strip_object_access/org.tsv istest 50.0, 57.0, 62.0, 66.0-68.0
+func minimumAccessObjectPermission(objectName, method string) bool {
+	access := ""
 	switch strings.ToLower(strings.TrimSpace(objectName)) {
-	case "task", "event":
-		return true
-	default:
-		return false
+	case "businesshours", "dashboard", "event", "folder", "holiday", "loginhistory", "period", "processinstance", "queuesobject", "recordtype", "staticresource", "task", "taskstatus", "topic":
+		access = "R"
+	case "contentversion", "user":
+		access = "RCU"
+	case "attachment", "contentworkspace", "emailtemplate", "feeditem", "note":
+		access = "RCUD"
+	case "authsession", "group":
+		access = "RD"
+	case "collaborationgroup", "contentdocument":
+		access = "RUD"
 	}
+	letter := map[string]string{"isAccessible": "R", "isCreateable": "C", "isUpdateable": "U", "isDeletable": "D"}[method]
+	return letter != "" && strings.Contains(access, letter)
 }
 
 func (vm *VM) standardPlatformUserFieldPermission(objectName, fieldName, method string) bool {
@@ -190,36 +204,17 @@ func (vm *VM) ensureUserRoleGroupType(record storage.Record, groupType string) {
 	vm.Org.Objects["Group"] = state
 }
 
-func (vm *VM) profileOwnedPermissionSetID(profileID string) string {
-	if vm == nil || vm.Org == nil || strings.TrimSpace(profileID) == "" {
-		return ""
-	}
-	state, ok := vm.Org.Objects["PermissionSet"]
-	if !ok {
-		return ""
-	}
-	for id, record := range state.Records {
-		ownedByProfile, ok := record.Fields["IsOwnedByProfile"]
-		if !ok || ownedByProfile.Kind != storage.ValueBoolean || !ownedByProfile.Boolean {
-			continue
-		}
-		if storage.IDsEqual(storage.ID(storageValueIDText(record.Fields["ProfileId"])), storage.ID(profileID)) {
-			if record.ID != "" {
-				return string(record.ID)
-			}
-			return string(id)
-		}
-	}
-	return ""
-}
-
 // undeletableFollowsDeletable reports whether describe isUndeletable tracks the
 // profile's delete permission. The owned standard_profile_object_crud rows show
-// isUndeletable equal to isDeletable for Standard User and Standard Platform User.
+// isUndeletable equal to isDeletable for Standard User and Standard Platform
+// User, custom_profile_access for Minimum Access and the deployed profiles.
 func (vm *VM) undeletableFollowsDeletable(user Value) bool {
-	switch vm.currentUserProfileName(user) {
+	name := vm.currentUserProfileName(user)
+	switch name {
 	case "Standard User", "Standard Platform User":
 		return true
+	case "Minimum Access - Salesforce":
+		return vm.grantRuleCaptured()
 	}
-	return false
+	return vm.grantBasedProfile(name, stringField(user, "ProfileId"))
 }

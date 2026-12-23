@@ -1,0 +1,16 @@
+id	route	file	api
+top_or_paren_join_left	anonymous	top_or_paren_join_left.apex	50.0 67.0 68.0
+top_or_paren_join_right	anonymous	top_or_paren_join_right.apex	50.0 67.0 68.0
+top_or_group_and	anonymous	top_or_group_and.apex	50.0 67.0 68.0
+top_or_group_and_right	anonymous	top_or_group_and_right.apex	50.0 67.0 68.0
+child_top_or_paren_join	anonymous	child_top_or_paren_join.apex	50.0 67.0 68.0
+group_antijoin	anonymous	group_antijoin.apex	50.0 67.0 68.0
+group_reference_join	anonymous	group_reference_join.apex	50.0 67.0 68.0
+two_joins_group_first	anonymous	two_joins_group_first.apex	50.0 67.0 68.0
+two_joins_group_second	anonymous	two_joins_group_second.apex	50.0 67.0 68.0
+two_joins_in_group	anonymous	two_joins_in_group.apex	50.0 67.0 68.0
+dyn_entry_points	anonymous	dyn_entry_points.apex	50.0 67.0 68.0
+dyn_query_with_binds	anonymous	dyn_query_with_binds.apex	62.0 67.0 68.0
+top_or_paren_join_test	istest	SjwTopOrParenJoinTest	50.0 67.0 68.0
+top_or_group_and_test	istest	SjwTopOrGroupAndTest	50.0 67.0 68.0
+dyn_entry_test	istest	SjwDynEntryTest	50.0 67.0 68.0

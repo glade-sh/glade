@@ -1,0 +1,5 @@
+Observed outcomes: org.tsv (one test run per API: 50.0, 65.0-68.0). Each method asserts the number of PermissionSet fields and 160 of their sorted names; "~" stands for "Permissions".
+
+Setup: Developer Edition scratch org, no custom metadata.
+Source: N1Psf.cls (istest).
+Capture: 2026-12-23, scratch org deleted after the run.

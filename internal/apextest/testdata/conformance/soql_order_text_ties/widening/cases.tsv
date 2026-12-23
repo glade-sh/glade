@@ -1,0 +1,12 @@
+id	route	file	api
+tie_fieldtypes	istest	TieProbeFieldTypesTest	68.0
+tie_counts	istest	TieProbeCountsTest	68.0
+tie_limits	istest	TieProbeLimitsTest	62.0 68.0
+tie_where	istest	TieProbeWhereTest	68.0
+tie_modes	istest	TieProbeModesTest	60.0 68.0
+tie_origin	istest	TieProbeOriginTest	62.0 68.0
+tie_locale	istest	TieProbeLocaleTest	68.0
+tie_values	istest	TieProbeValuesTest	68.0
+tie_apis	istest	TieProbeApiTest	51.0 55.0 59.0 62.0 65.0 66.0 68.0
+tie_anon_windows	anonymous	tie_anon_windows.apex	55.0 62.0 68.0
+tie_enforced	istest	TieProbeEnforcedTest	60.0

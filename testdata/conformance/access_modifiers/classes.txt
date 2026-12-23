@@ -1,0 +1,2524 @@
+=== modifiers GMBase
+global virtual class GMBase {
+    protected virtual String g() { return null; }
+}
+=== modifiers GM0001
+public virtual class GM0001 {
+    private String g() { return null; }
+}
+=== modifiers GM0002
+public virtual class GM0002 {
+    @TestVisible private String g() { return null; }
+}
+=== modifiers GM0003
+public virtual class GM0003 {
+    private virtual String g() { return null; }
+}
+=== modifiers GM0004
+public virtual class GM0004 {
+    @TestVisible private virtual String g() { return null; }
+}
+=== modifiers GM0005
+public abstract class GM0005 {
+    private abstract String g();
+}
+=== modifiers GM0006
+public abstract class GM0006 {
+    @TestVisible private abstract String g();
+}
+=== modifiers GM0007
+public virtual class GM0007 extends GMBase {
+    private override String g() { return null; }
+}
+=== modifiers GM0008
+public virtual class GM0008 extends GMBase {
+    @TestVisible private override String g() { return null; }
+}
+=== modifiers GM0009
+public virtual class GM0009 {
+    private static String g() { return null; }
+}
+=== modifiers GM0010
+public virtual class GM0010 {
+    @TestVisible private static String g() { return null; }
+}
+=== modifiers GM0011
+public virtual class GM0011 {
+    protected String g() { return null; }
+}
+=== modifiers GM0012
+public virtual class GM0012 {
+    @TestVisible protected String g() { return null; }
+}
+=== modifiers GM0013
+public virtual class GM0013 {
+    protected virtual String g() { return null; }
+}
+=== modifiers GM0014
+public virtual class GM0014 {
+    @TestVisible protected virtual String g() { return null; }
+}
+=== modifiers GM0015
+public abstract class GM0015 {
+    protected abstract String g();
+}
+=== modifiers GM0016
+public abstract class GM0016 {
+    @TestVisible protected abstract String g();
+}
+=== modifiers GM0017
+public virtual class GM0017 extends GMBase {
+    protected override String g() { return null; }
+}
+=== modifiers GM0018
+public virtual class GM0018 extends GMBase {
+    @TestVisible protected override String g() { return null; }
+}
+=== modifiers GM0019
+public virtual class GM0019 {
+    protected static String g() { return null; }
+}
+=== modifiers GM0020
+public virtual class GM0020 {
+    @TestVisible protected static String g() { return null; }
+}
+=== modifiers GM0021
+public virtual class GM0021 {
+    public String g() { return null; }
+}
+=== modifiers GM0022
+public virtual class GM0022 {
+    @TestVisible public String g() { return null; }
+}
+=== modifiers GM0023
+public virtual class GM0023 {
+    public virtual String g() { return null; }
+}
+=== modifiers GM0024
+public virtual class GM0024 {
+    @TestVisible public virtual String g() { return null; }
+}
+=== modifiers GM0025
+public abstract class GM0025 {
+    public abstract String g();
+}
+=== modifiers GM0026
+public abstract class GM0026 {
+    @TestVisible public abstract String g();
+}
+=== modifiers GM0027
+public virtual class GM0027 extends GMBase {
+    public override String g() { return null; }
+}
+=== modifiers GM0028
+public virtual class GM0028 extends GMBase {
+    @TestVisible public override String g() { return null; }
+}
+=== modifiers GM0029
+public virtual class GM0029 {
+    public static String g() { return null; }
+}
+=== modifiers GM0030
+public virtual class GM0030 {
+    @TestVisible public static String g() { return null; }
+}
+=== modifiers GM0031
+global virtual class GM0031 {
+    global String g() { return null; }
+}
+=== modifiers GM0032
+global virtual class GM0032 {
+    @TestVisible global String g() { return null; }
+}
+=== modifiers GM0033
+global virtual class GM0033 {
+    global virtual String g() { return null; }
+}
+=== modifiers GM0034
+global virtual class GM0034 {
+    @TestVisible global virtual String g() { return null; }
+}
+=== modifiers GM0035
+global abstract class GM0035 {
+    global abstract String g();
+}
+=== modifiers GM0036
+global abstract class GM0036 {
+    @TestVisible global abstract String g();
+}
+=== modifiers GM0037
+global virtual class GM0037 extends GMBase {
+    global override String g() { return null; }
+}
+=== modifiers GM0038
+global virtual class GM0038 extends GMBase {
+    @TestVisible global override String g() { return null; }
+}
+=== modifiers GM0039
+global virtual class GM0039 {
+    global static String g() { return null; }
+}
+=== modifiers GM0040
+global virtual class GM0040 {
+    @TestVisible global static String g() { return null; }
+}
+=== modifiers GM0041
+public virtual class GM0041 {
+    private private String g() { return null; }
+}
+=== modifiers GM0042
+public virtual class GM0042 {
+    @TestVisible private private String g() { return null; }
+}
+=== modifiers GM0043
+public virtual class GM0043 {
+    private private virtual String g() { return null; }
+}
+=== modifiers GM0044
+public virtual class GM0044 {
+    @TestVisible private private virtual String g() { return null; }
+}
+=== modifiers GM0045
+public abstract class GM0045 {
+    private private abstract String g();
+}
+=== modifiers GM0046
+public abstract class GM0046 {
+    @TestVisible private private abstract String g();
+}
+=== modifiers GM0047
+public virtual class GM0047 extends GMBase {
+    private private override String g() { return null; }
+}
+=== modifiers GM0048
+public virtual class GM0048 extends GMBase {
+    @TestVisible private private override String g() { return null; }
+}
+=== modifiers GM0049
+public virtual class GM0049 {
+    private private static String g() { return null; }
+}
+=== modifiers GM0050
+public virtual class GM0050 {
+    @TestVisible private private static String g() { return null; }
+}
+=== modifiers GM0051
+public virtual class GM0051 {
+    private protected String g() { return null; }
+}
+=== modifiers GM0052
+public virtual class GM0052 {
+    @TestVisible private protected String g() { return null; }
+}
+=== modifiers GM0053
+public virtual class GM0053 {
+    private protected virtual String g() { return null; }
+}
+=== modifiers GM0054
+public virtual class GM0054 {
+    @TestVisible private protected virtual String g() { return null; }
+}
+=== modifiers GM0055
+public abstract class GM0055 {
+    private protected abstract String g();
+}
+=== modifiers GM0056
+public abstract class GM0056 {
+    @TestVisible private protected abstract String g();
+}
+=== modifiers GM0057
+public virtual class GM0057 extends GMBase {
+    private protected override String g() { return null; }
+}
+=== modifiers GM0058
+public virtual class GM0058 extends GMBase {
+    @TestVisible private protected override String g() { return null; }
+}
+=== modifiers GM0059
+public virtual class GM0059 {
+    private protected static String g() { return null; }
+}
+=== modifiers GM0060
+public virtual class GM0060 {
+    @TestVisible private protected static String g() { return null; }
+}
+=== modifiers GM0061
+public virtual class GM0061 {
+    private public String g() { return null; }
+}
+=== modifiers GM0062
+public virtual class GM0062 {
+    @TestVisible private public String g() { return null; }
+}
+=== modifiers GM0063
+public virtual class GM0063 {
+    private public virtual String g() { return null; }
+}
+=== modifiers GM0064
+public virtual class GM0064 {
+    @TestVisible private public virtual String g() { return null; }
+}
+=== modifiers GM0065
+public abstract class GM0065 {
+    private public abstract String g();
+}
+=== modifiers GM0066
+public abstract class GM0066 {
+    @TestVisible private public abstract String g();
+}
+=== modifiers GM0067
+public virtual class GM0067 extends GMBase {
+    private public override String g() { return null; }
+}
+=== modifiers GM0068
+public virtual class GM0068 extends GMBase {
+    @TestVisible private public override String g() { return null; }
+}
+=== modifiers GM0069
+public virtual class GM0069 {
+    private public static String g() { return null; }
+}
+=== modifiers GM0070
+public virtual class GM0070 {
+    @TestVisible private public static String g() { return null; }
+}
+=== modifiers GM0071
+global virtual class GM0071 {
+    private global String g() { return null; }
+}
+=== modifiers GM0072
+global virtual class GM0072 {
+    @TestVisible private global String g() { return null; }
+}
+=== modifiers GM0073
+global virtual class GM0073 {
+    private global virtual String g() { return null; }
+}
+=== modifiers GM0074
+global virtual class GM0074 {
+    @TestVisible private global virtual String g() { return null; }
+}
+=== modifiers GM0075
+global abstract class GM0075 {
+    private global abstract String g();
+}
+=== modifiers GM0076
+global abstract class GM0076 {
+    @TestVisible private global abstract String g();
+}
+=== modifiers GM0077
+global virtual class GM0077 extends GMBase {
+    private global override String g() { return null; }
+}
+=== modifiers GM0078
+global virtual class GM0078 extends GMBase {
+    @TestVisible private global override String g() { return null; }
+}
+=== modifiers GM0079
+global virtual class GM0079 {
+    private global static String g() { return null; }
+}
+=== modifiers GM0080
+global virtual class GM0080 {
+    @TestVisible private global static String g() { return null; }
+}
+=== modifiers GM0081
+public virtual class GM0081 {
+    protected private String g() { return null; }
+}
+=== modifiers GM0082
+public virtual class GM0082 {
+    @TestVisible protected private String g() { return null; }
+}
+=== modifiers GM0083
+public virtual class GM0083 {
+    protected private virtual String g() { return null; }
+}
+=== modifiers GM0084
+public virtual class GM0084 {
+    @TestVisible protected private virtual String g() { return null; }
+}
+=== modifiers GM0085
+public abstract class GM0085 {
+    protected private abstract String g();
+}
+=== modifiers GM0086
+public abstract class GM0086 {
+    @TestVisible protected private abstract String g();
+}
+=== modifiers GM0087
+public virtual class GM0087 extends GMBase {
+    protected private override String g() { return null; }
+}
+=== modifiers GM0088
+public virtual class GM0088 extends GMBase {
+    @TestVisible protected private override String g() { return null; }
+}
+=== modifiers GM0089
+public virtual class GM0089 {
+    protected private static String g() { return null; }
+}
+=== modifiers GM0090
+public virtual class GM0090 {
+    @TestVisible protected private static String g() { return null; }
+}
+=== modifiers GM0091
+public virtual class GM0091 {
+    protected protected String g() { return null; }
+}
+=== modifiers GM0092
+public virtual class GM0092 {
+    @TestVisible protected protected String g() { return null; }
+}
+=== modifiers GM0093
+public virtual class GM0093 {
+    protected protected virtual String g() { return null; }
+}
+=== modifiers GM0094
+public virtual class GM0094 {
+    @TestVisible protected protected virtual String g() { return null; }
+}
+=== modifiers GM0095
+public abstract class GM0095 {
+    protected protected abstract String g();
+}
+=== modifiers GM0096
+public abstract class GM0096 {
+    @TestVisible protected protected abstract String g();
+}
+=== modifiers GM0097
+public virtual class GM0097 extends GMBase {
+    protected protected override String g() { return null; }
+}
+=== modifiers GM0098
+public virtual class GM0098 extends GMBase {
+    @TestVisible protected protected override String g() { return null; }
+}
+=== modifiers GM0099
+public virtual class GM0099 {
+    protected protected static String g() { return null; }
+}
+=== modifiers GM0100
+public virtual class GM0100 {
+    @TestVisible protected protected static String g() { return null; }
+}
+=== modifiers GM0101
+public virtual class GM0101 {
+    protected public String g() { return null; }
+}
+=== modifiers GM0102
+public virtual class GM0102 {
+    @TestVisible protected public String g() { return null; }
+}
+=== modifiers GM0103
+public virtual class GM0103 {
+    protected public virtual String g() { return null; }
+}
+=== modifiers GM0104
+public virtual class GM0104 {
+    @TestVisible protected public virtual String g() { return null; }
+}
+=== modifiers GM0105
+public abstract class GM0105 {
+    protected public abstract String g();
+}
+=== modifiers GM0106
+public abstract class GM0106 {
+    @TestVisible protected public abstract String g();
+}
+=== modifiers GM0107
+public virtual class GM0107 extends GMBase {
+    protected public override String g() { return null; }
+}
+=== modifiers GM0108
+public virtual class GM0108 extends GMBase {
+    @TestVisible protected public override String g() { return null; }
+}
+=== modifiers GM0109
+public virtual class GM0109 {
+    protected public static String g() { return null; }
+}
+=== modifiers GM0110
+public virtual class GM0110 {
+    @TestVisible protected public static String g() { return null; }
+}
+=== modifiers GM0111
+global virtual class GM0111 {
+    protected global String g() { return null; }
+}
+=== modifiers GM0112
+global virtual class GM0112 {
+    @TestVisible protected global String g() { return null; }
+}
+=== modifiers GM0113
+global virtual class GM0113 {
+    protected global virtual String g() { return null; }
+}
+=== modifiers GM0114
+global virtual class GM0114 {
+    @TestVisible protected global virtual String g() { return null; }
+}
+=== modifiers GM0115
+global abstract class GM0115 {
+    protected global abstract String g();
+}
+=== modifiers GM0116
+global abstract class GM0116 {
+    @TestVisible protected global abstract String g();
+}
+=== modifiers GM0117
+global virtual class GM0117 extends GMBase {
+    protected global override String g() { return null; }
+}
+=== modifiers GM0118
+global virtual class GM0118 extends GMBase {
+    @TestVisible protected global override String g() { return null; }
+}
+=== modifiers GM0119
+global virtual class GM0119 {
+    protected global static String g() { return null; }
+}
+=== modifiers GM0120
+global virtual class GM0120 {
+    @TestVisible protected global static String g() { return null; }
+}
+=== modifiers GM0121
+public virtual class GM0121 {
+    public private String g() { return null; }
+}
+=== modifiers GM0122
+public virtual class GM0122 {
+    @TestVisible public private String g() { return null; }
+}
+=== modifiers GM0123
+public virtual class GM0123 {
+    public private virtual String g() { return null; }
+}
+=== modifiers GM0124
+public virtual class GM0124 {
+    @TestVisible public private virtual String g() { return null; }
+}
+=== modifiers GM0125
+public abstract class GM0125 {
+    public private abstract String g();
+}
+=== modifiers GM0126
+public abstract class GM0126 {
+    @TestVisible public private abstract String g();
+}
+=== modifiers GM0127
+public virtual class GM0127 extends GMBase {
+    public private override String g() { return null; }
+}
+=== modifiers GM0128
+public virtual class GM0128 extends GMBase {
+    @TestVisible public private override String g() { return null; }
+}
+=== modifiers GM0129
+public virtual class GM0129 {
+    public private static String g() { return null; }
+}
+=== modifiers GM0130
+public virtual class GM0130 {
+    @TestVisible public private static String g() { return null; }
+}
+=== modifiers GM0131
+public virtual class GM0131 {
+    public protected String g() { return null; }
+}
+=== modifiers GM0132
+public virtual class GM0132 {
+    @TestVisible public protected String g() { return null; }
+}
+=== modifiers GM0133
+public virtual class GM0133 {
+    public protected virtual String g() { return null; }
+}
+=== modifiers GM0134
+public virtual class GM0134 {
+    @TestVisible public protected virtual String g() { return null; }
+}
+=== modifiers GM0135
+public abstract class GM0135 {
+    public protected abstract String g();
+}
+=== modifiers GM0136
+public abstract class GM0136 {
+    @TestVisible public protected abstract String g();
+}
+=== modifiers GM0137
+public virtual class GM0137 extends GMBase {
+    public protected override String g() { return null; }
+}
+=== modifiers GM0138
+public virtual class GM0138 extends GMBase {
+    @TestVisible public protected override String g() { return null; }
+}
+=== modifiers GM0139
+public virtual class GM0139 {
+    public protected static String g() { return null; }
+}
+=== modifiers GM0140
+public virtual class GM0140 {
+    @TestVisible public protected static String g() { return null; }
+}
+=== modifiers GM0141
+public virtual class GM0141 {
+    public public String g() { return null; }
+}
+=== modifiers GM0142
+public virtual class GM0142 {
+    @TestVisible public public String g() { return null; }
+}
+=== modifiers GM0143
+public virtual class GM0143 {
+    public public virtual String g() { return null; }
+}
+=== modifiers GM0144
+public virtual class GM0144 {
+    @TestVisible public public virtual String g() { return null; }
+}
+=== modifiers GM0145
+public abstract class GM0145 {
+    public public abstract String g();
+}
+=== modifiers GM0146
+public abstract class GM0146 {
+    @TestVisible public public abstract String g();
+}
+=== modifiers GM0147
+public virtual class GM0147 extends GMBase {
+    public public override String g() { return null; }
+}
+=== modifiers GM0148
+public virtual class GM0148 extends GMBase {
+    @TestVisible public public override String g() { return null; }
+}
+=== modifiers GM0149
+public virtual class GM0149 {
+    public public static String g() { return null; }
+}
+=== modifiers GM0150
+public virtual class GM0150 {
+    @TestVisible public public static String g() { return null; }
+}
+=== modifiers GM0151
+global virtual class GM0151 {
+    public global String g() { return null; }
+}
+=== modifiers GM0152
+global virtual class GM0152 {
+    @TestVisible public global String g() { return null; }
+}
+=== modifiers GM0153
+global virtual class GM0153 {
+    public global virtual String g() { return null; }
+}
+=== modifiers GM0154
+global virtual class GM0154 {
+    @TestVisible public global virtual String g() { return null; }
+}
+=== modifiers GM0155
+global abstract class GM0155 {
+    public global abstract String g();
+}
+=== modifiers GM0156
+global abstract class GM0156 {
+    @TestVisible public global abstract String g();
+}
+=== modifiers GM0157
+global virtual class GM0157 extends GMBase {
+    public global override String g() { return null; }
+}
+=== modifiers GM0158
+global virtual class GM0158 extends GMBase {
+    @TestVisible public global override String g() { return null; }
+}
+=== modifiers GM0159
+global virtual class GM0159 {
+    public global static String g() { return null; }
+}
+=== modifiers GM0160
+global virtual class GM0160 {
+    @TestVisible public global static String g() { return null; }
+}
+=== modifiers GM0161
+global virtual class GM0161 {
+    global private String g() { return null; }
+}
+=== modifiers GM0162
+global virtual class GM0162 {
+    @TestVisible global private String g() { return null; }
+}
+=== modifiers GM0163
+global virtual class GM0163 {
+    global private virtual String g() { return null; }
+}
+=== modifiers GM0164
+global virtual class GM0164 {
+    @TestVisible global private virtual String g() { return null; }
+}
+=== modifiers GM0165
+global abstract class GM0165 {
+    global private abstract String g();
+}
+=== modifiers GM0166
+global abstract class GM0166 {
+    @TestVisible global private abstract String g();
+}
+=== modifiers GM0167
+global virtual class GM0167 extends GMBase {
+    global private override String g() { return null; }
+}
+=== modifiers GM0168
+global virtual class GM0168 extends GMBase {
+    @TestVisible global private override String g() { return null; }
+}
+=== modifiers GM0169
+global virtual class GM0169 {
+    global private static String g() { return null; }
+}
+=== modifiers GM0170
+global virtual class GM0170 {
+    @TestVisible global private static String g() { return null; }
+}
+=== modifiers GM0171
+global virtual class GM0171 {
+    global protected String g() { return null; }
+}
+=== modifiers GM0172
+global virtual class GM0172 {
+    @TestVisible global protected String g() { return null; }
+}
+=== modifiers GM0173
+global virtual class GM0173 {
+    global protected virtual String g() { return null; }
+}
+=== modifiers GM0174
+global virtual class GM0174 {
+    @TestVisible global protected virtual String g() { return null; }
+}
+=== modifiers GM0175
+global abstract class GM0175 {
+    global protected abstract String g();
+}
+=== modifiers GM0176
+global abstract class GM0176 {
+    @TestVisible global protected abstract String g();
+}
+=== modifiers GM0177
+global virtual class GM0177 extends GMBase {
+    global protected override String g() { return null; }
+}
+=== modifiers GM0178
+global virtual class GM0178 extends GMBase {
+    @TestVisible global protected override String g() { return null; }
+}
+=== modifiers GM0179
+global virtual class GM0179 {
+    global protected static String g() { return null; }
+}
+=== modifiers GM0180
+global virtual class GM0180 {
+    @TestVisible global protected static String g() { return null; }
+}
+=== modifiers GM0181
+global virtual class GM0181 {
+    global public String g() { return null; }
+}
+=== modifiers GM0182
+global virtual class GM0182 {
+    @TestVisible global public String g() { return null; }
+}
+=== modifiers GM0183
+global virtual class GM0183 {
+    global public virtual String g() { return null; }
+}
+=== modifiers GM0184
+global virtual class GM0184 {
+    @TestVisible global public virtual String g() { return null; }
+}
+=== modifiers GM0185
+global abstract class GM0185 {
+    global public abstract String g();
+}
+=== modifiers GM0186
+global abstract class GM0186 {
+    @TestVisible global public abstract String g();
+}
+=== modifiers GM0187
+global virtual class GM0187 extends GMBase {
+    global public override String g() { return null; }
+}
+=== modifiers GM0188
+global virtual class GM0188 extends GMBase {
+    @TestVisible global public override String g() { return null; }
+}
+=== modifiers GM0189
+global virtual class GM0189 {
+    global public static String g() { return null; }
+}
+=== modifiers GM0190
+global virtual class GM0190 {
+    @TestVisible global public static String g() { return null; }
+}
+=== modifiers GM0191
+global virtual class GM0191 {
+    global global String g() { return null; }
+}
+=== modifiers GM0192
+global virtual class GM0192 {
+    @TestVisible global global String g() { return null; }
+}
+=== modifiers GM0193
+global virtual class GM0193 {
+    global global virtual String g() { return null; }
+}
+=== modifiers GM0194
+global virtual class GM0194 {
+    @TestVisible global global virtual String g() { return null; }
+}
+=== modifiers GM0195
+global abstract class GM0195 {
+    global global abstract String g();
+}
+=== modifiers GM0196
+global abstract class GM0196 {
+    @TestVisible global global abstract String g();
+}
+=== modifiers GM0197
+global virtual class GM0197 extends GMBase {
+    global global override String g() { return null; }
+}
+=== modifiers GM0198
+global virtual class GM0198 extends GMBase {
+    @TestVisible global global override String g() { return null; }
+}
+=== modifiers GM0199
+global virtual class GM0199 {
+    global global static String g() { return null; }
+}
+=== modifiers GM0200
+global virtual class GM0200 {
+    @TestVisible global global static String g() { return null; }
+}
+=== modifiers GM0201
+public virtual class GM0201 {
+    virtual private protected String g() { return null; }
+}
+=== modifiers GM0202
+public virtual class GM0202 {
+    private virtual protected String g() { return null; }
+}
+=== modifiers GM0203
+public abstract class GM0203 {
+    abstract private protected String g();
+}
+=== modifiers GM0204
+public abstract class GM0204 {
+    private abstract protected String g();
+}
+=== modifiers GM0205
+public virtual class GM0205 extends GMBase {
+    override private protected String g() { return null; }
+}
+=== modifiers GM0206
+public virtual class GM0206 extends GMBase {
+    private override protected String g() { return null; }
+}
+=== modifiers GM0207
+public virtual class GM0207 {
+    static private protected String g() { return null; }
+}
+=== modifiers GM0208
+public virtual class GM0208 {
+    private static protected String g() { return null; }
+}
+=== modifiers GM0209
+public virtual class GM0209 {
+    virtual private public String g() { return null; }
+}
+=== modifiers GM0210
+public virtual class GM0210 {
+    private virtual public String g() { return null; }
+}
+=== modifiers GM0211
+public abstract class GM0211 {
+    abstract private public String g();
+}
+=== modifiers GM0212
+public abstract class GM0212 {
+    private abstract public String g();
+}
+=== modifiers GM0213
+public virtual class GM0213 extends GMBase {
+    override private public String g() { return null; }
+}
+=== modifiers GM0214
+public virtual class GM0214 extends GMBase {
+    private override public String g() { return null; }
+}
+=== modifiers GM0215
+public virtual class GM0215 {
+    static private public String g() { return null; }
+}
+=== modifiers GM0216
+public virtual class GM0216 {
+    private static public String g() { return null; }
+}
+=== modifiers GM0217
+global virtual class GM0217 {
+    virtual private global String g() { return null; }
+}
+=== modifiers GM0218
+global virtual class GM0218 {
+    private virtual global String g() { return null; }
+}
+=== modifiers GM0219
+global abstract class GM0219 {
+    abstract private global String g();
+}
+=== modifiers GM0220
+global abstract class GM0220 {
+    private abstract global String g();
+}
+=== modifiers GM0221
+global virtual class GM0221 extends GMBase {
+    override private global String g() { return null; }
+}
+=== modifiers GM0222
+global virtual class GM0222 extends GMBase {
+    private override global String g() { return null; }
+}
+=== modifiers GM0223
+global virtual class GM0223 {
+    static private global String g() { return null; }
+}
+=== modifiers GM0224
+global virtual class GM0224 {
+    private static global String g() { return null; }
+}
+=== modifiers GM0225
+public virtual class GM0225 {
+    virtual protected private String g() { return null; }
+}
+=== modifiers GM0226
+public virtual class GM0226 {
+    protected virtual private String g() { return null; }
+}
+=== modifiers GM0227
+public abstract class GM0227 {
+    abstract protected private String g();
+}
+=== modifiers GM0228
+public abstract class GM0228 {
+    protected abstract private String g();
+}
+=== modifiers GM0229
+public virtual class GM0229 extends GMBase {
+    override protected private String g() { return null; }
+}
+=== modifiers GM0230
+public virtual class GM0230 extends GMBase {
+    protected override private String g() { return null; }
+}
+=== modifiers GM0231
+public virtual class GM0231 {
+    static protected private String g() { return null; }
+}
+=== modifiers GM0232
+public virtual class GM0232 {
+    protected static private String g() { return null; }
+}
+=== modifiers GM0233
+public virtual class GM0233 {
+    virtual protected public String g() { return null; }
+}
+=== modifiers GM0234
+public virtual class GM0234 {
+    protected virtual public String g() { return null; }
+}
+=== modifiers GM0235
+public abstract class GM0235 {
+    abstract protected public String g();
+}
+=== modifiers GM0236
+public abstract class GM0236 {
+    protected abstract public String g();
+}
+=== modifiers GM0237
+public virtual class GM0237 extends GMBase {
+    override protected public String g() { return null; }
+}
+=== modifiers GM0238
+public virtual class GM0238 extends GMBase {
+    protected override public String g() { return null; }
+}
+=== modifiers GM0239
+public virtual class GM0239 {
+    static protected public String g() { return null; }
+}
+=== modifiers GM0240
+public virtual class GM0240 {
+    protected static public String g() { return null; }
+}
+=== modifiers GM0241
+global virtual class GM0241 {
+    virtual protected global String g() { return null; }
+}
+=== modifiers GM0242
+global virtual class GM0242 {
+    protected virtual global String g() { return null; }
+}
+=== modifiers GM0243
+global abstract class GM0243 {
+    abstract protected global String g();
+}
+=== modifiers GM0244
+global abstract class GM0244 {
+    protected abstract global String g();
+}
+=== modifiers GM0245
+global virtual class GM0245 extends GMBase {
+    override protected global String g() { return null; }
+}
+=== modifiers GM0246
+global virtual class GM0246 extends GMBase {
+    protected override global String g() { return null; }
+}
+=== modifiers GM0247
+global virtual class GM0247 {
+    static protected global String g() { return null; }
+}
+=== modifiers GM0248
+global virtual class GM0248 {
+    protected static global String g() { return null; }
+}
+=== modifiers GM0249
+public virtual class GM0249 {
+    virtual public private String g() { return null; }
+}
+=== modifiers GM0250
+public virtual class GM0250 {
+    public virtual private String g() { return null; }
+}
+=== modifiers GM0251
+public abstract class GM0251 {
+    abstract public private String g();
+}
+=== modifiers GM0252
+public abstract class GM0252 {
+    public abstract private String g();
+}
+=== modifiers GM0253
+public virtual class GM0253 extends GMBase {
+    override public private String g() { return null; }
+}
+=== modifiers GM0254
+public virtual class GM0254 extends GMBase {
+    public override private String g() { return null; }
+}
+=== modifiers GM0255
+public virtual class GM0255 {
+    static public private String g() { return null; }
+}
+=== modifiers GM0256
+public virtual class GM0256 {
+    public static private String g() { return null; }
+}
+=== modifiers GM0257
+public virtual class GM0257 {
+    virtual public protected String g() { return null; }
+}
+=== modifiers GM0258
+public virtual class GM0258 {
+    public virtual protected String g() { return null; }
+}
+=== modifiers GM0259
+public abstract class GM0259 {
+    abstract public protected String g();
+}
+=== modifiers GM0260
+public abstract class GM0260 {
+    public abstract protected String g();
+}
+=== modifiers GM0261
+public virtual class GM0261 extends GMBase {
+    override public protected String g() { return null; }
+}
+=== modifiers GM0262
+public virtual class GM0262 extends GMBase {
+    public override protected String g() { return null; }
+}
+=== modifiers GM0263
+public virtual class GM0263 {
+    static public protected String g() { return null; }
+}
+=== modifiers GM0264
+public virtual class GM0264 {
+    public static protected String g() { return null; }
+}
+=== modifiers GM0265
+global virtual class GM0265 {
+    virtual public global String g() { return null; }
+}
+=== modifiers GM0266
+global virtual class GM0266 {
+    public virtual global String g() { return null; }
+}
+=== modifiers GM0267
+global abstract class GM0267 {
+    abstract public global String g();
+}
+=== modifiers GM0268
+global abstract class GM0268 {
+    public abstract global String g();
+}
+=== modifiers GM0269
+global virtual class GM0269 extends GMBase {
+    override public global String g() { return null; }
+}
+=== modifiers GM0270
+global virtual class GM0270 extends GMBase {
+    public override global String g() { return null; }
+}
+=== modifiers GM0271
+global virtual class GM0271 {
+    static public global String g() { return null; }
+}
+=== modifiers GM0272
+global virtual class GM0272 {
+    public static global String g() { return null; }
+}
+=== modifiers GM0273
+global virtual class GM0273 {
+    virtual global private String g() { return null; }
+}
+=== modifiers GM0274
+global virtual class GM0274 {
+    global virtual private String g() { return null; }
+}
+=== modifiers GM0275
+global abstract class GM0275 {
+    abstract global private String g();
+}
+=== modifiers GM0276
+global abstract class GM0276 {
+    global abstract private String g();
+}
+=== modifiers GM0277
+global virtual class GM0277 extends GMBase {
+    override global private String g() { return null; }
+}
+=== modifiers GM0278
+global virtual class GM0278 extends GMBase {
+    global override private String g() { return null; }
+}
+=== modifiers GM0279
+global virtual class GM0279 {
+    static global private String g() { return null; }
+}
+=== modifiers GM0280
+global virtual class GM0280 {
+    global static private String g() { return null; }
+}
+=== modifiers GM0281
+global virtual class GM0281 {
+    virtual global protected String g() { return null; }
+}
+=== modifiers GM0282
+global virtual class GM0282 {
+    global virtual protected String g() { return null; }
+}
+=== modifiers GM0283
+global abstract class GM0283 {
+    abstract global protected String g();
+}
+=== modifiers GM0284
+global abstract class GM0284 {
+    global abstract protected String g();
+}
+=== modifiers GM0285
+global virtual class GM0285 extends GMBase {
+    override global protected String g() { return null; }
+}
+=== modifiers GM0286
+global virtual class GM0286 extends GMBase {
+    global override protected String g() { return null; }
+}
+=== modifiers GM0287
+global virtual class GM0287 {
+    static global protected String g() { return null; }
+}
+=== modifiers GM0288
+global virtual class GM0288 {
+    global static protected String g() { return null; }
+}
+=== modifiers GM0289
+global virtual class GM0289 {
+    virtual global public String g() { return null; }
+}
+=== modifiers GM0290
+global virtual class GM0290 {
+    global virtual public String g() { return null; }
+}
+=== modifiers GM0291
+global abstract class GM0291 {
+    abstract global public String g();
+}
+=== modifiers GM0292
+global abstract class GM0292 {
+    global abstract public String g();
+}
+=== modifiers GM0293
+global virtual class GM0293 extends GMBase {
+    override global public String g() { return null; }
+}
+=== modifiers GM0294
+global virtual class GM0294 extends GMBase {
+    global override public String g() { return null; }
+}
+=== modifiers GM0295
+global virtual class GM0295 {
+    static global public String g() { return null; }
+}
+=== modifiers GM0296
+global virtual class GM0296 {
+    global static public String g() { return null; }
+}
+=== modifiers GM0297
+public class GM0297 {
+    private protected String g() { return null; }
+}
+=== modifiers GM0298
+public class GM0298 {
+    protected private String g() { return null; }
+}
+=== modifiers GM0299
+public class GM0299 {
+    @TestVisible private protected String g() { return null; }
+}
+=== modifiers GM0300
+public class GM0300 {
+    private String g() { return null; }
+}
+=== modifiers GM0301
+public class GM0301 {
+    protected String g() { return null; }
+}
+=== modifiers GM0302
+public class GM0302 {
+    public protected String g() { return null; }
+}
+=== modifiers GM0303
+public class GM0303 {
+    protected public String g() { return null; }
+}
+=== modifiers GM0304
+public virtual class GM0304 {
+    private @TestVisible protected String g() { return null; }
+}
+=== modifiers GM0305
+public virtual class GM0305 {
+    private protected @TestVisible String g() { return null; }
+}
+=== modifiers GM0306
+public virtual class GM0306 extends GMBase {
+    @TestVisible private protected virtual override String g() { return null; }
+}
+=== modifiers GM0307
+public virtual class GM0307 extends GMBase {
+    private protected virtual override String g() { return null; }
+}
+=== modifiers GM0308
+public virtual class GM0308 {
+    private protected public String g() { return null; }
+}
+=== modifiers GM0309
+public virtual class GM0309 {
+    public private protected String g() { return null; }
+}
+=== modifiers GM0310
+public virtual class GM0310 extends GMBase {
+    public protected virtual override String g() { return null; }
+}
+=== modifiers GM0311
+public virtual class GM0311 {
+    private String p { get; set; }
+}
+=== modifiers GM0312
+public virtual class GM0312 {
+    @TestVisible private String p { get; set; }
+}
+=== modifiers GM0313
+public virtual class GM0313 {
+    protected String p { get; set; }
+}
+=== modifiers GM0314
+public virtual class GM0314 {
+    @TestVisible protected String p { get; set; }
+}
+=== modifiers GM0315
+public virtual class GM0315 {
+    public String p { get; set; }
+}
+=== modifiers GM0316
+public virtual class GM0316 {
+    @TestVisible public String p { get; set; }
+}
+=== modifiers GM0317
+global virtual class GM0317 {
+    global String p { get; set; }
+}
+=== modifiers GM0318
+global virtual class GM0318 {
+    @TestVisible global String p { get; set; }
+}
+=== modifiers GM0319
+public virtual class GM0319 {
+    private private String p { get; set; }
+}
+=== modifiers GM0320
+public virtual class GM0320 {
+    @TestVisible private private String p { get; set; }
+}
+=== modifiers GM0321
+public virtual class GM0321 {
+    private protected String p { get; set; }
+}
+=== modifiers GM0322
+public virtual class GM0322 {
+    @TestVisible private protected String p { get; set; }
+}
+=== modifiers GM0323
+public virtual class GM0323 {
+    private public String p { get; set; }
+}
+=== modifiers GM0324
+public virtual class GM0324 {
+    @TestVisible private public String p { get; set; }
+}
+=== modifiers GM0325
+global virtual class GM0325 {
+    private global String p { get; set; }
+}
+=== modifiers GM0326
+global virtual class GM0326 {
+    @TestVisible private global String p { get; set; }
+}
+=== modifiers GM0327
+public virtual class GM0327 {
+    protected private String p { get; set; }
+}
+=== modifiers GM0328
+public virtual class GM0328 {
+    @TestVisible protected private String p { get; set; }
+}
+=== modifiers GM0329
+public virtual class GM0329 {
+    protected protected String p { get; set; }
+}
+=== modifiers GM0330
+public virtual class GM0330 {
+    @TestVisible protected protected String p { get; set; }
+}
+=== modifiers GM0331
+public virtual class GM0331 {
+    protected public String p { get; set; }
+}
+=== modifiers GM0332
+public virtual class GM0332 {
+    @TestVisible protected public String p { get; set; }
+}
+=== modifiers GM0333
+global virtual class GM0333 {
+    protected global String p { get; set; }
+}
+=== modifiers GM0334
+global virtual class GM0334 {
+    @TestVisible protected global String p { get; set; }
+}
+=== modifiers GM0335
+public virtual class GM0335 {
+    public private String p { get; set; }
+}
+=== modifiers GM0336
+public virtual class GM0336 {
+    @TestVisible public private String p { get; set; }
+}
+=== modifiers GM0337
+public virtual class GM0337 {
+    public protected String p { get; set; }
+}
+=== modifiers GM0338
+public virtual class GM0338 {
+    @TestVisible public protected String p { get; set; }
+}
+=== modifiers GM0339
+public virtual class GM0339 {
+    public public String p { get; set; }
+}
+=== modifiers GM0340
+public virtual class GM0340 {
+    @TestVisible public public String p { get; set; }
+}
+=== modifiers GM0341
+global virtual class GM0341 {
+    public global String p { get; set; }
+}
+=== modifiers GM0342
+global virtual class GM0342 {
+    @TestVisible public global String p { get; set; }
+}
+=== modifiers GM0343
+global virtual class GM0343 {
+    global private String p { get; set; }
+}
+=== modifiers GM0344
+global virtual class GM0344 {
+    @TestVisible global private String p { get; set; }
+}
+=== modifiers GM0345
+global virtual class GM0345 {
+    global protected String p { get; set; }
+}
+=== modifiers GM0346
+global virtual class GM0346 {
+    @TestVisible global protected String p { get; set; }
+}
+=== modifiers GM0347
+global virtual class GM0347 {
+    global public String p { get; set; }
+}
+=== modifiers GM0348
+global virtual class GM0348 {
+    @TestVisible global public String p { get; set; }
+}
+=== modifiers GM0349
+global virtual class GM0349 {
+    global global String p { get; set; }
+}
+=== modifiers GM0350
+global virtual class GM0350 {
+    @TestVisible global global String p { get; set; }
+}
+=== modifiers GM0351
+public virtual class GM0351 {
+    private String f;
+}
+=== modifiers GM0352
+public virtual class GM0352 {
+    @TestVisible private String f;
+}
+=== modifiers GM0353
+public virtual class GM0353 {
+    protected String f;
+}
+=== modifiers GM0354
+public virtual class GM0354 {
+    @TestVisible protected String f;
+}
+=== modifiers GM0355
+public virtual class GM0355 {
+    public String f;
+}
+=== modifiers GM0356
+public virtual class GM0356 {
+    @TestVisible public String f;
+}
+=== modifiers GM0357
+global virtual class GM0357 {
+    global String f;
+}
+=== modifiers GM0358
+global virtual class GM0358 {
+    @TestVisible global String f;
+}
+=== modifiers GM0359
+public virtual class GM0359 {
+    private private String f;
+}
+=== modifiers GM0360
+public virtual class GM0360 {
+    @TestVisible private private String f;
+}
+=== modifiers GM0361
+public virtual class GM0361 {
+    private protected String f;
+}
+=== modifiers GM0362
+public virtual class GM0362 {
+    @TestVisible private protected String f;
+}
+=== modifiers GM0363
+public virtual class GM0363 {
+    private public String f;
+}
+=== modifiers GM0364
+public virtual class GM0364 {
+    @TestVisible private public String f;
+}
+=== modifiers GM0365
+global virtual class GM0365 {
+    private global String f;
+}
+=== modifiers GM0366
+global virtual class GM0366 {
+    @TestVisible private global String f;
+}
+=== modifiers GM0367
+public virtual class GM0367 {
+    protected private String f;
+}
+=== modifiers GM0368
+public virtual class GM0368 {
+    @TestVisible protected private String f;
+}
+=== modifiers GM0369
+public virtual class GM0369 {
+    protected protected String f;
+}
+=== modifiers GM0370
+public virtual class GM0370 {
+    @TestVisible protected protected String f;
+}
+=== modifiers GM0371
+public virtual class GM0371 {
+    protected public String f;
+}
+=== modifiers GM0372
+public virtual class GM0372 {
+    @TestVisible protected public String f;
+}
+=== modifiers GM0373
+global virtual class GM0373 {
+    protected global String f;
+}
+=== modifiers GM0374
+global virtual class GM0374 {
+    @TestVisible protected global String f;
+}
+=== modifiers GM0375
+public virtual class GM0375 {
+    public private String f;
+}
+=== modifiers GM0376
+public virtual class GM0376 {
+    @TestVisible public private String f;
+}
+=== modifiers GM0377
+public virtual class GM0377 {
+    public protected String f;
+}
+=== modifiers GM0378
+public virtual class GM0378 {
+    @TestVisible public protected String f;
+}
+=== modifiers GM0379
+public virtual class GM0379 {
+    public public String f;
+}
+=== modifiers GM0380
+public virtual class GM0380 {
+    @TestVisible public public String f;
+}
+=== modifiers GM0381
+global virtual class GM0381 {
+    public global String f;
+}
+=== modifiers GM0382
+global virtual class GM0382 {
+    @TestVisible public global String f;
+}
+=== modifiers GM0383
+global virtual class GM0383 {
+    global private String f;
+}
+=== modifiers GM0384
+global virtual class GM0384 {
+    @TestVisible global private String f;
+}
+=== modifiers GM0385
+global virtual class GM0385 {
+    global protected String f;
+}
+=== modifiers GM0386
+global virtual class GM0386 {
+    @TestVisible global protected String f;
+}
+=== modifiers GM0387
+global virtual class GM0387 {
+    global public String f;
+}
+=== modifiers GM0388
+global virtual class GM0388 {
+    @TestVisible global public String f;
+}
+=== modifiers GM0389
+global virtual class GM0389 {
+    global global String f;
+}
+=== modifiers GM0390
+global virtual class GM0390 {
+    @TestVisible global global String f;
+}
+=== modifiers GM0391
+public virtual class GM0391 {
+    private class Inr {}
+}
+=== modifiers GM0392
+public virtual class GM0392 {
+    @TestVisible private class Inr {}
+}
+=== modifiers GM0393
+public virtual class GM0393 {
+    protected class Inr {}
+}
+=== modifiers GM0394
+public virtual class GM0394 {
+    @TestVisible protected class Inr {}
+}
+=== modifiers GM0395
+public virtual class GM0395 {
+    public class Inr {}
+}
+=== modifiers GM0396
+public virtual class GM0396 {
+    @TestVisible public class Inr {}
+}
+=== modifiers GM0397
+global virtual class GM0397 {
+    global class Inr {}
+}
+=== modifiers GM0398
+global virtual class GM0398 {
+    @TestVisible global class Inr {}
+}
+=== modifiers GM0399
+public virtual class GM0399 {
+    private private class Inr {}
+}
+=== modifiers GM0400
+public virtual class GM0400 {
+    @TestVisible private private class Inr {}
+}
+=== modifiers GM0401
+public virtual class GM0401 {
+    private protected class Inr {}
+}
+=== modifiers GM0402
+public virtual class GM0402 {
+    @TestVisible private protected class Inr {}
+}
+=== modifiers GM0403
+public virtual class GM0403 {
+    private public class Inr {}
+}
+=== modifiers GM0404
+public virtual class GM0404 {
+    @TestVisible private public class Inr {}
+}
+=== modifiers GM0405
+global virtual class GM0405 {
+    private global class Inr {}
+}
+=== modifiers GM0406
+global virtual class GM0406 {
+    @TestVisible private global class Inr {}
+}
+=== modifiers GM0407
+public virtual class GM0407 {
+    protected private class Inr {}
+}
+=== modifiers GM0408
+public virtual class GM0408 {
+    @TestVisible protected private class Inr {}
+}
+=== modifiers GM0409
+public virtual class GM0409 {
+    protected protected class Inr {}
+}
+=== modifiers GM0410
+public virtual class GM0410 {
+    @TestVisible protected protected class Inr {}
+}
+=== modifiers GM0411
+public virtual class GM0411 {
+    protected public class Inr {}
+}
+=== modifiers GM0412
+public virtual class GM0412 {
+    @TestVisible protected public class Inr {}
+}
+=== modifiers GM0413
+global virtual class GM0413 {
+    protected global class Inr {}
+}
+=== modifiers GM0414
+global virtual class GM0414 {
+    @TestVisible protected global class Inr {}
+}
+=== modifiers GM0415
+public virtual class GM0415 {
+    public private class Inr {}
+}
+=== modifiers GM0416
+public virtual class GM0416 {
+    @TestVisible public private class Inr {}
+}
+=== modifiers GM0417
+public virtual class GM0417 {
+    public protected class Inr {}
+}
+=== modifiers GM0418
+public virtual class GM0418 {
+    @TestVisible public protected class Inr {}
+}
+=== modifiers GM0419
+public virtual class GM0419 {
+    public public class Inr {}
+}
+=== modifiers GM0420
+public virtual class GM0420 {
+    @TestVisible public public class Inr {}
+}
+=== modifiers GM0421
+global virtual class GM0421 {
+    public global class Inr {}
+}
+=== modifiers GM0422
+global virtual class GM0422 {
+    @TestVisible public global class Inr {}
+}
+=== modifiers GM0423
+global virtual class GM0423 {
+    global private class Inr {}
+}
+=== modifiers GM0424
+global virtual class GM0424 {
+    @TestVisible global private class Inr {}
+}
+=== modifiers GM0425
+global virtual class GM0425 {
+    global protected class Inr {}
+}
+=== modifiers GM0426
+global virtual class GM0426 {
+    @TestVisible global protected class Inr {}
+}
+=== modifiers GM0427
+global virtual class GM0427 {
+    global public class Inr {}
+}
+=== modifiers GM0428
+global virtual class GM0428 {
+    @TestVisible global public class Inr {}
+}
+=== modifiers GM0429
+global virtual class GM0429 {
+    global global class Inr {}
+}
+=== modifiers GM0430
+global virtual class GM0430 {
+    @TestVisible global global class Inr {}
+}
+=== modifiers GM0431
+public virtual class GM0431 {
+    private GM0431() {}
+}
+=== modifiers GM0432
+public virtual class GM0432 {
+    @TestVisible private GM0432() {}
+}
+=== modifiers GM0433
+public virtual class GM0433 {
+    protected GM0433() {}
+}
+=== modifiers GM0434
+public virtual class GM0434 {
+    @TestVisible protected GM0434() {}
+}
+=== modifiers GM0435
+public virtual class GM0435 {
+    public GM0435() {}
+}
+=== modifiers GM0436
+public virtual class GM0436 {
+    @TestVisible public GM0436() {}
+}
+=== modifiers GM0437
+global virtual class GM0437 {
+    global GM0437() {}
+}
+=== modifiers GM0438
+global virtual class GM0438 {
+    @TestVisible global GM0438() {}
+}
+=== modifiers GM0439
+public virtual class GM0439 {
+    private private GM0439() {}
+}
+=== modifiers GM0440
+public virtual class GM0440 {
+    @TestVisible private private GM0440() {}
+}
+=== modifiers GM0441
+public virtual class GM0441 {
+    private protected GM0441() {}
+}
+=== modifiers GM0442
+public virtual class GM0442 {
+    @TestVisible private protected GM0442() {}
+}
+=== modifiers GM0443
+public virtual class GM0443 {
+    private public GM0443() {}
+}
+=== modifiers GM0444
+public virtual class GM0444 {
+    @TestVisible private public GM0444() {}
+}
+=== modifiers GM0445
+global virtual class GM0445 {
+    private global GM0445() {}
+}
+=== modifiers GM0446
+global virtual class GM0446 {
+    @TestVisible private global GM0446() {}
+}
+=== modifiers GM0447
+public virtual class GM0447 {
+    protected private GM0447() {}
+}
+=== modifiers GM0448
+public virtual class GM0448 {
+    @TestVisible protected private GM0448() {}
+}
+=== modifiers GM0449
+public virtual class GM0449 {
+    protected protected GM0449() {}
+}
+=== modifiers GM0450
+public virtual class GM0450 {
+    @TestVisible protected protected GM0450() {}
+}
+=== modifiers GM0451
+public virtual class GM0451 {
+    protected public GM0451() {}
+}
+=== modifiers GM0452
+public virtual class GM0452 {
+    @TestVisible protected public GM0452() {}
+}
+=== modifiers GM0453
+global virtual class GM0453 {
+    protected global GM0453() {}
+}
+=== modifiers GM0454
+global virtual class GM0454 {
+    @TestVisible protected global GM0454() {}
+}
+=== modifiers GM0455
+public virtual class GM0455 {
+    public private GM0455() {}
+}
+=== modifiers GM0456
+public virtual class GM0456 {
+    @TestVisible public private GM0456() {}
+}
+=== modifiers GM0457
+public virtual class GM0457 {
+    public protected GM0457() {}
+}
+=== modifiers GM0458
+public virtual class GM0458 {
+    @TestVisible public protected GM0458() {}
+}
+=== modifiers GM0459
+public virtual class GM0459 {
+    public public GM0459() {}
+}
+=== modifiers GM0460
+public virtual class GM0460 {
+    @TestVisible public public GM0460() {}
+}
+=== modifiers GM0461
+global virtual class GM0461 {
+    public global GM0461() {}
+}
+=== modifiers GM0462
+global virtual class GM0462 {
+    @TestVisible public global GM0462() {}
+}
+=== modifiers GM0463
+global virtual class GM0463 {
+    global private GM0463() {}
+}
+=== modifiers GM0464
+global virtual class GM0464 {
+    @TestVisible global private GM0464() {}
+}
+=== modifiers GM0465
+global virtual class GM0465 {
+    global protected GM0465() {}
+}
+=== modifiers GM0466
+global virtual class GM0466 {
+    @TestVisible global protected GM0466() {}
+}
+=== modifiers GM0467
+global virtual class GM0467 {
+    global public GM0467() {}
+}
+=== modifiers GM0468
+global virtual class GM0468 {
+    @TestVisible global public GM0468() {}
+}
+=== modifiers GM0469
+global virtual class GM0469 {
+    global global GM0469() {}
+}
+=== modifiers GM0470
+global virtual class GM0470 {
+    @TestVisible global global GM0470() {}
+}
+=== modifiers GM0471
+public virtual class GM0471 {
+    private virtual String p { get; set; }
+}
+=== modifiers GM0472
+public abstract class GM0472 {
+    private abstract String p { get; set; }
+}
+=== modifiers GM0473
+public virtual class GM0473 extends GMBase {
+    private override String p { get; set; }
+}
+=== modifiers GM0474
+public virtual class GM0474 {
+    private static String p { get; set; }
+}
+=== modifiers GM0475
+public virtual class GM0475 {
+    protected virtual String p { get; set; }
+}
+=== modifiers GM0476
+public abstract class GM0476 {
+    protected abstract String p { get; set; }
+}
+=== modifiers GM0477
+public virtual class GM0477 extends GMBase {
+    protected override String p { get; set; }
+}
+=== modifiers GM0478
+public virtual class GM0478 {
+    protected static String p { get; set; }
+}
+=== modifiers GM0479
+public virtual class GM0479 {
+    public virtual String p { get; set; }
+}
+=== modifiers GM0480
+public abstract class GM0480 {
+    public abstract String p { get; set; }
+}
+=== modifiers GM0481
+public virtual class GM0481 extends GMBase {
+    public override String p { get; set; }
+}
+=== modifiers GM0482
+public virtual class GM0482 {
+    public static String p { get; set; }
+}
+=== modifiers GM0483
+global virtual class GM0483 {
+    global virtual String p { get; set; }
+}
+=== modifiers GM0484
+global abstract class GM0484 {
+    global abstract String p { get; set; }
+}
+=== modifiers GM0485
+global virtual class GM0485 extends GMBase {
+    global override String p { get; set; }
+}
+=== modifiers GM0486
+global virtual class GM0486 {
+    global static String p { get; set; }
+}
+=== modifiers GM0487
+public virtual class GM0487 {
+    private private virtual String p { get; set; }
+}
+=== modifiers GM0488
+public abstract class GM0488 {
+    private private abstract String p { get; set; }
+}
+=== modifiers GM0489
+public virtual class GM0489 extends GMBase {
+    private private override String p { get; set; }
+}
+=== modifiers GM0490
+public virtual class GM0490 {
+    private private static String p { get; set; }
+}
+=== modifiers GM0491
+public virtual class GM0491 {
+    private protected virtual String p { get; set; }
+}
+=== modifiers GM0492
+public abstract class GM0492 {
+    private protected abstract String p { get; set; }
+}
+=== modifiers GM0493
+public virtual class GM0493 extends GMBase {
+    private protected override String p { get; set; }
+}
+=== modifiers GM0494
+public virtual class GM0494 {
+    private protected static String p { get; set; }
+}
+=== modifiers GM0495
+public virtual class GM0495 {
+    private public virtual String p { get; set; }
+}
+=== modifiers GM0496
+public abstract class GM0496 {
+    private public abstract String p { get; set; }
+}
+=== modifiers GM0497
+public virtual class GM0497 extends GMBase {
+    private public override String p { get; set; }
+}
+=== modifiers GM0498
+public virtual class GM0498 {
+    private public static String p { get; set; }
+}
+=== modifiers GM0499
+global virtual class GM0499 {
+    private global virtual String p { get; set; }
+}
+=== modifiers GM0500
+global abstract class GM0500 {
+    private global abstract String p { get; set; }
+}
+=== modifiers GM0501
+global virtual class GM0501 extends GMBase {
+    private global override String p { get; set; }
+}
+=== modifiers GM0502
+global virtual class GM0502 {
+    private global static String p { get; set; }
+}
+=== modifiers GM0503
+public virtual class GM0503 {
+    protected private virtual String p { get; set; }
+}
+=== modifiers GM0504
+public abstract class GM0504 {
+    protected private abstract String p { get; set; }
+}
+=== modifiers GM0505
+public virtual class GM0505 extends GMBase {
+    protected private override String p { get; set; }
+}
+=== modifiers GM0506
+public virtual class GM0506 {
+    protected private static String p { get; set; }
+}
+=== modifiers GM0507
+public virtual class GM0507 {
+    protected protected virtual String p { get; set; }
+}
+=== modifiers GM0508
+public abstract class GM0508 {
+    protected protected abstract String p { get; set; }
+}
+=== modifiers GM0509
+public virtual class GM0509 extends GMBase {
+    protected protected override String p { get; set; }
+}
+=== modifiers GM0510
+public virtual class GM0510 {
+    protected protected static String p { get; set; }
+}
+=== modifiers GM0511
+public virtual class GM0511 {
+    protected public virtual String p { get; set; }
+}
+=== modifiers GM0512
+public abstract class GM0512 {
+    protected public abstract String p { get; set; }
+}
+=== modifiers GM0513
+public virtual class GM0513 extends GMBase {
+    protected public override String p { get; set; }
+}
+=== modifiers GM0514
+public virtual class GM0514 {
+    protected public static String p { get; set; }
+}
+=== modifiers GM0515
+global virtual class GM0515 {
+    protected global virtual String p { get; set; }
+}
+=== modifiers GM0516
+global abstract class GM0516 {
+    protected global abstract String p { get; set; }
+}
+=== modifiers GM0517
+global virtual class GM0517 extends GMBase {
+    protected global override String p { get; set; }
+}
+=== modifiers GM0518
+global virtual class GM0518 {
+    protected global static String p { get; set; }
+}
+=== modifiers GM0519
+public virtual class GM0519 {
+    public private virtual String p { get; set; }
+}
+=== modifiers GM0520
+public abstract class GM0520 {
+    public private abstract String p { get; set; }
+}
+=== modifiers GM0521
+public virtual class GM0521 extends GMBase {
+    public private override String p { get; set; }
+}
+=== modifiers GM0522
+public virtual class GM0522 {
+    public private static String p { get; set; }
+}
+=== modifiers GM0523
+public virtual class GM0523 {
+    public protected virtual String p { get; set; }
+}
+=== modifiers GM0524
+public abstract class GM0524 {
+    public protected abstract String p { get; set; }
+}
+=== modifiers GM0525
+public virtual class GM0525 extends GMBase {
+    public protected override String p { get; set; }
+}
+=== modifiers GM0526
+public virtual class GM0526 {
+    public protected static String p { get; set; }
+}
+=== modifiers GM0527
+public virtual class GM0527 {
+    public public virtual String p { get; set; }
+}
+=== modifiers GM0528
+public abstract class GM0528 {
+    public public abstract String p { get; set; }
+}
+=== modifiers GM0529
+public virtual class GM0529 extends GMBase {
+    public public override String p { get; set; }
+}
+=== modifiers GM0530
+public virtual class GM0530 {
+    public public static String p { get; set; }
+}
+=== modifiers GM0531
+global virtual class GM0531 {
+    public global virtual String p { get; set; }
+}
+=== modifiers GM0532
+global abstract class GM0532 {
+    public global abstract String p { get; set; }
+}
+=== modifiers GM0533
+global virtual class GM0533 extends GMBase {
+    public global override String p { get; set; }
+}
+=== modifiers GM0534
+global virtual class GM0534 {
+    public global static String p { get; set; }
+}
+=== modifiers GM0535
+global virtual class GM0535 {
+    global private virtual String p { get; set; }
+}
+=== modifiers GM0536
+global abstract class GM0536 {
+    global private abstract String p { get; set; }
+}
+=== modifiers GM0537
+global virtual class GM0537 extends GMBase {
+    global private override String p { get; set; }
+}
+=== modifiers GM0538
+global virtual class GM0538 {
+    global private static String p { get; set; }
+}
+=== modifiers GM0539
+global virtual class GM0539 {
+    global protected virtual String p { get; set; }
+}
+=== modifiers GM0540
+global abstract class GM0540 {
+    global protected abstract String p { get; set; }
+}
+=== modifiers GM0541
+global virtual class GM0541 extends GMBase {
+    global protected override String p { get; set; }
+}
+=== modifiers GM0542
+global virtual class GM0542 {
+    global protected static String p { get; set; }
+}
+=== modifiers GM0543
+global virtual class GM0543 {
+    global public virtual String p { get; set; }
+}
+=== modifiers GM0544
+global abstract class GM0544 {
+    global public abstract String p { get; set; }
+}
+=== modifiers GM0545
+global virtual class GM0545 extends GMBase {
+    global public override String p { get; set; }
+}
+=== modifiers GM0546
+global virtual class GM0546 {
+    global public static String p { get; set; }
+}
+=== modifiers GM0547
+global virtual class GM0547 {
+    global global virtual String p { get; set; }
+}
+=== modifiers GM0548
+global abstract class GM0548 {
+    global global abstract String p { get; set; }
+}
+=== modifiers GM0549
+global virtual class GM0549 extends GMBase {
+    global global override String p { get; set; }
+}
+=== modifiers GM0550
+global virtual class GM0550 {
+    global global static String p { get; set; }
+}
+=== modifiers GM0551
+public virtual class GM0551 {
+    private static String f;
+}
+=== modifiers GM0552
+public virtual class GM0552 {
+    private final String f;
+}
+=== modifiers GM0553
+public virtual class GM0553 {
+    protected static String f;
+}
+=== modifiers GM0554
+public virtual class GM0554 {
+    protected final String f;
+}
+=== modifiers GM0555
+public virtual class GM0555 {
+    public static String f;
+}
+=== modifiers GM0556
+public virtual class GM0556 {
+    public final String f;
+}
+=== modifiers GM0557
+global virtual class GM0557 {
+    global static String f;
+}
+=== modifiers GM0558
+global virtual class GM0558 {
+    global final String f;
+}
+=== modifiers GM0559
+public virtual class GM0559 {
+    private private static String f;
+}
+=== modifiers GM0560
+public virtual class GM0560 {
+    private private final String f;
+}
+=== modifiers GM0561
+public virtual class GM0561 {
+    private protected static String f;
+}
+=== modifiers GM0562
+public virtual class GM0562 {
+    private protected final String f;
+}
+=== modifiers GM0563
+public virtual class GM0563 {
+    private public static String f;
+}
+=== modifiers GM0564
+public virtual class GM0564 {
+    private public final String f;
+}
+=== modifiers GM0565
+global virtual class GM0565 {
+    private global static String f;
+}
+=== modifiers GM0566
+global virtual class GM0566 {
+    private global final String f;
+}
+=== modifiers GM0567
+public virtual class GM0567 {
+    protected private static String f;
+}
+=== modifiers GM0568
+public virtual class GM0568 {
+    protected private final String f;
+}
+=== modifiers GM0569
+public virtual class GM0569 {
+    protected protected static String f;
+}
+=== modifiers GM0570
+public virtual class GM0570 {
+    protected protected final String f;
+}
+=== modifiers GM0571
+public virtual class GM0571 {
+    protected public static String f;
+}
+=== modifiers GM0572
+public virtual class GM0572 {
+    protected public final String f;
+}
+=== modifiers GM0573
+global virtual class GM0573 {
+    protected global static String f;
+}
+=== modifiers GM0574
+global virtual class GM0574 {
+    protected global final String f;
+}
+=== modifiers GM0575
+public virtual class GM0575 {
+    public private static String f;
+}
+=== modifiers GM0576
+public virtual class GM0576 {
+    public private final String f;
+}
+=== modifiers GM0577
+public virtual class GM0577 {
+    public protected static String f;
+}
+=== modifiers GM0578
+public virtual class GM0578 {
+    public protected final String f;
+}
+=== modifiers GM0579
+public virtual class GM0579 {
+    public public static String f;
+}
+=== modifiers GM0580
+public virtual class GM0580 {
+    public public final String f;
+}
+=== modifiers GM0581
+global virtual class GM0581 {
+    public global static String f;
+}
+=== modifiers GM0582
+global virtual class GM0582 {
+    public global final String f;
+}
+=== modifiers GM0583
+global virtual class GM0583 {
+    global private static String f;
+}
+=== modifiers GM0584
+global virtual class GM0584 {
+    global private final String f;
+}
+=== modifiers GM0585
+global virtual class GM0585 {
+    global protected static String f;
+}
+=== modifiers GM0586
+global virtual class GM0586 {
+    global protected final String f;
+}
+=== modifiers GM0587
+global virtual class GM0587 {
+    global public static String f;
+}
+=== modifiers GM0588
+global virtual class GM0588 {
+    global public final String f;
+}
+=== modifiers GM0589
+global virtual class GM0589 {
+    global global static String f;
+}
+=== modifiers GM0590
+global virtual class GM0590 {
+    global global final String f;
+}
+=== modifiers GM0591
+public virtual class GM0591 {
+    private virtual class Inr {}
+}
+=== modifiers GM0592
+public abstract class GM0592 {
+    private abstract class Inr {}
+}
+=== modifiers GM0593
+public virtual class GM0593 {
+    protected virtual class Inr {}
+}
+=== modifiers GM0594
+public abstract class GM0594 {
+    protected abstract class Inr {}
+}
+=== modifiers GM0595
+public virtual class GM0595 {
+    public virtual class Inr {}
+}
+=== modifiers GM0596
+public abstract class GM0596 {
+    public abstract class Inr {}
+}
+=== modifiers GM0597
+global virtual class GM0597 {
+    global virtual class Inr {}
+}
+=== modifiers GM0598
+global abstract class GM0598 {
+    global abstract class Inr {}
+}
+=== modifiers GM0599
+public virtual class GM0599 {
+    private private virtual class Inr {}
+}
+=== modifiers GM0600
+public abstract class GM0600 {
+    private private abstract class Inr {}
+}
+=== modifiers GM0601
+public virtual class GM0601 {
+    private protected virtual class Inr {}
+}
+=== modifiers GM0602
+public abstract class GM0602 {
+    private protected abstract class Inr {}
+}
+=== modifiers GM0603
+public virtual class GM0603 {
+    private public virtual class Inr {}
+}
+=== modifiers GM0604
+public abstract class GM0604 {
+    private public abstract class Inr {}
+}
+=== modifiers GM0605
+global virtual class GM0605 {
+    private global virtual class Inr {}
+}
+=== modifiers GM0606
+global abstract class GM0606 {
+    private global abstract class Inr {}
+}
+=== modifiers GM0607
+public virtual class GM0607 {
+    protected private virtual class Inr {}
+}
+=== modifiers GM0608
+public abstract class GM0608 {
+    protected private abstract class Inr {}
+}
+=== modifiers GM0609
+public virtual class GM0609 {
+    protected protected virtual class Inr {}
+}
+=== modifiers GM0610
+public abstract class GM0610 {
+    protected protected abstract class Inr {}
+}
+=== modifiers GM0611
+public virtual class GM0611 {
+    protected public virtual class Inr {}
+}
+=== modifiers GM0612
+public abstract class GM0612 {
+    protected public abstract class Inr {}
+}
+=== modifiers GM0613
+global virtual class GM0613 {
+    protected global virtual class Inr {}
+}
+=== modifiers GM0614
+global abstract class GM0614 {
+    protected global abstract class Inr {}
+}
+=== modifiers GM0615
+public virtual class GM0615 {
+    public private virtual class Inr {}
+}
+=== modifiers GM0616
+public abstract class GM0616 {
+    public private abstract class Inr {}
+}
+=== modifiers GM0617
+public virtual class GM0617 {
+    public protected virtual class Inr {}
+}
+=== modifiers GM0618
+public abstract class GM0618 {
+    public protected abstract class Inr {}
+}
+=== modifiers GM0619
+public virtual class GM0619 {
+    public public virtual class Inr {}
+}
+=== modifiers GM0620
+public abstract class GM0620 {
+    public public abstract class Inr {}
+}
+=== modifiers GM0621
+global virtual class GM0621 {
+    public global virtual class Inr {}
+}
+=== modifiers GM0622
+global abstract class GM0622 {
+    public global abstract class Inr {}
+}
+=== modifiers GM0623
+global virtual class GM0623 {
+    global private virtual class Inr {}
+}
+=== modifiers GM0624
+global abstract class GM0624 {
+    global private abstract class Inr {}
+}
+=== modifiers GM0625
+global virtual class GM0625 {
+    global protected virtual class Inr {}
+}
+=== modifiers GM0626
+global abstract class GM0626 {
+    global protected abstract class Inr {}
+}
+=== modifiers GM0627
+global virtual class GM0627 {
+    global public virtual class Inr {}
+}
+=== modifiers GM0628
+global abstract class GM0628 {
+    global public abstract class Inr {}
+}
+=== modifiers GM0629
+global virtual class GM0629 {
+    global global virtual class Inr {}
+}
+=== modifiers GM0630
+global abstract class GM0630 {
+    global global abstract class Inr {}
+}

@@ -400,6 +400,8 @@ var canonicalBuiltinStaticCalls = func() map[string]string {
 		"KbManagement.PublishingService.archiveOnlineArticle", "KbManagement.PublishingService.assignDraftArticleTask",
 		"KbManagement.PublishingService.assignDraftTranslationTask", "KbManagement.PublishingService.cancelScheduledArchivingOfArticle",
 		"KbManagement.PublishingService.cancelScheduledPublicationOfArticle", "KbManagement.PublishingService.completeTranslation",
+		"KbManagement.PublishingService.deleteArchivedArticle", "KbManagement.PublishingService.deleteArchivedArticleVersion",
+		"KbManagement.PublishingService.deleteDraftArticle", "KbManagement.PublishingService.deleteDraftTranslation",
 		"KbManagement.PublishingService.editArchivedArticle", "KbManagement.PublishingService.editOnlineArticle",
 		"KbManagement.PublishingService.editPublishedTranslation", "KbManagement.PublishingService.publishArticle",
 		"KbManagement.PublishingService.restoreOldVersion", "KbManagement.PublishingService.scheduleForPublication",

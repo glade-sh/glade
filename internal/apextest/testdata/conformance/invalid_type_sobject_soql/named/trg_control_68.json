@@ -1,0 +1,11 @@
+{
+ "request": {
+  "method": "POST",
+  "path": "/services/data/v{api}/tooling/sobjects/ApexTrigger",
+  "body": {
+   "Body": "trigger WidgetTrig68 on Widget__c (before insert) {\n    Integer n = [SELECT COUNT() FROM Widget__c];\n}",
+   "ApiVersion": 68.0,
+   "TableEnumOrId": "Widget__c"
+  }
+ }
+}

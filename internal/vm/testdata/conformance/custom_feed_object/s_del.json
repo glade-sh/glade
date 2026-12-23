@@ -1,0 +1,1 @@
+{"name": "Szdel", "class": "public class Szdel { public static void f(Id i) { Sfb__Feed x = [SELECT Id FROM Sfb__Feed LIMIT 1]; delete x; } }\n"}

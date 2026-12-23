@@ -1,0 +1,4 @@
+source: fast grid of 2026-11-25, probe methodfixture-12c17e2065451482f4ede6c2, check-only deployment
+apis: 50.0 to 68.0, every version captured
+org: plain Developer scratch org (no features, no settings)
+rows: every problem of component C4PortalProbe. The project's test class is left out: native only repeats the first problem for it as a dependent class.

@@ -56,9 +56,10 @@ for (Integer i = 0; i < 40; i++) { a.add(i); }
 System.debug(a.size() + ' ' + a.contains(39));
 `
 
-// The mutation and iteration controls come from the pre-index scan (013d8af346).
-// Check iteration explicitly alongside native sorted Set text (g2p_email_error_key_order
-// numeric, numeric_text and eleven rows).
+// The outcome rows were produced by train D2 (013d8af346) before the owned
+// append and tracked index. The List projections retain those iteration checks.
+// The Set projections follow the captured numeric display order.
+// NATIVE numeric internal/apextest/testdata/conformance/g2p_email_error_key_order/org.tsv:18 anonymous 50.0
 const setAppendIndexWant = `61 {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ...}
 (0, 37, 13, 50, 26, 2, 39, 15, 52, 28, ...)
 false true true false

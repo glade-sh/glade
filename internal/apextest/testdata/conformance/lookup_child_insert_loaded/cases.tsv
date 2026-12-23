@@ -1,0 +1,11 @@
+id	route	file	api
+CrWorkspaceImage	istest	CrWorkspaceImageTest	50.0 60.0 66.0 67.0 68.0
+CrWorkspaceImageAnon	anonymous	CrWorkspaceImageAnon.apex	50.0 66.0 67.0 68.0
+CrRecommendationImage	istest	CrRecommendationImageTest	50.0 60.0 66.0 67.0 68.0
+CrRecommendationImageAnon	anonymous	CrRecommendationImageAnon.apex	50.0 66.0 67.0 68.0
+CrEnvDeployRequest	istest	CrEnvDeployRequestTest	50.0 60.0 66.0 67.0 68.0
+CrEnvDeployRequestAnon	anonymous	CrEnvDeployRequestAnon.apex	50.0 66.0 67.0 68.0
+CrEnvCheckRequest	istest	CrEnvCheckRequestTest	50.0 60.0 66.0 67.0 68.0
+CrEnvCheckRequestAnon	anonymous	CrEnvCheckRequestAnon.apex	50.0 66.0 67.0 68.0
+CrSwarmRoom	istest	CrSwarmRoomTest	50.0 60.0 66.0 67.0 68.0
+CrSwarmRoomAnon	anonymous	CrSwarmRoomAnon.apex	50.0 66.0 67.0 68.0

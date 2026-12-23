@@ -15,7 +15,7 @@ func TestStandardParentPlatformChildEdgesResolveOnChildDefinitions(t *testing.T)
 func TestStandardParentPlatformChildFieldsRepairPersistedDefinition(t *testing.T) {
 	for child, fields := range map[string][]string{
 		"FinanceBalanceSnapshot": {"AccountId"},
-		"ExtlRecShrStagedRecord": {"AccountId", "ParentRecordId"},
+		"ExtlRecShrStagedRecord": {"AccountId", "ParentRecordId", "Name", "Payload", "SourceName"},
 		"FinanceTransaction":     {"AccountId"},
 		"MessagingEndUser":       {"AccountId", "ContactId", "AuthenticatedEndUserId"},
 		"MessagingSession":       {"CaseId", "OpportunityId"},

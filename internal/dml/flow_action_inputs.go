@@ -40,3 +40,30 @@ func FlowActionInputFailureResult(err error) (Result, bool) {
 	}
 	return failedResult("", err.Error(), "CANNOT_EXECUTE_FLOW_TRIGGER", nil), true
 }
+
+// interviewStartApexFault is implemented by an Apex action failure that
+// Flow.Interview.start reports as System.FlowException.
+type interviewStartApexFault interface{ InterviewStartApexFault() bool }
+
+// flowInterviewApexFault keeps the ordinary action failure and adds the
+// FlowException text that Flow.Interview.start raises for it.
+type flowInterviewApexFault struct {
+	err    error
+	detail string
+}
+
+func (f *flowInterviewApexFault) Error() string { return f.err.Error() }
+func (f *flowInterviewApexFault) Unwrap() error { return f.err }
+
+// FlowInterviewApexFaultDetail returns the System.FlowException message for
+// an Apex action failure marked by InterviewStartApexFault.
+func FlowInterviewApexFaultDetail(err error) (string, bool) {
+	var fault *flowInterviewApexFault
+	if !errors.As(err, &fault) {
+		return "", false
+	}
+	// The captured interview comparisons fail against the bare action
+	// detail. Use the existing unhandled action format at this boundary.
+	// NATIVE letterhead-action-comparison internal/apextest/testdata/conformance/letterhead_copy_interviews/org.tsv:2-9 istest 68.0
+	return unhandledFlowActionText(fault.detail), true
+}

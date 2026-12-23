@@ -150,7 +150,7 @@
         "POFixture": "public class POFixture {\n public abstract class Parent { public abstract Integer value(); }\n public class Child extends Parent {\n  public override Integer value(Integer unused) { return 9; }\n }\n public static Integer run() { Parent p=new Child(); return p.value(); }\n}",
         "POTest": "@IsTest private class POTest {\n@IsTest static void C001() {\nObject r; try {\nr=POFixture.run();\n} catch(Exception e) {r='EXC|'+e.getTypeName()+'|'+e.getMessage();}\nSystem.assert(false,'P|C001|'+String.valueOf(r));\n}\n}\n"
       },
-      "expectedCompilation": "COMPILE_ERROR\t@Override specified for non-overriding method: Integer POFixture.Child.value(Integer)",
+      "expectedCompilation": "COMPILE_ERROR\t@Override specified for non-overriding method: Integer POFixture.Child.value(Integer)\nClass POFixture.Child must implement the abstract method: Integer POFixture.Parent.value()",
       "expectedRuntime": "",
       "sourceVerification": [
         {
@@ -358,7 +358,7 @@
         "POFixture": "public class POFixture {\n public abstract class Parent { public abstract Integer value(); }\n public class Child extends Parent {\n  public override Integer value(Integer unused) { return 9; }\n }\n public static Integer run() { Parent p=new Child(); return p.value(); }\n}",
         "POTest": "@IsTest private class POTest {\n@IsTest static void C001() {\nObject r; try {\nr=POFixture.run();\n} catch(Exception e) {r='EXC|'+e.getTypeName()+'|'+e.getMessage();}\nSystem.assert(false,'P|C001|'+String.valueOf(r));\n}\n}\n"
       },
-      "expectedCompilation": "COMPILE_ERROR\t@Override specified for non-overriding method: Integer POFixture.Child.value(Integer)",
+      "expectedCompilation": "COMPILE_ERROR\t@Override specified for non-overriding method: Integer POFixture.Child.value(Integer)\nClass POFixture.Child must implement the abstract method: Integer POFixture.Parent.value()",
       "expectedRuntime": "",
       "sourceVerification": [
         {

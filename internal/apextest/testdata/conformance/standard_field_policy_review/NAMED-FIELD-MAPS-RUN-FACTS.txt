@@ -1,0 +1,7 @@
+Native recapture 2026-12-02 UTC
+Edition: Developer disposable scratch org
+Probe: P0 named describe membership class and versioned Event, Opportunity and User named-field maps.
+Transport: Metadata SOAP deploy and Apex SOAP execution. Probes were pinned to each listed API; scratch configuration changes used the setup API.
+New rows by API: 50.0=5, 51.0=5, 52.0=5, 53.0=5, 54.0=5, 55.0=5, 56.0=5, 57.0=5, 58.0=5, 59.0=5, 60.0=5, 61.0=5, 63.0=5, 64.0=5, 65.0=5, 66.0=5, 68.0=5.
+The named-fields.tsv source for each API records the returned membership and permission facets for the three objects used by the five cases.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.

@@ -37,7 +37,7 @@ func savedQueryLineExcerpt(line string, row, column int, message string, compact
 	boundary := func(c byte) bool {
 		return isWhitespace(c) || compactProjection && c == ','
 	}
-	start := min(len(line), max(0, column-30))
+	start := min(len(line), max(0, column-31))
 	for start > 0 && !boundary(line[start-1]) {
 		start--
 	}

@@ -1,0 +1,94 @@
+# id	api	route	outcome: a call rule with a method CrProbe does not have (source: the "unresolved" units of followup-neighbors.json); capture 12-22, runs r66 and r67
+dowhile_bound_block	62.0	anonymous	2:1 Expecting ')' but was: 'missing'
+dowhile_bound	62.0	anonymous	2:1 Expecting ')' but was: 'missing'
+else_if_bound	62.0	anonymous	2:1 Missing ')' at 'missing'
+for_init_bound_block	62.0	anonymous	2:1 Missing ';' at 'missing'
+for_init_bound	62.0	anonymous	2:1 Missing ';' at 'missing'
+foreach_bound_block	62.0	anonymous	2:1 Missing ')' at 'missing'
+foreach_bound	62.0	anonymous	2:1 Missing ')' at 'missing'
+local_body_arg_bound	62.0	anonymous	1:8 Unexpected token 'f'.
+local_body_bound	62.0	anonymous	1:8 Unexpected token 'f'.
+when_value_bound	62.0	anonymous	2:8 Missing '{' at '('
+dowhile_bound_block	67.0	anonymous	2:1 Expecting ')' but was: 'missing'
+dowhile_bound	67.0	anonymous	2:1 Expecting ')' but was: 'missing'
+else_if_bound	67.0	anonymous	2:1 Missing ')' at 'missing'
+for_init_bound_block	67.0	anonymous	2:1 Missing ';' at 'missing'
+for_init_bound	67.0	anonymous	2:1 Missing ';' at 'missing'
+foreach_bound_block	67.0	anonymous	2:1 Missing ')' at 'missing'
+foreach_bound	67.0	anonymous	2:1 Missing ')' at 'missing'
+local_body_arg_bound	67.0	anonymous	1:8 Unexpected token 'f'.
+local_body_bound	67.0	anonymous	1:8 Unexpected token 'f'.
+when_value_bound	67.0	anonymous	2:8 Missing '{' at '('
+dowhile_bound_block	68.0	anonymous	2:1 Expecting ')' but was: 'missing'
+dowhile_bound	68.0	anonymous	2:1 Expecting ')' but was: 'missing'
+else_if_bound	68.0	anonymous	2:1 Missing ')' at 'missing'
+for_init_bound_block	68.0	anonymous	2:1 Missing ';' at 'missing'
+for_init_bound	68.0	anonymous	2:1 Missing ';' at 'missing'
+foreach_bound_block	68.0	anonymous	2:1 Missing ')' at 'missing'
+foreach_bound	68.0	anonymous	2:1 Missing ')' at 'missing'
+local_body_arg_bound	68.0	anonymous	1:8 Unexpected token 'f'.
+local_body_bound	68.0	anonymous	1:8 Unexpected token 'f'.
+when_value_bound	68.0	anonymous	2:8 Missing '{' at '('
+method_dowhile_bound	62.0	class	3:1 Expecting ')' but was: 'missing'
+method_dowhile_bound	62.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodDoWhile
+method_dowhile_bound	62.0	class	3:18 Extra ';', at ')'.
+method_for_init_bound	62.0	class	2:46 Variable does not exist:
+method_for_init_bound	62.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodForInit
+method_for_init_bound	62.0	class	3:1 Missing ';' at 'missing'
+method_for_init_bound	62.0	class	3:17 Extra ')', at ';'.
+method_foreach_bound	62.0	class	2:46 Variable does not exist:
+method_foreach_bound	62.0	class	3:1 Missing ')' at 'missing'
+method_foreach_bound	62.0	class	3:21 Expecting ';' but was: ')'
+method_throw_bound	62.0	class	2:36 Variable does not exist:
+method_throw_bound	62.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodThrow
+method_throw_bound	62.0	class	3:1 Missing ';' at 'missing'
+method_throw_bound	62.0	class	3:1 Unreachable statement
+method_when_bound	62.0	class	3:1 Invalid type: CrProbe.
+method_when_bound	62.0	class	3:1 String cannot be a when type variable block
+method_when_bound	62.0	class	3:8 Missing '{' at '('
+method_when_bound	62.0	class	3:9 Unexpected token ')'.
+method_when_bound	62.0	class	3:11 Missing ';' at '{'
+method_when_bound	62.0	class	5:1 Expecting '}' but was: '<EOF>'
+trigger_foreach_call_bound	62.0	trigger	3:1 Missing ')' at 'missing'
+method_dowhile_bound	67.0	class	3:1 Expecting ')' but was: 'missing'
+method_dowhile_bound	67.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodDoWhile
+method_dowhile_bound	67.0	class	3:18 Extra ';', at ')'.
+method_for_init_bound	67.0	class	2:46 Variable does not exist:
+method_for_init_bound	67.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodForInit
+method_for_init_bound	67.0	class	3:1 Missing ';' at 'missing'
+method_for_init_bound	67.0	class	3:17 Extra ')', at ';'.
+method_foreach_bound	67.0	class	2:46 Variable does not exist:
+method_foreach_bound	67.0	class	3:1 Missing ')' at 'missing'
+method_foreach_bound	67.0	class	3:21 Expecting ';' but was: ')'
+method_throw_bound	67.0	class	2:36 Variable does not exist:
+method_throw_bound	67.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodThrow
+method_throw_bound	67.0	class	3:1 Missing ';' at 'missing'
+method_throw_bound	67.0	class	3:1 Unreachable statement
+method_when_bound	67.0	class	3:1 Invalid type: CrProbe.
+method_when_bound	67.0	class	3:1 String cannot be a when type variable block
+method_when_bound	67.0	class	3:8 Missing '{' at '('
+method_when_bound	67.0	class	3:9 Unexpected token ')'.
+method_when_bound	67.0	class	3:11 Missing ';' at '{'
+method_when_bound	67.0	class	5:1 Expecting '}' but was: '<EOF>'
+trigger_foreach_call_bound	67.0	trigger	3:1 Missing ')' at 'missing'
+method_dowhile_bound	68.0	class	3:1 Expecting ')' but was: 'missing'
+method_dowhile_bound	68.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodDoWhile
+method_dowhile_bound	68.0	class	3:18 Extra ';', at ')'.
+method_for_init_bound	68.0	class	2:46 Variable does not exist:
+method_for_init_bound	68.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodForInit
+method_for_init_bound	68.0	class	3:1 Missing ';' at 'missing'
+method_for_init_bound	68.0	class	3:17 Extra ')', at ';'.
+method_foreach_bound	68.0	class	2:46 Variable does not exist:
+method_foreach_bound	68.0	class	3:1 Missing ')' at 'missing'
+method_foreach_bound	68.0	class	3:21 Expecting ';' but was: ')'
+method_throw_bound	68.0	class	2:36 Variable does not exist:
+method_throw_bound	68.0	class	3:1 Method does not exist or incorrect signature: void missing() from the type RouteMethodThrow
+method_throw_bound	68.0	class	3:1 Missing ';' at 'missing'
+method_throw_bound	68.0	class	3:1 Unreachable statement
+method_when_bound	68.0	class	3:1 Invalid type: CrProbe.
+method_when_bound	68.0	class	3:1 String cannot be a when type variable block
+method_when_bound	68.0	class	3:8 Missing '{' at '('
+method_when_bound	68.0	class	3:9 Unexpected token ')'.
+method_when_bound	68.0	class	3:11 Missing ';' at '{'
+method_when_bound	68.0	class	5:1 Expecting '}' but was: '<EOF>'
+trigger_foreach_call_bound	68.0	trigger	3:1 Missing ')' at 'missing'

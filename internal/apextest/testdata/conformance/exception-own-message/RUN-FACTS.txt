@@ -1,0 +1,10 @@
+capture: a field or property named message in a class that extends Exception, next to setMessage and new X('text'); second writes to a final one
+captured: 2026-12-23 UTC
+apis: 50.0, 62.0, 67.0, 68.0
+route: istest, one class per case
+org: one disposable scratch org, deleted after the run
+rows: 256 (64 cases); every case has the same outcome at the four APIs
+org.tsv: outcomes as returned; the version suffix that the capture adds to a class name is removed
+open-cases.json, open-org.tsv: 16 rows of 4 cases that Glade does not match yet and no test reads: super(String) in an
+  exception class compiles in Glade, a cast to the parent class reads the field of the
+  child, and an uncaught exception without a message shows internal fields

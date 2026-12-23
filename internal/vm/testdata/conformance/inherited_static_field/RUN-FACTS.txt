@@ -1,0 +1,5 @@
+Observed outcomes: org.tsv (one deployment per API). An inner class whose superclass declares an inner type EventBus reads the static field EventBus.publish of that type. Salesforce refuses the class.
+
+Setup: Developer Edition scratch org, no custom metadata.
+Source: the static_field case of eventbus_publish_scope_test.go with the prefix N1 on its class names.
+Capture: 2026-12-23, scratch org deleted after the run.

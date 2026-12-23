@@ -106,13 +106,23 @@ func (vm *VM) defaultDeveloperFieldTest() bool {
 }
 
 func (vm *VM) defaultDeveloperFieldOrg() bool {
-	return vm.defaultDeveloperAdministrator() &&
+	return !vm.currentTrigger && vm.defaultDeveloperFieldPrincipal()
+}
+
+// defaultDeveloperFieldPrincipal is defaultDeveloperFieldOrg without its
+// trigger exclusion, for the rules whose rows also cover a trigger body.
+func (vm *VM) defaultDeveloperFieldPrincipal() bool {
+	return vm.developerAdministratorPrincipal() &&
 		strings.EqualFold(vm.currentUserInfoField("LocaleSidKey", "en_US"), "en_US") &&
 		strings.EqualFold(vm.currentUserInfoField("LanguageLocaleKey", "en_US"), "en_US")
 }
 
 func (vm *VM) defaultDeveloperAdministrator() bool {
-	return vm.Org != nil && !vm.currentTrigger && developerFieldDescribeFeatures(vm.Org.Features) &&
+	return !vm.currentTrigger && vm.developerAdministratorPrincipal()
+}
+
+func (vm *VM) developerAdministratorPrincipal() bool {
+	return vm.Org != nil && developerFieldDescribeFeatures(vm.Org.Features) &&
 		vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator"
 }
 

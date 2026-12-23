@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+QCF_local_inner	50.0	istest	true	Passed	run=Pass	50.0	n/a	n/a
+QCF_local_inner	66.0	istest	true	Passed	run=Pass	66.0	n/a	n/a
+QCF_local_inner	67.0	istest	true	Passed	run=Pass	67.0	n/a	n/a
+QCF_local_inner	68.0	istest	true	Passed	run=Pass	68.0	n/a	n/a
+QCF_plain_class	50.0	istest	false	false	QcfPlainUse: Invalid type: qcsAbsentNs.QcsFlat	50.0	n/a	n/a
+QCF_plain_class	66.0	istest	false	false	QcfPlainUse: Invalid type: qcsAbsentNs.QcsFlat	66.0	n/a	n/a
+QCF_plain_class	67.0	istest	false	false	QcfPlainUse: Invalid type: qcsAbsentNs.QcsFlat	67.0	n/a	n/a
+QCF_plain_class	68.0	istest	false	false	QcfPlainUse: Invalid type: qcsAbsentNs.QcsFlat	68.0	n/a	n/a
+QCFA_local_inner	50.0	anonymous	True	True	OBS QcsFlat_50.Pn	50.0	n/a	0
+QCFA_local_inner	66.0	anonymous	True	True	OBS QcsFlat_66.Pn	66.0	n/a	0
+QCFA_local_inner	67.0	anonymous	True	True	OBS QcsFlat_67.Pn	67.0	n/a	0
+QCFA_local_inner	68.0	anonymous	True	True	OBS QcsFlat_68.Pn	68.0	n/a	0

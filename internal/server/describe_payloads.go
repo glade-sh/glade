@@ -115,7 +115,7 @@ func describeFieldPayload(field storage.Field) map[string]any {
 		"name":                  field.APIName,
 		"apiName":               field.APIName,
 		"label":                 labelOrFallback(field.Label, field.APIName),
-		"type":                  string(field.Type),
+		"type":                  restDescribeFieldType(field),
 		"dataType":              lightningFieldDataType(field),
 		"length":                describeFieldLength(field),
 		"nillable":              storage.FieldFlagValue(field.Nillable, !required),
@@ -151,6 +151,19 @@ func describeFieldPayload(field storage.Field) map[string]any {
 		"nameField":             strings.EqualFold(field.APIName, "Name"),
 		"updateable":            updateable,
 	}
+}
+
+// restDescribeFieldType returns the REST describe type. Salesforce uses the
+// lowercase REST vocabulary for picklists ("picklist", "multipicklist"); see
+// the native REST describe rows in
+// internal/apextest/testdata/conformance/standard_describe_api68_drift/*/api68-*.json
+// and standard_industries_schema/67.0-AccountContactRelation-Roles.json.
+func restDescribeFieldType(field storage.Field) string {
+	switch field.Type {
+	case storage.FieldPicklist, storage.FieldMultiPicklist:
+		return strings.ToLower(string(field.Type))
+	}
+	return string(field.Type)
 }
 
 func describeReferenceToInfos(referenceTo []string) []map[string]any {
@@ -544,11 +557,21 @@ func (s *Server) listViewDescribePayload(def storage.ObjectDefinition, version s
 		}
 	}
 	displayColumns := make([]map[string]any, 0, len(columns))
+	describeColumns := make([]map[string]any, 0, len(columns))
 	for _, column := range columns {
 		displayColumns = append(displayColumns, map[string]any{
 			"fieldNameOrPath": column,
 			"label":           column,
 			"sortable":        true,
+		})
+		// Salesforce list view describe columns are objects; the visible
+		// columns carry an explicit hidden:false (glade-dx INT-01 native
+		// answer; capture request docs/capture-requests/gdx-int01.md).
+		describeColumns = append(describeColumns, map[string]any{
+			"fieldNameOrPath": column,
+			"label":           column,
+			"sortable":        true,
+			"hidden":          false,
 		})
 	}
 	query := "SELECT " + strings.Join(columns, ", ") + " FROM " + def.APIName
@@ -558,7 +581,7 @@ func (s *Server) listViewDescribePayload(def storage.ObjectDefinition, version s
 		"developerName":  view.DeveloperName,
 		"label":          view.Label,
 		"sobjectType":    def.APIName,
-		"columns":        columns,
+		"columns":        describeColumns,
 		"displayColumns": displayColumns,
 		"query":          query,
 		"describeUrl":    base + "/describe",

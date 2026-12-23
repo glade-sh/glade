@@ -54,6 +54,7 @@ System.assertEquals(false,Knowledge__kav.VersionNumber.getDescribe().isCreateabl
 			storage.EnsureStandardObject(&org, "Knowledge__kav")
 			m := New(nil)
 			m.SetOrg(&org)
+			m.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}})
 			m.EnableTestContext()
 			if _, err = m.Execute(p); err != nil {
 				t.Fatal(err)

@@ -22,7 +22,7 @@ func TestUnlockedSubscriberDeclarationPositions(t *testing.T) {
 	r.Comma = '\t'
 	rows, err := r.ReadAll()
 	f.Close()
-	if err != nil || len(rows) != 13 {
+	if err != nil || len(rows) != 115 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	for _, row := range rows[1:] {

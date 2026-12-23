@@ -227,6 +227,10 @@ func TestStrictHeapPricedDifferential(t *testing.T) {
 				if !reflect.DeepEqual(got, want) {
 					t.Fatalf("%s: priced outcome differs from full walk:\n got  %+v\n want %+v", v.label, got, want)
 				}
+				SkipHeapChecksForTest(func() { got, _ = runStrictHeapDiff(t, source, v.caps, false) })
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("%s: outcome with skipped checks differs from full walk:\n got  %+v\n want %+v", v.label, got, want)
+				}
 				if strings.Contains(want.err, "Too many heapSize: ") {
 					if want.errType != "System.LimitException" || len(want.stack) == 0 || want.stack[0].Line == 0 {
 						t.Fatalf("%s: heap exception without a located stack: %+v", v.label, want)

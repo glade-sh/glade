@@ -59,10 +59,18 @@ func StandardObjectDescribeWriteAccess(objectName string) StandardObjectWriteAcc
 	return access
 }
 
-// StandardRecordFeedParent identifies the source parent type of a standard
+// StandardRecordFeedParent identifies the source parent type of a custom
+// object's __Feed type, or of a standard
 // record feed from its schema. FeedItem supplies the record data for the view.
 func StandardRecordFeedParent(objectName string, parent Field) (string, bool) {
-	if len(parent.ReferenceTo) != 1 || !strings.EqualFold(objectName, parent.ReferenceTo[0]+"Feed") || !IsKnownStandardObject(objectName) {
+	if len(parent.ReferenceTo) != 1 {
+		return "", false
+	}
+	if base, custom := strings.CutSuffix(parent.ReferenceTo[0], "__c"); custom {
+		if !strings.EqualFold(objectName, base+"__Feed") {
+			return "", false
+		}
+	} else if !strings.EqualFold(objectName, parent.ReferenceTo[0]+"Feed") || !IsKnownStandardObject(objectName) {
 		return "", false
 	}
 	return parent.ReferenceTo[0], true

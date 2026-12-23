@@ -1,0 +1,20 @@
+The fixture was captured on 2026-12-03 in a default Developer scratch org.
+The scratch configuration specified only the Developer edition and a name.
+The scratch org was created for these probes and deleted after the run.
+
+The nine saved methods used the checked-in release-debug/LookupVersionXX.cls.in
+helper with classes compiled separately at each API from 50.0 through 68.0.
+Their outcomes and every debug event for passing methods agree with the
+historical roster. Native failed cases reached the fixture child insert.
+Native opaque diagnostics are recorded as platform fault without error IDs.
+
+Saved field traces captured the complete ordered reference lists on
+FeedItem.ParentId and FeedComment.FeedItemId. Anonymous Apex at all 19 APIs
+produced the same reference sequences, recorded as digests of compact JSON.
+
+The descendant records that the saved lookup setup selected were built-in
+ListView, Calendar, AppDefinition and CaseFeed rows. Inventory queries at the
+covered versions selected Id plus the available descriptive fields. The local
+catalog uses stable synthetic values for the captured row identities.
+AppDefinition exposes 21 rows in saved APIs 50–66. Four of those rows are
+omitted in saved APIs 67–68 and in anonymous Apex.

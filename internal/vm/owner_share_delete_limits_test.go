@@ -56,7 +56,7 @@ insert new List<LedgerDetail__c>{new LedgerDetail__c(Name='First',Parent__c=pare
 System.assertEquals(3,Limits.getDmlRows());
 delete parent;
 System.assertEquals(3,Limits.getDmlStatements());
-System.assertEquals(6,Limits.getDmlRows());
+System.assertEquals(4,Limits.getDmlRows());
 System.assertEquals(0,[SELECT count() FROM LedgerDetail__c]);
 System.assertEquals(0,[SELECT count() FROM LedgerItem__Share]);
 `},

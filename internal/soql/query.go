@@ -45,6 +45,8 @@ type Query struct {
 	// FieldsFunctionOffset is the byte offset of the first FIELDS() projection
 	// in this SELECT list, or zero when absent.
 	FieldsFunctionOffset int `json:"-"`
+	// SecurityModeOffset is the byte offset of the WITH that names SecurityMode.
+	SecurityModeOffset int `json:"-"`
 
 	// selectFieldOffsets parallels Fields in the parsed SELECT list.
 	selectFieldOffsets []int
@@ -69,9 +71,13 @@ type Query struct {
 	LegacyRestrictedPicklistNullOrder bool `json:"-"`
 	// ApexChildRelationshipAPI validates child edges at query creation.
 	ApexChildRelationshipAPI string `json:"-"`
-	// ExplicitOnlyField can be queried by name but is omitted from FIELDS().
+	// ExplicitOnlyFields can be queried by name but are omitted from FIELDS().
 	// It is set on the execution's query copy.
-	ExplicitOnlyField string `json:"-"`
+	ExplicitOnlyFields []string `json:"-"`
+
+	// selectionOnly marks the part of a query read before its access mode. Its
+	// GROUP BY is missing, not absent.
+	selectionOnly bool
 }
 
 // SelectFieldOffset returns the byte offset of a parsed SELECT field name,
@@ -225,6 +231,12 @@ type Condition struct {
 	// Date-field comparisons; DateTime fields use this context to convert the
 	// local midnight bounds to UTC.
 	DateLiteralTimeZoneID string
+	// laterThanToday marks a comparison with a date literal whose range starts
+	// after today, or with a Datetime more than a day away.
+	laterThanToday bool
+	// fromSubquery marks a semi-join or anti-join whose inner rows have
+	// replaced Subquery with Values.
+	fromSubquery bool
 	// CurrencyISO records the ISO code of a currency literal comparison
 	// value such as USD5000 or EUR-100. The signed amount stays in Value;
 	// a currency-field comparison converts both sides to the corporate

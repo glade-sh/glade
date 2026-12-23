@@ -1,0 +1,137 @@
+=== modifiers MfPsPlain
+public with sharing class MfPsPlain {
+    protected static final String F = 'a';
+}
+=== modifiers MfPsVar
+public class MfPsVar {
+    protected static String f;
+}
+=== modifiers MfPsRev
+public class MfPsRev {
+    static protected String f;
+}
+=== modifiers MfPsProp
+public class MfPsProp {
+    protected static String p { get; set; }
+}
+=== modifiers MfPsPriv
+public class MfPsPriv {
+    private protected static String f;
+}
+=== modifiers MfPsPub
+public class MfPsPub {
+    public protected static String f;
+}
+=== modifiers MfPsGlob
+global class MfPsGlob {
+    protected static final Integer N = 1;
+}
+=== modifiers MfPsVirt
+public virtual class MfPsVirt {
+    protected static String f;
+}
+=== modifiers MfPsNone
+public class MfPsNone {
+    protected String f;
+    protected String p { get; set; }
+}
+=== modifiers MfPsUse
+public class MfPsUse {
+    protected static final String F = 'a';
+    public static String get() { return F; }
+}
+=== modifiers MfInVirt
+public class MfInVirt {
+    public virtual class I {
+        public virtual String g { get; set; }
+    }
+}
+=== modifiers MfInAbs
+public class MfInAbs {
+    public abstract class I {
+        public abstract String g { get; set; }
+    }
+}
+=== modifiers MfInOver
+public class MfInOver {
+    public class I {
+        public override String g { get; set; }
+    }
+}
+=== modifiers MfInScope
+public class MfInScope {
+    public class I {
+        public private String f;
+    }
+}
+=== modifiers MfInDup
+public class MfInDup {
+    public class I {
+        private private String f;
+    }
+}
+=== modifiers MfInProp
+public class MfInProp {
+    public class I {
+        private public String p { get; set; }
+    }
+}
+=== modifiers MfInMeth
+public class MfInMeth {
+    public class I {
+        public private void m() { }
+    }
+}
+=== modifiers MfInMethDup
+public class MfInMethDup {
+    public virtual class I {
+        public virtual virtual void m() { }
+    }
+}
+=== modifiers MfInCtor
+public class MfInCtor {
+    public class I {
+        public private I() { }
+    }
+}
+=== modifiers MfInProt
+public class MfInProt {
+    public class I {
+        protected String f;
+        protected String p { get; set; }
+    }
+}
+=== modifiers MfInPubProt
+public class MfInPubProt {
+    public class I {
+        public protected String f;
+    }
+}
+=== modifiers MfEnScope
+public class MfEnScope {
+    public private enum F { A }
+}
+=== modifiers MfEnDup
+public class MfEnDup {
+    public public enum F { A }
+}
+=== modifiers MfEnProt
+public class MfEnProt {
+    public protected enum F { A }
+}
+=== modifiers MfEnGlob
+global class MfEnGlob {
+    global private enum F { A }
+}
+=== modifiers MfIfScope
+public class MfIfScope {
+    public private interface F { void a(); }
+}
+=== modifiers MfIfDup
+public class MfIfDup {
+    private private interface F { void a(); }
+}
+=== modifiers MfIfProt
+public class MfIfProt {
+    public protected interface F { void a(); }
+}

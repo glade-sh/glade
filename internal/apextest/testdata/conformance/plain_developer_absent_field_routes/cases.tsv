@@ -1,0 +1,20 @@
+id	route	file	api
+a_castdot	anonymous	a_castdot.apex	50.0 66.0 67.0 68.0
+a_ctor	anonymous	a_ctor.apex	50.0 66.0 67.0 68.0
+a_groupby	anonymous	a_groupby.apex	50.0 66.0 67.0 68.0
+a_listdot	anonymous	a_listdot.apex	50.0 66.0 67.0 68.0
+a_lowercase	anonymous	a_lowercase.apex	50.0 66.0 67.0 68.0
+a_orderby	anonymous	a_orderby.apex	50.0 66.0 67.0 68.0
+a_semijoin	anonymous	a_semijoin.apex	50.0 66.0 67.0 68.0
+a_sosl	anonymous	a_sosl.apex	50.0 66.0 67.0 68.0
+a_usermode	anonymous	a_usermode.apex	50.0 66.0 67.0 68.0
+p_orderby	anonymous	p_orderby.apex	50.0 66.0 67.0 68.0
+p_parent	anonymous	p_parent.apex	50.0 66.0 67.0 68.0
+p_token	anonymous	p_token.apex	50.0 66.0 67.0 68.0
+s_chaindot	anonymous	s_chaindot.apex	50.0 66.0 67.0 68.0
+s_describetoken	anonymous	s_describetoken.apex	50.0 66.0 67.0 68.0
+s_inlinedot	anonymous	s_inlinedot.apex	50.0 66.0 67.0 68.0
+s_parentrole	anonymous	s_parentrole.apex	50.0 66.0 67.0 68.0
+s_token	anonymous	s_token.apex	50.0 66.0 67.0 68.0
+s_tolabel	anonymous	s_tolabel.apex	50.0 66.0 67.0 68.0
+s_write	anonymous	s_write.apex	50.0 66.0 67.0 68.0

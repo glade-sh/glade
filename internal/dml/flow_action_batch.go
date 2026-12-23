@@ -145,7 +145,7 @@ func (e *Engine) runFlowActionBatch(rule storage.FlowRule, action storage.FlowAc
 				// to $Record are not persisted; only a $Record update stores them.
 				// A field update after the filtered write keeps the prior path.
 				if changed && (len(frame.batchUpdatedFields) == 0 || frame.batchLaterFieldUpdate) {
-					if err := e.storeFlowFieldUpdates(objectName, previous[i], working[i]); err != nil {
+					if err := e.storeFlowFieldUpdates(rule, objectName, previous[i], working[i]); err != nil {
 						return false, err
 					}
 				}

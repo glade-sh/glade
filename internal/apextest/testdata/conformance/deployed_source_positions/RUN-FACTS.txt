@@ -1,0 +1,6 @@
+capture: capd1 (lane D1), 2026-12-21, sf project deploy start --dry-run, one scratch org per run, deleted after the run
+apis: 50.0 62.0 68.0 (source API and class API are the same); the rows of the three APIs are identical
+org: plain Developer scratch org (no features, no settings)
+bundles: Df* (miss1), FaCm* (miss3)
+rows: every problem of every component in the project
+left out, answered by other rules: classes that also name an undeclared field of an existing object or call an undeclared method

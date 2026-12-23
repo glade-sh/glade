@@ -188,6 +188,15 @@ func (vm *VM) privateDescribeFieldMap(owner Value) (Value, bool) {
 	if !ok || vm == nil || mapField.Kind != ValueMap {
 		return mapField, ok
 	}
+	if pending := mapField.pendingFieldMap(); pending != nil {
+		built := pending.build()
+		owner.Fields["map"] = built
+		if _, shared := vm.sharedDescribeFieldMaps[describeFieldMapIdentity(built)]; !shared {
+			// The copy of a shared map is reported below.
+			vm.rememberPublishedObjectFieldRefs(owner, mapField, built)
+		}
+		mapField = built
+	}
 	if current := mapField.currentFieldMapHolder(); !sameMapIdentity(current.Map, mapField.Map) {
 		owner.Fields["map"] = current
 		return current, true

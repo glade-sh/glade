@@ -1,0 +1,1 @@
+insert new Contact(LastName='r');for(Integer i=0;i<20;i++){List<SObject> x=Database.query('SELECT Id FROM Contact LIMIT 5');}System.assert(false,'R2|'+R2Work.note);

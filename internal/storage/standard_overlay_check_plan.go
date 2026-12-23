@@ -256,8 +256,10 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 			return true
 		}
 	}
+	// Most names a definition lacks are of fields its features do not enable.
+	var lookup standardFieldLookup
 	for _, name := range plan.compatibilityFields {
-		if _, exists := ResolveFieldName(definition, "", name); !exists {
+		if _, exists := lookup.resolve(&definition, name); !exists {
 			return true
 		}
 	}
@@ -276,7 +278,7 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 		return true
 	}
 	for _, stub := range plan.stubCurrencyFields {
-		name, exists := ResolveFieldName(definition, "", stub.APIName)
+		name, exists := lookup.resolve(&definition, stub.APIName)
 		if exists {
 			field := definition.Fields[name]
 			if field.Type == stub.Type && field.DisplayType == stub.DisplayType && field.Formula == "" {
@@ -285,7 +287,7 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 		}
 	}
 	for _, captured := range plan.stubRequiredDescribeFields {
-		name, exists := ResolveFieldName(definition, "", captured.APIName)
+		name, exists := lookup.resolve(&definition, captured.APIName)
 		if exists && definition.Fields[name].Nillable == nil {
 			return true
 		}
@@ -294,7 +296,7 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 		return false
 	}
 	for _, standard := range plan.shallowFields {
-		existingName, exists := ResolveFieldName(definition, "", standard.name)
+		existingName, exists := lookup.resolve(&definition, standard.name)
 		if !exists {
 			continue
 		}
@@ -306,7 +308,7 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 			return true
 		}
 	}
-	if standardOverlayPicklistsMissing(definition, plan.picklistFields) {
+	if standardOverlayPicklistsMissing(&definition, plan.picklistFields, &lookup) {
 		return true
 	}
 	if len(plan.featurePicklistFields) == 0 {
@@ -315,7 +317,7 @@ func (plan *standardOverlayCheckPlan) needsRefresh(definition ObjectDefinition, 
 	for featureSignature != "" {
 		feature, rest, _ := strings.Cut(featureSignature, ",")
 		featureSignature = rest
-		if feature != "" && standardOverlayPicklistsMissing(definition, plan.featurePicklistFields[feature]) {
+		if feature != "" && standardOverlayPicklistsMissing(&definition, plan.featurePicklistFields[feature], &lookup) {
 			return true
 		}
 	}
@@ -338,9 +340,12 @@ func (plan *standardOverlayCheckPlan) stubReferenceFieldsNeedRepair(definition O
 		if field.Type != FieldReference {
 			continue
 		}
-		for _, target := range described.ReferenceTo {
-			if !standardReferenceTargetContains(field.ReferenceTo, target) {
-				return true
+		// capturedReferencesNeedRepair checks the lists that depend on the org.
+		if !capturedReferenceHasTargets(definition.APIName, described.APIName) {
+			for _, target := range described.ReferenceTo {
+				if !standardReferenceTargetContains(field.ReferenceTo, target) {
+					return true
+				}
 			}
 		}
 		if described.RelationshipName != "" && field.RelationshipName == "" {
@@ -392,14 +397,14 @@ type standardOverlayPicklistField struct {
 	hasValues  bool
 }
 
-func standardOverlayPicklistsMissing(definition ObjectDefinition, fields []standardOverlayPicklistField) bool {
+func standardOverlayPicklistsMissing(definition *ObjectDefinition, fields []standardOverlayPicklistField, lookup *standardFieldLookup) bool {
 	for _, field := range fields {
-		existingName, exists := ResolveFieldName(definition, "", field.name)
+		existingName, exists := lookup.resolve(definition, field.name)
 		if !exists {
 			continue
 		}
 		existing := definition.Fields[existingName]
-		if (field.restricted && (!existing.RestrictedPicklist || (existing.Label == field.name && field.label != field.name && !standardConfiguredOptionalField(definition, existingName)))) || (field.hasValues && !existing.PicklistValuesConfigured && len(existing.PicklistValues) == 0) {
+		if (field.restricted && (!existing.RestrictedPicklist || (existing.Label == field.name && field.label != field.name && !standardConfiguredOptionalField(*definition, existingName)))) || (field.hasValues && !existing.PicklistValuesConfigured && len(existing.PicklistValues) == 0) {
 			return true
 		}
 	}

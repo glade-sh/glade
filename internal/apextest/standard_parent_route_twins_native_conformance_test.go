@@ -139,7 +139,7 @@ func TestStandardParentSOSLPreservationProjectAnonymousNamedAndTestRunnerRoutes(
 					run := Run(index, Options{SelectedClasses: []string{"ParentSearchRouteTest"}, SelectedMethod: "observe", NoDiskCache: true, Parallelism: 1})
 					summary := run.Summary()
 					if reject {
-						if summary.Total != 1 || summary.CompileErrors != 1 || summary.Passed != 0 || !strings.Contains(firstRunProblem(run), "No such column 'Contact__r.LocalNote__c' on entity 'ParentLink__c'") {
+						if summary.Total != 1 || summary.CompileErrors != 1 || summary.Passed != 0 || !strings.Contains(firstRunProblem(run), "No such column 'LocalNote__c' on entity 'Contact'") {
 							t.Fatalf("SOSL dependency must fail compilation before execution: %+v; problem=%s", summary, firstRunProblem(run))
 						}
 					} else if summary.Total != 1 || summary.Passed != 1 || summary.CompileErrors != 0 {

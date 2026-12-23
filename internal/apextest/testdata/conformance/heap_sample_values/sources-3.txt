@@ -1,0 +1,18 @@
+-- T6Qp --
+@IsTest private class T6Qp {
+ @IsTest static void one(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;Contact a=[SELECT Id,Account.Name FROM Contact LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void two(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;Contact a=[SELECT Id,Account.Name FROM Contact LIMIT 1];Contact b=[SELECT Id,Account.Name FROM Contact LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void st1(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;Contact a=[SELECT Id,Account.Name FROM Contact LIMIT 1];Test.startTest();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void st2(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;Contact a=[SELECT Id,Account.Name FROM Contact LIMIT 1];Test.startTest();Contact b=[SELECT Id,Account.Name FROM Contact LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void sp2(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;Contact a=[SELECT Id,Account.Name FROM Contact LIMIT 1];Test.startTest();Test.stopTest();Contact b=[SELECT Id,Account.Name FROM Contact LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void sp3(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;Test.startTest();Contact a=[SELECT Id,Account.Name FROM Contact LIMIT 1];Test.stopTest();Contact b=[SELECT Id,Account.Name FROM Contact LIMIT 1];Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void ds0(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();String s=d.getName();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void ds1(){Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();String s=d.getName();Test.startTest();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void ds2(){Test.startTest();Schema.DescribeSObjectResult d=Account.SObjectType.getDescribe();String s=d.getName();Test.stopTest();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void lp0(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;for(Contact x:[SELECT Id FROM Contact]){}Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void lp1(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;for(Contact x:[SELECT Id FROM Contact]){}Test.startTest();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void lp2(){Account p=new Account(Name='parentname');insert p;Contact c=new Contact(LastName='cc',AccountId=p.Id);insert c;Test.startTest();for(Contact x:[SELECT Id FROM Contact]){}Test.stopTest();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void e0(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void e1(){Test.startTest();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ @IsTest static void e2(){Test.startTest();Test.stopTest();Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+}

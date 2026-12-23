@@ -1,0 +1,19 @@
+Native Salesforce saved @IsTest results for loaded-default letterhead inserts.
+Route: istest. APIs: 62.0, 67.0 and 68.0 (olderfactory: 67.0 and 68.0).
+The org edition and capture timestamp were not supplied with the rows.
+
+Each probe is a complete @IsTest class in classes/. Every class deploys at
+the row API, LhSheetFactory included: the request pinned it at 62.0, but the
+capture tool sets every class to the row API, and class_api, which
+reports a mismatch for any class of the case, equals the row API. Each probe builds
+EnhancedLetterhead with newSObject(null, true), sets Name and no header or
+footer, then asserts FIELD_INTEGRITY_EXCEPTION. Passed means Salesforce
+reported FIELD_INTEGRITY_EXCEPTION.
+
+clearedclone did not reach its assertion. The test failed with an Internal
+Salesforce Error, error code (1133912313), at every API. The incident
+numbers differ per run.
+
+Scalar probes use Database.insert(record, false). List probes use a
+default-mode insert statement and read DmlException.getDmlType(0).
+These rows replace the deploy failures of the earlier fragment probes.

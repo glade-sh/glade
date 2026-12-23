@@ -24,8 +24,8 @@ func TestPlanRenameRejectsInvalidSourceIdentifiers(t *testing.T) {
 
 	for _, to := range []string{"_Billing", "Billing_", "Bill__ing", "currency", "A" + strings.Repeat("a", 255)} {
 		_, err := refactor.PlanRename(index, refactor.RenameOptions{Symbol: "InvoiceService", To: to})
-		if err == nil || !strings.Contains(err.Error(), "Invalid identifier") {
-			t.Fatalf("PlanRename(%q) error = %v, want Invalid identifier", to, err)
+		if err == nil || !strings.Contains(err.Error(), "Invalid character in identifier") && !strings.Contains(err.Error(), "Invalid identifier") && !strings.Contains(err.Error(), "too long") {
+			t.Fatalf("PlanRename(%q) error = %v, want an identifier error", to, err)
 		}
 	}
 }

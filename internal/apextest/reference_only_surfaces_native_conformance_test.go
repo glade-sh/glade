@@ -19,16 +19,13 @@ import (
 
 // reference_only_surfaces holds the captures for FieldServiceMobileExtension:
 // describe, global describe, construction, and static and dynamic SOQL at API
-// 62 through 67. cases.tsv: case_id, body. org.tsv: source_api, route, case_id,
-// outcome, message. Routes are anonymous (Tooling executeAnonymous at that API)
+// 50 through 68. cases.tsv: case_id, body. org-v50-68-20261207.tsv: source_api,
+// route, case_id, outcome, message. Routes are anonymous (Tooling executeAnonymous at that API)
 // and isTest (one @IsTest method per case in a class at that API).
 func TestReferenceOnlySurfacesNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/reference_only_surfaces"
 	cases := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "cases.tsv"), 2)
-	rows := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "org.tsv"), 5)
-	// The 2026-11-05 capture supplies the API 68 isTest rows until both
-	// routes are recaptured in org.tsv.
-	archived68 := referenceOnlySurfacesAPI68Rows(t, fixture, rows)
+	rows := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "org-v50-68-20261207.tsv"), 5)
 	bodies := make(map[string]string)
 	for _, row := range cases[1:] {
 		if _, dup := bodies[row[0]]; dup {
@@ -56,24 +53,9 @@ func TestReferenceOnlySurfacesNativeConformance(t *testing.T) {
 		seen[key] = row
 		byAPI[row[0]] = append(byAPI[row[0]], row)
 	}
-	for _, row := range archived68 {
-		observed := seen[strings.Join(row[:3], "/")]
-		if observed == nil {
-			byAPI["68.0"] = append(byAPI["68.0"], row)
-		} else if !slices.Equal(observed, row) {
-			t.Fatalf("API 68 recapture %v; 2026-11-05 capture %v", observed, row)
-		}
-	}
-	for _, api := range supported[12:] {
-		if len(byAPI[api]) == 0 {
-			t.Fatalf("missing historical API %s", api)
-		}
-	}
-	for api, captured := range byAPI {
-		if api < "62.0" || api == "68.0" && len(captured) > len(archived68) {
-			if want := 2 * len(bodies); len(captured) != want {
-				t.Fatalf("API %s has %d native rows, want %d", api, len(captured), want)
-			}
+	for _, api := range supported {
+		if want := 2 * len(bodies); len(byAPI[api]) != want {
+			t.Fatalf("API %s has %d native rows, want %d", api, len(byAPI[api]), want)
 		}
 	}
 	apis := make([]string, 0, len(byAPI))
@@ -174,26 +156,30 @@ func TestReferenceOnlySurfacesNativeConformance(t *testing.T) {
 	}
 }
 
-// mixed-org.tsv: a helper class at API h (reflection, construction, static and
-// dynamic SOQL, describe over FieldServiceMobileExtension) is called from a
-// caller at API t, from an @IsTest method and from anonymous Apex. On the
-// Winter '27 org the result does not depend on h or t.
+// reference_only_sharing/mixed-org.tsv: a helper class at API h (reflection,
+// construction, static and dynamic SOQL, describe over
+// FieldServiceMobileExtension) is called from a caller at API t, from an
+// @IsTest method and from anonymous Apex. No class declares sharing, so an
+// @IsTest caller sees the object when h and t are both below 67. The mixed
+// files of reference_only_surfaces repeat h=67 and add h=68.
 func TestReferenceOnlySurfacesMixedVersionNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/reference_only_surfaces"
 	methods := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "mixed-cases.tsv"), 3)[1:]
-	rows := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "mixed-org.tsv"), 5)[1:]
-	if len(methods) != 7 || len(rows) != 126 {
-		t.Fatalf("mixed methods=%d rows=%d", len(methods), len(rows))
-	}
 	oracle := make(map[string][]string)
-	for _, row := range rows {
-		key := row[0] + "/" + row[1] + "/" + row[2]
-		if oracle[key] != nil || row[3] != "RUNTIME_ERROR" {
-			t.Fatalf("invalid mixed row: %v", row)
+	for _, path := range []string{"testdata/conformance/reference_only_sharing/mixed-org.tsv", filepath.Join(fixture, "mixed-org.tsv"), filepath.Join(fixture, "mixed-org-winter27-20261103.tsv")} {
+		for _, row := range readReferenceOnlyNativeTable(t, path, 5)[1:] {
+			key := row[0] + "/" + row[1] + "/" + row[2]
+			if prior := oracle[key]; row[3] != "RUNTIME_ERROR" || prior != nil && prior[4] != row[4] {
+				t.Fatalf("%s: invalid mixed row %v, prior %v", path, row, prior)
+			}
+			oracle[key] = row
 		}
-		oracle[key] = row
 	}
-	for _, callerAPI := range []string{"62.0", "66.0", "67.0"} {
+	if len(methods) != 7 || len(oracle) != 154 {
+		t.Fatalf("mixed methods=%d rows=%d", len(methods), len(oracle))
+	}
+	compared := 0
+	for _, callerAPI := range []string{"62.0", "66.0", "67.0", "68.0"} {
 		t.Run(callerAPI, func(t *testing.T) {
 			root := t.TempDir()
 			var files []string
@@ -201,7 +187,7 @@ func TestReferenceOnlySurfacesMixedVersionNativeConformance(t *testing.T) {
 			expected := make(map[string]string)
 			type anon struct{ id, body string }
 			var anonymous []anon
-			for _, helperAPI := range []string{"62.0", "66.0", "67.0"} {
+			for _, helperAPI := range []string{"62.0", "66.0", "67.0", "68.0"} {
 				for _, m := range methods {
 					className := "MixedHelper" + strings.TrimSuffix(helperAPI, ".0") + m[0]
 					path := filepath.Join(root, className+".cls")
@@ -211,9 +197,13 @@ func TestReferenceOnlySurfacesMixedVersionNativeConformance(t *testing.T) {
 					id := "mixed_h" + strings.TrimSuffix(helperAPI, ".0") + "_" + m[0]
 					call := strings.Replace(m[2], "H.", className+".", 1)
 					body := "System.assert(false, 'OBS|' + String.valueOf(" + call + "));"
-					expected[id] = oracle[callerAPI+"/isTest/"+id][4]
-					fmt.Fprintf(&testBody, "@IsTest static void %s() { %s }\n", id, body)
-					anonymous = append(anonymous, anon{id, body})
+					if row := oracle[callerAPI+"/isTest/"+id]; row != nil {
+						expected[id] = row[4]
+						fmt.Fprintf(&testBody, "@IsTest static void %s() { %s }\n", id, body)
+					}
+					if oracle[callerAPI+"/anonymous/"+id] != nil {
+						anonymous = append(anonymous, anon{id, body})
+					}
 				}
 			}
 			path := filepath.Join(root, "MixedCallerTest.cls")
@@ -224,6 +214,7 @@ func TestReferenceOnlySurfacesMixedVersionNativeConformance(t *testing.T) {
 			if analysis := sema.Analyze(index); analysis.HasErrors() {
 				t.Fatalf("mixed sources rejected: %v", analysis.Diagnostics)
 			}
+			compared += len(expected) + len(anonymous)
 			assertReferenceOnlyNamedRuntime(t, index, "MixedCallerTest", expected)
 			org := orgFromIndex(index)
 			org.APIVersion = callerAPI
@@ -254,47 +245,13 @@ func TestReferenceOnlySurfacesMixedVersionNativeConformance(t *testing.T) {
 			}
 		})
 	}
+	if compared != len(oracle) {
+		t.Fatalf("compared=%d want=%d", compared, len(oracle))
+	}
 }
 
-// referenceOnlySurfacesAPI68Rows returns the API 68 rows of the 2026-11-05
-// capture. It also requires every row of that capture at API 62 through 67 to
-// equal the matching isTest row of org.tsv, so a later org that disagrees
-// fails here and not silently.
-func referenceOnlySurfacesAPI68Rows(t *testing.T, fixture string, base [][]string) [][]string {
-	t.Helper()
-	known := make(map[string]string)
-	for _, row := range base[1:] {
-		if row[1] == "isTest" {
-			known[row[0]+"/"+row[2]] = row[3] + "|" + row[4]
-		}
-	}
-	var api68 [][]string
-	compared := 0
-	for _, row := range readReferenceOnlyNativeTable(t, filepath.Join(fixture, "org-winter27-20261105.tsv"), 5)[1:] {
-		if row[1] != "isTest" {
-			t.Fatalf("unexpected route: %v", row)
-		}
-		if row[0] == "68.0" {
-			api68 = append(api68, row)
-			continue
-		}
-		want, ok := known[row[0]+"/"+row[2]]
-		if !ok {
-			continue
-		}
-		compared++
-		if got := row[3] + "|" + row[4]; got != want {
-			t.Fatalf("2026-11-05 %s/%s=%q; org.tsv=%q", row[0], row[2], got, want)
-		}
-	}
-	if len(api68) != 51 || compared < 130 {
-		t.Fatalf("2026-11-05 capture: api68=%d compared=%d", len(api68), compared)
-	}
-	return api68
-}
-
-// referenceOnlyTriggerBodies are the trigger-body probes behind trigger-org.tsv
-// and trigger-org-winter27.tsv (#3). Each body runs in a
+// referenceOnlyTriggerBodies are the trigger-body probes behind the trigger-org
+// files. Each body runs in a
 // before-insert trigger on Account fired from an @IsTest insert. R292TrgHelper
 // holds the same declaration and query in a class, which stays class-visible.
 var referenceOnlyTriggerBodies = map[string]string{
@@ -313,11 +270,11 @@ var referenceOnlyTriggerBodies = map[string]string{
 }
 
 // TestReferenceOnlySurfacesTriggerNativeConformance replays every trigger-body
-// row. A trigger body sees the reference-only types: declaration, new and
-// describe work, Type.forName and getGlobalDescribe are non-null, static
-// count() throws SecurityException and the other static or dynamic queries throw
-// the long QueryException. The 2026-11-05 capture adds API 68, equal to 67; the
-// first capture must equal it at 62, 66 and 67.
+// row. A trigger body runs without sharing, so it sees the reference-only
+// types: declaration, new and describe work, Type.forName and getGlobalDescribe
+// are non-null. Through API 66 its queries return no rows. From API 67 the
+// default is user mode: count() throws SecurityException and the other static
+// or dynamic queries throw the long QueryException.
 //
 // An assertion failure inside a trigger is wrapped in the insert's DmlException
 // (CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, "caused by: System.AssertException"),
@@ -325,24 +282,23 @@ var referenceOnlyTriggerBodies = map[string]string{
 // collapsed (the System. prefix is optional on Glade's side).
 func TestReferenceOnlySurfacesTriggerNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/reference_only_surfaces"
-	first := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "trigger-org.tsv"), 5)[1:]
-	recheck := readReferenceOnlyNativeTable(t, filepath.Join(fixture, "trigger-org-winter27-20261105.tsv"), 5)[1:]
-	if len(first) != 36 || len(recheck) != 48 {
-		t.Fatalf("trigger rows first=%d recheck=%d", len(first), len(recheck))
-	}
 	type key struct{ api, id string }
 	native := make(map[key]string)
-	for _, group := range [][][]string{first, recheck} {
-		for _, row := range group {
+	for _, path := range []string{"testdata/conformance/reference_only_sharing/trigger-org.tsv", filepath.Join(fixture, "trigger-org.tsv"), filepath.Join(fixture, "trigger-org-winter27-20261105.tsv")} {
+		for _, row := range readReferenceOnlyNativeTable(t, path, 5)[1:] {
 			k := key{row[0], row[2]}
+			message := strings.Join(strings.Fields(row[4]), " ")
 			if row[1] != "trigger" || row[3] != "RUNTIME_ERROR" || referenceOnlyTriggerBodies[row[2]] == "" {
 				t.Fatalf("invalid trigger row: %v", row)
 			}
-			if prior, dup := native[k]; dup && prior != row[4] {
-				t.Fatalf("captures disagree at %v: %q vs %q", k, prior, row[4])
+			if prior, dup := native[k]; dup && prior != message {
+				t.Fatalf("captures disagree at %v: %q vs %q", k, prior, message)
 			}
-			native[k] = row[4]
+			native[k] = message
 		}
+	}
+	if len(native) != 48 {
+		t.Fatalf("trigger rows=%d", len(native))
 	}
 	for _, id := range sortedKeys(referenceOnlyTriggerBodies) {
 		if native[key{"67.0", id}] != native[key{"68.0", id}] {

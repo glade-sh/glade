@@ -9,7 +9,7 @@ canonicalTask: /guide/workflows/local-data
 
 Checked HTTP endpoint versions are 60.0, 65.0, 66.0, 67.0, and 68.0; the
 default is 65.0. These are independent of the supported window:
-Apex 62.0-68.0, LWC and Visualforce 59.0-67.0. Execute Anonymous admits
+Salesforce API 50.0-68.0 for Apex, LWC and Visualforce. Execute Anonymous admits
 Tooling GET at API 38.0–68.0, Tooling POST at 65.0–68.0, and native Apex SOAP at 38.0–68.0. Legacy SOAP has its own routing rules.
 
 ## Seed, serve, request

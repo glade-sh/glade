@@ -25,13 +25,16 @@ func TestConfiguredPermissionFieldOverridesCatalog(t *testing.T) {
 						System.assertEquals(Schema.DisplayType.Boolean, token.getDescribe().getType());
 					}
 				}`},
+		// The first profile is System Administrator, which has the permission.
+		// NATIVE profile_creation_order/org.tsv:2 istest 50.0;
+		// g2p_permission_inventory/org.tsv:141 istest 68.0.
 		{"ConfiguredPermissionQueryTest", `@IsTest private class ConfiguredPermissionQueryTest {
-					@IsTest static void queryProfile() { query('Profile'); }
-					@IsTest static void queryPermissionSet() { query('PermissionSet'); }
-					static void query(String objectName) {
+					@IsTest static void queryProfile() { query('Profile', true); }
+					@IsTest static void queryPermissionSet() { query('PermissionSet', false); }
+					static void query(String objectName, Boolean expected) {
 						List<SObject> rows = Database.query('SELECT PermissionsAcceptInboundBundling FROM ' + objectName + ' LIMIT 1');
 						System.assertEquals(1, rows.size());
-						System.assertEquals(false, rows[0].get('PermissionsAcceptInboundBundling'));
+						System.assertEquals(expected, rows[0].get('PermissionsAcceptInboundBundling'));
 					}
 				}`},
 	}

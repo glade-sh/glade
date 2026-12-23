@@ -1,0 +1,1 @@
+public class R2SSubWrite { public static String go() { R2Sub.publish='written'; return 'done'; } }

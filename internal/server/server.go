@@ -110,6 +110,16 @@ const (
 
 const maxLocalRequestBodyBytes = 4 * 1000 * 1000
 
+// fixtureStockOrgBytes is the room a posted fixture gets for the stock org.
+// Every export carries those rows, because an import cannot tell a row left out
+// from a row the user deleted. TestStockOrgFitsFixtureAllowance fails when the
+// stock org outgrows it.
+const fixtureStockOrgBytes = 2 * 1000 * 1000
+
+// maxFixtureRequestBodyBytes keeps the usual request limit for the user's own
+// records, whatever the stock org adds. Only the fixture import uses it.
+const maxFixtureRequestBodyBytes = maxLocalRequestBodyBytes + fixtureStockOrgBytes
+
 const visualforceHTMLUserIDEnv = "GLADE_VISUALFORCE_HTML_USER_ID"
 
 func configuredVisualforceHTMLUserID() storage.ID {
@@ -533,6 +543,7 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 			switch {
 			case capturedCompositeLimitsRequest(r, requested), historicalRecordWriteRoute(r, parts, requested),
 				historicalToolingQueryRoute(r, parts, requested), s.capturedRESTWindowRequest(r, parts, requested),
+				refusedRESTQueryRoute(r, parts, requested),
 				s.bulkQueryJobRESTVersion(r, parts, requested):
 				version, err = strings.TrimPrefix(requested, "v"), nil
 			case capturedRESTDateWindowRequest(r, parts, requested):

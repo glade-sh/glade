@@ -1,0 +1,9 @@
+class	api	line	column	problem
+Ag11RTHead	50.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: headers"
+Ag11RTPar	50.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: params"
+Ag11RTHead	62.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: headers"
+Ag11RTPar	62.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: params"
+Ag11RTHead	67.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: headers"
+Ag11RTPar	67.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: params"
+Ag11RTHead	68.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: headers"
+Ag11RTPar	68.0	3	54	"Final members can only be assigned in their declaration, init blocks, or constructors: params"

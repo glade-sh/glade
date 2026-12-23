@@ -129,8 +129,7 @@ func TestAnalyzeAnonymousRejectsBareReferenceOnlySObjectTypeRead(t *testing.T) {
 	}
 }
 
-// Native reference_only_surfaces ORG-RUN.txt and trigger-org.tsv (62.0, 66.0,
-// 67.0): a trigger body that names the reference-only type compiles. The
+// Native reference_only_sharing/trigger-org.tsv (62.0, 66.0, 67.0, 68.0): a trigger body that names the reference-only type compiles. The
 // anonymous-only rejection must not reach trigger bodies.
 func TestReferenceOnlySObjectTypeReadCompilesInTriggerBody(t *testing.T) {
 	root := t.TempDir()
@@ -145,7 +144,7 @@ func TestReferenceOnlySObjectTypeReadCompilesInTriggerBody(t *testing.T) {
 	}
 }
 
-// Native reference_only_surfaces trigger-org.tsv (62.0, 66.0, 67.0):
+// Native reference_only_sharing/trigger-org.tsv (62.0, 66.0, 67.0, 68.0):
 // trg_decl, trg_new, trg_describe, trg_helper_sig and trg_tf admit the
 // reference-only type in a trigger body and in the helper classes it calls.
 // Every named-source position must compile; only anonymous Apex rejects the

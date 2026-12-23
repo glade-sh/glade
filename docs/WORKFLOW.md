@@ -14,6 +14,7 @@ Three facts shape everything below:
   behavior is the oracle; native rows come before the code changes. For
   Glade-specific behavior without a Salesforce counterpart, cite the local
   contract and add a regression test. Do not infer Salesforce behavior.
+  See "Salesforce-behavior changes: first-draft rules" in `AGENTS.md`.
 - Each stage is one command with one printed verdict. Where a step needs
   judgment, this document names the rule.
 

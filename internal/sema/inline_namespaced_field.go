@@ -32,7 +32,7 @@ func completeQueryFieldSnapshots(snapshotObjects []schema.Object) map[string][]s
 			continue
 		}
 		// Concrete activity objects inherit declarations made on Activity.
-		for _, target := range activityFieldTargets {
+		for _, target := range schema.ActivityFieldObjects {
 			targetKey := normalizeName(target)
 			if fields, complete := snapshots[targetKey]; complete {
 				snapshots[targetKey] = append(fields, object.Fields...)

@@ -81,7 +81,7 @@ System.assertEquals(12, scratch);
 						// A successful saved entry returns to the runner's scope,
 						// which checks the heap again without the method's locals.
 						checkStrictHeapEntryResult(t, result, err, tc.wantHeap, tc.wantError, route == "anonymous" || tc.wantError != "")
-						if !fullWalk && tc.name == "updated record" && machine.heapCheck.priced == 0 {
+						if !fullWalk && tc.name == "updated record" && machine.heapCheck.priced == 0 && !HeapBoundSkipsForTest() {
 							t.Error("record probe never used the incremental heap check")
 						}
 					})

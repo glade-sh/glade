@@ -18,6 +18,56 @@ func SemiJoinOperandField(objectName, field string) string {
 	return field
 }
 
+// SemiJoinFieldTypeMessage is the error for a semi-join that selects a field
+// that holds no record Id. An inline query reports it without an excerpt.
+// NATIVE soql_access_mode_order/org.tsv aSemiType, dSemiType anonymous 50.0-68.0
+func SemiJoinFieldTypeMessage(field string) string {
+	return "semi join sub selects can only query id fields, cannot use: '" + field + "'"
+}
+
+// SemiJoinSameObjectMessage is the error for a semi-join on the object of the
+// query around it.
+const SemiJoinSameObjectMessage = "The inner and outer selects should not be on the same object type"
+
+// SemiJoinInnerObjectMessage is the error for a semi-join on an object that
+// cannot be its inner query.
+// NATIVE semi_join_targets/org.tsv tkO, tkW anonymous 50.0, 60.0-62.0, 67.0, 68.0
+func SemiJoinInnerObjectMessage(object string) string {
+	return "Entity '" + object + "' is not supported for semi join inner selects"
+}
+
+// SemiJoinOpenTargets reports a reference to so many objects that custom
+// objects can be among them, which no catalog lists: an activity's WhatId, the
+// parent of an attachment, the record of an approval.
+// NATIVE semi_join_targets/org.tsv attP, evW, fiP, piT, taE anonymous 50.0, 60.0-62.0, 67.0, 68.0
+func SemiJoinOpenTargets(targets []string) bool { return len(targets) > 3 }
+
+// SemiJoinShapeTargets returns the objects a semi-join adds to the described
+// targets of a field. A group of a territory points to the territory; the field
+// describes that target only in an org with territory management, and elsewhere
+// a query of Territory2 fails before its targets are compared.
+// NATIVE semi_join_territory/org.tsv aTerr, dTerr, aTerrRev, dTerrRev, aAcc, dAcc, aDesc anonymous 50.0, 62.0, 67.0, 68.0
+func SemiJoinShapeTargets(objectName, field string) []string {
+	if strings.EqualFold(objectName, "Group") && strings.EqualFold(field, "RelatedId") {
+		return []string{"territory2"}
+	}
+	return nil
+}
+
+// SemiJoinInnerPathMessage is the error for a semi-join that selects a field
+// through a relationship.
+// NATIVE soql_access_mode_order/org.tsv PathId, PathName, PathDeep anonymous 50.0-68.0
+func SemiJoinInnerPathMessage(field string) string {
+	return "The inner select field '" + field + "' cannot have more than one level of relationships"
+}
+
+// SemiJoinTargetMessage is the error for a semi-join whose field points to
+// another object than the operand on its left.
+// NATIVE soql_access_mode_order/org.tsv TypeWrongTarget, TypeOwnId anonymous 50.0-68.0
+func SemiJoinTargetMessage(field, operand string) string {
+	return "The selected field '" + field + "' in the subquery and the left operand field in the where expression in the outer query '" + operand + "' should point to the same object type"
+}
+
 // SemiJoinOperandRejection shares the captured outer-operand contract with
 // inline semantics. Unknown columns and deeper paths keep ordinary validation.
 // Relationship and reference facts must come from schema, never field names.
@@ -38,6 +88,11 @@ func SemiJoinOperandRejection(objectName, operand string, knownField, reference,
 		return &QueryError{Message: message, Err: fmt.Errorf("soql: %s", message)}
 	}
 	return nil
+}
+
+// IsSemiJoinOperandMessage reports a message of SemiJoinOperandRejection.
+func IsSemiJoinOperandMessage(message string) bool {
+	return strings.HasPrefix(message, "The left operand ") || strings.HasPrefix(message, "Didn't understand relationship ")
 }
 
 func semiJoinRuntimeOperandRejection(org storage.OrgState, objectName string, definition storage.ObjectDefinition, operand string) *QueryError {

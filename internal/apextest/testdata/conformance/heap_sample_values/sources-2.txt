@@ -1,0 +1,511 @@
+-- T6Xa --
+@isTest private class T6Xa {
+ @isTest static void a0(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a1(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a2(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a3(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a4(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a5(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a6(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+            Integer groupCount=0;Integer directCount=0;Integer otherGroupCount=0;
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a7(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+            Integer groupCount=0;Integer directCount=0;Integer otherGroupCount=0;
+            List<Object> assignmentRows=new List<Object>();
+            for(PermissionSetAssignment a:assignments){
+                assignmentRows.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});
+                if(a.PermissionSetGroupId==grp.Id){groupCount++;}
+                else if(a.PermissionSetGroupId!=null){otherGroupCount++;}
+                else if(a.PermissionSetId!=null && !a.PermissionSet.IsOwnedByProfile){directCount++;}
+            }
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a8(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+            Integer groupCount=0;Integer directCount=0;Integer otherGroupCount=0;
+            List<Object> assignmentRows=new List<Object>();
+            for(PermissionSetAssignment a:assignments){
+                assignmentRows.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});
+                if(a.PermissionSetGroupId==grp.Id){groupCount++;}
+                else if(a.PermissionSetGroupId!=null){otherGroupCount++;}
+                else if(a.PermissionSetId!=null && !a.PermissionSet.IsOwnedByProfile){directCount++;}
+            }
+            out.put('assignmentRows',assignmentRows);
+            out.put('assignedGroupCount',groupCount);out.put('directPermissionSetCount',directCount);out.put('otherGroupCount',otherGroupCount);
+            out.put('assignmentIsolationObserved',groupCount==1 && directCount==0 && otherGroupCount==0);
+            out.put('profileIsImplicitAndNotMuted',true);
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a9(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+            Integer groupCount=0;Integer directCount=0;Integer otherGroupCount=0;
+            List<Object> assignmentRows=new List<Object>();
+            for(PermissionSetAssignment a:assignments){
+                assignmentRows.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});
+                if(a.PermissionSetGroupId==grp.Id){groupCount++;}
+                else if(a.PermissionSetGroupId!=null){otherGroupCount++;}
+                else if(a.PermissionSetId!=null && !a.PermissionSet.IsOwnedByProfile){directCount++;}
+            }
+            out.put('assignmentRows',assignmentRows);
+            out.put('assignedGroupCount',groupCount);out.put('directPermissionSetCount',directCount);out.put('otherGroupCount',otherGroupCount);
+            out.put('assignmentIsolationObserved',groupCount==1 && directCount==0 && otherGroupCount==0);
+            out.put('profileIsImplicitAndNotMuted',true);
+            System.runAs(actor){
+                Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('T6Thing__c').getDescribe();
+                out.put('isUpdateable',d.isUpdateable());out.put('isDeletable',d.isDeletable());
+                out.put('actorProfileId',UserInfo.getProfileId());
+            }
+            out.put('observationComplete',true);
+        System.assert(false,'H|'+Limits.getHeapSize());
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+}
+ @isTest static void a10(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+            Integer groupCount=0;Integer directCount=0;Integer otherGroupCount=0;
+            List<Object> assignmentRows=new List<Object>();
+            for(PermissionSetAssignment a:assignments){
+                assignmentRows.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});
+                if(a.PermissionSetGroupId==grp.Id){groupCount++;}
+                else if(a.PermissionSetGroupId!=null){otherGroupCount++;}
+                else if(a.PermissionSetId!=null && !a.PermissionSet.IsOwnedByProfile){directCount++;}
+            }
+            out.put('assignmentRows',assignmentRows);
+            out.put('assignedGroupCount',groupCount);out.put('directPermissionSetCount',directCount);out.put('otherGroupCount',otherGroupCount);
+            out.put('assignmentIsolationObserved',groupCount==1 && directCount==0 && otherGroupCount==0);
+            out.put('profileIsImplicitAndNotMuted',true);
+            System.runAs(actor){
+                Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('T6Thing__c').getDescribe();
+                out.put('isUpdateable',d.isUpdateable());out.put('isDeletable',d.isDeletable());
+                out.put('actorProfileId',UserInfo.getProfileId());
+            }
+            out.put('observationComplete',true);
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+System.assert(false,'H|'+Limits.getHeapSize());
+}
+ @isTest static void a11(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            if (grp.Status != 'Updated') {
+                // One explicit calculation in rollback-only test; no assignment retry.
+                Test.calculatePermissionSetGroup(grp.Id);
+            }
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+            Integer groupCount=0;Integer directCount=0;Integer otherGroupCount=0;
+            List<Object> assignmentRows=new List<Object>();
+            for(PermissionSetAssignment a:assignments){
+                assignmentRows.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});
+                if(a.PermissionSetGroupId==grp.Id){groupCount++;}
+                else if(a.PermissionSetGroupId!=null){otherGroupCount++;}
+                else if(a.PermissionSetId!=null && !a.PermissionSet.IsOwnedByProfile){directCount++;}
+            }
+            out.put('assignmentRows',assignmentRows);
+            out.put('assignedGroupCount',groupCount);out.put('directPermissionSetCount',directCount);out.put('otherGroupCount',otherGroupCount);
+            out.put('assignmentIsolationObserved',groupCount==1 && directCount==0 && otherGroupCount==0);
+            out.put('profileIsImplicitAndNotMuted',true);
+            System.runAs(actor){
+                Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('T6Thing__c').getDescribe();
+                out.put('isUpdateable',d.isUpdateable());out.put('isDeletable',d.isDeletable());
+                out.put('actorProfileId',UserInfo.getProfileId());
+            }
+            out.put('observationComplete',true);
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+        // Counters precede final encoding; they are not whole-execution heap/CPU claims.
+        out.put('limits',new Map<String,Object>{'queries'=>Limits.getQueries(),'dmlStatements'=>Limits.getDmlStatements(),'dmlRows'=>Limits.getDmlRows(),'cpuMs'=>Limits.getCpuTime(),'heapBytes'=>Limits.getHeapSize()});
+Map<String,Object> lm=(Map<String,Object>)out.get('limits');System.assert(false,'H|'+lm.get('heapBytes'));
+}
+ @isTest static void a12(){
+        Map<String,Object> out = new Map<String,Object>{'schema'=>'muting-partial-deps-v1','fixtureId'=>'C09_A62','transportOnly'=>true};
+        try {
+            Profile standard = [SELECT Id, Name, UserLicense.Name FROM Profile WHERE Name='Standard User' AND UserLicense.Name='Salesforce'];
+            out.put('implicitProfile',new Map<String,Object>{'id'=>standard.Id,'name'=>standard.Name,'license'=>standard.UserLicense.Name});
+            PermissionSet profileSet=[SELECT Id,Name,IsOwnedByProfile FROM PermissionSet WHERE ProfileId=:standard.Id AND IsOwnedByProfile=true];
+            out.put('implicitProfilePermissionSetId',profileSet.Id);
+            List<ObjectPermissions> profilePerms=[SELECT SobjectType,PermissionsCreate,PermissionsRead,PermissionsEdit,PermissionsDelete,PermissionsViewAllRecords,PermissionsModifyAllRecords FROM ObjectPermissions WHERE ParentId=:profileSet.Id AND SobjectType='T6Thing__c'];
+            List<Object> profileRows=new List<Object>();
+            for(ObjectPermissions p:profilePerms){profileRows.add(new Map<String,Object>{'object'=>p.SobjectType,'create'=>p.PermissionsCreate,'read'=>p.PermissionsRead,'edit'=>p.PermissionsEdit,'delete'=>p.PermissionsDelete,'viewAll'=>p.PermissionsViewAllRecords,'modifyAll'=>p.PermissionsModifyAllRecords});}
+            out.put('implicitProfileObjectPermissionRows',profileRows);
+            PermissionSetGroup grp = [SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];
+            out.put('groupId',grp.Id);out.put('groupStatusBefore',grp.Status);
+            grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];
+            out.put('groupStatusAfter',grp.Status);
+            String nonce=EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            User actor=new User(ProfileId=standard.Id,Alias='mpUser',LastName='Synthetic Muting',Username='mp-C09_A62-'+UserInfo.getOrganizationId()+'-'+nonce+'@example.invalid',Email='mp@example.invalid',TimeZoneSidKey='GMT',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US',UserRoleId=null);
+            insert actor;
+            insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetGroupId=grp.Id);
+            List<PermissionSetAssignment> assignments=[SELECT PermissionSetId,PermissionSetGroupId,PermissionSet.IsOwnedByProfile FROM PermissionSetAssignment WHERE AssigneeId=:actor.Id LIMIT 21];
+            Integer groupCount=0;Integer directCount=0;Integer otherGroupCount=0;
+            List<Object> assignmentRows=new List<Object>();
+            for(PermissionSetAssignment a:assignments){
+                assignmentRows.add(new Map<String,Object>{'permissionSetId'=>a.PermissionSetId,'permissionSetGroupId'=>a.PermissionSetGroupId,'isOwnedByProfile'=>a.PermissionSet.IsOwnedByProfile});
+                if(a.PermissionSetGroupId==grp.Id){groupCount++;}
+                else if(a.PermissionSetGroupId!=null){otherGroupCount++;}
+                else if(a.PermissionSetId!=null && !a.PermissionSet.IsOwnedByProfile){directCount++;}
+            }
+            out.put('assignmentRows',assignmentRows);
+            out.put('assignedGroupCount',groupCount);out.put('directPermissionSetCount',directCount);out.put('otherGroupCount',otherGroupCount);
+            out.put('assignmentIsolationObserved',groupCount==1 && directCount==0 && otherGroupCount==0);
+            out.put('profileIsImplicitAndNotMuted',true);
+            System.runAs(actor){
+                Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('T6Thing__c').getDescribe();
+                out.put('isUpdateable',d.isUpdateable());out.put('isDeletable',d.isDeletable());
+                out.put('actorProfileId',UserInfo.getProfileId());
+            }
+            out.put('observationComplete',true);
+        }catch(Exception ex){
+            out.put('observationComplete',false);out.put('exceptionType',ex.getTypeName());out.put('exceptionMessage',ex.getMessage());
+        }
+System.assert(false,'H|'+Limits.getHeapSize());
+}
+ @isTest static void st(){System.assert(false,'H|'+[SELECT Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'].Status.length());}
+}
+-- T6Xb --
+@isTest private class T6Xb {
+ @isTest static void b0(){Map<String,Object> o=new Map<String,Object>{'s'=>1};System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b1(){Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('l',new Map<String,Object>{'q'=>Limits.getQueries(),'d'=>Limits.getDmlRows(),'h'=>Limits.getHeapSize()});System.assert(false,'H|'+((Map<String,Object>)o.get('l')).get('h'));}
+ @isTest static void b2(){Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('l',new Map<String,Object>{'h'=>Limits.getHeapSize()});System.assert(false,'H|'+((Map<String,Object>)o.get('l')).get('h'));}
+ @isTest static void b3(){Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('l',new Map<String,Object>{'q'=>Limits.getQueries(),'d'=>Limits.getDmlRows(),'c'=>1,'e'=>2,'h'=>Limits.getHeapSize()});System.assert(false,'H|'+((Map<String,Object>)o.get('l')).get('h'));}
+ @isTest static void b4(){Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('l',Limits.getHeapSize());System.assert(false,'H|'+o.get('l'));}
+ @isTest static void b5(){PermissionSetGroup grp=[SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b6(){PermissionSetGroup grp=[SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b7(){PermissionSetGroup grp=[SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('g',grp.Id);o.put('b',grp.Status);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b8(){PermissionSetGroup grp=[SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('g',grp.Id);o.put('b',grp.Status);grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b9(){PermissionSetGroup grp=[SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName='T6Group'];Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('g',grp.Id);o.put('b',grp.Status);grp=[SELECT Id, Status FROM PermissionSetGroup WHERE Id=:grp.Id];o.put('a',grp.Status);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b10(){Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('T6Thing__c').getDescribe();System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b11(){Map<String,Object> o=new Map<String,Object>{'s'=>1};{Schema.DescribeSObjectResult d=Schema.getGlobalDescribe().get('T6Thing__c').getDescribe();o.put('u',d.isUpdateable());o.put('d',d.isDeletable());}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b12(){Map<String,Object> o=new Map<String,Object>{'s'=>1};Integer a=1;Integer b=0;o.put('z',a==1 && b==0);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b13(){Map<String,Object> o=new Map<String,Object>{'s'=>1};o.put('p',UserInfo.getProfileId());System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b14(){Map<String,Object> o=new Map<String,Object>{'s'=>1};try{Integer q=1;}catch(Exception ex){o.put('x',ex.getMessage());}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b15(){Account a=new Account(Name='abcdefgh');insert a;insert new Contact(LastName='abc',AccountId=a.Id);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b16(){Account a=new Account(Name='abcdefgh');insert a;System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b17(){insert new Account(Name='abcdefgh');System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b18(){insert new Account(Name='abcdefgh');insert new Account(Name='abcdefgh');System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void b19(){Id x=[SELECT Id FROM User LIMIT 1].Id;insert new Account(Name='abcdefgh',OwnerId=x);System.assert(false,'H|'+Limits.getHeapSize());}
+}
+-- T6Ya --
+@isTest private class T6Ya {
+ @isTest static void y0(){String k='abcdefghij';System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y1(){String k='abcdefghij';Map<String,Object> m=new Map<String,Object>();m.put(k,1);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y2(){List<String> l=new List<String>{'abcdefghij','klmnopqrst'};Map<String,Object> m=new Map<String,Object>();for(String s:l){m.put(s,1);}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y3(){Map<String,Object> a=new Map<String,Object>();Map<String,Object> b=new Map<String,Object>();a.put('abcdefghij',1);b.put('abcdefghij',1);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y3n(){Map<String,Object> a=new Map<String,Object>();Map<String,Object> b=new Map<String,Object>();a.put('abcdefghij',1);b.put('ABCDEFGHIx',1);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y4(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Map<String,Object>{'abcdefghij'=>1});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y4n(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Map<String,Object>{});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y5(){String k='abcdefghij';List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Map<String,Object>{k=>1});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y6(){String a='abcdefghij';String b='abcdefghij';System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y6n(){String a='abcdefghij';String b='ABCDEFGHIx';System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y7(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add('abcdefghij');}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y7n(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(1);}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y8(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Set<String>{'abcdefghij'});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y9(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Map<String,Object>{'abcdefghi'+i=>1});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y10(){Map<String,Object> m=new Map<String,Object>{'abcdefghij'=>1};List<String> l=new List<String>(m.keySet());System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y11(){Map<String,String> m=new Map<String,String>{'abcdefghij'=>'abcdefghij'};System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y11n(){Map<String,String> m=new Map<String,String>{'abcdefghij'=>'ABCDEFGHIx'};System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y12(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Map<String,Object>{'k'=>'abcdefghij'});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y13(){Integer z=Limits.getHeapSize();List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Map<String,Object>{'abcdefghij'=>1});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y14(){List<Object> l=new List<Object>();for(Integer i=0;i<3;i++){l.add(new Map<String,Object>{'abcdefghij'=>1,'klmnopqrst'=>i});}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y15(){Map<String,Object> m=new Map<String,Object>();for(Integer i=0;i<3;i++){m.put('abcdefghij',i);}System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y16(){Map<String,Object> m=new Map<String,Object>();m.put('abcdefghij',1);m.put('abcdefghij',2);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y17(){Map<Id,Object> m=new Map<Id,Object>();Id u=UserInfo.getUserId();m.put(u,1);System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y18(){Map<String,Object> m=new Map<String,Object>{'abcdefghij'=>1};Map<String,Object> n=m.clone();System.assert(false,'H|'+Limits.getHeapSize());}
+ @isTest static void y19(){Map<String,Object> m=new Map<String,Object>{'abcdefghij'=>1};Map<String,Object> n=new Map<String,Object>(m);System.assert(false,'H|'+Limits.getHeapSize());}
+ static void own1(){System.assert(false,'H|'+Limits.getHeapSize());}
+ static void own2(){System.assert(false,'HHHHH|'+Limits.getHeapSize());}
+ @isTest static void h1(){own1();}
+ @isTest static void h2(){own2();}
+ @isTest static void h3(){T6Yh.other1();}
+ @isTest static void h4(){T6Yh.other2();}
+ @isTest static void h5(){T6Yh.other3();}
+ @isTest static void h6(){T6Yh.other4();}
+ @isTest static void h7(){new T6Yh().inst(1);}
+ @isTest static void h8(){new T6Yh().inst(2);}
+ @isTest static void h9(){System.assert(false,'HHHHH|'+Limits.getHeapSize());}
+ @isTest static void h10(){System.assert(false,'H|'+Limits.getHeapSize());}
+}
+-- T6Yh --
+public class T6Yh {
+ public static void other1(){System.assert(false,'H|'+Limits.getHeapSize());}
+ public static void other2(){System.assert(false,'HHHHH|'+Limits.getHeapSize());}
+ public static void other3(){Integer n=Limits.getHeapSize();System.assert(false,'H|'+n);}
+ public static void other4(){Integer q=7;System.assertEquals(q,Limits.getHeapSize(),'H|'+Limits.getHeapSize());}
+ public void inst(Integer w){if(w==1){System.assert(false,'H|'+Limits.getHeapSize());}System.assert(false,'HHHHH|'+Limits.getHeapSize());}
+}

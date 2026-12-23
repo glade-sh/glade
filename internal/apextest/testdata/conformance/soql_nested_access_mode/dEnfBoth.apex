@@ -1,0 +1,1 @@
+try { List<SObject> a = Database.query('SELECT Id, (SELECT Id FROM Contacts WITH SECURITY_ENFORCED) FROM Account WITH SECURITY_ENFORCED'); System.debug('OBS|ok'); } catch (Exception e) { System.debug('OBS|' + e.getTypeName() + '|' + e.getMessage().replace('\n', '~')); }

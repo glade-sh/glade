@@ -24,12 +24,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v109"
+const SemanticABI = "sema-v110"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v85"
+const PlatformABI = "salesforce-platform-v86"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -86,6 +86,15 @@ type Analyzer struct {
 	visualforcePageNames               map[string]bool
 	visualforcePagesKnown              bool
 	sources                            *semaSources
+	// recoveredStatements holds, by file and offset, the statements whose
+	// contract problems the recovery of a broken query replaces.
+	recoveredStatements map[string]map[int]bool
+	// absentNamespaces holds the packages the last diagnostic analysis proved
+	// are not installed.
+	absentNamespaces map[string]bool
+	// hiddenReferences holds, by file, the offsets at which the body checks
+	// reported a hidden type. A query bind there has no known type.
+	hiddenReferences map[string][]int
 	// typeMemberState is the member model the last diagnostic analysis built.
 	// A caller that runs a later pass over the same index reads it instead of
 	// building another.
@@ -347,19 +356,26 @@ func (a *Analyzer) analyzeInContext(index typesys.Index, opts AnalyzeOptions, re
 			result.Diagnostics = append(result.Diagnostics, a.checkPerformancePatterns(index)...)
 		}
 		result.Diagnostics = append(result.Diagnostics, a.checkVisibility(index)...)
-		result.Diagnostics = append(result.Diagnostics, a.checkManagedPackageAccess(index)...)
+		result.Diagnostics = append(result.Diagnostics, a.checkManagedPackageAccess(index, typeMemberView)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkInheritanceContractsWithView(index, typeMemberView, recorder)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkSchemaReferences(index)...)
 		queryStarted := recorder.beginPhase()
-		result.Diagnostics = mergeQueryDiagnostics(index, result.Diagnostics, a.checkQuerySemantics(index))
+		a.hiddenReferences = hiddenReferenceOffsets(result.Diagnostics)
+		queryDiagnostics := a.checkQuerySemantics(index)
+		result.Diagnostics = a.dropRecoveredStatementProblems(result.Diagnostics)
+		result.Diagnostics = mergeQueryDiagnostics(index, a.dropAssignmentBesideRejectedQuery(index, result.Diagnostics, queryDiagnostics), queryDiagnostics)
 		if recorder != nil {
 			recorder.endPhase(&recorder.counters.QuerySemantics, queryStarted)
 		}
 		result.Diagnostics = mergeReceiverNamedDiagnostics(result.Diagnostics, a.receiverNamedDiagnostics(index, typeMemberView))
+		result.Diagnostics = a.settleRunAsArguments(index, result.Diagnostics)
+		result.Diagnostics = a.absentTypeDiagnostics(index, typeMemberView, result.Diagnostics)
 		result.Diagnostics = nativeLifecycleDiagnostics(index, result.Diagnostics, typeMemberState, a.sources)
 		if indexHasSourceBackedDependency(index) {
 			result.Diagnostics = downgradeSourceDependencySemanticDiagnostics(index, result.Diagnostics, a, typeMemberView)
 		}
+		// After the downgrade: only an error that stays hard hides others.
+		result.Diagnostics = savedTriggerDiagnostics(index, savedDeclarationDiagnostics(index, a.sources, dropRepeatedMissingMethods(result.Diagnostics)))
 		positionedRetirement := func(d diagnostic.Diagnostic) bool {
 			return d.Code == retiringClassAPIVersionCode && d.HasNativeTokenRange
 		}
@@ -374,6 +390,7 @@ func (a *Analyzer) analyzeInContext(index typesys.Index, opts AnalyzeOptions, re
 				return positionedRetirement(d) && failed[d.File]
 			})
 		}
+		result.Diagnostics = classFileNameBesideOtherErrors(result.Diagnostics)
 	}
 
 	result.Summary = Summary{
@@ -583,6 +600,7 @@ func indexHasSourceBackedDependency(index typesys.Index) bool {
 func downgradeSourceDependencySemanticDiagnostics(index typesys.Index, diagnostics []diagnostic.Diagnostic, a *Analyzer, model *semaTypeMemberView) []diagnostic.Diagnostic {
 	out := append([]diagnostic.Diagnostic(nil), diagnostics...)
 	scope := newSourceDependencyScope(index, a)
+	var downgraded []int
 	for i := range out {
 		if out[i].Severity != diagnostic.Error {
 			continue
@@ -616,7 +634,7 @@ func downgradeSourceDependencySemanticDiagnostics(index typesys.Index, diagnosti
 			continue
 		}
 		if ref, ok := strings.CutPrefix(out[i].NativeMessage, "Invalid type: "); ok && !index.Subset &&
-			(out[i].Code == "GLADESEMA002" || out[i].Code == "GLADESEMA004") {
+			(out[i].Code == "GLADESEMA002" || out[i].Code == "GLADESEMA004" || out[i].Code == absentTypeCode) {
 			closed := false
 			for _, typ := range index.Types {
 				if !typ.Dependency && typ.File == out[i].File && semaClosedSourceTypeMiss(a, model, typ.Name, ref) {
@@ -629,25 +647,53 @@ func downgradeSourceDependencySemanticDiagnostics(index typesys.Index, diagnosti
 			}
 		}
 		if ref, ok := strings.CutPrefix(out[i].NativeMessage, "Variable does not exist: "); ok &&
-			out[i].Code == "GLADESEMA013" && (semaCompleteDependencyNestedMiss(a, model, ref) || semaForeignDependencyReceiverMiss(index, model, out[i], ref)) {
+			(out[i].Code == "GLADESEMA013" || out[i].Code == absentTypeCode) && (semaCompleteDependencyNestedMiss(a, model, ref) || semaForeignDependencyReceiverMiss(index, model, out[i], ref)) {
 			continue
 		}
 		// A loaded source dependency does not make unrelated, closed static
 		// receiver inventories incomplete. Named native controls reject both a
 		// missing outer and a missing member in this context at APIs 62 and 67.
-		if ref, ok := strings.CutPrefix(out[i].NativeMessage, "Variable does not exist: "); ok &&
-			semaClosedSourceStaticReceiverMiss(index, a, model, out[i], ref) {
-			continue
+		// The message holds the whole path when the org names only the member.
+		if ref, ok := strings.CutPrefix(out[i].NativeMessage, "Variable does not exist: "); ok {
+			if path, whole := strings.CutPrefix(out[i].Message, "Variable does not exist: "); whole {
+				ref = path
+			}
+			if semaClosedSourceStaticReceiverMiss(index, a, model, out[i], ref) {
+				continue
+			}
 		}
 		if strings.HasPrefix(out[i].Code, "GLADESEMA") || strings.HasPrefix(out[i].Code, "dependency_") {
 			out[i].Severity = diagnostic.Warning
+			if out[i].Code == absentTypeCode && diagnostics[i].NativeRow {
+				downgraded = append(downgraded, i)
+			}
 		}
 	}
+	restoreAbsentTypeFollowOns(out, downgraded)
 	return out
 }
 
+// restoreAbsentTypeFollowOns keeps an error about the use of a value as hard as
+// the absent type it follows from: it stays an error in a file whose every
+// "Invalid type" is one, and a warning where a package may supply the type.
+func restoreAbsentTypeFollowOns(out []diagnostic.Diagnostic, downgraded []int) {
+	proved := make(map[string]bool)
+	for _, d := range out {
+		if len(downgraded) == 0 || !strings.HasPrefix(d.NativeMessage, "Invalid type: ") {
+			continue
+		}
+		hard, seen := proved[d.File]
+		proved[d.File] = d.Severity == diagnostic.Error && (hard || !seen)
+	}
+	for _, i := range downgraded {
+		if proved[out[i].File] {
+			out[i].Severity = diagnostic.Error
+		}
+	}
+}
+
 func semaClosedSourceStaticReceiverMiss(index typesys.Index, a *Analyzer, model *semaTypeMemberView, d diagnostic.Diagnostic, reference string) bool {
-	if index.Subset || (d.Code != "GLADESEMA013" && d.Code != "GLADESEMA021") {
+	if index.Subset || (d.Code != "GLADESEMA013" && d.Code != "GLADESEMA021" && d.Code != absentTypeCode) {
 		return false
 	}
 	root, member, qualified := strings.Cut(reference, ".")
@@ -658,10 +704,10 @@ func semaClosedSourceStaticReceiverMiss(index typesys.Index, a *Analyzer, model 
 		if typ.Dependency || typ.File != d.File {
 			continue
 		}
-		if d.Code == "GLADESEMA013" && a.qualifiedTypeMissRejected(typ.Name, reference, model, false) {
+		if d.Code != "GLADESEMA021" && a.qualifiedTypeMissRejected(typ.Name, reference, model, false) {
 			return true
 		}
-		if d.Code != "GLADESEMA021" || d.NativeMessage == d.Message {
+		if d.Code == "GLADESEMA021" && d.NativeMessage == d.Message || d.Code == "GLADESEMA013" && !d.HasNativeTokenRange {
 			continue
 		}
 		owner, known := model.lookupName(root)
@@ -878,30 +924,6 @@ func annotationDiagnostic(file string, rng diagnostic.Range, detail string) diag
 		File:     file,
 		Range:    &rng,
 	}
-}
-
-type managedPackageReference struct {
-	Namespace  string
-	TypeName   string
-	MemberName string
-}
-
-func managedPackageReferences(source, namespace string) []managedPackageReference {
-	matches := managedPackageReferencePattern(namespace).FindAllStringSubmatch(source, -1)
-	out := make([]managedPackageReference, 0, len(matches))
-	for _, match := range matches {
-		if len(match) < 2 {
-			continue
-		}
-		parts := strings.Split(match[1], ".")
-		ref := managedPackageReference{Namespace: namespace, TypeName: match[1]}
-		if len(parts) > 1 {
-			ref.TypeName = strings.Join(parts[:len(parts)-1], ".")
-			ref.MemberName = parts[len(parts)-1]
-		}
-		out = append(out, ref)
-	}
-	return out
 }
 
 var managedPackageReferencePatterns sync.Map
@@ -1504,7 +1526,7 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 	if match[1] > 0 && body[match[1]-1] == '=' {
 		value := trimSemaArg(body, match[1], semaLocalInitializerEnd(body, match[1]))
 		bindings := scopes.flatAtCopy(value.start)
-		valueType := semaResolveConstructedExpressionType(model, typ.Name, value.text, bindings)
+		valueType := scopes.visibleType(semaResolveConstructedExpressionType(model, typ.Name, value.text, bindings))
 		if base, _ := semaGenericBaseAndArgs(resolvedTypeName); valueType == "Object" && strings.EqualFold(base, "List") && strings.Contains(value.text, "?") {
 			if expr, err := vm.CompileSOQLBindExpression(value.text); err == nil && a.semaConditionalDatabaseQuery(resolvedTypeName, expr, newIRSemaScope(bindings), model, typ) {
 				valueType = resolvedTypeName
@@ -1533,7 +1555,8 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 				File:     typ.File,
 				Range:    semaRange(source, bodyOffset+value.start, bodyOffset+value.end),
 			}
-			if code == "GLADESEMA018" && strings.EqualFold(resolvedTypeName, "Integer") && strings.EqualFold(valueType, "String") {
+			if code == "GLADESEMA018" {
+				// The org locates the declarator of a local variable.
 				position := semaPosition(source, bodyOffset+match[4])
 				d.NativePosition = &position
 			}
@@ -1793,6 +1816,28 @@ func returnTypeDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, d
 		File:     typ.File,
 		Range:    semaRange(source, start, end),
 	}
+}
+
+// missingReturnDiagnostic reports a body whose end can be reached. Native names
+// it at the method or property name.
+// NATIVE unreachable_statement/deploy.tsv HnM*, HnG*.
+func missingReturnDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, detail, source string) diagnostic.Diagnostic {
+	start, end := member.Range.Start.Offset, member.Range.End.Offset
+	d := returnTypeDiagnostic(typ, member, detail, start, end, source)
+	d.NativeMessage = "Missing return statement required return type: " + strings.TrimSpace(member.Type)
+	if start < 0 || start >= end || end > len(source) {
+		return d
+	}
+	name, _, _ := strings.Cut(member.Name, ".")
+	header := maskSemaBindingText(source[start:end], newSemaCodeSpans(source[start:end]))
+	named, err := regexp.Compile(`(?i)(?:^|[\s>\]])(` + regexp.QuoteMeta(name) + `)\s*[({]`)
+	if err != nil {
+		return d
+	}
+	if match := named.FindStringSubmatchIndex(header); match != nil {
+		d.NativePosition = &semaRange(source, start+match[2], start+match[3]).Start
+	}
+	return d
 }
 
 type semaBodyExpressionScan struct {
@@ -2102,7 +2147,7 @@ func semaStaticClassFieldPathMember(model *semaTypeMemberView, root, fieldPath s
 			return resolvedMember{}, false
 		}
 	}
-	target, ok := semaResolveFieldPath(model, members.name, fieldPath)
+	target, ok := semaResolveFieldPathFor(model, members.name, fieldPath, semaBehindType)
 	if !ok || !hasModifier(target.member.Modifiers, "static") {
 		return resolvedMember{}, false
 	}
@@ -3914,8 +3959,8 @@ func (a *Analyzer) hasKnown(name string) bool {
 			}
 		}
 		metadataPrefix := ns + "__"
-		if strings.HasPrefix(normalized, metadataPrefix) {
-			if _, ok := a.known[strings.TrimPrefix(normalized, metadataPrefix)]; ok {
+		if local, ok := strings.CutPrefix(normalized, metadataPrefix); ok && !storage.IsStandardFeedTypeName(local) {
+			if _, ok := a.known[local]; ok {
 				return true
 			}
 		}
@@ -3984,7 +4029,8 @@ func semaProjectLocalAPIName(namespace, name string) (string, bool) {
 	if len(name) <= len(prefix) || !strings.EqualFold(name[:len(prefix)], prefix) {
 		return "", false
 	}
-	return name[len(prefix):], true
+	local := name[len(prefix):]
+	return local, !storage.IsStandardFeedTypeName(local)
 }
 
 func semaOwnerNamespacedAPIName(ownerName, name string) (string, bool) {
@@ -4023,6 +4069,7 @@ func semaIsCustomAPIName(name string) bool {
 		semaHasAPISuffixFold(name, "__mdt") ||
 		semaHasAPISuffixFold(name, "__b") ||
 		semaHasAPISuffixFold(name, "__s") ||
+		semaHasAPISuffixFold(name, "__feed") && !storage.IsStandardFeedTypeName(name) ||
 		semaHasAPISuffixFold(name, "__share")
 }
 
@@ -4105,8 +4152,13 @@ func semaRange(source string, start, end int) *diagnostic.Range {
 	if end > len(source) {
 		end = len(source)
 	}
-	r := diagnostic.Range{Start: semaPosition(source, start), End: semaPosition(source, end)}
-	return &r
+	first := semaPosition(source, start)
+	last := diagnostic.Position{Line: first.Line, Column: first.Column + end - start, Offset: end}
+	if span := source[start:end]; strings.Contains(span, "\n") {
+		last.Line += strings.Count(span, "\n")
+		last.Column = len(span) - strings.LastIndexByte(span, '\n')
+	}
+	return &diagnostic.Range{Start: first, End: last}
 }
 
 func semaPosition(source string, offset int) diagnostic.Position {
@@ -4116,16 +4168,8 @@ func semaPosition(source string, offset int) diagnostic.Position {
 	if offset > len(source) {
 		offset = len(source)
 	}
-	line, column := 1, 1
-	for i := 0; i < offset; i++ {
-		if source[i] == '\n' {
-			line++
-			column = 1
-			continue
-		}
-		column++
-	}
-	return diagnostic.Position{Line: line, Column: column, Offset: offset}
+	before := source[:offset]
+	return diagnostic.Position{Line: 1 + strings.Count(before, "\n"), Column: offset - strings.LastIndexByte(before, '\n'), Offset: offset}
 }
 
 type semaToken struct {

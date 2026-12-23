@@ -1,0 +1,9 @@
+id	route	file	apis
+cl-rowstate	istest	CLRowStateProbe.cls	50.0 55.0 61.0 68.0
+cl-predicate	istest	CLPredicateProbe.cls	50.0 55.0 61.0 68.0
+cl-consumer	istest	CLConsumerProbe.cls	50.0 55.0 61.0 68.0
+cl-interior-api	istest	CLInteriorApiProbe.cls	51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0
+cl-sharing-withsharing	istest	CLWithSharingProbe.cls	50.0 61.0 68.0
+cl-sharing-inheritedsharing	istest	CLInheritedSharingProbe.cls	50.0 61.0 68.0
+cl-sharing-nosharingkeyword	istest	CLNoSharingKeywordProbe.cls	50.0 61.0 68.0
+cl-standard-parent	istest	CLStandardParentProbe.cls	50.0 61.0 68.0

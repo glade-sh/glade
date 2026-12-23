@@ -567,11 +567,6 @@ func unsupportedCoreStaticSurface(callee string) (string, bool) {
 		return "local XML signature surface", true
 	case "Ideas.markRead":
 		return "local Ideas reply/read-state service surface", true
-	case "KbManagement.PublishingService.deleteArchivedArticle",
-		"KbManagement.PublishingService.deleteArchivedArticleVersion",
-		"KbManagement.PublishingService.deleteDraftArticle",
-		"KbManagement.PublishingService.deleteDraftTranslation":
-		return "local Knowledge delete surface", true
 	case "System.changeOwnPassword", "System.movePassword", "System.resetPassword", "System.resetPasswordWithEmailTemplate":
 		return "local password/admin mutation surface", true
 	case "System.process", "System.submit":
@@ -896,70 +891,6 @@ func quickActionDefaultGetterValue(typeName, method string) Value {
 	default:
 		return Null
 	}
-}
-
-func (vm *VM) kbPublishingServiceVoid(callee string, args []Value) (Value, error) {
-	if callee == "KbManagement.PublishingService.publishArticle" {
-		return vm.publishKnowledgeArticle(args)
-	}
-	if err := vm.validateKbPublishingServiceArgs(callee, args); err != nil {
-		return Null, err
-	}
-	if callee == "KbManagement.PublishingService.assignDraftArticleTask" {
-		return vm.assignKnowledgeDraft(args)
-	}
-	if callee == "KbManagement.PublishingService.archiveOnlineArticle" && args[1].Kind == ValueNull {
-		return vm.transitionKnowledgeOnline(args, false)
-	}
-	return Null, nil
-}
-
-func (vm *VM) validateKbPublishingServiceArgs(callee string, args []Value) error {
-	specs := map[string][]ValueKind{
-		"KbManagement.PublishingService.archiveOnlineArticle":                {ValueString, ValueObject},
-		"KbManagement.PublishingService.assignDraftArticleTask":              {ValueString, ValueString, ValueString, ValueObject, ValueBool},
-		"KbManagement.PublishingService.assignDraftTranslationTask":          {ValueString, ValueString, ValueString, ValueObject, ValueBool},
-		"KbManagement.PublishingService.cancelScheduledArchivingOfArticle":   {ValueString},
-		"KbManagement.PublishingService.cancelScheduledPublicationOfArticle": {ValueString},
-		"KbManagement.PublishingService.completeTranslation":                 {ValueString},
-		"KbManagement.PublishingService.editArchivedArticle":                 {ValueString},
-		"KbManagement.PublishingService.editOnlineArticle":                   {ValueString, ValueBool},
-		"KbManagement.PublishingService.editPublishedTranslation":            {ValueString, ValueString, ValueBool},
-		"KbManagement.PublishingService.restoreOldVersion":                   {ValueString, ValueInt},
-		"KbManagement.PublishingService.scheduleForPublication":              {ValueString, ValueObject},
-		"KbManagement.PublishingService.setTranslationToIncomplete":          {ValueString},
-		"KbManagement.PublishingService.submitForTranslation":                {ValueString, ValueString, ValueString, ValueObject},
-	}
-	want, ok := specs[callee]
-	if !ok {
-		return fmt.Errorf("unsupported KbManagement.PublishingService call %s", callee)
-	}
-	if len(args) != len(want) {
-		return fmt.Errorf("%s expects %d arguments", callee, len(want))
-	}
-	for i, kind := range want {
-		if callee == "KbManagement.PublishingService.assignDraftArticleTask" && i == 3 && args[i].Kind == ValueNull {
-			continue
-		}
-		if callee == "KbManagement.PublishingService.assignDraftArticleTask" && (i == 0 || i == 1) && args[i].Kind == ValueObject && strings.EqualFold(args[i].Type, "Id") {
-			continue
-		}
-		if callee == "KbManagement.PublishingService.archiveOnlineArticle" || callee == "KbManagement.PublishingService.editOnlineArticle" {
-			if i == 0 && args[i].Kind == ValueObject && strings.EqualFold(args[i].Type, "Id") {
-				continue
-			}
-			if callee == "KbManagement.PublishingService.archiveOnlineArticle" && i == 1 && args[i].Kind == ValueNull {
-				continue
-			}
-		}
-		if kind == ValueObject && args[i].Kind == ValueObject && args[i].Type == "Datetime" {
-			continue
-		}
-		if args[i].Kind != kind {
-			return fmt.Errorf("%s argument %d has wrong type", callee, i+1)
-		}
-	}
-	return nil
 }
 
 func remoteObjectControllerResult(callee string, args []Value) (Value, error) {

@@ -3,6 +3,7 @@ package lsp
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -11,6 +12,11 @@ import (
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
 )
+
+var undeclaredNamespaceCallErrors = []string{
+	"Method does not exist or incorrect signature: void add(bar.Wrapper) from the type List<Object>",
+	"Method does not exist or incorrect signature: void relay(NULL, NULL, NULL) from the type BarSignatures",
+}
 
 // Synthetic: ../../testdata/conformance/undeclared_namespace_types/cases.md.
 // Glade in a previous release published no diagnostics for these documents. Ruling 49
@@ -49,6 +55,11 @@ func TestUndeclaredNamespaceTypesLSPRoutes(t *testing.T) {
 				errors := 0
 				for _, path := range paths {
 					for _, d := range h.diagnosticsForDocument(uriFromPath(path)) {
+						// The calls that take these types fail as well
+						// (absent_type_uses/rows.tsv BarConstructions, BarConsumerTest).
+						if slices.Contains(undeclaredNamespaceCallErrors, d.NativeMessage) {
+							continue
+						}
 						ref, ok := strings.CutPrefix(d.NativeMessage, "Invalid type: ")
 						if d.Severity != diagnostic.Error || !ok || !strings.HasPrefix(ref, "bar.") && ref != "fooNs.Unknown" && !(namespace == "" && ref == "fooNs.LocalThing") {
 							t.Errorf("%s: unexpected %s %s %q | %q", filepath.Base(path), d.Severity, d.Code, d.NativeMessage, d.Message)

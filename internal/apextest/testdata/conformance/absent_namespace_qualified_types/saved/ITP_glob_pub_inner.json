@@ -1,0 +1,4 @@
+{
+  "name": "ITP_glob_pub_inner",
+  "class": "@IsTest private class ITP_glob_pub_inner {\n    @IsTest static void run() {\n        itpAbsentNs.ITPGlob.Pn2 v = new itpAbsentNs.ITPGlob.Pn2(); System.assertEquals(6, v.y());\n    }\n}\n"
+}

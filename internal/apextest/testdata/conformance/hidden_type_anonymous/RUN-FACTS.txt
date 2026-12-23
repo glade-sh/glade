@@ -1,0 +1,3 @@
+capture: sf apex run, 2026-12-22, one plain Developer scratch org, deleted after the run
+UpcHost.cls was deployed once, at API 50.0; every script ran at 50.0, 62.0 and 68.0 with identical answers
+org.tsv: the first compile problem of each script, as the org gives it; anonymous Apex reports one problem only

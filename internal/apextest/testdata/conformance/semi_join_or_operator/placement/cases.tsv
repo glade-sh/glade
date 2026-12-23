@@ -1,0 +1,7 @@
+id	route	file	api
+group_under_or	anonymous	group_under_or.apex	50.0 67.0 68.0
+parenthesized_top_and	anonymous	parenthesized_top_and.apex	50.0 67.0 68.0
+group_two_levels_down	anonymous	group_two_levels_down.apex	50.0 67.0 68.0
+join_in_inner_and	anonymous	join_in_inner_and.apex	50.0 67.0 68.0
+parenthesized_join	anonymous	parenthesized_join.apex	50.0 67.0 68.0
+three_operand_group	anonymous	three_operand_group.apex	50.0 67.0 68.0

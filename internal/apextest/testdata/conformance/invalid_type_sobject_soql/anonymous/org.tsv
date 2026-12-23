@@ -1,0 +1,104 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+soql_custom_count	50.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	51.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	52.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	53.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	54.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	55.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	56.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	57.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	58.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	59.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	60.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	61.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	62.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	63.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	64.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	65.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	66.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	67.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_count	68.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	50.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	51.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	52.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	53.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	54.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	55.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	56.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	57.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	58.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	59.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	60.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	61.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	62.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	63.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	64.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	65.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	66.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	67.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_list	68.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_share_count	50.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	51.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	52.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	53.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	54.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	55.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	56.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	57.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	58.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	59.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	60.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	61.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	62.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	63.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	64.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	65.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	66.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	67.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_share_count	68.0	anonymous	False	False	Invalid type: Schema.Ghost__Share	n/a	n/a	0
+soql_custom_offset	50.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	51.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	52.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	53.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	54.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	55.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	56.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	57.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	58.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	59.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	60.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	61.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	62.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	63.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	64.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	65.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	66.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	67.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_custom_offset	68.0	anonymous	False	False	Invalid type: Schema.Ghost__c	n/a	n/a	0
+soql_declared_control	50.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	51.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	52.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	53.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	54.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	55.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	56.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	57.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	58.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	59.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	60.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	61.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	62.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	63.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	64.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	65.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	66.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	67.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+soql_declared_control	68.0	anonymous	True	True	OBS&#124;declared&#124;0&#124;0	n/a	n/a	0
+schema_token_boundary	50.0	anonymous	False	False	Variable does not exist: Schema.Ghost__c	n/a	n/a	0
+schema_token_boundary	66.0	anonymous	False	False	Variable does not exist: Schema.Ghost__c	n/a	n/a	0
+schema_token_boundary	67.0	anonymous	False	False	Variable does not exist: Schema.Ghost__c	n/a	n/a	0
+schema_token_boundary	68.0	anonymous	False	False	Variable does not exist: Schema.Ghost__c	n/a	n/a	0
+dynamic_soql_boundary	50.0	anonymous	True	True	OBS&#124;dynamic&#124;System.QueryException:sObject type 'Ghost__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.	n/a	n/a	0
+dynamic_soql_boundary	66.0	anonymous	True	True	OBS&#124;dynamic&#124;System.QueryException:sObject type 'Ghost__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.	n/a	n/a	0
+dynamic_soql_boundary	67.0	anonymous	True	True	OBS&#124;dynamic&#124;System.QueryException:sObject type 'Ghost__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.	n/a	n/a	0
+dynamic_soql_boundary	68.0	anonymous	True	True	OBS&#124;dynamic&#124;System.QueryException:sObject type 'Ghost__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.	n/a	n/a	0

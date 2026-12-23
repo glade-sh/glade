@@ -1,0 +1,1 @@
+R2Work.spin(40);insert new Account(Name='r2');System.assert(false,'R2|'+R2Work.note);

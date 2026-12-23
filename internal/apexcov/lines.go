@@ -100,6 +100,10 @@ func SavedClassLineBytes(path, source string) map[string]int {
 				}
 			}
 		}
+		// A line that holds both a test body and a declaration is listed once.
+		for line := range w.all.lines {
+			delete(w.decl.lines, line)
+		}
 		result[key] = SavedLineListBytes(w.all.lines) + SavedLineListBytes(w.decl.lines)
 	}
 	for _, n := range apexast.ParseSourceAST(path, source).Nodes {

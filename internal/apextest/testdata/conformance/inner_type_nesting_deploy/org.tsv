@@ -1,0 +1,39 @@
+api	route	file	line	column	problem
+50.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+50.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+51.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+51.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+52.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+52.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+53.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+53.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+54.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+54.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+55.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+55.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+56.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+56.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+57.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+57.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+58.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+58.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+59.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+59.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+60.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+60.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+61.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+61.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+62.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+62.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+63.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+63.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+64.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+64.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+65.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+65.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+66.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+66.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+67.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+67.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types
+68.0	deploy	classes/V035FnRej_r1.cls	1	14	Identifier name is reserved: Outer
+68.0	deploy	classes/V035FnRej_r2.cls	1	61	Inner types are not allowed to have inner types

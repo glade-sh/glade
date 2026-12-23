@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"os"
 	"sort"
 	"strings"
 	"unsafe"
@@ -11,8 +12,8 @@ import (
 // just for one frame, and is dropped by the first event that can change that
 // graph:
 //
-//   - a static store, which clears heapStaticFlatOK and rebuilds the flat
-//     field list (buildStaticHeapFlat);
+//   - a static store that changes the static roots or adds or removes a
+//     container or a shared string (see repriceStaticScalar);
 //   - a mutation site (heapChange, heapClear, heapFieldChange and the other
 //     slot writers) whose owner is a static container or shares backing
 //     storage with one;
@@ -29,6 +30,36 @@ import (
 
 // heapStaticSpan is the element range of a static List or Set backing.
 type heapStaticSpan struct{ lo, hi uintptr }
+
+// A scalar replacement can change the charge without changing which containers
+// and shared strings the statement walk visits. Explicit samples deduplicate
+// short strings too, so they still rebuild their scalar index.
+func (vm *VM) repriceStaticScalar(fields map[string]Field, previous, next Value) {
+	if !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) ||
+		!heapScalarKind(previous.Kind) || !heapScalarKind(next.Kind) ||
+		heapLongString(previous) || heapLongString(next) {
+		return
+	}
+	delta := approxValueSizeSeen(next, nil) - approxValueSizeSeen(previous, nil)
+	if delta != 0 {
+		totalDelta, addr := 0, heapFieldsAddr(fields)
+		for _, root := range vm.heapStaticRoots {
+			if heapFieldsAddr(root) == addr {
+				totalDelta += delta
+			}
+		}
+		vm.heapStaticScalarTotal += totalDelta
+		if snapshot := vm.heapCheck.statics; snapshot != nil {
+			snapshot.total += totalDelta
+		}
+	}
+	vm.heapStaticFlatOK = true
+	vm.heapStaticSampleOK = false
+	if account := vm.heapAccount; account != nil {
+		account.staticsDirty = true
+	}
+	vm.invalidateHeapCheckLocals()
+}
 
 // record notes the backing storage of a static container during capture.
 // Two values with different identities can still share a backing.
@@ -195,12 +226,14 @@ func (s *heapStaticWalk) reaches(values ...Value) bool {
 
 // noteHeapStaticWrite runs at a mutation site before or after owner changes.
 func (vm *VM) noteHeapStaticWrite(owner Value) {
+	vm.heapMutations++
 	if s := vm.heapCheck.statics; s != nil && s.holds(owner) {
 		vm.heapCheck.statics = nil
 	}
 }
 
 func (vm *VM) dropHeapStaticSnapshot() {
+	vm.heapMutations++
 	vm.heapCheck.statics = nil
 }
 
@@ -210,19 +243,54 @@ type heapOpaqueSection struct {
 	reach  bool
 	values []Value
 	name   string
-	// getter is a describe object read by a getter; the section may write
-	// only its own fields, such as a lazily built member list.
-	getter    Value
-	getterSig uint64
+	// named marks a call written as a dotted name. The name may not resolve
+	// before dispatch, or may resolve to a property's backing value, so
+	// callValueMember reports the receiver it dispatches on.
+	named bool
+	// receiver is an object the section may write. With getter set it is a
+	// describe object read by a getter, which may write only its own fields,
+	// such as a lazily built member list.
+	receiver    Value
+	getter      bool
+	receiverSig uint64
+	// The heap bound prices what a section may have written when it ends (see
+	// heapBoundSection). call marks one native call expression, dispatched
+	// that callValueMember judged its receiver, and wrote the values its
+	// member calls may have written without a hook.
+	call, dispatched bool
+	wrote            []Value
+	// called: Apex bytecode ran inside the section.
+	called bool
+	// path: the receiver is named by a path that resolves only as the call is
+	// dispatched. reports: the native code reports its own writes to the bound.
+	path, reports bool
+	// owned is the storage watch fills, and end closes the section. Both stay
+	// with the section when it is reused.
+	owned []Value
+	end   func()
+}
+
+// watch has the section cover a receiver and the arguments of its call.
+func (o *heapOpaqueSection) watch(receiver Value, args []Value) {
+	o.owned = append(append(o.owned[:0], receiver), args...)
+	o.values = o.owned
 }
 
 // mayWriteStatics reports whether the section could have written the static
 // graph the snapshot describes.
 func (o *heapOpaqueSection) mayWriteStatics(s *heapStaticWalk) bool {
-	if o.getter.Fields != nil && heapShallowSig(o.getter) != o.getterSig {
+	if o.getter {
+		if s.holds(o.receiver) && heapShallowSig(o.receiver) != o.receiverSig {
+			return true
+		}
+	} else if s.reaches(o.receiver) {
 		return true
 	}
 	return !o.reach || s.reaches(o.values...)
+}
+
+func (o *heapOpaqueSection) setGetter(receiver Value) {
+	o.receiver, o.getter, o.receiverSig = receiver, true, heapShallowSig(receiver)
 }
 
 // heapShallowSig summarizes an object's own fields: names, kinds and
@@ -276,32 +344,103 @@ func heapDescribeGetter(method string, receiver Value) bool {
 	return strings.HasPrefix(lower, "get") || strings.HasPrefix(lower, "is")
 }
 
-func (vm *VM) enterHeapGetter(receiver Value) func() {
-	end := vm.enterHeapOpaque(true)
-	c := &vm.heapCheck
-	if n := len(c.sections); n != 0 {
-		c.sections[n-1].getter, c.sections[n-1].getterSig = receiver, heapShallowSig(receiver)
+func (vm *VM) enterHeapGetter(receiver Value) *heapOpaqueSection {
+	section := vm.openHeapSection(true)
+	section.setGetter(receiver)
+	return section
+}
+
+// noteHeapReceiver adds the receiver a dotted call dispatches on to its
+// section. Implicit fields, properties and outer variables resolve only
+// during dispatch. Collection methods report their own writes at a mutation
+// site, and so do the statements of an Apex method.
+func (vm *VM) noteHeapReceiver(receiver Value, method string) {
+	n := len(vm.heapCheck.sections)
+	if n == 0 || !vm.heapCheck.sections[n-1].named {
+		return
 	}
-	return end
+	section := vm.heapCheck.sections[n-1]
+	section.named = false
+	if receiver.Kind != ValueObject || vm.heapApexCallee(method, receiver, true) {
+		return
+	}
+	if len(section.values) != 0 && receiver.Fields != nil && heapMapAddr(section.values[0].Fields) == heapMapAddr(receiver.Fields) {
+		return // The name already resolved to this object.
+	}
+	if heapDescribeGetter(method, receiver) {
+		section.setGetter(receiver)
+		return
+	}
+	section.receiver = receiver
 }
 
 // enterHeapOpaque marks native code that can call back into Apex. The
 // returned function ends the section. The snapshot survives the section when
 // reach is set and no container under values belongs to the static graph.
 func (vm *VM) enterHeapOpaque(reach bool, values ...Value) func() {
-	c := &vm.heapCheck
 	if vm.limitMode != LimitModeStrict {
 		return func() {}
 	}
-	section := &heapOpaqueSection{reach: reach, values: values}
+	section := vm.openHeapSection(reach)
+	section.values = values
+	return section.end
+}
+
+// enterHeapDML marks a DML statement. The engine writes records around triggers
+// and flows, including the Trigger.new records it handed to them, not only the
+// operand, so no static snapshot survives it. The bound does: the engine works
+// on its own records, and populateDMLResultFields reports what it writes back.
+func (vm *VM) enterHeapDML() func() {
+	if vm.limitMode != LimitModeStrict {
+		return func() {}
+	}
+	section := vm.openHeapSection(false)
+	section.reports = true
+	return section.end
+}
+
+// openHeapPathSection covers a call on a path that can name any container,
+// so no static snapshot survives it. The bound waits for the dispatcher to
+// judge the receiver (heapBoundMemberCall).
+func (vm *VM) openHeapPathSection(args []Value) *heapOpaqueSection {
+	section := vm.openHeapSection(false)
+	section.values, section.path = args, true
+	return section
+}
+
+// openHeapSection starts a section in a record a closed section left behind.
+// Nearly every native call opens one and it holds whole values, so a new
+// record each time cost more than many of the calls it watched.
+func (vm *VM) openHeapSection(reach bool) *heapOpaqueSection {
+	c := &vm.heapCheck
+	var section *heapOpaqueSection
+	if n := len(c.closed); n != 0 {
+		section, c.closed = c.closed[n-1], c.closed[:n-1]
+	} else {
+		section = new(heapOpaqueSection)
+		section.end = func() { vm.closeHeapSection(section) }
+	}
+	section.reach = reach
 	c.sections = append(c.sections, section)
-	return func() {
-		if n := len(c.sections); n != 0 && c.sections[n-1] == section {
-			c.sections = c.sections[:n-1]
-		}
-		if c.statics != nil && section.mayWriteStatics(c.statics) {
-			c.statics = nil
-		}
+	return section
+}
+
+func (vm *VM) closeHeapSection(section *heapOpaqueSection) {
+	c := &vm.heapCheck
+	vm.heapBoundSection(section, true)
+	n := len(c.sections)
+	last := n != 0 && c.sections[n-1] == section
+	if last {
+		c.sections = c.sections[:n-1]
+	}
+	if c.statics != nil && section.mayWriteStatics(c.statics) {
+		c.statics = nil
+	}
+	if last {
+		clear(section.owned)
+		clear(section.wrote)
+		*section = heapOpaqueSection{owned: section.owned[:0], wrote: section.wrote[:0], end: section.end}
+		c.closed = append(c.closed, section)
 	}
 }
 
@@ -316,7 +455,11 @@ func (vm *VM) enterHeapCallback() func() {
 		return nil
 	}
 	sections := c.sections
-	c.sections = nil
+	c.sections = sections[len(sections):]
+	for _, section := range sections {
+		section.called = true
+		vm.heapBoundSection(section, false)
+	}
 	if c.statics != nil {
 		for _, section := range sections {
 			if section.mayWriteStatics(c.statics) {
@@ -334,7 +477,9 @@ func (vm *VM) enterHeapCallback() func() {
 func heapPureNativeCall(method string, receiver Value) bool {
 	switch receiver.Kind {
 	case ValueString:
-		return true
+		// A String read off an SObject field dispatches addError to the
+		// record, which grows it.
+		return !strings.EqualFold(method, "addError")
 	case ValueList, ValueSet, ValueMap:
 		if receiver.mapKeySetSource != nil && fieldMapHolderDescriptor(receiver) == nil {
 			return false
@@ -364,9 +509,20 @@ func (vm *VM) heapApexCallee(callee string, receiver Value, hasReceiver bool) bo
 	owner, member, inherit := vm.currentClass, callee, true
 	if dot := strings.LastIndexByte(callee, '.'); dot >= 0 {
 		owner, member, inherit = callee[:dot], callee[dot+1:], false
-		if strings.EqualFold(owner, "this") || strings.EqualFold(owner, "super") {
+		if strings.EqualFold(owner, "this") {
 			owner, inherit = vm.currentClass, true
+		} else if strings.EqualFold(owner, "super") {
+			// The class's own method of that name does not answer. Often a
+			// platform base class does, for a method the class overrides.
+			class, ok := vm.classEntryRaw(vm.currentClass)
+			if !ok {
+				return false
+			}
+			owner, inherit = vm.resolvedSuperClassName(class), true
 		} else if v, ok := vm.heapPathValue(owner); ok {
+			return v.Kind == ValueObject && v.classInstance && vm.heapClassDeclares(v.Type, member, true)
+		} else if v, ok := vm.Globals["this"].Fields[owner]; ok {
+			// An instance field hides a class of the same name.
 			return v.Kind == ValueObject && v.classInstance && vm.heapClassDeclares(v.Type, member, true)
 		}
 	}
@@ -421,7 +577,7 @@ func (vm *VM) heapClassDeclares(className, member string, inherit bool) bool {
 	if c.apexCallees == nil || c.apexClasses != len(vm.Classes) {
 		c.apexCallees, c.apexClasses = make(map[heapApexKey]bool), len(vm.Classes)
 	}
-	key := heapApexKey{className, strings.ToLower(member), inherit}
+	key := heapApexKey{className, member, inherit} // The lookup below ignores case.
 	if declared, ok := c.apexCallees[key]; ok {
 		return declared
 	}
@@ -458,27 +614,35 @@ func (vm *VM) heapClassDeclaresUncached(className, member string, inherit bool) 
 
 // heapOpaqueCall opens a native section for a call the evaluator dispatches
 // outside Apex bytecode. It returns nil for an Apex callee.
-func (vm *VM) heapOpaqueCall(callee string, receiver Value, hasReceiver bool, args []Value) func() {
+func (vm *VM) heapOpaqueCall(callee string, receiver Value, hasReceiver bool, args []Value) *heapOpaqueSection {
 	if vm.limitMode != LimitModeStrict || vm.heapApexCallee(callee, receiver, hasReceiver) {
 		return nil
 	}
+	section := vm.enterHeapCall(callee, receiver, hasReceiver, args)
+	section.call, section.name = true, callee
+	return section
+}
+
+func (vm *VM) enterHeapCall(callee string, receiver Value, hasReceiver bool, args []Value) *heapOpaqueSection {
 	if hasReceiver {
-		if heapPureNativeCall(callee, receiver) {
-			return vm.enterHeapOpaque(true)
-		}
 		if heapDescribeGetter(callee, receiver) {
 			return vm.enterHeapGetter(receiver)
 		}
-		values := make([]Value, 0, len(args)+1)
-		return vm.enterHeapOpaque(true, append(append(values, receiver), args...)...)
+		section := vm.openHeapSection(true)
+		if !heapPureNativeCall(callee, receiver) && !heapObservedXmlReaderCall(receiver, callee) {
+			section.watch(receiver, args)
+		}
+		return section
 	}
 	dot := strings.LastIndexByte(callee, '.')
 	if dot <= 0 {
-		return vm.enterHeapOpaque(true, args...)
+		section := vm.openHeapSection(true)
+		section.values = args
+		return section
 	}
 	if heapPureStaticCall(callee) {
 		if _, local := vm.lookupGlobalName(callee[:dot]); !local {
-			return vm.enterHeapOpaque(true)
+			return vm.openHeapSection(true)
 		}
 	}
 	root := callee[:dot]
@@ -487,38 +651,54 @@ func (vm *VM) heapOpaqueCall(callee string, receiver Value, hasReceiver bool, ar
 		v, ok = vm.heapStoredRead(root)
 	}
 	if ok {
-		if heapPureNativeCall(callee[dot+1:], v) {
-			return vm.enterHeapOpaque(true)
+		if heapPureNativeCall(callee[dot+1:], v) || heapObservedXmlReaderCall(v, callee[dot+1:]) {
+			return vm.openHeapSection(true)
 		}
 		if heapDescribeGetter(callee[dot+1:], v) {
 			return vm.enterHeapGetter(v)
 		}
-		values := make([]Value, 0, len(args)+1)
-		return vm.enterHeapOpaque(true, append(append(values, v), args...)...)
+		// The name may still resolve elsewhere during dispatch.
+		section := vm.openHeapSection(true)
+		section.watch(v, args)
+		section.named = true
+		return section
 	}
 	first, _, _ := strings.Cut(root, ".")
 	if strings.EqualFold(first, "this") || strings.EqualFold(first, "super") {
 		// A field of this object can hold a static container.
-		return vm.enterHeapOpaque(false)
+		return vm.openHeapPathSection(args)
 	}
 	if _, local := vm.lookupGlobalName(first); local {
 		// A path through a local can name any container under it.
-		return vm.enterHeapOpaque(false)
+		return vm.openHeapPathSection(args)
 	}
 	if class, ok := vm.classEntryRaw(first); ok && !class.PlatformType {
 		// A path through a project class can name a static container.
-		return vm.enterHeapOpaque(false)
+		return vm.openHeapPathSection(args)
 	}
-	return vm.enterHeapOpaque(true, args...)
+	section := vm.openHeapSection(true)
+	section.values, section.named = args, true
+	return section
 }
 
 // SetHeapFullWalkVerification makes strict heap measurements compare
 // themselves with a full walk and panic on a mismatch. Sampled verification
 // checks the first heapVerifyFullBudget measurements of each VM, then every
-// heapVerifyThinEvery-th, so a long conformance run stays linear. Conformance
-// tests turn it on; it is not safe to toggle while a VM runs.
+// heapVerifyThinEvery-th, so a long conformance run stays linear. The checks
+// between those run as they do outside of tests: the bound decides them. For
+// the first heapVerifyFullBudget checks of each VM the bound starts every
+// statement at the exact figure, so growth that native code does not report
+// shows at once. Conformance tests turn it on; it is not safe to toggle while a
+// VM runs.
 func SetHeapFullWalkVerification(on, sampled bool) (restore func()) {
-	previous, previousSampled := heapVerifyAgainstFullWalk, heapVerifySampled
-	heapVerifyAgainstFullWalk, heapVerifySampled = on, sampled
-	return func() { heapVerifyAgainstFullWalk, heapVerifySampled = previous, previousSampled }
+	previous, previousSampled, previousBound := heapVerifyAgainstFullWalk, heapVerifySampled, heapBoundSampled
+	previousEvery, previousFirst := heapBoundVerifyEvery, heapBoundVerifyFirst
+	heapVerifyAgainstFullWalk, heapVerifySampled, heapBoundSampled = on, sampled, sampled
+	if on && os.Getenv("GLADE_HEAP_BOUND_VERIFY") == "" {
+		heapBoundVerifyEvery, heapBoundVerifyFirst = 1, heapVerifyFullBudget
+	}
+	return func() {
+		heapVerifyAgainstFullWalk, heapVerifySampled, heapBoundSampled = previous, previousSampled, previousBound
+		heapBoundVerifyEvery, heapBoundVerifyFirst = previousEvery, previousFirst
+	}
 }

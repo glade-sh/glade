@@ -1,0 +1,1 @@
+for(String k:new List<String>{'Account','Contact','Opportunity','Case','Lead'}){for(Schema.SObjectField f:Schema.getGlobalDescribe().get(k).getDescribe().fields.getMap().values()){String s=f.getDescribe().getLabel();}}System.assert(false,'R2|'+R2Work.note);

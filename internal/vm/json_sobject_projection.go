@@ -132,7 +132,7 @@ func (vm *VM) markJSONQueryProjection(value *Value, paths []string, children []s
 	value.Fields[jsonSObjectQueryProjectionField] = projection
 }
 
-func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationship string, parentID storage.ID) {
+func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationship string, parentID storage.ID, userMode bool) {
 	_, definition, known := vm.sObjectDefinitionForRead(value.Type)
 	if !known || parentID == "" {
 		return
@@ -140,10 +140,14 @@ func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationshi
 	for _, relation := range definition.Relations {
 		name := relation.ChildRelationship
 		if name == "" {
-			name = derivedVMChildRelationshipName(definition)
+			name = derivedVMChildRelationshipName(definition, relation.Field)
 		}
 		if relation.Field == "" || !relationshipTargetsObject(relation, parentObject) || !vmRelationshipNameMatches(vm.Org.Namespace, name, relationship) {
 			continue
+		}
+		// A user-mode row without its lookup is one whose user cannot read it.
+		if _, _, held := objectFieldValue(*value, relation.Field); userMode && !held && !vm.currentUserFieldPermission(value.Type, relation.Field, "isAccessible") {
+			return
 		}
 		projection := value.Fields[jsonSObjectQueryProjectionField]
 		ordered := []string{relation.Field, "Id"}

@@ -1,0 +1,1 @@
+Plain Developer, December 2, 2026. Saved scalar partial insert with loaded defaults. Controls copied from 99d96d13d0 lookup_shape/historical-rules-controls.tsv.

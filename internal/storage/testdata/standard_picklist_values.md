@@ -36,6 +36,15 @@ it was observed after an explicit field grant and is not extracted from the
 describe export. This generic platform term contains no customer or package
 identifier. The observation makes no claim about other profiles or API versions.
 
+The allowlist also contains twelve `TimeSheetEntry.Category` values (`DriveTime`,
+`WorkTime`, `BreakTime`, `MealTime`, `MeetingTime`, `SpreadTime`, `IdleTime`,
+`MandatoryBreakTime`, `BetweenShifts`, `UnpaidVacation`, `OtherAuto` and
+`OtherManual`), independently observed through Apex tests at API 61.0 to 68.0 in
+a fresh Developer scratch org with no metadata of its own. The entries, labels
+and flags are in
+`internal/apextest/testdata/conformance/standard_catalog_additions/picklists.tsv`.
+These generic platform terms contain no customer or package identifier.
+
 Regenerate and verify from the pinned public catalog and the separately reviewed
 additions above:
 
@@ -44,4 +53,4 @@ python3 scripts/generate-standard-picklist-allowlist.py
 python3 scripts/generate-standard-picklist-allowlist.py --check
 ```
 
-The resulting unique allowlist contains 59,050 values.
+The resulting unique allowlist contains 59,052 values.

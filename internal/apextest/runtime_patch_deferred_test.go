@@ -115,6 +115,10 @@ func TestRuntimePatchDeferredRuntimeInputsIgnoreWritesThroughCloneOrg(t *testing
 			clone := cached.restored.CloneOrg()
 			fields := clone.Objects["Account"].Definition.Fields
 			field := fields["Name"]
+			// Every project of this process shares the definition. Put the field
+			// back, or a later test reads the edit.
+			original := field
+			t.Cleanup(func() { fields["Name"] = original })
 			tc.mutate(&field)
 			fields["Name"] = field
 			if got := tc.read(cached.restored.CloneOrg().Objects["Account"].Definition.Fields["Name"]); got != tc.value {

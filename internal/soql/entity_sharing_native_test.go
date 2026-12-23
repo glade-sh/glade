@@ -233,3 +233,34 @@ func TestVirtualEntityDefinitionStateMatchesFullView(t *testing.T) {
 		})
 	}
 }
+
+// A search on EntityDefinition reads the other objects and writes none of
+// them, so its view must not copy their records.
+func TestVirtualEntityDefinitionViewSharesOrdinaryRecords(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "Account")
+	account := org.Objects["Account"]
+	account.PutRecord("001000000000001", storage.Record{ID: "001000000000001", Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Kept")}})
+	org.Objects["Account"] = account
+	view := VirtualEntityDefinitionView(org)
+	if _, ok := view["EntityDefinition"].Records["Account"]; !ok {
+		t.Fatal("the view has no row for Account")
+	}
+	if _, ok := org.Objects["EntityDefinition"]; ok {
+		t.Error("the view added EntityDefinition to the caller's org")
+	}
+	if viewed := view["Account"]; reflect.ValueOf(viewed.Records).Pointer() != reflect.ValueOf(org.Objects["Account"].Records).Pointer() || !viewed.RecordsShared {
+		t.Error("the view copied the Account records")
+	}
+}
+
+func BenchmarkVirtualEntityDefinitionView(b *testing.B) {
+	org := storage.NewOrgState()
+	for _, edge := range storage.StandardChildRelationships() {
+		storage.EnsureStandardObject(&org, edge.Child)
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		VirtualEntityDefinitionView(org)
+	}
+}

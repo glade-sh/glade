@@ -1,0 +1,197 @@
+=== f1-fll FlArrA
+public class FlArrA {
+    public void go() {
+        Type t = Flow.Interview.NoSuchFlow[].class;
+    }
+}
+=== f1-fll FlArrB
+public class FlArrB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Type t = Flow.Interview.NoSuchFlow[].class;
+    }
+}
+=== f1-fll FlCastA
+public class FlCastA {
+    public void go() {
+        Object t = (Flow.Interview.NoSuchFlow) null;
+    }
+}
+=== f1-fll FlCastB
+public class FlCastB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Object t = (Flow.Interview.NoSuchFlow) null;
+    }
+}
+=== f1-fll FlInstA
+public class FlInstA {
+    public void go() {
+        Object p; Boolean t = p instanceof Flow.Interview.NoSuchFlow;
+    }
+}
+=== f1-fll FlInstB
+public class FlInstB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Object p; Boolean t = p instanceof Flow.Interview.NoSuchFlow;
+    }
+}
+=== f1-fll FlListA
+public class FlListA {
+    public void go() {
+        Type t = List<Flow.Interview.NoSuchFlow>.class;
+    }
+}
+=== f1-fll FlListB
+public class FlListB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Type t = List<Flow.Interview.NoSuchFlow>.class;
+    }
+}
+=== f1-fll FlListCallA
+public class FlListCallA {
+    public void go() {
+        String t = List<Flow.Interview.NoSuchFlow>.class.getName();
+    }
+}
+=== f1-fll FlListCallB
+public class FlListCallB {
+    public void go() {
+        NoSuchTypeZork z; 
+        String t = List<Flow.Interview.NoSuchFlow>.class.getName();
+    }
+}
+=== f1-fll FlListDeclA
+public class FlListDeclA {
+    public void go() {
+        List<Flow.Interview.NoSuchFlow> t;
+    }
+}
+=== f1-fll FlListDeclB
+public class FlListDeclB {
+    public void go() {
+        NoSuchTypeZork z; 
+        List<Flow.Interview.NoSuchFlow> t;
+    }
+}
+=== f1-fll FlListNewA
+public class FlListNewA {
+    public void go() {
+        Object t = new List<Flow.Interview.NoSuchFlow>();
+    }
+}
+=== f1-fll FlListNewB
+public class FlListNewB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Object t = new List<Flow.Interview.NoSuchFlow>();
+    }
+}
+=== f1-fll FlLitA
+public class FlLitA {
+    public void go() {
+        Type t = Flow.Interview.NoSuchFlow.class;
+    }
+}
+=== f1-fll FlLitB
+public class FlLitB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Type t = Flow.Interview.NoSuchFlow.class;
+    }
+}
+=== f1-fll FlMapA
+public class FlMapA {
+    public void go() {
+        Type t = Map<String, Flow.Interview.NoSuchFlow>.class;
+    }
+}
+=== f1-fll FlMapB
+public class FlMapB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Type t = Map<String, Flow.Interview.NoSuchFlow>.class;
+    }
+}
+=== f1-fll FlMapNestA
+public class FlMapNestA {
+    public void go() {
+        Type t = Map<String, List<Flow.Interview.NoSuchFlow>>.class;
+    }
+}
+=== f1-fll FlMapNestB
+public class FlMapNestB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Type t = Map<String, List<Flow.Interview.NoSuchFlow>>.class;
+    }
+}
+=== f1-fll FlOk
+public class FlOk { public Integer a; }
+=== f1-fll FlSetA
+public class FlSetA {
+    public void go() {
+        Type t = Set<Flow.Interview.NoSuchFlow>.class;
+    }
+}
+=== f1-fll FlSetB
+public class FlSetB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Type t = Set<Flow.Interview.NoSuchFlow>.class;
+    }
+}
+=== f1-fll FlStaticA
+public class FlStaticA {
+    public void go() {
+        Object t = Flow.Interview.NoSuchFlow.createInterview(null);
+    }
+}
+=== f1-fll FlStaticB
+public class FlStaticB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Object t = Flow.Interview.NoSuchFlow.createInterview(null);
+    }
+}
+=== f1-fll FlSubPlainA
+public class FlSubPlainA {
+    public void go() {
+        Object t = [SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account][0].Name;
+    }
+}
+=== f1-fll FlSubPlainB
+public class FlSubPlainB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Object t = [SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account][0].Name;
+    }
+}
+=== f1-fll FlTernSubA
+public class FlTernSubA {
+    public void go() {
+        Boolean q = true; Object t = q ? null : [SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account][0].Name;
+    }
+}
+=== f1-fll FlTernSubB
+public class FlTernSubB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Boolean q = true; Object t = q ? null : [SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account][0].Name;
+    }
+}
+=== f1-fll FlTernSubFldA
+public class FlTernSubFldA {
+    public void go() {
+        Boolean q = true; Object t = q ? null : [SELECT Id, (SELECT NoSuchField FROM Contacts) FROM Account][0].Name;
+    }
+}
+=== f1-fll FlTernSubFldB
+public class FlTernSubFldB {
+    public void go() {
+        NoSuchTypeZork z; 
+        Boolean q = true; Object t = q ? null : [SELECT Id, (SELECT NoSuchField FROM Contacts) FROM Account][0].Name;
+    }
+}

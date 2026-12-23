@@ -1,0 +1,38 @@
+Salesforce native run
+
+Captured: 2026-12-19T06:33:20Z to 06:34:48Z
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest method in a with sharing test class, run by the
+default administrator
+Org: scratch Developer org on the campaign Dev Hub, deleted after the run
+Mode: rename. Every class ran as a per-version copy, so at each API the test
+class, StdWriter and StdSharedWriter all had that API. The meta files here
+say 68.0; the replay gives every class the row's API, as the copies had.
+No flow and no trigger is deployed.
+
+Every cell runs inside System.runAs of a new, unsaved User with the Standard
+User profile, en_US locale and language. The probe inserts operating hours
+and a territory with IsActive unset, as the administrator. Every member
+omits ServiceResourceId. A typed row also writes TerritoryType 'Unknown',
+Latitude 95 and Longitude 0; a plain row writes no other field. Each cell is
+label:index=DmlType/fields, or Type/message with spaces as underscores for a
+non-DML exception. The probes assert the value Glade gave before this
+capture. The org disagreed, so the Actual text is the native result.
+
+  writertyped / writerplain  insert in StdWriter, a without sharing
+                             non-test class
+  testtyped                  insert in the with sharing test class
+  sharedtyped                insert in StdSharedWriter, a with sharing
+                             non-test class
+
+StdMemberLow, API 62.0 (org.tsv:2): every typed cell gives TerritoryType and
+the plain cell gives INVALID_FIELD on ServiceTerritoryId.
+
+StdMemberHigh, APIs 67.0 and 68.0 (org.tsv:3-4): every cell throws
+System.TypeException "DML operation INSERT not allowed on
+ServiceTerritoryMember". These rows show the insert denial without a flow;
+the earlier saved_territory_member_route_matrix rows show the same exception
+type with the flow deployed. They do not show the Standard User's describe
+permissions on the object.
+
+No row covers other APIs or another non-administrator profile.

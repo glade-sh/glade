@@ -404,7 +404,7 @@ func qualifyMetadataRelationshipName(org OrgState, definition ObjectDefinition, 
 	}
 	targetsField := false
 	for _, target := range field.ReferenceTo {
-		if strings.EqualFold(target, "FieldDefinition") {
+		if strings.EqualFold(target, "FieldDefinition") || strings.EqualFold(target, "EntityParticle") {
 			targetsField = true
 		}
 	}
@@ -447,7 +447,7 @@ func qualifyMetadataRelationshipName(org OrgState, definition ObjectDefinition, 
 
 func fieldReferencesEntityDefinition(field Field) bool {
 	for _, target := range field.ReferenceTo {
-		if strings.EqualFold(target, "EntityDefinition") || strings.EqualFold(target, "FieldDefinition") {
+		if strings.EqualFold(target, "EntityDefinition") || strings.EqualFold(target, "FieldDefinition") || strings.EqualFold(target, "EntityParticle") {
 			return true
 		}
 	}

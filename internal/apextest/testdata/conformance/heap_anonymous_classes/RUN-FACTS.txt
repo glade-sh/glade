@@ -1,0 +1,11 @@
+captures (number used in the capture column, then the run):
+  1: started 2026-12-22T14:54:38Z, finished 2026-12-22T14:56:52Z
+  2: started 2026-12-22T15:45:58Z, finished 2026-12-22T15:49:05Z
+  3: started 2026-12-22T15:50:39Z, finished 2026-12-22T15:52:22Z
+apis: 50.0 62.0 66.0 67.0 68.0
+routes: anonymous
+hub: campaign Dev Hub (scratch orgs, 1 day, deleted after the run)
+script: capture-v7, rename mode (each class deployed as one copy per API version, class ApiVersion as listed; the body calls that copy)
+bodies.tsv: the anonymous Apex of each case.
+outcome: the readings the body or the class it calls puts in its assertion message.
+startup: the size an empty test method reads in that org; captures 1 and 2 ran in orgs that start 816 higher.

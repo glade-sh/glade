@@ -1,0 +1,25 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+request_scalar_statement	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	65.0	n/a	n/a
+request_scalar_statement	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	66.0	n/a	n/a
+request_scalar_statement	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	67.0	n/a	n/a
+request_scalar_statement	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	68.0	n/a	n/a
+request_partial_linked	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	65.0	n/a	n/a
+request_partial_linked	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	66.0	n/a	n/a
+request_partial_linked	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	67.0	n/a	n/a
+request_partial_linked	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	68.0	n/a	n/a
+request_default_scalar	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	65.0	n/a	n/a
+request_default_scalar	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	66.0	n/a	n/a
+request_default_scalar	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	67.0	n/a	n/a
+request_default_scalar	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.DmlException:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	68.0	n/a	n/a
+request_partial_list	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	65.0	n/a	n/a
+request_partial_list	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	66.0	n/a	n/a
+request_partial_list	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	67.0	n/a	n/a
+request_partial_list	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	68.0	n/a	n/a
+request_blank_partial	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	65.0	n/a	n/a
+request_blank_partial	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	66.0	n/a	n/a
+request_blank_partial	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	67.0	n/a	n/a
+request_blank_partial	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:INVALID_FIELD_FOR_INSERT_UPDATE, Actual: assigned:inserted	68.0	n/a	n/a
+request_dynamic_get	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.SObjectException, Actual: assigned:equal	65.0	n/a	n/a
+request_dynamic_get	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.SObjectException, Actual: assigned:equal	66.0	n/a	n/a
+request_dynamic_get	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.SObjectException, Actual: assigned:equal	67.0	n/a	n/a
+request_dynamic_get	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: assigned:System.SObjectException, Actual: assigned:equal	68.0	n/a	n/a

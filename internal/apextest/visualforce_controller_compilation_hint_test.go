@@ -7,6 +7,8 @@ import (
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/visualforce"
 )
 
 func writeVisualforceControllerHintProject(t *testing.T, controllerBody string) string {
@@ -95,5 +97,42 @@ func TestVisualforceControllerCompilationHintSkipsCompileGateSubset(t *testing.T
 	}
 	if hint != nil {
 		t.Fatal("a compile-gate subset index was offered as the controller compilation")
+	}
+}
+
+// A project with an invalid class runs its other classes as a subset. The
+// first check already analyzed the complete project, so page registration for
+// the subset needs no compilation of its own.
+func TestCompileGateRerunReusesTheControllerCompilation(t *testing.T) {
+	root := writeVisualforceControllerHintProject(t, hintRejectedExtension)
+	writeFile(t, filepath.Join(root, "force-app/main/default/pages/Plain.page"), `<apex:page/>`)
+	writeFile(t, filepath.Join(root, "force-app/main/default/pages/Plain.page-meta.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<ApexPage xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>62.0</apiVersion><label>Plain</label></ApexPage>`)
+	writeFile(t, filepath.Join(root, "force-app/main/default/classes/PlainPageTest.cls"), `@IsTest private class PlainPageTest {
+  @IsTest static void opens() { System.assert(Page.Plain.getUrl().containsIgnoreCase('plain')); }
+}`)
+	writeFile(t, filepath.Join(root, "force-app/main/default/classes/PlainPageTest.cls-meta.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>62.0</apiVersion><status>Active</status></ApexClass>`)
+	index := loadTestIndex(t, root)
+	before := visualforce.ControllerProjectCompiles()
+	run := Run(index, Options{NoDiskCache: true})
+	if len(run.ExcludedClasses) != 1 {
+		t.Fatalf("excluded classes = %+v, want the extension", run.ExcludedClasses)
+	}
+	passed := 0
+	for _, suite := range run.Suites {
+		for _, c := range suite.Cases {
+			if c.Status == testreport.StatusPass {
+				passed++
+			} else {
+				t.Errorf("%s.%s: %s %+v", c.ClassName, c.MethodName, c.Status, c.Problem)
+			}
+		}
+	}
+	if passed != 1 {
+		t.Errorf("%d tests passed, want 1", passed)
+	}
+	if compiles := visualforce.ControllerProjectCompiles() - before; compiles != 0 {
+		t.Errorf("page registration compiled the project %d times, want the first check reused", compiles)
 	}
 }

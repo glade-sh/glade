@@ -50,6 +50,7 @@ func installAnonymousLocalMethods(model *semaTypeMemberView, typ typesys.TypeSym
 		model.current = map[string]typeMembers{}
 	}
 	model.current[model.canonicalName(typ.Name)] = members
+	model.answers = nil
 	model.changedHydration()
 	return diagnostics
 }
@@ -150,6 +151,7 @@ func anonymousLocalMethodNativeDiagnostics(diagnostics []diagnostic.Diagnostic, 
 		if diagnostics[i].Code == "GLADESEMA019" && strings.HasSuffix(diagnostics[i].Message, "on all paths") {
 			diagnostics[i].NativeMessage = "Missing return statement required return type: " + local.ReturnType
 			diagnostics[i].Range = semaRange(source, local.NamePos, local.NamePos+len(local.Name))
+			diagnostics[i].NativePosition = nil
 		}
 	}
 	return diagnostics

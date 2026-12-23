@@ -18,6 +18,7 @@ func (vm *VM) lookupFieldForReceiver(typeName, fieldName string, preferDependenc
 			if vm.coverage != nil {
 				vm.coverProperty(field, runtimeClassName(class))
 			}
+			field.StorageName = ownFieldSlot(runtimeClassName(class), field.StorageName)
 			return field, runtimeClassName(class), true
 		}
 		typeName = vm.resolvedSuperClassName(class)
@@ -31,6 +32,7 @@ func (vm *VM) lookupReceiverField(typeName, fieldName string) (Field, string, bo
 				if vm.coverage != nil {
 					vm.coverProperty(field, runtimeClassName(class))
 				}
+				field.StorageName = ownFieldSlot(runtimeClassName(class), field.StorageName)
 				return field, runtimeClassName(class), true
 			}
 		}

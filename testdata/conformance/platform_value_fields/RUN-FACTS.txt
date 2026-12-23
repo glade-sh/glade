@@ -1,0 +1,11 @@
+Native Salesforce deploy diagnostics, captured 2026-12-21 on campaign scratch orgs.
+Each capture deploys its classes together (one deployment per API, every class
+at that API) and keeps every componentFailures row.
+APIs: 50.0 to 68.0, one deployment each. The rows are identical at all 19, so
+rows.tsv lists them once.
+classes.txt: "=== <capture> <class>" and the class source.
+rows.tsv: class, line, column, how many times the row repeats, problem text.
+A class without a row compiled without an error of its own.
+Synthetic code only; no org ids or usernames.
+Subject: members of platform value types: "Name" and the properties the getters
+suggest, read, written, in a path, and through each kind of receiver.

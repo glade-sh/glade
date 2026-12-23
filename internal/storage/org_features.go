@@ -19,7 +19,10 @@ func (o *OrgState) HasFeature(feature string) bool {
 // HasDeveloperOrdersShape checks the effective org as well as the project
 // declaration. A loaded org may have acquired additional capabilities.
 func (o *OrgState) HasDeveloperOrdersShape() bool {
-	return o.HasFeature(project.DeveloperOrdersShape) && len(o.Features) == 2 && o.HasFeature(project.StandardFieldEditionDeveloper)
+	if !o.HasFeature(project.DeveloperOrdersShape) || !o.HasFeature(project.StandardFieldEditionDeveloper) {
+		return false
+	}
+	return len(o.Features) == 2 || len(o.Features) == 3 && o.HasFeature("OrdersEnabled")
 }
 
 func (o *OrgState) setFeatureProfile(features []string) {

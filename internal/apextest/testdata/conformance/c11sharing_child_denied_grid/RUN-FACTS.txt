@@ -1,0 +1,88 @@
+capture: oracle fast grid 2026-11-25 (native side of complete.jsonl), denied child lookup probes
+rows: 76
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: istest
+classes: C11Q3R62C1, C11Q3R67C1 (methods childProjection, positiveChildProjection)
+hub: campaign Dev Hub (scratch org)
+mode: live
+source: ../c11sharing_child_denied/project (byte-identical to the probe packet); each class ran with its apiVersion set to the row's api
+probe contract: each method catches the exception of a WITH USER_MODE Database.query 'SELECT Id,(SELECT Id,Name FROM OwnedChildren__r) FROM DootSecQ3B1031__c WHERE Id=:pid', inside System.runAs of a Minimum Access - Salesforce user whose permission set reads both objects and child Name but not the child lookup Parent__c, and fails a final assert with a CAPTURE payload; the result column is the payload's status, stage and exception (getTypeName, getMessage, getInaccessibleFields)
+test_status: the native method status (every row fails by design at the CAPTURE assert)
+scrub: profile, user and org ids dropped; only status, stage and exception kept
+row map (org.tsv line, grid key probe|api, complete.jsonl line):
+  org.tsv:2	remaining-466fe80389c1c0ee1fb76db6|50.0	complete.jsonl:114153
+  org.tsv:3	remaining-466fe80389c1c0ee1fb76db6|51.0	complete.jsonl:114154
+  org.tsv:4	remaining-466fe80389c1c0ee1fb76db6|52.0	complete.jsonl:114155
+  org.tsv:5	remaining-466fe80389c1c0ee1fb76db6|53.0	complete.jsonl:114156
+  org.tsv:6	remaining-466fe80389c1c0ee1fb76db6|54.0	complete.jsonl:114157
+  org.tsv:7	remaining-466fe80389c1c0ee1fb76db6|55.0	complete.jsonl:114158
+  org.tsv:8	remaining-466fe80389c1c0ee1fb76db6|56.0	complete.jsonl:114159
+  org.tsv:9	remaining-466fe80389c1c0ee1fb76db6|57.0	complete.jsonl:114160
+  org.tsv:10	remaining-466fe80389c1c0ee1fb76db6|58.0	complete.jsonl:114161
+  org.tsv:11	remaining-466fe80389c1c0ee1fb76db6|59.0	complete.jsonl:114162
+  org.tsv:12	remaining-466fe80389c1c0ee1fb76db6|60.0	complete.jsonl:114163
+  org.tsv:13	remaining-466fe80389c1c0ee1fb76db6|61.0	complete.jsonl:114164
+  org.tsv:14	remaining-466fe80389c1c0ee1fb76db6|62.0	complete.jsonl:114165
+  org.tsv:15	remaining-466fe80389c1c0ee1fb76db6|63.0	complete.jsonl:114166
+  org.tsv:16	remaining-466fe80389c1c0ee1fb76db6|64.0	complete.jsonl:114167
+  org.tsv:17	remaining-466fe80389c1c0ee1fb76db6|65.0	complete.jsonl:114168
+  org.tsv:18	remaining-466fe80389c1c0ee1fb76db6|66.0	complete.jsonl:114169
+  org.tsv:19	remaining-466fe80389c1c0ee1fb76db6|67.0	complete.jsonl:114170
+  org.tsv:20	remaining-466fe80389c1c0ee1fb76db6|68.0	complete.jsonl:114171
+  org.tsv:21	remaining-31069a0e9f4114e4220cd366|50.0	complete.jsonl:108605
+  org.tsv:22	remaining-31069a0e9f4114e4220cd366|51.0	complete.jsonl:108606
+  org.tsv:23	remaining-31069a0e9f4114e4220cd366|52.0	complete.jsonl:108607
+  org.tsv:24	remaining-31069a0e9f4114e4220cd366|53.0	complete.jsonl:108608
+  org.tsv:25	remaining-31069a0e9f4114e4220cd366|54.0	complete.jsonl:108609
+  org.tsv:26	remaining-31069a0e9f4114e4220cd366|55.0	complete.jsonl:108610
+  org.tsv:27	remaining-31069a0e9f4114e4220cd366|56.0	complete.jsonl:108611
+  org.tsv:28	remaining-31069a0e9f4114e4220cd366|57.0	complete.jsonl:108612
+  org.tsv:29	remaining-31069a0e9f4114e4220cd366|58.0	complete.jsonl:108613
+  org.tsv:30	remaining-31069a0e9f4114e4220cd366|59.0	complete.jsonl:108614
+  org.tsv:31	remaining-31069a0e9f4114e4220cd366|60.0	complete.jsonl:108615
+  org.tsv:32	remaining-31069a0e9f4114e4220cd366|61.0	complete.jsonl:108616
+  org.tsv:33	remaining-31069a0e9f4114e4220cd366|62.0	complete.jsonl:108617
+  org.tsv:34	remaining-31069a0e9f4114e4220cd366|63.0	complete.jsonl:108618
+  org.tsv:35	remaining-31069a0e9f4114e4220cd366|64.0	complete.jsonl:108619
+  org.tsv:36	remaining-31069a0e9f4114e4220cd366|65.0	complete.jsonl:108620
+  org.tsv:37	remaining-31069a0e9f4114e4220cd366|66.0	complete.jsonl:108621
+  org.tsv:38	remaining-31069a0e9f4114e4220cd366|67.0	complete.jsonl:108622
+  org.tsv:39	remaining-31069a0e9f4114e4220cd366|68.0	complete.jsonl:108623
+  org.tsv:40	remaining-02667907992af5f4a58a32b1|50.0	complete.jsonl:97167
+  org.tsv:41	remaining-02667907992af5f4a58a32b1|51.0	complete.jsonl:97168
+  org.tsv:42	remaining-02667907992af5f4a58a32b1|52.0	complete.jsonl:97169
+  org.tsv:43	remaining-02667907992af5f4a58a32b1|53.0	complete.jsonl:97170
+  org.tsv:44	remaining-02667907992af5f4a58a32b1|54.0	complete.jsonl:97171
+  org.tsv:45	remaining-02667907992af5f4a58a32b1|55.0	complete.jsonl:97172
+  org.tsv:46	remaining-02667907992af5f4a58a32b1|56.0	complete.jsonl:97173
+  org.tsv:47	remaining-02667907992af5f4a58a32b1|57.0	complete.jsonl:97174
+  org.tsv:48	remaining-02667907992af5f4a58a32b1|58.0	complete.jsonl:97175
+  org.tsv:49	remaining-02667907992af5f4a58a32b1|59.0	complete.jsonl:97176
+  org.tsv:50	remaining-02667907992af5f4a58a32b1|60.0	complete.jsonl:97177
+  org.tsv:51	remaining-02667907992af5f4a58a32b1|61.0	complete.jsonl:97178
+  org.tsv:52	remaining-02667907992af5f4a58a32b1|62.0	complete.jsonl:97179
+  org.tsv:53	remaining-02667907992af5f4a58a32b1|63.0	complete.jsonl:97180
+  org.tsv:54	remaining-02667907992af5f4a58a32b1|64.0	complete.jsonl:97181
+  org.tsv:55	remaining-02667907992af5f4a58a32b1|65.0	complete.jsonl:97182
+  org.tsv:56	remaining-02667907992af5f4a58a32b1|66.0	complete.jsonl:97183
+  org.tsv:57	remaining-02667907992af5f4a58a32b1|67.0	complete.jsonl:97184
+  org.tsv:58	remaining-02667907992af5f4a58a32b1|68.0	complete.jsonl:97185
+  org.tsv:59	remaining-b25648035e08ca64ff6f3faa|50.0	complete.jsonl:140050
+  org.tsv:60	remaining-b25648035e08ca64ff6f3faa|51.0	complete.jsonl:140051
+  org.tsv:61	remaining-b25648035e08ca64ff6f3faa|52.0	complete.jsonl:140052
+  org.tsv:62	remaining-b25648035e08ca64ff6f3faa|53.0	complete.jsonl:140053
+  org.tsv:63	remaining-b25648035e08ca64ff6f3faa|54.0	complete.jsonl:140054
+  org.tsv:64	remaining-b25648035e08ca64ff6f3faa|55.0	complete.jsonl:140055
+  org.tsv:65	remaining-b25648035e08ca64ff6f3faa|56.0	complete.jsonl:140056
+  org.tsv:66	remaining-b25648035e08ca64ff6f3faa|57.0	complete.jsonl:140057
+  org.tsv:67	remaining-b25648035e08ca64ff6f3faa|58.0	complete.jsonl:140058
+  org.tsv:68	remaining-b25648035e08ca64ff6f3faa|59.0	complete.jsonl:140059
+  org.tsv:69	remaining-b25648035e08ca64ff6f3faa|60.0	complete.jsonl:140060
+  org.tsv:70	remaining-b25648035e08ca64ff6f3faa|61.0	complete.jsonl:140061
+  org.tsv:71	remaining-b25648035e08ca64ff6f3faa|62.0	complete.jsonl:140062
+  org.tsv:72	remaining-b25648035e08ca64ff6f3faa|63.0	complete.jsonl:140063
+  org.tsv:73	remaining-b25648035e08ca64ff6f3faa|64.0	complete.jsonl:140064
+  org.tsv:74	remaining-b25648035e08ca64ff6f3faa|65.0	complete.jsonl:140065
+  org.tsv:75	remaining-b25648035e08ca64ff6f3faa|66.0	complete.jsonl:140066
+  org.tsv:76	remaining-b25648035e08ca64ff6f3faa|67.0	complete.jsonl:140067
+  org.tsv:77	remaining-b25648035e08ca64ff6f3faa|68.0	complete.jsonl:140068

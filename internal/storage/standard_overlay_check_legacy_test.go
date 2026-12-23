@@ -146,6 +146,9 @@ func legacyStandardStubReferenceFieldsNeedRepair(definition ObjectDefinition, fe
 			continue
 		}
 		for _, target := range captured.ReferenceTo {
+			if capturedReferenceHasTargets(definition.APIName, captured.Name) {
+				break
+			}
 			found := false
 			for _, existingTarget := range field.ReferenceTo {
 				if strings.EqualFold(existingTarget, target) {

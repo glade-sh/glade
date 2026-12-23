@@ -1,0 +1,13 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ITR_DepthTwoFinal	45.0	istest	false	false	ItrDepthTwoFinalTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITR_DepthTwoFinal	58.0	istest	false	false	ItrDepthTwoFinalTest: Inner types are not allowed to have inner types	58.0	n/a	n/a
+ITR_DepthTwoFinal	68.0	istest	false	false	ItrDepthTwoFinalTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITR_DepthTwoSharing	45.0	istest	false	false	ItrDepthTwoSharingTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITR_DepthTwoSharing	58.0	istest	false	false	ItrDepthTwoSharingTest: Inner types are not allowed to have inner types	58.0	n/a	n/a
+ITR_DepthTwoSharing	68.0	istest	false	false	ItrDepthTwoSharingTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITR_DeepSharing	45.0	istest	false	false	ItrDeepSharingTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITR_DeepSharing	58.0	istest	false	false	ItrDeepSharingTest: Inner types are not allowed to have inner types	58.0	n/a	n/a
+ITR_DeepSharing	68.0	istest	false	false	ItrDeepSharingTest: Inner types are not allowed to have inner types	68.0	n/a	n/a
+ITR_DeepMoreMods	45.0	istest	false	false	ItrDeepMoreModsTest: Inner types are not allowed to have inner types	45.0	n/a	n/a
+ITR_DeepMoreMods	58.0	istest	false	false	ItrDeepMoreModsTest: Inner types are not allowed to have inner types	58.0	n/a	n/a
+ITR_DeepMoreMods	68.0	istest	false	false	ItrDeepMoreModsTest: Inner types are not allowed to have inner types	68.0	n/a	n/a

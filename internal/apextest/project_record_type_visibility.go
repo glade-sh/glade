@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -21,6 +22,9 @@ func ApplyScratchRecordTypeVisibility(p *project.Project, features []string, def
 		if slices.ContainsFunc(features, func(feature string) bool { return strings.EqualFold(feature, "PersonAccounts") }) {
 			return
 		}
+	} else if strings.EqualFold(definition.APIName, "BusinessLicenseApplication") {
+		applyScratchUngrantedBusinessLicenseRecordTypes(p, features, definition)
+		return
 	} else if !strings.EqualFold(definition.APIName, "PersonAccount") && !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") {
 		return
 	}
@@ -34,6 +38,38 @@ func ApplyScratchRecordTypeVisibility(p *project.Project, features []string, def
 			recordType.Unavailable = true
 		}
 	}
+}
+
+// applyScratchUngrantedBusinessLicenseRecordTypes: of the other standard
+// objects only BusinessLicenseApplication is captured
+// (standard_recordtype_routes, standard_recordtype_unassigned): in a Developer
+// scratch definition with the RecordTypes feature and no deployed profile, a
+// deployed record type that no assigned permission set grants is not the
+// running user's. Setup marks those record types (dml.ScratchUngrantedRecordTypesKey)
+// so that only the captured APIs see them as unavailable. Any other shape
+// keeps the baseline.
+func applyScratchUngrantedBusinessLicenseRecordTypes(p *project.Project, features []string, definition *storage.ObjectDefinition) {
+	if len(p.ProfileFiles) > 0 || !slices.ContainsFunc(features, func(feature string) bool { return strings.EqualFold(feature, "RecordTypes") }) {
+		return
+	}
+	var marked []string
+	for i := range definition.RecordTypes {
+		recordType := &definition.RecordTypes[i]
+		if recordType.Default || strings.EqualFold(recordType.DeveloperName, "Master") {
+			continue
+		}
+		recordType.Unavailable = true
+		marked = append(marked, recordType.DeveloperName)
+	}
+	if len(marked) == 0 {
+		return
+	}
+	metadata := make(map[string]string, len(definition.Metadata)+1)
+	for key, value := range definition.Metadata {
+		metadata[key] = value
+	}
+	metadata[dml.ScratchUngrantedRecordTypesKey] = strings.Join(marked, " ")
+	definition.Metadata = metadata
 }
 
 // Keep the pre-grant baseline for profiles that do not declare a mapping.

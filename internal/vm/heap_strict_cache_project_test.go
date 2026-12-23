@@ -65,7 +65,7 @@ func TestStrictHeapPricedChecksProjectRoutes(t *testing.T) {
 					if heapCap != 0 {
 						minPriced = 400
 					}
-					if priced < minPriced {
+					if priced < minPriced && !vm.HeapBoundSkipsForTest() {
 						t.Fatalf("priced %d checks, want at least %d", priced, minPriced)
 					}
 					if heapCap != 0 && !strings.Contains(want.err, "Too many heapSize: ") {
@@ -76,6 +76,10 @@ func TestStrictHeapPricedChecksProjectRoutes(t *testing.T) {
 					}
 					if !reflect.DeepEqual(got, want) {
 						t.Fatalf("priced outcome differs from full walk:\n got  %+v\n want %+v", got, want)
+					}
+					vm.SkipHeapChecksForTest(func() { got, _ = run(false) })
+					if !reflect.DeepEqual(got, want) {
+						t.Fatalf("outcome with skipped checks differs from full walk:\n got  %+v\n want %+v", got, want)
 					}
 				})
 			}

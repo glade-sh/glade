@@ -1,0 +1,13 @@
+id	route	API	minimal synthetic Apex description	what it decides
+typeof-string	saved test	50-68	For both captured Task projections bind a String local containing the Task Id.	Record outer and nested populated member order.
+typeof-record	saved test	50-68	For both captured Task projections bind the Task SObject.	Record outer and nested populated member order.
+typeof-literal	saved test	50-68	Use a quoted Task Id in the system Phone projection.	Compare literal and bound projection order.
+typeof-helper	saved test	50-68	Move each Task query and Id local into an ordinary helper on the entry class or a separate test utility. Vary utility API independently over 50-68.	Which frame and version govern the two orders?
+typeof-scalar	saved test	50-68	Assign the system Phone projection to a single Task and inspect its populated map.	Does the scalar form preserve member order?
+typeof-overload	saved test	50-68	Run the Phone query with AccessLevel.SYSTEM_MODE and separately queryWithBinds using an Id map.	Compare order with the one-argument query and report unsupported versions.
+typeof-alias	saved test	50-68	Add a Task root alias to the Phone query and qualify the Id predicate.	Does alias resolution preserve member order?
+typeof-default	saved test	50-66	Omit WITH SYSTEM_MODE from the Phone query.	Compare default and explicit mode ordering.
+typeof-fallback	saved test	50-68	Use ELSE Id with the Account Phone branch selected.	Does a different unused fallback preserve member order?
+typeof-fax	saved test	50-68	Populate and select Account.Fax in place of Phone.	Does the other Phone display field precede the nested Id?
+typeof-modified	saved test	50-68	Add FORMAT(LastModifiedDate) between Id and TYPEOF.	Does this DateTime expression preserve member order?
+typeof-timezone	saved test	50-68	Add FORMAT(convertTimezone(CreatedDate)) between Id and TYPEOF.	Does the nested expression preserve member order?

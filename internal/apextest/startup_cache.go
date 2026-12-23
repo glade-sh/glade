@@ -20,7 +20,7 @@ var disableDiskCache atomic.Bool
 
 // This version identifies the compiled Apex runtime stored in the startup cache.
 // Change it when a cached runtime can no longer be reused safely.
-const testRuntimeCacheABI = "apextest-runtime-v72"
+const testRuntimeCacheABI = "apextest-runtime-v73"
 
 // TestRuntimeCacheABI is the runtime version used by the test runner and cache status.
 const TestRuntimeCacheABI = testRuntimeCacheABI
@@ -189,11 +189,18 @@ func persistDiskRuntime(index typesys.Index, digests *typesys.SourceDigestSet, k
 	if err != nil {
 		return
 	}
-	persistDiskRuntimeWithValidatedInput(index, key, org, entry, input)
+	persistDiskRuntimeWithValidatedInput(index, key, org, entry, input, false)
 }
 
-func persistDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheKey, org storage.OrgState, entry runtimeCacheEntry, input *startupcache.ValidatedInput) {
-	if !diskCacheEnabled() || entry.pageRegistry.retained {
+// persistable reports whether a later run can start from the saved entry. The
+// file has no place for a trigger that did not compile: a run restored from it
+// would pass tests that fail for that trigger here.
+func (entry runtimeCacheEntry) persistable() bool {
+	return !entry.pageRegistry.retained && len(entry.TriggerErrors) == 0
+}
+
+func persistDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheKey, org storage.OrgState, entry runtimeCacheEntry, input *startupcache.ValidatedInput, deferWrite bool) {
+	if !diskCacheEnabled() || !entry.persistable() {
 		return
 	}
 	root := strings.TrimSpace(index.Project.Root)
@@ -202,6 +209,10 @@ func persistDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheK
 	}
 	canonicalRoot, err := filepath.Abs(root)
 	if err != nil || input == nil || filepath.Clean(canonicalRoot) != input.ProjectRoot() {
+		return
+	}
+	runtimeKey := diskRuntimeCacheKey(index, key, input)
+	if deferWrite && !startupcache.MissedBefore(canonicalRoot, startupcache.SubdirTest, runtimeKey) {
 		return
 	}
 	cacheEntry, err := startupcache.NewEntryWithValidatedInput(input, org, startupcache.CompiledRuntime{
@@ -216,7 +227,7 @@ func persistDiskRuntimeWithValidatedInput(index typesys.Index, key runtimeCacheK
 		return
 	}
 	cacheEntry.RuntimeABI = testRuntimeCacheABI
-	cacheEntry.RuntimeKey = diskRuntimeCacheKey(index, key, input)
+	cacheEntry.RuntimeKey = runtimeKey
 	_ = startupcache.Write(&cacheEntry, startupcache.SubdirTest)
 }
 
@@ -228,11 +239,11 @@ func persistDiskRuntimeWithPerf(index typesys.Index, digests *typesys.SourceDige
 	if err != nil {
 		return
 	}
-	persistDiskRuntimeWithPerfValidatedInput(index, key, org, entry, input, counters)
+	persistDiskRuntimeWithPerfValidatedInput(index, key, org, entry, input, counters, false)
 }
 
-func persistDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCacheKey, org storage.OrgState, entry runtimeCacheEntry, input *startupcache.ValidatedInput, counters *runPerfCounters) {
-	if !diskCacheEnabled() || entry.pageRegistry.retained {
+func persistDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCacheKey, org storage.OrgState, entry runtimeCacheEntry, input *startupcache.ValidatedInput, counters *runPerfCounters, deferWrite bool) {
+	if !diskCacheEnabled() || !entry.persistable() {
 		return
 	}
 	root := strings.TrimSpace(index.Project.Root)
@@ -241,6 +252,10 @@ func persistDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCa
 	}
 	canonicalRoot, err := filepath.Abs(root)
 	if err != nil || input == nil || filepath.Clean(canonicalRoot) != input.ProjectRoot() {
+		return
+	}
+	runtimeKey := diskRuntimeCacheKey(index, key, input)
+	if deferWrite && !startupcache.MissedBefore(canonicalRoot, startupcache.SubdirTest, runtimeKey) {
 		return
 	}
 	cacheEntry, err := startupcache.NewEntryWithValidatedInput(input, org, startupcache.CompiledRuntime{
@@ -255,7 +270,7 @@ func persistDiskRuntimeWithPerfValidatedInput(index typesys.Index, key runtimeCa
 		return
 	}
 	cacheEntry.RuntimeABI = testRuntimeCacheABI
-	cacheEntry.RuntimeKey = diskRuntimeCacheKey(index, key, input)
+	cacheEntry.RuntimeKey = runtimeKey
 	stats, _ := startupcache.WriteWithStats(&cacheEntry, startupcache.SubdirTest)
 	counters.phases.cacheEncodeNS.Add(stats.EncodeNS)
 }

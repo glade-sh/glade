@@ -30,6 +30,11 @@ var savedHeapSweepBaselines = [...]int{
 	largerSavedHeapBaseline, // g2p_heap_setup_stages/org.tsv:437
 	largerSavedHeapBaseline, // g2p_heap_setup_stages/org.tsv:855
 	largerSavedHeapBaseline, // g2p_heap_setup_stages/org.tsv:1273
+	0,                       // g2p_heap_setup_stages/org.tsv:1691
+	largerSavedHeapBaseline, // g2p_heap_setup_stages/org.tsv:2109
+	0,                       // g2p_heap_setup_stages/org.tsv:2527,2939-2940
+	0,                       // g2p_heap_setup_stages/org.tsv:2947,3359-3360
+	largerSavedHeapBaseline, // g2p_heap_setup_stages/org.tsv:3403,3815-3816
 }
 
 func TestUnsampledClassHeapBoundaryNative(t *testing.T) {
@@ -165,24 +170,6 @@ func replayClassHeapBoundary(t *testing.T, dir, variant string, totalRows int) {
 	if len(rows) != totalRows {
 		t.Fatalf("expected %d unsampled boundary cases, found %d", totalRows, len(rows))
 	}
-	// The One variant reuses the same generated classes in both captures.
-	// A repeat can therefore establish variation for an otherwise identical
-	// invocation. Ext has different source and payloads.
-	peers := map[[5]string]map[string]string{}
-	if variant == "One" {
-		otherDir := classHeapBoundaryOriginal
-		if dir == classHeapBoundaryOriginal {
-			otherDir = classHeapBoundaryRepeat
-		}
-		for i, row := range readNativeTSV(t, filepath.Join(otherDir, "org.tsv")) {
-			if otherDir == classHeapBoundaryRepeat && i >= historicalHeapRepeats {
-				break
-			}
-			if row["variant"] == "" || row["variant"] == "One" {
-				peers[classHeapBoundaryInput(row)] = row
-			}
-		}
-	}
 	for major := 50; major <= 68; major++ {
 		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
@@ -237,9 +224,10 @@ func replayClassHeapBoundary(t *testing.T, dir, variant string, totalRows int) {
 						t.Fatalf("line %d differs from the deployed input at line %d", line+2, lines[j]+2)
 					}
 					c, ok := remaining[r["method"]]
-					// Only the two historical captures share alternative observations.
-					historical := dir == classHeapBoundaryOriginal || line < historicalHeapRepeats
-					if !ok || !(matchesClassHeapBoundary(c, r) || historical && matchesClassHeapBoundary(c, peers[input])) {
+					// Require the outcome and stack for this startup. At 990 bytes,
+					// API 68 c02–c05 fault at the field read and c06–c07 pass
+					// (g2p_heap_class_boundary/org.tsv:331–341).
+					if !ok || !matchesClassHeapBoundary(c, r) {
 						t.Errorf("line %d %s: expected native %s %q %q, got %s %+v", line+2, r["method"], r["outcome"], r["exception_message"], r["stack_trace"], c.Status, c.Problem)
 					}
 					delete(remaining, r["method"])

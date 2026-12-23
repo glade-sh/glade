@@ -1,0 +1,1 @@
+List<Contact> r=new List<Contact>();for(Integer i=0;i<200;i++)r.add(new Contact(LastName='r'+i));Integer b=Limits.getCpuTime();insert r;R2Work.note='from='+b;System.assert(false,'CPU='+Limits.getCpuTime()+' HEAP='+Limits.getHeapSize()+' LOG='+R2Work.note);

@@ -1,0 +1,30 @@
+SOQL for-loop field denial with a bind (synthetic capture)
+
+One fresh Developer edition scratch org (features PublicSectorAccess and
+RecordTypes, as in project/config/project-scratch-def.json). The request
+deployed the custom object TvLog__c with two Text fields and no permission set.
+Nothing granted the running System Administrator field access to Phase__c or
+Note__c. Each class ran as a per-version copy whose ApexClass.ApiVersion the
+org reported (class_api column). The committed class metadata holds 62.0 as
+a placeholder that the test rewrites to the row's API.
+
+loop_probe runs every method of TvLoopProbeTest. The outcome column lists each
+method as name=Pass or name=Fail <type>: <message>. The probes catch the
+exception and report getTypeName, getMessage and, for QueryException,
+getInaccessibleFields. loopUncaught lets the exception escape.
+anon_loop_bind runs the for-loop at the top level of Execute Anonymous; it did
+not compile at any API (compiled=false is the observation, not a probe defect).
+anon_helper_loop_bind calls TvLoop.loopBind from Execute Anonymous.
+
+Capture log
+capture: capreq-fix
+started: 2026-12-19T03:20:26Z
+finished: 2026-12-19T03:22:21Z
+apis: 50.0 66.0 67.0 68.0
+routes: anonymous istest
+cases: 3
+sf: @salesforce/cli/2.160.6
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 16 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0

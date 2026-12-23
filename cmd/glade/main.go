@@ -4,7 +4,10 @@ import (
 	"context"
 	"os"
 	"os/signal"
+	"runtime"
 	"runtime/debug"
+	"slices"
+	"strings"
 	"syscall"
 
 	"github.com/glade-sh/glade/internal/apextest"
@@ -18,6 +21,7 @@ func main() {
 }
 
 func run() int {
+	tuneHeapSampling(os.Args[1:])
 	tuneExecGC(os.Args[1:])
 	gladecli.EnableTestGCFloor(os.Args[1:])
 	// One process builds one org shape. Free the decoded describe catalogs and
@@ -29,6 +33,18 @@ func run() int {
 	// a temporary file. Drain those computations before main calls os.Exit.
 	defer apextest.WaitForRuntimeCacheWork()
 	return gladecli.Run(ctx, os.Args[1:], os.Stdout, os.Stderr)
+}
+
+// tuneHeapSampling turns the runtime's heap samples off when this run writes no
+// heap profile. The runtime takes one for every 512 KiB allocated, with the
+// stack, and Apex runs on deep stacks. That was 3 percent of the CPU time of a
+// large test run.
+func tuneHeapSampling(args []string) {
+	if !slices.ContainsFunc(args, func(arg string) bool {
+		return strings.HasPrefix(arg, "-") && strings.HasPrefix(strings.TrimLeft(arg, "-"), "mem-profile")
+	}) {
+		runtime.MemProfileRate = 0
+	}
 }
 
 // Tune only the standalone exec process. Library callers and test binaries keep

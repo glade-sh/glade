@@ -344,6 +344,9 @@ func (vm *VM) lookup(name string) (Value, error) {
 		}
 		if len(parts) == 2 {
 			if value, ok := builtinStaticField(parts[0], parts[1]); ok {
+				if isDatabaseAccessLevelValue(value) {
+					vm.loadHeapLibrary("accesslevel")
+				}
 				return value, nil
 			}
 		}
@@ -351,6 +354,7 @@ func (vm *VM) lookup(name string) (Value, error) {
 		// queueable_accesslevel_identity), not a default platform value.
 		if len(parts) == 3 && strings.EqualFold(parts[0], "System") && strings.EqualFold(parts[1], "AccessLevel") {
 			if value, ok := builtinEnumStaticValue(parts[0]+"."+parts[1], parts[2]); ok {
+				vm.loadHeapLibrary("accesslevel")
 				return value, nil
 			}
 		}
@@ -504,6 +508,10 @@ func (vm *VM) lookup(name string) (Value, error) {
 				return Null, err
 			}
 			if field.Getter != nil {
+				if vm.isCurrentGetter(field.Getter) {
+					_, value, _ := vm.instanceFieldValue(this, owner, field)
+					return vm.currentGetterStoredValue(owner, field, value), nil
+				}
 				return vm.callGetter(owner, field, this)
 			}
 			if storageName := vm.instanceFieldStorageName(runtimeObjectType(this), owner, field); isInheritedInstanceFieldStorage(storageName) || (plainInstanceField(field) && storageName != field.Name) || sourcePropertyStorageName(field, field.Name) != field.Name {
@@ -2462,6 +2470,12 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				current = value
 				continue
 			}
+			if objectName, ok := sObjectFieldMapObjectName(mapValue); ok {
+				if field, known := vm.sourcePermissionToken(objectName, part); known {
+					current = vm.sObjectFieldTokenFromField(objectName, field)
+					continue
+				}
+			}
 			current = Null
 			continue
 		case "Schema.SObjectTypeFieldSets", "Schema.FieldSetMap":
@@ -3093,6 +3107,9 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 					return err
 				}
 				field, _, _ = vm.lookupStaticFieldForReceiver(owner, memberName, preferDependency)
+				if err := vm.finalFieldWrite(field, owner, Null, field.Value, value, rebind); err != nil {
+					return err
+				}
 				fieldType := vm.resolveTypeNameInClass(owner, field.Type)
 				coerced, err := vm.coerceAssignable(fieldType, value)
 				if err != nil {
@@ -3144,7 +3161,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 				if err := vm.checkMemberAccess(owner, def.Access, owner+"."+name, def.Modifiers); err != nil {
 					return err
 				}
-				if err := vm.inheritedFinalConstructorWrite(this, def, owner, value); err != nil {
+				if err := vm.finalFieldWrite(def, owner, this, vm.storedOwnField(this, owner, def, actualName), value, rebind); err != nil {
 					return err
 				}
 				fieldType := vm.resolveTypeNameInClass(owner, def.Type)
@@ -3201,7 +3218,10 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 				actualName = name
 			}
 			actualName = sourcePropertyStorageName(def, actualName)
-			if err := vm.checkMemberAccess(owner, def.Access, owner+"."+actualName, def.Modifiers); err != nil {
+			if err := vm.checkMemberAccess(owner, def.Access, owner+"."+name, def.Modifiers); err != nil {
+				return err
+			}
+			if err := vm.finalFieldWrite(def, owner, this, vm.storedOwnField(this, owner, def, actualName), value, rebind); err != nil {
 				return err
 			}
 			fieldType := vm.resolveTypeNameInClass(owner, def.Type)
@@ -3259,6 +3279,9 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 				return err
 			}
 			field, _, _ = vm.lookupStaticFieldForReceiver(owner, name, vm.currentMethod.Dependency)
+			if err := vm.finalFieldWrite(field, owner, Null, field.Value, value, rebind); err != nil {
+				return err
+			}
 			fieldType := vm.resolveTypeNameInClass(owner, field.Type)
 			coerced, err := vm.coerceAssignable(fieldType, value)
 			if err != nil {
@@ -3321,8 +3344,21 @@ func (vm *VM) writeStaticFieldAfterInsertion(owner, memberName string, class Cla
 		class.StaticFields = make(map[string]Field)
 	}
 	fieldKey := vm.staticFieldWritebackKey(owner, memberName, field)
+	oldField, existed := class.StaticFields[fieldKey]
+	flatHeap, listed := vm.heapStaticFlatOK, vm.staticHeapListed()
 	class.StaticFields[fieldKey] = field
+	if !existed {
+		vm.noteStaticFieldNames(class)
+	}
 	vm.storeStaticClassValue(class)
+	if existed && oldField.Static && field.Static {
+		if flatHeap {
+			vm.repriceStaticScalar(class.StaticFields, oldField.Value, field.Value)
+		}
+		if listed && !vm.heapStaticFlatOK {
+			vm.heapStaticListKept = vm.relistStaticHeapField(class.StaticFields, fieldKey, oldField.Value, field.Value)
+		}
+	}
 	location := canonicalStaticFieldLocationForClass(class, owner, fieldKey)
 	vm.replaceStaticValueRefsInField(previous, value, location)
 	if insertion != nil && value.Kind == ValueList && field.Getter == nil && field.Setter == nil &&
@@ -3526,8 +3562,12 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 		return nil
 	}
 	if isSObject {
-		if err := vm.nonScalarSObjectFieldAssignmentError(current, fieldName, value); err != nil {
+		if handled, err := vm.numericSlotFieldStore(current.Type, fieldName, value); err != nil {
 			return err
+		} else if !handled {
+			if err := vm.nonScalarSObjectFieldAssignmentError(current, fieldName, value); err != nil {
+				return err
+			}
 		}
 	}
 	if isSObject && value.Kind == ValueObject && vm.isSObjectLikeType(value.Type) {
@@ -3561,8 +3601,8 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 		if err := vm.checkMemberAccess(owner, def.Access, owner+"."+actualName, def.Modifiers); err != nil {
 			return err
 		}
-		if len(parts) == 1 && def.InitializerLine == 0 {
-			if err := vm.inheritedFinalConstructorWrite(current, def, owner, value); err != nil {
+		if len(parts) == 1 && current.Kind == ValueObject && !vm.isSObjectLikeType(current.Type) {
+			if err := vm.finalFieldWrite(def, owner, current, vm.storedOwnField(current, owner, def, actualName), value, true); err != nil {
 				return err
 			}
 		}

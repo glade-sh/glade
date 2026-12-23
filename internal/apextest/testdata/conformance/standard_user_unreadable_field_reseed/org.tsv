@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+su_seeded_fls_rows	50.0	anonymous	True	True	OBS Account.Phone&#124;2&#124;11,11;Case.Subject&#124;6&#124;10,11,11,11,11,11;Lead.Title&#124;1&#124;11	n/a	n/a	0
+su_seeded_fls_rows	62.0	anonymous	True	True	OBS Account.Phone&#124;3&#124;11,11,11;Case.Subject&#124;7&#124;10,11,11,11,11,11,11;Lead.Title&#124;2&#124;11,11	n/a	n/a	0
+su_seeded_fls_rows	68.0	anonymous	True	True	OBS Account.Phone&#124;3&#124;11,11,11;Case.Subject&#124;7&#124;10,11,11,11,11,11,11;Lead.Title&#124;2&#124;11,11	n/a	n/a	0
+su_seeded_fls_runas	50.0	istest	true	Failed	standardUserSeededFlsUnderRunAs=Fail System.AssertException: Assertion Failed: Expected: SU.Account.Phone=111;SU.Case.Subject=100;SU.Lead.Title=111, Actual: SU.Account.Phone=000;SU.Case.Subject=100;SU.Lead.Title=000	50.0	n/a	n/a
+su_seeded_fls_runas	62.0	istest	true	Failed	standardUserSeededFlsUnderRunAs=Fail System.AssertException: Assertion Failed: Expected: SU.Account.Phone=111;SU.Case.Subject=100;SU.Lead.Title=111, Actual: SU.Account.Phone=000;SU.Case.Subject=100;SU.Lead.Title=000	62.0	n/a	n/a
+su_seeded_fls_runas	68.0	istest	true	Failed	standardUserSeededFlsUnderRunAs=Fail System.AssertException: Assertion Failed: Expected: SU.Account.Phone=111;SU.Case.Subject=100;SU.Lead.Title=111, Actual: SU.Account.Phone=000;SU.Case.Subject=100;SU.Lead.Title=000	68.0	n/a	n/a

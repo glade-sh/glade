@@ -128,7 +128,7 @@ var commerceInsertRules = map[string][]commerceInsertRule{
 			status:  "REQUIRED_FIELD_MISSING",
 			message: orderAccountRequired,
 			rejects: func(_ *Engine, record storage.Record) bool {
-				return commerceReference(record, "AccountId") == ""
+				return commerceReference(record, "AccountId") == "" && commerceReference(record, "ContractId") == ""
 			},
 		},
 		{

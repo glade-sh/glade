@@ -1,0 +1,12 @@
+# Child semi-join deployment positions
+
+The saved test-class components were deployed at each API from 50.0 through
+68.0 in the November 24 probe grid. The Metadata API returned two compile
+rejections in the same deployment, each with an Apex component, line, column
+and message. These rows preserve the rejection text and coordinates. The
+fixture class and file names were made descriptive. No Apex test executed for
+either rejected component.
+
+The companion deployment summary in
+`internal/apextest/testdata/conformance/g3fix_ledger/fixture_companion_deployments/diagnostics.tsv`
+records the same two diagnostics on lines 6 and 8.

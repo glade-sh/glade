@@ -1,0 +1,2451 @@
+class	line	column	count	problem
+DxMis	0	0	1	File name mismatch with class name: DxWrong
+DxMisBad	1	85	1	Illegal assignment from String to Integer
+DxMisI	0	0	1	File name mismatch with class name: DxWrongI
+DxMisT	0	0	1	File name mismatch with class name: DxWrongT
+DxMisU2	1	42	1	Invalid type: DxMis
+DxMisU2	1	76	1	Variable does not exist: v
+DxMisU3	1	85	1	Dependent class is invalid and needs recompilation:\n Class DxWrongBad : Illegal assignment from String to Integer
+DxMisU5	1	62	1	Method does not exist or incorrect signature: void zip() from the type DxWrong
+DxMisU8	1	85	1	Dependent class is invalid and needs recompilation:\n Class DxMisU3 : Dependent class is invalid and needs recompilation:\n Class DxWrongBad : Illegal assignment from String to Integer
+DxaC	2	13	1	Invalid type: Nope__c
+DxaC	3	19	1	Invalid type: Nope__c
+DxaC	4	12	1	Invalid type: Nope__c
+DxaC	5	20	2	Invalid type: Nope__c
+DxaC	6	26	2	Invalid type: Nope__c
+DxaC	7	20	1	Invalid type: Nope__c
+DxaC	8	26	1	Invalid type: Nope__c
+DxaC	9	28	1	Invalid type: Nope__c
+DxaC	10	45	1	Invalid type: Nope__c
+DxaC	10	56	1	Invalid type: Nope__c
+DxaC	11	25	1	Invalid type: Nope__c
+DxaC	12	12	1	Invalid type: Nope__c
+DxaC	13	11	1	Invalid type: Nope__c
+DxaL	2	13	1	Invalid type: acme.DxLocal
+DxaL	3	19	1	Invalid type: acme.DxLocal
+DxaL	4	12	1	Invalid type: acme.DxLocal
+DxaL	5	25	2	Invalid type: acme.DxLocal
+DxaL	6	31	2	Invalid type: acme.DxLocal
+DxaL	7	25	1	Invalid type: acme.DxLocal
+DxaL	8	31	1	Invalid type: acme.DxLocal
+DxaL	9	33	1	Invalid type: acme.DxLocal
+DxaL	10	50	1	Invalid type: acme.DxLocal
+DxaL	10	66	1	Invalid type: acme.DxLocal
+DxaL	11	30	1	Invalid type: acme.DxLocal
+DxaL	12	12	1	Invalid type: acme.DxLocal
+DxaL	13	11	1	Invalid type: acme.DxLocal
+DxaN	2	13	1	Invalid type: acme__Nope__c
+DxaN	3	19	1	Invalid type: acme__Nope__c
+DxaN	4	12	1	Invalid type: acme__Nope__c
+DxaN	5	26	2	Invalid type: acme__Nope__c
+DxaN	6	32	2	Invalid type: acme__Nope__c
+DxaN	7	26	1	Invalid type: acme__Nope__c
+DxaN	8	32	1	Invalid type: acme__Nope__c
+DxaN	9	34	1	Invalid type: acme__Nope__c
+DxaN	10	51	1	Invalid type: acme__Nope__c
+DxaN	10	68	1	Invalid type: acme__Nope__c
+DxaN	11	31	1	Invalid type: acme__Nope__c
+DxaN	12	12	1	Invalid type: acme__Nope__c
+DxaN	13	11	1	Invalid type: acme__Nope__c
+DxaP	2	13	1	Invalid type: ProductCatalog
+DxaP	3	19	1	Invalid type: ProductCatalog
+DxaP	4	12	1	Invalid type: ProductCatalog
+DxaP	5	27	2	Invalid type: ProductCatalog
+DxaP	6	33	2	Invalid type: ProductCatalog
+DxaP	7	27	1	Invalid type: ProductCatalog
+DxaP	8	33	1	Invalid type: ProductCatalog
+DxaP	9	35	1	Invalid type: ProductCatalog
+DxaP	10	52	1	Invalid type: ProductCatalog
+DxaP	10	70	1	Invalid type: ProductCatalog
+DxaP	11	32	1	Invalid type: ProductCatalog
+DxaP	12	12	1	Invalid type: ProductCatalog
+DxaP	13	11	1	Invalid type: ProductCatalog
+DxaQ	2	13	1	Invalid type: acme.Nope
+DxaQ	3	19	1	Invalid type: acme.Nope
+DxaQ	4	12	1	Invalid type: acme.Nope
+DxaQ	5	22	2	Invalid type: acme.Nope
+DxaQ	6	28	2	Invalid type: acme.Nope
+DxaQ	7	22	1	Invalid type: acme.Nope
+DxaQ	8	28	1	Invalid type: acme.Nope
+DxaQ	9	30	1	Invalid type: acme.Nope
+DxaQ	10	47	1	Invalid type: acme.Nope
+DxaQ	10	60	1	Invalid type: acme.Nope
+DxaQ	11	27	1	Invalid type: acme.Nope
+DxaQ	12	12	1	Invalid type: acme.Nope
+DxaQ	13	11	1	Invalid type: acme.Nope
+DxaU	2	13	1	Invalid type: Nope
+DxaU	3	19	1	Invalid type: Nope
+DxaU	4	12	1	Invalid type: Nope
+DxaU	5	17	2	Invalid type: Nope
+DxaU	6	23	2	Invalid type: Nope
+DxaU	7	17	1	Invalid type: Nope
+DxaU	8	23	1	Invalid type: Nope
+DxaU	9	25	1	Invalid type: Nope
+DxaU	10	42	1	Invalid type: Nope
+DxaU	10	50	1	Invalid type: Nope
+DxaU	11	22	1	Invalid type: Nope
+DxaU	12	12	1	Invalid type: Nope
+DxaU	13	11	1	Invalid type: Nope
+DxbC	4	31	1	Invalid type: Nope__c
+DxbC	5	31	1	Invalid type: Nope__c
+DxbC	6	31	1	Invalid type: Nope__c
+DxbC	7	42	1	Invalid type: Nope__c
+DxbC	8	31	1	Invalid type: Nope__c
+DxbC	9	42	1	Invalid type: Nope__c
+DxbC	10	60	1	Invalid type: Nope__c
+DxbC	11	42	1	Invalid type: Nope__c
+DxbC	12	36	1	Invalid type: Nope__c
+DxbC	12	48	1	Invalid type: Nope__c
+DxbC	13	43	1	Invalid type: Nope__c
+DxbC	14	32	1	Invalid type: Nope__c
+DxbC	14	59	1	Variable does not exist: v
+DxbC	15	32	1	Invalid type: Nope__c
+DxbC	15	70	1	Variable does not exist: v
+DxbC	16	32	1	Invalid type: Nope__c
+DxbC	16	67	1	DML requires SObject or SObject list type: Nope__c
+DxbC	17	32	1	Invalid type: Nope__c
+DxbC	18	37	1	Invalid type: Nope__c
+DxbC	19	38	1	Invalid type: Nope__c
+DxbC	20	32	1	Invalid type: Nope__c
+DxbC	20	50	1	Method does not exist or incorrect signature: void take(Nope__c) from the type DxbC
+DxbC	20	59	1	Method does not exist or incorrect signature: void takeS(Nope__c) from the type DxbC
+DxbC	21	43	1	Invalid type: Nope__c
+DxbC	22	32	1	Invalid type: Nope__c
+DxbC	22	59	1	Variable does not exist: v
+DxbC	23	39	1	Invalid type: Nope__c
+DxbC	24	32	1	Invalid type: Nope__c
+DxbC	24	56	1	DML requires SObject or SObject list type: List<Nope__c>
+DxbC	24	66	1	Variable does not exist: v
+DxbC	24	91	1	Variable does not exist: v
+DxbC	25	38	1	Invalid type: Nope__c
+DxbC	26	48	1	Invalid type: Nope__c
+DxbC	27	32	1	Invalid type: Nope__c
+DxbC	27	50	2	Variable does not exist: v
+DxbC	28	32	1	Invalid type: Nope__c
+DxbC	28	50	1	Variable does not exist: v.a
+DxbC	29	32	1	Invalid type: Nope__c
+DxbC	29	57	1	Illegal assignment from Nope__c to Object
+DxbC	29	75	1	Incompatible types since an instance of Nope__c is never an instance of String
+DxbC	30	32	1	Invalid type: Nope__c
+DxbC	30	61	1	Variable does not exist: v.a
+DxbC	31	32	1	Invalid type: Nope__c
+DxbC	31	50	1	DML requires SObject or SObject list type: Nope__c
+DxbC	31	60	1	DML requires SObject or SObject list type: Nope__c
+DxbC	32	32	1	Invalid type: Nope__c
+DxbC	32	50	1	Invalid type: Nope__c
+DxbC	33	44	1	Invalid type: Nope__c
+DxbC	33	62	1	Variable does not exist: v
+DxbC	34	32	1	Invalid type: Nope__c
+DxbC	35	32	1	Invalid type: Nope__c
+DxbC	35	70	1	Illegal assignment from Nope__c to Object
+DxbC	36	32	1	Invalid type: Nope__c
+DxbC	37	41	1	Invalid type: Nope__c
+DxbC	38	45	1	Invalid type: Nope__c
+DxbC	39	41	1	Invalid type: Nope__c
+DxbC	40	40	1	Invalid type: Nope__c
+DxbC	41	27	1	Invalid type: Nope__c
+DxbC	41	41	1	Invalid type: Nope__c
+DxbL	4	31	1	Invalid type: acme.DxLocal
+DxbL	5	31	1	Invalid type: acme.DxLocal
+DxbL	6	31	1	Invalid type: acme.DxLocal
+DxbL	7	42	1	Invalid type: acme.DxLocal
+DxbL	8	31	1	Invalid type: acme.DxLocal
+DxbL	9	42	1	Invalid type: acme.DxLocal
+DxbL	10	60	1	Invalid type: acme.DxLocal
+DxbL	11	42	1	Invalid type: acme.DxLocal
+DxbL	12	36	1	Invalid type: acme.DxLocal
+DxbL	12	53	1	Invalid type: acme.DxLocal
+DxbL	13	43	1	Invalid type: acme.DxLocal
+DxbL	14	32	1	Invalid type: acme.DxLocal
+DxbL	14	69	1	Variable does not exist: v
+DxbL	15	32	1	Invalid type: acme.DxLocal
+DxbL	15	80	1	Variable does not exist: v
+DxbL	16	32	1	Invalid type: acme.DxLocal
+DxbL	16	77	1	DML requires SObject or SObject list type: acme.DxLocal
+DxbL	17	32	1	Invalid type: acme.DxLocal
+DxbL	18	37	1	Invalid type: acme.DxLocal
+DxbL	19	38	1	Invalid type: acme.DxLocal
+DxbL	20	32	1	Invalid type: acme.DxLocal
+DxbL	20	55	1	Method does not exist or incorrect signature: void take(acme.DxLocal) from the type DxbL
+DxbL	20	64	1	Method does not exist or incorrect signature: void takeS(acme.DxLocal) from the type DxbL
+DxbL	21	43	1	Invalid type: acme.DxLocal
+DxbL	22	32	1	Invalid type: acme.DxLocal
+DxbL	22	69	1	Variable does not exist: v
+DxbL	23	39	1	Invalid type: acme.DxLocal
+DxbL	24	32	1	Invalid type: acme.DxLocal
+DxbL	24	61	1	DML requires SObject or SObject list type: List<acme.DxLocal>
+DxbL	24	71	1	Variable does not exist: v
+DxbL	24	96	1	Variable does not exist: v
+DxbL	25	38	1	Invalid type: acme.DxLocal
+DxbL	26	48	1	Invalid type: acme.DxLocal
+DxbL	27	32	1	Invalid type: acme.DxLocal
+DxbL	27	55	2	Variable does not exist: v
+DxbL	28	32	1	Invalid type: acme.DxLocal
+DxbL	28	55	1	Variable does not exist: v.a
+DxbL	29	32	1	Invalid type: acme.DxLocal
+DxbL	29	62	1	Illegal assignment from acme.DxLocal to Object
+DxbL	29	80	1	Incompatible types since an instance of acme.DxLocal is never an instance of String
+DxbL	30	32	1	Invalid type: acme.DxLocal
+DxbL	30	66	1	Variable does not exist: v.a
+DxbL	31	32	1	Invalid type: acme.DxLocal
+DxbL	31	55	1	DML requires SObject or SObject list type: acme.DxLocal
+DxbL	31	65	1	DML requires SObject or SObject list type: acme.DxLocal
+DxbL	32	32	1	Invalid type: acme.DxLocal
+DxbL	32	55	1	Invalid type: acme.DxLocal
+DxbL	33	44	1	Invalid type: acme.DxLocal
+DxbL	33	67	1	Variable does not exist: v
+DxbL	34	32	1	Invalid type: acme.DxLocal
+DxbL	35	32	1	Invalid type: acme.DxLocal
+DxbL	35	80	1	Illegal assignment from acme.DxLocal to Object
+DxbL	36	32	1	Invalid type: acme.DxLocal
+DxbL	37	41	1	Invalid type: acme.DxLocal
+DxbL	38	45	1	Invalid type: acme.DxLocal
+DxbL	39	41	1	Invalid type: acme.DxLocal
+DxbL	40	40	1	Invalid type: acme.DxLocal
+DxbL	41	32	1	Invalid type: acme.DxLocal
+DxbL	41	46	1	Invalid type: acme.DxLocal
+DxbN	4	31	1	Invalid type: acme__Nope__c
+DxbN	5	31	1	Invalid type: acme__Nope__c
+DxbN	6	31	1	Invalid type: acme__Nope__c
+DxbN	7	42	1	Invalid type: acme__Nope__c
+DxbN	8	31	1	Invalid type: acme__Nope__c
+DxbN	9	42	1	Invalid type: acme__Nope__c
+DxbN	10	60	1	Invalid type: acme__Nope__c
+DxbN	11	42	1	Invalid type: acme__Nope__c
+DxbN	12	36	1	Invalid type: acme__Nope__c
+DxbN	12	54	1	Invalid type: acme__Nope__c
+DxbN	13	43	1	Invalid type: acme__Nope__c
+DxbN	14	32	1	Invalid type: acme__Nope__c
+DxbN	14	71	1	Variable does not exist: v
+DxbN	15	32	1	Invalid type: acme__Nope__c
+DxbN	15	82	1	Variable does not exist: v
+DxbN	16	32	1	Invalid type: acme__Nope__c
+DxbN	16	79	1	DML requires SObject or SObject list type: acme__Nope__c
+DxbN	17	32	1	Invalid type: acme__Nope__c
+DxbN	18	37	1	Invalid type: acme__Nope__c
+DxbN	19	38	1	Invalid type: acme__Nope__c
+DxbN	20	32	1	Invalid type: acme__Nope__c
+DxbN	20	56	1	Method does not exist or incorrect signature: void take(acme__Nope__c) from the type DxbN
+DxbN	20	65	1	Method does not exist or incorrect signature: void takeS(acme__Nope__c) from the type DxbN
+DxbN	21	43	1	Invalid type: acme__Nope__c
+DxbN	22	32	1	Invalid type: acme__Nope__c
+DxbN	22	71	1	Variable does not exist: v
+DxbN	23	39	1	Invalid type: acme__Nope__c
+DxbN	24	32	1	Invalid type: acme__Nope__c
+DxbN	24	62	1	DML requires SObject or SObject list type: List<acme__Nope__c>
+DxbN	24	72	1	Variable does not exist: v
+DxbN	24	97	1	Variable does not exist: v
+DxbN	25	38	1	Invalid type: acme__Nope__c
+DxbN	26	48	1	Invalid type: acme__Nope__c
+DxbN	27	32	1	Invalid type: acme__Nope__c
+DxbN	27	56	2	Variable does not exist: v
+DxbN	28	32	1	Invalid type: acme__Nope__c
+DxbN	28	56	1	Variable does not exist: v.a
+DxbN	29	32	1	Invalid type: acme__Nope__c
+DxbN	29	63	1	Illegal assignment from acme__Nope__c to Object
+DxbN	29	81	1	Incompatible types since an instance of acme__Nope__c is never an instance of String
+DxbN	30	32	1	Invalid type: acme__Nope__c
+DxbN	30	67	1	Variable does not exist: v.a
+DxbN	31	32	1	Invalid type: acme__Nope__c
+DxbN	31	56	1	DML requires SObject or SObject list type: acme__Nope__c
+DxbN	31	66	1	DML requires SObject or SObject list type: acme__Nope__c
+DxbN	32	32	1	Invalid type: acme__Nope__c
+DxbN	32	56	1	Invalid type: acme__Nope__c
+DxbN	33	44	1	Invalid type: acme__Nope__c
+DxbN	33	68	1	Variable does not exist: v
+DxbN	34	32	1	Invalid type: acme__Nope__c
+DxbN	35	32	1	Invalid type: acme__Nope__c
+DxbN	35	82	1	Illegal assignment from acme__Nope__c to Object
+DxbN	36	32	1	Invalid type: acme__Nope__c
+DxbN	37	41	1	Invalid type: acme__Nope__c
+DxbN	38	45	1	Invalid type: acme__Nope__c
+DxbN	39	41	1	Invalid type: acme__Nope__c
+DxbN	40	40	1	Invalid type: acme__Nope__c
+DxbN	41	33	1	Invalid type: acme__Nope__c
+DxbN	41	47	1	Invalid type: acme__Nope__c
+DxbP	4	31	1	Invalid type: ProductCatalog
+DxbP	5	31	1	Invalid type: ProductCatalog
+DxbP	6	31	1	Invalid type: ProductCatalog
+DxbP	7	42	1	Invalid type: ProductCatalog
+DxbP	8	31	1	Invalid type: ProductCatalog
+DxbP	9	42	1	Invalid type: ProductCatalog
+DxbP	10	60	1	Invalid type: ProductCatalog
+DxbP	11	42	1	Invalid type: ProductCatalog
+DxbP	12	36	1	Invalid type: ProductCatalog
+DxbP	12	55	1	Invalid type: ProductCatalog
+DxbP	13	43	1	Invalid type: ProductCatalog
+DxbP	14	32	1	Invalid type: ProductCatalog
+DxbP	14	73	1	Variable does not exist: v
+DxbP	15	32	1	Invalid type: ProductCatalog
+DxbP	15	84	1	Variable does not exist: v
+DxbP	16	32	1	Invalid type: ProductCatalog
+DxbP	16	81	1	DML requires SObject or SObject list type: ProductCatalog
+DxbP	17	32	1	Invalid type: ProductCatalog
+DxbP	18	37	1	Invalid type: ProductCatalog
+DxbP	19	38	1	Invalid type: ProductCatalog
+DxbP	20	32	1	Invalid type: ProductCatalog
+DxbP	20	57	1	Method does not exist or incorrect signature: void take(ProductCatalog) from the type DxbP
+DxbP	20	66	1	Method does not exist or incorrect signature: void takeS(ProductCatalog) from the type DxbP
+DxbP	21	43	1	Invalid type: ProductCatalog
+DxbP	22	32	1	Invalid type: ProductCatalog
+DxbP	22	73	1	Variable does not exist: v
+DxbP	23	39	1	Invalid type: ProductCatalog
+DxbP	24	32	1	Invalid type: ProductCatalog
+DxbP	24	63	1	DML requires SObject or SObject list type: List<ProductCatalog>
+DxbP	24	73	1	Variable does not exist: v
+DxbP	24	98	1	Variable does not exist: v
+DxbP	25	38	1	Invalid type: ProductCatalog
+DxbP	26	48	1	Invalid type: ProductCatalog
+DxbP	27	32	1	Invalid type: ProductCatalog
+DxbP	27	57	2	Variable does not exist: v
+DxbP	28	32	1	Invalid type: ProductCatalog
+DxbP	28	57	1	Variable does not exist: v.a
+DxbP	29	32	1	Invalid type: ProductCatalog
+DxbP	29	64	1	Illegal assignment from ProductCatalog to Object
+DxbP	29	82	1	Incompatible types since an instance of ProductCatalog is never an instance of String
+DxbP	30	32	1	Invalid type: ProductCatalog
+DxbP	30	68	1	Variable does not exist: v.a
+DxbP	31	32	1	Invalid type: ProductCatalog
+DxbP	31	57	1	DML requires SObject or SObject list type: ProductCatalog
+DxbP	31	67	1	DML requires SObject or SObject list type: ProductCatalog
+DxbP	32	32	1	Invalid type: ProductCatalog
+DxbP	32	57	1	Invalid type: ProductCatalog
+DxbP	33	44	1	Invalid type: ProductCatalog
+DxbP	33	69	1	Variable does not exist: v
+DxbP	34	32	1	Invalid type: ProductCatalog
+DxbP	35	32	1	Invalid type: ProductCatalog
+DxbP	35	84	1	Illegal assignment from ProductCatalog to Object
+DxbP	36	32	1	Invalid type: ProductCatalog
+DxbP	37	41	1	Invalid type: ProductCatalog
+DxbP	38	45	1	Invalid type: ProductCatalog
+DxbP	39	41	1	Invalid type: ProductCatalog
+DxbP	40	40	1	Invalid type: ProductCatalog
+DxbP	41	34	1	Invalid type: ProductCatalog
+DxbP	41	48	1	Invalid type: ProductCatalog
+DxbQ	4	31	1	Invalid type: acme.Nope
+DxbQ	5	31	1	Invalid type: acme.Nope
+DxbQ	6	31	1	Invalid type: acme.Nope
+DxbQ	7	42	1	Invalid type: acme.Nope
+DxbQ	8	31	1	Invalid type: acme.Nope
+DxbQ	9	42	1	Invalid type: acme.Nope
+DxbQ	10	60	1	Invalid type: acme.Nope
+DxbQ	11	42	1	Invalid type: acme.Nope
+DxbQ	12	36	1	Invalid type: acme.Nope
+DxbQ	12	50	1	Invalid type: acme.Nope
+DxbQ	13	43	1	Invalid type: acme.Nope
+DxbQ	14	32	1	Invalid type: acme.Nope
+DxbQ	14	63	1	Variable does not exist: v
+DxbQ	15	32	1	Invalid type: acme.Nope
+DxbQ	15	74	1	Variable does not exist: v
+DxbQ	16	32	1	Invalid type: acme.Nope
+DxbQ	16	71	1	DML requires SObject or SObject list type: acme.Nope
+DxbQ	17	32	1	Invalid type: acme.Nope
+DxbQ	18	37	1	Invalid type: acme.Nope
+DxbQ	19	38	1	Invalid type: acme.Nope
+DxbQ	20	32	1	Invalid type: acme.Nope
+DxbQ	20	52	1	Method does not exist or incorrect signature: void take(acme.Nope) from the type DxbQ
+DxbQ	20	61	1	Method does not exist or incorrect signature: void takeS(acme.Nope) from the type DxbQ
+DxbQ	21	43	1	Invalid type: acme.Nope
+DxbQ	22	32	1	Invalid type: acme.Nope
+DxbQ	22	63	1	Variable does not exist: v
+DxbQ	23	39	1	Invalid type: acme.Nope
+DxbQ	24	32	1	Invalid type: acme.Nope
+DxbQ	24	58	1	DML requires SObject or SObject list type: List<acme.Nope>
+DxbQ	24	68	1	Variable does not exist: v
+DxbQ	24	93	1	Variable does not exist: v
+DxbQ	25	38	1	Invalid type: acme.Nope
+DxbQ	26	48	1	Invalid type: acme.Nope
+DxbQ	27	32	1	Invalid type: acme.Nope
+DxbQ	27	52	2	Variable does not exist: v
+DxbQ	28	32	1	Invalid type: acme.Nope
+DxbQ	28	52	1	Variable does not exist: v.a
+DxbQ	29	32	1	Invalid type: acme.Nope
+DxbQ	29	59	1	Illegal assignment from acme.Nope to Object
+DxbQ	29	77	1	Incompatible types since an instance of acme.Nope is never an instance of String
+DxbQ	30	32	1	Invalid type: acme.Nope
+DxbQ	30	63	1	Variable does not exist: v.a
+DxbQ	31	32	1	Invalid type: acme.Nope
+DxbQ	31	52	1	DML requires SObject or SObject list type: acme.Nope
+DxbQ	31	62	1	DML requires SObject or SObject list type: acme.Nope
+DxbQ	32	32	1	Invalid type: acme.Nope
+DxbQ	32	52	1	Invalid type: acme.Nope
+DxbQ	33	44	1	Invalid type: acme.Nope
+DxbQ	33	64	1	Variable does not exist: v
+DxbQ	34	32	1	Invalid type: acme.Nope
+DxbQ	35	32	1	Invalid type: acme.Nope
+DxbQ	35	74	1	Illegal assignment from acme.Nope to Object
+DxbQ	36	32	1	Invalid type: acme.Nope
+DxbQ	37	41	1	Invalid type: acme.Nope
+DxbQ	38	45	1	Invalid type: acme.Nope
+DxbQ	39	41	1	Invalid type: acme.Nope
+DxbQ	40	40	1	Invalid type: acme.Nope
+DxbQ	41	29	1	Invalid type: acme.Nope
+DxbQ	41	43	1	Invalid type: acme.Nope
+DxbU	4	31	1	Invalid type: Nope
+DxbU	5	31	1	Invalid type: Nope
+DxbU	6	31	1	Invalid type: Nope
+DxbU	7	42	1	Invalid type: Nope
+DxbU	8	31	1	Invalid type: Nope
+DxbU	9	42	1	Invalid type: Nope
+DxbU	10	60	1	Invalid type: Nope
+DxbU	11	42	1	Invalid type: Nope
+DxbU	12	36	1	Invalid type: Nope
+DxbU	12	45	1	Invalid type: Nope
+DxbU	13	43	1	Invalid type: Nope
+DxbU	14	32	1	Invalid type: Nope
+DxbU	14	53	1	Variable does not exist: v
+DxbU	15	32	1	Invalid type: Nope
+DxbU	15	64	1	Variable does not exist: v
+DxbU	16	32	1	Invalid type: Nope
+DxbU	16	61	1	DML requires SObject or SObject list type: Nope
+DxbU	17	32	1	Invalid type: Nope
+DxbU	18	37	1	Invalid type: Nope
+DxbU	19	38	1	Invalid type: Nope
+DxbU	20	32	1	Invalid type: Nope
+DxbU	20	47	1	Method does not exist or incorrect signature: void take(Nope) from the type DxbU
+DxbU	20	56	1	Method does not exist or incorrect signature: void takeS(Nope) from the type DxbU
+DxbU	21	43	1	Invalid type: Nope
+DxbU	22	32	1	Invalid type: Nope
+DxbU	22	53	1	Variable does not exist: v
+DxbU	23	39	1	Invalid type: Nope
+DxbU	24	32	1	Invalid type: Nope
+DxbU	24	53	1	DML requires SObject or SObject list type: List<Nope>
+DxbU	24	63	1	Variable does not exist: v
+DxbU	24	88	1	Variable does not exist: v
+DxbU	25	38	1	Invalid type: Nope
+DxbU	26	48	1	Invalid type: Nope
+DxbU	27	32	1	Invalid type: Nope
+DxbU	27	47	2	Variable does not exist: v
+DxbU	28	32	1	Invalid type: Nope
+DxbU	28	47	1	Variable does not exist: v.a
+DxbU	29	32	1	Invalid type: Nope
+DxbU	29	54	1	Illegal assignment from Nope to Object
+DxbU	29	72	1	Incompatible types since an instance of Nope is never an instance of String
+DxbU	30	32	1	Invalid type: Nope
+DxbU	30	58	1	Variable does not exist: v.a
+DxbU	31	32	1	Invalid type: Nope
+DxbU	31	47	1	DML requires SObject or SObject list type: Nope
+DxbU	31	57	1	DML requires SObject or SObject list type: Nope
+DxbU	32	32	1	Invalid type: Nope
+DxbU	32	47	1	Invalid type: Nope
+DxbU	33	44	1	Invalid type: Nope
+DxbU	33	59	1	Variable does not exist: v
+DxbU	34	32	1	Invalid type: Nope
+DxbU	35	32	1	Invalid type: Nope
+DxbU	35	64	1	Illegal assignment from Nope to Object
+DxbU	36	32	1	Invalid type: Nope
+DxbU	37	41	1	Invalid type: Nope
+DxbU	38	45	1	Invalid type: Nope
+DxbU	39	41	1	Invalid type: Nope
+DxbU	40	40	1	Invalid type: Nope
+DxbU	41	24	1	Invalid type: Nope
+DxbU	41	38	1	Invalid type: Nope
+DxcC	2	25	1	Invalid type: Nope__c
+DxcL	2	30	1	Invalid type: acme.DxLocal
+DxcN	2	31	1	Invalid type: acme__Nope__c
+DxcP	2	32	1	Invalid type: ProductCatalog
+DxcQ	2	27	1	Invalid type: acme.Nope
+DxcU	2	22	1	Invalid type: Nope
+DxdC	4	20	1	Dependent class is invalid and needs recompilation:\n Class DxhC : Invalid type: Nope__c
+DxdL	4	25	1	Dependent class is invalid and needs recompilation:\n Class DxhL : Invalid type: acme.DxLocal
+DxdN	4	26	1	Dependent class is invalid and needs recompilation:\n Class DxhN : Invalid type: acme__Nope__c
+DxdP	4	27	1	Dependent class is invalid and needs recompilation:\n Class DxhP : Invalid type: ProductCatalog
+DxdQ	4	22	1	Dependent class is invalid and needs recompilation:\n Class DxhQ : Invalid type: acme.Nope
+DxdU	4	17	1	Dependent class is invalid and needs recompilation:\n Class DxhU : Invalid type: Nope
+DxeC	1	27	1	Invalid type: Nope__c
+DxeC	4	20	1	Invalid type: Nope__c
+DxeL	1	27	1	Invalid type: acme.DxLocal
+DxeL	4	25	1	Invalid type: acme.DxLocal
+DxeN	1	27	1	Invalid type: acme__Nope__c
+DxeN	4	26	1	Invalid type: acme__Nope__c
+DxeP	1	27	1	Invalid type: ProductCatalog
+DxeP	4	27	1	Invalid type: ProductCatalog
+DxeQ	1	27	1	Invalid type: acme.Nope
+DxeQ	4	22	1	Invalid type: acme.Nope
+DxeU	1	27	1	Invalid type: Nope
+DxeU	4	17	1	Invalid type: Nope
+DxgC	1	30	1	Dependent class is invalid and needs recompilation:\n Class DxsC : Invalid type: Nope__c
+DxgL	1	30	1	Dependent class is invalid and needs recompilation:\n Class DxsL : Invalid type: acme.DxLocal
+DxgN	1	30	1	Dependent class is invalid and needs recompilation:\n Class DxsN : Invalid type: acme__Nope__c
+DxgP	1	30	1	Dependent class is invalid and needs recompilation:\n Class DxsP : Invalid type: ProductCatalog
+DxgQ	1	30	1	Dependent class is invalid and needs recompilation:\n Class DxsQ : Invalid type: acme.Nope
+DxgU	1	30	1	Dependent class is invalid and needs recompilation:\n Class DxsU : Invalid type: Nope
+DxhC	2	12	1	Invalid type: Nope__c
+DxhC	3	19	1	Invalid type: Nope__c
+DxhC	4	20	2	Invalid type: Nope__c
+DxhC	5	20	1	Invalid type: Nope__c
+DxhC	6	27	1	Invalid type: Nope__c
+DxhC	7	27	1	Invalid type: Nope__c
+DxhC	8	35	1	Invalid type: Nope__c
+DxhC	9	28	1	Invalid type: Nope__c
+DxhC	11	38	1	Invalid type: Nope__c
+DxhC	12	26	1	Invalid type: Nope__c
+DxhC	14	29	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxhC	15	40	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxhC	16	24	1	Method does not exist or incorrect signature: void sr() from the type DxhC
+DxhC	20	29	1	Ambiguous method signature: void ov(NULL)
+DxhC	22	31	1	Illegal assignment from Nope__c to Object
+DxhC	24	32	1	Illegal assignment from Nope__c to Object
+DxhC	25	30	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxhC	26	25	1	Method does not exist or incorrect signature: void sr() from the type DxhC
+DxhC	28	42	1	Method does not exist or incorrect signature: void lr() from the type DxhC
+DxhC	30	32	1	Illegal assignment from Nope__c to Object
+DxhC	31	30	1	Variable does not exist: f
+DxhC	32	41	1	Variable does not exist: f
+DxhC	33	30	1	Method does not exist or incorrect signature: void a(String) from the type DxhC
+DxhC	34	30	1	Method does not exist or incorrect signature: void zip() from the type DxhC
+DxhC	35	42	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxhC	36	46	1	Method does not exist or incorrect signature: void lr() from the type DxhC
+DxhC	37	41	1	Variable does not exist: p
+DxhL	2	12	1	Invalid type: acme.DxLocal
+DxhL	3	19	1	Invalid type: acme.DxLocal
+DxhL	4	25	2	Invalid type: acme.DxLocal
+DxhL	5	25	1	Invalid type: acme.DxLocal
+DxhL	6	32	1	Invalid type: acme.DxLocal
+DxhL	7	32	1	Invalid type: acme.DxLocal
+DxhL	8	40	1	Invalid type: acme.DxLocal
+DxhL	9	33	1	Invalid type: acme.DxLocal
+DxhL	11	43	1	Invalid type: acme.DxLocal
+DxhL	12	31	1	Invalid type: acme.DxLocal
+DxhL	14	29	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxhL	15	40	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxhL	16	24	1	Method does not exist or incorrect signature: void sr() from the type DxhL
+DxhL	20	29	1	Ambiguous method signature: void ov(NULL)
+DxhL	22	31	1	Illegal assignment from acme.DxLocal to Object
+DxhL	24	32	1	Illegal assignment from acme.DxLocal to Object
+DxhL	25	30	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxhL	26	25	1	Method does not exist or incorrect signature: void sr() from the type DxhL
+DxhL	28	42	1	Method does not exist or incorrect signature: void lr() from the type DxhL
+DxhL	30	32	1	Illegal assignment from acme.DxLocal to Object
+DxhL	31	30	1	Variable does not exist: f
+DxhL	32	41	1	Variable does not exist: f
+DxhL	33	30	1	Method does not exist or incorrect signature: void a(String) from the type DxhL
+DxhL	34	30	1	Method does not exist or incorrect signature: void zip() from the type DxhL
+DxhL	35	42	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxhL	36	46	1	Method does not exist or incorrect signature: void lr() from the type DxhL
+DxhL	37	41	1	Variable does not exist: p
+DxhN	2	12	1	Invalid type: acme__Nope__c
+DxhN	3	19	1	Invalid type: acme__Nope__c
+DxhN	4	26	2	Invalid type: acme__Nope__c
+DxhN	5	26	1	Invalid type: acme__Nope__c
+DxhN	6	33	1	Invalid type: acme__Nope__c
+DxhN	7	33	1	Invalid type: acme__Nope__c
+DxhN	8	41	1	Invalid type: acme__Nope__c
+DxhN	9	34	1	Invalid type: acme__Nope__c
+DxhN	11	44	1	Invalid type: acme__Nope__c
+DxhN	12	32	1	Invalid type: acme__Nope__c
+DxhN	14	29	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxhN	15	40	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxhN	16	24	1	Method does not exist or incorrect signature: void sr() from the type DxhN
+DxhN	20	29	1	Ambiguous method signature: void ov(NULL)
+DxhN	22	31	1	Illegal assignment from acme__Nope__c to Object
+DxhN	24	32	1	Illegal assignment from acme__Nope__c to Object
+DxhN	25	30	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxhN	26	25	1	Method does not exist or incorrect signature: void sr() from the type DxhN
+DxhN	28	42	1	Method does not exist or incorrect signature: void lr() from the type DxhN
+DxhN	30	32	1	Illegal assignment from acme__Nope__c to Object
+DxhN	31	30	1	Variable does not exist: f
+DxhN	32	41	1	Variable does not exist: f
+DxhN	33	30	1	Method does not exist or incorrect signature: void a(String) from the type DxhN
+DxhN	34	30	1	Method does not exist or incorrect signature: void zip() from the type DxhN
+DxhN	35	42	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxhN	36	46	1	Method does not exist or incorrect signature: void lr() from the type DxhN
+DxhN	37	41	1	Variable does not exist: p
+DxhP	2	12	1	Invalid type: ProductCatalog
+DxhP	3	19	1	Invalid type: ProductCatalog
+DxhP	4	27	2	Invalid type: ProductCatalog
+DxhP	5	27	1	Invalid type: ProductCatalog
+DxhP	6	34	1	Invalid type: ProductCatalog
+DxhP	7	34	1	Invalid type: ProductCatalog
+DxhP	8	42	1	Invalid type: ProductCatalog
+DxhP	9	35	1	Invalid type: ProductCatalog
+DxhP	11	45	1	Invalid type: ProductCatalog
+DxhP	12	33	1	Invalid type: ProductCatalog
+DxhP	14	29	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxhP	15	40	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxhP	16	24	1	Method does not exist or incorrect signature: void sr() from the type DxhP
+DxhP	20	29	1	Ambiguous method signature: void ov(NULL)
+DxhP	22	31	1	Illegal assignment from ProductCatalog to Object
+DxhP	24	32	1	Illegal assignment from ProductCatalog to Object
+DxhP	25	30	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxhP	26	25	1	Method does not exist or incorrect signature: void sr() from the type DxhP
+DxhP	28	42	1	Method does not exist or incorrect signature: void lr() from the type DxhP
+DxhP	30	32	1	Illegal assignment from ProductCatalog to Object
+DxhP	31	30	1	Variable does not exist: f
+DxhP	32	41	1	Variable does not exist: f
+DxhP	33	30	1	Method does not exist or incorrect signature: void a(String) from the type DxhP
+DxhP	34	30	1	Method does not exist or incorrect signature: void zip() from the type DxhP
+DxhP	35	42	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxhP	36	46	1	Method does not exist or incorrect signature: void lr() from the type DxhP
+DxhP	37	41	1	Variable does not exist: p
+DxhQ	2	12	1	Invalid type: acme.Nope
+DxhQ	3	19	1	Invalid type: acme.Nope
+DxhQ	4	22	2	Invalid type: acme.Nope
+DxhQ	5	22	1	Invalid type: acme.Nope
+DxhQ	6	29	1	Invalid type: acme.Nope
+DxhQ	7	29	1	Invalid type: acme.Nope
+DxhQ	8	37	1	Invalid type: acme.Nope
+DxhQ	9	30	1	Invalid type: acme.Nope
+DxhQ	11	40	1	Invalid type: acme.Nope
+DxhQ	12	28	1	Invalid type: acme.Nope
+DxhQ	14	29	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxhQ	15	40	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxhQ	16	24	1	Method does not exist or incorrect signature: void sr() from the type DxhQ
+DxhQ	20	29	1	Ambiguous method signature: void ov(NULL)
+DxhQ	22	31	1	Illegal assignment from acme.Nope to Object
+DxhQ	24	32	1	Illegal assignment from acme.Nope to Object
+DxhQ	25	30	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxhQ	26	25	1	Method does not exist or incorrect signature: void sr() from the type DxhQ
+DxhQ	28	42	1	Method does not exist or incorrect signature: void lr() from the type DxhQ
+DxhQ	30	32	1	Illegal assignment from acme.Nope to Object
+DxhQ	31	30	1	Variable does not exist: f
+DxhQ	32	41	1	Variable does not exist: f
+DxhQ	33	30	1	Method does not exist or incorrect signature: void a(String) from the type DxhQ
+DxhQ	34	30	1	Method does not exist or incorrect signature: void zip() from the type DxhQ
+DxhQ	35	42	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxhQ	36	46	1	Method does not exist or incorrect signature: void lr() from the type DxhQ
+DxhQ	37	41	1	Variable does not exist: p
+DxhU	2	12	1	Invalid type: Nope
+DxhU	3	19	1	Invalid type: Nope
+DxhU	4	17	2	Invalid type: Nope
+DxhU	5	17	1	Invalid type: Nope
+DxhU	6	24	1	Invalid type: Nope
+DxhU	7	24	1	Invalid type: Nope
+DxhU	8	32	1	Invalid type: Nope
+DxhU	9	25	1	Invalid type: Nope
+DxhU	11	35	1	Invalid type: Nope
+DxhU	12	23	1	Invalid type: Nope
+DxhU	14	29	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxhU	15	40	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxhU	16	24	1	Method does not exist or incorrect signature: void sr() from the type DxhU
+DxhU	20	29	1	Ambiguous method signature: void ov(NULL)
+DxhU	22	31	1	Illegal assignment from Nope to Object
+DxhU	24	32	1	Illegal assignment from Nope to Object
+DxhU	25	30	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxhU	26	25	1	Method does not exist or incorrect signature: void sr() from the type DxhU
+DxhU	28	42	1	Method does not exist or incorrect signature: void lr() from the type DxhU
+DxhU	30	32	1	Illegal assignment from Nope to Object
+DxhU	31	30	1	Variable does not exist: f
+DxhU	32	41	1	Variable does not exist: f
+DxhU	33	30	1	Method does not exist or incorrect signature: void a(String) from the type DxhU
+DxhU	34	30	1	Method does not exist or incorrect signature: void zip() from the type DxhU
+DxhU	35	42	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxhU	36	46	1	Method does not exist or incorrect signature: void lr() from the type DxhU
+DxhU	37	41	1	Variable does not exist: p
+DxiC	2	13	1	Invalid type: Nope__c
+DxiC	3	21	1	Invalid type: Nope__c
+DxiC	4	19	1	Invalid type: Nope__c
+DxiC	4	30	1	Invalid type: Nope__c
+DxiL	2	18	1	Invalid type: acme.DxLocal
+DxiL	3	26	1	Invalid type: acme.DxLocal
+DxiL	4	24	1	Invalid type: acme.DxLocal
+DxiL	4	40	1	Invalid type: acme.DxLocal
+DxiN	2	19	1	Invalid type: acme__Nope__c
+DxiN	3	27	1	Invalid type: acme__Nope__c
+DxiN	4	25	1	Invalid type: acme__Nope__c
+DxiN	4	42	1	Invalid type: acme__Nope__c
+DxiP	2	20	1	Invalid type: ProductCatalog
+DxiP	3	28	1	Invalid type: ProductCatalog
+DxiP	4	26	1	Invalid type: ProductCatalog
+DxiP	4	44	1	Invalid type: ProductCatalog
+DxiQ	2	15	1	Invalid type: acme.Nope
+DxiQ	3	23	1	Invalid type: acme.Nope
+DxiQ	4	21	1	Invalid type: acme.Nope
+DxiQ	4	34	1	Invalid type: acme.Nope
+DxiU	2	10	1	Invalid type: Nope
+DxiU	3	18	1	Invalid type: Nope
+DxiU	4	16	1	Invalid type: Nope
+DxiU	4	24	1	Invalid type: Nope
+DxjC	2	20	1	Invalid type: Nope__c
+DxjC	3	28	1	Invalid type: Nope__c
+DxjC	4	26	1	Invalid type: Nope__c
+DxjC	4	37	1	Invalid type: Nope__c
+DxjL	2	25	1	Invalid type: acme.DxLocal
+DxjL	3	33	1	Invalid type: acme.DxLocal
+DxjL	4	31	1	Invalid type: acme.DxLocal
+DxjL	4	47	1	Invalid type: acme.DxLocal
+DxjN	2	26	1	Invalid type: acme__Nope__c
+DxjN	3	34	1	Invalid type: acme__Nope__c
+DxjN	4	32	1	Invalid type: acme__Nope__c
+DxjN	4	49	1	Invalid type: acme__Nope__c
+DxjP	2	27	1	Invalid type: ProductCatalog
+DxjP	3	35	1	Invalid type: ProductCatalog
+DxjP	4	33	1	Invalid type: ProductCatalog
+DxjP	4	51	1	Invalid type: ProductCatalog
+DxjQ	2	22	1	Invalid type: acme.Nope
+DxjQ	3	30	1	Invalid type: acme.Nope
+DxjQ	4	28	1	Invalid type: acme.Nope
+DxjQ	4	41	1	Invalid type: acme.Nope
+DxjU	2	17	1	Invalid type: Nope
+DxjU	3	25	1	Invalid type: Nope
+DxjU	4	23	1	Invalid type: Nope
+DxjU	4	31	1	Invalid type: Nope
+DxkC	1	14	1	Class DxkC must implement the method: void DxiC.a1(Nope__c)
+DxkL	1	14	1	Class DxkL must implement the method: void DxiL.a1(acme.DxLocal)
+DxkN	1	14	1	Class DxkN must implement the method: void DxiN.a1(acme__Nope__c)
+DxkP	1	14	1	Class DxkP must implement the method: void DxiP.a1(ProductCatalog)
+DxkQ	1	14	1	Class DxkQ must implement the method: void DxiQ.a1(acme.Nope)
+DxkU	1	14	1	Class DxkU must implement the method: void DxiU.a1(Nope)
+DxmC	1	36	1	Invalid type: Nope__c
+DxmC	1	45	1	Invalid type: MissingC
+DxmC	4	20	1	Invalid type: Nope__c
+DxmL	1	36	1	Invalid type: acme.DxLocal
+DxmL	1	50	1	Invalid type: MissingL
+DxmL	4	25	1	Invalid type: acme.DxLocal
+DxmN	1	36	1	Invalid type: acme__Nope__c
+DxmN	1	51	1	Invalid type: MissingN
+DxmN	4	26	1	Invalid type: acme__Nope__c
+DxmP	1	36	1	Invalid type: ProductCatalog
+DxmP	1	52	1	Invalid type: MissingP
+DxmP	4	27	1	Invalid type: ProductCatalog
+DxmQ	1	36	1	Invalid type: acme.Nope
+DxmQ	1	47	1	Invalid type: MissingQ
+DxmQ	4	22	1	Invalid type: acme.Nope
+DxmU	1	36	1	Invalid type: Nope
+DxmU	1	42	1	Invalid type: MissingU
+DxmU	4	17	1	Invalid type: Nope
+DxnC	2	34	1	Invalid type: Nope__c
+DxnC	5	30	1	Invalid type: Nope__c
+DxnC	6	34	1	Invalid type: Nope__c
+DxnC	7	13	1	Invalid type: Nope__c
+DxnC	8	27	1	Invalid type: Nope__c
+DxnC	10	47	1	Invalid type: Nope__c
+DxnC	11	45	1	Method does not exist or incorrect signature: void zip() from the type DxnC.In1
+DxnC	12	24	1	Constructor not defined: [DxcC].<Constructor>(DxnC.In1)
+DxnC	13	38	1	Constructor not defined: [DxzC].<Constructor>(DxnC.In1)
+DxnC	14	24	1	Invalid type: Nope__c
+DxnL	2	34	1	Invalid type: acme.DxLocal
+DxnL	5	30	1	Invalid type: acme.DxLocal
+DxnL	6	34	1	Invalid type: acme.DxLocal
+DxnL	7	13	1	Invalid type: acme.DxLocal
+DxnL	8	32	1	Invalid type: acme.DxLocal
+DxnL	10	47	1	Invalid type: acme.DxLocal
+DxnL	11	45	1	Method does not exist or incorrect signature: void zip() from the type DxnL.In1
+DxnL	12	24	1	Constructor not defined: [DxcL].<Constructor>(DxnL.In1)
+DxnL	13	38	1	Constructor not defined: [DxzL].<Constructor>(DxnL.In1)
+DxnL	14	24	1	Invalid type: acme.DxLocal
+DxnN	2	34	1	Invalid type: acme__Nope__c
+DxnN	5	30	1	Invalid type: acme__Nope__c
+DxnN	6	34	1	Invalid type: acme__Nope__c
+DxnN	7	13	1	Invalid type: acme__Nope__c
+DxnN	8	33	1	Invalid type: acme__Nope__c
+DxnN	10	47	1	Invalid type: acme__Nope__c
+DxnN	11	45	1	Method does not exist or incorrect signature: void zip() from the type DxnN.In1
+DxnN	12	24	1	Constructor not defined: [DxcN].<Constructor>(DxnN.In1)
+DxnN	13	38	1	Constructor not defined: [DxzN].<Constructor>(DxnN.In1)
+DxnN	14	24	1	Invalid type: acme__Nope__c
+DxnP	2	34	1	Invalid type: ProductCatalog
+DxnP	5	30	1	Invalid type: ProductCatalog
+DxnP	6	34	1	Invalid type: ProductCatalog
+DxnP	7	13	1	Invalid type: ProductCatalog
+DxnP	8	34	1	Invalid type: ProductCatalog
+DxnP	10	47	1	Invalid type: ProductCatalog
+DxnP	11	45	1	Method does not exist or incorrect signature: void zip() from the type DxnP.In1
+DxnP	12	24	1	Constructor not defined: [DxcP].<Constructor>(DxnP.In1)
+DxnP	13	38	1	Constructor not defined: [DxzP].<Constructor>(DxnP.In1)
+DxnP	14	24	1	Invalid type: ProductCatalog
+DxnQ	2	34	1	Invalid type: acme.Nope
+DxnQ	5	30	1	Invalid type: acme.Nope
+DxnQ	6	34	1	Invalid type: acme.Nope
+DxnQ	7	13	1	Invalid type: acme.Nope
+DxnQ	8	29	1	Invalid type: acme.Nope
+DxnQ	10	47	1	Invalid type: acme.Nope
+DxnQ	11	45	1	Method does not exist or incorrect signature: void zip() from the type DxnQ.In1
+DxnQ	12	24	1	Constructor not defined: [DxcQ].<Constructor>(DxnQ.In1)
+DxnQ	13	38	1	Constructor not defined: [DxzQ].<Constructor>(DxnQ.In1)
+DxnQ	14	24	1	Invalid type: acme.Nope
+DxnU	2	34	1	Invalid type: Nope
+DxnU	5	30	1	Invalid type: Nope
+DxnU	6	34	1	Invalid type: Nope
+DxnU	7	13	1	Invalid type: Nope
+DxnU	8	24	1	Invalid type: Nope
+DxnU	10	47	1	Invalid type: Nope
+DxnU	11	45	1	Method does not exist or incorrect signature: void zip() from the type DxnU.In1
+DxnU	12	24	1	Constructor not defined: [DxcU].<Constructor>(DxnU.In1)
+DxnU	13	38	1	Constructor not defined: [DxzU].<Constructor>(DxnU.In1)
+DxnU	14	24	1	Invalid type: Nope
+DxsC	1	30	1	Invalid type: Nope__c
+DxsC	4	20	1	Invalid type: Nope__c
+DxsL	1	30	1	Invalid type: acme.DxLocal
+DxsL	4	25	1	Invalid type: acme.DxLocal
+DxsN	1	30	1	Invalid type: acme__Nope__c
+DxsN	4	26	1	Invalid type: acme__Nope__c
+DxsP	1	30	1	Invalid type: ProductCatalog
+DxsP	4	27	1	Invalid type: ProductCatalog
+DxsQ	1	30	1	Invalid type: acme.Nope
+DxsQ	4	22	1	Invalid type: acme.Nope
+DxsU	1	30	1	Invalid type: Nope
+DxsU	4	17	1	Invalid type: Nope
+DxuC	3	26	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxuC	4	37	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxuC	5	29	1	Method does not exist or incorrect signature: void sr() from the type DxhC
+DxuC	9	26	1	Ambiguous method signature: void ov(NULL)
+DxuC	11	31	1	Illegal assignment from Nope__c to Object
+DxuC	13	32	1	Illegal assignment from Nope__c to Object
+DxuC	14	27	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxuC	15	30	1	Method does not exist or incorrect signature: void sr() from the type DxhC
+DxuC	17	39	1	Method does not exist or incorrect signature: void lr() from the type DxhC
+DxuC	19	32	1	Illegal assignment from Nope__c to Object
+DxuC	20	25	1	Variable does not exist: h.f
+DxuC	21	36	1	Variable does not exist: h.f
+DxuC	22	27	1	Method does not exist or incorrect signature: void a(String) from the type DxhC
+DxuC	23	27	1	Method does not exist or incorrect signature: void zip() from the type DxhC
+DxuC	24	39	1	Method does not exist or incorrect signature: void r() from the type DxhC
+DxuC	25	43	1	Method does not exist or incorrect signature: void lr() from the type DxhC
+DxuC	26	36	1	Variable does not exist: h.p
+DxuC	27	47	1	Method does not exist or incorrect signature: void r() from the type DxsC
+DxuC	30	47	1	Method does not exist or incorrect signature: void zip() from the type DxsC
+DxuC	34	24	1	Constructor not defined: [DxcC].<Constructor>()
+DxuC	35	24	1	Constructor not defined: [DxcC].<Constructor>(String)
+DxuC	36	25	1	Constructor not defined: [DxcC].<Constructor>(DxsC)
+DxuC	38	42	1	Method does not exist or incorrect signature: void r1() from the type DxiC
+DxuC	39	39	1	Invalid type: Nope__c
+DxuC	40	40	1	Constructor not defined: [DxzC].<Constructor>(DxsC)
+DxuC	41	25	1	Invalid type: Nope__c
+DxuC	42	25	1	Constructor not defined: [DxzC].<Constructor>(DxsC)
+DxuC	42	50	1	Invalid type: Nope__c
+DxuC	43	30	1	Illegal assignment from DxsC to DxiC
+DxuL	3	26	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxuL	4	37	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxuL	5	29	1	Method does not exist or incorrect signature: void sr() from the type DxhL
+DxuL	9	26	1	Ambiguous method signature: void ov(NULL)
+DxuL	11	31	1	Illegal assignment from acme.DxLocal to Object
+DxuL	13	32	1	Illegal assignment from acme.DxLocal to Object
+DxuL	14	27	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxuL	15	30	1	Method does not exist or incorrect signature: void sr() from the type DxhL
+DxuL	17	39	1	Method does not exist or incorrect signature: void lr() from the type DxhL
+DxuL	19	32	1	Illegal assignment from acme.DxLocal to Object
+DxuL	20	25	1	Variable does not exist: h.f
+DxuL	21	36	1	Variable does not exist: h.f
+DxuL	22	27	1	Method does not exist or incorrect signature: void a(String) from the type DxhL
+DxuL	23	27	1	Method does not exist or incorrect signature: void zip() from the type DxhL
+DxuL	24	39	1	Method does not exist or incorrect signature: void r() from the type DxhL
+DxuL	25	43	1	Method does not exist or incorrect signature: void lr() from the type DxhL
+DxuL	26	36	1	Variable does not exist: h.p
+DxuL	27	47	1	Method does not exist or incorrect signature: void r() from the type DxsL
+DxuL	30	47	1	Method does not exist or incorrect signature: void zip() from the type DxsL
+DxuL	34	24	1	Constructor not defined: [DxcL].<Constructor>()
+DxuL	35	24	1	Constructor not defined: [DxcL].<Constructor>(String)
+DxuL	36	25	1	Constructor not defined: [DxcL].<Constructor>(DxsL)
+DxuL	38	42	1	Method does not exist or incorrect signature: void r1() from the type DxiL
+DxuL	39	39	1	Invalid type: acme.DxLocal
+DxuL	40	40	1	Constructor not defined: [DxzL].<Constructor>(DxsL)
+DxuL	41	25	1	Invalid type: acme.DxLocal
+DxuL	42	25	1	Constructor not defined: [DxzL].<Constructor>(DxsL)
+DxuL	42	50	1	Invalid type: acme.DxLocal
+DxuL	43	30	1	Illegal assignment from DxsL to DxiL
+DxuN	3	26	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxuN	4	37	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxuN	5	29	1	Method does not exist or incorrect signature: void sr() from the type DxhN
+DxuN	9	26	1	Ambiguous method signature: void ov(NULL)
+DxuN	11	31	1	Illegal assignment from acme__Nope__c to Object
+DxuN	13	32	1	Illegal assignment from acme__Nope__c to Object
+DxuN	14	27	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxuN	15	30	1	Method does not exist or incorrect signature: void sr() from the type DxhN
+DxuN	17	39	1	Method does not exist or incorrect signature: void lr() from the type DxhN
+DxuN	19	32	1	Illegal assignment from acme__Nope__c to Object
+DxuN	20	25	1	Variable does not exist: h.f
+DxuN	21	36	1	Variable does not exist: h.f
+DxuN	22	27	1	Method does not exist or incorrect signature: void a(String) from the type DxhN
+DxuN	23	27	1	Method does not exist or incorrect signature: void zip() from the type DxhN
+DxuN	24	39	1	Method does not exist or incorrect signature: void r() from the type DxhN
+DxuN	25	43	1	Method does not exist or incorrect signature: void lr() from the type DxhN
+DxuN	26	36	1	Variable does not exist: h.p
+DxuN	27	47	1	Method does not exist or incorrect signature: void r() from the type DxsN
+DxuN	30	47	1	Method does not exist or incorrect signature: void zip() from the type DxsN
+DxuN	34	24	1	Constructor not defined: [DxcN].<Constructor>()
+DxuN	35	24	1	Constructor not defined: [DxcN].<Constructor>(String)
+DxuN	36	25	1	Constructor not defined: [DxcN].<Constructor>(DxsN)
+DxuN	38	42	1	Method does not exist or incorrect signature: void r1() from the type DxiN
+DxuN	39	39	1	Invalid type: acme__Nope__c
+DxuN	40	40	1	Constructor not defined: [DxzN].<Constructor>(DxsN)
+DxuN	41	25	1	Invalid type: acme__Nope__c
+DxuN	42	25	1	Constructor not defined: [DxzN].<Constructor>(DxsN)
+DxuN	42	50	1	Invalid type: acme__Nope__c
+DxuN	43	30	1	Illegal assignment from DxsN to DxiN
+DxuP	3	26	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxuP	4	37	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxuP	5	29	1	Method does not exist or incorrect signature: void sr() from the type DxhP
+DxuP	9	26	1	Ambiguous method signature: void ov(NULL)
+DxuP	11	31	1	Illegal assignment from ProductCatalog to Object
+DxuP	13	32	1	Illegal assignment from ProductCatalog to Object
+DxuP	14	27	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxuP	15	30	1	Method does not exist or incorrect signature: void sr() from the type DxhP
+DxuP	17	39	1	Method does not exist or incorrect signature: void lr() from the type DxhP
+DxuP	19	32	1	Illegal assignment from ProductCatalog to Object
+DxuP	20	25	1	Variable does not exist: h.f
+DxuP	21	36	1	Variable does not exist: h.f
+DxuP	22	27	1	Method does not exist or incorrect signature: void a(String) from the type DxhP
+DxuP	23	27	1	Method does not exist or incorrect signature: void zip() from the type DxhP
+DxuP	24	39	1	Method does not exist or incorrect signature: void r() from the type DxhP
+DxuP	25	43	1	Method does not exist or incorrect signature: void lr() from the type DxhP
+DxuP	26	36	1	Variable does not exist: h.p
+DxuP	27	47	1	Method does not exist or incorrect signature: void r() from the type DxsP
+DxuP	30	47	1	Method does not exist or incorrect signature: void zip() from the type DxsP
+DxuP	34	24	1	Constructor not defined: [DxcP].<Constructor>()
+DxuP	35	24	1	Constructor not defined: [DxcP].<Constructor>(String)
+DxuP	36	25	1	Constructor not defined: [DxcP].<Constructor>(DxsP)
+DxuP	38	42	1	Method does not exist or incorrect signature: void r1() from the type DxiP
+DxuP	39	39	1	Invalid type: ProductCatalog
+DxuP	40	40	1	Constructor not defined: [DxzP].<Constructor>(DxsP)
+DxuP	41	25	1	Invalid type: ProductCatalog
+DxuP	42	25	1	Constructor not defined: [DxzP].<Constructor>(DxsP)
+DxuP	42	50	1	Invalid type: ProductCatalog
+DxuP	43	30	1	Illegal assignment from DxsP to DxiP
+DxuQ	3	26	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxuQ	4	37	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxuQ	5	29	1	Method does not exist or incorrect signature: void sr() from the type DxhQ
+DxuQ	9	26	1	Ambiguous method signature: void ov(NULL)
+DxuQ	11	31	1	Illegal assignment from acme.Nope to Object
+DxuQ	13	32	1	Illegal assignment from acme.Nope to Object
+DxuQ	14	27	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxuQ	15	30	1	Method does not exist or incorrect signature: void sr() from the type DxhQ
+DxuQ	17	39	1	Method does not exist or incorrect signature: void lr() from the type DxhQ
+DxuQ	19	32	1	Illegal assignment from acme.Nope to Object
+DxuQ	20	25	1	Variable does not exist: h.f
+DxuQ	21	36	1	Variable does not exist: h.f
+DxuQ	22	27	1	Method does not exist or incorrect signature: void a(String) from the type DxhQ
+DxuQ	23	27	1	Method does not exist or incorrect signature: void zip() from the type DxhQ
+DxuQ	24	39	1	Method does not exist or incorrect signature: void r() from the type DxhQ
+DxuQ	25	43	1	Method does not exist or incorrect signature: void lr() from the type DxhQ
+DxuQ	26	36	1	Variable does not exist: h.p
+DxuQ	27	47	1	Method does not exist or incorrect signature: void r() from the type DxsQ
+DxuQ	30	47	1	Method does not exist or incorrect signature: void zip() from the type DxsQ
+DxuQ	34	24	1	Constructor not defined: [DxcQ].<Constructor>()
+DxuQ	35	24	1	Constructor not defined: [DxcQ].<Constructor>(String)
+DxuQ	36	25	1	Constructor not defined: [DxcQ].<Constructor>(DxsQ)
+DxuQ	38	42	1	Method does not exist or incorrect signature: void r1() from the type DxiQ
+DxuQ	39	39	1	Invalid type: acme.Nope
+DxuQ	40	40	1	Constructor not defined: [DxzQ].<Constructor>(DxsQ)
+DxuQ	41	25	1	Invalid type: acme.Nope
+DxuQ	42	25	1	Constructor not defined: [DxzQ].<Constructor>(DxsQ)
+DxuQ	42	50	1	Invalid type: acme.Nope
+DxuQ	43	30	1	Illegal assignment from DxsQ to DxiQ
+DxuU	3	26	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxuU	4	37	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxuU	5	29	1	Method does not exist or incorrect signature: void sr() from the type DxhU
+DxuU	9	26	1	Ambiguous method signature: void ov(NULL)
+DxuU	11	31	1	Illegal assignment from Nope to Object
+DxuU	13	32	1	Illegal assignment from Nope to Object
+DxuU	14	27	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxuU	15	30	1	Method does not exist or incorrect signature: void sr() from the type DxhU
+DxuU	17	39	1	Method does not exist or incorrect signature: void lr() from the type DxhU
+DxuU	19	32	1	Illegal assignment from Nope to Object
+DxuU	20	25	1	Variable does not exist: h.f
+DxuU	21	36	1	Variable does not exist: h.f
+DxuU	22	27	1	Method does not exist or incorrect signature: void a(String) from the type DxhU
+DxuU	23	27	1	Method does not exist or incorrect signature: void zip() from the type DxhU
+DxuU	24	39	1	Method does not exist or incorrect signature: void r() from the type DxhU
+DxuU	25	43	1	Method does not exist or incorrect signature: void lr() from the type DxhU
+DxuU	26	36	1	Variable does not exist: h.p
+DxuU	27	47	1	Method does not exist or incorrect signature: void r() from the type DxsU
+DxuU	30	47	1	Method does not exist or incorrect signature: void zip() from the type DxsU
+DxuU	34	24	1	Constructor not defined: [DxcU].<Constructor>()
+DxuU	35	24	1	Constructor not defined: [DxcU].<Constructor>(String)
+DxuU	36	25	1	Constructor not defined: [DxcU].<Constructor>(DxsU)
+DxuU	38	42	1	Method does not exist or incorrect signature: void r1() from the type DxiU
+DxuU	39	39	1	Invalid type: Nope
+DxuU	40	40	1	Constructor not defined: [DxzU].<Constructor>(DxsU)
+DxuU	41	25	1	Invalid type: Nope
+DxuU	42	25	1	Constructor not defined: [DxzU].<Constructor>(DxsU)
+DxuU	42	50	1	Invalid type: Nope
+DxuU	43	30	1	Illegal assignment from DxsU to DxiU
+DxzC	2	13	1	Invalid type: Nope__c
+DxzC	3	25	1	Invalid type: Nope__c
+DxzC	4	21	1	Invalid type: Nope__c
+DxzC	5	41	1	Method does not exist or incorrect signature: void exposed() from the type DxzC
+DxzC	6	31	1	Invalid type: Nope__c
+DxzC	6	43	1	Method does not exist or incorrect signature: void exposed() from the type DxzC
+DxzC	7	34	1	Variable does not exist: held
+DxzC	8	39	1	Method does not exist or incorrect signature: void exposed() from the type DxzC
+DxzL	2	13	1	Invalid type: acme.DxLocal
+DxzL	3	30	1	Invalid type: acme.DxLocal
+DxzL	4	26	1	Invalid type: acme.DxLocal
+DxzL	5	41	1	Method does not exist or incorrect signature: void exposed() from the type DxzL
+DxzL	6	36	1	Invalid type: acme.DxLocal
+DxzL	6	48	1	Method does not exist or incorrect signature: void exposed() from the type DxzL
+DxzL	7	34	1	Variable does not exist: held
+DxzL	8	39	1	Method does not exist or incorrect signature: void exposed() from the type DxzL
+DxzN	2	13	1	Invalid type: acme__Nope__c
+DxzN	3	31	1	Invalid type: acme__Nope__c
+DxzN	4	27	1	Invalid type: acme__Nope__c
+DxzN	5	41	1	Method does not exist or incorrect signature: void exposed() from the type DxzN
+DxzN	6	37	1	Invalid type: acme__Nope__c
+DxzN	6	49	1	Method does not exist or incorrect signature: void exposed() from the type DxzN
+DxzN	7	34	1	Variable does not exist: held
+DxzN	8	39	1	Method does not exist or incorrect signature: void exposed() from the type DxzN
+DxzP	2	13	1	Invalid type: ProductCatalog
+DxzP	3	32	1	Invalid type: ProductCatalog
+DxzP	4	28	1	Invalid type: ProductCatalog
+DxzP	5	41	1	Method does not exist or incorrect signature: void exposed() from the type DxzP
+DxzP	6	38	1	Invalid type: ProductCatalog
+DxzP	6	50	1	Method does not exist or incorrect signature: void exposed() from the type DxzP
+DxzP	7	34	1	Variable does not exist: held
+DxzP	8	39	1	Method does not exist or incorrect signature: void exposed() from the type DxzP
+DxzQ	2	13	1	Invalid type: acme.Nope
+DxzQ	3	27	1	Invalid type: acme.Nope
+DxzQ	4	23	1	Invalid type: acme.Nope
+DxzQ	5	41	1	Method does not exist or incorrect signature: void exposed() from the type DxzQ
+DxzQ	6	33	1	Invalid type: acme.Nope
+DxzQ	6	45	1	Method does not exist or incorrect signature: void exposed() from the type DxzQ
+DxzQ	7	34	1	Variable does not exist: held
+DxzQ	8	39	1	Method does not exist or incorrect signature: void exposed() from the type DxzQ
+DxzU	2	13	1	Invalid type: Nope
+DxzU	3	22	1	Invalid type: Nope
+DxzU	4	18	1	Invalid type: Nope
+DxzU	5	41	1	Method does not exist or incorrect signature: void exposed() from the type DxzU
+DxzU	6	28	1	Invalid type: Nope
+DxzU	6	40	1	Method does not exist or incorrect signature: void exposed() from the type DxzU
+DxzU	7	34	1	Variable does not exist: held
+DxzU	8	39	1	Method does not exist or incorrect signature: void exposed() from the type DxzU
+dxmiscase	0	0	1	File name mismatch with class name: DxMisCase
+DyOk	1	121	1	Unexpected token 'In'.
+DybC	2	13	1	Invalid type: Nope__c
+DybC	3	20	1	Invalid type: Nope__c
+DybC	4	31	1	Invalid type: Nope__c
+DybC	4	66	1	Illegal assignment from Nope__c to Object
+DybC	5	31	1	Invalid type: Nope__c
+DybC	5	49	1	Illegal assignment from String to Nope__c
+DybC	6	31	1	Invalid type: Nope__c
+DybC	6	56	1	Illegal assignment from Nope__c to String
+DybC	7	31	1	Invalid type: Nope__c
+DybC	7	59	1	Illegal assignment from Nope__c to Object
+DybC	7	66	1	Illegal assignment from Nope__c to Object
+DybC	8	31	1	Invalid type: Nope__c
+DybC	9	31	1	Invalid type: Nope__c
+DybC	10	31	1	Invalid type: Nope__c
+DybC	11	31	1	Invalid type: Nope__c
+DybC	12	31	1	Invalid type: Nope__c
+DybC	13	32	1	Invalid type: Nope__c
+DybC	13	62	1	Comparison arguments must be compatible types: Nope__c, String
+DybC	14	32	1	Invalid type: Nope__c
+DybC	15	32	1	Invalid type: Nope__c
+DybC	15	54	1	Condition expression must be of type Boolean: Nope__c
+DybC	16	32	1	Invalid type: Nope__c
+DybC	16	57	1	Variable does not exist: v
+DybC	17	32	1	Invalid type: Nope__c
+DybC	17	57	1	Illegal assignment from Nope__c to Object
+DybC	18	32	1	Invalid type: Nope__c
+DybC	18	61	1	Incompatible types in ternary operator: String, Nope__c
+DybC	19	32	1	Invalid type: Nope__c
+DybC	19	50	1	Invalid type: Nope__c
+DybC	20	32	1	Invalid type: Nope__c
+DybC	20	57	1	Illegal assignment from Nope__c to Object
+DybC	21	32	1	Invalid type: Nope__c
+DybC	21	64	1	Variable does not exist: foo
+DybC	22	32	1	Invalid type: Nope__c
+DybC	22	53	1	Method does not exist or incorrect signature: void foo() from the type Nope__c
+DybC	23	32	1	Invalid type: Nope__c
+DybC	23	64	1	Method does not exist or incorrect signature: void foo() from the type Nope__c
+DybC	24	32	1	Invalid type: Nope__c
+DybC	24	50	1	Throw expression must be of type exception: Nope__c
+DybC	25	32	1	Invalid type: Nope__c
+DybC	25	62	1	Invalid type: Nope__c
+DybC	26	32	1	Invalid type: Nope__c
+DybC	26	62	1	Operation instanceof is always false since an instance of Nope__c is never an instance of String
+DybC	27	32	1	Invalid type: Nope__c
+DybC	27	61	1	Invalid type: Nope__c
+DybC	28	32	1	Invalid type: Nope__c
+DybC	28	61	1	Incompatible types since an instance of Nope__c is never an instance of Object
+DybC	29	32	1	Invalid type: Nope__c
+DybC	29	57	1	Method does not exist or incorrect signature: void debug(Nope__c) from the type System
+DybC	30	32	1	Invalid type: Nope__c
+DybC	30	68	1	Method does not exist or incorrect signature: void valueOf(Nope__c) from the type String
+DybC	31	32	1	Invalid type: Nope__c
+DybC	31	66	1	Method does not exist or incorrect signature: void serialize(Nope__c) from the type System.JSON
+DybC	32	32	1	Invalid type: Nope__c
+DybC	32	59	1	Method does not exist or incorrect signature: void insert(Nope__c) from the type Database
+DybC	33	32	1	Invalid type: Nope__c
+DybC	33	50	1	DML requires SObject or SObject list type: Nope__c
+DybC	34	32	1	Invalid type: Nope__c
+DybC	34	50	1	DML requires SObject or SObject list type: Nope__c
+DybC	35	32	1	Invalid type: Nope__c
+DybC	35	50	1	Merge requires a concrete SObject type: Nope__c
+DybC	36	32	1	Invalid type: Nope__c
+DybC	36	50	1	DML requires SObject or SObject list type: Nope__c
+DybC	37	32	1	Invalid type: Nope__c
+DybC	37	67	1	Initial expression is of incorrect type, expected: Object but was: Nope__c
+DybC	38	32	1	Invalid type: Nope__c
+DybC	38	89	1	Method does not exist or incorrect signature: void add(Nope__c) from the type List<Object>
+DybC	39	32	1	Invalid type: Nope__c
+DybC	39	106	1	Invalid value type Nope__c for Object
+DybC	40	32	1	Invalid type: Nope__c
+DybC	40	61	1	Initial expression is of incorrect type, expected: String but was: Nope__c
+DybC	41	32	1	Invalid type: Nope__c
+DybC	41	61	1	Invalid type: Nope__c
+DybC	42	32	1	Invalid type: Nope__c
+DybC	42	50	1	Variable does not exist: v
+DybC	42	56	1	Invalid type: Missing
+DybC	43	32	1	Invalid type: Nope__c
+DybC	43	50	1	Variable does not exist: v
+DybC	43	56	1	Method does not exist or incorrect signature: void missing() from the type DybC
+DybC	44	32	1	Invalid type: Nope__c
+DybC	44	50	1	Variable does not exist: v.a.b
+DybC	45	32	1	Invalid type: Nope__c
+DybC	45	50	1	Variable does not exist: v.a
+DybC	46	32	1	Invalid type: Nope__c
+DybC	46	61	1	Variable does not exist: v.a.b
+DybC	47	32	1	Invalid type: Nope__c
+DybC	47	50	2	Variable does not exist: v.a
+DybC	48	32	1	Invalid type: Nope__c
+DybC	48	50	1	Variable does not exist: v
+DybC	49	32	1	Invalid type: Nope__c
+DybC	49	51	1	Unary postfix increment/decrement can only be applied to numeric expressions: Nope__c
+DybC	50	32	1	Invalid type: Nope__c
+DybC	50	62	1	Unary negation must use a numeric argument
+DybC	51	32	1	Invalid type: Nope__c
+DybC	51	62	1	! operator can only be applied to boolean expressions
+DybC	52	32	1	Invalid type: Nope__c
+DybC	52	60	1	Nope__c is not a valid switch expression type
+DybC	53	59	1	Object is not a valid switch expression type
+DybC	54	58	1	Invalid type: Nope__c
+DybC	54	60	1	Variable does not exist: e
+DybC	55	58	1	Invalid type: Nope__c
+DybC	56	32	1	Invalid type: Nope__c
+DybC	56	50	1	Variable does not exist: v
+DybC	57	32	1	Invalid type: Nope__c
+DybC	57	61	1	Invalid type: v
+DybC	58	32	1	Invalid type: Nope__c
+DybC	58	63	1	Illegal assignment from List<Nope__c> to Object
+DybC	59	32	1	Invalid type: Nope__c
+DybC	59	61	1	Method does not exist or incorrect signature: void foo() from the type Nope__c
+DybC	60	32	1	Invalid type: Nope__c
+DybC	60	72	1	Variable does not exist: foo
+DybC	61	32	1	Invalid type: Nope__c
+DybC	61	61	1	Variable does not exist: foo
+DybC	62	32	1	Invalid type: Nope__c
+DybC	63	32	1	Invalid type: Nope__c
+DybC	63	56	1	Illegal assignment from String to Nope__c
+DybC	64	32	1	Invalid type: Nope__c
+DybC	64	56	1	Invalid loop variable type expected Nope__c was Object
+DybC	65	32	1	Invalid type: Nope__c
+DybC	65	61	1	Invalid type: Nope__c
+DybC	65	78	1	Variable does not exist: o
+DybC	66	32	1	Invalid type: Nope__c
+DybC	66	56	1	Invalid loop variable type expected Nope__c was String
+DybC	67	32	1	Invalid type: Nope__c
+DybC	67	56	1	Variable does not exist: v
+DybC	68	32	1	Invalid type: Nope__c
+DybC	68	56	1	Variable does not exist: v
+DybC	69	32	1	Invalid type: Nope__c
+DybC	69	67	1	Variable does not exist: v
+DybC	70	32	1	Invalid type: Nope__c
+DybC	70	56	1	Invalid type: Nope__c
+DybC	71	32	1	Invalid type: Nope__c
+DybC	71	69	1	Illegal assignment from List<Nope__c> to List<Object>
+DybC	72	32	1	Invalid type: Nope__c
+DybC	72	70	1	Illegal assignment from List<Nope__c> to List<SObject>
+DybC	73	32	1	Invalid type: Nope__c
+DybC	73	65	1	Method does not exist or incorrect signature: void insert(List<Nope__c>) from the type Database
+DybC	74	32	1	Invalid type: Nope__c
+DybC	74	56	1	Illegal assignment from List<String> to List<Nope__c>
+DybC	75	32	1	Invalid type: Nope__c
+DybC	75	70	1	Variable does not exist: v
+DybC	76	32	1	Invalid type: Nope__c
+DybC	76	71	1	Variable does not exist: v
+DybC	77	32	1	Invalid type: Nope__c
+DybC	77	59	1	Variable does not exist: v
+DybC	78	32	1	Invalid type: Nope__c
+DybC	78	55	1	Variable does not exist: v
+DybC	79	32	1	Invalid type: Nope__c
+DybC	80	43	1	Invalid type: Nope__c
+DybC	81	32	1	Invalid type: Nope__c
+DybC	82	32	1	Invalid type: Nope__c
+DybC	83	43	1	Invalid type: Nope__c
+DybC	83	62	1	Invalid type: Nope__c
+DybC	83	77	1	Invalid type: Nope__c
+DybC	84	43	1	Invalid type: Nope__c
+DybC	85	43	1	Invalid type: Nope__c
+DybC	85	73	1	Invalid type: Nope__c
+DybC	86	47	1	Invalid type: Nope__c
+DybC	87	47	1	Method does not exist or incorrect signature: void missing() from the type DybC
+DybC	87	58	1	Invalid type: Nope__c
+DybC	88	40	1	Invalid type: Nope__c
+DybC	89	47	1	Invalid type: Nope__c
+DybC	90	32	1	Invalid type: Nope__c
+DybC	90	50	1	Method does not exist or incorrect signature: void missing(Nope__c) from the type DybC
+DybC	91	32	1	Invalid type: Nope__c
+DybC	91	61	1	Method does not exist or incorrect signature: void zip(Nope__c) from the type DyOk
+DybC	92	32	1	Invalid type: Nope__c
+DybC	92	61	1	Method does not exist or incorrect signature: void one(Nope__c) from the type DyOk
+DybC	93	32	1	Invalid type: Nope__c
+DybC	93	50	1	Constructor not defined: [DyOk].<Constructor>(Nope__c)
+DybC	94	32	1	Invalid type: Nope__c
+DybC	94	61	1	Illegal assignment from Nope__c to String
+DybC	95	32	1	Invalid type: Nope__c
+DybC	95	55	1	Illegal assignment from Nope__c to DyOk
+DybC	96	32	1	Invalid type: Nope__c
+DybC	96	50	1	Variable does not exist: v
+DybC	96	62	1	Variable does not exist: v
+DybC	97	32	1	Variable does not exist: Nope__c
+DybC	98	43	1	Variable does not exist: Nope__c
+DybC	99	32	1	Variable does not exist: Nope__c
+DybC	100	43	1	Variable does not exist: Nope__c.a
+DybC	101	53	1	Method does not exist or incorrect signature: void missing() from the type DybC
+DybC	102	43	1	Invalid type: Nope__c
+DybC	103	44	1	Invalid type: Nope__c
+DybC	104	45	1	Invalid type: Nope__c
+DybC	105	44	1	Method does not exist or incorrect signature: void missing() from the type DybC
+DybC	106	44	1	Invalid type: Nope__c
+DybC	107	33	1	Invalid type: Nope__c
+DybC	108	33	1	Invalid type: Nope__c
+DybC	109	33	1	Invalid type: Nope__c
+DybC	109	51	1	Invalid type: Nope__c
+DybC	109	59	1	Duplicate variable: v
+DybC	110	39	1	Invalid type: Nope__c
+DybC	111	35	1	Invalid type: Nope__c
+DybC	111	55	1	Variable does not exist: v
+DybC	112	67	1	Invalid type: Nope__c
+DybC	112	96	1	Variable does not exist: v
+DybC	113	44	1	Invalid type: Schema.Nope__c
+DybC	114	38	1	Invalid type: Nope__c
+DybC	114	78	1	Variable does not exist: v
+DybC	115	33	1	Invalid type: Nope__c
+DybC	116	46	1	Variable does not exist: v
+DybC	117	37	1	Invalid type: Nope__c
+DybC	117	42	1	Illegal conversion from Nope__c to Object
+DybC	118	37	1	Invalid type: Nope__c
+DybC	118	42	1	Illegal conversion from Nope__c to String
+DybC	119	27	1	Invalid type: Nope__c
+DybC	119	34	1	Invalid type: Nope__c
+DybC	120	27	1	Invalid type: Nope__c
+DybC	120	34	1	Illegal conversion from String to Nope__c
+DybC	121	39	1	Invalid type: Nope__c
+DybC	121	63	1	Illegal conversion from List<Nope__c> to List<Object>
+DybC	122	31	1	Invalid type: Nope__c
+DybC	122	49	1	Void method must not return a value
+DybC	123	24	1	Illegal assignment from String to Nope__c
+DybC	125	24	1	Variable does not exist: f
+DybC	126	24	2	Variable does not exist: f
+DybC	127	31	1	Variable does not exist: sl
+DybC	128	31	1	Illegal assignment from List<String> to List<Nope__c>
+DybC	129	24	1	Invalid type: Nope__c
+DybC	129	47	1	Variable does not exist: f
+DybC	129	56	1	Variable does not exist: f
+DybC	130	31	1	Variable does not exist: f
+DybC	131	30	1	Invalid type: Nope__c
+DybC	131	48	1	Illegal conversion from Nope__c to Object
+DybC	132	20	2	Invalid type: Nope__c
+DybC	133	20	2	Invalid type: Nope__c
+DybC	134	20	2	Invalid type: Nope__c
+DybC	135	20	2	Invalid type: Nope__c
+DybC	136	27	2	Invalid type: Nope__c
+DybC	137	20	2	Invalid type: Nope__c
+DybC	138	25	1	Invalid type: Nope__c
+DybC	139	13	1	Invalid type: Nope__c
+DybC	140	13	1	Invalid type: Nope__c
+DybC	141	20	1	Illegal assignment from Nope__c to Object
+DybC	142	14	1	Variable does not exist: sl
+DybC	143	14	1	Invalid type: Nope__c
+DybC	143	32	1	Variable does not exist: v
+DybC	144	7	1	Variable does not exist: f
+DybC	145	28	1	Invalid type: Nope__c
+DybC	145	33	1	Variable does not exist: v
+DybC	146	28	1	Invalid type: Nope__c
+DybC	146	40	1	Illegal assignment from Nope__c to Object
+DybC	147	34	1	Invalid type: Nope__c
+DybC	147	39	1	Variable does not exist: v
+DybN	2	13	1	Invalid type: acme__Nope__c
+DybN	3	20	1	Invalid type: acme__Nope__c
+DybN	4	31	1	Invalid type: acme__Nope__c
+DybN	4	72	1	Illegal assignment from acme__Nope__c to Object
+DybN	5	31	1	Invalid type: acme__Nope__c
+DybN	5	55	1	Illegal assignment from String to acme__Nope__c
+DybN	6	31	1	Invalid type: acme__Nope__c
+DybN	6	62	1	Illegal assignment from acme__Nope__c to String
+DybN	7	31	1	Invalid type: acme__Nope__c
+DybN	7	65	1	Illegal assignment from acme__Nope__c to Object
+DybN	7	72	1	Illegal assignment from acme__Nope__c to Object
+DybN	8	31	1	Invalid type: acme__Nope__c
+DybN	9	31	1	Invalid type: acme__Nope__c
+DybN	10	31	1	Invalid type: acme__Nope__c
+DybN	11	31	1	Invalid type: acme__Nope__c
+DybN	12	31	1	Invalid type: acme__Nope__c
+DybN	13	32	1	Invalid type: acme__Nope__c
+DybN	13	68	1	Comparison arguments must be compatible types: acme__Nope__c, String
+DybN	14	32	1	Invalid type: acme__Nope__c
+DybN	15	32	1	Invalid type: acme__Nope__c
+DybN	15	60	1	Condition expression must be of type Boolean: acme__Nope__c
+DybN	16	32	1	Invalid type: acme__Nope__c
+DybN	16	63	1	Variable does not exist: v
+DybN	17	32	1	Invalid type: acme__Nope__c
+DybN	17	63	1	Illegal assignment from acme__Nope__c to Object
+DybN	18	32	1	Invalid type: acme__Nope__c
+DybN	18	67	1	Incompatible types in ternary operator: String, acme__Nope__c
+DybN	19	32	1	Invalid type: acme__Nope__c
+DybN	19	56	1	Invalid type: acme__Nope__c
+DybN	20	32	1	Invalid type: acme__Nope__c
+DybN	20	63	1	Illegal assignment from acme__Nope__c to Object
+DybN	21	32	1	Invalid type: acme__Nope__c
+DybN	21	70	1	Variable does not exist: foo
+DybN	22	32	1	Invalid type: acme__Nope__c
+DybN	22	59	1	Method does not exist or incorrect signature: void foo() from the type acme__Nope__c
+DybN	23	32	1	Invalid type: acme__Nope__c
+DybN	23	70	1	Method does not exist or incorrect signature: void foo() from the type acme__Nope__c
+DybN	24	32	1	Invalid type: acme__Nope__c
+DybN	24	56	1	Throw expression must be of type exception: acme__Nope__c
+DybN	25	32	1	Invalid type: acme__Nope__c
+DybN	25	68	1	Invalid type: acme__Nope__c
+DybN	26	32	1	Invalid type: acme__Nope__c
+DybN	26	68	1	Operation instanceof is always false since an instance of acme__Nope__c is never an instance of String
+DybN	27	32	1	Invalid type: acme__Nope__c
+DybN	27	67	1	Invalid type: acme__Nope__c
+DybN	28	32	1	Invalid type: acme__Nope__c
+DybN	28	67	1	Incompatible types since an instance of acme__Nope__c is never an instance of Object
+DybN	29	32	1	Invalid type: acme__Nope__c
+DybN	29	63	1	Method does not exist or incorrect signature: void debug(acme__Nope__c) from the type System
+DybN	30	32	1	Invalid type: acme__Nope__c
+DybN	30	74	1	Method does not exist or incorrect signature: void valueOf(acme__Nope__c) from the type String
+DybN	31	32	1	Invalid type: acme__Nope__c
+DybN	31	72	1	Method does not exist or incorrect signature: void serialize(acme__Nope__c) from the type System.JSON
+DybN	32	32	1	Invalid type: acme__Nope__c
+DybN	32	65	1	Method does not exist or incorrect signature: void insert(acme__Nope__c) from the type Database
+DybN	33	32	1	Invalid type: acme__Nope__c
+DybN	33	56	1	DML requires SObject or SObject list type: acme__Nope__c
+DybN	34	32	1	Invalid type: acme__Nope__c
+DybN	34	56	1	DML requires SObject or SObject list type: acme__Nope__c
+DybN	35	32	1	Invalid type: acme__Nope__c
+DybN	35	56	1	Merge requires a concrete SObject type: acme__Nope__c
+DybN	36	32	1	Invalid type: acme__Nope__c
+DybN	36	56	1	DML requires SObject or SObject list type: acme__Nope__c
+DybN	37	32	1	Invalid type: acme__Nope__c
+DybN	37	73	1	Initial expression is of incorrect type, expected: Object but was: acme__Nope__c
+DybN	38	32	1	Invalid type: acme__Nope__c
+DybN	38	95	1	Method does not exist or incorrect signature: void add(acme__Nope__c) from the type List<Object>
+DybN	39	32	1	Invalid type: acme__Nope__c
+DybN	39	112	1	Invalid value type acme__Nope__c for Object
+DybN	40	32	1	Invalid type: acme__Nope__c
+DybN	40	67	1	Initial expression is of incorrect type, expected: String but was: acme__Nope__c
+DybN	41	32	1	Invalid type: acme__Nope__c
+DybN	41	67	1	Invalid type: acme__Nope__c
+DybN	42	32	1	Invalid type: acme__Nope__c
+DybN	42	56	1	Variable does not exist: v
+DybN	42	62	1	Invalid type: Missing
+DybN	43	32	1	Invalid type: acme__Nope__c
+DybN	43	56	1	Variable does not exist: v
+DybN	43	62	1	Method does not exist or incorrect signature: void missing() from the type DybN
+DybN	44	32	1	Invalid type: acme__Nope__c
+DybN	44	56	1	Variable does not exist: v.a.b
+DybN	45	32	1	Invalid type: acme__Nope__c
+DybN	45	56	1	Variable does not exist: v.a
+DybN	46	32	1	Invalid type: acme__Nope__c
+DybN	46	67	1	Variable does not exist: v.a.b
+DybN	47	32	1	Invalid type: acme__Nope__c
+DybN	47	56	2	Variable does not exist: v.a
+DybN	48	32	1	Invalid type: acme__Nope__c
+DybN	48	56	1	Variable does not exist: v
+DybN	49	32	1	Invalid type: acme__Nope__c
+DybN	49	57	1	Unary postfix increment/decrement can only be applied to numeric expressions: acme__Nope__c
+DybN	50	32	1	Invalid type: acme__Nope__c
+DybN	50	68	1	Unary negation must use a numeric argument
+DybN	51	32	1	Invalid type: acme__Nope__c
+DybN	51	68	1	! operator can only be applied to boolean expressions
+DybN	52	32	1	Invalid type: acme__Nope__c
+DybN	52	66	1	acme__Nope__c is not a valid switch expression type
+DybN	53	59	1	Object is not a valid switch expression type
+DybN	54	64	1	Invalid type: acme__Nope__c
+DybN	54	66	1	Variable does not exist: e
+DybN	55	64	1	Invalid type: acme__Nope__c
+DybN	56	32	1	Invalid type: acme__Nope__c
+DybN	56	56	1	Variable does not exist: v
+DybN	57	32	1	Invalid type: acme__Nope__c
+DybN	57	67	1	Invalid type: v
+DybN	58	32	1	Invalid type: acme__Nope__c
+DybN	58	69	1	Illegal assignment from List<acme__Nope__c> to Object
+DybN	59	32	1	Invalid type: acme__Nope__c
+DybN	59	67	1	Method does not exist or incorrect signature: void foo() from the type acme__Nope__c
+DybN	60	32	1	Invalid type: acme__Nope__c
+DybN	60	78	1	Variable does not exist: foo
+DybN	61	32	1	Invalid type: acme__Nope__c
+DybN	61	67	1	Variable does not exist: foo
+DybN	62	32	1	Invalid type: acme__Nope__c
+DybN	63	32	1	Invalid type: acme__Nope__c
+DybN	63	62	1	Illegal assignment from String to acme__Nope__c
+DybN	64	32	1	Invalid type: acme__Nope__c
+DybN	64	62	1	Invalid loop variable type expected acme__Nope__c was Object
+DybN	65	32	1	Invalid type: acme__Nope__c
+DybN	65	67	1	Invalid type: acme__Nope__c
+DybN	65	90	1	Variable does not exist: o
+DybN	66	32	1	Invalid type: acme__Nope__c
+DybN	66	62	1	Invalid loop variable type expected acme__Nope__c was String
+DybN	67	32	1	Invalid type: acme__Nope__c
+DybN	67	62	1	Variable does not exist: v
+DybN	68	32	1	Invalid type: acme__Nope__c
+DybN	68	62	1	Variable does not exist: v
+DybN	69	32	1	Invalid type: acme__Nope__c
+DybN	69	73	1	Variable does not exist: v
+DybN	70	32	1	Invalid type: acme__Nope__c
+DybN	70	62	1	Invalid type: acme__Nope__c
+DybN	71	32	1	Invalid type: acme__Nope__c
+DybN	71	75	1	Illegal assignment from List<acme__Nope__c> to List<Object>
+DybN	72	32	1	Invalid type: acme__Nope__c
+DybN	72	76	1	Illegal assignment from List<acme__Nope__c> to List<SObject>
+DybN	73	32	1	Invalid type: acme__Nope__c
+DybN	73	71	1	Method does not exist or incorrect signature: void insert(List<acme__Nope__c>) from the type Database
+DybN	74	32	1	Invalid type: acme__Nope__c
+DybN	74	62	1	Illegal assignment from List<String> to List<acme__Nope__c>
+DybN	75	32	1	Invalid type: acme__Nope__c
+DybN	75	76	1	Variable does not exist: v
+DybN	76	32	1	Invalid type: acme__Nope__c
+DybN	76	77	1	Variable does not exist: v
+DybN	77	32	1	Invalid type: acme__Nope__c
+DybN	77	65	1	Variable does not exist: v
+DybN	78	32	1	Invalid type: acme__Nope__c
+DybN	78	61	1	Variable does not exist: v
+DybN	79	32	1	Invalid type: acme__Nope__c
+DybN	80	43	1	Invalid type: acme__Nope__c
+DybN	81	32	1	Invalid type: acme__Nope__c
+DybN	82	32	1	Invalid type: acme__Nope__c
+DybN	83	43	1	Invalid type: acme__Nope__c
+DybN	83	68	1	Invalid type: acme__Nope__c
+DybN	83	89	1	Invalid type: acme__Nope__c
+DybN	84	43	1	Invalid type: acme__Nope__c
+DybN	85	43	1	Invalid type: acme__Nope__c
+DybN	85	79	1	Invalid type: acme__Nope__c
+DybN	86	47	1	Invalid type: acme__Nope__c
+DybN	87	47	1	Method does not exist or incorrect signature: void missing() from the type DybN
+DybN	87	58	1	Invalid type: acme__Nope__c
+DybN	88	40	1	Invalid type: acme__Nope__c
+DybN	89	47	1	Invalid type: acme__Nope__c
+DybN	90	32	1	Invalid type: acme__Nope__c
+DybN	90	56	1	Method does not exist or incorrect signature: void missing(acme__Nope__c) from the type DybN
+DybN	91	32	1	Invalid type: acme__Nope__c
+DybN	91	67	1	Method does not exist or incorrect signature: void zip(acme__Nope__c) from the type DyOk
+DybN	92	32	1	Invalid type: acme__Nope__c
+DybN	92	67	1	Method does not exist or incorrect signature: void one(acme__Nope__c) from the type DyOk
+DybN	93	32	1	Invalid type: acme__Nope__c
+DybN	93	56	1	Constructor not defined: [DyOk].<Constructor>(acme__Nope__c)
+DybN	94	32	1	Invalid type: acme__Nope__c
+DybN	94	67	1	Illegal assignment from acme__Nope__c to String
+DybN	95	32	1	Invalid type: acme__Nope__c
+DybN	95	61	1	Illegal assignment from acme__Nope__c to DyOk
+DybN	96	32	1	Invalid type: acme__Nope__c
+DybN	96	56	1	Variable does not exist: v
+DybN	96	68	1	Variable does not exist: v
+DybN	97	32	1	Variable does not exist: acme__Nope__c
+DybN	98	43	1	Variable does not exist: acme__Nope__c
+DybN	99	32	1	Variable does not exist: acme__Nope__c
+DybN	100	43	1	Variable does not exist: acme__Nope__c.a
+DybN	101	59	1	Method does not exist or incorrect signature: void missing() from the type DybN
+DybN	102	43	1	Invalid type: acme__Nope__c
+DybN	103	44	1	Invalid type: acme__Nope__c
+DybN	104	45	1	Invalid type: acme__Nope__c
+DybN	105	44	1	Method does not exist or incorrect signature: void missing() from the type DybN
+DybN	106	44	1	Invalid type: acme__Nope__c
+DybN	107	33	1	Invalid type: acme__Nope__c
+DybN	108	33	1	Invalid type: acme__Nope__c
+DybN	109	33	1	Invalid type: acme__Nope__c
+DybN	109	57	1	Invalid type: acme__Nope__c
+DybN	109	71	1	Duplicate variable: v
+DybN	110	39	1	Invalid type: acme__Nope__c
+DybN	111	35	1	Invalid type: acme__Nope__c
+DybN	111	61	1	Variable does not exist: v
+DybN	112	67	1	Invalid type: acme__Nope__c
+DybN	112	102	1	Variable does not exist: v
+DybN	113	44	1	Invalid type: Schema.acme__Nope__c
+DybN	114	38	1	Invalid type: acme__Nope__c
+DybN	114	84	1	Variable does not exist: v
+DybN	115	33	1	Invalid type: acme__Nope__c
+DybN	116	46	1	Variable does not exist: v
+DybN	117	43	1	Invalid type: acme__Nope__c
+DybN	117	48	1	Illegal conversion from acme__Nope__c to Object
+DybN	118	43	1	Invalid type: acme__Nope__c
+DybN	118	48	1	Illegal conversion from acme__Nope__c to String
+DybN	119	33	1	Invalid type: acme__Nope__c
+DybN	119	40	1	Invalid type: acme__Nope__c
+DybN	120	33	1	Invalid type: acme__Nope__c
+DybN	120	40	1	Illegal conversion from String to acme__Nope__c
+DybN	121	39	1	Invalid type: acme__Nope__c
+DybN	121	69	1	Illegal conversion from List<acme__Nope__c> to List<Object>
+DybN	122	31	1	Invalid type: acme__Nope__c
+DybN	122	55	1	Void method must not return a value
+DybN	123	24	1	Illegal assignment from String to acme__Nope__c
+DybN	125	24	1	Variable does not exist: f
+DybN	126	24	2	Variable does not exist: f
+DybN	127	31	1	Variable does not exist: sl
+DybN	128	31	1	Illegal assignment from List<String> to List<acme__Nope__c>
+DybN	129	24	1	Invalid type: acme__Nope__c
+DybN	129	53	1	Variable does not exist: f
+DybN	129	62	1	Variable does not exist: f
+DybN	130	31	1	Variable does not exist: f
+DybN	131	30	1	Invalid type: acme__Nope__c
+DybN	131	54	1	Illegal conversion from acme__Nope__c to Object
+DybN	132	26	2	Invalid type: acme__Nope__c
+DybN	133	26	2	Invalid type: acme__Nope__c
+DybN	134	26	2	Invalid type: acme__Nope__c
+DybN	135	26	2	Invalid type: acme__Nope__c
+DybN	136	33	2	Invalid type: acme__Nope__c
+DybN	137	26	2	Invalid type: acme__Nope__c
+DybN	138	25	1	Invalid type: acme__Nope__c
+DybN	139	13	1	Invalid type: acme__Nope__c
+DybN	140	13	1	Invalid type: acme__Nope__c
+DybN	141	20	1	Illegal assignment from acme__Nope__c to Object
+DybN	142	14	1	Variable does not exist: sl
+DybN	143	14	1	Invalid type: acme__Nope__c
+DybN	143	38	1	Variable does not exist: v
+DybN	144	7	1	Variable does not exist: f
+DybN	145	34	1	Invalid type: acme__Nope__c
+DybN	145	39	1	Variable does not exist: v
+DybN	146	34	1	Invalid type: acme__Nope__c
+DybN	146	46	1	Illegal assignment from acme__Nope__c to Object
+DybN	147	40	1	Invalid type: acme__Nope__c
+DybN	147	45	1	Variable does not exist: v
+DybQ	2	13	1	Invalid type: acme.Nope
+DybQ	3	20	1	Invalid type: acme.Nope
+DybQ	4	31	1	Invalid type: acme.Nope
+DybQ	4	68	1	Illegal assignment from acme.Nope to Object
+DybQ	5	31	1	Invalid type: acme.Nope
+DybQ	5	51	1	Illegal assignment from String to acme.Nope
+DybQ	6	31	1	Invalid type: acme.Nope
+DybQ	6	58	1	Illegal assignment from acme.Nope to String
+DybQ	7	31	1	Invalid type: acme.Nope
+DybQ	7	61	1	Illegal assignment from acme.Nope to Object
+DybQ	7	68	1	Illegal assignment from acme.Nope to Object
+DybQ	8	31	1	Invalid type: acme.Nope
+DybQ	9	31	1	Invalid type: acme.Nope
+DybQ	10	31	1	Invalid type: acme.Nope
+DybQ	11	31	1	Invalid type: acme.Nope
+DybQ	12	31	1	Invalid type: acme.Nope
+DybQ	13	32	1	Invalid type: acme.Nope
+DybQ	13	64	1	Comparison arguments must be compatible types: acme.Nope, String
+DybQ	14	32	1	Invalid type: acme.Nope
+DybQ	15	32	1	Invalid type: acme.Nope
+DybQ	15	56	1	Condition expression must be of type Boolean: acme.Nope
+DybQ	16	32	1	Invalid type: acme.Nope
+DybQ	16	59	1	Variable does not exist: v
+DybQ	17	32	1	Invalid type: acme.Nope
+DybQ	17	59	1	Illegal assignment from acme.Nope to Object
+DybQ	18	32	1	Invalid type: acme.Nope
+DybQ	18	63	1	Incompatible types in ternary operator: String, acme.Nope
+DybQ	19	32	1	Invalid type: acme.Nope
+DybQ	19	52	1	Invalid type: acme.Nope
+DybQ	20	32	1	Invalid type: acme.Nope
+DybQ	20	59	1	Illegal assignment from acme.Nope to Object
+DybQ	21	32	1	Invalid type: acme.Nope
+DybQ	21	66	1	Variable does not exist: foo
+DybQ	22	32	1	Invalid type: acme.Nope
+DybQ	22	55	1	Method does not exist or incorrect signature: void foo() from the type acme.Nope
+DybQ	23	32	1	Invalid type: acme.Nope
+DybQ	23	66	1	Method does not exist or incorrect signature: void foo() from the type acme.Nope
+DybQ	24	32	1	Invalid type: acme.Nope
+DybQ	24	52	1	Throw expression must be of type exception: acme.Nope
+DybQ	25	32	1	Invalid type: acme.Nope
+DybQ	25	64	1	Invalid type: acme.Nope
+DybQ	26	32	1	Invalid type: acme.Nope
+DybQ	26	64	1	Operation instanceof is always false since an instance of acme.Nope is never an instance of String
+DybQ	27	32	1	Invalid type: acme.Nope
+DybQ	27	63	1	Invalid type: acme.Nope
+DybQ	28	32	1	Invalid type: acme.Nope
+DybQ	28	63	1	Incompatible types since an instance of acme.Nope is never an instance of Object
+DybQ	29	32	1	Invalid type: acme.Nope
+DybQ	29	59	1	Method does not exist or incorrect signature: void debug(acme.Nope) from the type System
+DybQ	30	32	1	Invalid type: acme.Nope
+DybQ	30	70	1	Method does not exist or incorrect signature: void valueOf(acme.Nope) from the type String
+DybQ	31	32	1	Invalid type: acme.Nope
+DybQ	31	68	1	Method does not exist or incorrect signature: void serialize(acme.Nope) from the type System.JSON
+DybQ	32	32	1	Invalid type: acme.Nope
+DybQ	32	61	1	Method does not exist or incorrect signature: void insert(acme.Nope) from the type Database
+DybQ	33	32	1	Invalid type: acme.Nope
+DybQ	33	52	1	DML requires SObject or SObject list type: acme.Nope
+DybQ	34	32	1	Invalid type: acme.Nope
+DybQ	34	52	1	DML requires SObject or SObject list type: acme.Nope
+DybQ	35	32	1	Invalid type: acme.Nope
+DybQ	35	52	1	Merge requires a concrete SObject type: acme.Nope
+DybQ	36	32	1	Invalid type: acme.Nope
+DybQ	36	52	1	DML requires SObject or SObject list type: acme.Nope
+DybQ	37	32	1	Invalid type: acme.Nope
+DybQ	37	69	1	Initial expression is of incorrect type, expected: Object but was: acme.Nope
+DybQ	38	32	1	Invalid type: acme.Nope
+DybQ	38	91	1	Method does not exist or incorrect signature: void add(acme.Nope) from the type List<Object>
+DybQ	39	32	1	Invalid type: acme.Nope
+DybQ	39	108	1	Invalid value type acme.Nope for Object
+DybQ	40	32	1	Invalid type: acme.Nope
+DybQ	40	63	1	Initial expression is of incorrect type, expected: String but was: acme.Nope
+DybQ	41	32	1	Invalid type: acme.Nope
+DybQ	41	63	1	Invalid type: acme.Nope
+DybQ	42	32	1	Invalid type: acme.Nope
+DybQ	42	52	1	Variable does not exist: v
+DybQ	42	58	1	Invalid type: Missing
+DybQ	43	32	1	Invalid type: acme.Nope
+DybQ	43	52	1	Variable does not exist: v
+DybQ	43	58	1	Method does not exist or incorrect signature: void missing() from the type DybQ
+DybQ	44	32	1	Invalid type: acme.Nope
+DybQ	44	52	1	Variable does not exist: v.a.b
+DybQ	45	32	1	Invalid type: acme.Nope
+DybQ	45	52	1	Variable does not exist: v.a
+DybQ	46	32	1	Invalid type: acme.Nope
+DybQ	46	63	1	Variable does not exist: v.a.b
+DybQ	47	32	1	Invalid type: acme.Nope
+DybQ	47	52	2	Variable does not exist: v.a
+DybQ	48	32	1	Invalid type: acme.Nope
+DybQ	48	52	1	Variable does not exist: v
+DybQ	49	32	1	Invalid type: acme.Nope
+DybQ	49	53	1	Unary postfix increment/decrement can only be applied to numeric expressions: acme.Nope
+DybQ	50	32	1	Invalid type: acme.Nope
+DybQ	50	64	1	Unary negation must use a numeric argument
+DybQ	51	32	1	Invalid type: acme.Nope
+DybQ	51	64	1	! operator can only be applied to boolean expressions
+DybQ	52	32	1	Invalid type: acme.Nope
+DybQ	52	62	1	acme.Nope is not a valid switch expression type
+DybQ	53	59	1	Object is not a valid switch expression type
+DybQ	54	60	1	Invalid type: acme.Nope
+DybQ	54	62	1	Variable does not exist: e
+DybQ	55	60	1	Invalid type: acme.Nope
+DybQ	56	32	1	Invalid type: acme.Nope
+DybQ	56	52	1	Variable does not exist: v
+DybQ	57	32	1	Invalid type: acme.Nope
+DybQ	57	63	1	Invalid type: v
+DybQ	58	32	1	Invalid type: acme.Nope
+DybQ	58	65	1	Illegal assignment from List<acme.Nope> to Object
+DybQ	59	32	1	Invalid type: acme.Nope
+DybQ	59	63	1	Method does not exist or incorrect signature: void foo() from the type acme.Nope
+DybQ	60	32	1	Invalid type: acme.Nope
+DybQ	60	74	1	Variable does not exist: foo
+DybQ	61	32	1	Invalid type: acme.Nope
+DybQ	61	63	1	Variable does not exist: foo
+DybQ	62	32	1	Invalid type: acme.Nope
+DybQ	63	32	1	Invalid type: acme.Nope
+DybQ	63	58	1	Illegal assignment from String to acme.Nope
+DybQ	64	32	1	Invalid type: acme.Nope
+DybQ	64	58	1	Invalid loop variable type expected acme.Nope was Object
+DybQ	65	32	1	Invalid type: acme.Nope
+DybQ	65	63	1	Invalid type: acme.Nope
+DybQ	65	82	1	Variable does not exist: o
+DybQ	66	32	1	Invalid type: acme.Nope
+DybQ	66	58	1	Invalid loop variable type expected acme.Nope was String
+DybQ	67	32	1	Invalid type: acme.Nope
+DybQ	67	58	1	Variable does not exist: v
+DybQ	68	32	1	Invalid type: acme.Nope
+DybQ	68	58	1	Variable does not exist: v
+DybQ	69	32	1	Invalid type: acme.Nope
+DybQ	69	69	1	Variable does not exist: v
+DybQ	70	32	1	Invalid type: acme.Nope
+DybQ	70	58	1	Invalid type: acme.Nope
+DybQ	71	32	1	Invalid type: acme.Nope
+DybQ	71	71	1	Illegal assignment from List<acme.Nope> to List<Object>
+DybQ	72	32	1	Invalid type: acme.Nope
+DybQ	72	72	1	Illegal assignment from List<acme.Nope> to List<SObject>
+DybQ	73	32	1	Invalid type: acme.Nope
+DybQ	73	67	1	Method does not exist or incorrect signature: void insert(List<acme.Nope>) from the type Database
+DybQ	74	32	1	Invalid type: acme.Nope
+DybQ	74	58	1	Illegal assignment from List<String> to List<acme.Nope>
+DybQ	75	32	1	Invalid type: acme.Nope
+DybQ	75	72	1	Variable does not exist: v
+DybQ	76	32	1	Invalid type: acme.Nope
+DybQ	76	73	1	Variable does not exist: v
+DybQ	77	32	1	Invalid type: acme.Nope
+DybQ	77	61	1	Variable does not exist: v
+DybQ	78	32	1	Invalid type: acme.Nope
+DybQ	78	57	1	Variable does not exist: v
+DybQ	79	32	1	Invalid type: acme.Nope
+DybQ	80	43	1	Invalid type: acme.Nope
+DybQ	81	32	1	Invalid type: acme.Nope
+DybQ	82	32	1	Invalid type: acme.Nope
+DybQ	83	43	1	Invalid type: acme.Nope
+DybQ	83	64	1	Invalid type: acme.Nope
+DybQ	83	81	1	Invalid type: acme.Nope
+DybQ	84	43	1	Invalid type: acme.Nope
+DybQ	85	43	1	Invalid type: acme.Nope
+DybQ	85	75	1	Invalid type: acme.Nope
+DybQ	86	47	1	Invalid type: acme.Nope
+DybQ	87	47	1	Method does not exist or incorrect signature: void missing() from the type DybQ
+DybQ	87	58	1	Invalid type: acme.Nope
+DybQ	88	40	1	Invalid type: acme.Nope
+DybQ	89	47	1	Invalid type: acme.Nope
+DybQ	90	32	1	Invalid type: acme.Nope
+DybQ	90	52	1	Method does not exist or incorrect signature: void missing(acme.Nope) from the type DybQ
+DybQ	91	32	1	Invalid type: acme.Nope
+DybQ	91	63	1	Method does not exist or incorrect signature: void zip(acme.Nope) from the type DyOk
+DybQ	92	32	1	Invalid type: acme.Nope
+DybQ	92	63	1	Method does not exist or incorrect signature: void one(acme.Nope) from the type DyOk
+DybQ	93	32	1	Invalid type: acme.Nope
+DybQ	93	52	1	Constructor not defined: [DyOk].<Constructor>(acme.Nope)
+DybQ	94	32	1	Invalid type: acme.Nope
+DybQ	94	63	1	Illegal assignment from acme.Nope to String
+DybQ	95	32	1	Invalid type: acme.Nope
+DybQ	95	57	1	Illegal assignment from acme.Nope to DyOk
+DybQ	96	32	1	Invalid type: acme.Nope
+DybQ	96	52	1	Variable does not exist: v
+DybQ	96	64	1	Variable does not exist: v
+DybQ	97	32	1	Variable does not exist: acme.Nope
+DybQ	98	43	1	Variable does not exist: acme.Nope
+DybQ	99	32	1	Variable does not exist: acme.Nope
+DybQ	100	43	1	Variable does not exist: acme.Nope.a
+DybQ	101	55	1	Method does not exist or incorrect signature: void missing() from the type DybQ
+DybQ	102	43	1	Invalid type: acme.Nope
+DybQ	103	44	1	Invalid type: acme.Nope
+DybQ	104	45	1	Invalid type: acme.Nope
+DybQ	105	44	1	Method does not exist or incorrect signature: void missing() from the type DybQ
+DybQ	106	44	1	Invalid type: acme.Nope
+DybQ	107	33	1	Invalid type: acme.Nope
+DybQ	108	33	1	Invalid type: acme.Nope
+DybQ	109	33	1	Invalid type: acme.Nope
+DybQ	109	53	1	Invalid type: acme.Nope
+DybQ	109	63	1	Duplicate variable: v
+DybQ	110	39	1	Invalid type: acme.Nope
+DybQ	111	35	1	Invalid type: acme.Nope
+DybQ	111	57	1	Variable does not exist: v
+DybQ	112	67	1	Invalid type: acme.Nope
+DybQ	112	98	1	Variable does not exist: v
+DybQ	114	38	1	Invalid type: acme.Nope
+DybQ	114	80	1	Variable does not exist: v
+DybQ	115	33	1	Invalid type: acme.Nope
+DybQ	116	46	1	Variable does not exist: v
+DybQ	117	39	1	Invalid type: acme.Nope
+DybQ	117	44	1	Illegal conversion from acme.Nope to Object
+DybQ	118	39	1	Invalid type: acme.Nope
+DybQ	118	44	1	Illegal conversion from acme.Nope to String
+DybQ	119	29	1	Invalid type: acme.Nope
+DybQ	119	36	1	Invalid type: acme.Nope
+DybQ	120	29	1	Invalid type: acme.Nope
+DybQ	120	36	1	Illegal conversion from String to acme.Nope
+DybQ	121	39	1	Invalid type: acme.Nope
+DybQ	121	65	1	Illegal conversion from List<acme.Nope> to List<Object>
+DybQ	122	31	1	Invalid type: acme.Nope
+DybQ	122	51	1	Void method must not return a value
+DybQ	123	24	1	Illegal assignment from String to acme.Nope
+DybQ	125	24	1	Variable does not exist: f
+DybQ	126	24	2	Variable does not exist: f
+DybQ	127	31	1	Variable does not exist: sl
+DybQ	128	31	1	Illegal assignment from List<String> to List<acme.Nope>
+DybQ	129	24	1	Invalid type: acme.Nope
+DybQ	129	49	1	Variable does not exist: f
+DybQ	129	58	1	Variable does not exist: f
+DybQ	130	31	1	Variable does not exist: f
+DybQ	131	30	1	Invalid type: acme.Nope
+DybQ	131	50	1	Illegal conversion from acme.Nope to Object
+DybQ	132	22	2	Invalid type: acme.Nope
+DybQ	133	22	2	Invalid type: acme.Nope
+DybQ	134	22	2	Invalid type: acme.Nope
+DybQ	135	22	2	Invalid type: acme.Nope
+DybQ	136	29	2	Invalid type: acme.Nope
+DybQ	137	22	2	Invalid type: acme.Nope
+DybQ	138	25	1	Invalid type: acme.Nope
+DybQ	139	13	1	Invalid type: acme.Nope
+DybQ	140	13	1	Invalid type: acme.Nope
+DybQ	141	20	1	Illegal assignment from acme.Nope to Object
+DybQ	142	14	1	Variable does not exist: sl
+DybQ	143	14	1	Invalid type: acme.Nope
+DybQ	143	34	1	Variable does not exist: v
+DybQ	144	7	1	Variable does not exist: f
+DybQ	145	30	1	Invalid type: acme.Nope
+DybQ	145	35	1	Variable does not exist: v
+DybQ	146	30	1	Invalid type: acme.Nope
+DybQ	146	42	1	Illegal assignment from acme.Nope to Object
+DybQ	147	36	1	Invalid type: acme.Nope
+DybQ	147	41	1	Variable does not exist: v
+DybU	2	13	1	Invalid type: Nope
+DybU	3	20	1	Invalid type: Nope
+DybU	4	31	1	Invalid type: Nope
+DybU	4	63	1	Illegal assignment from Nope to Object
+DybU	5	31	1	Invalid type: Nope
+DybU	5	46	1	Illegal assignment from String to Nope
+DybU	6	31	1	Invalid type: Nope
+DybU	6	53	1	Illegal assignment from Nope to String
+DybU	7	31	1	Invalid type: Nope
+DybU	7	56	1	Illegal assignment from Nope to Object
+DybU	7	63	1	Illegal assignment from Nope to Object
+DybU	8	31	1	Invalid type: Nope
+DybU	9	31	1	Invalid type: Nope
+DybU	10	31	1	Invalid type: Nope
+DybU	11	31	1	Invalid type: Nope
+DybU	12	31	1	Invalid type: Nope
+DybU	13	32	1	Invalid type: Nope
+DybU	13	59	1	Comparison arguments must be compatible types: Nope, String
+DybU	14	32	1	Invalid type: Nope
+DybU	15	32	1	Invalid type: Nope
+DybU	15	51	1	Condition expression must be of type Boolean: Nope
+DybU	16	32	1	Invalid type: Nope
+DybU	16	54	1	Variable does not exist: v
+DybU	17	32	1	Invalid type: Nope
+DybU	17	54	1	Illegal assignment from Nope to Object
+DybU	18	32	1	Invalid type: Nope
+DybU	18	58	1	Incompatible types in ternary operator: String, Nope
+DybU	19	32	1	Invalid type: Nope
+DybU	19	47	1	Invalid type: Nope
+DybU	20	32	1	Invalid type: Nope
+DybU	20	54	1	Illegal assignment from Nope to Object
+DybU	21	32	1	Invalid type: Nope
+DybU	21	61	1	Variable does not exist: foo
+DybU	22	32	1	Invalid type: Nope
+DybU	22	50	1	Method does not exist or incorrect signature: void foo() from the type Nope
+DybU	23	32	1	Invalid type: Nope
+DybU	23	61	1	Method does not exist or incorrect signature: void foo() from the type Nope
+DybU	24	32	1	Invalid type: Nope
+DybU	24	47	1	Throw expression must be of type exception: Nope
+DybU	25	32	1	Invalid type: Nope
+DybU	25	59	1	Invalid type: Nope
+DybU	26	32	1	Invalid type: Nope
+DybU	26	59	1	Operation instanceof is always false since an instance of Nope is never an instance of String
+DybU	27	32	1	Invalid type: Nope
+DybU	27	58	1	Invalid type: Nope
+DybU	28	32	1	Invalid type: Nope
+DybU	28	58	1	Incompatible types since an instance of Nope is never an instance of Object
+DybU	29	32	1	Invalid type: Nope
+DybU	29	54	1	Method does not exist or incorrect signature: void debug(Nope) from the type System
+DybU	30	32	1	Invalid type: Nope
+DybU	30	65	1	Method does not exist or incorrect signature: void valueOf(Nope) from the type String
+DybU	31	32	1	Invalid type: Nope
+DybU	31	63	1	Method does not exist or incorrect signature: void serialize(Nope) from the type System.JSON
+DybU	32	32	1	Invalid type: Nope
+DybU	32	56	1	Method does not exist or incorrect signature: void insert(Nope) from the type Database
+DybU	33	32	1	Invalid type: Nope
+DybU	33	47	1	DML requires SObject or SObject list type: Nope
+DybU	34	32	1	Invalid type: Nope
+DybU	34	47	1	DML requires SObject or SObject list type: Nope
+DybU	35	32	1	Invalid type: Nope
+DybU	35	47	1	Merge requires a concrete SObject type: Nope
+DybU	36	32	1	Invalid type: Nope
+DybU	36	47	1	DML requires SObject or SObject list type: Nope
+DybU	37	32	1	Invalid type: Nope
+DybU	37	64	1	Initial expression is of incorrect type, expected: Object but was: Nope
+DybU	38	32	1	Invalid type: Nope
+DybU	38	86	1	Method does not exist or incorrect signature: void add(Nope) from the type List<Object>
+DybU	39	32	1	Invalid type: Nope
+DybU	39	103	1	Invalid value type Nope for Object
+DybU	40	32	1	Invalid type: Nope
+DybU	40	58	1	Initial expression is of incorrect type, expected: String but was: Nope
+DybU	41	32	1	Invalid type: Nope
+DybU	41	58	1	Invalid type: Nope
+DybU	42	32	1	Invalid type: Nope
+DybU	42	47	1	Variable does not exist: v
+DybU	42	53	1	Invalid type: Missing
+DybU	43	32	1	Invalid type: Nope
+DybU	43	47	1	Variable does not exist: v
+DybU	43	53	1	Method does not exist or incorrect signature: void missing() from the type DybU
+DybU	44	32	1	Invalid type: Nope
+DybU	44	47	1	Variable does not exist: v.a.b
+DybU	45	32	1	Invalid type: Nope
+DybU	45	47	1	Variable does not exist: v.a
+DybU	46	32	1	Invalid type: Nope
+DybU	46	58	1	Variable does not exist: v.a.b
+DybU	47	32	1	Invalid type: Nope
+DybU	47	47	2	Variable does not exist: v.a
+DybU	48	32	1	Invalid type: Nope
+DybU	48	47	1	Variable does not exist: v
+DybU	49	32	1	Invalid type: Nope
+DybU	49	48	1	Unary postfix increment/decrement can only be applied to numeric expressions: Nope
+DybU	50	32	1	Invalid type: Nope
+DybU	50	59	1	Unary negation must use a numeric argument
+DybU	51	32	1	Invalid type: Nope
+DybU	51	59	1	! operator can only be applied to boolean expressions
+DybU	52	32	1	Invalid type: Nope
+DybU	52	57	1	Nope is not a valid switch expression type
+DybU	53	59	1	Object is not a valid switch expression type
+DybU	54	55	1	Invalid type: Nope
+DybU	54	57	1	Variable does not exist: e
+DybU	55	55	1	Invalid type: Nope
+DybU	56	32	1	Invalid type: Nope
+DybU	56	47	1	Variable does not exist: v
+DybU	57	32	1	Invalid type: Nope
+DybU	57	58	1	Invalid type: v
+DybU	58	32	1	Invalid type: Nope
+DybU	58	60	1	Illegal assignment from List<Nope> to Object
+DybU	59	32	1	Invalid type: Nope
+DybU	59	58	1	Method does not exist or incorrect signature: void foo() from the type Nope
+DybU	60	32	1	Invalid type: Nope
+DybU	60	69	1	Variable does not exist: foo
+DybU	61	32	1	Invalid type: Nope
+DybU	61	58	1	Variable does not exist: foo
+DybU	62	32	1	Invalid type: Nope
+DybU	63	32	1	Invalid type: Nope
+DybU	63	53	1	Illegal assignment from String to Nope
+DybU	64	32	1	Invalid type: Nope
+DybU	64	53	1	Invalid loop variable type expected Nope was Object
+DybU	65	32	1	Invalid type: Nope
+DybU	65	58	1	Invalid type: Nope
+DybU	65	72	1	Variable does not exist: o
+DybU	66	32	1	Invalid type: Nope
+DybU	66	53	1	Invalid loop variable type expected Nope was String
+DybU	67	32	1	Invalid type: Nope
+DybU	67	53	1	Variable does not exist: v
+DybU	68	32	1	Invalid type: Nope
+DybU	68	53	1	Variable does not exist: v
+DybU	69	32	1	Invalid type: Nope
+DybU	69	64	1	Variable does not exist: v
+DybU	70	32	1	Invalid type: Nope
+DybU	70	53	1	Invalid type: Nope
+DybU	71	32	1	Invalid type: Nope
+DybU	71	66	1	Illegal assignment from List<Nope> to List<Object>
+DybU	72	32	1	Invalid type: Nope
+DybU	72	67	1	Illegal assignment from List<Nope> to List<SObject>
+DybU	73	32	1	Invalid type: Nope
+DybU	73	62	1	Method does not exist or incorrect signature: void insert(List<Nope>) from the type Database
+DybU	74	32	1	Invalid type: Nope
+DybU	74	53	1	Illegal assignment from List<String> to List<Nope>
+DybU	75	32	1	Invalid type: Nope
+DybU	75	67	1	Variable does not exist: v
+DybU	76	32	1	Invalid type: Nope
+DybU	76	68	1	Variable does not exist: v
+DybU	77	32	1	Invalid type: Nope
+DybU	77	56	1	Variable does not exist: v
+DybU	78	32	1	Invalid type: Nope
+DybU	78	52	1	Variable does not exist: v
+DybU	79	32	1	Invalid type: Nope
+DybU	80	43	1	Invalid type: Nope
+DybU	81	32	1	Invalid type: Nope
+DybU	82	32	1	Invalid type: Nope
+DybU	83	43	1	Invalid type: Nope
+DybU	83	59	1	Invalid type: Nope
+DybU	83	71	1	Invalid type: Nope
+DybU	84	43	1	Invalid type: Nope
+DybU	85	43	1	Invalid type: Nope
+DybU	85	70	1	Invalid type: Nope
+DybU	86	47	1	Invalid type: Nope
+DybU	87	47	1	Method does not exist or incorrect signature: void missing() from the type DybU
+DybU	87	58	1	Invalid type: Nope
+DybU	88	40	1	Invalid type: Nope
+DybU	89	47	1	Invalid type: Nope
+DybU	90	32	1	Invalid type: Nope
+DybU	90	47	1	Method does not exist or incorrect signature: void missing(Nope) from the type DybU
+DybU	91	32	1	Invalid type: Nope
+DybU	91	58	1	Method does not exist or incorrect signature: void zip(Nope) from the type DyOk
+DybU	92	32	1	Invalid type: Nope
+DybU	92	58	1	Method does not exist or incorrect signature: void one(Nope) from the type DyOk
+DybU	93	32	1	Invalid type: Nope
+DybU	93	47	1	Constructor not defined: [DyOk].<Constructor>(Nope)
+DybU	94	32	1	Invalid type: Nope
+DybU	94	58	1	Illegal assignment from Nope to String
+DybU	95	32	1	Invalid type: Nope
+DybU	95	52	1	Illegal assignment from Nope to DyOk
+DybU	96	32	1	Invalid type: Nope
+DybU	96	47	1	Variable does not exist: v
+DybU	96	59	1	Variable does not exist: v
+DybU	97	32	1	Variable does not exist: Nope
+DybU	98	43	1	Variable does not exist: Nope
+DybU	99	32	1	Variable does not exist: Nope
+DybU	100	43	1	Variable does not exist: Nope.a
+DybU	101	50	1	Method does not exist or incorrect signature: void missing() from the type DybU
+DybU	102	43	1	Invalid type: Nope
+DybU	103	44	1	Invalid type: Nope
+DybU	104	45	1	Invalid type: Nope
+DybU	105	44	1	Method does not exist or incorrect signature: void missing() from the type DybU
+DybU	106	44	1	Invalid type: Nope
+DybU	107	33	1	Invalid type: Nope
+DybU	108	33	1	Invalid type: Nope
+DybU	109	33	1	Invalid type: Nope
+DybU	109	48	1	Invalid type: Nope
+DybU	109	53	1	Duplicate variable: v
+DybU	110	39	1	Invalid type: Nope
+DybU	111	35	1	Invalid type: Nope
+DybU	111	52	1	Variable does not exist: v
+DybU	112	67	1	Invalid type: Nope
+DybU	112	93	1	Variable does not exist: v
+DybU	113	44	1	Invalid type: Schema.Nope
+DybU	114	38	1	Invalid type: Nope
+DybU	114	75	1	Variable does not exist: v
+DybU	115	33	1	Invalid type: Nope
+DybU	116	46	1	Variable does not exist: v
+DybU	117	34	1	Invalid type: Nope
+DybU	117	39	1	Illegal conversion from Nope to Object
+DybU	118	34	1	Invalid type: Nope
+DybU	118	39	1	Illegal conversion from Nope to String
+DybU	119	24	1	Invalid type: Nope
+DybU	119	31	1	Invalid type: Nope
+DybU	120	24	1	Invalid type: Nope
+DybU	120	31	1	Illegal conversion from String to Nope
+DybU	121	39	1	Invalid type: Nope
+DybU	121	60	1	Illegal conversion from List<Nope> to List<Object>
+DybU	122	31	1	Invalid type: Nope
+DybU	122	46	1	Void method must not return a value
+DybU	123	24	1	Illegal assignment from String to Nope
+DybU	125	24	1	Variable does not exist: f
+DybU	126	24	2	Variable does not exist: f
+DybU	127	31	1	Variable does not exist: sl
+DybU	128	31	1	Illegal assignment from List<String> to List<Nope>
+DybU	129	24	1	Invalid type: Nope
+DybU	129	44	1	Variable does not exist: f
+DybU	129	53	1	Variable does not exist: f
+DybU	130	31	1	Variable does not exist: f
+DybU	131	30	1	Invalid type: Nope
+DybU	131	45	1	Illegal conversion from Nope to Object
+DybU	132	17	2	Invalid type: Nope
+DybU	133	17	2	Invalid type: Nope
+DybU	134	17	2	Invalid type: Nope
+DybU	135	17	2	Invalid type: Nope
+DybU	136	24	2	Invalid type: Nope
+DybU	137	17	2	Invalid type: Nope
+DybU	138	25	1	Invalid type: Nope
+DybU	139	13	1	Invalid type: Nope
+DybU	140	13	1	Invalid type: Nope
+DybU	141	20	1	Illegal assignment from Nope to Object
+DybU	142	14	1	Variable does not exist: sl
+DybU	143	14	1	Invalid type: Nope
+DybU	143	29	1	Variable does not exist: v
+DybU	144	7	1	Variable does not exist: f
+DybU	145	25	1	Invalid type: Nope
+DybU	145	30	1	Variable does not exist: v
+DybU	146	25	1	Invalid type: Nope
+DybU	146	37	1	Illegal assignment from Nope to Object
+DybU	147	31	1	Invalid type: Nope
+DybU	147	36	1	Variable does not exist: v
+DyfC	2	35	1	Invalid type: Nope__c
+DyfC	3	32	1	Future methods do not support parameter type of Nope__c
+DyfC	3	45	1	Invalid type: Nope__c
+DyfC	3	50	1	Method does not exist or incorrect signature: void missing() from the type DyfC
+DyfC	4	50	1	Invalid type: Nope__c
+DyfC	4	68	1	Invalid type: Nope__c
+DyfC	5	40	1	Invalid type: Nope__c
+DyfC	5	51	1	Invalid type: Nope__c
+DyfC	5	63	1	Method does not exist or incorrect signature: void missing() from the type DyfC
+DyfC	6	33	2	Invalid type: Nope__c
+DyfN	2	41	1	Invalid type: acme__Nope__c
+DyfN	3	32	1	Future methods do not support parameter type of acme__Nope__c
+DyfN	3	51	1	Invalid type: acme__Nope__c
+DyfN	3	56	1	Method does not exist or incorrect signature: void missing() from the type DyfN
+DyfN	4	56	1	Invalid type: acme__Nope__c
+DyfN	4	80	1	Invalid type: acme__Nope__c
+DyfN	5	46	1	Invalid type: acme__Nope__c
+DyfN	5	63	1	Invalid type: acme__Nope__c
+DyfN	5	75	1	Method does not exist or incorrect signature: void missing() from the type DyfN
+DyfN	6	39	2	Invalid type: acme__Nope__c
+DyfQ	2	37	1	Invalid type: acme.Nope
+DyfQ	3	32	1	Future methods do not support parameter type of acme.Nope
+DyfQ	3	47	1	Invalid type: acme.Nope
+DyfQ	3	52	1	Method does not exist or incorrect signature: void missing() from the type DyfQ
+DyfQ	4	52	1	Invalid type: acme.Nope
+DyfQ	4	72	1	Invalid type: acme.Nope
+DyfQ	5	42	1	Invalid type: acme.Nope
+DyfQ	5	55	1	Invalid type: acme.Nope
+DyfQ	5	67	1	Method does not exist or incorrect signature: void missing() from the type DyfQ
+DyfQ	6	35	2	Invalid type: acme.Nope
+DyfU	2	32	1	Invalid type: Nope
+DyfU	3	32	1	Future methods do not support parameter type of Nope
+DyfU	3	42	1	Invalid type: Nope
+DyfU	3	47	1	Method does not exist or incorrect signature: void missing() from the type DyfU
+DyfU	4	47	1	Invalid type: Nope
+DyfU	4	62	1	Invalid type: Nope
+DyfU	5	37	1	Invalid type: Nope
+DyfU	5	45	1	Invalid type: Nope
+DyfU	5	57	1	Method does not exist or incorrect signature: void missing() from the type DyfU
+DyfU	6	30	2	Invalid type: Nope
+DygC	1	30	1	Invalid type: Nope__c
+DygC	1	71	1	Invalid type: Nope__c
+DygC	2	30	1	Invalid type: Nope__c
+DygN	1	30	1	Invalid type: acme__Nope__c
+DygN	1	77	1	Invalid type: acme__Nope__c
+DygN	2	36	1	Invalid type: acme__Nope__c
+DygQ	1	30	1	Invalid type: acme.Nope
+DygQ	1	73	1	Invalid type: acme.Nope
+DygQ	2	32	1	Invalid type: acme.Nope
+DygU	1	30	1	Invalid type: Nope
+DygU	1	68	1	Invalid type: Nope
+DygU	2	27	1	Invalid type: Nope
+DyiC	1	31	1	Invalid type: Nope__c
+DyiC	1	49	1	Invalid type: Nope__c
+DyiN	1	31	1	Invalid type: acme__Nope__c
+DyiN	1	61	1	Invalid type: acme__Nope__c
+DyiQ	1	31	1	Invalid type: acme.Nope
+DyiQ	1	53	1	Invalid type: acme.Nope
+DyiU	1	31	1	Invalid type: Nope
+DyiU	1	43	1	Invalid type: Nope
+DyjC	1	14	1	Class DyjC must implement the method: void DyiC.a(Nope__c)
+DyjN	1	14	1	Class DyjN must implement the method: void DyiN.a(acme__Nope__c)
+DyjQ	1	14	1	Class DyjQ must implement the method: void DyiQ.a(acme.Nope)
+DyjU	1	14	1	Class DyjU must implement the method: void DyiU.a(Nope)
+DykC	1	14	1	Non-virtual and non-abstract type cannot be extended: DyxC
+DykN	1	14	1	Non-virtual and non-abstract type cannot be extended: DyxN
+DykQ	1	14	1	Non-virtual and non-abstract type cannot be extended: DyxQ
+DykU	1	14	1	Non-virtual and non-abstract type cannot be extended: DyxU
+DypC	2	20	1	Invalid type: Nope__c
+DypC	3	20	1	Invalid type: Nope__c
+DypC	4	29	1	Invalid type: Nope__c
+DypC	4	34	1	Method does not exist or incorrect signature: void missing() from the type DypC
+DypC	5	17	1	Method already defined: ov2 void DypC.ov2(Nope__c) from the type DypC
+DypC	5	29	1	Invalid type: Nope__c
+DypN	2	26	1	Invalid type: acme__Nope__c
+DypN	3	26	1	Invalid type: acme__Nope__c
+DypN	4	35	1	Invalid type: acme__Nope__c
+DypN	4	40	1	Method does not exist or incorrect signature: void missing() from the type DypN
+DypN	5	17	1	Method already defined: ov2 void DypN.ov2(acme__Nope__c) from the type DypN
+DypN	5	35	1	Invalid type: acme__Nope__c
+DypQ	2	22	1	Invalid type: acme.Nope
+DypQ	3	22	1	Invalid type: acme.Nope
+DypQ	4	31	1	Invalid type: acme.Nope
+DypQ	4	36	1	Method does not exist or incorrect signature: void missing() from the type DypQ
+DypQ	5	17	1	Method already defined: ov2 void DypQ.ov2(acme.Nope) from the type DypQ
+DypQ	5	31	1	Invalid type: acme.Nope
+DypU	2	17	1	Invalid type: Nope
+DypU	3	17	1	Invalid type: Nope
+DypU	4	26	1	Invalid type: Nope
+DypU	4	31	1	Method does not exist or incorrect signature: void missing() from the type DypU
+DypU	5	17	1	Method already defined: ov2 void DypU.ov2(Nope) from the type DypU
+DypU	5	26	1	Invalid type: Nope
+DyxC	1	27	1	Invalid type: Nope__c
+DyxC	2	18	1	Unexpected token 'In'.
+DyxC	3	36	1	Invalid type: Nope__c
+DyxC	5	20	1	Invalid type: Nope__c
+DyxC	6	26	1	Invalid type: Nope__c
+DyxC	7	27	1	Invalid type: Nope__c
+DyxC	9	21	1	Invalid type: Missing2
+DyxN	1	27	1	Invalid type: acme__Nope__c
+DyxN	2	18	1	Unexpected token 'In'.
+DyxN	3	42	1	Invalid type: acme__Nope__c
+DyxN	5	26	1	Invalid type: acme__Nope__c
+DyxN	6	32	1	Invalid type: acme__Nope__c
+DyxN	7	33	1	Invalid type: acme__Nope__c
+DyxN	9	21	1	Invalid type: Missing2
+DyxQ	1	27	1	Invalid type: acme.Nope
+DyxQ	2	18	1	Unexpected token 'In'.
+DyxQ	3	38	1	Invalid type: acme.Nope
+DyxQ	5	22	1	Invalid type: acme.Nope
+DyxQ	6	28	1	Invalid type: acme.Nope
+DyxQ	7	29	1	Invalid type: acme.Nope
+DyxQ	9	21	1	Invalid type: Missing2
+DyxU	1	27	1	Invalid type: Nope
+DyxU	2	18	1	Unexpected token 'In'.
+DyxU	3	33	1	Invalid type: Nope
+DyxU	5	17	1	Invalid type: Nope
+DyxU	6	23	1	Invalid type: Nope
+DyxU	7	24	1	Invalid type: Nope
+DyxU	9	21	1	Invalid type: Missing2
+DyxxC	1	28	1	Invalid type: Nope__c
+DyxxC	2	35	1	Future methods do not support return type of Integer
+DyxxC	3	37	1	Method already defined: f void DyxxC.f() from the type DyxxC
+DyxxC	4	40	1	Duplicate field: z
+DyxxN	1	28	1	Invalid type: acme__Nope__c
+DyxxN	2	35	1	Future methods do not support return type of Integer
+DyxxN	3	37	1	Method already defined: f void DyxxN.f() from the type DyxxN
+DyxxN	4	40	1	Duplicate field: z
+DyxxQ	1	28	1	Invalid type: acme.Nope
+DyxxQ	2	35	1	Future methods do not support return type of Integer
+DyxxQ	3	37	1	Method already defined: f void DyxxQ.f() from the type DyxxQ
+DyxxQ	4	40	1	Duplicate field: z
+DyxxU	1	28	1	Invalid type: Nope
+DyxxU	2	35	1	Future methods do not support return type of Integer
+DyxxU	3	37	1	Method already defined: f void DyxxU.f() from the type DyxxU
+DyxxU	4	40	1	Duplicate field: z
+DyyC	1	52	1	Invalid type: Nope__c
+DyyC	1	136	1	Invalid type: Nope__c
+DyyC	1	165	1	Method does not exist or incorrect signature: void missing() from the type DyyC.B
+DyyC	1	191	1	Method does not exist or incorrect signature: void zip() from the type DyyC.B
+DyyC	1	241	1	Method does not exist or incorrect signature: void zip() from the type DyyC.B
+DyyC	1	285	1	Variable does not exist: zip
+DyyC	1	312	1	Illegal assignment from DyyC.A to DyFace
+DyyN	1	52	1	Invalid type: acme__Nope__c
+DyyN	1	142	1	Invalid type: acme__Nope__c
+DyyN	1	177	1	Method does not exist or incorrect signature: void missing() from the type DyyN.B
+DyyN	1	203	1	Method does not exist or incorrect signature: void zip() from the type DyyN.B
+DyyN	1	253	1	Method does not exist or incorrect signature: void zip() from the type DyyN.B
+DyyN	1	297	1	Variable does not exist: zip
+DyyN	1	324	1	Illegal assignment from DyyN.A to DyFace
+DyyQ	1	52	1	Invalid type: acme.Nope
+DyyQ	1	138	1	Invalid type: acme.Nope
+DyyQ	1	169	1	Method does not exist or incorrect signature: void missing() from the type DyyQ.B
+DyyQ	1	195	1	Method does not exist or incorrect signature: void zip() from the type DyyQ.B
+DyyQ	1	245	1	Method does not exist or incorrect signature: void zip() from the type DyyQ.B
+DyyQ	1	289	1	Variable does not exist: zip
+DyyQ	1	316	1	Illegal assignment from DyyQ.A to DyFace
+DyyU	1	52	1	Invalid type: Nope
+DyyU	1	133	1	Invalid type: Nope
+DyyU	1	159	1	Method does not exist or incorrect signature: void missing() from the type DyyU.B
+DyyU	1	185	1	Method does not exist or incorrect signature: void zip() from the type DyyU.B
+DyyU	1	235	1	Method does not exist or incorrect signature: void zip() from the type DyyU.B
+DyyU	1	279	1	Variable does not exist: zip
+DyyU	1	306	1	Illegal assignment from DyyU.A to DyFace
+DzhA	1	14	1	Class DzhA must implement the method: void DzFace.f()
+DzhA	3	17	1	Invalid type: Nope
+DzhA	4	17	1	Invalid type: Nope
+DzhB	1	14	1	Non-virtual and non-abstract type cannot be extended: DzOk
+DzhB	3	17	1	Invalid type: Nope
+DzhB	4	17	1	Invalid type: Nope
+DzhC	2	18	1	Class DzhC.A must implement the method: void DzFace.f()
+DzhC	4	21	1	Invalid type: Nope
+DzhC	5	21	1	Invalid type: Nope
+DzhC	8	18	1	Non-virtual and non-abstract type cannot be extended: DzOk
+DzhC	9	13	1	Invalid type: Nope
+DzhC	10	23	1	Method does not exist or incorrect signature: void missing() from the type DzhC
+DzhC	10	42	1	Method does not exist or incorrect signature: void zip() from the type DzhC.A
+DzhD	1	56	1	Method does not exist or incorrect signature: void r(NULL) from the type DzhA
+DzhE	1	56	1	Method does not exist or incorrect signature: void r(NULL) from the type DzhB
+BarConstructions	2	30	1	Invalid type: bar.Wrapper
+BarConstructions	5	16	1	Invalid type: bar.Wrapper
+BarConstructions	10	25	1	Invalid type: bar.OtherWrapper
+BarConstructions	12	20	1	Invalid type: bar.LogBuilder
+BarConstructions	13	20	1	Invalid type: bar.Wrapper
+BarConstructions	14	20	1	Invalid type: bar.Wrapper
+BarConstructions	15	20	1	Invalid type: bar.OtherWrapper
+BarConstructions	16	50	1	Invalid type: bar.Wrapper
+BarConstructions	18	14	1	Invalid type: bar.Wrapper
+BarConstructions	18	33	1	Invalid type: bar.Wrapper
+BarConstructions	18	67	1	Method does not exist or incorrect signature: void add(bar.Wrapper) from the type List<Object>
+BarConstructions	19	20	1	Invalid type: fooNs.LocalThing
+BarConstructions	20	20	1	Invalid type: fooNs.Unknown
+BarConsumerTest	8	46	1	Method does not exist or incorrect signature: void relay(NULL, NULL, NULL) from the type BarSignatures
+BarConsumerTest	11	44	1	Invalid type: bar.Wrapper
+BarExtension	1	48	1	Invalid type: bar.BaseHandler
+BarLocals	3	9	1	Variable does not exist: bar.Logger
+BarLocals	4	9	1	Invalid type: bar.LogBuilder
+BarLocals	5	9	1	Invalid type: bar.Wrapper
+BarLocals	6	9	1	Invalid type: bar.OtherWrapper
+BarLocals	7	9	1	Invalid type: fooNs.LocalThing
+BarLocals	8	9	1	Invalid type: fooNs.Unknown
+BarSignatures	2	12	1	Invalid type: bar.Wrapper
+BarSignatures	3	12	1	Invalid type: bar.OtherWrapper
+BarSignatures	4	12	1	Invalid type: bar.Wrapper
+BarSignatures	5	12	1	Invalid type: fooNs.LocalThing
+BarSignatures	6	12	1	Invalid type: fooNs.Unknown
+BarSignatures	8	38	1	Invalid type: bar.Wrapper
+BarSignatures	9	29	1	Invalid type: bar.OtherWrapper
+BarSignatures	9	47	1	Invalid type: bar.Wrapper
+BarSignatures	9	79	1	Invalid type: bar.OtherWrapper
+BarSignatures	9	102	1	Invalid type: fooNs.Unknown
+BarSignatures	16	41	1	Invalid type: bar.CustomException
+Dn00	3	28	1	Variable does not exist: absentns.Nope
+Dn01	3	9	1	Invalid type: absentns.Nope
+Dn01	3	39	1	Variable does not exist: v
+Dn02	3	9	1	Invalid type: Nope
+Dn02	3	30	1	Variable does not exist: v
+Dn03	3	22	1	Invalid type: absentns.Hub.Wide
+Dn04	3	20	1	Invalid type: absentns.Hub
+Dn05	3	20	1	Invalid type: absentns.Hub.Wide.Deep
+Dn06	3	9	1	Invalid type: absentns.Hub
+Dn06	3	66	1	Method does not exist or incorrect signature: void valueOf(absentns.Hub) from the type String
+Dn07	3	9	1	Invalid type: absentns.Hub.Wide
+Dn07	3	68	1	Illegal assignment from absentns.Hub.Wide to Hub.Wide
+Dn08	3	28	1	Variable does not exist: absentns.Hub
+Dn09	3	21	1	Invalid type: absentns.Hub.Wide
+Dn10	3	9	1	Invalid type: absentns.Hub.Wide
+Dn10	3	69	1	Variable does not exist: v
+Dn11	3	20	1	Invalid type: gladens004.V035OwnPub.Pn
+Dn12	3	18	1	Invalid type: gladens004.V035OwnPub.Pn
+Dn13	3	20	1	Invalid type: absentns.Hub
+Dn14	3	18	1	Invalid type: Nope
+Dn15	3	20	1	Invalid type: Nope
+DnFields	2	13	1	Invalid type: PositionAbsent__c
+DnFields	3	13	1	Invalid type: PositionAbsent__c
+DnFields	5	12	1	Invalid type: PositionAbsent__c
+DnParcel	1	25	1	Invalid type: missingns.Parcel.Options
+DnParcel	1	83	1	Variable does not exist: missingns.Parcel.Instance
+DnParcelT	1	42	1	Invalid type: missingns.Parcel.Options
+DnParcelT	1	108	1	Variable does not exist: missingns.Parcel.Instance
+DnRecvT	3	12	1	Invalid type: gladens004.V035OwnPub.Pn
+DnSynth	2	5	1	Invalid type: syntheticpackage.UncataloguedShape
+NamespaceExtends0	1	40	1	Invalid type: bar.Wrapper
+NamespaceExtends1	1	40	1	Invalid type: fooNs.Unknown
+NamespaceExtends2	1	40	1	Invalid type: baz.Type
+NamespaceExtends3	1	40	1	Invalid type: fooNs.X
+NamespaceImplements0	1	46	1	Invalid type: bar.Wrapper
+NamespaceImplements1	1	46	1	Invalid type: fooNs.Unknown
+NamespaceImplements2	1	46	1	Invalid type: baz.Type
+NamespaceImplements3	1	46	1	Invalid type: fooNs.X.Callback
+NamespacePositions	2	12	1	Invalid type: Group.Wrapper
+NamespacePositions	3	12	1	Invalid type: Organization.Logger
+NamespacePositions	4	12	1	Invalid type: Profile.Helper
+NamespacePositions	7	13	1	Invalid type: Group.Wrapper
+NamespacePositions	8	13	1	Invalid type: Organization.Logger
+NamespacePositions	9	13	1	Invalid type: Profile.Helper
+NamespacePositions	10	13	1	Variable does not exist: Group.Wrapper
+NamespacePositions	11	13	1	Variable does not exist: Organization.Logger
+NamespacePositions	12	13	1	Variable does not exist: Profile.Helper
+NamespacePositions	15	12	1	Invalid type: bar.Wrapper
+NamespacePositions	16	24	1	Invalid type: bar.Wrapper
+NamespacePositions	16	43	1	Invalid type: bar.Wrapper
+NamespacePositions	17	9	1	Invalid type: bar.Wrapper
+NamespacePositions	18	9	1	Invalid type: bar.Wrapper
+NamespacePositions	19	30	1	Invalid type: bar.Wrapper
+NamespacePositions	22	12	1	Invalid type: fooNs.Unknown
+NamespacePositions	23	26	1	Invalid type: fooNs.Unknown
+NamespacePositions	23	47	1	Invalid type: fooNs.Unknown
+NamespacePositions	24	9	1	Invalid type: fooNs.Unknown
+NamespacePositions	25	9	1	Invalid type: fooNs.Unknown
+NamespacePositions	26	30	1	Invalid type: fooNs.Unknown
+NamespacePositions	29	12	1	Invalid type: baz.Type
+NamespacePositions	30	21	1	Invalid type: baz.Type
+NamespacePositions	30	37	1	Invalid type: baz.Type
+NamespacePositions	31	9	1	Invalid type: baz.Type
+NamespacePositions	32	9	1	Invalid type: baz.Type
+NamespacePositions	33	30	1	Invalid type: baz.Type
+NamespacePositions	36	12	1	Invalid type: fooNs.X
+NamespacePositions	37	20	1	Invalid type: fooNs.X
+NamespacePositions	37	35	1	Invalid type: fooNs.X
+NamespacePositions	38	9	1	Invalid type: fooNs.X
+NamespacePositions	39	9	1	Invalid type: fooNs.X
+NamespacePositions	40	30	1	Invalid type: fooNs.X
+NamespacePositions	44	22	1	Variable does not exist: System.Http.UncataloguedType
+NamespacePositions	44	58	1	Variable does not exist: System.String.UncataloguedType
+NamespacePositions	44	96	1	Variable does not exist: NamespaceExtends0.Uncatalogued
+NamespacePositions	44	134	1	External string does not exist: Hello
+NamespacePositions	44	164	1	External string does not exist: Other
+NamespacePositions	44	194	1	External string does not exist: Other
+NamespacePositions	44	229	1	Variable does not exist: Messaging.UncataloguedType
+NamespacePositions	44	263	1	Variable does not exist: Schema.UncataloguedType
+NamespacePositions	45	43	1	Invalid type: bar.Wrapper
+NamespacePositions	46	45	1	Invalid type: fooNs.Unknown
+NamespacePositions	47	40	1	Invalid type: baz.Type
+NamespacePositions	48	55	1	Invalid type: fooNs.X.CustomException
+NamespacePositions	50	12	1	Invalid type: q.Type
+NamespacePositions	51	19	1	Illegal assignment from q.Type to Object
+NamespacePositions	52	19	1	Invalid type: q.Type
+NamespacePositions	52	37	1	Invalid type: q.Type
+NamespacePositions	53	9	1	Invalid type: q.Type
+NamespacePositions	54	16	1	Illegal assignment from q.Type to Object
+NamespacePositions	55	34	1	Method does not exist or incorrect signature: void valueOf(q.Type) from the type String
+NamespacePositions	56	70	1	Invalid value type q.Type for Object
+NamespacePositions	57	9	1	Invalid type: q.Type
+NamespacePositions	58	14	1	Invalid type: q.Type
+NamespacePositions	59	14	1	Invalid type: q.Type
+NamespacePositions	60	38	1	Invalid type: q.Type
+NamespacePositions	62	21	1	Invalid type: q.Type
+NamespacePositions	63	13	1	Variable does not exist: local
+NamespacePositions	64	26	1	Invalid type: q.Type
+NamespacePositions	65	36	1	Invalid type: q.Type
+NamespacePositions	67	13	1	Invalid type: q.Type
+NamespacePositions	68	31	1	Invalid type: q.Type
+NamespacePositions	72	39	1	Invalid type: q.Type
+NamespacePositions	73	45	1	Invalid type: q.Type
+NamespacePositions	74	12	1	Invalid type: bar.wrapper
+NamespacePositions	75	19	1	Illegal assignment from bar.wrapper to Object
+NamespacePositions	76	24	1	Invalid type: bar.wrapper
+NamespacePositions	76	47	1	Invalid type: bar.wrapper
+NamespacePositions	77	9	1	Invalid type: bar.wrapper
+NamespacePositions	78	16	1	Illegal assignment from bar.wrapper to Object
+NamespacePositions	79	34	1	Method does not exist or incorrect signature: void valueOf(bar.wrapper) from the type String
+NamespacePositions	80	70	1	Invalid value type bar.wrapper for Object
+NamespacePositions	81	9	1	Invalid type: bar.wrapper
+NamespacePositions	82	14	1	Invalid type: bar.wrapper
+NamespacePositions	83	14	1	Invalid type: bar.wrapper
+NamespacePositions	84	43	1	Invalid type: bar.wrapper
+NamespacePositions	86	21	1	Invalid type: bar.wrapper
+NamespacePositions	87	13	1	Variable does not exist: local
+NamespacePositions	88	26	1	Invalid type: bar.wrapper
+NamespacePositions	89	36	1	Invalid type: bar.wrapper
+NamespacePositions	91	13	1	Invalid type: bar.wrapper
+NamespacePositions	92	31	1	Invalid type: bar.wrapper
+NamespacePositions	96	39	1	Invalid type: bar.wrapper
+NamespacePositions	97	45	1	Invalid type: bar.wrapper
+NamespacePositions	98	12	1	Invalid type: NamespaceExtends0.Uncatalogued
+NamespacePositions	99	43	1	Invalid type: NamespaceExtends0.Uncatalogued
+NamespacePositions	99	85	1	Invalid type: NamespaceExtends0.Uncatalogued
+NamespacePositions	100	9	1	Invalid type: NamespaceExtends0.Uncatalogued
+NamespacePositions	101	9	1	Invalid type: NamespaceExtends0.Uncatalogued
+NamespacePositions	102	62	1	Invalid type: NamespaceExtends0.Uncatalogued
+NamespacePositions	103	30	1	Invalid type: NamespaceExtends0.Uncatalogued
+NamespacePositions	106	12	1	Invalid type: NamespaceImplements0.Uncatalogued
+NamespacePositions	107	46	1	Invalid type: NamespaceImplements0.Uncatalogued
+NamespacePositions	107	91	1	Invalid type: NamespaceImplements0.Uncatalogued
+NamespacePositions	108	9	1	Invalid type: NamespaceImplements0.Uncatalogued
+NamespacePositions	109	9	1	Invalid type: NamespaceImplements0.Uncatalogued
+NamespacePositions	110	65	1	Invalid type: NamespaceImplements0.Uncatalogued
+NamespacePositions	111	30	1	Invalid type: NamespaceImplements0.Uncatalogued
+NamespacePositions	114	12	1	Invalid type: NamespacePositions.ExtendsShort.Uncatalogued
+NamespacePositions	115	57	1	Invalid type: NamespacePositions.ExtendsShort.Uncatalogued
+NamespacePositions	115	113	1	Invalid type: NamespacePositions.ExtendsShort.Uncatalogued
+NamespacePositions	116	9	1	Invalid type: NamespacePositions.ExtendsShort.Uncatalogued
+NamespacePositions	117	9	1	Invalid type: NamespacePositions.ExtendsShort.Uncatalogued
+NamespacePositions	118	76	1	Invalid type: NamespacePositions.ExtendsShort.Uncatalogued
+NamespacePositions	119	30	1	Invalid type: NamespacePositions.ExtendsShort.Uncatalogued
+NamespacePositionsTest	1	165	1	Method does not exist or incorrect signature: void relay0(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	212	1	Method does not exist or incorrect signature: void relay1(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	259	1	Method does not exist or incorrect signature: void relay2(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	306	1	Method does not exist or incorrect signature: void relay3(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	353	1	Method does not exist or incorrect signature: void relayShort(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	404	1	Method does not exist or incorrect signature: void relayLower(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	455	1	Method does not exist or incorrect signature: void relayOpen0(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	506	1	Method does not exist or incorrect signature: void relayOpen1(NULL) from the type NamespacePositions
+NamespacePositionsTest	1	557	1	Method does not exist or incorrect signature: void relayOpen2(NULL) from the type NamespacePositions
+SignatureTwin	2	12	1	Invalid type: vendorTwin.CoreThing
+SignatureTwin	3	40	1	Invalid type: vendorTwin.CoreThing
+SignatureTwin	3	67	1	Invalid type: vendorTwin.CoreThing
+SignatureTwin	4	52	1	Invalid type: TriggersTwin.Context
+SignatureTwin	4	88	1	Invalid type: vendorTwin.CoreThing
+SignatureTwin	5	67	1	Invalid type: TriggersTwin.Context
+SignatureTwin	5	105	1	Variable does not exist: byName
+SignatureTwinTest	2	12	1	Invalid type: vendorTwin.CoreThing
+SignatureTwinTest	3	49	1	Invalid type: TriggersTwin.Context
+SignatureTwinTest	5	49	1	Method does not exist or incorrect signature: void relay(NULL) from the type SignatureTwin
+DtAnnot	2	30	1	Invalid type: missns.Nope
+DtBody	3	9	1	Invalid type: Nope
+DtBody	4	15	1	Condition expression must be of type Boolean: Nope
+DtBody	5	12	1	Unary postfix increment/decrement can only be applied to numeric expressions: Nope
+DtBody	6	9	1	Illegal assignment from Integer to Nope
+DtBody	7	26	1	Variable does not exist: v
+DtBody	8	26	1	Method does not exist or incorrect signature: void size() from the type Nope
+DtCatch	3	44	1	Invalid type: Nope
+DtCatch	4	14	1	Invalid type: Nope
+DtExtends	1	33	1	Invalid type: missns.Nope
+DtExtends2	1	34	1	Invalid type: missns.Nope
+DtField	2	12	1	Invalid type: Nope
+DtField	3	12	1	Invalid type: missns.Nope
+DtField	4	12	1	Invalid type: Nope
+DtField	5	12	1	Invalid type: Nope
+DtField	7	13	1	Invalid type: Nope
+DtMethod	2	18	1	Invalid type: Nope
+DtMethod	3	18	2	Invalid type: Nope
+DtMethod	4	25	1	Invalid type: Nope
+DtMethod	5	37	1	Invalid type: Nope
+DtNet3	3	54	1	Variable does not exist: Nope
+DtUrl2	2	48	1	Variable does not exist: Path
+DtUrl3	2	43	1	Variable does not exist: Name
+EnG	2	52	1	Variable does not exist: Name
+EnK	2	45	1	Method does not exist or incorrect signature: void getNetworkId() from the type Network
+EnL	2	64	1	DML operation Insert not allowed on List<Network>
+FkAddr	2	5	1	Invalid type: Nope
+FkBroken	2	34	1	Invalid type: Nope
+FkBroken	3	45	1	Invalid type: Nope
+FkFace	2	5	1	Invalid type: Nope
+FkFace	5	39	1	Method does not exist or incorrect signature: void gone() from the type FkFace.Fn
+FkField	2	5	1	Invalid type: Nope
+FkField	10	43	1	Variable does not exist: nothing
+FkField	11	43	1	Method does not exist or incorrect signature: void gone() from the type FkField.Result
+FkHeir	2	5	1	Invalid type: Nope
+FkKid	2	5	1	Invalid type: Nope
+FkKid	4	118	1	Method does not exist or incorrect signature: void gone() from the type FkKid.Base
+FkLoc	2	5	1	Invalid type: Nope
+FkPage	2	5	1	Invalid type: Nope
+FkPage	5	56	1	Variable does not exist: other
+FkPat	2	5	1	Invalid type: Nope
+FkSaved	2	5	1	Invalid type: Nope
+FkSaved	3	43	1	Method does not exist or incorrect signature: void getCity() from the type Address
+FkSaved	4	43	1	Method does not exist or incorrect signature: void pattern() from the type Pattern
+FkUse	2	34	1	Dependent class is invalid and needs recompilation:\n Class FkBroken : Invalid type: Nope
+GmBadUser	1	65	1	Illegal assignment from String to Integer
+GmBadUser2	1	65	1	Dependent class is invalid and needs recompilation:\n Class GmBadUser : Illegal assignment from String to Integer
+GmBroken	1	76	1	Illegal assignment from String to Integer
+GmFile	0	0	1	File name mismatch with class name: GmDecl
+GnFile	1	76	1	Dependent class is invalid and needs recompilation:\n Class GmBroken : Illegal assignment from String to Integer
+GnUser	1	76	1	Dependent class is invalid and needs recompilation:\n Class GnDecl : Dependent class is invalid and needs recompilation:\n Class GmBroken : Illegal assignment from String to Integer
+GoFile	1	76	1	Dependent class is invalid and needs recompilation:\n Class GmBroken : Illegal assignment from String to Integer
+GoUser	1	76	1	Dependent class is invalid and needs recompilation:\n Class GoDecl : Dependent class is invalid and needs recompilation:\n Class GmBroken : Illegal assignment from String to Integer
+GpFile	1	57	1	Illegal assignment from String to Integer
+GpUser	1	57	1	Dependent class is invalid and needs recompilation:\n Class GpDecl : Illegal assignment from String to Integer
+GqFile	0	0	1	File name mismatch with class name: GqDecl
+GqMiss	1	14	1	Class GqMiss must implement the method: void GqDecl.f()
+GqUser	1	14	1	Dependent class is invalid and needs recompilation:\n Class GqMiss : Class GqMiss must implement the method: void GqDecl.f()
+GrFile	0	0	1	File name mismatch with class name: GrDecl
+GrMiss	1	53	1	Class GrMiss must implement the abstract method: void GrDecl.f()
+GsFile	0	0	1	File name mismatch with class name: GsDecl
+GtKid	4	18	1	Class GtKid must implement the abstract method: void GtOuter.Base.f()
+GtOuter	4	18	1	Class GtOuter.Kid must implement the abstract method: void GtOuter.Base.f()
+GuKid	1	49	1	Method must use the override keyword: void GuKid.f()
+GuKid	3	14	1	Class GuKid must implement the abstract method: void GuBase.f()
+OwnNsConsumer	2	12	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	3	55	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	3	97	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	4	9	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	5	9	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	6	9	1	Variable does not exist: values
+OwnNsConsumer	6	20	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	7	16	1	Illegal assignment from foreignNsTwin.OwnNsOuter.OwnNsInner to Object
+OwnNsConsumer	8	9	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	9	27	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumer	12	43	1	Method does not exist or incorrect signature: void relay(NULL) from the type OwnNsConsumer
+OwnNsConsumerTest	3	9	1	Invalid type: foreignNsTwin.OwnNsOuter.OwnNsInner
+OwnNsConsumerTest	4	32	1	Variable does not exist: value
+PinAWrite	3	3	1	Type is not visible: V035Vis.Pv
+PinAWrite	3	17	1	Type is not visible: V035Vis.Pv
+PinBTypedAssignment	3	20	1	Type is not visible: V035Vis.Pv
+PinBTypedAssignment	3	63	1	Type is not visible: V035Vis.Pv
+PinCHiddenMismatchedInitializer	3	3	1	Type is not visible: V035Vis.Pv
+PinCustomUndeclaredAccount	3	15	1	Invalid type: Schema.Ghost__c
+PinCustomUndeclaredInteger	3	15	1	Invalid type: Schema.Ghost__c
+PinDUnknownTypeInitializer	3	3	1	Invalid type: NoSuchTypeQ
+PinEAssignmentAfterHidden	3	20	1	Type is not visible: V035Vis.Pv
+PinEAssignmentAfterHidden	3	63	1	Type is not visible: V035Vis.Pv
+PinGMemberWrite	3	3	1	Type is not visible: V035Vis.Pv
+PinGMemberWrite	3	17	1	Type is not visible: V035Vis.Pv
+PinHNestedBlock	3	3	1	Type is not visible: V035Vis.Pv
+PinHNestedBlock	3	51	1	Type is not visible: V035Vis.Pv
+PinPkg	3	9	1	Invalid type: V035Nada.GlobalInner
+PinPkg	4	32	1	Variable does not exist: v
+PinReferenceOnlyInteger	3	15	1	Invalid type: Schema.AccountPlanObjectiveCategory

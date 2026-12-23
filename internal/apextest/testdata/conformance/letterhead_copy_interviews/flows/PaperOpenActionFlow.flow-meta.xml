@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <actionCalls>
+        <name>CopySheet</name>
+        <label>Copy sheet</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>PaperOpenAction</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <nameSegment>PaperOpenAction</nameSegment>
+    </actionCalls>
+    <interviewLabel>PaperOpenAction automation</interviewLabel>
+    <label>PaperOpenAction automation</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>CopySheet</targetReference></connector>
+    </start>
+    <status>Active</status>
+</Flow>

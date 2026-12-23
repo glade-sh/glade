@@ -3,5 +3,15 @@
     "object": "Campaign",
     "method": "isCreateable",
     "userField": "UserPermissionsMarketingUser"
+  },
+  {
+    "object": "Campaign",
+    "method": "isUpdateable",
+    "userField": "UserPermissionsMarketingUser"
+  },
+  {
+    "object": "Campaign",
+    "method": "isDeletable",
+    "userField": "UserPermissionsMarketingUser"
   }
 ]

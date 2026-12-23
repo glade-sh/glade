@@ -44,6 +44,27 @@ func TestTuneExecGC(t *testing.T) {
 	}
 }
 
+func TestHeapIsSampledOnlyForAProfile(t *testing.T) {
+	defer func(rate int) { runtime.MemProfileRate = rate }(runtime.MemProfileRate)
+	for _, test := range []struct {
+		args    []string
+		sampled bool
+	}{
+		{nil, false},
+		{[]string{"test", "--project", "."}, false},
+		{[]string{"test", "--cpu-profile", "cpu.pprof", "mem-profile"}, false},
+		{[]string{"test", "--mem-profile", "mem.pprof"}, true},
+		{[]string{"exec", "--mem-profile=mem.pprof", "Integer i = 1;"}, true},
+		{[]string{"test", "-mem-profile", "mem.pprof"}, true},
+	} {
+		runtime.MemProfileRate = 512 * 1024
+		tuneHeapSampling(test.args)
+		if sampled := runtime.MemProfileRate != 0; sampled != test.sampled {
+			t.Errorf("%q: heap sampled %v, want %v", test.args, sampled, test.sampled)
+		}
+	}
+}
+
 func TestRootContextStopCancelsContext(t *testing.T) {
 	ctx, stop := rootContext()
 	stop()

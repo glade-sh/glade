@@ -1555,35 +1555,6 @@ func TestBuildSemaTriggerBodyWorkItemsUsesParserBodyRange(t *testing.T) {
 	}
 }
 
-func TestStaticFinalFieldsInitializedElsewhereUsesParserBodyRange(t *testing.T) {
-	root := t.TempDir()
-	path := filepath.Join(root, "StaticFacts.cls")
-	source := `public class StaticFacts {
-  public static final Integer Value;
-  static { String marker = '}'; Value = 1; }
-  static { Value = 2; }
-}`
-	writeSemaFile(t, path, source)
-	index := typesys.Build(project.Project{Root: root, ApexFiles: []string{path}}, schema.Schema{})
-	if index.HasErrors() {
-		t.Fatalf("unexpected diagnostics: %#v", index.Diagnostics)
-	}
-	var typ typesys.TypeSymbol
-	for _, candidate := range index.Types {
-		if candidate.Name == "StaticFacts" {
-			typ = candidate
-			break
-		}
-	}
-	if len(typ.Members) != 3 || typ.Members[1].BodyRange == nil || typ.Members[2].BodyRange == nil {
-		t.Fatalf("static members = %#v", typ.Members)
-	}
-	assigned := (&Analyzer{}).staticFinalFieldsInitializedElsewhere(typ, typ.Members[2], source, buildSemaTypeMemberView(index), nil)
-	if !assigned[normalizeName("Value")] {
-		t.Fatalf("assigned static final fields = %#v", assigned)
-	}
-}
-
 func TestMethodBodyWorkItemsDoNotReserveInvalidBodies(t *testing.T) {
 	root := t.TempDir()
 	file := filepath.Join(root, "MixedBodies.cls")

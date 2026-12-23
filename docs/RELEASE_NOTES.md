@@ -2,6 +2,302 @@
 
 ## Unreleased
 
+<a name="v050"></a>
+
+## v0.5.0 - 2026-12-23
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v110`, `salesforce-platform-v86` and
+  `apextest-runtime-v73`, up from `sema-v109`, `salesforce-platform-v85` and
+  `apextest-runtime-v72` in v0.4.4.
+- **A field with the name of its own type can be a compile error.** This code
+  compiled in v0.4.3 and is now refused with `Illegal forward reference: stage`,
+  as Salesforce refuses it at every API version tested from 50.0 to 68.0:
+
+  ```text
+  public Stage stage = Stage.OPEN;
+  String config = Config.NAME;
+  ```
+
+  The initializer reads the field itself, not the type. Rename the field, for
+  example to `currentStage`. If the type is inside another class, or
+  is a system type, you can write the outer name instead, as in `Holder.Kind.A`
+  or `System.LoggingLevel.INFO`. A static field with the name of an enum in its
+  own class must be renamed.
+- **Custom fields need a grant in tests.** This change can affect many projects.
+  Tests now see custom fields as a newly deployed org does. A field that no
+  profile or assigned permission set grants is not accessible, createable or
+  updateable, also for the System Administrator. Code that checks
+  `isCreateable()` can now skip such a field, and a validation rule or an
+  assertion that passed in v0.4.3 can fail. Required and master-detail fields
+  need no grant. DML in system mode can still save the field. Plain DML in a class
+  at API 67.0 or later runs in user mode and fails. If the administrators of your
+  org get access through a permission set, name it in `glade.yml`:
+
+  ```yaml
+  test:
+    permissionSets: [Your_Admin_Permission_Set]
+  ```
+
+  `permissionSetGroups: [Your_Group]` does the same for a permission set group.
+  If your CI or your org scripts assign permission sets before they run the Apex
+  tests, list all of them here. A set that the tests assign themselves does not
+  belong in the list: a second assignment now fails with `DUPLICATE_VALUE`.
+  You can also grant the field in `profiles/Admin.profile-meta.xml`. The
+  `glade.yml` setting works for `glade test` only. `glade exec` and the local
+  server need the grant in the profile. See
+  [test user permissions](https://github.com/glade-sh/glade/blob/main/docs/CONFIG.md#test-user-permissions).
+- **The field check also applies outside `System.runAs`.** For a custom field on a
+  standard object, such as `Account.Region__c`, a describe in a test now answers
+  the same before, inside and after `System.runAs`: false without a grant.
+  v0.4.3 could answer true. A permission set that the test
+  itself assigns to the running user counts only inside `System.runAs`. This
+  also holds for projects with a namespace. There, only access to platform events
+  is judged as in v0.4.3.
+- **Campaigns need the Marketing User flag.** Inside `System.runAs`, a user
+  without `UserPermissionsMarketingUser = true` sees no create, edit or delete
+  access to `Campaign` in describe results and in user-mode DML, whatever the
+  profile and the permission sets allow. v0.4.3 asked for the flag only to create
+  one. Plain DML in a class at API 66.0 or earlier still works, as before. The
+  user that runs the tests has the flag. A user that a test inserts does not, so
+  set the field on that user.
+- Glade is closer to Salesforce, so a check or test that passed before can now
+  fail. The exit codes keep their meaning: 1 for a compile or project error, 100
+  for a failed test. These rules come from recorded answers of Salesforce orgs.
+  The most likely causes are:
+  - **Access in tests.** Under `System.runAs`, a user whose profile and
+    permission sets grant no access to an object or field now sees none, in
+    describe results, user-mode queries, user-mode DML and
+    `Security.stripInaccessible`. Give that user a permission set.
+  - **User-mode queries.** `USER_MODE` queries at APIs 50.0–61.0 check the
+    fields of every query shape. Some shapes returned data that Salesforce
+    refuses. Custom metadata records and Knowledge articles are hidden from a
+    user without access to them.
+  - **Permission sets.** A permission set or group that requires activation
+    grants nothing until its session is activated. A `PermissionSet` name that
+    is not a valid API name is rejected.
+  - **Second assignment.** Assigning the same permission set or group to a user
+    twice now fails with `DUPLICATE_VALUE`. Query `PermissionSetAssignment`
+    first if a setup method can run into an existing assignment.
+  - **Related records.** Inserts check related records as Salesforce does. Work
+    orders need an active service territory, a parent line must belong to the
+    same work order, and an order takes its account from its contract.
+  - **Upsert.** When one `upsert` list holds new and stored rows, all triggers
+    for the new rows run first, before and after, and then all triggers for the
+    stored rows, for each 200 records. Glade ran the before triggers of both
+    groups, saved, and then ran the after triggers of both. A test that counts
+    trigger runs or depends on their order can change. This covers all-or-none
+    upserts outside triggers that match by `Id` or a unique field. The known
+    issues below name the rest. As in Salesforce, a trigger of such an upsert
+    cannot roll back to a savepoint set before it.
+  - **File names and Flow versions.** `glade check` and `glade test` reject a
+    class file whose name differs from its class, also in upper and lower case,
+    and a Flow whose `apiVersion` is not a whole number from 49.0 to 68.0.
+  - **Metadata.** `glade check` reports components that Salesforce would refuse to
+    deploy, such as a lookup to an object that does not exist or a wrong value in
+    a field definition. Their codes are `GLADEPROJECT008` to `GLADEPROJECT014`.
+    `glade test` does not fail for them.
+  - **Compile rules.** Glade rejects annotations on property accessors, invalid
+    `@AuraEnabled` properties and types in a namespace that does not exist. A
+    second write to a `final` field, local or parameter compiles where
+    Salesforce compiles it and then fails the test with an uncatchable
+    `System.FinalException`.
+- The number of errors can rise when a type or a package is missing. `glade
+  check` now reports every use of the missing type and of variables declared
+  with it, as a Salesforce deployment does. Earlier versions reported the type
+  once. A project with packages that are not loaded can show two or three times
+  as many errors, while the same tests run and pass. Load the missing packages,
+  or compare the first error of each class instead of the count.
+- When no dependency is loaded and a class or object without a namespace prefix
+  is missing, `glade test` now leaves out every class that uses it, because
+  Salesforce would refuse them. Before, it could leave out only one of them. Tests that
+  need such a class are reported as compile errors.
+- In a project without a namespace and without declared packages, whose scratch
+  definition holds only an org name and the Developer edition, `glade check` now
+  exits with 1 for an object of an unknown namespace, such as `acme__Obj__c`. If
+  the target org has that package, declare its namespace in `glade.yml`:
+
+  ```yaml
+  project:
+    externalNamespaces: [acme]
+  ```
+
+  Glade then accepts the types and objects of that package without checking them.
+  A call of a static method of the package is still an error. To solve that, load
+  the package as source or as an artifact through `managedPackageDependencies`.
+
+- Error texts changed. `glade check` and test reports show the Salesforce
+  message and position in many more cases, for example for a call of a method
+  that does not exist. A script that searches for the old text must use the
+  diagnostic code instead.
+- **Exit codes in scripts and CI.** A project that passed can now exit with 1.
+  `glade check` and `glade test` do so for a class file with the wrong name
+  (`GLADESEMA_FILE_NAME`) and for a Flow with an `apiVersion` outside 49.0 to 68.0
+  (`GLADEFLOWVERSION001`). Only `glade check` does so for the metadata errors
+  above. Fix the reported file.
+- In `glade check --json`, an error that Salesforce reports without a position
+  has no `line` and `column`, such as a class file with the wrong name. Its
+  `range` is still there. Errors about metadata components can have a new
+  `component` field.
+- Heap and CPU figures changed. `Limits.getHeapSize()` now uses Salesforce's
+  sizes for records, describe results and Ids, and also counts waiting operands
+  and calling methods. Large lists of records cost far less: 10,000 accounts read
+  0.77 MB in one measurement, and 6.1 MB before. A describe result that a
+  variable holds costs about 45 bytes and its name, not the 5,400 bytes of its
+  field table. `Limits.getCpuTime()` rises by 1 ms for each DML statement that
+  has rows. Update tests that compare exact figures, or compare the growth
+  between two readings.
+- The order of rows changed where a query does not fix it. `Profile` queries
+  without `ORDER BY`, `UserRecordAccess` queries, and rows with the same text in
+  the only `ORDER BY` key now come back in the order captured from Salesforce.
+  With `LIMIT` or `OFFSET`, a query can therefore return other rows. Add a unique
+  field such as `Id` to `ORDER BY` if a test depends on the order.
+- Key prefixes of custom objects changed. The first custom object now gets `a00`,
+  the next `a01` and so on, as in a new Salesforce org. v0.4.3 could give other
+  prefixes, such as `aWz`. Update tests that contain a fixed prefix or Id, or that
+  sort records of several objects by `Id`. Use `getKeyPrefix()` instead. A stored
+  local database keeps its prefixes.
+- `User.IsPortalEnabled`, `User.PortalRole` and `UserRole.PortalRole` do not exist
+  when your scratch definition describes a Developer org without networks, for
+  example a plain one or one with only `"features": ["Communities"]`. Salesforce
+  does not have them there either. If your orgs use Experience Cloud sites, say so
+  in the definition: `"settings": {"communitiesSettings": {"enableNetworksEnabled": true}}`.
+- `GROUP BY` inside a semi-join is a compile error, as in Salesforce.
+- Business hours are read-only for Apex, also for administrators, as in
+  Salesforce. A direct write such as `update hours;` on a `BusinessHours` record
+  no longer compiles, and a write through an `SObject` variable or an Id fails.
+  Reading them and `BusinessHours.isWithin`, `add` and `diff` work as before.
+- The local server answers more like Salesforce:
+  - REST describes name the picklist types `picklist` and `multipicklist`. They
+    were in capital letters.
+  - An Apex REST path that no class maps returns 404, and a mapped class without a
+    method for the HTTP verb returns 405. Both returned 501.
+  - A REST query `WITH SECURITY_ENFORCED` returns 400 `MALFORMED_QUERY`.
+  - The `columns` of a list view describe are objects, not strings.
+  - A metadata deployment that asks for a test run is refused, because the local
+    server does not run the tests. It had reported success without them. Use
+    `glade test`.
+- `String.valueOf`, string concatenation and `System.debug` print objects,
+  records, collections and exceptions as Salesforce does. Update tests that
+  compare such text.
+- `glade test` uses up to half of the machine's memory by default, at least 4
+  GiB and at most 16 GiB. It was 4 GiB. `GOMEMLIMIT` still overrides it.
+- If you upgrade from v0.4.3 or earlier, also read the
+  [v0.4.4 upgrade notes](https://github.com/glade-sh/glade/blob/main/docs/RELEASE_NOTES.md#v044):
+  `glade test`, `glade check`, `glade dev test` and `glade dev watch` fail with
+  exit code 1 in a folder that has no Salesforce project and no Apex.
+
+### Salesforce API 50.0 to 68.0
+
+- Each class and trigger runs by the rules of its own API version, from 50.0 to
+  68.0. The behavior was checked against recorded answers of Salesforce orgs at
+  all 19 versions.
+- Objects, fields, picklists, key prefixes, labels, permission sets and lookup
+  targets follow the API version and the features of the org in your scratch
+  definition.
+- Records built with `newSObject(null, true)` carry the values that Salesforce
+  loads. Inserting one fails where Salesforce refuses such a value.
+
+### Faster checks and tests
+
+- `glade check` took less wall time than v0.4.3 on the projects compared. It spreads
+  the work over all processors, so the CPU time can stay the same or rise a little.
+- Strict limit mode, the default, no longer measures the whole heap after every
+  statement. Loops beside a large heap could take minutes. They now take about
+  as long as with `--limit-mode permissive`.
+- Large static maps and lists, long XML documents and copies of
+  `Schema.getGlobalDescribe()` no longer get slower with every element.
+- After an edit inside a method body, `glade check` and `glade test` check only
+  the classes that the edit can affect, also in a new process.
+- `glade test` for one method or up to eight classes starts from the compiled
+  project of an earlier run, from the third run without a source change. In a
+  project of 2,900 classes the first test began after 1 s instead of 6 s. Set
+  `GLADE_TEST_RESTORED_RUNTIME=0` to turn this off.
+- Large projects and projects with many Visualforce pages start sooner, because
+  the preparation and the semantic check use all processors.
+
+### Salesforce error messages
+
+- `glade check`, `glade test` and `glade exec` give Salesforce's text and
+  position for missing methods, fields, types and variables, wrong SOQL and
+  rejected semi-joins. Argument types are listed as Salesforce lists them.
+- A use of a private or protected member, or of a type that the class may not
+  see, is reported once at the position Salesforce gives, without follow-up
+  errors. This also holds in anonymous Apex.
+- Anonymous Apex that calls a method a project class does not have fails to
+  compile, as in Salesforce.
+- A missing managed package names the namespace and the configured source or
+  artifact path.
+
+### Apex, queries and data
+
+- `++` and `--` compile on every number that can be assigned: parameters,
+  properties, list elements, and fields reached through an index or a call.
+  Reading the value of such an expression on a field behind an index or a call
+  behaves as in Salesforce.
+- A collection stored in two places of one static collection is updated in both
+  when either is changed. Only the first copy had changed.
+- Moving a contract to another account moves its orders. A deleted
+  `AccountPartner` pair cannot be undeleted.
+- `ApptBundlePolicy` and `ApptBundleConfig` records are checked as in Salesforce.
+- Bind expressions work in more places: arithmetic such as `:i * 2`, `:this.ids()`
+  and the variable of a `switch on` type branch in SOQL, and an expression in
+  the `FIND` clause of SOSL.
+- The feed type of a custom object with feeds, such as `Invoice__Feed`, can be
+  used in Apex and in queries.
+- References to labels and enums of a package that is loaded as an artifact
+  compile, as they do for a package loaded from source. The namespace of the
+  package in a comment, a string or a variable name is no longer reported as a
+  missing type. Artifacts built by earlier versions still load. Build them again
+  with `glade package build` to have the enum constants checked.
+- Errors in classes that depend on a class with an error have the line and
+  column that Salesforce gives.
+- A query `WITH SECURITY_ENFORCED` can sort by a field that the user cannot
+  read, as in Salesforce.
+- A Flow started from Apex can assign an empty record variable. Tests can start
+  an orchestration with one background step and query its records.
+- `Limits.getHeapSize()` in batch, scheduled, queueable and future jobs follows
+  captured Salesforce readings much more closely.
+- Salesforce DX package directories accept backslashes and mixed separators.
+
+### Known issues
+
+The [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+describe these and older limits in full.
+
+- Some upserts with new and stored rows still run their triggers in the old order:
+  partial upserts (`allOrNone` set to `false`), upserts inside a trigger, and
+  upserts that match by a field that is not unique. Use separate `insert` and
+  `update` statements where the order matters.
+- From API 63.0, Salesforce compiles inline queries on the email template view
+  `OutboundEngagementTmplView`. Glade refuses them with `Invalid type`. Use
+  `Database.query` for the `Id` of the view.
+- `UserRecordAccess.MaxAccessLevel` can be `Read` where Salesforce gives `Delete`,
+  for a record of a custom object whose sharing is controlled by its parent. A
+  query that sorts by this field can return the rows in another order.
+- Glade does not find every field that Salesforce refuses with `Illegal forward
+  reference`. It still accepts `Config config = Config.getInstance();`.
+- Heap and CPU figures are estimates. Run tests that depend on a limit in
+  Salesforce.
+- PDF files with a Unicode font or an image differ from Salesforce's in size,
+  font and producer.
+
+### Release validation
+
+- 1,554 recorded Salesforce checks ran at each API version from 50.0 to 68.0.
+  Of the 29,526 results, 29,467 match and none is open. The other 59 cannot be
+  compared exactly: values that depend on chance or the clock, and a PDF with a
+  font that Glade cannot ship.
+- The Apex tests of 11 private projects, about 33,800 tests, were compared with
+  v0.4.3. Ten tests that passed there fail now, and each follows a recorded
+  Salesforce answer: nine need `test.permissionSets`, and one depends on the
+  order of profiles in a query without `ORDER BY`.
+- 12 public test suites with 8,854 tests gave the same results before and after
+  the last changes, and so did `glade check` on 24 projects.
+
 <a name="v044"></a>
 
 ## v0.4.4 - 2026-12-22

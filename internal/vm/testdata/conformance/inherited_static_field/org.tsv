@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ts	50.0	istest	false	false	N1Other: Variable does not exist: publish	50.0	n/a	n/a
+ts	57.0	istest	false	false	N1Other: Variable does not exist: publish	57.0	n/a	n/a
+ts	62.0	istest	false	false	N1Other: Variable does not exist: publish	62.0	n/a	n/a
+ts	66.0	istest	false	false	N1Other: Variable does not exist: publish	66.0	n/a	n/a
+ts	67.0	istest	false	false	N1Other: Variable does not exist: publish	67.0	n/a	n/a
+ts	68.0	istest	false	false	N1Other: Variable does not exist: publish	68.0	n/a	n/a

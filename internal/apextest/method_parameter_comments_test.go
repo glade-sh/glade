@@ -25,7 +25,7 @@ public static List<Output> apply(List<Input> inputs) { return null; }`, []vm.Par
 /** Returns {@link Output} (without inputs). */
 public static List<Output> apply() { return null; }`, nil},
 		{"annotation_control", `@AuraEnabled(cacheable=true)
-public static String render(final Id templateId, Map<String, Object> values) { return ''; }`, []vm.Param{{Name: "templateId", Type: "Id"}, {Name: "values", Type: "Map<String, Object>"}}},
+public static String render(final Id templateId, Map<String, Object> values) { return ''; }`, []vm.Param{{Name: "templateId", Type: "Id", Final: true}, {Name: "values", Type: "Map<String, Object>"}}},
 		{"parameter_comment_control", `public static String render(String value, /* ignored parameter note */ Set<Id> ids) { return ''; }`, []vm.Param{{Name: "value", Type: "String"}, {Name: "ids", Type: "Set<Id>"}}},
 	}
 	for _, tc := range cases {

@@ -1,0 +1,124 @@
+source_api	type	component	file	line	column	diagnostic
+50.0	ApexClass	DfBlk	DfBlk.cls	2	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfBlk	DfBlk.cls	3	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfComm	DfComm.cls	2	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfComm	DfComm.cls	3	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfCrIn	DfCrIn.cls	1	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfCrIn	DfCrIn.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfCrlf	DfCrlf.cls	1	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfCrlf	DfCrlf.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfFf	DfFf.cls	1	47	Illegal assignment from String to Integer
+50.0	ApexClass	DfFf	DfFf.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfNlComm	DfNlComm.cls	3	51	Illegal assignment from String to Integer
+50.0	ApexClass	DfNlComm	DfNlComm.cls	4	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfNlSp	DfNlSp.cls	1	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfNlSp	DfNlSp.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfNone	DfNone.cls	1	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfNone	DfNone.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfOne	DfOne.cls	1	48	Illegal assignment from String to Integer
+50.0	ApexClass	DfOne	DfOne.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfSp	DfSp.cls	1	47	Illegal assignment from String to Integer
+50.0	ApexClass	DfSp	DfSp.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfSpNl	DfSpNl.cls	1	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfSpNl	DfSpNl.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfTab	DfTab.cls	1	48	Illegal assignment from String to Integer
+50.0	ApexClass	DfTab	DfTab.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfTail	DfTail.cls	1	49	Illegal assignment from String to Integer
+50.0	ApexClass	DfTail	DfTail.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	DfThree	DfThree.cls	1	50	Illegal assignment from String to Integer
+50.0	ApexClass	DfThree	DfThree.cls	2	29	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm1	FaCm1.cls	1	49	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm1	FaCm1.cls	2	30	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm1	FaCm1.cls	3	30	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm2	FaCm2.cls	3	28	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm2	FaCm2.cls	4	29	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm2	FaCm2.cls	7	11	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm5	FaCm5.cls	2	49	Illegal assignment from String to Integer
+50.0	ApexClass	FaCm5	FaCm5.cls	3	22	Invalid type: Zed__c
+50.0	ApexClass	FaCm5	FaCm5.cls	3	33	Variable does not exist: z
+50.0	ApexClass	FaCm5	FaCm5.cls	3	47	DML requires SObject or SObject list type: Zed__c
+50.0	ApexClass	FaCm5	FaCm5.cls	4	18	Invalid type: Zed__c
+50.0	ApexClass	FaCm5	FaCm5.cls	4	28	Invalid type: Zed__c
+50.0	ApexClass	FaCm5	FaCm5.cls	5	11	Invalid type: Zed__c
+62.0	ApexClass	DfBlk	DfBlk.cls	2	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfBlk	DfBlk.cls	3	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfComm	DfComm.cls	2	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfComm	DfComm.cls	3	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfCrIn	DfCrIn.cls	1	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfCrIn	DfCrIn.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfCrlf	DfCrlf.cls	1	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfCrlf	DfCrlf.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfFf	DfFf.cls	1	47	Illegal assignment from String to Integer
+62.0	ApexClass	DfFf	DfFf.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfNlComm	DfNlComm.cls	3	51	Illegal assignment from String to Integer
+62.0	ApexClass	DfNlComm	DfNlComm.cls	4	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfNlSp	DfNlSp.cls	1	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfNlSp	DfNlSp.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfNone	DfNone.cls	1	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfNone	DfNone.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfOne	DfOne.cls	1	48	Illegal assignment from String to Integer
+62.0	ApexClass	DfOne	DfOne.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfSp	DfSp.cls	1	47	Illegal assignment from String to Integer
+62.0	ApexClass	DfSp	DfSp.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfSpNl	DfSpNl.cls	1	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfSpNl	DfSpNl.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfTab	DfTab.cls	1	48	Illegal assignment from String to Integer
+62.0	ApexClass	DfTab	DfTab.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfTail	DfTail.cls	1	49	Illegal assignment from String to Integer
+62.0	ApexClass	DfTail	DfTail.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	DfThree	DfThree.cls	1	50	Illegal assignment from String to Integer
+62.0	ApexClass	DfThree	DfThree.cls	2	29	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm1	FaCm1.cls	1	49	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm1	FaCm1.cls	2	30	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm1	FaCm1.cls	3	30	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm2	FaCm2.cls	3	28	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm2	FaCm2.cls	4	29	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm2	FaCm2.cls	7	11	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm5	FaCm5.cls	2	49	Illegal assignment from String to Integer
+62.0	ApexClass	FaCm5	FaCm5.cls	3	22	Invalid type: Zed__c
+62.0	ApexClass	FaCm5	FaCm5.cls	3	33	Variable does not exist: z
+62.0	ApexClass	FaCm5	FaCm5.cls	3	47	DML requires SObject or SObject list type: Zed__c
+62.0	ApexClass	FaCm5	FaCm5.cls	4	18	Invalid type: Zed__c
+62.0	ApexClass	FaCm5	FaCm5.cls	4	28	Invalid type: Zed__c
+62.0	ApexClass	FaCm5	FaCm5.cls	5	11	Invalid type: Zed__c
+68.0	ApexClass	DfBlk	DfBlk.cls	2	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfBlk	DfBlk.cls	3	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfComm	DfComm.cls	2	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfComm	DfComm.cls	3	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfCrIn	DfCrIn.cls	1	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfCrIn	DfCrIn.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfCrlf	DfCrlf.cls	1	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfCrlf	DfCrlf.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfFf	DfFf.cls	1	47	Illegal assignment from String to Integer
+68.0	ApexClass	DfFf	DfFf.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfNlComm	DfNlComm.cls	3	51	Illegal assignment from String to Integer
+68.0	ApexClass	DfNlComm	DfNlComm.cls	4	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfNlSp	DfNlSp.cls	1	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfNlSp	DfNlSp.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfNone	DfNone.cls	1	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfNone	DfNone.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfOne	DfOne.cls	1	48	Illegal assignment from String to Integer
+68.0	ApexClass	DfOne	DfOne.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfSp	DfSp.cls	1	47	Illegal assignment from String to Integer
+68.0	ApexClass	DfSp	DfSp.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfSpNl	DfSpNl.cls	1	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfSpNl	DfSpNl.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfTab	DfTab.cls	1	48	Illegal assignment from String to Integer
+68.0	ApexClass	DfTab	DfTab.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfTail	DfTail.cls	1	49	Illegal assignment from String to Integer
+68.0	ApexClass	DfTail	DfTail.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	DfThree	DfThree.cls	1	50	Illegal assignment from String to Integer
+68.0	ApexClass	DfThree	DfThree.cls	2	29	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm1	FaCm1.cls	1	49	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm1	FaCm1.cls	2	30	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm1	FaCm1.cls	3	30	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm2	FaCm2.cls	3	28	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm2	FaCm2.cls	4	29	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm2	FaCm2.cls	7	11	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm5	FaCm5.cls	2	49	Illegal assignment from String to Integer
+68.0	ApexClass	FaCm5	FaCm5.cls	3	22	Invalid type: Zed__c
+68.0	ApexClass	FaCm5	FaCm5.cls	3	33	Variable does not exist: z
+68.0	ApexClass	FaCm5	FaCm5.cls	3	47	DML requires SObject or SObject list type: Zed__c
+68.0	ApexClass	FaCm5	FaCm5.cls	4	18	Invalid type: Zed__c
+68.0	ApexClass	FaCm5	FaCm5.cls	4	28	Invalid type: Zed__c
+68.0	ApexClass	FaCm5	FaCm5.cls	5	11	Invalid type: Zed__c

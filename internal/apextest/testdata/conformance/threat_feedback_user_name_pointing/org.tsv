@@ -1,0 +1,58 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+np_anon_map	50.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	50.0	50.0	0
+np_anon_map	51.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	51.0	51.0	0
+np_anon_map	52.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	52.0	52.0	0
+np_anon_map	53.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	53.0	53.0	0
+np_anon_map	54.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	54.0	54.0	0
+np_anon_map	55.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	55.0	55.0	0
+np_anon_map	56.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	56.0	56.0	0
+np_anon_map	57.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	57.0	57.0	0
+np_anon_map	58.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	58.0	58.0	0
+np_anon_map	59.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	59.0	59.0	0
+np_anon_map	60.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	60.0	60.0	0
+np_anon_map	61.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	61.0	61.0	0
+np_anon_map	62.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	62.0	62.0	0
+np_anon_map	63.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	63.0	63.0	0
+np_anon_map	64.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	64.0	64.0	0
+np_anon_map	65.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	65.0	65.0	0
+np_anon_map	66.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	66.0	66.0	0
+np_anon_map	67.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	67.0	67.0	0
+np_anon_map	68.0	anonymous	True	True	OBS map=true;OBS describeSObjects=true	68.0	68.0	0
+np_anon_typed	50.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	50.0	50.0	0
+np_anon_typed	51.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	51.0	51.0	0
+np_anon_typed	52.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	52.0	52.0	0
+np_anon_typed	53.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	53.0	53.0	0
+np_anon_typed	54.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	54.0	54.0	0
+np_anon_typed	55.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	55.0	55.0	0
+np_anon_typed	56.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	56.0	56.0	0
+np_anon_typed	57.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	57.0	57.0	0
+np_anon_typed	58.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	58.0	58.0	0
+np_anon_typed	59.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	59.0	59.0	0
+np_anon_typed	60.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	60.0	60.0	0
+np_anon_typed	61.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	61.0	61.0	0
+np_anon_typed	62.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	62.0	62.0	0
+np_anon_typed	63.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	63.0	63.0	0
+np_anon_typed	64.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	64.0	64.0	0
+np_anon_typed	65.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	65.0	65.0	0
+np_anon_typed	66.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	66.0	66.0	0
+np_anon_typed	67.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	67.0	67.0	0
+np_anon_typed	68.0	anonymous	True	True	OBS token=true;OBS sobjecttype=true	68.0	68.0	0
+np_routes	50.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	50.0	50.0	n/a
+np_routes	51.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	51.0	51.0	n/a
+np_routes	52.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	52.0	52.0	n/a
+np_routes	53.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	53.0	53.0	n/a
+np_routes	54.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	54.0	54.0	n/a
+np_routes	55.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	55.0	55.0	n/a
+np_routes	56.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	56.0	56.0	n/a
+np_routes	57.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	57.0	57.0	n/a
+np_routes	58.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	58.0	58.0	n/a
+np_routes	59.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	59.0	59.0	n/a
+np_routes	60.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	60.0	60.0	n/a
+np_routes	61.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	61.0	61.0	n/a
+np_routes	62.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	62.0	62.0	n/a
+np_routes	63.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	63.0	63.0	n/a
+np_routes	64.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	64.0	64.0	n/a
+np_routes	65.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	65.0	65.0	n/a
+np_routes	66.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	66.0	66.0	n/a
+np_routes	67.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	67.0	67.0	n/a
+np_routes	68.0	istest	true	Passed	describeSObjects=Pass; entryMap=Pass; futureOrigin=Pass; inheritedSharingHelper=Pass; queueableOrigin=Pass; runAsSelf=Pass; runAsStandardUser=Pass; triggerOrigin=Pass; withSharingHelper=Pass; withoutSharingHelper=Pass	68.0	68.0	n/a

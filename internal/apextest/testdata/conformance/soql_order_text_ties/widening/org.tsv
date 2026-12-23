@@ -1,0 +1,23 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+tie_fieldtypes	68.0	istest	true	Failed	emailField=Pass; emailNullAndOmitted=Pass; otherObjectName=Pass; textAreaField=Pass; phoneField=Fail System.AssertException: Assertion Failed: phoneField: Expected: asc=Q#12|Q#4|q#7|r#1|r#9|R#6|s#3|S#8|s#11|Ss#10|Ss#2|sS#5 desc=Ss#10|Ss#2|sS#5|S#8|s#3|s#11|r#9|R#6|r#1|Q#12|Q#4|q#7, Actual: asc=Q#12|Q#4|R#6|S#8|Ss#2|Ss#10|q#7|r#1|r#9|s#11|s#3|sS#5 desc=sS#5|s#11|s#3|r#1|r#9|q#7|Ss#10|Ss#2|S#8|R#6|Q#4|Q#12; urlField=Fail System.AssertException: Assertion Failed: urlField: Expected: asc=Q#12|Q#4|q#7|r#1|r#9|R#6|s#3|S#8|s#11|Ss#10|Ss#2|sS#5 desc=Ss#10|Ss#2|sS#5|S#8|s#3|s#11|r#9|R#6|r#1|Q#12|Q#4|q#7, Actual: asc=Q#12|Q#4|R#6|S#8|Ss#2|Ss#10|q#7|r#1|r#9|s#11|s#3|sS#5 desc=sS#5|s#11|s#3|r#1|r#9|q#7|Ss#10|Ss#2|S#8|R#6|Q#4|Q#12	68.0	n/a	n/a
+tie_counts	68.0	istest	true	Passed	rows100=Pass; rows250=Pass	68.0	n/a	n/a
+tie_limits	62.0	istest	true	Passed	boundary2L=Pass; boundary41=Pass; heap60=Pass; heapNulls=Pass; offsetZero=Pass; typedWindows=Pass	62.0	n/a	n/a
+tie_limits	68.0	istest	true	Passed	boundary2L=Pass; boundary41=Pass; heap60=Pass; heapNulls=Pass; offsetZero=Pass; typedWindows=Pass	68.0	n/a	n/a
+tie_where	68.0	istest	true	Passed	parentIdInList=Pass; reversedInList=Pass	68.0	n/a	n/a
+tie_modes	60.0	istest	true	Passed	accessLevelUser=Pass; queryWithBinds=Pass; userModeClause=Pass	60.0	n/a	n/a
+tie_modes	68.0	istest	true	Passed	accessLevelUser=Pass; queryWithBinds=Pass; userModeClause=Pass	68.0	n/a	n/a
+tie_origin	62.0	istest	true	Passed	batchLocatorOrigin=Pass; futureOrigin=Pass; queueableOrigin=Pass	62.0	n/a	n/a
+tie_origin	68.0	istest	true	Passed	batchLocatorOrigin=Pass; futureOrigin=Pass; queueableOrigin=Pass	68.0	n/a	n/a
+tie_locale	68.0	istest	true	Passed	englishOtherLocale=Pass; standardUserUs=Pass	68.0	n/a	n/a
+tie_values	68.0	istest	true	Passed	accentAndPunctuation=Pass	68.0	n/a	n/a
+tie_apis	51.0	istest	true	Passed	relayChain=Pass; sizes=Pass; windowsAndNulls=Pass	51.0	n/a	n/a
+tie_apis	55.0	istest	true	Passed	relayChain=Pass; sizes=Pass; windowsAndNulls=Pass	55.0	n/a	n/a
+tie_apis	59.0	istest	true	Passed	relayChain=Pass; sizes=Pass; windowsAndNulls=Pass	59.0	n/a	n/a
+tie_apis	62.0	istest	true	Passed	relayChain=Pass; sizes=Pass; windowsAndNulls=Pass	62.0	n/a	n/a
+tie_apis	65.0	istest	true	Passed	relayChain=Pass; sizes=Pass; windowsAndNulls=Pass	65.0	n/a	n/a
+tie_apis	66.0	istest	true	Passed	relayChain=Pass; sizes=Pass; windowsAndNulls=Pass	66.0	n/a	n/a
+tie_apis	68.0	istest	true	Passed	relayChain=Pass; sizes=Pass; windowsAndNulls=Pass	68.0	n/a	n/a
+tie_anon_windows	55.0	anonymous	True	True	OBS n41=Q#20&#124;Q#12&#124;q#15&#124;Q#4&#124;q#31&#124;q#39&#124;q#7&#124;Q#28&#124;Q#36&#124;q#23&#124;r#1&#124;R#6&#124;r#9&#124;R#14&#124;r#17&#124;R#22&#124;r#25&#124;R#30&#124;r#33&#124;R#38&#124;r#41&#124;s#3&#124;S#24&#124;s#27&#124;S#8&#124;S#40&#124;S#32&#124;S#16&#124;s#35&#124;s#19&#124;s#11&#124;sS#21&#124;Ss#10&#124;Ss#2&#124;sS#37&#124;Ss#26&#124;Ss#34&#124;sS#13&#124;sS#29&#124;Ss#18&#124;sS#5 l5=q#15&#124;q#7&#124;Q#4&#124;Q#12&#124;Q#20 l5d=Ss#10&#124;sS#13&#124;Ss#2&#124;sS#5&#124;Ss#18 o2=Q#12&#124;q#15&#124;Q#20&#124;q#23 typedl3=Ss#2&#124;sS#5&#124;Ss#10	55.0	n/a	tainted:unchecked-dml:41
+tie_anon_windows	62.0	anonymous	True	True	OBS n41=Q#20&#124;Q#12&#124;q#15&#124;Q#4&#124;q#31&#124;q#39&#124;q#7&#124;Q#28&#124;Q#36&#124;q#23&#124;r#1&#124;R#6&#124;r#9&#124;R#14&#124;r#17&#124;R#22&#124;r#25&#124;R#30&#124;r#33&#124;R#38&#124;r#41&#124;s#3&#124;S#24&#124;s#27&#124;S#8&#124;S#40&#124;S#32&#124;S#16&#124;s#35&#124;s#19&#124;s#11&#124;sS#21&#124;Ss#10&#124;Ss#2&#124;sS#37&#124;Ss#26&#124;Ss#34&#124;sS#13&#124;sS#29&#124;Ss#18&#124;sS#5 l5=q#15&#124;q#7&#124;Q#4&#124;Q#12&#124;Q#20 l5d=Ss#10&#124;sS#13&#124;Ss#2&#124;sS#5&#124;Ss#18 o2=Q#12&#124;q#15&#124;Q#20&#124;q#23 typedl3=Ss#2&#124;sS#5&#124;Ss#10	62.0	n/a	tainted:unchecked-dml:41
+tie_anon_windows	68.0	anonymous	True	True	OBS n41=Q#20&#124;Q#12&#124;q#15&#124;Q#4&#124;q#31&#124;q#39&#124;q#7&#124;Q#28&#124;Q#36&#124;q#23&#124;r#1&#124;R#6&#124;r#9&#124;R#14&#124;r#17&#124;R#22&#124;r#25&#124;R#30&#124;r#33&#124;R#38&#124;r#41&#124;s#3&#124;S#24&#124;s#27&#124;S#8&#124;S#40&#124;S#32&#124;S#16&#124;s#35&#124;s#19&#124;s#11&#124;sS#21&#124;Ss#10&#124;Ss#2&#124;sS#37&#124;Ss#26&#124;Ss#34&#124;sS#13&#124;sS#29&#124;Ss#18&#124;sS#5 l5=q#15&#124;q#7&#124;Q#4&#124;Q#12&#124;Q#20 l5d=Ss#10&#124;sS#13&#124;Ss#2&#124;sS#5&#124;Ss#18 o2=Q#12&#124;q#15&#124;Q#20&#124;q#23 typedl3=Ss#2&#124;sS#5&#124;Ss#10	68.0	n/a	tainted:unchecked-dml:41
+tie_enforced	60.0	istest	true	Passed	securityEnforced=Pass	60.0	n/a	n/a

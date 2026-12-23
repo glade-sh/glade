@@ -85,6 +85,7 @@ func (field *frontendField) UnmarshalJSON(data []byte) error {
 type frontendObject struct {
 	schema.Object
 	GeneratedHistoryParent string          `json:"generatedHistoryParent"`
+	GeneratedFeedParent    string          `json:"generatedFeedParent"`
 	Fields                 []frontendField `json:"fields"`
 }
 type frontendIndex struct {
@@ -250,7 +251,7 @@ func snapshotObjects(objects []schema.Object) []frontendObject {
 	}
 	out := make([]frontendObject, len(objects))
 	for i, o := range objects {
-		out[i] = frontendObject{Object: o, GeneratedHistoryParent: o.GeneratedHistoryParent}
+		out[i] = frontendObject{Object: o, GeneratedHistoryParent: o.GeneratedHistoryParent, GeneratedFeedParent: o.GeneratedFeedParent}
 		if o.Fields != nil {
 			out[i].Fields = make([]frontendField, len(o.Fields))
 		}
@@ -535,6 +536,7 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 	for i, o := range wire.Index.Objects {
 		idx.Objects[i] = o.Object
 		idx.Objects[i].GeneratedHistoryParent = o.GeneratedHistoryParent
+		idx.Objects[i].GeneratedFeedParent = o.GeneratedFeedParent
 		if o.Fields != nil {
 			idx.Objects[i].Fields = make([]schema.Field, len(o.Fields))
 		}

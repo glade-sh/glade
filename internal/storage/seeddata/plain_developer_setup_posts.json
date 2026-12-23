@@ -1,0 +1,8 @@
+{
+  "CaseFeed": [
+    {"Type":"CreateRecordEvent","ParentId":1,"CreatedById":"currentUser","CommentCount":0,"LikeCount":0},
+    {"Type":"TrackedChange","ParentId":1,"CreatedById":"currentUser","CommentCount":0,"LikeCount":0},
+    {"Type":"CreateRecordEvent","ParentId":2,"CreatedById":"currentUser","CommentCount":0,"LikeCount":0},
+    {"Type":"TrackedChange","ParentId":2,"CreatedById":"currentUser","CommentCount":0,"LikeCount":0}
+  ]
+}

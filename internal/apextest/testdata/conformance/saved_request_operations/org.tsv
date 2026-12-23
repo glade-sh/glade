@@ -1,0 +1,25 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+request_path_filter	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+request_path_filter	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+request_path_filter	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+request_path_filter	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+request_sharing_helper	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+request_sharing_helper	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+request_sharing_helper	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+request_sharing_helper	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+request_typed_read	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+request_typed_read	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+request_typed_read	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+request_typed_read	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+request_put_previous	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+request_put_previous	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+request_put_previous	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+request_put_previous	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+request_partial_insert	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD_FOR_INSERT_UPDATE, Actual: inserted	65.0	n/a	n/a
+request_partial_insert	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD_FOR_INSERT_UPDATE, Actual: inserted	66.0	n/a	n/a
+request_partial_insert	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD_FOR_INSERT_UPDATE, Actual: inserted	67.0	n/a	n/a
+request_partial_insert	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: INVALID_FIELD_FOR_INSERT_UPDATE, Actual: inserted	68.0	n/a	n/a
+request_deleted_read	65.0	istest	true	Passed	probe=Pass	65.0	n/a	n/a
+request_deleted_read	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+request_deleted_read	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+request_deleted_read	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a

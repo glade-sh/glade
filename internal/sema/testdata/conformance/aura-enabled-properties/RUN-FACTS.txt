@@ -1,0 +1,6 @@
+capture: the properties of the AuraEnabled annotation on methods, fields and properties; annotations on property accessors; comments in annotation arguments
+captured: 2026-12-21 and 2026-12-22 UTC
+route: saved class deployment, one class per case
+apis: 50.0-68.0 for the first request; 50.0, 54.0, 55.0, 62.0 and 68.0 for the next two; 50.0, 55.0, 62.0 and 68.0 for UaV; 50.0 and 68.0 for UaW
+org: disposable scratch orgs, deleted after the run
+org.tsv: the first error the deployment reported for the class, with its position. Salesforce can report further errors for the same class; they are not listed.

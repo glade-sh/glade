@@ -1,0 +1,69 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+InGS	50.0	saved	false	false	RdInGS: Defining type for global methods must be declared as global	50.0	n/a	n/a
+InGS	62.0	saved	false	false	RdInGS: Defining type for global methods must be declared as global	62.0	n/a	n/a
+InGS	67.0	saved	false	false	RdInGS: Defining type for global methods must be declared as global	67.0	n/a	n/a
+InGS	68.0	saved	false	false	RdInGS: Defining type for global methods must be declared as global	68.0	n/a	n/a
+InGSA	50.0	saved	false	false	RdInGSA: Defining type for global methods must be declared as global	50.0	n/a	n/a
+InGSA	62.0	saved	false	false	RdInGSA: Defining type for global methods must be declared as global	62.0	n/a	n/a
+InGSA	67.0	saved	false	false	RdInGSA: Defining type for global methods must be declared as global	67.0	n/a	n/a
+InGSA	68.0	saved	false	false	RdInGSA: Defining type for global methods must be declared as global	68.0	n/a	n/a
+InGVS	50.0	saved	false	false	RdInGVS: Defining type for global methods must be declared as global	50.0	n/a	n/a
+InGVS	62.0	saved	false	false	RdInGVS: Defining type for global methods must be declared as global	62.0	n/a	n/a
+InGVS	67.0	saved	false	false	RdInGVS: Defining type for global methods must be declared as global	67.0	n/a	n/a
+InGVS	68.0	saved	false	false	RdInGVS: Defining type for global methods must be declared as global	68.0	n/a	n/a
+InGOS	50.0	saved	false	false	RdInGOS: Defining type for global methods must be declared as global	50.0	n/a	n/a
+InGOS	62.0	saved	false	false	RdInGOS: Defining type for global methods must be declared as global	62.0	n/a	n/a
+InGOS	67.0	saved	false	false	RdInGOS: Defining type for global methods must be declared as global	67.0	n/a	n/a
+InGOS	68.0	saved	false	false	RdInGOS: Defining type for global methods must be declared as global	68.0	n/a	n/a
+InGF	50.0	saved	false	false	RdInGF: Defining type for global methods must be declared as global	50.0	n/a	n/a
+InGF	62.0	saved	false	false	RdInGF: Defining type for global methods must be declared as global	62.0	n/a	n/a
+InGF	67.0	saved	false	false	RdInGF: Defining type for global methods must be declared as global	67.0	n/a	n/a
+InGF	68.0	saved	false	false	RdInGF: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGF	50.0	saved	false	false	RdTpGF: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGF	62.0	saved	false	false	RdTpGF: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGF	67.0	saved	false	false	RdTpGF: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGF	68.0	saved	false	false	RdTpGF: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGOS	50.0	saved	false	false	RdTpGOS: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGOS	62.0	saved	false	false	RdTpGOS: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGOS	67.0	saved	false	false	RdTpGOS: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGOS	68.0	saved	false	false	RdTpGOS: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGVS	50.0	saved	false	false	RdTpGVS: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGVS	62.0	saved	false	false	RdTpGVS: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGVS	67.0	saved	false	false	RdTpGVS: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGVS	68.0	saved	false	false	RdTpGVS: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGAV	50.0	saved	false	false	RdTpGAV: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGAV	62.0	saved	false	false	RdTpGAV: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGAV	67.0	saved	false	false	RdTpGAV: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGAV	68.0	saved	false	false	RdTpGAV: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGAS	50.0	saved	false	false	RdTpGAS: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGAS	62.0	saved	false	false	RdTpGAS: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGAS	67.0	saved	false	false	RdTpGAS: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGAS	68.0	saved	false	false	RdTpGAS: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGAB	50.0	saved	false	false	RdTpGAB: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGAB	62.0	saved	false	false	RdTpGAB: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGAB	67.0	saved	false	false	RdTpGAB: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGAB	68.0	saved	false	false	RdTpGAB: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGNB	50.0	saved	false	false	RdTpGNB: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGNB	62.0	saved	false	false	RdTpGNB: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGNB	67.0	saved	false	false	RdTpGNB: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGNB	68.0	saved	false	false	RdTpGNB: Defining type for global methods must be declared as global	68.0	n/a	n/a
+TpGAC	50.0	saved	false	false	RdTpGAC: Defining type for global methods must be declared as global	50.0	n/a	n/a
+TpGAC	62.0	saved	false	false	RdTpGAC: Defining type for global methods must be declared as global	62.0	n/a	n/a
+TpGAC	67.0	saved	false	false	RdTpGAC: Defining type for global methods must be declared as global	67.0	n/a	n/a
+TpGAC	68.0	saved	false	false	RdTpGAC: Defining type for global methods must be declared as global	68.0	n/a	n/a
+InGSF	50.0	saved	false	false	RdInGSF: Defining type for global fields must be declared as global	50.0	n/a	n/a
+InGSF	62.0	saved	false	false	RdInGSF: Defining type for global fields must be declared as global	62.0	n/a	n/a
+InGSF	67.0	saved	false	false	RdInGSF: Defining type for global fields must be declared as global	67.0	n/a	n/a
+InGSF	68.0	saved	false	false	RdInGSF: Defining type for global fields must be declared as global	68.0	n/a	n/a
+InGSP	50.0	saved	false	false	RdInGSP: static can only be used on fields of a top level type	50.0	n/a	n/a
+InGSP	62.0	saved	false	false	RdInGSP: static can only be used on fields of a top level type	62.0	n/a	n/a
+InGSP	67.0	saved	false	false	RdInGSP: static can only be used on fields of a top level type	67.0	n/a	n/a
+InGSP	68.0	saved	false	false	RdInGSP: static can only be used on fields of a top level type	68.0	n/a	n/a
+InPS	50.0	saved	false	false	RdInPS: static can only be used on methods of a top level type	50.0	n/a	n/a
+InPS	62.0	saved	false	false	RdInPS: static can only be used on methods of a top level type	62.0	n/a	n/a
+InPS	67.0	saved	false	false	RdInPS: static can only be used on methods of a top level type	67.0	n/a	n/a
+InPS	68.0	saved	false	false	RdInPS: static can only be used on methods of a top level type	68.0	n/a	n/a
+InG	50.0	saved	false	false	RdInG: Defining type for global methods must be declared as global	50.0	n/a	n/a
+InG	62.0	saved	false	false	RdInG: Defining type for global methods must be declared as global	62.0	n/a	n/a
+InG	67.0	saved	false	false	RdInG: Defining type for global methods must be declared as global	67.0	n/a	n/a
+InG	68.0	saved	false	false	RdInG: Defining type for global methods must be declared as global	68.0	n/a	n/a

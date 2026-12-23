@@ -1,0 +1,6 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+GridContext	50.0	istest	true	Passed	contextSplit=Pass; contextSplitDynamic=Pass; sessionSet=Pass; sessionWithReadOnly=Pass	50.0	n/a	n/a
+GridContext	60.0	istest	true	Passed	contextSplit=Pass; contextSplitDynamic=Pass; sessionSet=Pass; sessionWithReadOnly=Pass	60.0	n/a	n/a
+GridContext	62.0	istest	true	Passed	contextSplit=Pass; contextSplitDynamic=Pass; sessionSet=Pass; sessionWithReadOnly=Pass	62.0	n/a	n/a
+GridContext	67.0	istest	true	Passed	contextSplit=Pass; contextSplitDynamic=Pass; sessionSet=Pass; sessionWithReadOnly=Pass	67.0	n/a	n/a
+GridContext	68.0	istest	true	Passed	contextSplit=Pass; contextSplitDynamic=Pass; sessionSet=Pass; sessionWithReadOnly=Pass	68.0	n/a	n/a

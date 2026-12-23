@@ -56,7 +56,9 @@ System.assertEquals('First',d.getRecords()[0].get('RequiredChoice__c'));
 					}
 					got, err := machine.callMethod(Method{Name: "PreservedPermissionRoutes.observe", ClassName: "PreservedPermissionRoutes", IsStatic: true, APIVersion: api, SourceContextBound: true, Program: program}, nil, &Result{})
 					want := "ok"
-					if api == "67.0" || route.name == "dynamicQueryCount" {
+					// NATIVE soql_handle_refusal_order/org.tsv pag anonymous 50.0-68.0: a
+					// pagination cursor refuses COUNT() whatever the user may read.
+					if api == "67.0" || route.name == "dynamicQueryCount" || route.name == "paginationCount" {
 						want = "System.QueryException"
 					}
 					// NATIVE static-count-entity-denial sharing_access_modes/org.tsv:392 istest 67.0:

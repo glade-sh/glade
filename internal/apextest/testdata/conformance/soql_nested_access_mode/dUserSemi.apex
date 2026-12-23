@@ -1,0 +1,1 @@
+try { List<SObject> a = Database.query('SELECT Id FROM Account WHERE Id IN (SELECT AccountId FROM Contact WITH USER_MODE)'); System.debug('OBS|ok'); } catch (Exception e) { System.debug('OBS|' + e.getTypeName() + '|' + e.getMessage().replace('\n', '~')); }

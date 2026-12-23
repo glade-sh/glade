@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <assignments><name>A</name><label>A</label><locationX>1</locationX><locationY>1</locationY><assignmentItems><assignToReference>v</assignToReference><operator>Assign</operator><value><stringValue>x</stringValue></value></assignmentItems></assignments>
+    <description>d</description>
+    <interviewLabel>GBoolUp</interviewLabel>
+    <label>GBoolUp</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start><locationX>50</locationX><locationY>0</locationY><connector><targetReference>A</targetReference></connector></start>
+    <status>Draft</status>
+    <variables><name>v</name><dataType>String</dataType><isCollection>false</isCollection><isInput>TRUE</isInput><isOutput>false</isOutput></variables>
+</Flow>

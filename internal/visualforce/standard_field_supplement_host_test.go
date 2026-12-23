@@ -83,8 +83,8 @@ func TestStandardFieldSupplementVisualforceNative(t *testing.T) {
 			}
 		})
 	}
-	if count != 7 {
-		t.Fatalf("native Visualforce routes = %d, want 7", count)
+	if count != 16 {
+		t.Fatalf("expected 16 native VF rows, got %d", count)
 	}
 }
 

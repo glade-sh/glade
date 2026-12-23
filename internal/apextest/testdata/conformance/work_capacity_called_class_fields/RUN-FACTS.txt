@@ -1,0 +1,18 @@
+# WorkCapacityLimit.ServiceTerritoryId from a class anonymous Apex calls
+
+capture: fix capture request, run 20261220T100318Z
+apis: 50.0-68.0 (every version)
+routes: anonymous
+org: default Developer scratch org without Work Capacity, deleted after the run
+mode: rename (every class ran as a per-version copy; class_api is the
+version the org reported)
+
+org.tsv holds the 19 rows the capture recorded, unchanged. cases.tsv, the
+anonymous body and classes/ are the probe sources as captured.
+
+Case wc4_anon_called_fields: anonymous Apex calls the without sharing class
+Wc4CalledFields at the same API. The class gets the WorkCapacityLimit token
+from the global describe, puts and gets ServiceTerritoryId on a
+newSObject() row, and runs a dynamic query ordered by the field.
+50-54: the token is null (object absent). 55-68: put, get and the ordered
+query succeed.

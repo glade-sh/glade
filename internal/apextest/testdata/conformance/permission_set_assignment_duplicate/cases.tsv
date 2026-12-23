@@ -1,0 +1,16 @@
+psa1_istest	istest	AG6Psa1Test
+psa1_anon	anonymous	anon1.apex
+psa2_istest	istest	AG6Psa2Test
+psa2_anon	anonymous	anon2.apex
+exp_set1_istest	istest	AG6ExpSet1Test
+exp_set1_anon	anonymous	exp_set1.apex
+exp_set2_istest	istest	AG6ExpSet2Test
+exp_set2_anon	anonymous	exp_set2.apex
+exp_group1_istest	istest	AG6ExpGroup1Test
+exp_group1_anon	anonymous	exp_group1.apex
+exp_group2_istest	istest	AG6ExpGroup2Test
+exp_group2_anon	anonymous	exp_group2.apex
+rev_set1_istest	istest	AG6RevSet1Test
+rev_set1_anon	anonymous	rev_set1.apex
+rev_group1_istest	istest	AG6RevGroup1Test
+rev_group1_anon	anonymous	rev_group1.apex

@@ -1,0 +1,63 @@
+shapes	apis	class	method	fact
+developer b2b	50.0	R2AccCus	kAccount	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kContentDocument	put
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kEvent	CREATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kEvent	UPDATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kEvent	UPSERTABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kEvent	d
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kEvent	f
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kEvent	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kHoliday	CREATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kHoliday	UPDATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kHoliday	UPSERTABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kHoliday	d
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kHoliday	f
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kHoliday	iu
+developer b2b	50.0	R2AccCus	kLead	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	CREATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	READABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	UPDATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	UPSERTABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	d
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	f
+developer b2b	50.0 62.0	R2AccCus	kOrganization	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	put
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kOrganization	q
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	CREATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	READABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	UPDATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	UPSERTABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	d
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	f
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	iu
+developer b2b	50.0	R2AccCus	kProfile	put
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kProfile	q
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kTask	CREATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kTask	UPDATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kTask	UPSERTABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kTask	d
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kTask	f
+developer b2b	50.0 62.0 67.0 68.0	R2AccCus	kTask	iu
+developer b2b	50.0	R2AccMin	kAccount	iu
+developer b2b	50.0	R2AccMin	kEvent	iu
+developer b2b	50.0	R2AccMin	kHoliday	iu
+developer b2b	50.0	R2AccMin	kLead	iu
+developer b2b	50.0 62.0	R2AccMin	kOrganization	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccMin	kOrganization	put
+developer b2b	50.0 62.0 67.0 68.0	R2AccMin	kOrganization	q
+developer b2b	50.0 62.0 67.0 68.0	R2AccMin	kProfile	iu
+developer b2b	50.0	R2AccMin	kProfile	put
+developer b2b	50.0 62.0 67.0 68.0	R2AccMin	kProfile	q
+developer b2b	50.0	R2AccMin	kTask	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kContentDocument	put
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kEvent	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kHoliday	CREATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kHoliday	UPDATABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kHoliday	UPSERTABLE
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kHoliday	d
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kHoliday	f
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kHoliday	iu
+developer b2b	50.0 62.0	R2AccStd	kOrganization	iu
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kOrganization	put
+developer b2b	50.0 62.0 67.0 68.0	R2AccStd	kProfile	iu
+developer b2b	50.0	R2AccStd	kProfile	put

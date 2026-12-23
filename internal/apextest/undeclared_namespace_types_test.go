@@ -4,12 +4,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 )
+
+var undeclaredNamespaceCallErrors = []string{
+	"Method does not exist or incorrect signature: void add(bar.Wrapper) from the type List<Object>",
+	"Method does not exist or incorrect signature: void relay(NULL, NULL, NULL) from the type BarSignatures",
+}
 
 // Synthetic: ../../testdata/conformance/undeclared_namespace_types/cases.md.
 // A namespace-less project references a managed namespace (bar) and an
@@ -86,6 +92,11 @@ func TestUndeclaredNamespaceTypesProjectRoutes(t *testing.T) {
 					count := 0
 					for _, d := range ds {
 						if d.Severity != diagnostic.Error {
+							continue
+						}
+						// The calls that take these types fail as well
+						// (absent_type_uses/rows.tsv BarConstructions, BarConsumerTest).
+						if route == "project" && slices.Contains(undeclaredNamespaceCallErrors, nativeDiagnosticText(d)) {
 							continue
 						}
 						count++

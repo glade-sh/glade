@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+template_list	68.0	istest	false	false	template_list: Unexpected token 'String'.	68.0	n/a	n/a
+template_relay	68.0	istest	false	false	template_relay: Unexpected token 'Integer'.	68.0	n/a	n/a
+template_count	68.0	istest	false	false	template_count: Unexpected token 'String'.	68.0	n/a	n/a
+template_lock	68.0	istest	false	false	template_lock: Unexpected token 'Integer'.	68.0	n/a	n/a
+template_shared	68.0	istest	false	false	template_shared: Unexpected token 'Integer'.	68.0	n/a	n/a
+template_filter	68.0	istest	false	false	template_filter: Unexpected token 'Integer'.	68.0	n/a	n/a

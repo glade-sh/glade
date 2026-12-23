@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SubNil</label>
+    <protected>false</protected>
+    <values>
+        <field>Dev__c</field>
+        <value xsi:type="xsd:string">a</value>
+    </values>
+    <values>
+        <field>Sub__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Lock__c</field>
+        <value xsi:type="xsd:string">c</value>
+    </values>
+    <values>
+        <field>Num__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Pick__c</field>
+        <value xsi:type="xsd:string">GET</value>
+    </values>
+</CustomMetadata>

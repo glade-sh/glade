@@ -1,0 +1,1 @@
+try { List<SObject> a = Database.query('SELECT TYPEOF What WHEN Missing__c THEN Phone ELSE Name END FROM Event WHERE FORMULA(\'DurationInMinutes - DurationInMinutes\') > 5'); System.debug('OBS|ok'); } catch (Exception e) { System.debug('OBS|' + e.getTypeName() + '|' + e.getMessage().replace('\n', '~')); }

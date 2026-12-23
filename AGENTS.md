@@ -65,6 +65,32 @@ must not depend on `glade-tools`. Do not add a maintenance command to base
   generator and regenerate.
 - Use the `capture-conformance` skill for the capture and fixture procedure.
 
+## Salesforce-behavior changes: first-draft rules
+
+Reviews of Salesforce-observable changes block on these seven rules. Meet them
+in the first draft.
+
+- R1. Before coding, replay every native row the branch cites, plus existing
+  rows for the same object or field, at every listed API. Any disagreement with
+  HEAD is a bug to fix first.
+- R2. State each rule as a conjunction of conditions, with one test per
+  condition. Anything the rows do not show (API, route, sharing, origin, row
+  count, null versus omitted, typed versus dynamic) stays merge-base behavior,
+  pinned by a test.
+- R3. Cover the axis matrix in tests: relay call chain, with sharing, runAs,
+  trigger or flow origin, 1/2/N rows, null versus omitted, typed versus
+  dynamic, anonymous versus @IsTest, and adjacent API versions. Each cell is a
+  native row or a pinned merge-base result.
+- R4. Key the rule on exactly the captured shapes and values, never on loose
+  predicates such as "any write happened" or "count > 0".
+- R5. After every fix, rerun all of the branch's boundary and matrix tests, and
+  report before and after pass counts.
+- R6. `go build`, `go vet`, `TestValueSizeGuard`, and the cache-identity tests
+  pass. Add no fields to hot types such as `vm.Value`, and make no
+  exported-field gob changes.
+- R7. When a widening question has no capture row, narrow the code to
+  merge-base behavior instead of guessing.
+
 ## Validation
 
 Use the Go version in `go.mod`, a C compiler and `CGO_ENABLED=1`. A no-CGO

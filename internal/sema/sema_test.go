@@ -9016,7 +9016,8 @@ public class Hello {
 	result := Analyze(index)
 	found := false
 	for _, diag := range result.Diagnostics {
-		if diag.Code == "GLADESEMA008" && strings.Contains(diag.Message, "PriceClasses__c.contains") {
+		// The unknown field hides the call made on it.
+		if diag.Code == "GLADESEMA027" && diag.NativeMessage == "Variable does not exist: PriceClasses__c" {
 			found = true
 		}
 	}

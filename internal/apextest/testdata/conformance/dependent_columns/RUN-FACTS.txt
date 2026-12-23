@@ -1,0 +1,14 @@
+capture: sf project deploy start --dry-run, 2026-12-22, plain Developer scratch orgs (no features, no settings, no namespace, no package), deleted after the run
+apis: 50.0 54.0 58.0 62.0 66.0 68.0 in two orgs of two Dev Hubs (every row identical, also the order); 52.0 53.0 56.0 57.0 59.0 65.0 67.0 in a third org; the Ag11RX* classes in a second
+  deployment with the same split over three more orgs
+sources.tsv: the root classes Ag11R* with one rejected use each, and their helpers. Ag11D<x> is
+  "public class Ag11D<x> {\n    public static void go() { Ag11R<x>.go(); }\n}\n"; all classes were in one deployment, each with the API version of the row
+org.tsv: every componentFailures row in the order of the result; a class that is not listed at a version compiled
+in all 2037 failed root/version pairs the dependent has one row: the line, the column and the message of the first row of its root
+rest_test_classes.tsv: two @IsTest classes, deployed alone at 50.0 62.0 67.0 68.0 in two orgs (identical rows). The statement of go() in line 3 is
+  Object r; RestRequest x=new RestRequest(); x.headers=new Map<String,String>(); r=x.headers; System.debug(r);
+  (Ag11RTPar: params). Execute Anonymous words the same assignment "Variable is not visible" (http.json C034, C035).
+external_user_async: the classes of probe remaining-63fb97fd (remaining-a323e9da has the same rows without VersionProbe*); deployed on 2026-12-23 at 50.0 51.0 52.0 53.0 in
+  two orgs (three captures), all rows identical at the four versions; every class with the API version of the row
+error_sets.tsv is no capture: the errors Glade gives for the sources of error_sets_test.go before the positions moved (efe7280cfe) and now, without line and column; proof names
+  the native rows (org.tsv, or a line of deployed_components/deploy.tsv) with the changed texts. GLADE_ERROR_SETS=i/n prints the errors of all Apex sources in the test data

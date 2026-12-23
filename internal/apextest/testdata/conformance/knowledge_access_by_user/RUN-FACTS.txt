@@ -1,0 +1,162 @@
+Rows of synthetic Apex from 11 requests, each on its own scratch org (1 day, deleted after the run).
+Row columns: case, test method, api, route, native text. <id>, <user> and the names in messages.tsv replace org values and long messages.
+
+request: n1-know
+started: 2026-12-22T10:27:48Z
+finished: 2026-12-22T10:40:05Z
+apis: 50.0 56.0 62.0 67.0 68.0
+routes: anonymous istest 
+cases: 49
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 225 copies; phase mode: the original classes and
+residue rows: 0=20, n/a=225
+
+request: n1-know2
+started: 2026-12-22T10:41:23Z
+finished: 2026-12-22T10:42:40Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 24
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 96 copies; phase mode: the original classes and 
+residue rows: n/a=96
+
+request: n1-know2
+started: 2026-12-22T10:44:39Z
+finished: 2026-12-22T10:46:07Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 24
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 96 copies; phase mode: the original classes and 
+residue rows: n/a=96
+
+request: n1-know2
+started: 2026-12-22T10:47:13Z
+finished: 2026-12-22T10:57:32Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 24
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 96 copies; phase mode: the original classes and 
+residue rows: n/a=96
+
+request: n1-know4
+started: 2026-12-22T10:51:09Z
+finished: 2026-12-22T10:57:51Z
+apis: 50.0 68.0
+routes: istest 
+cases: 24
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 48 copies; phase mode: the original classes and 
+residue rows: n/a=48
+
+request: n1-know5
+started: 2026-12-22T10:54:03Z
+finished: 2026-12-22T10:55:04Z
+apis: 50.0 68.0
+routes: istest 
+cases: 16
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 32 copies; phase mode: the original classes and 
+residue rows: n/a=32
+
+request: n1-know5
+started: 2026-12-22T10:59:17Z
+finished: 2026-12-22T11:01:51Z
+apis: 50.0 68.0
+routes: istest 
+cases: 16
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 32 copies; phase mode: the original classes and 
+residue rows: n/a=32
+
+request: n1-know6
+started: 2026-12-22T11:00:02Z
+finished: 2026-12-22T11:02:29Z
+apis: 50.0 57.0 58.0 62.0 67.0 68.0
+routes: istest 
+cases: 8
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 48 copies; phase mode: the original classes and 
+residue rows: n/a=48
+
+request: n1-know7
+started: 2026-12-22T11:03:25Z
+finished: 2026-12-22T11:10:08Z
+apis: 50.0 58.0 62.0 67.0 68.0
+routes: istest 
+cases: 23
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 115 copies; phase mode: the original classes and
+residue rows: n/a=115
+
+request: n1-know8
+started: 2026-12-22T11:12:46Z
+finished: 2026-12-22T11:15:34Z
+apis: 50.0 57.0 58.0 62.0 67.0 68.0
+routes: istest 
+cases: 9
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 54 copies; phase mode: the original classes and 
+residue rows: n/a=54
+
+request: n1-know9
+started: 2026-12-22T11:18:24Z
+finished: 2026-12-22T11:21:13Z
+apis: 50.0 58.0 62.0 67.0 68.0
+routes: istest 
+cases: 9
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 45 copies; phase mode: the original classes and 
+residue rows: n/a=45
+
+request: n1-know10
+started: 2026-12-22T11:24:38Z
+finished: 2026-12-22T11:27:43Z
+apis: 50.0 57.0 58.0 67.0 68.0
+routes: istest 
+cases: 11
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 55 copies; phase mode: the original classes and 
+residue rows: n/a=55
+
+request: n1-know12
+started: 2026-12-22T11:42:18Z
+finished: 2026-12-22T11:43:54Z
+apis: 50.0 57.0 62.0 67.0 68.0
+routes: istest 
+cases: 5
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 25 copies; phase mode: the original classes and 
+residue rows: n/a=25
+
+request: n1-know13
+started: 2026-12-22T12:10:03Z
+finished: 2026-12-22T12:10:58Z
+apis: 50.0 57.0 58.0 62.0 67.0 68.0
+routes: anonymous istest 
+cases: 2
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 6 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+residue rows: 0=6, n/a=6
+
+request: n1-nbr1 (N1Nb rows)
+started: 2026-12-22T18:19:43Z
+finished: 2026-12-22T18:46:52Z
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous istest
+cases: 43
+sf: @salesforce/cli/2.160.6
+script: capture-v7 (rename mode: every class ran as a per-version copy, 12 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+residue rows: 0=160, n/a=12
+
+request: n1-kavterr (N1Ku rows; territory management was on too)
+started: 2026-12-23T08:10:31Z
+finished: 2026-12-23T08:16:10Z
+apis: 50.0 62.0 67.0 68.0
+routes: anonymous istest
+cases: 15
+sf: @salesforce/cli/2.162.7
+script: capture-v7 (rename mode: every class ran as a per-version copy, 24 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+residue rows: 0=36, n/a=24

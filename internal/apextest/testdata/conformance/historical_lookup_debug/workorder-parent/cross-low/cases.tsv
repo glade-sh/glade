@@ -1,0 +1,8 @@
+id	route	file	api
+WoRxMake60	tooling	mk_helper60.json	50.0
+WoRxMake68	tooling	mk_helper68.json	50.0
+WoRxMakeJob	tooling	mk_job60.json	50.0
+WoRxMakeTrig	tooling	mk_trigger68.json	50.0
+WoRxClasses	tooling	list_classes.json	50.0 66.0
+WoRxTriggers	tooling	list_triggers.json	50.0 66.0
+WoRxCross	istest	WoRxTest	50.0 66.0

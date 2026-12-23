@@ -78,6 +78,8 @@ func testMetadataNamespaceRelationshipRoutes(t *testing.T, foreign bool) {
 					t.Fatal(err)
 				}
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"namespace":"gladens004","sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
+				// The capture assigned MeadowAccess: metadata_relationship_grant/org.tsv.
+				writeCapturedAssignments(t, root, "MeadowAccess")
 				probe, err := os.ReadFile(filepath.Join(capture, "probe.cls"))
 				if err != nil {
 					t.Fatal(err)
@@ -123,6 +125,7 @@ func testMetadataNamespaceRelationshipRoutes(t *testing.T, foreign bool) {
 				}
 				org := orgFromIndex(index)
 				org.APIVersion = api
+				assignCapturedPermissionSets(t, &org, "MeadowAccess")
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 				if _, err := runner.execute(program); err != nil {
 					t.Fatalf("native anonymous assertions: %v", err)

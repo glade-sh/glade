@@ -1,0 +1,1 @@
+Savepoint sp=Database.setSavepoint();insert new Contact(LastName='r');Database.rollback(sp);System.assert(false,'R2|'+R2Work.note);

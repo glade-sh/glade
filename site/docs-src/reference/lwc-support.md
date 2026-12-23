@@ -15,13 +15,13 @@ LWC API versions answer three separate questions:
 
 | Question | Answer |
 | --- | --- |
-| Which versions are supported? | 59.0 through 67.0. |
-| Which explicit bundle `apiVersion` values are accepted? | Whole versions from 59.0 through 68.0. 68.0 is accepted but sits outside the supported window. |
+| Which versions are supported? | 50.0 through 68.0. Bundles below 58.0 are compiled with 58.0 semantics. |
+| Which explicit bundle `apiVersion` values are accepted? | Whole versions from 49.0 through 68.0. 49.0 is accepted but sits outside the supported window. |
 | What does an unversioned bundle use? | The compiler default, 68.0. |
 
 Module availability follows the bundle's effective version, so an unversioned
-bundle sees the 68.0 module set. To stay inside the supported window, set
-`apiVersion` in the bundle metadata to 67.0 or lower.
+bundle sees the 68.0 module set. To use the modules of an earlier version, set
+`apiVersion` in the bundle metadata.
 
 The bundled LWC toolchain pins `@lwc/compiler` 9.4.3. That compiler's default
 is separate from each component's explicit metadata version.

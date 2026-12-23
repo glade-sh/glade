@@ -18,6 +18,7 @@ func semaPaymentFlowView(model *semaTypeMemberView) *semaTypeMemberView {
 	}
 	result.methodFamilies = nil
 	result.lastMethodFamilyValid = false
+	result.answers = &semaNameAnswers{}
 	for _, name := range []string{"commercepayments.SaleRequest", "commercepayments.AuthorizationReversalRequest", "commercepayments.SaleResponse", "commercepayments.AuthorizationReversalResponse"} {
 		key := normalizeName(name)
 		members, ok := model.lookup(key)

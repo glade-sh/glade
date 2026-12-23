@@ -1,0 +1,15 @@
+Native Salesforce deploy diagnostics, captured 2026-12-21 on campaign scratch orgs.
+Each capture deploys its classes and triggers together (one deployment per API,
+every file at that API) and keeps every componentFailures row.
+APIs: 50.0 to 68.0, one deployment each. The rows are identical at all 19,
+except GmChain line 12: before 58.0 it is 12:16, void join(Set<String>, String)
+from the type String.
+classes.txt: "=== <capture> <class or trigger file>" and the source.
+rows.tsv: file, line, column, how many times the row repeats, problem text.
+org.tsv: the rows of some files, one of each kind, at every API.
+Line 0: the row has no position. A file without a row compiled.
+Synthetic code only; no org ids or usernames.
+Subject: calls of methods and constructors that do not exist, by receiver, by
+place in an expression, and beside another error; unknown fields (Fv*);
+an error in a receiver or an argument, and the names of argument types (Gp*, Gq*,
+captured 2026-12-22).

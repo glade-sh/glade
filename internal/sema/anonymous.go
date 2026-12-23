@@ -1,12 +1,15 @@
 package sema
 
 import (
+	"errors"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
@@ -36,6 +39,25 @@ func AnalyzeAnonymousWithAccess(index typesys.Index, source, apiVersion string, 
 	return analyzeAnonymous(index, source, apiVersion, true, hiddenConstructorField, nil, nil)
 }
 
+// anonymousFormulaObjectDiagnostic returns the unknown object of a query the
+// compiler rejected for FORMULA. The compiler has no schema, and native reports
+// the object first (soql_version_error_position/org.tsv Obj 50.0-67.0).
+func anonymousFormulaObjectDiagnostic(index typesys.Index, source, apiVersion, requestedAPI string, err error) (diagnostic.Diagnostic, bool) {
+	var syntaxErr *vm.ApexSyntaxError
+	if !errors.As(err, &syntaxErr) || syntaxErr.Message != soql.FormulaWhereVersionMessage {
+		return diagnostic.Diagnostic{}, false
+	}
+	checker := anonymousSetupFor(index, apiVersion).newQueryChecker()
+	checker.apiVersion, _ = apexversion.Major(apiVersion)
+	checker.requestedAPI = requestedAPI
+	checker.anonymousRoute = true
+	items := checker.checkFile("", source)
+	if len(items) == 0 || items[0].Code != "GLADESEMA_QUERY_OBJECT" {
+		return diagnostic.Diagnostic{}, false
+	}
+	return items[0], true
+}
+
 func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool, hiddenFields map[string][]string, org *storage.OrgState) Result {
 	requestedAPIVersion, _ := apexversion.NormalizeSource(apiVersion)
 	rng := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 1, Offset: 0}, End: diagnostic.Position{Line: 1, Column: 1 + len(source), Offset: len(source)}}
@@ -54,6 +76,9 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	}
 	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: apiVersion, PrefixStatementCandidates: true})
 	if err != nil {
+		if item, ok := anonymousFormulaObjectDiagnostic(index, source, apiVersion, requestedAPIVersion, err); ok {
+			return Result{Project: index.Project, Summary: Summary{Diagnostics: 1}, Diagnostics: []diagnostic.Diagnostic{item}}
+		}
 		return anonymousCompileFailure(index, source, rng, err)
 	}
 	if len(receiverTrivia) != 0 {
@@ -116,6 +141,7 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	}
 	queryChecker := setup.newQueryChecker()
 	queryChecker.apiVersion, _ = apexversion.Major(apiVersion)
+	queryChecker.requestedAPI = requestedAPIVersion
 	queryChecker.anonymousRoute = true
 	if major >= apexversion.MinSourceMajor && major <= 68 {
 		queryChecker.unavailablePolicyField = func(object, field string) bool {
@@ -154,24 +180,32 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 			return anonymousCompileFailure(index, source, rng, err)
 		}
 	}
-	// Anonymous requests expose one compiler error. A historical field
-	// reference or a constructor rejected by field permissions can fail
-	// before a later static query (ordinary_controls C168RP_077).
-	if len(diagnostics) > 0 && diagnostics[0].Range != nil {
-		query := diagnostics[0]
+	// Anonymous requests expose one compiler error, in source order: an error in
+	// an earlier statement or in a bind of the query comes before the query's own
+	// error. A historical field reference or a constructor rejected by field
+	// permissions in the same statement also fails first (ordinary_controls
+	// C168RP_077).
+	// NATIVE soql_access_mode_order/org.tsv bMethod, bTwoA-bTwoD anonymous 50.0-68.0
+	if len(diagnostics) > 0 && diagnostics[0].Range != nil && len(bodyDiagnostics) > 0 {
+		query, first := diagnostics[0], -1
+		statement, open, end := anonymousQuerySpan(source, query.Range.Start.Offset)
 		for i, item := range bodyDiagnostics {
-			if item.Range == nil || item.Range.Start.Offset >= query.Range.Start.Offset {
+			if item.Range == nil || item.Severity != diagnostic.Error || first >= 0 && item.Range.Start.Offset >= bodyDiagnostics[first].Range.Start.Offset {
 				continue
 			}
-			historicalField := query.HistoricalQueryField && item.Code == historicalApexFieldDiagnostic
-			hiddenConstructorField := len(hiddenFields) != 0 && query.Code == "GLADESEMA_QUERY_FIELD" &&
+			offset := item.Range.Start.Offset
+			earlier := offset < query.Range.Start.Offset
+			historicalField := earlier && query.HistoricalQueryField && item.Code == historicalApexFieldDiagnostic
+			hiddenConstructorField := earlier && len(hiddenFields) != 0 && query.Code == "GLADESEMA_QUERY_FIELD" &&
 				(item.Code == "GLADESEMA019" || item.Code == "GLADESEMA027") &&
 				item.HasNativeTokenRange && strings.HasPrefix(item.NativeMessage, "Field does not exist: ")
-			if historicalField || hiddenConstructorField {
-				diagnostics = append([]diagnostic.Diagnostic{item}, diagnostics...)
-				bodyDiagnostics = append(bodyDiagnostics[:i], bodyDiagnostics[i+1:]...)
-				break
+			if historicalField || hiddenConstructorField || offset < statement || offset > open && offset < end {
+				first = i
 			}
+		}
+		if first >= 0 {
+			diagnostics = append([]diagnostic.Diagnostic{bodyDiagnostics[first]}, diagnostics...)
+			bodyDiagnostics = slices.Delete(bodyDiagnostics, first, first+1)
 		}
 	}
 	diagnostics = append(diagnostics, bodyDiagnostics...)
@@ -179,6 +213,24 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 		diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_ANONYMOUS_PARSE", Message: "anonymous Apex could not be compiled", Range: &rng})
 	}
 	return Result{Project: index.Project, Summary: Summary{Diagnostics: len(diagnostics)}, Diagnostics: nativeLifecycleDiagnostics(index, diagnostics, setup.typeMembers, analyzer.sources)}
+}
+
+// anonymousQuerySpan returns the start of the statement around an offset and the
+// brackets of the query there. Without a query both brackets are the offset.
+func anonymousQuerySpan(source string, offset int) (statement, open, end int) {
+	spans := newSemaCodeSpans(source)
+	open, end = offset, offset
+	for _, literal := range semaSOQLLiterals(source, spans) {
+		if close := literal.queryOffset + len(literal.text); literal.openingBracket <= offset && offset <= close {
+			open, end = literal.openingBracket, close
+		}
+	}
+	for i := open - 1; i >= 0; i-- {
+		if strings.IndexByte(";{}", source[i]) >= 0 && spans.contains(i) {
+			return i + 1, open, end
+		}
+	}
+	return 0, open, end
 }
 
 // AnonymousStringJoinDiagnostics applies the Set overload gate to routes

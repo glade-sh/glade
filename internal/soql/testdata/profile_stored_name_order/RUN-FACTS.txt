@@ -1,0 +1,9 @@
+Nine synthetic captures (prof-1..prof-9), 2026-12-21, scratch orgs created for each run and deleted after it.
+Routes: istest and anonymous. APIs: 50.0-68.0, each class deployed as one copy per API.
+queries.tsv: the SOQL behind each observation key. org.tsv: per run, class and API, the org's profile names in
+label order (names=) and, per key, the positions in that list of the rows the query returned, in order.
+Bind values: :sa the System Administrator id, :sp a set holding it, :hf and :mo the ids of the last 20 and 33
+names, :hN the current time plus N hours.
+prof-9 ran at 23:56-23:58 UTC: plus 1 to 23 hours was already the next day there and still gave label order,
+plus 25 hours gave stored order, so the bound is 24 hours and not a date change.
+No row holds a record id, user name or org id.

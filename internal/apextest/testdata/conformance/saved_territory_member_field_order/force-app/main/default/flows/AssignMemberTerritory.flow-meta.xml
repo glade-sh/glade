@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>SetTerritory</name>
+        <label>Set Territory</label>
+        <locationX>180</locationX>
+        <locationY>200</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.ServiceTerritoryId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>$Record.City</elementReference></value>
+        </assignmentItems>
+    </assignments>
+    <environments>Default</environments>
+    <interviewLabel>Assign Member Territory {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Assign Member Territory</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>180</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>SetTerritory</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>City</field>
+            <operator>IsNull</operator>
+            <value><booleanValue>false</booleanValue></value>
+        </filters>
+        <object>ServiceTerritoryMember</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

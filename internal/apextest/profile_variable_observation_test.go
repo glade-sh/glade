@@ -180,7 +180,7 @@ func TestProfileVariableCellsRequireContradictoryCapture(t *testing.T) {
 			variables++
 		}
 	}
-	if variables != 12 {
-		t.Fatalf("variable native Profile cells = %d, want 12", variables)
+	if variables != 14 {
+		t.Fatalf("variable native Profile cells = %d, want 14", variables)
 	}
 }

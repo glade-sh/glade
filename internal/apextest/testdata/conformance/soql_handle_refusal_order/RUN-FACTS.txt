@@ -1,0 +1,10 @@
+Salesforce native run
+
+API versions: 50.0, 57.0, 62.0, 66.0, 67.0 and 68.0
+Captured at: 2026-12-23
+Sources: cases.tsv (route, anonymous Apex as a JSON string)
+Observed outcomes: org.tsv (route/query/access clause, API, outcome). An outcome is "ok", or the exception type and the last 60 characters of its message.
+
+Setup: Developer Edition scratch org, no custom metadata.
+Route: execute anonymous. Each source opens a cursor, pagination cursor or query locator over ten queries, each with WITH USER_MODE, WITH SYSTEM_MODE, WITH SECURITY_ENFORCED and no access clause, and passes AccessLevel.USER_MODE.
+The _shape and _clause sources (captured later the same day, same setup) run 24 and 27 other queries: unknown objects and columns, filters that a field does not take, unknown binds, ORDER BY and OFFSET with FOR UPDATE. Routes ending in N pass no AccessLevel, routes ending in B pass a bind map.

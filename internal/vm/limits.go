@@ -87,7 +87,10 @@ type Limits struct {
 	heapIntegerMathLoaded    bool
 	heapEnums                *heapEnumAllocation
 	heapPageReferenceUsed    bool
+	heapDescribeReads        *heapDescribeRead
+	heapQueryLoopUsed        bool
 	heapPageContentReceiver  uint64
+	readCPUTimeMS            int // Set by Limits.getCpuTime() and Limits.getLimitCpuTime().
 	CPUTimeMS                int `json:"cpuTimeMs"`
 	Callouts                 int `json:"callouts"`
 	AsyncJobs                int `json:"asyncJobs"`
@@ -258,6 +261,7 @@ func (vm *VM) SetLimitCaps(caps LimitCaps) {
 
 func (vm *VM) ResetLimits() {
 	vm.heapUntrack()
+	vm.hb.hold, vm.hb.backoff, vm.hb.pending = 0, 0, false
 	vm.limits = Limits{}
 	vm.limitViolations = nil
 	vm.cpuBudgetUsed = 0
@@ -288,6 +292,12 @@ func (vm *VM) incrementLimit(name string, delta int) error {
 		vm.limits.DMLStatements += delta
 		return vm.checkLimit(name, vm.limits.DMLStatements, vm.limitCaps.DMLStatements)
 	case "dmlRows":
+		if delta > 0 {
+			// Each DML statement that submits rows uses at least a millisecond
+			// of native CPU time (dml_cpu_time/org.tsv). A reading rounds a
+			// started first millisecond up, so finish that one first.
+			vm.cpuBudgetUsed = max(vm.cpuBudgetUsed, cpuBudgetUnitsPerMillisecond) + cpuBudgetUnitsPerMillisecond
+		}
 		return vm.incrementRowLimit(name, &vm.limits.DMLRows, delta, vm.limitCaps.DMLRows)
 	case "heapSize":
 		vm.limits.HeapSize += delta
@@ -413,17 +423,21 @@ func (vm *VM) queueableJobLimit() int {
 
 // CPU samples use a deterministic estimate of Apex work, rather than host
 // elapsed or interpreter CPU time. Each instruction, loop iteration and
-// existing SOQL/DML row charge contributes one microsecond. This preserves
+// existing SOQL/DML row charge contributes one microsecond, and each DML
+// statement that submits rows one millisecond. This preserves
 // work-based progress without charging host waits, unrelated goroutines or
 // differences in interpreter speed. Native CPU milliseconds are not emulated.
 // Sampling and governor enforcement both use the resulting milliseconds.
 const cpuBudgetUnitsPerMillisecond = 1000
 
-// ProfilingLimits snapshots governor usage at the end of a code unit.
-// CPU profiling reports completed milliseconds, including zero for short runs.
+// ProfilingLimits snapshots governor usage at the end of a code unit as the
+// native Debugonly log prints it. The log does not measure CPU time itself: it
+// repeats the time at the last Limits.getCpuTime() or Limits.getLimitCpuTime()
+// call, and zero without one, whatever DML or queries ran. It never reports
+// heap, not even after Limits.getHeapSize() (soap_debugonly_counters/org.tsv).
 func (vm *VM) ProfilingLimits() (Limits, LimitCaps) {
 	usage := vm.limits
-	usage.CPUTimeMS = vm.cpuBudgetUsed / cpuBudgetUnitsPerMillisecond
+	usage.CPUTimeMS, usage.HeapSize = vm.limits.readCPUTimeMS, 0
 	caps := vm.limitCaps
 	caps.Callouts, caps.QueueableJobs = vm.calloutLimit(), vm.queueableJobLimit()
 	return usage, caps
@@ -587,12 +601,13 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 			vm.limits.heapOverwriteCount = maxTrackedHeapSamples + 1 // This read cannot be an entry-local overwrite.
 		}
 		vm.limits.HeapSize = vm.sampleHeapSize()
-		if vm.heapSampleOperandBytes != 0 && vm.samplesSavedTestOperandSizes() {
+		if vm.heapSampleOperandBytes != 0 && (vm.tracksSavedTestHeapOperands() || vm.samplesAnonymousHeap()) {
 			vm.limits.HeapSize += vm.heapSampleOperandBytes
 		}
 		if vm.limits.heapSampleCount < maxTrackedHeapSamples+1 {
 			vm.limits.heapSampleCount++
 		}
+		vm.heapBoundProbed()
 		value := Int(int64(vm.limits.HeapSize))
 		if vm.limits.heapSampleCount <= maxTrackedHeapSamples && (entry || vm.samplesSavedTestOperandSizes()) {
 			value.numericOrigin = heapSampleOrigin + numericValueOrigin(vm.limits.heapSampleCount-1)
@@ -601,8 +616,10 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 	case "getLimitHeapSize":
 		return Int(int64(vm.limitCaps.HeapSize)), true
 	case "getCpuTime":
-		return Int(int64(vm.sampleCPUTimeMS())), true
+		vm.limits.readCPUTimeMS = vm.sampleCPUTimeMS()
+		return Int(int64(vm.limits.readCPUTimeMS)), true
 	case "getLimitCpuTime":
+		vm.limits.readCPUTimeMS = vm.sampleCPUTimeMS()
 		return Int(int64(vm.limitCaps.CPUTimeMS)), true
 	case "getCallouts":
 		return Int(int64(vm.limits.Callouts)), true
@@ -839,7 +856,7 @@ func (vm *VM) versionedOrgLimitVisible(name string) bool {
 }
 
 func (vm *VM) orgLimitValues() []Value {
-	vm.limits.HeapSize = vm.currentHeapSize()
+	vm.limits.HeapSize, vm.hb.pending = vm.currentHeapSize(), false
 	values := make([]Value, 0, len(scratchDeveloperOrgLimitSpecs))
 	major, _ := apexversion.Major(vm.currentMethod.APIVersion)
 	for _, spec := range scratchDeveloperOrgLimitSpecs {

@@ -1,0 +1,18 @@
+capture: setacc-1222 (2026-12-23T03:35:00Z), setacc2-1223 (2026-12-23T08:11:55Z, same request) and setrow-1222 (2026-12-23T03:35:02Z)
+apis: setacc 50.0, 62.0, 67.0, 68.0; setacc2 51.0-61.0, 63.0-66.0 (each class deployed once per API version); setrow 50.0 and 68.0
+routes: istest; setrow anonymous
+hub: campaign Dev Hub (one scratch org per capture, Developer edition, list custom settings enabled, deleted after the run)
+script: capture-v7, rename mode, 0 tainted
+Seven deployed custom profiles on the Salesforce (Se*) and Salesforce Platform (Sp*) licenses: Bare without
+a grant, Off with customSettingAccesses of enabled=false, Set with customSettingAccesses, Md with
+customMetadataTypeAccesses; the permission sets PsNone, PsSet and PsMd in the same way; five shipped
+profiles with and without the set.
+Flags are accessible, createable, updateable, deletable, queryable, undeletable for an object and accessible,
+createable, updateable for a field. The class cuts an error text at 130 characters. "null" is no permission set.
+Result: the rows depend on the grant alone, never on the profile or license.
+setrow (rows not kept as a table, the same at 50.0 and 68.0): SetupEntityAccess holds, for each enabled
+grant and no other, one row of SetupEntityType CustomEntityDefinition whose SetupEntityId is the durable id
+of the setting or type: PsMd and SeMd and SpMd Conf__mdt; PsSet, SeSet and SpSet SetH__c and SetL__c.
+org.tsv keeps one row per distinct observation with the APIs that gave it.
+gaps.tsv lists the facts Glade answers differently.
+The same classes in a project with a namespace: namespaced_profile_access.

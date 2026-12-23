@@ -300,7 +300,8 @@ var incrementalEdits = []incrementalEdit{
 
 // TestIncrementalAnalysisEqualsFullAnalysis edits one file at a time, in
 // random sequences, and requires the incremental result to equal a full
-// analysis exactly, at one and at four CPUs.
+// analysis exactly, at one and at four CPUs. In the encoded mode each analysis
+// runs on the state a later process would read.
 func TestIncrementalAnalysisEqualsFullAnalysis(t *testing.T) {
 	projects := []struct {
 		name  string
@@ -323,7 +324,7 @@ func TestIncrementalAnalysisEqualsFullAnalysis(t *testing.T) {
 			build func(t *testing.T, root string)
 		}{rel, func(t *testing.T, root string) { incrementalCopyTree(t, filepath.Join("..", "..", rel), root) }})
 	}
-	for _, mode := range []string{"mentions", "skip-mentions"} {
+	for _, mode := range []string{"mentions", "skip-mentions", "encoded"} {
 		for _, procs := range []int{1, 4} {
 			procs, mode := procs, mode
 			t.Run(fmt.Sprintf("%s/gomaxprocs%d", mode, procs), func(t *testing.T) {
@@ -353,6 +354,9 @@ func TestIncrementalAnalysisEqualsFullAnalysis(t *testing.T) {
 					check := func(label string) IncrementalStats {
 						t.Helper()
 						generation := incrementalLoad(t, root)
+						if mode == "encoded" {
+							state = DecodeIncrementalState(state.Encode())
+						}
 						got, stats := state.Analyze(generation.index, incrementalOptions(&generation.artifacts))
 						want := AnalyzeWithOptions(generation.index, incrementalOptions(&generation.artifacts))
 						if !reflect.DeepEqual(got, want) {

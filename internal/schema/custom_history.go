@@ -3,7 +3,8 @@ package schema
 import "strings"
 
 // WithGeneratedHistoryObjects adds the platform-owned table for custom objects
-// that explicitly enable history. A supplied describe object takes precedence.
+// that explicitly enable history, and the feed type for those that enable feeds.
+// A supplied describe object takes precedence.
 func WithGeneratedHistoryObjects(objects []Object) []Object {
 	seen := make(map[string]bool, len(objects))
 	for _, object := range objects {
@@ -44,5 +45,5 @@ func WithGeneratedHistoryObjects(objects []Object) []Object {
 		})
 		seen[strings.ToLower(name)] = true
 	}
-	return out
+	return appendGeneratedFeedObjects(out, objects, seen)
 }

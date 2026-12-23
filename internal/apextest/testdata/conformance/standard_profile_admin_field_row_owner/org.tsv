@@ -1,0 +1,4 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+sa_set_owner	50.0	anonymous	True	True	OBS SASETS&#124;1;SA.Contact.Title&#124;1&#124;S0:11;SA.Contact.Fax&#124;3&#124;S0:11,S0:11,S0:11;SA.Contact.Department&#124;1&#124;S0:11;SA.Product2.Family&#124;1&#124;S0:11	n/a	n/a	0
+sa_set_owner	62.0	anonymous	True	True	OBS SASETS&#124;1;SA.Contact.Title&#124;1&#124;S0:11;SA.Contact.Fax&#124;3&#124;S0:11,S0:11,S0:11;SA.Contact.Department&#124;1&#124;S0:11;SA.Product2.Family&#124;1&#124;S0:11	n/a	n/a	0
+sa_set_owner	68.0	anonymous	True	True	OBS SASETS&#124;1;SA.Contact.Title&#124;1&#124;S0:11;SA.Contact.Fax&#124;3&#124;S0:11,S0:11,S0:11;SA.Contact.Department&#124;1&#124;S0:11;SA.Product2.Family&#124;1&#124;S0:11	n/a	n/a	0

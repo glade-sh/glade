@@ -1,0 +1,1919 @@
+class	line	column	count	problem
+PtBody.trigger	2	5	1	Invalid type: acme__Nope__c
+PtHead.trigger	1	9	1	Invalid type: Schema.acme__Nope__c
+Px00	1	21	1	Invalid type: acme.Nope
+Px01	1	21	1	Invalid type: Missing
+Px02	2	5	1	Invalid type: Schema.acme__Nope__c
+Px02	3	5	1	Invalid type: Schema.acme__Nope__c
+Px02	4	16	1	Invalid type: Schema.acme__Nope__c
+Px02	4	47	1	Variable does not exist: v
+Px02	5	27	1	Variable does not exist: Schema.acme__Nope__c
+Px02	6	26	1	Invalid type: Schema.acme__Nope__c
+Px03	2	5	1	Invalid type: Missing
+Px03	2	5	1	Invalid type: acme__Nope__c
+Px03	3	5	1	Invalid type: Missing
+Px03	3	5	1	Invalid type: acme__Nope__c
+Px03	4	5	1	Invalid type: acme__Nope__c
+Px03	5	5	1	Invalid type: Missing
+Px04	2	16	1	Invalid type: acme__Nope__c
+Px04	3	16	1	Invalid type: Missing
+Px04	4	16	1	Invalid type: Missing
+Px04	4	34	1	Invalid type: acme__Nope__c
+Px04	4	58	1	Variable does not exist: w
+Px04	5	16	1	Invalid type: Missing
+Px04	5	16	1	Invalid type: acme__Nope__c
+Px04	5	54	1	Variable does not exist: m
+Px05	2	19	2	Invalid type: acme__Nope__c
+Px06	2	16	1	Invalid type: Missing
+Px06	2	52	1	Invalid type: Schema.acme__Nope__c
+Px06	3	16	1	Invalid type: acme__Nope__c
+Px06	3	58	1	Invalid type: Schema.Missing__c
+Px06	4	16	1	Invalid type: acme__Nope__c
+Px06	4	58	1	Invalid bind expression type of acme__Nope__c for column of type Id
+Px07	1	27	1	Invalid type: acme__Nope__c
+Px08	1	30	1	Invalid type: acme__Nope__c
+Px09	1	14	1	Class Px09 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Px10	1	27	1	Invalid type: acme__Nope__c
+Px10	2	20	1	Invalid type: Missing
+Px10	3	26	1	Invalid type: acme__Nope__c
+Px10	5	18	1	Unexpected token 'In'.
+Px10	6	40	1	Duplicate field: z
+Px11	2	18	1	Unexpected token 'In'.
+Px11	2	29	1	Invalid type: acme__Nope__c
+Px11	3	16	1	Invalid type: Missing
+Px11	4	16	1	Invalid type: acme__Nope__c
+Px11	4	40	1	Variable does not exist: w
+Px11	5	10	1	Method must have a body
+Px11	5	16	1	Expecting '}' but was: 'In'
+Px11	5	21	2	Unexpected token '='.
+Px11	5	33	1	Invalid constructor name: i.go
+Px11	6	1	1	Extra '<EOF>', at '}'.
+Px12	2	21	1	Invalid type: acme__Nope__c
+Px12	2	39	1	Invalid type: Missing
+Px12	2	70	1	Illegal assignment from String to Integer
+Px12	2	79	1	Variable does not exist: v
+Px12	3	21	1	Invalid type: Missing
+Px12	3	33	1	Invalid type: Schema.acme__Nope__c
+Px12	3	67	1	Variable does not exist: v
+Px12	4	21	1	Invalid type: acme__Nope__c
+Px12	4	39	1	Invalid type: Schema.acme__Nope__c
+Px12	4	73	1	Variable does not exist: v
+Px12	4	93	1	Variable does not exist: v
+Px12	5	33	1	Invalid type: Schema.acme__Nope__c
+Px12	5	67	1	Invalid type: Missing
+Px12	6	16	1	Invalid type: acme__Nope__c
+Px12	6	51	1	Invalid type: acme__Nope__c
+Px12	6	74	1	DML requires SObject or SObject list type: acme__Nope__c
+Px13	2	23	1	Invalid type: acme__Nope__c
+Px13	3	16	1	Invalid type: acme__Nope__c
+Px13	4	28	1	Invalid type: Schema.acme__Nope__c
+Px13	5	16	1	Invalid type: acme__Nope__c
+Px13	5	74	1	Variable does not exist: v
+Px13	6	27	1	Invalid type: Schema.acme__Nope__c
+Px13	7	40	1	sObject type 'acme__nope__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+Px13	8	34	1	WHERE Id IN (SELECT Name FROM acme__Nope__c)\n                              ^\nERROR at Row:1:Column:54\nsObject type 'acme__Nope__c' is not supported. If you are attempting to use a custom object, be sure to append the '__c' after the entity name. Please reference your WSDL or the describe call for the appropriate names.
+Px13	9	16	1	Invalid type: acme__Nope__c
+Px13	9	94	1	Variable does not exist: v
+Px13	10	27	1	Invalid type: acme__Nope__c
+Px13	10	61	1	Invalid type: acme__Nope__c
+Px14	2	31	1	Invalid type: acme__Nope__c
+Px14	2	42	1	Invalid type: Missing
+Px14	3	26	1	Invalid type: acme__Nope__c
+Px14	3	37	1	Invalid type: Missing
+Px14	3	42	1	Variable does not exist: a
+Px14	3	51	1	Variable does not exist: b
+Px14	4	19	1	Invalid type: acme__Nope__c
+Px14	4	29	1	Invalid type: Missing
+Px14	4	34	1	Illegal conversion from Missing to acme__Nope__c
+Px14	5	13	1	Invalid type: Missing
+Px14	5	29	1	Invalid type: acme__Nope__c
+Px14	5	34	1	Illegal conversion from acme__Nope__c to Missing
+Px14	6	19	1	Invalid type: acme__Nope__c
+Px14	6	35	1	Invalid type: acme__Nope__c
+Px14	7	16	1	Method does not exist or incorrect signature: void e(NULL) from the type Px14
+Px14	7	31	1	Method does not exist or incorrect signature: void d(NULL) from the type Px14
+Px15	2	16	1	Invalid type: acme__Nope__c
+Px15	2	45	1	Invalid type: Missing
+Px15	2	65	1	Comparison arguments must be compatible types: acme__Nope__c, Integer
+Px15	3	16	1	Invalid type: Missing
+Px15	3	39	1	Invalid type: acme__Nope__c
+Px15	3	56	1	Variable does not exist: w
+Px15	3	74	1	Comparison arguments must be compatible types: Missing, Integer
+Px15	4	22	1	Invalid type: Missing
+Px15	4	59	1	Invalid type: acme__Nope__c
+Px15	4	61	1	Invalid type: Missing
+Px15	5	16	1	Invalid type: acme__Nope__c
+Px15	5	40	1	Invalid type: Missing
+Px15	5	69	1	Incompatible types in ternary operator: Missing, acme__Nope__c
+Px15	6	16	1	Invalid type: acme__Nope__c
+Px15	6	50	1	acme__Nope__c is not a valid switch expression type
+Px15	7	44	1	Account is not a valid switch expression type
+Px15	8	16	1	Invalid type: acme__Nope__c
+Px15	8	44	1	Condition expression must be of type Boolean: acme__Nope__c
+Px15	8	49	1	Invalid type: Missing
+Px15	8	69	1	Condition expression must be of type Boolean: acme__Nope__c
+Px15	8	74	1	Invalid type: acme__Nope__c
+Px15	9	16	1	Invalid type: acme__Nope__c
+Px15	9	40	1	Invalid type: Missing
+Px15	9	58	1	Illegal assignment from Missing to acme__Nope__c
+Px15	9	65	1	Illegal assignment from acme__Nope__c to Missing
+Px16	2	17	1	Invalid type: acme__Nope__c
+Px16	3	16	1	Variable does not exist: acme__Nope__c
+Px16	4	21	1	Variable does not exist: acme__Nope__c
+Px16	5	16	1	Invalid type: Missing
+Px16	6	12	1	Invalid type: acme__Nope__c
+Px16	7	16	1	Variable does not exist: e
+Px16	8	19	2	Invalid type: acme__Nope__c
+Px16	9	19	2	Invalid type: acme__Nope__c
+Px16	10	14	1	Invalid type: acme__Nope__c
+Px16	11	14	1	Invalid type: Missing
+Py00	1	21	1	Invalid type: acme.Nope
+Py01	1	30	1	Invalid type: acme.Tone
+Py01	2	33	1	Invalid type: Schema.acme__Nope__c
+Py01	3	26	1	Invalid type: acme__Nope__c
+Py01	4	20	1	Invalid type: Missing
+Py01	5	23	1	Invalid type: acme.Other
+Py01	6	39	1	Invalid type: Schema.acme__Nope__c
+Py01	11	19	1	Invalid type: acme__Nope__c
+Py02	1	27	1	Invalid type: acme.Tone
+Py02	2	33	1	Invalid type: Schema.acme__Nope__c
+Py02	3	26	1	Invalid type: acme__Nope__c
+Py02	4	20	1	Invalid type: Missing
+Py02	5	23	1	Invalid type: acme.Other
+Py02	6	39	1	Invalid type: Schema.acme__Nope__c
+Py02	11	19	1	Invalid type: acme__Nope__c
+Py03	2	31	1	Invalid type: acme.Tone
+Py03	4	33	1	Invalid type: Schema.acme__Nope__c
+Py03	5	26	1	Invalid type: acme__Nope__c
+Py03	6	20	1	Invalid type: Missing
+Py03	7	23	1	Invalid type: acme.Other
+Py03	8	39	1	Invalid type: Schema.acme__Nope__c
+Py03	13	19	1	Invalid type: acme__Nope__c
+Py03	17	39	1	Method does not exist or incorrect signature: void go() from the type Py03.Nest
+Py03	18	5	1	Invalid type: acme__Nope__c
+Py03	19	5	1	Invalid type: Missing
+Py03	20	33	1	Invalid type: Schema.acme__Nope__c
+Py04	1	30	1	Invalid type: acme.Tone
+Py04	1	41	1	Invalid type: acme__Nope__c
+Py04	2	33	1	Invalid type: Schema.acme__Nope__c
+Py04	3	26	1	Invalid type: acme__Nope__c
+Py04	4	20	1	Invalid type: Missing
+Py04	5	23	1	Invalid type: acme.Other
+Py04	6	39	1	Invalid type: Schema.acme__Nope__c
+Py04	11	19	1	Invalid type: acme__Nope__c
+Py05	1	30	1	Invalid type: acme.Tone
+Py05	1	41	1	Invalid type: Missing
+Py05	2	33	1	Invalid type: Schema.acme__Nope__c
+Py05	3	26	1	Invalid type: acme__Nope__c
+Py05	4	20	1	Invalid type: Missing
+Py05	5	23	1	Invalid type: acme.Other
+Py05	6	39	1	Invalid type: Schema.acme__Nope__c
+Py05	11	19	1	Invalid type: acme__Nope__c
+Py06	1	30	1	Invalid type: acme.Tone
+Py06	2	33	1	Invalid type: Schema.acme__Nope__c
+Py06	3	26	1	Invalid type: acme__Nope__c
+Py06	4	20	1	Invalid type: Missing
+Py06	5	23	1	Invalid type: acme.Other
+Py06	6	39	1	Invalid type: Schema.acme__Nope__c
+Py06	11	19	1	Invalid type: acme__Nope__c
+Py07	1	27	1	Invalid type: acme__Nope__c
+Py07	4	33	1	Invalid type: Schema.acme__Nope__c
+Py07	5	26	1	Invalid type: acme__Nope__c
+Py07	6	20	1	Invalid type: Missing
+Py07	7	23	1	Invalid type: acme.Other
+Py07	8	39	1	Invalid type: Schema.acme__Nope__c
+Py07	13	19	1	Invalid type: acme__Nope__c
+Py07	17	33	1	Invalid type: Schema.acme__Nope__c
+Py08	1	27	1	Invalid type: acme.Tone
+Py08	4	33	1	Invalid type: Schema.acme__Nope__c
+Py08	5	26	1	Invalid type: acme__Nope__c
+Py08	6	20	1	Invalid type: Missing
+Py08	7	23	1	Invalid type: acme.Other
+Py08	8	39	1	Invalid type: Schema.acme__Nope__c
+Py08	13	19	1	Invalid type: acme__Nope__c
+Py08	17	33	1	Invalid type: Schema.acme__Nope__c
+Py09	1	31	1	Invalid type: acme.Tone
+Py09	2	19	1	Invalid type: acme__Nope__c
+Py09	3	26	1	Invalid type: Schema.acme__Nope__c
+Py09	4	13	1	Invalid type: Missing
+Py10	1	27	1	Invalid type: Missing
+Py10	2	33	1	Invalid type: Schema.acme__Nope__c
+Py10	3	26	1	Invalid type: acme__Nope__c
+Py10	4	20	1	Invalid type: Missing
+Py10	5	23	1	Invalid type: acme.Other
+Py10	6	39	1	Invalid type: Schema.acme__Nope__c
+Py10	11	19	1	Invalid type: acme__Nope__c
+Py11	1	30	1	Invalid type: Schema.acme__Nope__c
+Py11	2	33	1	Invalid type: Schema.acme__Nope__c
+Py11	3	26	1	Invalid type: acme__Nope__c
+Py11	4	20	1	Invalid type: Missing
+Py11	5	23	1	Invalid type: acme.Other
+Py11	6	39	1	Invalid type: Schema.acme__Nope__c
+Py11	11	19	1	Invalid type: acme__Nope__c
+Pz00	1	21	1	Invalid type: acme.Nope
+Pz01	1	30	1	Invalid type: acme__Nope__c
+Pz02	1	14	1	Class Pz02 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Pz03	1	14	1	Class Pz03 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Pz03	6	16	1	Invalid type: acme.Other
+Pz03	7	23	1	Invalid type: acme.Other
+Pz03	8	29	1	Invalid type: acme.Other
+Pz03	9	23	1	Invalid type: acme.Other
+Pz03	10	37	1	Invalid type: Missing
+Pz03	10	37	1	Invalid type: acme.Other
+Pz03	11	37	1	Invalid type: Missing
+Pz03	11	37	1	Invalid type: acme.Other
+Pz04	1	27	1	Invalid type: acme.Tone
+Pz04	3	16	1	Invalid type: acme.Other
+Pz04	4	23	1	Invalid type: acme.Other
+Pz04	5	29	1	Invalid type: acme.Other
+Pz04	6	23	1	Invalid type: acme.Other
+Pz04	7	37	1	Invalid type: Missing
+Pz04	7	37	1	Invalid type: acme.Other
+Pz04	8	37	1	Invalid type: Missing
+Pz04	8	37	1	Invalid type: acme.Other
+Pz05	1	30	1	Invalid type: Schema.acme__Nope__c
+Pz05	3	16	1	Invalid type: acme.Other
+Pz05	4	23	1	Invalid type: acme.Other
+Pz05	5	29	1	Invalid type: acme.Other
+Pz05	6	23	1	Invalid type: acme.Other
+Pz05	7	37	1	Invalid type: Missing
+Pz05	7	37	1	Invalid type: acme.Other
+Pz05	8	37	1	Invalid type: Missing
+Pz05	8	37	1	Invalid type: acme.Other
+Pz06	1	27	1	Invalid type: Missing
+Pz06	3	16	1	Invalid type: acme.Other
+Pz06	4	23	1	Invalid type: acme.Other
+Pz06	5	29	1	Invalid type: acme.Other
+Pz06	6	23	1	Invalid type: acme.Other
+Pz06	7	37	1	Invalid type: Missing
+Pz06	7	37	1	Invalid type: acme.Other
+Pz06	8	37	1	Invalid type: Missing
+Pz06	8	37	1	Invalid type: acme.Other
+Pz07	1	27	1	Invalid type: acme__Nope__c
+Pz07	3	16	1	Invalid type: acme.Other
+Pz07	4	23	1	Invalid type: acme.Other
+Pz07	5	29	1	Invalid type: acme.Other
+Pz07	6	23	1	Invalid type: acme.Other
+Pz07	7	37	1	Invalid type: Missing
+Pz07	7	37	1	Invalid type: acme.Other
+Pz07	8	37	1	Invalid type: Missing
+Pz07	8	37	1	Invalid type: acme.Other
+Pz08	1	27	1	Invalid type: acme.Tone
+Pz08	2	33	1	Invalid type: Schema.acme__Nope__c
+Pz08	3	33	1	Invalid type: Schema.acme__Nope__c
+Pz08	4	26	1	Invalid type: acme__Nope__c
+Pz08	5	26	1	Invalid type: acme__Nope__c
+Pz09	2	43	1	Object is not a valid switch expression type
+Pz09	3	43	1	Object is not a valid switch expression type
+Pz10	1	27	1	Invalid type: acme.Tone
+Pz10	4	16	1	Invalid type: acme.Other
+Pz10	5	23	1	Invalid type: acme.Other
+Pz10	6	29	1	Invalid type: acme.Other
+Pz10	7	23	1	Invalid type: acme.Other
+Pz10	8	37	1	Invalid type: Missing
+Pz10	8	37	1	Invalid type: acme.Other
+Pz10	9	37	1	Invalid type: Missing
+Pz10	9	37	1	Invalid type: acme.Other
+Pz11	1	30	1	Invalid type: acme.Tone
+PaIn	2	31	1	Invalid type: acme.Other
+PaIn	4	16	1	Invalid type: acme.Other
+PaIn	5	19	1	Invalid type: acme__Nope__c
+PaIn	6	13	1	Invalid type: Missing
+PaIn	7	30	1	Invalid type: Missing
+PaIn	7	30	1	Invalid type: acme.Other
+PaIn	8	27	2	Invalid type: Missing
+PaIn	9	23	1	Invalid type: acme.Other
+PaIn	10	26	1	Invalid type: acme__Nope__c
+PaIn	11	20	1	Invalid type: Missing
+PaIn	12	33	1	Invalid type: Schema.acme__Nope__c
+PaIn	13	37	1	Invalid type: Missing
+PaIn	13	37	1	Invalid type: acme.Other
+PaIn	14	40	1	Invalid type: Missing
+PaIn	14	40	1	Invalid type: acme__Nope__c
+PaIn	15	34	2	Invalid type: Missing
+PaIn	16	43	1	Invalid type: acme.Other
+PaIn	16	43	1	Invalid type: acme__Nope__c
+PaIn	17	33	1	Invalid type: Missing
+PaIn	17	33	1	Invalid type: Other2
+PaIn	23	5	1	Invalid type: acme.Other
+PaIn	24	20	1	Invalid type: Missing
+PaNest	1	29	1	Invalid type: acme.Other
+PaNest	4	16	1	Invalid type: acme.Other
+PaNest	5	19	1	Invalid type: acme__Nope__c
+PaNest	6	13	1	Invalid type: Missing
+PaNest	7	30	1	Invalid type: Missing
+PaNest	7	30	1	Invalid type: acme.Other
+PaNest	8	27	2	Invalid type: Missing
+PaNest	9	23	1	Invalid type: acme.Other
+PaNest	10	26	1	Invalid type: acme__Nope__c
+PaNest	11	20	1	Invalid type: Missing
+PaNest	12	33	1	Invalid type: Schema.acme__Nope__c
+PaNest	13	37	1	Invalid type: Missing
+PaNest	13	37	1	Invalid type: acme.Other
+PaNest	14	40	1	Invalid type: Missing
+PaNest	14	40	1	Invalid type: acme__Nope__c
+PaNest	15	34	2	Invalid type: Missing
+PaNest	16	43	1	Invalid type: acme.Other
+PaNest	16	43	1	Invalid type: acme__Nope__c
+PaNest	17	33	1	Invalid type: Missing
+PaNest	17	33	1	Invalid type: Other2
+PaNest	24	20	1	Invalid type: Missing
+PaTop	1	28	1	Invalid type: acme.Other
+PaTop	3	16	1	Invalid type: acme.Other
+PaTop	4	19	1	Invalid type: acme__Nope__c
+PaTop	5	13	1	Invalid type: Missing
+PaTop	6	30	1	Invalid type: Missing
+PaTop	6	30	1	Invalid type: acme.Other
+PaTop	7	27	2	Invalid type: Missing
+PaTop	8	23	1	Invalid type: acme.Other
+PaTop	9	26	1	Invalid type: acme__Nope__c
+PaTop	10	20	1	Invalid type: Missing
+PaTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PaTop	12	37	1	Invalid type: Missing
+PaTop	12	37	1	Invalid type: acme.Other
+PaTop	13	40	1	Invalid type: Missing
+PaTop	13	40	1	Invalid type: acme__Nope__c
+PaTop	14	34	2	Invalid type: Missing
+PaTop	15	43	1	Invalid type: acme.Other
+PaTop	15	43	1	Invalid type: acme__Nope__c
+PaTop	16	33	1	Invalid type: Missing
+PaTop	16	33	1	Invalid type: Other2
+PbNest	1	29	1	Invalid type: acme__Nope__c
+PbNest	4	16	1	Invalid type: acme.Other
+PbNest	5	19	1	Invalid type: acme__Nope__c
+PbNest	6	13	1	Invalid type: Missing
+PbNest	7	30	1	Invalid type: Missing
+PbNest	7	30	1	Invalid type: acme.Other
+PbNest	8	27	2	Invalid type: Missing
+PbNest	9	23	1	Invalid type: acme.Other
+PbNest	10	26	1	Invalid type: acme__Nope__c
+PbNest	11	20	1	Invalid type: Missing
+PbNest	12	33	1	Invalid type: Schema.acme__Nope__c
+PbNest	13	37	1	Invalid type: Missing
+PbNest	13	37	1	Invalid type: acme.Other
+PbNest	14	40	1	Invalid type: Missing
+PbNest	14	40	1	Invalid type: acme__Nope__c
+PbNest	15	34	2	Invalid type: Missing
+PbNest	16	43	1	Invalid type: acme.Other
+PbNest	16	43	1	Invalid type: acme__Nope__c
+PbNest	17	33	1	Invalid type: Missing
+PbNest	17	33	1	Invalid type: Other2
+PbNest	24	20	1	Invalid type: Missing
+PbTop	1	28	1	Invalid type: acme__Nope__c
+PbTop	3	16	1	Invalid type: acme.Other
+PbTop	4	19	1	Invalid type: acme__Nope__c
+PbTop	5	13	1	Invalid type: Missing
+PbTop	6	30	1	Invalid type: Missing
+PbTop	6	30	1	Invalid type: acme.Other
+PbTop	7	27	2	Invalid type: Missing
+PbTop	8	23	1	Invalid type: acme.Other
+PbTop	9	26	1	Invalid type: acme__Nope__c
+PbTop	10	20	1	Invalid type: Missing
+PbTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PbTop	12	37	1	Invalid type: Missing
+PbTop	12	37	1	Invalid type: acme.Other
+PbTop	13	40	1	Invalid type: Missing
+PbTop	13	40	1	Invalid type: acme__Nope__c
+PbTop	14	34	2	Invalid type: Missing
+PbTop	15	43	1	Invalid type: acme.Other
+PbTop	15	43	1	Invalid type: acme__Nope__c
+PbTop	16	33	1	Invalid type: Missing
+PbTop	16	33	1	Invalid type: Other2
+PcIn	2	31	1	Invalid type: Missing
+PcIn	4	16	1	Invalid type: acme.Other
+PcIn	5	19	1	Invalid type: acme__Nope__c
+PcIn	6	13	1	Invalid type: Missing
+PcIn	7	30	1	Invalid type: Missing
+PcIn	7	30	1	Invalid type: acme.Other
+PcIn	8	27	2	Invalid type: Missing
+PcIn	9	23	1	Invalid type: acme.Other
+PcIn	10	26	1	Invalid type: acme__Nope__c
+PcIn	11	20	1	Invalid type: Missing
+PcIn	12	33	1	Invalid type: Schema.acme__Nope__c
+PcIn	13	37	1	Invalid type: Missing
+PcIn	13	37	1	Invalid type: acme.Other
+PcIn	14	40	1	Invalid type: Missing
+PcIn	14	40	1	Invalid type: acme__Nope__c
+PcIn	15	34	2	Invalid type: Missing
+PcIn	16	43	1	Invalid type: acme.Other
+PcIn	16	43	1	Invalid type: acme__Nope__c
+PcIn	17	33	1	Invalid type: Missing
+PcIn	17	33	1	Invalid type: Other2
+PcIn	23	5	1	Invalid type: acme.Other
+PcIn	24	20	1	Invalid type: Missing
+PcNest	1	29	1	Invalid type: Missing
+PcNest	4	16	1	Invalid type: acme.Other
+PcNest	5	19	1	Invalid type: acme__Nope__c
+PcNest	6	13	1	Invalid type: Missing
+PcNest	7	30	1	Invalid type: Missing
+PcNest	7	30	1	Invalid type: acme.Other
+PcNest	8	27	2	Invalid type: Missing
+PcNest	9	23	1	Invalid type: acme.Other
+PcNest	10	26	1	Invalid type: acme__Nope__c
+PcNest	11	20	1	Invalid type: Missing
+PcNest	12	33	1	Invalid type: Schema.acme__Nope__c
+PcNest	13	37	1	Invalid type: Missing
+PcNest	13	37	1	Invalid type: acme.Other
+PcNest	14	40	1	Invalid type: Missing
+PcNest	14	40	1	Invalid type: acme__Nope__c
+PcNest	15	34	2	Invalid type: Missing
+PcNest	16	43	1	Invalid type: acme.Other
+PcNest	16	43	1	Invalid type: acme__Nope__c
+PcNest	17	33	1	Invalid type: Missing
+PcNest	17	33	1	Invalid type: Other2
+PcNest	24	20	1	Invalid type: Missing
+PcTop	1	28	1	Invalid type: Missing
+PcTop	3	16	1	Invalid type: acme.Other
+PcTop	4	19	1	Invalid type: acme__Nope__c
+PcTop	5	13	1	Invalid type: Missing
+PcTop	6	30	1	Invalid type: Missing
+PcTop	6	30	1	Invalid type: acme.Other
+PcTop	7	27	2	Invalid type: Missing
+PcTop	8	23	1	Invalid type: acme.Other
+PcTop	9	26	1	Invalid type: acme__Nope__c
+PcTop	10	20	1	Invalid type: Missing
+PcTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PcTop	12	37	1	Invalid type: Missing
+PcTop	12	37	1	Invalid type: acme.Other
+PcTop	13	40	1	Invalid type: Missing
+PcTop	13	40	1	Invalid type: acme__Nope__c
+PcTop	14	34	2	Invalid type: Missing
+PcTop	15	43	1	Invalid type: acme.Other
+PcTop	15	43	1	Invalid type: acme__Nope__c
+PcTop	16	33	1	Invalid type: Missing
+PcTop	16	33	1	Invalid type: Other2
+PdNest	1	29	1	Invalid type: Schema.acme__Nope__c
+PdNest	4	16	1	Invalid type: acme.Other
+PdNest	5	19	1	Invalid type: acme__Nope__c
+PdNest	6	13	1	Invalid type: Missing
+PdNest	7	30	1	Invalid type: Missing
+PdNest	7	30	1	Invalid type: acme.Other
+PdNest	8	27	2	Invalid type: Missing
+PdNest	9	23	1	Invalid type: acme.Other
+PdNest	10	26	1	Invalid type: acme__Nope__c
+PdNest	11	20	1	Invalid type: Missing
+PdNest	12	33	1	Invalid type: Schema.acme__Nope__c
+PdNest	13	37	1	Invalid type: Missing
+PdNest	13	37	1	Invalid type: acme.Other
+PdNest	14	40	1	Invalid type: Missing
+PdNest	14	40	1	Invalid type: acme__Nope__c
+PdNest	15	34	2	Invalid type: Missing
+PdNest	16	43	1	Invalid type: acme.Other
+PdNest	16	43	1	Invalid type: acme__Nope__c
+PdNest	17	33	1	Invalid type: Missing
+PdNest	17	33	1	Invalid type: Other2
+PdNest	24	20	1	Invalid type: Missing
+PdTop	1	28	1	Invalid type: Schema.acme__Nope__c
+PdTop	3	16	1	Invalid type: acme.Other
+PdTop	4	19	1	Invalid type: acme__Nope__c
+PdTop	5	13	1	Invalid type: Missing
+PdTop	6	30	1	Invalid type: Missing
+PdTop	6	30	1	Invalid type: acme.Other
+PdTop	7	27	2	Invalid type: Missing
+PdTop	8	23	1	Invalid type: acme.Other
+PdTop	9	26	1	Invalid type: acme__Nope__c
+PdTop	10	20	1	Invalid type: Missing
+PdTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PdTop	12	37	1	Invalid type: Missing
+PdTop	12	37	1	Invalid type: acme.Other
+PdTop	13	40	1	Invalid type: Missing
+PdTop	13	40	1	Invalid type: acme__Nope__c
+PdTop	14	34	2	Invalid type: Missing
+PdTop	15	43	1	Invalid type: acme.Other
+PdTop	15	43	1	Invalid type: acme__Nope__c
+PdTop	16	33	1	Invalid type: Missing
+PdTop	16	33	1	Invalid type: Other2
+PeNest	1	32	1	Invalid type: acme.Other
+PeNest	4	16	1	Invalid type: acme.Other
+PeNest	5	19	1	Invalid type: acme__Nope__c
+PeNest	6	13	1	Invalid type: Missing
+PeNest	7	30	1	Invalid type: Missing
+PeNest	7	30	1	Invalid type: acme.Other
+PeNest	8	27	2	Invalid type: Missing
+PeNest	9	23	1	Invalid type: acme.Other
+PeNest	10	26	1	Invalid type: acme__Nope__c
+PeNest	11	20	1	Invalid type: Missing
+PeNest	12	33	1	Invalid type: Schema.acme__Nope__c
+PeNest	13	37	1	Invalid type: Missing
+PeNest	13	37	1	Invalid type: acme.Other
+PeNest	14	40	1	Invalid type: Missing
+PeNest	14	40	1	Invalid type: acme__Nope__c
+PeNest	15	34	2	Invalid type: Missing
+PeNest	16	43	1	Invalid type: acme.Other
+PeNest	16	43	1	Invalid type: acme__Nope__c
+PeNest	17	33	1	Invalid type: Missing
+PeNest	17	33	1	Invalid type: Other2
+PeNest	24	20	1	Invalid type: Missing
+PeTop	1	31	1	Invalid type: acme.Other
+PeTop	3	16	1	Invalid type: acme.Other
+PeTop	4	19	1	Invalid type: acme__Nope__c
+PeTop	5	13	1	Invalid type: Missing
+PeTop	6	30	1	Invalid type: Missing
+PeTop	6	30	1	Invalid type: acme.Other
+PeTop	7	27	2	Invalid type: Missing
+PeTop	8	23	1	Invalid type: acme.Other
+PeTop	9	26	1	Invalid type: acme__Nope__c
+PeTop	10	20	1	Invalid type: Missing
+PeTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PeTop	12	37	1	Invalid type: Missing
+PeTop	12	37	1	Invalid type: acme.Other
+PeTop	13	40	1	Invalid type: Missing
+PeTop	13	40	1	Invalid type: acme__Nope__c
+PeTop	14	34	2	Invalid type: Missing
+PeTop	15	43	1	Invalid type: acme.Other
+PeTop	15	43	1	Invalid type: acme__Nope__c
+PeTop	16	33	1	Invalid type: Missing
+PeTop	16	33	1	Invalid type: Other2
+PfTop	1	31	1	Invalid type: acme.Other
+PfTop	3	16	1	Invalid type: acme.Other
+PfTop	4	19	1	Invalid type: acme__Nope__c
+PfTop	5	13	1	Invalid type: Missing
+PfTop	6	30	1	Invalid type: Missing
+PfTop	6	30	1	Invalid type: acme.Other
+PfTop	7	27	2	Invalid type: Missing
+PfTop	8	23	1	Invalid type: acme.Other
+PfTop	9	26	1	Invalid type: acme__Nope__c
+PfTop	10	20	1	Invalid type: Missing
+PfTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PfTop	12	37	1	Invalid type: Missing
+PfTop	12	37	1	Invalid type: acme.Other
+PfTop	13	40	1	Invalid type: Missing
+PfTop	13	40	1	Invalid type: acme__Nope__c
+PfTop	14	34	2	Invalid type: Missing
+PfTop	15	43	1	Invalid type: acme.Other
+PfTop	15	43	1	Invalid type: acme__Nope__c
+PfTop	16	33	1	Invalid type: Missing
+PfTop	16	33	1	Invalid type: Other2
+PgTop	1	31	1	Invalid type: acme__Nope__c
+PgTop	3	16	1	Invalid type: acme.Other
+PgTop	4	19	1	Invalid type: acme__Nope__c
+PgTop	5	13	1	Invalid type: Missing
+PgTop	6	30	1	Invalid type: Missing
+PgTop	6	30	1	Invalid type: acme.Other
+PgTop	7	27	2	Invalid type: Missing
+PgTop	8	23	1	Invalid type: acme.Other
+PgTop	9	26	1	Invalid type: acme__Nope__c
+PgTop	10	20	1	Invalid type: Missing
+PgTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PgTop	12	37	1	Invalid type: Missing
+PgTop	12	37	1	Invalid type: acme.Other
+PgTop	13	40	1	Invalid type: Missing
+PgTop	13	40	1	Invalid type: acme__Nope__c
+PgTop	14	34	2	Invalid type: Missing
+PgTop	15	43	1	Invalid type: acme.Other
+PgTop	15	43	1	Invalid type: acme__Nope__c
+PgTop	16	33	1	Invalid type: Missing
+PgTop	16	33	1	Invalid type: Other2
+PhTop	1	31	1	Invalid type: Missing
+PhTop	3	16	1	Invalid type: acme.Other
+PhTop	4	19	1	Invalid type: acme__Nope__c
+PhTop	5	13	1	Invalid type: Missing
+PhTop	6	30	1	Invalid type: Missing
+PhTop	6	30	1	Invalid type: acme.Other
+PhTop	7	27	2	Invalid type: Missing
+PhTop	8	23	1	Invalid type: acme.Other
+PhTop	9	26	1	Invalid type: acme__Nope__c
+PhTop	10	20	1	Invalid type: Missing
+PhTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PhTop	12	37	1	Invalid type: Missing
+PhTop	12	37	1	Invalid type: acme.Other
+PhTop	13	40	1	Invalid type: Missing
+PhTop	13	40	1	Invalid type: acme__Nope__c
+PhTop	14	34	2	Invalid type: Missing
+PhTop	15	43	1	Invalid type: acme.Other
+PhTop	15	43	1	Invalid type: acme__Nope__c
+PhTop	16	33	1	Invalid type: Missing
+PhTop	16	33	1	Invalid type: Other2
+PiNest	1	32	1	Invalid type: acme.Other
+PiNest	1	44	1	Invalid type: Missing
+PiNest	4	16	1	Invalid type: acme.Other
+PiNest	5	19	1	Invalid type: acme__Nope__c
+PiNest	6	13	1	Invalid type: Missing
+PiNest	7	30	1	Invalid type: Missing
+PiNest	7	30	1	Invalid type: acme.Other
+PiNest	8	27	2	Invalid type: Missing
+PiNest	9	23	1	Invalid type: acme.Other
+PiNest	10	26	1	Invalid type: acme__Nope__c
+PiNest	11	20	1	Invalid type: Missing
+PiNest	12	33	1	Invalid type: Schema.acme__Nope__c
+PiNest	13	37	1	Invalid type: Missing
+PiNest	13	37	1	Invalid type: acme.Other
+PiNest	14	40	1	Invalid type: Missing
+PiNest	14	40	1	Invalid type: acme__Nope__c
+PiNest	15	34	2	Invalid type: Missing
+PiNest	16	43	1	Invalid type: acme.Other
+PiNest	16	43	1	Invalid type: acme__Nope__c
+PiNest	17	33	1	Invalid type: Missing
+PiNest	17	33	1	Invalid type: Other2
+PiNest	24	20	1	Invalid type: Missing
+PiTop	1	31	1	Invalid type: acme.Other
+PiTop	1	43	1	Invalid type: Missing
+PiTop	3	16	1	Invalid type: acme.Other
+PiTop	4	19	1	Invalid type: acme__Nope__c
+PiTop	5	13	1	Invalid type: Missing
+PiTop	6	30	1	Invalid type: Missing
+PiTop	6	30	1	Invalid type: acme.Other
+PiTop	7	27	2	Invalid type: Missing
+PiTop	8	23	1	Invalid type: acme.Other
+PiTop	9	26	1	Invalid type: acme__Nope__c
+PiTop	10	20	1	Invalid type: Missing
+PiTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PiTop	12	37	1	Invalid type: Missing
+PiTop	12	37	1	Invalid type: acme.Other
+PiTop	13	40	1	Invalid type: Missing
+PiTop	13	40	1	Invalid type: acme__Nope__c
+PiTop	14	34	2	Invalid type: Missing
+PiTop	15	43	1	Invalid type: acme.Other
+PiTop	15	43	1	Invalid type: acme__Nope__c
+PiTop	16	33	1	Invalid type: Missing
+PiTop	16	33	1	Invalid type: Other2
+PjTop	2	5	1	Invalid type: acme.Other
+PjTop	2	20	1	Invalid type: acme__Nope__c
+PjTop	2	38	1	Invalid type: Missing
+PjTop	2	50	1	Invalid type: Schema.acme__Nope__c
+PjTop	2	75	1	Invalid type: Missing
+PjTop	2	75	1	Invalid type: acme.Other
+PjTop	3	16	2	Invalid type: acme.Other
+PjTop	4	19	2	Invalid type: acme__Nope__c
+PjTop	5	13	2	Invalid type: Missing
+PjTop	6	30	2	Invalid type: Missing
+PjTop	6	30	2	Invalid type: acme.Other
+PjTop	7	27	4	Invalid type: Missing
+PjTop	8	23	1	Invalid type: acme.Other
+PjTop	9	26	1	Invalid type: acme__Nope__c
+PjTop	10	20	1	Invalid type: Missing
+PjTop	11	33	1	Invalid type: Schema.acme__Nope__c
+PjTop	12	37	1	Invalid type: Missing
+PjTop	12	37	1	Invalid type: acme.Other
+PjTop	12	51	1	Invalid type: acme.Other
+PjTop	12	68	1	Invalid type: acme__Nope__c
+PjTop	12	79	1	Invalid type: Missing
+PjTop	13	40	1	Invalid type: Missing
+PjTop	13	40	1	Invalid type: acme__Nope__c
+PjTop	14	34	2	Invalid type: Missing
+PjTop	15	43	1	Invalid type: acme.Other
+PjTop	15	43	1	Invalid type: acme__Nope__c
+PjTop	16	33	1	Invalid type: Missing
+PjTop	16	33	1	Invalid type: Other2
+PjTop	17	24	1	Invalid type: acme.Other
+PjTop	17	41	1	Invalid type: acme__Nope__c
+PjTop	17	52	1	Invalid type: Missing
+PjTop	17	57	1	Invalid type: acme.Other
+PjTop	17	71	1	Invalid type: acme__Nope__c
+PjTop	17	88	1	Invalid type: Missing
+PjTop	18	35	1	SELECT Bad__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Bad__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+PjTop	19	35	1	Invalid type: Schema.acme__Nope__c
+PjTop	20	24	1	SELECT Bad__c FROM Account\n       ^\nERROR at Row:1:Column:8\nNo such column 'Bad__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+PtMix.trigger	2	5	1	Invalid type: acme.Other
+PtOne.trigger	2	5	1	Invalid type: acme.Other
+PtPlain.trigger	2	16	1	Variable does not exist: nope
+PtTwo.trigger	2	5	1	Invalid type: Missing
+Qa	1	14	1	Class Qa must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Qa	6	16	1	Invalid type: acme.Other
+Qa	7	19	1	Invalid type: acme__Nope__c
+Qa	8	13	1	Invalid type: Missing
+Qa	9	30	1	Invalid type: Missing
+Qa	9	30	1	Invalid type: acme.Other
+Qa	10	27	2	Invalid type: Missing
+Qa	11	23	1	Invalid type: acme.Other
+Qa	12	26	1	Invalid type: acme__Nope__c
+Qa	13	20	1	Invalid type: Missing
+Qa	14	33	1	Invalid type: Schema.acme__Nope__c
+Qa	15	37	1	Invalid type: Missing
+Qa	15	37	1	Invalid type: acme.Other
+Qa	16	40	1	Invalid type: Missing
+Qa	16	40	1	Invalid type: acme__Nope__c
+Qa	17	34	2	Invalid type: Missing
+Qa	18	43	1	Invalid type: acme.Other
+Qa	18	43	1	Invalid type: acme__Nope__c
+Qa	19	33	1	Invalid type: Missing
+Qa	19	33	1	Invalid type: Other2
+Qb	1	14	1	Class Qb must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Qb	6	16	1	Invalid type: acme.Other
+Qb	7	19	1	Invalid type: acme__Nope__c
+Qb	8	13	1	Invalid type: Missing
+Qb	9	30	1	Invalid type: Missing
+Qb	9	30	1	Invalid type: acme.Other
+Qb	10	27	2	Invalid type: Missing
+Qb	11	23	1	Invalid type: acme.Other
+Qb	12	26	1	Invalid type: acme__Nope__c
+Qb	13	20	1	Invalid type: Missing
+Qb	14	33	1	Invalid type: Schema.acme__Nope__c
+Qb	15	37	1	Invalid type: Missing
+Qb	15	37	1	Invalid type: acme.Other
+Qb	16	40	1	Invalid type: Missing
+Qb	16	40	1	Invalid type: acme__Nope__c
+Qb	17	34	2	Invalid type: Missing
+Qb	18	43	1	Invalid type: acme.Other
+Qb	18	43	1	Invalid type: acme__Nope__c
+Qb	19	33	1	Invalid type: Missing
+Qb	19	33	1	Invalid type: Other2
+Qc	1	14	1	Class Qc must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Qc	6	16	1	Invalid type: acme.Other
+Qc	7	19	1	Invalid type: acme__Nope__c
+Qc	8	13	1	Invalid type: Missing
+Qc	9	30	1	Invalid type: Missing
+Qc	9	30	1	Invalid type: acme.Other
+Qc	10	27	2	Invalid type: Missing
+Qc	11	23	1	Invalid type: acme.Other
+Qc	12	26	1	Invalid type: acme__Nope__c
+Qc	13	20	1	Invalid type: Missing
+Qc	14	33	1	Invalid type: Schema.acme__Nope__c
+Qc	15	37	1	Invalid type: Missing
+Qc	15	37	1	Invalid type: acme.Other
+Qc	16	40	1	Invalid type: Missing
+Qc	16	40	1	Invalid type: acme__Nope__c
+Qc	17	34	2	Invalid type: Missing
+Qc	18	43	1	Invalid type: acme.Other
+Qc	18	43	1	Invalid type: acme__Nope__c
+Qc	19	33	1	Invalid type: Missing
+Qc	19	33	1	Invalid type: Other2
+Qd	2	18	1	Class Qd.Nest must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Qd	2	18	1	Only top-level classes can implement Database.Batchable<SObject>
+Qd	7	16	1	Invalid type: acme.Other
+Qd	8	19	1	Invalid type: acme__Nope__c
+Qd	9	13	1	Invalid type: Missing
+Qd	10	30	1	Invalid type: Missing
+Qd	10	30	1	Invalid type: acme.Other
+Qd	11	27	2	Invalid type: Missing
+Qd	12	23	1	Invalid type: acme.Other
+Qd	13	26	1	Invalid type: acme__Nope__c
+Qd	14	20	1	Invalid type: Missing
+Qd	15	33	1	Invalid type: Schema.acme__Nope__c
+Qd	16	37	1	Invalid type: Missing
+Qd	16	37	1	Invalid type: acme.Other
+Qd	17	40	1	Invalid type: Missing
+Qd	17	40	1	Invalid type: acme__Nope__c
+Qd	18	34	2	Invalid type: Missing
+Qd	19	43	1	Invalid type: acme.Other
+Qd	19	43	1	Invalid type: acme__Nope__c
+Qd	20	33	1	Invalid type: Missing
+Qd	20	33	1	Invalid type: Other2
+Qd	26	5	1	Invalid type: acme.Other
+Ra	2	16	1	Invalid type: acme.Other
+Ra	3	16	1	Invalid type: Missing
+Ra	4	16	1	Invalid type: acme.Other
+Ra	4	37	1	Invalid type: Missing
+Ra	4	55	1	Illegal assignment from Missing to acme.Other
+Ra	4	62	1	Illegal assignment from acme.Other to Missing
+Ra	5	23	1	Invalid type: acme.Other
+Ra	5	34	1	Invalid type: Missing
+Ra	5	39	1	Variable does not exist: a
+Ra	5	49	1	Variable does not exist: b
+Ra	6	22	1	Invalid type: Missing
+Ra	6	56	1	Invalid type: acme.Other
+Ra	6	58	1	Invalid type: Missing
+Ra	7	21	1	Invalid type: acme.Other
+Ra	7	36	1	Invalid type: Missing
+Ra	7	59	1	Variable does not exist: v
+Ra	8	27	1	Invalid type: acme.Other
+Ra	8	58	1	Invalid type: Missing
+Ra	9	27	1	Invalid type: Missing
+Ra	9	27	1	Invalid type: acme.Other
+Ra	10	25	1	Invalid type: acme.Other
+Ra	10	52	1	Invalid type: Missing
+Ra	11	16	1	Invalid type: acme.Other
+Ra	11	26	1	Invalid type: Missing
+Ra	11	31	1	Illegal conversion from Missing to acme.Other
+Ra	12	13	1	Invalid type: Missing
+Ra	12	26	1	Invalid type: acme.Other
+Ra	12	31	1	Illegal conversion from acme.Other to Missing
+Ra	13	16	1	Invalid type: acme.Other
+Ra	13	37	1	Invalid type: acme__Nope__c
+Ra	13	61	1	Illegal assignment from acme__Nope__c to acme.Other
+Ra	13	68	1	Illegal assignment from acme.Other to acme__Nope__c
+Ra	14	16	1	Invalid type: Missing
+Ra	14	34	1	Invalid type: acme.Other
+Ra	15	16	1	Invalid type: acme.Other
+Ra	15	55	1	Invalid bind expression type of acme.Other for column of type Id
+Ra	16	16	1	Invalid type: acme.Other
+Ra	16	37	1	Invalid type: acme__Nope__c
+Ra	17	16	1	Invalid type: acme.Other
+Ra	17	41	1	Condition expression must be of type Boolean: acme.Other
+Ra	17	46	1	Invalid type: Missing
+Ra	18	16	1	Invalid type: acme.Other
+Ra	18	37	1	DML requires SObject or SObject list type: acme.Other
+Ra	19	5	1	Invalid type: acme.Other
+Ra	20	5	1	Invalid type: Missing
+Ra	21	5	1	Invalid type: acme.Other
+Ra	21	5	1	Invalid type: acme__Nope__c
+Ra	22	27	1	Variable does not exist: acme.Other
+Ra	22	41	1	Invalid type: Missing
+Ra	23	16	1	Invalid type: Missing
+Sa	1	25	1	Invalid type: Missing
+Sa	8	35	1	Invalid type: Missing
+Sa	9	54	1	Invalid type: Missing
+Sa	10	52	1	Invalid type: Missing
+Sb	6	21	1	Type is not visible: SvOwn.Dn
+Sb	7	21	1	Type is not visible: SvOwn.Dn
+Sb	8	35	1	Invalid type: Missing
+Sb	8	35	1	Type is not visible: Map<Missing,SvOwn.Dn>
+Sb	9	54	1	Invalid type: Missing
+Sb	10	52	1	Invalid type: Missing
+Sb	11	5	1	Invalid type: Missing
+Sb	12	5	1	Invalid type: Missing
+Sb	13	5	1	Invalid type: Missing
+Sc	1	25	1	Invalid type: acme.Tone
+Sc	8	35	1	Invalid type: Missing
+Sc	9	54	1	Invalid type: Missing
+Sc	10	52	1	Invalid type: Missing
+Sd	2	25	1	Invalid type: Missing
+Sd	9	35	1	Invalid type: Missing
+Sd	10	54	1	Invalid type: Missing
+Sd	11	52	1	Invalid type: Missing
+Se	2	21	1	Invalid type: Missing
+Se	2	21	1	Invalid type: acme.Other
+Se	2	50	1	Invalid type: Missing
+Se	2	50	1	Invalid type: acme.Other
+Se	3	21	2	Invalid type: Missing
+Se	4	27	1	Invalid type: Missing
+Se	4	27	1	Invalid type: acme.Other
+Se	5	45	1	Invalid type: Missing
+Se	5	45	1	Invalid type: acme.Other
+Se	6	27	1	Invalid type: Missing
+Se	6	27	1	Invalid type: acme.Other
+Se	7	27	1	Invalid type: Missing
+Se	7	27	1	Invalid type: acme.Other
+Se	8	25	1	Invalid type: Missing
+Se	8	25	1	Invalid type: acme.Other
+Se	9	27	1	Invalid type: Missing
+Sg	2	27	1	Variable does not exist: acme.V
+Sg	3	27	1	Variable does not exist: acme
+Sg	4	27	1	Variable does not exist: acme.V
+Sg	5	16	1	Variable does not exist: acme
+Sh	7	21	1	Type is not visible: SvOwn.Dn
+Sh	8	21	1	Type is not visible: SvOwn.Dn
+Sh	9	35	1	Invalid type: Missing
+Sh	9	35	1	Type is not visible: Map<Missing,SvOwn.Dn>
+Sh	10	54	1	Invalid type: Missing
+Sh	11	52	1	Invalid type: Missing
+Sh	12	5	1	Invalid type: Missing
+Sh	13	5	1	Invalid type: Missing
+Sh	14	5	1	Invalid type: Missing
+Sz00	1	21	1	Invalid type: acme.Nope
+TBase	1	36	1	Invalid type: Missing
+TIa	1	14	1	Class TIa must implement the method: Integer System.Comparable.compareTo(Object)
+TIa	1	29	1	Invalid type: Missing
+TIb	1	14	1	Class TIb must implement the method: Integer System.Comparable.compareTo(Object)
+TIb	1	29	1	Invalid type: Missing
+TIb	2	26	1	@Override specified for non-overriding method: void TIb.m()
+TIc	1	14	1	Class TIc must implement the method: Integer System.Comparable.compareTo(Object)
+TIc	1	29	1	Invalid type: Missing
+TIc	2	25	1	Future methods must be declared as static
+TIc	3	32	1	Future methods do not support parameter type of Missing
+TIc	4	32	1	Future methods do not support parameter type of Account
+TIc	5	28	1	Future methods do not support return type of Integer
+TIc	5	28	1	Future methods must be declared as static
+TId	1	14	1	Class TId must implement the method: Integer System.Comparable.compareTo(Object)
+TId	1	29	1	Invalid type: Missing
+TId	3	12	1	Method already defined: <init> void TId.<init>(Integer) from the type TId
+TId	5	12	1	Method already defined: <init> void TId.<init>(Missing) from the type TId
+TIe	1	14	1	Class TIe must implement the method: Integer System.Comparable.compareTo(Object)
+TIe	1	29	1	Invalid type: Missing
+TIe	2	26	1	Defining type for abstract methods must be declared as abstract
+TIe	4	20	1	New protected methods cannot be defined in non-virtual classes
+TIe	5	38	1	Duplicate variable: a
+TIf	1	14	1	Class TIf must implement the method: Integer System.Comparable.compareTo(Object)
+TIf	1	29	1	Invalid type: Missing
+TIf	5	21	1	Duplicate field: z
+TIf	9	20	1	Duplicate field: w
+TIf	13	21	1	Duplicate field: v
+TIf	15	21	1	Duplicate field: y
+TIg	1	14	1	Class TIg must implement the method: Integer System.Comparable.compareTo(Object)
+TIg	1	29	1	Invalid type: Missing
+TIg	3	18	1	Type name already in use: TIg.I1
+TIg	4	25	1	Duplicate field: A
+TIg	5	18	1	Class TIg.I2 must implement the method: Integer System.Comparable.compareTo(Object)
+TIg	6	18	1	Non-virtual and non-abstract type cannot be extended: TIg.I1
+TIh	1	14	1	Class TIh must implement the method: Integer System.Comparable.compareTo(Object)
+TIh	1	29	1	Invalid type: Missing
+TIh	2	34	1	InvocableMethod methods must be declared as static
+TIh	2	34	1	Unsupported parameter type Integer. Valid invocable parameters must be List types like List<T> where T is a supported type
+TIh	4	28	1	Defining type for TestSetup methods must be declared as IsTest
+TIh	5	21	1	Defining type for webService methods must be declared as global
+TIh	5	21	1	webService methods must be declared as static
+TIi	1	14	1	Class TIi must implement the method: Integer System.Comparable.compareTo(Object)
+TIi	1	29	1	Invalid type: Missing
+TIi	8	22	1	Invalid type: TOwn.Nope
+TIi	10	22	1	Invalid type: TOwn.Nope
+TIj	1	14	1	Class TIj must implement the method: Integer System.Comparable.compareTo(Object)
+TIj	1	29	1	Invalid type: Missing
+TIj	6	13	1	Duplicate variable: x
+TIj	9	20	1	Method already defined: f Integer TIj.f() from the type TIj
+TIj	12	17	1	Method already defined: s void TIj.s(Missing) from the type TIj
+TNa	1	26	1	Invalid type: acme__Nope__c
+TNb	1	26	1	Invalid type: acme__Nope__c
+TNb	2	26	1	@Override specified for non-overriding method: void TNb.m()
+TNc	1	26	1	Invalid type: acme__Nope__c
+TNc	2	25	1	Future methods must be declared as static
+TNc	3	32	1	Future methods do not support parameter type of Missing
+TNc	4	32	1	Future methods do not support parameter type of Account
+TNc	5	28	1	Future methods do not support return type of Integer
+TNc	5	28	1	Future methods must be declared as static
+TNd	1	26	1	Invalid type: acme__Nope__c
+TNd	3	12	1	Method already defined: <init> void TNd.<init>(Integer) from the type TNd
+TNd	5	12	1	Method already defined: <init> void TNd.<init>(Missing) from the type TNd
+TNe	1	26	1	Invalid type: acme__Nope__c
+TNe	2	26	1	Defining type for abstract methods must be declared as abstract
+TNe	4	20	1	New protected methods cannot be defined in non-virtual classes
+TNe	5	38	1	Duplicate variable: a
+TNf	1	26	1	Invalid type: acme__Nope__c
+TNf	5	21	1	Duplicate field: z
+TNf	9	20	1	Duplicate field: w
+TNf	13	21	1	Duplicate field: v
+TNf	15	21	1	Duplicate field: y
+TNg	1	26	1	Invalid type: acme__Nope__c
+TNg	3	18	1	Type name already in use: TNg.I1
+TNg	4	25	1	Duplicate field: A
+TNg	5	18	1	Class TNg.I2 must implement the method: Integer System.Comparable.compareTo(Object)
+TNg	6	18	1	Non-virtual and non-abstract type cannot be extended: TNg.I1
+TNh	1	26	1	Invalid type: acme__Nope__c
+TNh	2	34	1	InvocableMethod methods must be declared as static
+TNh	2	34	1	Unsupported parameter type Integer. Valid invocable parameters must be List types like List<T> where T is a supported type
+TNh	4	28	1	Defining type for TestSetup methods must be declared as IsTest
+TNh	5	21	1	Defining type for webService methods must be declared as global
+TNh	5	21	1	webService methods must be declared as static
+TNi	1	26	1	Invalid type: acme__Nope__c
+TNi	8	22	1	Invalid type: TOwn.Nope
+TNi	10	22	1	Invalid type: TOwn.Nope
+TNj	1	26	1	Invalid type: acme__Nope__c
+TNj	6	13	1	Duplicate variable: x
+TNj	9	20	1	Method already defined: f Integer TNj.f() from the type TNj
+TNj	12	17	1	Method already defined: s void TNj.s(Missing) from the type TNj
+TQa	1	26	1	Invalid type: acme.Tone
+TQb	1	26	1	Invalid type: acme.Tone
+TQb	2	26	1	@Override specified for non-overriding method: void TQb.m()
+TQc	1	26	1	Invalid type: acme.Tone
+TQc	2	25	1	Future methods must be declared as static
+TQc	3	32	1	Future methods do not support parameter type of Missing
+TQc	4	32	1	Future methods do not support parameter type of Account
+TQc	5	28	1	Future methods do not support return type of Integer
+TQc	5	28	1	Future methods must be declared as static
+TQd	1	26	1	Invalid type: acme.Tone
+TQd	3	12	1	Method already defined: <init> void TQd.<init>(Integer) from the type TQd
+TQd	5	12	1	Method already defined: <init> void TQd.<init>(Missing) from the type TQd
+TQe	1	26	1	Invalid type: acme.Tone
+TQe	2	26	1	Defining type for abstract methods must be declared as abstract
+TQe	4	20	1	New protected methods cannot be defined in non-virtual classes
+TQe	5	38	1	Duplicate variable: a
+TQf	1	26	1	Invalid type: acme.Tone
+TQf	5	21	1	Duplicate field: z
+TQf	9	20	1	Duplicate field: w
+TQf	13	21	1	Duplicate field: v
+TQf	15	21	1	Duplicate field: y
+TQg	1	26	1	Invalid type: acme.Tone
+TQg	3	18	1	Type name already in use: TQg.I1
+TQg	4	25	1	Duplicate field: A
+TQg	5	18	1	Class TQg.I2 must implement the method: Integer System.Comparable.compareTo(Object)
+TQg	6	18	1	Non-virtual and non-abstract type cannot be extended: TQg.I1
+TQh	1	26	1	Invalid type: acme.Tone
+TQh	2	34	1	InvocableMethod methods must be declared as static
+TQh	2	34	1	Unsupported parameter type Integer. Valid invocable parameters must be List types like List<T> where T is a supported type
+TQh	4	28	1	Defining type for TestSetup methods must be declared as IsTest
+TQh	5	21	1	Defining type for webService methods must be declared as global
+TQh	5	21	1	webService methods must be declared as static
+TQi	1	26	1	Invalid type: acme.Tone
+TQi	8	22	1	Invalid type: TOwn.Nope
+TQi	10	22	1	Invalid type: TOwn.Nope
+TQj	1	26	1	Invalid type: acme.Tone
+TQj	6	13	1	Duplicate variable: x
+TQj	9	20	1	Method already defined: f Integer TQj.f() from the type TQj
+TQj	12	17	1	Method already defined: s void TQj.s(Missing) from the type TQj
+TUa	1	26	1	Invalid type: Missing
+TUb	1	26	1	Invalid type: Missing
+TUb	2	26	1	@Override specified for non-overriding method: void TUb.m()
+TUc	1	26	1	Invalid type: Missing
+TUc	2	25	1	Future methods must be declared as static
+TUc	3	32	1	Future methods do not support parameter type of Missing
+TUc	4	32	1	Future methods do not support parameter type of Account
+TUc	5	28	1	Future methods do not support return type of Integer
+TUc	5	28	1	Future methods must be declared as static
+TUd	1	26	1	Invalid type: Missing
+TUd	3	12	1	Method already defined: <init> void TUd.<init>(Integer) from the type TUd
+TUd	5	12	1	Method already defined: <init> void TUd.<init>(Missing) from the type TUd
+TUe	1	26	1	Invalid type: Missing
+TUe	2	26	1	Defining type for abstract methods must be declared as abstract
+TUe	4	20	1	New protected methods cannot be defined in non-virtual classes
+TUe	5	38	1	Duplicate variable: a
+TUf	1	26	1	Invalid type: Missing
+TUf	5	21	1	Duplicate field: z
+TUf	9	20	1	Duplicate field: w
+TUf	13	21	1	Duplicate field: v
+TUf	15	21	1	Duplicate field: y
+TUg	1	26	1	Invalid type: Missing
+TUg	3	18	1	Type name already in use: TUg.I1
+TUg	4	25	1	Duplicate field: A
+TUg	5	18	1	Class TUg.I2 must implement the method: Integer System.Comparable.compareTo(Object)
+TUg	6	18	1	Non-virtual and non-abstract type cannot be extended: TUg.I1
+TUh	1	26	1	Invalid type: Missing
+TUh	2	34	1	InvocableMethod methods must be declared as static
+TUh	2	34	1	Unsupported parameter type Integer. Valid invocable parameters must be List types like List<T> where T is a supported type
+TUh	4	28	1	Defining type for TestSetup methods must be declared as IsTest
+TUh	5	21	1	Defining type for webService methods must be declared as global
+TUh	5	21	1	webService methods must be declared as static
+TUi	1	26	1	Invalid type: Missing
+TUi	8	22	1	Invalid type: TOwn.Nope
+TUi	10	22	1	Invalid type: TOwn.Nope
+TUj	1	26	1	Invalid type: Missing
+TUj	6	13	1	Duplicate variable: x
+TUj	9	20	1	Method already defined: f Integer TUj.f() from the type TUj
+TUj	12	17	1	Method already defined: s void TUj.s(Missing) from the type TUj
+TVa	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVb	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVb	2	26	1	@Override specified for non-overriding method: void TVb.m()
+TVc	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVc	2	25	1	Future methods must be declared as static
+TVc	3	32	1	Future methods do not support parameter type of Missing
+TVc	4	32	1	Future methods do not support parameter type of Account
+TVc	5	28	1	Future methods do not support return type of Integer
+TVc	5	28	1	Future methods must be declared as static
+TVd	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVd	3	12	1	Method already defined: <init> void TVd.<init>(Integer) from the type TVd
+TVd	5	12	1	Method already defined: <init> void TVd.<init>(Missing) from the type TVd
+TVe	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVe	2	26	1	Defining type for abstract methods must be declared as abstract
+TVe	4	20	1	New protected methods cannot be defined in non-virtual classes
+TVe	5	38	1	Duplicate variable: a
+TVf	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVf	5	21	1	Duplicate field: z
+TVf	9	20	1	Duplicate field: w
+TVf	13	21	1	Duplicate field: v
+TVf	15	21	1	Duplicate field: y
+TVg	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVg	3	18	1	Type name already in use: TVg.I1
+TVg	4	25	1	Duplicate field: A
+TVg	5	18	1	Class TVg.I2 must implement the method: Integer System.Comparable.compareTo(Object)
+TVg	6	18	1	Non-virtual and non-abstract type cannot be extended: TVg.I1
+TVh	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVh	2	34	1	InvocableMethod methods must be declared as static
+TVh	2	34	1	Unsupported parameter type Integer. Valid invocable parameters must be List types like List<T> where T is a supported type
+TVh	4	28	1	Defining type for TestSetup methods must be declared as IsTest
+TVh	5	21	1	Defining type for webService methods must be declared as global
+TVh	5	21	1	webService methods must be declared as static
+TVi	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVi	8	22	1	Invalid type: TOwn.Nope
+TVi	10	22	1	Invalid type: TOwn.Nope
+TVj	1	14	1	Non-virtual and non-abstract type cannot be extended: TOwn
+TVj	6	13	1	Duplicate variable: x
+TVj	9	20	1	Method already defined: f Integer TVj.f() from the type TVj
+TVj	12	17	1	Method already defined: s void TVj.s(Missing) from the type TVj
+Tz00	1	21	1	Invalid type: acme.Nope
+UIa	1	29	1	Invalid type: Missing
+UIa	2	17	1	Defining type for global methods must be declared as global
+UIb	1	29	1	Invalid type: Missing
+UIb	2	23	1	methods are by default final
+UIc	1	29	1	Invalid type: Missing
+UIc	2	39	1	Duplicate modifier: TestVisible
+UIc	3	36	1	Duplicate modifier: TestVisible
+UId	1	29	1	Invalid type: Missing
+UIe	1	29	1	Invalid type: Missing
+UIe	4	55	1	Method already defined: m String UIe.m() from the type UIe
+UIf	1	29	1	Invalid type: Missing
+UIf	2	34	1	Defining type for abstract methods must be declared as abstract
+UIf	2	34	1	abstract are by default virtual
+UIf	3	32	1	static methods cannot be virtual
+UIf	4	33	1	static methods cannot be override
+UIf	5	27	1	New protected methods cannot be defined in non-virtual classes
+UIf	5	27	1	protected methods cannot be static
+UIf	6	33	1	static methods cannot be abstract
+UIg	0	0	1	static can only be used on fields of a top level type
+UIg	1	29	1	Invalid type: Missing
+UIg	2	35	1	static can only be used on methods of a top level type
+UIg	3	20	1	static can only be used on fields of a top level type
+UIg	4	20	1	static can only be used on properties of a top level type
+UIg	8	24	1	classes are by default final
+UIg	9	25	1	static is not allowed on classes
+UIg	10	35	1	abstract are by default virtual
+UIh	1	29	1	Invalid type: Missing
+UIh	2	28	1	Declarations can only have one scope
+UIh	3	25	1	Declarations can only have one scope
+UIi	1	29	1	Invalid type: Missing
+UIi	3	13	1	Duplicate field: v
+UIi	5	13	1	Duplicate field: c
+UIi	7	15	1	Duplicate field: d
+UIi	9	13	1	Duplicate field: e
+UIj	1	29	1	Invalid type: Missing
+UIj	2	20	1	Duplicate field: a
+UIj	4	13	1	Duplicate field: i
+UIj	8	13	1	Duplicate field: p
+UIj	10	13	1	Duplicate field: r
+UIk	1	14	1	Web Service does not support two web service methods with the same name: void UIk.w(Integer)
+UIk	1	29	1	Invalid type: Missing
+UIk	2	28	1	Defining type for webService methods must be declared as global
+UIk	3	28	1	Defining type for webService methods must be declared as global
+UIk	4	31	1	RemoteAction methods must be declared as static
+UIk	5	26	1	Defining type for HttpGet methods must be declared as RestResource
+UIk	5	26	1	HttpGet methods must be declared as global
+UIk	5	26	1	HttpGet methods must be declared as static
+UIk	6	18	1	Defining type for IsTest methods must be declared as IsTest
+UIk	6	18	1	IsTest methods must be declared as static
+UIk	7	28	1	Defining type for testMethod methods must be declared as IsTest
+UIl	1	29	1	Invalid type: Missing
+UIl	2	30	1	Non static AuraEnabled methods may not have parameters
+UIl	2	30	1	Non static AuraEnabled methods must be named with a prefix 'get'
+UIl	2	51	1	Duplicate variable: x
+UIl	4	27	1	Only WebService, RemoteAction or Schedulable.execute(SchedulableContext) methods can be marked ReadOnly
+UIl	8	33	1	Duplicate field: g
+UQa	1	26	1	Invalid type: acme.Tone
+UQa	2	17	1	Defining type for global methods must be declared as global
+UQb	1	26	1	Invalid type: acme.Tone
+UQb	2	23	1	methods are by default final
+UQc	1	26	1	Invalid type: acme.Tone
+UQc	2	39	1	Duplicate modifier: TestVisible
+UQc	3	36	1	Duplicate modifier: TestVisible
+UQd	1	26	1	Invalid type: acme.Tone
+UQe	1	26	1	Invalid type: acme.Tone
+UQe	4	55	1	Method already defined: m String UQe.m() from the type UQe
+UQf	1	26	1	Invalid type: acme.Tone
+UQf	2	34	1	Defining type for abstract methods must be declared as abstract
+UQf	2	34	1	abstract are by default virtual
+UQf	3	32	1	static methods cannot be virtual
+UQf	4	33	1	static methods cannot be override
+UQf	5	27	1	New protected methods cannot be defined in non-virtual classes
+UQf	5	27	1	protected methods cannot be static
+UQf	6	33	1	static methods cannot be abstract
+UQg	0	0	1	static can only be used on fields of a top level type
+UQg	1	26	1	Invalid type: acme.Tone
+UQg	2	35	1	static can only be used on methods of a top level type
+UQg	3	20	1	static can only be used on fields of a top level type
+UQg	4	20	1	static can only be used on properties of a top level type
+UQg	8	24	1	classes are by default final
+UQg	9	25	1	static is not allowed on classes
+UQg	10	35	1	abstract are by default virtual
+UQh	1	26	1	Invalid type: acme.Tone
+UQh	2	28	1	Declarations can only have one scope
+UQh	3	25	1	Declarations can only have one scope
+UQi	1	26	1	Invalid type: acme.Tone
+UQi	3	13	1	Duplicate field: v
+UQi	5	13	1	Duplicate field: c
+UQi	7	15	1	Duplicate field: d
+UQi	9	13	1	Duplicate field: e
+UQj	1	26	1	Invalid type: acme.Tone
+UQj	2	20	1	Duplicate field: a
+UQj	4	13	1	Duplicate field: i
+UQj	8	13	1	Duplicate field: p
+UQj	10	13	1	Duplicate field: r
+UQk	1	14	1	Web Service does not support two web service methods with the same name: void UQk.w(Integer)
+UQk	1	26	1	Invalid type: acme.Tone
+UQk	2	28	1	Defining type for webService methods must be declared as global
+UQk	3	28	1	Defining type for webService methods must be declared as global
+UQk	4	31	1	RemoteAction methods must be declared as static
+UQk	5	26	1	Defining type for HttpGet methods must be declared as RestResource
+UQk	5	26	1	HttpGet methods must be declared as global
+UQk	5	26	1	HttpGet methods must be declared as static
+UQk	6	18	1	Defining type for IsTest methods must be declared as IsTest
+UQk	6	18	1	IsTest methods must be declared as static
+UQk	7	28	1	Defining type for testMethod methods must be declared as IsTest
+UQl	1	26	1	Invalid type: acme.Tone
+UQl	2	30	1	Non static AuraEnabled methods may not have parameters
+UQl	2	30	1	Non static AuraEnabled methods must be named with a prefix 'get'
+UQl	2	51	1	Duplicate variable: x
+UQl	4	27	1	Only WebService, RemoteAction or Schedulable.execute(SchedulableContext) methods can be marked ReadOnly
+UQl	8	33	1	Duplicate field: g
+UUa	1	26	1	Invalid type: Missing
+UUa	2	17	1	Defining type for global methods must be declared as global
+UUb	1	26	1	Invalid type: Missing
+UUb	2	23	1	methods are by default final
+UUc	1	26	1	Invalid type: Missing
+UUc	2	39	1	Duplicate modifier: TestVisible
+UUc	3	36	1	Duplicate modifier: TestVisible
+UUd	1	26	1	Invalid type: Missing
+UUe	1	26	1	Invalid type: Missing
+UUe	4	55	1	Method already defined: m String UUe.m() from the type UUe
+UUf	1	26	1	Invalid type: Missing
+UUf	2	34	1	Defining type for abstract methods must be declared as abstract
+UUf	2	34	1	abstract are by default virtual
+UUf	3	32	1	static methods cannot be virtual
+UUf	4	33	1	static methods cannot be override
+UUf	5	27	1	New protected methods cannot be defined in non-virtual classes
+UUf	5	27	1	protected methods cannot be static
+UUf	6	33	1	static methods cannot be abstract
+UUg	0	0	1	static can only be used on fields of a top level type
+UUg	1	26	1	Invalid type: Missing
+UUg	2	35	1	static can only be used on methods of a top level type
+UUg	3	20	1	static can only be used on fields of a top level type
+UUg	4	20	1	static can only be used on properties of a top level type
+UUg	8	24	1	classes are by default final
+UUg	9	25	1	static is not allowed on classes
+UUg	10	35	1	abstract are by default virtual
+UUh	1	26	1	Invalid type: Missing
+UUh	2	28	1	Declarations can only have one scope
+UUh	3	25	1	Declarations can only have one scope
+UUi	1	26	1	Invalid type: Missing
+UUi	3	13	1	Duplicate field: v
+UUi	5	13	1	Duplicate field: c
+UUi	7	15	1	Duplicate field: d
+UUi	9	13	1	Duplicate field: e
+UUj	1	26	1	Invalid type: Missing
+UUj	2	20	1	Duplicate field: a
+UUj	4	13	1	Duplicate field: i
+UUj	8	13	1	Duplicate field: p
+UUj	10	13	1	Duplicate field: r
+UUk	1	14	1	Web Service does not support two web service methods with the same name: void UUk.w(Integer)
+UUk	1	26	1	Invalid type: Missing
+UUk	2	28	1	Defining type for webService methods must be declared as global
+UUk	3	28	1	Defining type for webService methods must be declared as global
+UUk	4	31	1	RemoteAction methods must be declared as static
+UUk	5	26	1	Defining type for HttpGet methods must be declared as RestResource
+UUk	5	26	1	HttpGet methods must be declared as global
+UUk	5	26	1	HttpGet methods must be declared as static
+UUk	6	18	1	Defining type for IsTest methods must be declared as IsTest
+UUk	6	18	1	IsTest methods must be declared as static
+UUk	7	28	1	Defining type for testMethod methods must be declared as IsTest
+UUl	1	26	1	Invalid type: Missing
+UUl	2	30	1	Non static AuraEnabled methods may not have parameters
+UUl	2	30	1	Non static AuraEnabled methods must be named with a prefix 'get'
+UUl	2	51	1	Duplicate variable: x
+UUl	4	27	1	Only WebService, RemoteAction or Schedulable.execute(SchedulableContext) methods can be marked ReadOnly
+UUl	8	33	1	Duplicate field: g
+UVa	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVa	2	17	1	Defining type for global methods must be declared as global
+UVb	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVb	2	23	1	methods are by default final
+UVc	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVc	2	39	1	Duplicate modifier: TestVisible
+UVc	3	36	1	Duplicate modifier: TestVisible
+UVd	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVe	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVe	4	55	1	Method already defined: m String UVe.m() from the type UVe
+UVf	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVf	2	34	1	Defining type for abstract methods must be declared as abstract
+UVf	2	34	1	abstract are by default virtual
+UVf	3	32	1	static methods cannot be virtual
+UVf	4	33	1	static methods cannot be override
+UVf	5	27	1	New protected methods cannot be defined in non-virtual classes
+UVf	5	27	1	protected methods cannot be static
+UVf	6	33	1	static methods cannot be abstract
+UVg	0	0	1	static can only be used on fields of a top level type
+UVg	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVg	2	35	1	static can only be used on methods of a top level type
+UVg	3	20	1	static can only be used on fields of a top level type
+UVg	4	20	1	static can only be used on properties of a top level type
+UVg	8	24	1	classes are by default final
+UVg	9	25	1	static is not allowed on classes
+UVg	10	35	1	abstract are by default virtual
+UVh	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVh	2	28	1	Declarations can only have one scope
+UVh	3	25	1	Declarations can only have one scope
+UVi	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVi	3	13	1	Duplicate field: v
+UVi	5	13	1	Duplicate field: c
+UVi	7	15	1	Duplicate field: d
+UVi	9	13	1	Duplicate field: e
+UVj	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVj	2	20	1	Duplicate field: a
+UVj	4	13	1	Duplicate field: i
+UVj	8	13	1	Duplicate field: p
+UVj	10	13	1	Duplicate field: r
+UVk	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVk	1	14	1	Web Service does not support two web service methods with the same name: void UVk.w(Integer)
+UVk	2	28	1	Defining type for webService methods must be declared as global
+UVk	3	28	1	Defining type for webService methods must be declared as global
+UVk	4	31	1	RemoteAction methods must be declared as static
+UVk	5	26	1	Defining type for HttpGet methods must be declared as RestResource
+UVk	5	26	1	HttpGet methods must be declared as global
+UVk	5	26	1	HttpGet methods must be declared as static
+UVk	6	18	1	Defining type for IsTest methods must be declared as IsTest
+UVk	6	18	1	IsTest methods must be declared as static
+UVk	7	28	1	Defining type for testMethod methods must be declared as IsTest
+UVl	1	14	1	Non-virtual and non-abstract type cannot be extended: UOwn
+UVl	2	30	1	Non static AuraEnabled methods may not have parameters
+UVl	2	30	1	Non static AuraEnabled methods must be named with a prefix 'get'
+UVl	2	51	1	Duplicate variable: x
+UVl	4	27	1	Only WebService, RemoteAction or Schedulable.execute(SchedulableContext) methods can be marked ReadOnly
+UVl	8	33	1	Duplicate field: g
+Uz00	1	21	1	Invalid type: acme.Nope
+VBa	1	20	1	Class VBa must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+VBb	1	31	1	abstract are by default virtual
+VBc	1	15	1	Class VBc must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+VBc	1	15	1	Top-level type must have public or global visibility
+VBk	1	21	1	Class VBk must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+VBk	1	21	1	static is not allowed on classes
+VBm	1	7	1	Class VBm must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+VBm	1	7	1	Top-level type must have public or global visibility
+VBo	1	26	1	Class VBo must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+VIa	1	35	1	Invalid type: Missing
+VIa1	1	31	1	Invalid type: Missing
+VIa1	1	56	1	Method already defined: a void VIa1.a() from the type VIa1
+VIa1	1	69	1	Invalid type: Missing
+VIa2	1	31	1	Invalid type: acme.Tone
+VIa2	1	58	1	Method already defined: a void VIa2.a() from the type VIa2
+VIa2	1	73	1	Invalid type: acme.Tone
+VIa3	1	24	1	final is not allowed on interfaces
+VIa3	1	37	1	Invalid type: Missing
+VIb	1	46	1	Invalid type: Missing
+VIc	1	15	1	Top-level type must have public or global visibility
+VIc	1	30	1	Invalid type: Missing
+VId	2	38	1	Invalid type: Missing
+VId	3	25	1	static is not allowed on classes
+VId	3	39	1	Invalid type: Missing
+VId	4	49	1	Invalid type: Missing
+VId	5	40	1	Invalid type: Missing
+VIfException	0	0	1	@Override specified for non-overriding method: String VIfException.getTypeName()
+VIfException	1	14	1	Exception class must extend another Exception class: VIfException
+VIg	1	14	1	Only one method per type can be defined with: InvocableMethod
+VIg	1	29	1	Invalid type: Missing
+VIh	1	47	1	Only one method per type can be defined with: HttpGet
+VIh	1	62	1	Invalid type: Missing
+VIi	1	29	1	Invalid type: Missing
+VIi	3	10	1	Method already defined: a void VIi.a(Missing) from the type VIi
+VIi	5	10	1	Method already defined: b void VIi.b(acme.Tone) from the type VIi
+VIi	9	10	1	Method already defined: d void VIi.d(List<Missing>) from the type VIi
+VIj	1	62	1	Invalid type: Missing
+VIk	1	21	1	static is not allowed on classes
+VIk	1	36	1	Invalid type: Missing
+VIm	1	7	1	Top-level type must have public or global visibility
+VIm	1	22	1	Invalid type: Missing
+VIn	1	23	1	Only one method per type can be defined with: TestSetup
+VIn	1	38	1	Invalid type: Missing
+VIo	1	41	1	Invalid type: Missing
+VIp	1	31	1	Duplicate modifier: IsTest
+VIp	1	46	1	Invalid type: Missing
+VIq	1	21	1	Duplicate modifier: public
+VIq	1	36	1	Invalid type: Missing
+VIr	1	13	1	Annotation property, serializable on JsonAccess, unknown value: x
+VIr	1	59	1	Invalid type: Missing
+VNa	1	32	1	Invalid type: acme__Nope__c
+VNb	1	43	1	Invalid type: acme__Nope__c
+VNc	1	15	1	Top-level type must have public or global visibility
+VNc	1	27	1	Invalid type: acme__Nope__c
+VNd	2	35	1	Invalid type: acme__Nope__c
+VNd	3	25	1	static is not allowed on classes
+VNd	3	36	1	Invalid type: acme__Nope__c
+VNd	4	46	1	Invalid type: acme__Nope__c
+VNd	5	37	1	Invalid type: acme__Nope__c
+VNfException	0	0	1	@Override specified for non-overriding method: String VNfException.getTypeName()
+VNfException	1	35	1	Invalid type: acme__Nope__c
+VNg	1	14	1	Only one method per type can be defined with: InvocableMethod
+VNg	1	26	1	Invalid type: acme__Nope__c
+VNh	1	47	1	Only one method per type can be defined with: HttpGet
+VNh	1	59	1	Invalid type: acme__Nope__c
+VNi	1	26	1	Invalid type: acme__Nope__c
+VNi	3	10	1	Method already defined: a void VNi.a(Missing) from the type VNi
+VNi	5	10	1	Method already defined: b void VNi.b(acme.Tone) from the type VNi
+VNi	9	10	1	Method already defined: d void VNi.d(List<Missing>) from the type VNi
+VNj	1	59	1	Invalid type: acme__Nope__c
+VNk	1	21	1	static is not allowed on classes
+VNk	1	33	1	Invalid type: acme__Nope__c
+VNm	1	7	1	Top-level type must have public or global visibility
+VNm	1	19	1	Invalid type: acme__Nope__c
+VNn	1	23	1	Only one method per type can be defined with: TestSetup
+VNn	1	35	1	Invalid type: acme__Nope__c
+VNo	1	38	1	Invalid type: acme__Nope__c
+VNp	1	31	1	Duplicate modifier: IsTest
+VNp	1	43	1	Invalid type: acme__Nope__c
+VNq	1	21	1	Duplicate modifier: public
+VNq	1	33	1	Invalid type: acme__Nope__c
+VNr	1	13	1	Annotation property, serializable on JsonAccess, unknown value: x
+VNr	1	56	1	Invalid type: acme__Nope__c
+VQa	1	32	1	Invalid type: acme.Tone
+VQb	1	43	1	Invalid type: acme.Tone
+VQc	1	15	1	Top-level type must have public or global visibility
+VQc	1	27	1	Invalid type: acme.Tone
+VQd	2	35	1	Invalid type: acme.Tone
+VQd	3	25	1	static is not allowed on classes
+VQd	3	36	1	Invalid type: acme.Tone
+VQd	4	46	1	Invalid type: acme.Tone
+VQd	5	37	1	Invalid type: acme.Tone
+VQfException	0	0	1	@Override specified for non-overriding method: String VQfException.getTypeName()
+VQfException	1	35	1	Invalid type: acme.Tone
+VQg	1	14	1	Only one method per type can be defined with: InvocableMethod
+VQg	1	26	1	Invalid type: acme.Tone
+VQh	1	47	1	Only one method per type can be defined with: HttpGet
+VQh	1	59	1	Invalid type: acme.Tone
+VQi	1	26	1	Invalid type: acme.Tone
+VQi	3	10	1	Method already defined: a void VQi.a(Missing) from the type VQi
+VQi	5	10	1	Method already defined: b void VQi.b(acme.Tone) from the type VQi
+VQi	9	10	1	Method already defined: d void VQi.d(List<Missing>) from the type VQi
+VQj	1	59	1	Invalid type: acme.Tone
+VQk	1	21	1	static is not allowed on classes
+VQk	1	33	1	Invalid type: acme.Tone
+VQm	1	7	1	Top-level type must have public or global visibility
+VQm	1	19	1	Invalid type: acme.Tone
+VQn	1	23	1	Only one method per type can be defined with: TestSetup
+VQn	1	35	1	Invalid type: acme.Tone
+VQo	1	38	1	Invalid type: acme.Tone
+VQp	1	31	1	Duplicate modifier: IsTest
+VQp	1	43	1	Invalid type: acme.Tone
+VQq	1	21	1	Duplicate modifier: public
+VQq	1	33	1	Invalid type: acme.Tone
+VQr	1	13	1	Annotation property, serializable on JsonAccess, unknown value: x
+VQr	1	56	1	Invalid type: acme.Tone
+VUa	1	32	1	Invalid type: Missing
+VUb	1	43	1	Invalid type: Missing
+VUc	1	15	1	Top-level type must have public or global visibility
+VUc	1	27	1	Invalid type: Missing
+VUd	2	35	1	Invalid type: Missing
+VUd	3	25	1	static is not allowed on classes
+VUd	3	36	1	Invalid type: Missing
+VUd	4	46	1	Invalid type: Missing
+VUd	5	37	1	Invalid type: Missing
+VUfException	0	0	1	@Override specified for non-overriding method: String VUfException.getTypeName()
+VUfException	1	35	1	Invalid type: Missing
+VUg	1	14	1	Only one method per type can be defined with: InvocableMethod
+VUg	1	26	1	Invalid type: Missing
+VUh	1	47	1	Only one method per type can be defined with: HttpGet
+VUh	1	59	1	Invalid type: Missing
+VUi	1	26	1	Invalid type: Missing
+VUi	3	10	1	Method already defined: a void VUi.a(Missing) from the type VUi
+VUi	5	10	1	Method already defined: b void VUi.b(acme.Tone) from the type VUi
+VUi	9	10	1	Method already defined: d void VUi.d(List<Missing>) from the type VUi
+VUj	1	59	1	Invalid type: Missing
+VUk	1	21	1	static is not allowed on classes
+VUk	1	33	1	Invalid type: Missing
+VUm	1	7	1	Top-level type must have public or global visibility
+VUm	1	19	1	Invalid type: Missing
+VUn	1	23	1	Only one method per type can be defined with: TestSetup
+VUn	1	35	1	Invalid type: Missing
+VUo	1	38	1	Invalid type: Missing
+VUp	1	31	1	Duplicate modifier: IsTest
+VUp	1	43	1	Invalid type: Missing
+VUq	1	21	1	Duplicate modifier: public
+VUq	1	33	1	Invalid type: Missing
+VUr	1	13	1	Annotation property, serializable on JsonAccess, unknown value: x
+VUr	1	56	1	Invalid type: Missing
+VVa	1	20	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVb	1	31	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVc	1	15	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVc	1	15	1	Top-level type must have public or global visibility
+VVd	2	24	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVd	3	25	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVd	3	25	1	static is not allowed on classes
+VVd	4	35	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVd	5	26	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVfException	0	0	1	@Override specified for non-overriding method: String VVfException.getTypeName()
+VVfException	1	14	1	Exception class must extend another Exception class: VOwn
+VVg	1	14	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVg	1	14	1	Only one method per type can be defined with: InvocableMethod
+VVh	1	47	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVh	1	47	1	Only one method per type can be defined with: HttpGet
+VVi	1	14	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVi	3	10	1	Method already defined: a void VVi.a(Missing) from the type VVi
+VVi	5	10	1	Method already defined: b void VVi.b(acme.Tone) from the type VVi
+VVi	9	10	1	Method already defined: d void VVi.d(List<Missing>) from the type VVi
+VVj	1	47	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVk	1	21	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVk	1	21	1	static is not allowed on classes
+VVm	1	7	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVm	1	7	1	Top-level type must have public or global visibility
+VVn	1	23	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVn	1	23	1	Only one method per type can be defined with: TestSetup
+VVo	1	26	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVp	1	31	1	Duplicate modifier: IsTest
+VVp	1	31	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVq	1	21	1	Duplicate modifier: public
+VVq	1	21	1	Non-virtual and non-abstract type cannot be extended: VOwn
+VVr	1	13	1	Annotation property, serializable on JsonAccess, unknown value: x
+VVr	1	44	1	Non-virtual and non-abstract type cannot be extended: VOwn
+Vz00	1	21	1	Invalid type: acme.Nope
+WIb	0	0	1	@Override specified for non-overriding method: String WIb.BarException.getTypeName()
+WIb	0	0	1	@Override specified for non-overriding method: String WIb.BazException.getTypeName()
+WIb	0	0	1	@Override specified for non-overriding method: String WIb.FooException.getTypeName()
+WIb	1	29	1	Invalid type: Missing
+WIb	2	18	1	Exception class must extend another Exception class: WIb.FooException
+WIb	3	18	1	Exception class must extend another Exception class: WOwn
+WIb	4	39	1	Invalid type: Missing
+WIb	5	18	1	Classes extending Exception must have a name ending in Exception: WIb.Good
+WIb	6	58	1	System exception constructor already defined: void <init>(String)
+WIc	1	29	1	Invalid type: Missing
+WIc	2	42	1	Method already defined: a void WIc.I1.a() from the type WIc.I1
+WIc	3	28	1	final is not allowed on interfaces
+WIc	4	22	1	static is not allowed on interfaces
+WIc	5	51	1	Method already defined: a void WIc.I4.a(Missing) from the type WIc.I4
+WIc	5	73	1	Invalid type: Missing
+WIc	6	33	1	Invalid interface: WOwn
+WIc	7	33	1	Invalid type: Missing
+WIc	7	58	1	Method already defined: a void WIc.I6.a() from the type WIc.I6
+WId	1	29	1	Invalid type: Missing
+WId	2	30	1	Duplicate field: AA
+WId	3	23	1	Duplicate modifier: final
+WId	3	23	1	final is not allowed on enums
+WId	4	17	1	Duplicate modifier: static
+WId	4	17	1	static is not allowed on enums
+WId	6	25	2	Declarations can only have one scope
+WIe	1	29	1	Invalid type: Missing
+WIe	3	18	1	Type name already in use: WIe.I1
+WIe	4	18	1	Type name already in use: WIe
+WIe	5	30	1	Inner types are not allowed to have inner types
+WIe	7	22	1	Type name already in use: WIe.I4
+WIf	1	29	1	Invalid type: Missing
+WIf	2	13	1	Invalid type: Missing
+WIf	5	13	1	Invalid type: Missing
+WIf	7	10	1	Method already defined: c void WIf.c(Missing) from the type WIf
+WIf	8	10	1	Method already defined: c void WIf.c(Missing) from the type WIf
+WIf	10	5	1	Method already defined: <init> void WIf.<init>(Missing) from the type WIf
+WIf	12	10	1	Method already defined: d void WIf.d(Missing) from the type WIf
+WIg	1	29	1	Invalid type: Missing
+WIg	1	51	1	Class WIg.I5 must implement the abstract method: void WAbs.z()
+WIg	2	32	1	Invalid type: WNone
+WIg	3	18	1	Class WIg.I2 must implement the method: void WFace.z()
+WIg	4	32	1	Invalid interface: WOwn
+WIg	5	29	1	Invalid class: WFace
+WIg	7	18	1	Circular definition: WIg.I6
+WIg	8	18	1	Class WIg.I7 must implement the method: void WFace.z()
+WIg	8	39	1	Interface already implemented: WFace
+WIg	9	18	1	Class WIg.I8 must implement the method: System.Iterable<SObject> Database.Batchable<SObject>.start(Database.BatchableContext)
+WIg	9	18	1	Class WIg.I8 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+WIg	9	18	1	Class WIg.I8 must implement the method: void Database.Batchable<SObject>.finish(Database.BatchableContext)
+WIg	9	18	1	Only top-level classes can implement Database.Batchable<SObject>
+WIg	10	18	1	Non-virtual and non-abstract type cannot be extended: WFinal
+WIh	1	29	1	Invalid type: Missing
+WIh	4	30	1	@Override specified for non-overriding method: void WIh.I1.a()
+WIh	5	30	1	Defining type for abstract methods must be declared as abstract
+WIh	9	16	1	Inner types are not allowed to have static blocks
+WUb	0	0	1	@Override specified for non-overriding method: String WUb.BarException.getTypeName()
+WUb	0	0	1	@Override specified for non-overriding method: String WUb.BazException.getTypeName()
+WUb	0	0	1	@Override specified for non-overriding method: String WUb.FooException.getTypeName()
+WUb	1	26	1	Invalid type: Missing
+WUb	2	18	1	Exception class must extend another Exception class: WUb.FooException
+WUb	3	18	1	Exception class must extend another Exception class: WOwn
+WUb	4	39	1	Invalid type: Missing
+WUb	5	18	1	Classes extending Exception must have a name ending in Exception: WUb.Good
+WUb	6	58	1	System exception constructor already defined: void <init>(String)
+WUc	1	26	1	Invalid type: Missing
+WUc	2	42	1	Method already defined: a void WUc.I1.a() from the type WUc.I1
+WUc	3	28	1	final is not allowed on interfaces
+WUc	4	22	1	static is not allowed on interfaces
+WUc	5	51	1	Method already defined: a void WUc.I4.a(Missing) from the type WUc.I4
+WUc	5	73	1	Invalid type: Missing
+WUc	6	33	1	Invalid interface: WOwn
+WUc	7	33	1	Invalid type: Missing
+WUc	7	58	1	Method already defined: a void WUc.I6.a() from the type WUc.I6
+WUd	1	26	1	Invalid type: Missing
+WUd	2	30	1	Duplicate field: AA
+WUd	3	23	1	Duplicate modifier: final
+WUd	3	23	1	final is not allowed on enums
+WUd	4	17	1	Duplicate modifier: static
+WUd	4	17	1	static is not allowed on enums
+WUd	6	25	2	Declarations can only have one scope
+WUe	1	26	1	Invalid type: Missing
+WUe	3	18	1	Type name already in use: WUe.I1
+WUe	4	18	1	Type name already in use: WUe
+WUe	5	30	1	Inner types are not allowed to have inner types
+WUe	7	22	1	Type name already in use: WUe.I4
+WUf	1	26	1	Invalid type: Missing
+WUf	2	13	1	Invalid type: Missing
+WUf	5	13	1	Invalid type: Missing
+WUf	7	10	1	Method already defined: c void WUf.c(Missing) from the type WUf
+WUf	8	10	1	Method already defined: c void WUf.c(Missing) from the type WUf
+WUf	10	5	1	Method already defined: <init> void WUf.<init>(Missing) from the type WUf
+WUf	12	10	1	Method already defined: d void WUf.d(Missing) from the type WUf
+WUg	1	26	1	Invalid type: Missing
+WUg	1	51	1	Class WUg.I5 must implement the abstract method: void WAbs.z()
+WUg	2	32	1	Invalid type: WNone
+WUg	3	18	1	Class WUg.I2 must implement the method: void WFace.z()
+WUg	4	32	1	Invalid interface: WOwn
+WUg	5	29	1	Invalid class: WFace
+WUg	7	18	1	Circular definition: WUg.I6
+WUg	8	18	1	Class WUg.I7 must implement the method: void WFace.z()
+WUg	8	39	1	Interface already implemented: WFace
+WUg	9	18	1	Class WUg.I8 must implement the method: System.Iterable<SObject> Database.Batchable<SObject>.start(Database.BatchableContext)
+WUg	9	18	1	Class WUg.I8 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+WUg	9	18	1	Class WUg.I8 must implement the method: void Database.Batchable<SObject>.finish(Database.BatchableContext)
+WUg	9	18	1	Only top-level classes can implement Database.Batchable<SObject>
+WUg	10	18	1	Non-virtual and non-abstract type cannot be extended: WFinal
+WUh	1	26	1	Invalid type: Missing
+WUh	4	30	1	@Override specified for non-overriding method: void WUh.I1.a()
+WUh	5	30	1	Defining type for abstract methods must be declared as abstract
+WUh	9	16	1	Inner types are not allowed to have static blocks
+WVb	0	0	1	@Override specified for non-overriding method: String WVb.BarException.getTypeName()
+WVb	0	0	1	@Override specified for non-overriding method: String WVb.BazException.getTypeName()
+WVb	0	0	1	@Override specified for non-overriding method: String WVb.FooException.getTypeName()
+WVb	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+WVb	2	18	1	Exception class must extend another Exception class: WVb.FooException
+WVb	3	18	1	Exception class must extend another Exception class: WOwn
+WVb	4	39	1	Invalid type: Missing
+WVb	5	18	1	Classes extending Exception must have a name ending in Exception: WVb.Good
+WVb	6	58	1	System exception constructor already defined: void <init>(String)
+WVc	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+WVc	2	42	1	Method already defined: a void WVc.I1.a() from the type WVc.I1
+WVc	3	28	1	final is not allowed on interfaces
+WVc	4	22	1	static is not allowed on interfaces
+WVc	5	51	1	Method already defined: a void WVc.I4.a(Missing) from the type WVc.I4
+WVc	5	73	1	Invalid type: Missing
+WVc	6	33	1	Invalid interface: WOwn
+WVc	7	33	1	Invalid type: Missing
+WVc	7	58	1	Method already defined: a void WVc.I6.a() from the type WVc.I6
+WVd	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+WVd	2	30	1	Duplicate field: AA
+WVd	3	23	1	Duplicate modifier: final
+WVd	3	23	1	final is not allowed on enums
+WVd	4	17	1	Duplicate modifier: static
+WVd	4	17	1	static is not allowed on enums
+WVd	6	25	2	Declarations can only have one scope
+WVe	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+WVe	3	18	1	Type name already in use: WVe.I1
+WVe	4	18	1	Type name already in use: WVe
+WVe	5	30	1	Inner types are not allowed to have inner types
+WVe	7	22	1	Type name already in use: WVe.I4
+WVf	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+WVf	2	13	1	Invalid type: Missing
+WVf	5	13	1	Invalid type: Missing
+WVf	7	10	1	Method already defined: c void WVf.c(Missing) from the type WVf
+WVf	8	10	1	Method already defined: c void WVf.c(Missing) from the type WVf
+WVf	10	5	1	Method already defined: <init> void WVf.<init>(Missing) from the type WVf
+WVf	12	10	1	Method already defined: d void WVf.d(Missing) from the type WVf
+WVg	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+WVg	1	51	1	Class WVg.I5 must implement the abstract method: void WAbs.z()
+WVg	2	32	1	Invalid type: WNone
+WVg	3	18	1	Class WVg.I2 must implement the method: void WFace.z()
+WVg	4	32	1	Invalid interface: WOwn
+WVg	5	29	1	Invalid class: WFace
+WVg	7	18	1	Circular definition: WVg.I6
+WVg	8	18	1	Class WVg.I7 must implement the method: void WFace.z()
+WVg	8	39	1	Interface already implemented: WFace
+WVg	9	18	1	Class WVg.I8 must implement the method: System.Iterable<SObject> Database.Batchable<SObject>.start(Database.BatchableContext)
+WVg	9	18	1	Class WVg.I8 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+WVg	9	18	1	Class WVg.I8 must implement the method: void Database.Batchable<SObject>.finish(Database.BatchableContext)
+WVg	9	18	1	Only top-level classes can implement Database.Batchable<SObject>
+WVg	10	18	1	Non-virtual and non-abstract type cannot be extended: WFinal
+WVh	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+WVh	4	30	1	@Override specified for non-overriding method: void WVh.I1.a()
+WVh	5	30	1	Defining type for abstract methods must be declared as abstract
+WVh	9	16	1	Inner types are not allowed to have static blocks
+Wa1	1	29	1	Invalid type: WNone
+Wa2	1	39	1	Invalid type: Missing
+Wa3	1	14	1	Circular definition: Wa3
+Wa4	1	42	1	Invalid type: Missing
+Wa4	1	51	1	Class Wa4 must implement the abstract method: void WAbs.z()
+Wa5	1	14	1	Non-virtual and non-abstract type cannot be extended: WOwn
+Wa6	1	29	1	Invalid interface: WOwn
+Wa6	1	35	1	Invalid type: Missing
+Wa7	1	26	1	Invalid class: WFace
+Wa8	1	26	1	Invalid type: Missing
+Wa9	1	14	1	Class Wa9 must implement the method: System.Iterable<SObject> Database.Batchable<SObject>.start(Database.BatchableContext)
+Wa9	1	14	1	Class Wa9 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Wa9	1	14	1	Class Wa9 must implement the method: void Database.Batchable<SObject>.finish(Database.BatchableContext)
+Wa9	1	29	1	Invalid type: Missing
+Wz00	1	21	1	Invalid type: acme.Nope
+Ya00	1	21	1	Invalid type: acme.Nope
+Yb1	2	25	1	Duplicate modifier: final
+Yb1	3	5	1	Invalid type: Missing
+Yb1	4	67	1	Method does not exist or incorrect signature: void nope() from the type Yb1
+Yb1	5	70	1	Invalid type: acme.Tone
+Yb1	5	75	1	Method does not exist or incorrect signature: void nope() from the type Yb1
+Yb1	6	55	1	Method does not exist or incorrect signature: void nope() from the type Yb1
+Yb2	1	22	1	Class Yb2 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Yb2	2	25	1	Duplicate modifier: final
+Yb3	1	31	1	abstract are by default virtual
+Yb3	2	25	1	Duplicate modifier: final
+Yb4	1	20	1	Class Yb4 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Yb4	2	25	1	Duplicate modifier: final
+Yb5	1	14	1	Class Yb5 must implement the method: void Database.Batchable<SObject>.execute(Database.BatchableContext, List<SObject>)
+Yb5	2	25	1	Duplicate modifier: final
+Ye00	1	14	1	Class Ye00 must implement the method: void System.Schedulable.execute(System.SchedulableContext)
+Ye00	1	43	1	Invalid type: Missing
+Ye01	1	14	1	Class Ye01 must implement the method: void System.Queueable.execute(System.QueueableContext)
+Ye01	1	41	1	Invalid type: Missing
+Ye02	1	14	1	Class Ye02 must implement the method: System.Iterator<Integer> System.Iterable<Integer>.iterator()
+Ye02	1	49	1	Invalid type: Missing
+Ye03	1	14	1	Class Ye03 must implement the method: Boolean System.Iterator<Integer>.hasNext()
+Ye03	1	14	1	Class Ye03 must implement the method: Integer System.Iterator<Integer>.next()
+Ye03	1	49	1	Invalid type: Missing
+Ye04	1	14	1	Class Ye04 must implement the method: Object System.Callable.call(String, Map<String,Object>)
+Ye04	1	40	1	Invalid type: Missing
+Ye05	1	14	1	Class Ye05 must implement the method: Integer System.Comparator<Integer>.compare(Integer, Integer)
+Ye05	1	51	1	Invalid type: Missing
+Ye06	1	49	1	Invalid type: Missing
+Ye07	1	55	1	Invalid type: Missing
+Ye08	1	14	1	Class Ye08 must implement the method: Integer System.Comparable.compareTo(Object)
+Ye08	1	42	1	Invalid type: Missing
+Ye09	1	14	1	Class Ye09 must implement the method: Integer System.Comparable.compareTo(Object)
+Ye09	1	49	1	Invalid type: Missing
+Ye10	1	14	1	Class Ye10 must implement the method: Messaging.InboundEmailResult Messaging.InboundEmailHandler.handleInboundEmail(Messaging.InboundEmail, Messaging.InboundEnvelope)
+Ye10	1	61	1	Invalid type: Missing
+Ye11	1	14	1	Class Ye11 must implement the method: System.Iterable<Integer> Database.Batchable<Integer>.start(Database.BatchableContext)
+Ye11	1	14	1	Class Ye11 must implement the method: void Database.Batchable<Integer>.execute(Database.BatchableContext, List<Integer>)
+Ye11	1	14	1	Class Ye11 must implement the method: void Database.Batchable<Integer>.finish(Database.BatchableContext)
+Ye11	1	59	1	Invalid type: Missing
+Ye12	1	30	1	Invalid type: Missing
+Ye12	1	49	1	Invalid type: Missing
+Ye13	1	14	1	Class Ye13 must implement the method: void YFace.z()
+Ye13	1	37	1	Invalid type: Missing
+Yg00	1	27	1	Invalid type: Missing
+Yg00	2	18	1	Class Yg00.I1 must implement the method: void System.Schedulable.execute(System.SchedulableContext)
+Yg01	1	27	1	Invalid type: Missing
+Yg01	2	18	1	Class Yg01.I1 must implement the method: void System.Queueable.execute(System.QueueableContext)
+Yg02	1	27	1	Invalid type: Missing
+Yg02	2	18	1	Class Yg02.I1 must implement the method: System.Iterator<Integer> System.Iterable<Integer>.iterator()
+Yg03	1	27	1	Invalid type: Missing
+Yg03	2	18	1	Class Yg03.I1 must implement the method: Boolean System.Iterator<Integer>.hasNext()
+Yg03	2	18	1	Class Yg03.I1 must implement the method: Integer System.Iterator<Integer>.next()
+Yg04	1	27	1	Invalid type: Missing
+Yg04	2	18	1	Class Yg04.I1 must implement the method: Object System.Callable.call(String, Map<String,Object>)
+Yg05	1	27	1	Invalid type: Missing
+Yg05	2	18	1	Class Yg05.I1 must implement the method: Integer System.Comparator<Integer>.compare(Integer, Integer)
+Yg06	1	27	1	Invalid type: Missing
+Yg07	1	27	1	Invalid type: Missing
+Yg08	1	27	1	Invalid type: Missing
+Yg08	2	18	1	Class Yg08.I1 must implement the method: Integer System.Comparable.compareTo(Object)
+Yg09	1	27	1	Invalid type: Missing
+Yg09	2	18	1	Class Yg09.I1 must implement the method: Integer System.Comparable.compareTo(Object)
+Yg10	1	27	1	Invalid type: Missing
+Yg10	2	18	1	Class Yg10.I1 must implement the method: Messaging.InboundEmailResult Messaging.InboundEmailHandler.handleInboundEmail(Messaging.InboundEmail, Messaging.InboundEnvelope)
+Yg10	2	18	1	Only top-level classes can implement Messaging.InboundEmailHandler
+Yg11	1	27	1	Invalid type: Missing
+Yg11	2	18	1	Class Yg11.I1 must implement the method: System.Iterable<Integer> Database.Batchable<Integer>.start(Database.BatchableContext)
+Yg11	2	18	1	Class Yg11.I1 must implement the method: void Database.Batchable<Integer>.execute(Database.BatchableContext, List<Integer>)
+Yg11	2	18	1	Class Yg11.I1 must implement the method: void Database.Batchable<Integer>.finish(Database.BatchableContext)
+Yg11	2	18	1	Only top-level classes can implement Database.Batchable<Integer>
+Yg12	1	27	1	Invalid type: Missing
+Yg12	2	32	1	Invalid type: Missing
+Yg13	1	27	1	Invalid type: Missing
+Yg13	2	18	1	Class Yg13.I1 must implement the method: void YFace.z()
+Yh1	1	51	1	Invalid type: Missing
+Yh2	1	49	1	Invalid type: Missing
+Yh2	1	51	1	Class Yh2 must implement the abstract method: void YAbs.z()
+Yi1	1	58	1	Invalid type: Missing
+Yi2	1	59	1	Invalid type: Missing
+Yi3	1	60	1	Invalid type: Missing
+Yi4	1	55	1	Invalid type: Missing
+Yj1	1	40	1	Invalid type: Missing
+Yj2	1	40	1	Test class cannot be annotated with @isTest(SeeAllData=true)
+Yj2	1	52	1	Invalid type: Missing
+Yj4	1	34	1	Invalid type: Missing
+Yj5	1	39	1	Invalid type: Missing
+Yj6	1	27	1	AuraEnabled is not allowed on classes
+Yj6	1	39	1	Invalid type: Missing
+Yk1	1	26	1	Invalid type: Missing
+Yk1	1	49	1	Circular definition: Yk1.I2
+Yk1	1	80	1	Circular definition: Yk1.I1
+Yk2	1	26	1	Invalid type: Missing
+Yk2	1	69	1	Method already defined: a void Yk2.a(List<Missing>) from the type Yk2
+Yk2	1	115	1	Method already defined: b void Yk2.b(Integer) from the type Yk2
+Yk2	1	140	1	Invalid type: Missing
+ZUa	1	26	1	Invalid type: Missing
+ZUa	2	28	1	Declarations can only have one scope
+ZUa	2	28	1	Invalid type: Missing
+ZUa	3	39	1	Duplicate modifier: TestVisible
+ZUa	3	39	1	Invalid type: Missing
+ZUa	4	29	1	Invalid type: Missing
+ZUa	5	21	1	Invalid type: Missing
+ZUa	6	29	1	Invalid type: Missing
+ZUa	7	22	1	Invalid type: Missing
+ZUa	8	35	1	Invalid type: Missing
+ZUa	9	55	1	Invalid type: Missing
+ZUa	10	19	1	Invalid type: Missing
+ZUa	11	28	1	Invalid type: Missing
+ZUa	12	31	1	Invalid type: Missing
+ZUa	13	44	1	Invalid type: Missing
+ZUa	14	31	1	Invalid type: Missing
+ZUa	15	36	1	Invalid type: Missing
+ZUa	16	20	1	Invalid type: Missing
+ZUa	17	20	1	Invalid type: Missing
+ZUc	1	35	1	Invalid type: Missing
+ZUc	2	28	1	Test methods must have no arguments
+ZUc	3	25	1	Test methods must have no arguments
+ZUc	5	18	1	IsTest methods must be declared as static
+ZUc	6	21	1	testMethod methods must be declared as static
+ZUd	1	35	1	Invalid type: Missing
+ZUd	2	21	1	TestSetup methods must be declared as static
+ZUe	1	35	1	Invalid type: Missing
+ZUe	2	31	1	Test setup method must return void
+ZUf	1	26	1	Invalid type: Missing
+ZUf	3	13	1	No such property, nosuch, defined on this annotation: Future
+ZUf	4	25	1	Future methods must be declared as static
+ZUf	5	35	1	Future methods do not support return type of Integer
+ZUf	6	32	1	Future methods do not support parameter type of Account
+ZUf	7	32	1	Future methods do not support parameter type of List<Account>
+ZUf	7	32	1	Future methods do not support parameter type of VRest
+ZUf	8	25	1	Future methods do not support parameter type of Account
+ZUf	8	25	1	Future methods must be declared as static
+ZUf	9	29	1	Future methods do not support parameter type of Object
+ZUf	9	29	1	Future methods do not support return type of Integer
+ZUf	9	29	1	Future methods must be declared as static
+ZUg	1	26	1	Invalid type: Missing
+ZUg	2	42	1	webService methods do not support return type of Map<String,String>
+ZUg	3	21	1	webService methods must be declared as static
+ZUg	4	28	1	webService methods do not support parameter type of Map<String,String>
+ZUg	4	28	1	webService methods do not support parameter type of Object
+ZUg	5	30	1	webService methods do not support return type of Object
+ZUg	6	35	1	webService fields do not support type of Map<String,String>
+ZUh	1	26	1	Invalid type: Missing
+ZUh	2	28	1	Defining type for webService methods must be declared as global
+ZUh	3	21	1	Defining type for webService methods must be declared as global
+ZUh	3	21	1	webService methods must be declared as static
+ZUh	4	24	1	Defining type for webService fields must be declared as global
+ZUh	5	30	1	Defining type for webService methods must be declared as global
+ZUh	5	30	1	webService methods do not support return type of Object
+ZUi	1	14	1	Web Service does not support two web service methods with the same name: void ZUi.w(Integer)
+ZUi	1	14	1	Web Service does not support two web service methods with the same name: void ZUi.w(String)
+ZUi	1	26	1	Invalid type: Missing
+ZUj	1	26	1	Invalid type: Missing
+ZUj	2	32	1	static methods cannot be virtual
+ZUj	3	33	1	static methods cannot be override
+ZUj	4	33	1	Defining type for global methods must be declared as global
+ZUj	5	27	1	Defining type for HttpPost methods must be declared as RestResource
+ZUj	5	27	1	HttpPost methods must be declared as global
+ZUj	6	28	1	Defining type for TestSetup methods must be declared as IsTest
+ZUj	7	25	1	Defining type for IsTest methods must be declared as IsTest
+ZUj	8	28	1	Defining type for testMethod methods must be declared as IsTest
+ZUj	9	17	1	Defining type for global methods must be declared as global
+ZUk	1	26	1	Invalid type: Missing
+ZUk	2	31	1	Duplicate variable: x
+ZUk	3	30	1	Duplicate variable: X
+ZUk	3	40	1	Duplicate variable: x
+ZUk	4	28	1	Duplicate variable: y
+ZUk	5	13	1	Invalid type: Missing
+ZUk	5	34	1	Duplicate variable: x
+ZUk	6	31	1	Duplicate variable: x
+ZUl	1	26	1	Invalid type: Missing
+ZUl	3	26	1	Duplicate field: a
+ZUl	4	36	1	Duplicate field: c
+ZUl	5	42	1	Duplicate modifier: private
+ZUl	5	45	1	Duplicate modifier: private
+ZUl	6	16	1	Duplicate field: f
+ZUm	1	59	1	Invalid type: Missing
+ZUm	2	26	1	HttpGet methods must be declared as static
+ZUm	3	27	1	HttpPost methods must be declared as global
+ZUm	4	33	1	HttpPut methods do not support parameter type of Object
+ZUm	5	36	1	HttpDelete methods do not support parameters
+ZUm	6	37	1	HttpPatch methods do not support return type of Object
+ZVa	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVa	2	28	1	Declarations can only have one scope
+ZVa	2	28	1	Invalid type: Missing
+ZVa	3	39	1	Duplicate modifier: TestVisible
+ZVa	3	39	1	Invalid type: Missing
+ZVa	4	29	1	Invalid type: Missing
+ZVa	5	21	1	Invalid type: Missing
+ZVa	6	29	1	Invalid type: Missing
+ZVa	7	22	1	Invalid type: Missing
+ZVa	8	35	1	Invalid type: Missing
+ZVa	9	55	1	Invalid type: Missing
+ZVa	10	19	1	Invalid type: Missing
+ZVa	11	28	1	Invalid type: Missing
+ZVa	12	31	1	Invalid type: Missing
+ZVa	13	44	1	Invalid type: Missing
+ZVa	14	31	1	Invalid type: Missing
+ZVa	15	36	1	Invalid type: Missing
+ZVa	16	20	1	Invalid type: Missing
+ZVa	17	20	1	Invalid type: Missing
+ZVc	1	23	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVc	2	28	1	Test methods must have no arguments
+ZVc	3	25	1	Test methods must have no arguments
+ZVc	5	18	1	IsTest methods must be declared as static
+ZVc	6	21	1	testMethod methods must be declared as static
+ZVd	1	23	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVd	2	21	1	TestSetup methods must be declared as static
+ZVe	1	23	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVe	2	31	1	Test setup method must return void
+ZVf	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVf	3	13	1	No such property, nosuch, defined on this annotation: Future
+ZVf	4	25	1	Future methods must be declared as static
+ZVf	5	35	1	Future methods do not support return type of Integer
+ZVf	6	32	1	Future methods do not support parameter type of Account
+ZVf	7	32	1	Future methods do not support parameter type of List<Account>
+ZVf	7	32	1	Future methods do not support parameter type of VRest
+ZVf	8	25	1	Future methods do not support parameter type of Account
+ZVf	8	25	1	Future methods must be declared as static
+ZVf	9	29	1	Future methods do not support parameter type of Object
+ZVf	9	29	1	Future methods do not support return type of Integer
+ZVf	9	29	1	Future methods must be declared as static
+ZVg	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVg	2	42	1	webService methods do not support return type of Map<String,String>
+ZVg	3	21	1	webService methods must be declared as static
+ZVg	4	28	1	webService methods do not support parameter type of Map<String,String>
+ZVg	4	28	1	webService methods do not support parameter type of Object
+ZVg	5	30	1	webService methods do not support return type of Object
+ZVg	6	35	1	webService fields do not support type of Map<String,String>
+ZVh	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVh	2	28	1	Defining type for webService methods must be declared as global
+ZVh	3	21	1	Defining type for webService methods must be declared as global
+ZVh	3	21	1	webService methods must be declared as static
+ZVh	4	24	1	Defining type for webService fields must be declared as global
+ZVh	5	30	1	Defining type for webService methods must be declared as global
+ZVh	5	30	1	webService methods do not support return type of Object
+ZVi	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVi	1	14	1	Web Service does not support two web service methods with the same name: void ZVi.w(Integer)
+ZVi	1	14	1	Web Service does not support two web service methods with the same name: void ZVi.w(String)
+ZVj	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVj	2	32	1	static methods cannot be virtual
+ZVj	3	33	1	static methods cannot be override
+ZVj	4	33	1	Defining type for global methods must be declared as global
+ZVj	5	27	1	Defining type for HttpPost methods must be declared as RestResource
+ZVj	5	27	1	HttpPost methods must be declared as global
+ZVj	6	28	1	Defining type for TestSetup methods must be declared as IsTest
+ZVj	7	25	1	Defining type for IsTest methods must be declared as IsTest
+ZVj	8	28	1	Defining type for testMethod methods must be declared as IsTest
+ZVj	9	17	1	Defining type for global methods must be declared as global
+ZVk	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVk	2	31	1	Duplicate variable: x
+ZVk	3	30	1	Duplicate variable: X
+ZVk	3	40	1	Duplicate variable: x
+ZVk	4	28	1	Duplicate variable: y
+ZVk	5	13	1	Invalid type: Missing
+ZVk	5	34	1	Duplicate variable: x
+ZVk	6	31	1	Duplicate variable: x
+ZVl	1	14	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVl	3	26	1	Duplicate field: a
+ZVl	4	36	1	Duplicate field: c
+ZVl	5	42	1	Duplicate modifier: private
+ZVl	5	45	1	Duplicate modifier: private
+ZVl	6	16	1	Duplicate field: f
+ZVm	1	47	1	Non-virtual and non-abstract type cannot be extended: VRest
+ZVm	2	26	1	HttpGet methods must be declared as static
+ZVm	3	27	1	HttpPost methods must be declared as global
+ZVm	4	33	1	HttpPut methods do not support parameter type of Object
+ZVm	5	36	1	HttpDelete methods do not support parameters
+ZVm	6	37	1	HttpPatch methods do not support return type of Object
+Za00	1	21	1	Invalid type: acme.Nope

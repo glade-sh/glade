@@ -547,6 +547,17 @@ func loadProjectWithControllerCompilation(p project.Project, bestEffort, validat
 			declared.sortAndBuildLookups()
 			siblingExpressionIndex = &declared
 		}
+		var objects []string
+		objectsLoaded := false
+		objectNames := func() (_ []string, err error) {
+			if !objectsLoaded {
+				if objects, err = cache.objectNames(p); err != nil {
+					return nil, err
+				}
+				objectsLoaded = true
+			}
+			return objects, nil
+		}
 		for _, path := range append(append([]string(nil), p.VisualforcePageFiles...), p.VisualforceComponentFiles...) {
 			if strings.HasSuffix(strings.ToLower(path), ".page-meta.xml") {
 				continue
@@ -587,7 +598,7 @@ func loadProjectWithControllerCompilation(p project.Project, bestEffort, validat
 				return Index{}, err
 			}
 			if root := visualforceControllerRoot(tree); validateExpressions && hasVisualforceControllerCompilationContext(p, path) && root != nil {
-				if err := validateStandardControllerObject(root, p); err != nil {
+				if err := validateStandardControllerObject(root, p, objectNames); err != nil {
 					return Index{}, err
 				}
 			}

@@ -2808,10 +2808,6 @@
    "durationMillis": 210
   },
   {
-   "name": "TestDeclarationContractIgnoresAnnotationArgumentsWhenTrackingStaticFinalInitialization",
-   "durationMillis": 20
-  },
-  {
    "name": "TestDeclarationContractIllegalClassModifiers",
    "durationMillis": 50
   },
@@ -2850,22 +2846,6 @@
   {
    "name": "TestDeclarationContractRejectsStaticAndFinalFieldMisuse",
    "durationMillis": 70
-  },
-  {
-   "name": "TestDeclarationContractRejectsStaticFinalAssignmentBeforeDeclarationInitialization",
-   "durationMillis": 80
-  },
-  {
-   "name": "TestDeclarationContractRejectsStaticFinalReassignmentAfterDeclarationInitialization",
-   "durationMillis": 90
-  },
-  {
-   "name": "TestDeclarationContractRejectsStaticFinalReassignmentAfterLaterInnerLocalShadow",
-   "durationMillis": 20
-  },
-  {
-   "name": "TestDeclarationContractRejectsStaticFinalReassignmentInSecondStaticInitializer",
-   "durationMillis": 40
   },
   {
    "name": "TestDeclarationContractTopLevelVisibility",
@@ -3148,14 +3128,6 @@
    "durationMillis": 80
   },
   {
-   "name": "TestIncrementUncapturedReceiversKeepCanonicalDiagnostics",
-   "durationMillis": 180
-  },
-  {
-   "name": "TestIncrementUncapturedShapesKeepCanonicalTwins",
-   "durationMillis": 1270
-  },
-  {
    "name": "TestIncrementValueRoutesNativeSema",
    "durationMillis": 6340
   },
@@ -3244,7 +3216,7 @@
    "durationMillis": 20
   },
   {
-   "name": "TestInheritanceContractsRequireAbstractImplementationOverrideFromAPIVersion62",
+   "name": "TestInheritanceContractsRequireAbstractImplementationOverride",
    "durationMillis": 100
   },
   {
@@ -5097,10 +5069,6 @@
   },
   {
    "name": "TestStaticFinalFieldDeclarationInitializerExcludesAnnotationArguments",
-   "durationMillis": 0
-  },
-  {
-   "name": "TestStaticFinalFieldsInitializedElsewhereUsesParserBodyRange",
    "durationMillis": 0
   },
   {

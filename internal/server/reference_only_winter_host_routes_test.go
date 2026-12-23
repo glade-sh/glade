@@ -15,9 +15,9 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// Local VF and LWC host routes exercise the named Apex observations in
-// reference_only_surfaces/org.tsv:79, :89 and :99. Salesforce VF/LWC hosts
-// were not captured by those rows.
+// Local VF and LWC host routes answer as code that runs with sharing does
+// (reference_only_sharing/org.tsv). Salesforce VF and LWC hosts have no capture,
+// so a controller that declares no sharing keeps this answer at API 62 as well.
 func TestReferenceOnlyWinterHostRoutes(t *testing.T) {
 	const controller = `public class WinterReferenceHost {
  @AuraEnabled(cacheable=true) public static String run() {

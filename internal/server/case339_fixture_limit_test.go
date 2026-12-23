@@ -10,8 +10,11 @@ import (
 func TestCase339FixtureRequestSizeBound(t *testing.T) {
 	org := testOrg()
 	s := New(&org)
-	body := `{"padding":"` + strings.Repeat("a", maxLocalRequestBodyBytes+1) + `"}`
-	for _, path := range []string{"/glade/fixture", "/glade/reset"} {
+	for path, limit := range map[string]int{
+		"/glade/fixture": maxFixtureRequestBodyBytes,
+		"/glade/reset":   maxLocalRequestBodyBytes,
+	} {
+		body := `{"padding":"` + strings.Repeat("a", limit+1) + `"}`
 		for _, unknownLength := range []bool{false, true} {
 			req := httptest.NewRequest(http.MethodPost, serverTestDataPath+path, strings.NewReader(body))
 			if unknownLength {
@@ -19,8 +22,8 @@ func TestCase339FixtureRequestSizeBound(t *testing.T) {
 			}
 			rec := httptest.NewRecorder()
 			s.ServeHTTP(rec, req)
-			if rec.Code != http.StatusRequestEntityTooLarge {
-				t.Errorf("%s unknown length %t: status %d, want 413", path, unknownLength, rec.Code)
+			if rec.Code != http.StatusRequestEntityTooLarge || !strings.Contains(rec.Body.String(), "request body too large") {
+				t.Errorf("%s unknown length %t: got %d %s, want 413", path, unknownLength, rec.Code, rec.Body)
 			}
 		}
 	}

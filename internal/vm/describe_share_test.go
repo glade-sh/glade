@@ -103,7 +103,8 @@ func describeShareFieldMapOf(t *testing.T, machine *VM, objectName string) Value
 	if fields.Kind != ValueObject {
 		t.Fatalf("%s describe has no fields wrapper", objectName)
 	}
-	return fields.Fields["map"]
+	// As every reader of a collection does; the map may not be built yet.
+	return fields.Fields["map"].currentMapKeySet()
 }
 
 func mapIdentity(value Value) uintptr {

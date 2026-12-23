@@ -1,0 +1,12 @@
+capture: business_hours_writes (r4-bh, r5-bh, r6-bh, r7-bh, r8-bh, r9-bh, r11-bh; capture-v7, sf 2.162.7, 2026-12-23)
+orgs: a fresh plain Developer scratch org for each request, and a second one for the repeat; all deleted. Id, api, route, compiled, success and outcome agree in both orgs of a request.
+apis: 50.0 62.0 67.0 68.0; R6Ups 50.0 to 62.0; r9-bh repeats the istest cases R4*, R5* and R8* at 51.0-61.0 and 63.0-66.0, so these have every API from 50.0 to 68.0; r11-bh is R10* and anon_ids_*, each at every API from 50.0 to 68.0
+users: Self is the scratch administrator without runAs; Adm, Std and Min are new users (System Administrator, Standard User, Minimum Access - Salesforce) inside runAs.
+R4Ura*, anon_access: UserRecordAccess on the default hours. The digits are HasReadAccess, HasEditAccess, HasDeleteAccess, HasTransferAccess, HasAllAccess; then MaxAccessLevel. inline is a static query, system and user name the access level, two selects two fields; inside and outside the runAs block.
+R7U*: the same on hours deployed with BusinessHours.settings, default and not default.
+R4Upd*, R4Del*, R5W*, anon_writes, anon_removes, anon_all: writes with a generic SObject operand. In R4Upd and anon_writes the probe appends the name that the record has after a call that returned a row (Default: unchanged).
+R6Ups: upsert as user by the administrator; the exception type changes at 58.0.
+R8M*: lists of an account, the hours and an account; new hours; the numbers are the DML statements and rows charged.
+R10Del*, anon_ids_removes: delete by a single Id and by a list of Ids. R10UndIds*, R10UndObj*, anon_ids_restore*: undelete by Id, Ids, a generic SObject and a list. R10DelMix, R10UndMix: an account and the hours.
+R4StatSelf, R5S*, R10S*, anon_static: typed operands; compiled=false. Their sources are in static/, apart from the project, because a class that does not compile stops the others.
+residue: each istest row rolls back; the anonymous rows left no record.

@@ -1,0 +1,14 @@
+# Saved letterhead and scan-summary parent validation
+
+The observer and lookup helper ran at matching source APIs in a plain
+Developer scratch org. The lookup log records a field-integrity failure for
+a letterhead without content. The independent `letterheads` controls in
+`lookup_shape/historical-rules-controls.tsv` at revision `99d96d13d0` accept
+a header or footer and reject a record with neither.
+
+The saved metric construction leaves FeatureType unset. The scan summary
+then has no OrgMetricId. Both inserts report insufficient access on the
+cross-reference. The explicit related-record acceptance fixture is
+`../../nulls_order_org_metric/org.tsv`.
+
+This table preserves the selected traces from lookup-parent-validation at 1ef0e9d3b1.

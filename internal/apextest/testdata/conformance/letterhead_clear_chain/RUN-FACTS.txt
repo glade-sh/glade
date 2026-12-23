@@ -1,0 +1,32 @@
+Native Salesforce saved @IsTest results for clear() and clone chains of
+loaded-default letterheads. Route: istest. APIs: 62.0, 67.0 and 68.0.
+Capture: 2026-12-19T03:15Z, Developer edition scratch org, rename mode (each
+class ran as a per-version copy). The org was deleted after the run.
+
+Each probe is a complete @IsTest class in classes/; cases.tsv maps each case
+to its class. Every method builds EnhancedLetterhead with
+newSObject(null, true), gives it a Name and a header, and then copies,
+clears and inserts it as its name says. Each method asserts the value the
+Glade branch returned when the probe was written. The outcome column lists
+each method's result.
+
+"Pass" means Salesforce returned the asserted value.
+"Fail Internal Salesforce Error ..." is an uncatchable platform fault: the
+scalar Database.insert(item, false) route reports (1133912313) and the
+default-mode list insert statement reports (1709832719).
+"Fail System.UnexpectedException: Salesforce System Error ..." is an
+uncatchable fault that keeps its exception type.
+"Fail System.AssertException ... Actual: X" means the insert returned X.
+Incident numbers differ per run.
+
+rvchain: clearedOriginal (clear() on the loaded record itself) faults;
+cloneOfCleared (a shallow clone of a cleared copy, not cleared again)
+raises System.UnexpectedException (-1187295299); deepOfShallow,
+listDeepClone and shallowOfDeep (a deep copy anywhere in the chain before
+clear()) return FIELD_INTEGRITY_EXCEPTION.
+rvrows: lists with one empty loaded row and cleared copies, and lists of
+2 and 3 cleared copies, fault with (1709832719).
+rvnull: an explicit null header, a header set then nulled, and a typed null
+footer keep the cleared-copy fault.
+rvwith and rvwithout: with sharing and without sharing classes give the same
+faults on both routes.

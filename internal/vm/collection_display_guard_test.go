@@ -5,9 +5,8 @@ import (
 	"testing"
 )
 
-// Crash guard only, native behavior uncaptured. These tests assert the Glade
-// guard error, never a Salesforce answer: a self-referencing Map, List or Set
-// must fail toString and string concatenation instead of overflowing the stack.
+// Object.toString outside a VM has no display state, so a self-referencing
+// collection fails there instead of overflowing the stack.
 func selfReferencingCollections() map[string]Value {
 	selfMap := Map()
 	selfMap.Map["self"] = selfMap
@@ -38,56 +37,41 @@ func TestCollectionDisplayGuardToString(t *testing.T) {
 	}
 }
 
-func TestCollectionDisplayGuardConcatenation(t *testing.T) {
+// NATIVE a collection inside itself class-object-display/org.tsv UwCat selfL, selfM
+func TestSelfReferencingCollectionConcatenation(t *testing.T) {
+	want := map[string]string{
+		"Map":  "text {self=(already output)}",
+		"List": "text ((already output))",
+		"Set":  "text {(already output)}",
+	}
 	for name, value := range selfReferencingCollections() {
 		t.Run(name, func(t *testing.T) {
-			machine := New(nil)
-			_, err := machine.evalBinary("+", String("text "), value, &Result{})
-			assertRecursiveCollectionDisplayError(t, err)
+			got, err := New(nil).evalBinary("+", String("text "), value, &Result{})
+			if err != nil || got.Text != want[name] {
+				t.Fatalf("got %q, %v; want %q", got.Text, err, want[name])
+			}
 		})
 	}
 }
 
-// Control: nested and shared collections that do not contain themselves keep
-// the text of the unguarded renderers.
-func TestCollectionDisplayGuardLeavesNestedCollectionsUnchanged(t *testing.T) {
-	machine := New(nil)
+// Control: nested collections print in full; one printed before does not.
+func TestNestedCollectionDisplay(t *testing.T) {
 	inner := List(Int(1), String("a"))
-	innerMap := Map()
-	innerMap.Map["k"] = Int(1)
-	outerMap := Map()
-	outerMap.Map["inner"] = innerMap
-	outerMap.Map["list"] = inner
-	for name, value := range map[string]Value{
-		"nested-list":  List(inner, Int(2)),
-		"shared-list":  List(inner, inner),
-		"nested-map":   outerMap,
-		"nested-set":   Set(Int(3)),
-		"scalar-list":  List(Int(1), Int(2)),
-		"empty-nested": List(List(), Int(2)),
+	outer := Map()
+	outer.Map["inner"] = List(Int(1))
+	for name, test := range map[string]struct {
+		value Value
+		want  string
+	}{
+		"nested-list":  {List(inner, Int(2)), "((1, a), 2)"},
+		"shared-list":  {List(inner, inner), "((1, a), (already output))"},
+		"nested-map":   {outer, "{inner=(1)}"},
+		"empty-nested": {List(List(), List(), Int(2)), "((), (), 2)"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if collectionDisplayRecurses(value) {
-				t.Fatal("a collection that does not contain itself was reported as recursive")
-			}
-			got, handled, err := callObjectMember(value, "toString", nil)
-			if err != nil || !handled || got.Text != apexCollectionString(value) {
-				t.Fatalf("toString=%q handled=%v err=%v; want %q", got.Text, handled, err, apexCollectionString(value))
-			}
-			want := ""
-			var wantErr error
-			switch value.Kind {
-			case ValueList:
-				want, wantErr = machine.displayList(value.List, &Result{})
-			case ValueSet:
-				want, wantErr = machine.displaySet(value.Set, &Result{})
-			}
-			if wantErr != nil {
-				t.Fatal(wantErr)
-			}
-			text, err := machine.displayString(value, &Result{})
-			if err != nil || (value.Kind != ValueMap && text != want) {
-				t.Fatalf("display=%q err=%v; want %q", text, err, want)
+			got, err := New(nil).displayString(test.value, &Result{})
+			if err != nil || got != test.want {
+				t.Fatalf("got %q, %v; want %q", got, err, test.want)
 			}
 		})
 	}

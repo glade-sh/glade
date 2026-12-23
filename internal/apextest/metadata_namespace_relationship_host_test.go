@@ -71,6 +71,25 @@ func TestMetadataNamespaceRelationshipHostRoutes(t *testing.T) {
 			users := org.Objects["User"]
 			users.Records[userID] = storage.Record{ID: userID, Object: "User", Fields: map[string]storage.Value{"IsActive": storage.BooleanValue(true)}}
 			org.Objects["User"] = users
+			// The native capture assigned the project's permission set to the
+			// running user: userID for Visualforce, the default user for the
+			// Lightning routes. Without it API 67.0 hides the metadata records
+			// (metadata_relationship_grant/org.tsv).
+			storage.EnsureStandardObject(&org, "PermissionSetAssignment")
+			assignments := org.Objects["PermissionSetAssignment"]
+			granted := false
+			for id, set := range org.Objects["PermissionSet"].Records {
+				if set.Fields["Name"].String == "MeadowAccess" {
+					for assignmentID, assignee := range map[storage.ID]storage.ID{"0Pa000000000091": userID, "0Pa000000000092": storage.DefaultUserID} {
+						assignments.PutRecord(assignmentID, storage.Record{ID: assignmentID, Object: "PermissionSetAssignment", Fields: map[string]storage.Value{"AssigneeId": storage.IDValue(assignee), "PermissionSetId": storage.IDValue(id)}})
+					}
+					granted = true
+				}
+			}
+			if !granted {
+				t.Fatal("no permission set MeadowAccess")
+			}
+			org.Objects["PermissionSetAssignment"] = assignments
 			handler := server.NewWithSource(&org, source)
 			handler.VisualforceHTMLUserID = userID
 			handler.SetProjectIndex(index)

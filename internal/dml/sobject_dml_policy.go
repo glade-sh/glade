@@ -20,6 +20,8 @@ func (e *Engine) afterInsertSObject(objectName string, record storage.Record) er
 	case "User":
 		e.afterInsertUser(record)
 		e.afterInsertPortalUser(record)
+	case "AccountPartner":
+		return e.insertReversePartner(record)
 	case "PermissionSetGroup":
 		return e.afterInsertPermissionSetGroup(record)
 	case "PermissionSetGroupComponent":

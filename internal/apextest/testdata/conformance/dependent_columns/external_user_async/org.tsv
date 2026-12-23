@@ -1,0 +1,12 @@
+class	line	column	problem
+ExternalUserAccessProbe62	4	33	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe62	5	33	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe62	6	33	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe62	7	40	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe62Test	4	33	"Dependent class is invalid and needs recompilation:\n Class ExternalUserAccessProbe62 : Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe67	4	33	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe67	5	33	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe67	6	33	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe67	7	40	"Method not added until version 54.0: createExternalUserAsync"
+ExternalUserAccessProbe67Test	4	33	"Dependent class is invalid and needs recompilation:\n Class ExternalUserAccessProbe67 : Method not added until version 54.0: createExternalUserAsync"
+VersionProbed5f5aa17222e	4	33	"Dependent class is invalid and needs recompilation:\n Class ExternalUserAccessProbe62 : Method not added until version 54.0: createExternalUserAsync"

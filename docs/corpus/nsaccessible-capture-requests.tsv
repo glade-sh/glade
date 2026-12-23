@@ -1,0 +1,4 @@
+id	route	API	minimal synthetic Apex description	what it decides
+ns-field	saved istest	47 48 49 (one class per version)	Saved class at the API, non-NamespaceAccessible non-global owner `public virtual class Probe { @NamespaceAccessible public Integer amount; }` plus an @IsTest holder; deploy and record compile result and message.	Whether API 47-49 rejects a public NamespaceAccessible field with the defining-type message, as 62/67/68 do (annotations.json C122).
+ns-method-public	saved istest	47 48 49	Same owner with `@NamespaceAccessible public void apply() {}`.	Whether API 47-49 rejects a public NamespaceAccessible method, and with one message or two (annotations.json C121).
+ns-method-protected	saved istest	47 48 49	Same owner with `@NamespaceAccessible protected void reset() {}`.	Same for protected methods.

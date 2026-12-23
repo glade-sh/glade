@@ -128,7 +128,7 @@ func check(t *testing.T) {
 	run("python3", adapter, "build", binaries, "test", "./internal/apextest")
 	renderer := filepath.Join(root, "renderer")
 	writeApexFixtureExecutable(t, renderer, "#!/bin/sh\ncat >/dev/null\n")
-	for _, route := range []string{"source", "shared-binary"} {
+	for _, route := range []string{"source", "shared-binary", "shared-binary-processes"} {
 		t.Run(route, func(t *testing.T) {
 			var dirs []string
 			for index := range 6 {
@@ -137,8 +137,12 @@ func check(t *testing.T) {
 				cmd := exec.Command("bash", wrapper, "apex-shard", fmt.Sprint(index))
 				cmd.Dir = root
 				binaryDir := ""
-				if route == "shared-binary" {
+				if route != "source" {
 					binaryDir = binaries
+				}
+				if route == "shared-binary-processes" {
+					t.Setenv("CI_TEST_PROCESSES", "2")
+					t.Setenv("CI_TESTS_PER_PROCESS", "2")
 				}
 				cmd.Env = append(os.Environ(), "CI_TEST_BIN_DIR="+binaryDir, "CI_SHARD_PLANNER="+planner,
 					"CI_TESTLOG_RENDERER="+renderer, "CI_APEXTEST_ARTIFACT_DIR="+dir, "CI_APEXTEST_HISTORY_PATH=", "CI_APEXTEST_SHARDS=6")

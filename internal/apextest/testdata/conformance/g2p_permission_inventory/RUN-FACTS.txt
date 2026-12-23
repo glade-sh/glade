@@ -7,3 +7,10 @@ Anonymous results came from Tooling REST executeAnonymous GET or Apex SOAP execu
 The OBS assertion carried return values through the API and rolled back the anonymous transaction. Synthetic record identifiers in Datetime display output were replaced with <ID>.
 The saved class anon was deployed after the other anonymous calls completed.
 API 68.0 supplementary field observations came from a synchronous native Apex test run of InventoryDetails. Each assertion-payload row records the text following the DETAIL marker. The disjoint slices recover the names, nulls and booleans behind both inventory digests.
+
+Correction, 2026-12-21. Two fresh orgs of the plain shape and two with Person Accounts returned equal rows
+at 66.0, 67.0 and 68.0, on the anonymous and the saved route. Profile and PermissionSet permission fields:
+407/408 at 66.0, 428/429 at 67.0, 445/446 at 68.0. PermissionsShowPlannedRoute is no longer returned at any
+of these versions, and seven fields were added at 68.0. The 66.0-68.0 rows here come from those runs;
+older counts named in this file (408/409, 429/430, 439/440) describe the earlier runs.
+The saved class reads the first 440 names, so its API 68.0 rows stop there; the digests cover every name.

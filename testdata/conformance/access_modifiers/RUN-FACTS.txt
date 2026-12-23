@@ -1,0 +1,12 @@
+Native Salesforce deploy diagnostics, captured 2026-12-23 on campaign scratch orgs.
+All 631 classes deploy together, one deployment per API with every class at that
+API: 50.0, 58.0, 62.0, 67.0 and 68.0. Every componentFailures row is kept.
+classes.txt: "=== modifiers <class>" and the source.
+rows.tsv: class, line, column, how many times the row repeats, problem text; the
+same at all five APIs. A class without a row deploys.
+org.tsv: the rows of the four classes whose errors differ by API.
+Subject: one or two access words, in each order, on a method, property, field,
+inner class and constructor, with and without @TestVisible and the other modifiers.
+Not captured: members of inner classes, a protected static field or property in a
+class that is neither virtual nor abstract, repeated modifiers other than access words.
+Synthetic code only; no org ids or usernames.

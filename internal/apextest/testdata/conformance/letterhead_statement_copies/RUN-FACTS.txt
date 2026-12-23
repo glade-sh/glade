@@ -1,0 +1,30 @@
+Native Salesforce saved @IsTest results for cleared loaded-default
+letterheads on the default-mode list insert statement, in catch blocks, in
+typed and no-argument forms, and through helper classes. Route: istest.
+APIs: 62.0, 67.0 and 68.0.
+Capture: 2026-12-19T06:55Z, Developer edition scratch org, rename mode (each
+class ran as a per-version copy, so a helper always has the probe's API). The
+org was deleted after the run.
+
+cases.tsv maps each case to its probe class in classes/. LhRvHelperPlain is a
+public class without @IsTest; LhRvHelperTestUtil is an @IsTest public class.
+Both are support classes that LhRvHelperProbe calls. Every probe builds
+EnhancedLetterhead with newSObject(null, true), gives it a Name and a header,
+and then clears it with clear() and sets Name again. Each method asserts the
+value the Glade branch returned when the probe was written; UNCATCHABLE and
+the HEAD_* strings are sentinels for an uncatchable fault.
+
+"Fail Internal Salesforce Error ..." is an uncatchable fault without an
+exception type. "Fail System.UnexpectedException: Salesforce System Error ..."
+is an uncatchable fault that keeps its exception type. The leading incident
+numbers are random per run; the code in parentheses is stable:
+(1709832719) a cleared row on the list statement, (1133912313) a cleared row
+on Database.insert(item, false), (-1187295299) a shallow clone of a cleared
+row, (-1845616714) a deep SObject.clone of a cleared row. The null-delegate
+System.UnexpectedException comes from List.deepClone itself.
+
+rvmix shows the list statement order: a shallow copy's fault replaces a
+cleared row's fault in either order (clearedThenCopy, copyThenCleared), and a
+deep copy listed first gives its own fault (deepCopyThenCopy). rvhelper
+plainDeepClone shows that List.deepClone in the non-test helper also fails.
+rvcatch shows that no fault is caught by catch (Exception ex).

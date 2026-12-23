@@ -23,3 +23,207 @@ new	67.0	istest-checkonly	COMPILED	NOT_RUN		named67/V036NNew.cls
 missing_inner	67.0	istest-checkonly	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named67/V036NMissingInner.cls
 missing_outer	67.0	istest-checkonly	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named67/V036NMissingOuter.cls
 three_part	67.0	istest-checkonly	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named67/V036NThreePart.cls
+box	50.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	50.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	50.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	50.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	50.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	50.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	50.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	50.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	50.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	50.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	50.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	50.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	51.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	51.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	51.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	51.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	51.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	51.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	51.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	51.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	51.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	51.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	51.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	51.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	52.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	52.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	52.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	52.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	52.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	52.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	52.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	52.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	52.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	52.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	52.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	52.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	53.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	53.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	53.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	53.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	53.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	53.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	53.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	53.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	53.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	53.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	53.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	53.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	54.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	54.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	54.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	54.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	54.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	54.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	54.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	54.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	54.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	54.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	54.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	54.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	55.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	55.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	55.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	55.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	55.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	55.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	55.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	55.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	55.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	55.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	55.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	55.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	56.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	56.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	56.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	56.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	56.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	56.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	56.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	56.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	56.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	56.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	56.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	56.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	57.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	57.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	57.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	57.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	57.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	57.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	57.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	57.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	57.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	57.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	57.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	57.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	58.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	58.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	58.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	58.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	58.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	58.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	58.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	58.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	58.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	58.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	58.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	58.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	59.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	59.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	59.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	59.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	59.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	59.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	59.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	59.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	59.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	59.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	59.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	59.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	60.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	60.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	60.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	60.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	60.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	60.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	60.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	60.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	60.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	60.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	60.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	60.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	61.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	61.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	61.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	61.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	61.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	61.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	61.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	61.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	61.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	61.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	61.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	61.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	63.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	63.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	63.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	63.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	63.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	63.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	63.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	63.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	63.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	63.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	63.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	63.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	64.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	64.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	64.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	64.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	64.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	64.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	64.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	64.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	64.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	64.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	64.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	64.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	65.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	65.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	65.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	65.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	65.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	65.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	65.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	65.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	65.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	65.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	65.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	65.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	66.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	66.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	66.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	66.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	66.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	66.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	66.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	66.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	66.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	66.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	66.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	66.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls
+box	68.0	anonymous	COMPILED	SUCCESS		anon/box.apex
+interface	68.0	anonymous	COMPILED	SUCCESS		anon/interface.apex
+new	68.0	anonymous	COMPILED	SUCCESS		anon/new.apex
+missing_inner	68.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Absent	anon/missing_inner.apex
+missing_outer	68.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036AbsentOuter.Box	anon/missing_outer.apex
+three_part	68.0	anonymous	COMPILE_ERROR	NOT_REACHED	Invalid type: V036PkgOuter.Box.Absent	anon/three_part.apex
+box	68.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NBox.cls
+interface	68.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NInterface.cls
+new	68.0	istest-deploy	COMPILED	NOT_RUN		named62/V036NNew.cls
+missing_inner	68.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Absent	named62/V036NMissingInner.cls
+missing_outer	68.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036AbsentOuter.Box	named62/V036NMissingOuter.cls
+three_part	68.0	istest-deploy	COMPILE_ERROR	NOT_RUN	Invalid type: V036PkgOuter.Box.Absent	named62/V036NThreePart.cls

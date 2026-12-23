@@ -94,6 +94,13 @@ func FixtureFromOrg(org OrgState) Fixture {
 		names = append(names, name)
 	}
 	sort.Strings(names)
+	independentOrders := org.ordersOutsideProject()
+	features := slices.DeleteFunc(slices.Clone(org.Features), func(f string) bool {
+		return f == project.OrdersDisabled || !independentOrders && canonicalFeatureName(f) == "OrdersEnabled"
+	})
+	if independentOrders && !hasCanonicalFeature(features, "OrdersEnabled") {
+		features = append(features, "OrdersEnabled")
+	}
 	fixture := Fixture{
 		Version: FixtureVersion,
 		Org: FixtureOrg{
@@ -101,7 +108,7 @@ func FixtureFromOrg(org OrgState) Fixture {
 			APIVersion: org.APIVersion,
 			Namespace:  org.Namespace,
 			DomainURL:  org.DomainURL,
-			Features:   slices.Clone(org.Features),
+			Features:   features,
 		},
 		IDSequences: copySequences(org.IDSequences),
 	}
@@ -188,6 +195,10 @@ func applyFixture(org *OrgState, fixture Fixture, later []Fixture, copyFields bo
 		org.Namespace = fixture.Org.Namespace
 	}
 	CanonicalizeObjectKeys(org)
+	if slices.Contains(fixture.Org.Features, project.OrdersDisabled) {
+		// Older exports included the source project's disable marker.
+		fixture.Org.Features = slices.DeleteFunc(slices.Clone(fixture.Org.Features), func(f string) bool { return f == project.OrdersDisabled })
+	}
 	if fixture.Org.Features != nil {
 		// Record the fixture's provenance before its shape applies, so object
 		// availability sees a standalone database throughout the import.
@@ -627,6 +638,11 @@ func containsString(values []string, want string) bool {
 	return false
 }
 
+func (org *OrgState) ordersOutsideProject() bool {
+	return hasCanonicalFeature(org.Metadata.FixtureFeatures, "OrdersEnabled") ||
+		FieldFlagValue(org.Metadata.OrdersOutsideProject, org.HasFeatureReadOnly("OrdersEnabled"))
+}
+
 // ApplyProjectOrgShape replaces the project field-policy certainty while
 // preserving the existing additive capability contract of ApplyOrgShape.
 // Project loaders pass a complete policy profile, including uncertainty when
@@ -639,6 +655,8 @@ func ApplyProjectOrgShape(org *OrgState, features []string) {
 	keepPlainDeveloperDescribe := slices.Contains(org.Features, project.StandardFieldEditionDeveloper) &&
 		slices.Contains(features, project.StandardFieldEditionDeveloper) &&
 		!slices.Contains(features, project.DeveloperOrdersShape) && !hasCanonicalFeature(features, "Communities")
+	independentOrders := org.ordersOutsideProject()
+	quotesDisabled := slices.Contains(features, project.QuotesDisabled) && !hasCanonicalFeature(org.Metadata.FixtureFeatures, "Quotes")
 	previous := make([]string, 0, len(org.Features))
 	for _, feature := range org.Features {
 		if feature != project.UnspecifiedStandardFieldShape &&
@@ -646,9 +664,15 @@ func ApplyProjectOrgShape(org *OrgState, features []string) {
 			feature != project.StandardFieldEditionEnterprise &&
 			feature != project.StandardFieldEditionOther &&
 			feature != project.PlainDeveloperObjectShape && feature != project.DeveloperOrdersShape &&
+			feature != project.DeveloperWithoutPortalFieldsShape &&
+			feature != project.OrdersDisabled && canonicalFeatureName(feature) != "OrdersEnabled" &&
+			(!quotesDisabled || canonicalFeatureName(feature) != "Quotes") &&
 			(feature != project.PlainDeveloperDescribeShape || keepPlainDeveloperDescribe) {
 			previous = append(previous, feature)
 		}
+	}
+	if independentOrders {
+		previous = append(previous, "OrdersEnabled")
 	}
 	combined := append(append([]string(nil), previous...), features...)
 	captured := slices.Contains(features, project.PlainDeveloperDescribeShape) && capturedPlainSpreadFeatures(combined)
@@ -658,6 +682,10 @@ func ApplyProjectOrgShape(org *OrgState, features []string) {
 	org.StandardSpreadCapturedPlain = captured
 	org.Features = previous
 	ApplyOrgShape(org, features)
+	org.Metadata.OrdersOutsideProject = nil
+	if hasCanonicalFeature(features, "OrdersEnabled") || slices.Contains(features, project.OrdersDisabled) {
+		org.Metadata.OrdersOutsideProject = BoolFlag(independentOrders)
+	}
 	reconcileSeedOrganizationEdition(org, false)
 }
 
@@ -727,6 +755,12 @@ func ApplyOrgShape(org *OrgState, features []string) {
 	if org == nil {
 		return
 	}
+	if org.Metadata.OrdersOutsideProject != nil && hasCanonicalFeature(features, "OrdersEnabled") {
+		org.Metadata.OrdersOutsideProject = BoolFlag(true)
+	}
+	if hasCanonicalFeature(org.Metadata.FixtureFeatures, "OrdersEnabled") {
+		features = append(slices.Clone(features), "OrdersEnabled")
+	}
 	combined := append(append([]string(nil), org.Features...), features...)
 	captured := capturedPlainSpreadFeatures(combined)
 	if !captured {
@@ -752,7 +786,11 @@ func applyOrgShape(org *OrgState, features []string) {
 	features = orgCapabilityFeatures(features)
 	CanonicalizeObjectKeys(org)
 	personAccountsEnabled := org.HasFeature("PersonAccounts")
-	org.setFeatureProfile(append(append([]string(nil), org.Features...), features...))
+	effective := slices.Concat(org.Features, features)
+	if slices.Contains(effective, project.OrdersDisabled) {
+		effective = slices.DeleteFunc(effective, func(feature string) bool { return canonicalFeatureName(feature) == "OrdersEnabled" })
+	}
+	org.setFeatureProfile(effective)
 	clearOrganizationFeatureFlagRecords(org)
 	for _, f := range features {
 		switch canonicalFeatureName(f) {
@@ -804,7 +842,15 @@ func refreshOrgFeatureFields(org *OrgState) {
 
 func refreshOrgFeatureFieldsWithCatalog(org *OrgState, group spreadTemplateKey, fresh map[string]freshCatalogFields) {
 	signature := canonicalFeatureSignature(org.Features)
+	shared := sharedDefinitionRefreshFor(org.Features, signature)
 	for name, object := range org.Objects {
+		if definition, changed, known := shared.refreshed(name, object.Definition); known {
+			if changed {
+				object.Definition = definition
+				org.Objects[name] = object
+			}
+			continue
+		}
 		seed, ok := fresh[name]
 		original := ok && sameFieldMap(seed.fields, object.Definition.Fields)
 		if original && seed.shaped || !standardObjectFieldsNeedWrite(object.Definition, signature) {
@@ -818,6 +864,8 @@ func refreshOrgFeatureFieldsWithCatalog(org *OrgState, group spreadTemplateKey, 
 		}
 		org.Objects[name] = object
 	}
+	refreshOrderQuoteChangeEventReference(org, "Order", "QuoteId")
+	refreshOrderQuoteChangeEventReference(org, "OrderItem", "QuoteLineItemId")
 	org.ClearRuntimeSchemaStamp()
 }
 
@@ -1485,6 +1533,7 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 			"EmailEncodingKey":  StringValue("UTF-8"),
 		},
 	})
+	seedMarketingUserFlag(org)
 	putSeedRecord(org, "User", Record{
 		ID:     automatedProcessUserID,
 		Object: "User",
@@ -1535,18 +1584,8 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 	// being seeded a second time.
 	migrateLegacyPermissionInventory(org, profilePermissionSets)
 	seedStandardProfileFieldPermissions(org, profilePermissionSets)
-	putSeedRecord(org, "ObjectPermissions", Record{
-		ID:     ID("110000000000001"),
-		Object: "ObjectPermissions",
-		Fields: map[string]Value{
-			"ParentId":          IDValue(marketingUserProfileID),
-			"SobjectType":       StringValue("Account"),
-			"PermissionsRead":   BooleanValue(true),
-			"PermissionsCreate": BooleanValue(true),
-			"PermissionsEdit":   BooleanValue(true),
-			"PermissionsDelete": BooleanValue(false),
-		},
-	})
+	// Native standard_permission_set_rows lists no Account or Contact row whose
+	// parent is a profile ID, so the seed adds none (APIs 50.0 through 68.0).
 	putSeedRecord(org, "ObjectPermissions", Record{
 		ID:     ID("110000000000002"),
 		Object: "ObjectPermissions",
@@ -1559,41 +1598,8 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 			"PermissionsDelete": BooleanValue(false),
 		},
 	})
-	seedProfileObjectPermission := func(id ID, parentID ID, objectName string, read, create, edit, delete, viewAll, modifyAll bool) {
-		fields := map[string]Value{
-			"ParentId": IDValue(parentID), "SobjectType": StringValue(objectName),
-			"PermissionsRead": BooleanValue(read), "PermissionsCreate": BooleanValue(create),
-			"PermissionsEdit": BooleanValue(edit), "PermissionsDelete": BooleanValue(delete),
-		}
-		if parentID == profilePermissionSets["System Administrator"] || parentID == profilePermissionSets["Standard User"] {
-			fields["PermissionsViewAllRecords"] = BooleanValue(viewAll)
-			fields["PermissionsModifyAllRecords"] = BooleanValue(modifyAll)
-		}
-		putSeedRecord(org, "ObjectPermissions", Record{
-			ID:     id,
-			Object: "ObjectPermissions",
-			Fields: fields,
-		})
-	}
-	seedProfileObjectPermission(ID("110000000000003"), profilePermissionSets["System Administrator"], "Account", true, true, true, true, true, true)
-	seedProfileObjectPermission(ID("110000000000004"), profilePermissionSets["Standard Platform User"], "Account", true, true, true, true, false, false)
-	seedProfileObjectPermission(ID("110000000000005"), profilePermissionSets["Standard User"], "Account", true, true, true, true, false, false)
-	// Native profile_account_contact_rows: Marketing User holds Account delete.
-	seedProfileObjectPermission(ID("110000000000006"), profilePermissionSets["Marketing User"], "Account", true, true, true, true, false, false)
-	seedProfileObjectPermission(ID("110000000000007"), profilePermissionSets["System Administrator"], "Contact", true, true, true, true, true, true)
-	seedProfileObjectPermission(ID("110000000000008"), profilePermissionSets["Standard User"], "Contact", true, true, true, true, false, false)
 	seedStandardProfileObjectPermissions(org, profilePermissionSets)
-	putSeedRecord(org, "FieldPermissions", Record{
-		ID:     ID("0FP000000000001"),
-		Object: "FieldPermissions",
-		Fields: map[string]Value{
-			"ParentId":        IDValue(marketingUserProfileID),
-			"SobjectType":     StringValue("Account"),
-			"Field":           StringValue("Account.Name"),
-			"PermissionsRead": BooleanValue(true),
-			"PermissionsEdit": BooleanValue(true),
-		},
-	})
+	seedStandardPermissionSetRows(org)
 	ensureRecordTypeRecords(org)
 	if org.IDSequences == nil {
 		org.IDSequences = make(map[string]uint64)
@@ -1621,6 +1627,36 @@ func EnsureDeterministicPlatformData(org *OrgState) {
 	// and package licenses; a second pass costs ~10 ms per org seed and adds
 	// nothing.
 	ensureOrganizationGroups(org)
+}
+
+const marketingUserFlag = "UserPermissionsMarketingUser"
+
+// seedMarketingUserFlag sets the Marketing User flag of the user the org starts
+// with. A user a test inserts does not have it. In the captured org with a
+// namespace the first user did not have it either, so there the user goes without
+// until something writes it, as in Glade 0.4.3.
+//
+// NATIVE PfSelf shipped_profile_access/org.tsv istest 50.0-68.0
+// NATIVE GpnPfSelf namespaced_profile_access/org.tsv istest 50.0-68.0
+func seedMarketingUserFlag(org *OrgState) {
+	if org.Namespace == "" {
+		putSeedRecord(org, "User", Record{ID: DefaultUserID, Object: "User", Fields: map[string]Value{marketingUserFlag: BooleanValue(true)}})
+		return
+	}
+	if !SeededMarketingUserFlag(org.Objects["User"].Records[DefaultUserID]) {
+		return
+	}
+	users, _ := EnsureMutableObjectRecords(org, "User")
+	record := users.Records[DefaultUserID].Clone()
+	delete(record.Fields, marketingUserFlag)
+	users.PutRecord(DefaultUserID, record)
+	org.Objects["User"] = *users
+}
+
+// SeededMarketingUserFlag reports a user whose Marketing User flag is the
+// seed's: the user the org starts with, not written since.
+func SeededMarketingUserFlag(user Record) bool {
+	return IDsEqual(user.ID, DefaultUserID) && user.Fields[marketingUserFlag].Boolean && user.System.LastModifiedDate == deterministicSeedSystemTimestamp
 }
 
 func displayOrgID(id string) string {
@@ -2604,7 +2640,8 @@ func copySequences(in map[string]uint64) map[string]uint64 {
 func orgCapabilityFeatures(features []string) []string {
 	var kept []string
 	for i, feature := range features {
-		if feature == project.SiteCapabilityOnly || strings.HasPrefix(feature, project.StaticOnlyShapeFeaturePrefix) {
+		if feature == project.SiteCapabilityOnly || feature == project.QuotesDisabled ||
+			strings.HasPrefix(feature, project.StaticOnlyShapeFeaturePrefix) {
 			if kept == nil {
 				kept = append(make([]string, 0, len(features)), features[:i]...)
 			}

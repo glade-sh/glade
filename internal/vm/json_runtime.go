@@ -261,7 +261,39 @@ func (vm *VM) jsonFromValueForSerialize(value Value, suppressObjectNulls bool) a
 // Public JSON entry points reject circular collections and source objects.
 // The legacy converter also serves display/DTO APIs with separate behavior.
 func (vm *VM) jsonFromValueForJSONSerialize(value Value, suppressObjectNulls bool) any {
-	return vm.jsonFromValueForSerializeWithState(value, suppressObjectNulls, &jsonSerializationState{rejectCycles: true, rejectUnsupportedTypes: true, root: true, rootValue: value})
+	state := &jsonSerializationState{rejectCycles: true, rejectUnsupportedTypes: true, root: true, rootValue: value}
+	document := vm.jsonFromValueForSerializeWithState(value, suppressObjectNulls, state)
+	if state.exceptionProperty {
+		return jsonNoDocument{}
+	}
+	if state.brokenDecimal {
+		return nil
+	}
+	return document
+}
+
+// jsonNoDocument stands for a document that JSON.serialize returns as null.
+type jsonNoDocument struct{}
+
+// exceptionHasAutomaticProperty reports whether an exception class or a parent
+// of it has a property that is read without a getter body. Before API 63
+// Salesforce fails on such a value: JSON.serialize returns null and a
+// JSONGenerator throws.
+// NATIVE JmProp, JqOther, JqCode, JqPriv, JqGetter, JqHidden, JqChild; not JqSetter, JqTrans internal/apextest/testdata/conformance/exception-own-message-json/org.tsv
+func (vm *VM) exceptionHasAutomaticProperty(typeName string) bool {
+	for typeName != "" {
+		class, ok := vm.lookupClass(typeName)
+		if !ok {
+			return false
+		}
+		for _, field := range class.Fields {
+			if field.Property && field.HasGetter && field.Getter == nil && !field.Static && !jsonFieldIsTransient(field) {
+				return true
+			}
+		}
+		typeName = vm.resolvedSuperClassName(class)
+	}
+	return false
 }
 
 type jsonSerializationState struct {
@@ -273,6 +305,10 @@ type jsonSerializationState struct {
 	rootKey                string
 	rootIndex              int
 	rejectUnsupportedTypes bool
+	// An exception with an automatic property makes JSON.serialize return null.
+	exceptionProperty bool
+	// A broken Decimal anywhere makes the document null (held_numeric.go).
+	brokenDecimal bool
 }
 
 func (vm *VM) jsonFromValueForSerializeWithActive(value Value, suppressObjectNulls bool, active map[jsonSerializationIdentity]bool) any {
@@ -288,6 +324,12 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 	}
 	root := state.root
 	state.root = false
+	if value.numericOrigin == overwrittenNumberOrigin {
+		panic(jsonConversionFailure{err: overwrittenNumberJSONError()})
+	}
+	if brokenDecimal(value) {
+		state.brokenDecimal = true
+	}
 	// List mutation can leave an earlier slice header inside the same logical
 	// list. Track its reference even when that snapshot has no elements.
 	if state.rejectCycles && value.Kind == ValueList && value.Ref != 0 {
@@ -464,13 +506,20 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 			// Native PgRef (surf_collections_strings dth_r2_pgref, API 62.0 and 67.0).
 			panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Apex Type unsupported in JSON: System.PageReference")})
 		}
-		isException := state.rejectUnsupportedTypes && vm.jsonExceptionValue(value)
+		isException := (state.rejectUnsupportedTypes || state.generator && !isBuiltinExceptionType(value.Type)) && vm.jsonExceptionValue(value)
 		if isException {
 			if apexversion.AtLeast(vm.jsonCallerAPIVersion(), 63) {
-				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Type unsupported in JSON: "+shortTypeName(exceptionTypeName(value.Type)))})
+				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Type unsupported in JSON: "+shortTypeName(exceptionTypeName(value.Type))+state.referenceChain())})
 			}
 			if isBuiltinExceptionType(value.Type) {
 				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Apex Type unsupported in JSON: "+vm.exceptionQualifiedTypeName(value.Type))})
+			}
+			if vm.exceptionHasAutomaticProperty(value.Type) {
+				if state.generator {
+					panic(jsonConversionFailure{err: newExceptionError("System.JSONException", exceptionPropertyJSONFailure+state.referenceChain())})
+				}
+				state.exceptionProperty = true
+				return nil
 			}
 		}
 		value = vm.picklistEntryJSONView(value, suppressObjectNulls)
@@ -545,6 +594,8 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 		type deferredScalarField struct {
 			index int
 			name  string
+			owner string
+			field Field
 		}
 		var deferredScalars []deferredScalarField
 		deferScalars := state.rejectUnsupportedTypes && value.classInstance && value.projectClass &&
@@ -572,7 +623,7 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 					continue
 				}
 			}
-			actualName, item, ok := objectFieldValue(value, fieldName)
+			actualName, item, ok := declaredFieldValue(value, owner, field, fieldName)
 			if !ok {
 				continue
 			}
@@ -580,7 +631,7 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 				continue
 			}
 			if deferScalars && jsonScalarFieldValue(item) {
-				deferredScalars = append(deferredScalars, deferredScalarField{index: len(base), name: actualName})
+				deferredScalars = append(deferredScalars, deferredScalarField{index: len(base), name: actualName, owner: owner, field: field})
 				base = append(base, orderedJSONField{name: actualName})
 			} else {
 				base = append(base, orderedJSONField{name: actualName, value: vm.jsonFromValueForSerializeWithState(item, suppressObjectNulls, state)})
@@ -629,7 +680,7 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 			seen[strings.ToLower(name)] = true
 		}
 		for _, deferred := range deferredScalars {
-			_, item, ok := objectFieldValue(value, deferred.name)
+			_, item, ok := declaredFieldValue(value, deferred.owner, deferred.field, deferred.name)
 			if ok {
 				base[deferred.index].value = vm.jsonFromValueForSerializeWithState(item, suppressObjectNulls, state)
 			}
@@ -2066,6 +2117,16 @@ func jsonStringListInputError(typeName string, raw any, input jsonTypedInput) er
 	return jsonDeserializeException("Expected List<String> but found %s at [line:%d, column:%d]", found, line, column)
 }
 
+// apexTypedValueFromJSON is typedValueFromJSON for the JSON class and JSONParser.
+// Only they skip transient members, refuse an exception class and run a setter
+// once. No native row covers these for other callers, such as UI parameters.
+func (vm *VM) apexTypedValueFromJSON(typeName string, input jsonTypedInput, strict bool) (Value, error) {
+	previous := vm.apexJSONRead
+	vm.apexJSONRead = true
+	defer func() { vm.apexJSONRead = previous }()
+	return vm.typedValueFromJSON(typeName, input, strict)
+}
+
 func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, error) {
 	input, positioned := raw.(jsonTypedInput)
 	if err := vm.jsonRootTemporalNullError(typeName, input); err != nil {
@@ -2226,6 +2287,12 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 		// class instance or its constructor/field initializers.
 		obj = Object(typeName)
 	} else {
+		// From API 63 an exception class is no JSON target inside another value
+		// and for a JSONParser either.
+		// NATIVE dwrap, parse, JqGenF, JqGenG internal/apextest/testdata/conformance/exception-own-message-json/org.tsv
+		if vm.apexJSONRead && isExceptionType(typeName) && !isBuiltinExceptionType(typeName) && apexversion.AtLeast(vm.jsonCallerAPIVersion(), 63) && vm.typeMatches(typeName, "Exception", make(map[string]bool)) {
+			return Null, newExceptionError("System.JSONException", "Type unsupported in JSON: "+shortTypeName(exceptionTypeName(typeName)))
+		}
 		obj, err = vm.jsonObjectBaseValue(typeName)
 	}
 	if err != nil {
@@ -2374,6 +2441,9 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 		if strings.EqualFold(typeName, "reports.StandardFilterInfo") && (strings.EqualFold(key, "defaultValue") || strings.EqualFold(key, "filterValues")) {
 			continue
 		}
+		if vm.apexJSONRead && !typedObjectIsSObject && vm.jsonTransientMember(typeName, key) {
+			continue
+		}
 		if field, owner, ok := vm.lookupField(typeName, key); ok && field.Type != "" {
 			fieldType := vm.resolveTypeNameInClass(owner, field.Type)
 			getterOnly := obj.classInstance && field.Property && field.Getter != nil && !field.HasSetter
@@ -2397,7 +2467,12 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 				}
 			}
 			if field.Setter != nil {
-				updated, err := vm.callReceiverSetterReturningReceiver(obj, *field.Setter, value)
+				key := ""
+				if vm.apexJSONRead {
+					// The setter body writes the stored value, not the property.
+					key = activeInstanceSetterKey(owner, vm.setterStorageName(obj, owner, field), obj)
+				}
+				updated, err := vm.callReceiverSetterReturningReceiver(obj, *field.Setter, value, key)
 				if err != nil {
 					return Null, err
 				}
@@ -2416,7 +2491,7 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 				markExplicitSObjectField(&obj, fieldName)
 				continue
 			}
-			obj.Fields[fieldName] = value
+			obj.Fields[ownFieldSlot(owner, fieldName)] = value
 			if getterOnly {
 				obj.jsonDecodedPropertyBacking = true
 			}
@@ -2497,6 +2572,9 @@ func (vm *VM) typedValueFromJSON(typeName string, raw any, strict bool) (Value, 
 		}
 	}
 	vm.hydrateJSONParentLookupFields(obj)
+	if typedObjectIsSObject {
+		vm.restoreJSONLoadedInsertDefaults(&obj)
+	}
 	return obj, nil
 }
 
@@ -2541,7 +2619,28 @@ func isOpaqueLeadConvertResultIDField(typeName, fieldType string) bool {
 	return strings.EqualFold(typeName, "Database.LeadConvertResult") && strings.EqualFold(fieldType, "Id")
 }
 
-func (vm *VM) callReceiverSetterReturningReceiver(receiver Value, setter Method, value Value) (Value, error) {
+// setterStorageName is the slot that names a property while its setter runs.
+func (vm *VM) setterStorageName(object Value, owner string, field Field) string {
+	if slot := vm.instanceFieldStorageName(runtimeObjectType(object), owner, field); isInheritedInstanceFieldStorage(slot) {
+		return slot
+	}
+	return sourcePropertyStorageName(field, field.Name)
+}
+
+func (vm *VM) callReceiverSetterReturningReceiver(receiver Value, setter Method, value Value, activeKey string) (Value, error) {
+	if activeKey != "" {
+		vm.activeSetters[activeKey]++
+		defer func() {
+			vm.activeSetters[activeKey]--
+			if vm.activeSetters[activeKey] == 0 {
+				delete(vm.activeSetters, activeKey)
+			}
+		}()
+	}
+	// The setter body is Apex code of its own, not part of this read.
+	reading := vm.apexJSONRead
+	vm.apexJSONRead = false
+	defer func() { vm.apexJSONRead = reading }()
 	if vm.Globals == nil {
 		vm.Globals = make(map[string]Value)
 	}
@@ -2839,6 +2938,7 @@ func (vm *VM) sObjectValueFromJSON(raw any, strict bool) (Value, error) {
 		vm.registerSObjectAliasField(obj, key, obj.Fields[key])
 	}
 	vm.hydrateJSONParentLookupFields(obj)
+	vm.restoreJSONLoadedInsertDefaults(&obj)
 	return obj, nil
 }
 
@@ -4037,7 +4137,7 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 		addMatch(name, childName, childType)
 	}
 	standardChild := !childRelationshipHasCustomObject(parentObject, childName)
-	derived := derivedVMChildRelationshipName(definition)
+	derivedName := derivedVMChildRelationshipName(definition, "")
 	if relations {
 		for _, relation := range definition.Relations {
 			if !relationshipTargetsObject(relation, parentObject) {
@@ -4048,7 +4148,10 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 				addProjectLookup(childRelationshipName, childName)
 			}
 			if childRelationshipName == "" {
-				childRelationshipName = derived
+				childRelationshipName = derivedName
+				if storage.UnnamedStandardChildField(childName, relation.Field) {
+					childRelationshipName = ""
+				}
 			}
 			add(childRelationshipName)
 		}
@@ -4066,6 +4169,10 @@ func (vm *VM) addJSONChildRelationshipDefinition(parentObject, childName string,
 		// EqualFold-equivalent Unicode spellings can have distinct lowercase
 		// keys. The exact-name set above only removes repeated work across
 		// fields; it must not change which aliases each field contributes.
+		derived := derivedName
+		if storage.UnnamedStandardChildField(childName, field.APIName) {
+			derived = ""
+		}
 		explicit := field.ChildRelationshipName
 		stored := storage.ChildRelationshipName(field)
 		if standardChild && hasSuffixFold(field.APIName, "__c") {
@@ -4416,7 +4523,7 @@ func vmFieldChildRelationshipNames(definition storage.ObjectDefinition, field st
 	if childRelationshipName := storage.ChildRelationshipName(field); childRelationshipName != "" {
 		names = appendUniqueStringFold(names, childRelationshipName)
 	}
-	if derived := derivedVMChildRelationshipName(definition); derived != "" {
+	if derived := derivedVMChildRelationshipName(definition, field.APIName); derived != "" {
 		names = appendUniqueStringFold(names, derived)
 	}
 	return names
@@ -4746,6 +4853,9 @@ type jsonChildRelTypeLookupCache struct {
 	parentIndexes   map[string]map[string]jsonRelationshipTypeLookup
 	candidatesOnce  sync.Once
 	childCandidates map[string][]string
+	// complete answers for these orgs with every standard object installed.
+	completeOnce sync.Once
+	complete     *completeChildRelationships
 }
 
 func newJSONChildRelTypeLookupCache() *jsonChildRelTypeLookupCache {
@@ -4949,6 +5059,18 @@ func jsonAllowedFieldContains(allowed map[string]struct{}, key string) bool {
 	}
 	return false
 }
+
+// jsonTransientMember reports a transient field or property of a class.
+// JSON.deserialize skips it and JSON.deserializeStrict refuses it.
+// NATIVE JqTranC, JmTrans, JqTrans internal/apextest/testdata/conformance/exception-own-message-json/org.tsv
+func (vm *VM) jsonTransientMember(typeName, name string) bool {
+	if class, ok := vm.lookupClass(typeName); !ok || class.PlatformType {
+		return false
+	}
+	field, _, ok := vm.lookupField(typeName, name)
+	return ok && !field.Static && jsonFieldIsTransient(field)
+}
+
 func (vm *VM) jsonStrictObjectFieldsError(typeName string, raw any) error {
 	if vm.allowOpenSObjectJSONFields(typeName) {
 		return nil
@@ -4956,6 +5078,9 @@ func (vm *VM) jsonStrictObjectFieldsError(typeName string, raw any) error {
 	allowed := vm.jsonAllowedFields(typeName)
 	fields, _ := jsonObjectFields(raw)
 	for _, field := range fields {
+		if vm.apexJSONRead && vm.jsonTransientMember(typeName, field.name) {
+			return jsonDeserializeException("Field is not deserializable: %s.%s", typeName, field.name)
+		}
 		if field.name == "attributes" || jsonAllowedFieldContains(allowed, field.name) || vm.jsonStrictAllowsRelationshipPayload(typeName, field.name) {
 			continue
 		}

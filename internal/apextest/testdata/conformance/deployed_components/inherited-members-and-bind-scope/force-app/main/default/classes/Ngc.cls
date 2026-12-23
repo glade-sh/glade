@@ -1,0 +1,1 @@
+public class Ngc implements Iterable<String> { public Iterator<String> iterator() { return null; } }

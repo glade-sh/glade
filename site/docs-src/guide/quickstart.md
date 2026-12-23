@@ -175,15 +175,15 @@ glade test --project .
 
 | Version axis | Current local contract |
 | --- | --- |
-| Apex source | 62.0-68.0 |
-| Historical Apex source below 62.0 | Unsupported, even if a well-formed version is preserved by the loader |
+| Apex source | 50.0-68.0 |
+| Historical Apex source below 50.0 | Unsupported; a well-formed version is preserved by the loader and runs at 50.0 with an advisory |
 | HTTP Execute Anonymous admission | Tooling GET 38.0–68.0, Tooling POST 65.0–68.0, native Apex SOAP 38.0–68.0 (legacy SOAP has its own rules) |
 | CLI `glade exec` | Preserves the project source version without applying the HTTP gate |
-| LWC bundles | 59.0-67.0 supported; compiler also admits 68.0 and defaults unversioned bundles to 68.0 |
-| Visualforce | 59.0-67.0 |
+| LWC bundles | 50.0-68.0; bundles below 58.0 are compiled with 58.0 semantics, and unversioned bundles default to 68.0 |
+| Visualforce | 50.0-68.0 |
 | Local HTTP endpoints | 60.0, 65.0, 66.0, 67.0, 68.0; default 65.0 |
 
-The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
+The supported window is Salesforce API 50.0-68.0 for Apex, LWC and Visualforce.
 A clean check or test on an older project does not make HTTP Execute Anonymous
 eligible at that version. An HTTP endpoint version does not change source
 semantics. Do not bump project metadata merely to obtain a green result.

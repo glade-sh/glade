@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fld__c</fullName>
+    <label>Fld L</label>
+    <metadataRelationshipControllingField>FnReq__mdt.Obj__c</metadataRelationshipControllingField>
+    <required>true</required>
+    <referenceTo>FieldDefinition</referenceTo>
+    <relationshipLabel>Flds</relationshipLabel>
+    <relationshipName>FnReqFld</relationshipName>
+    <type>MetadataRelationship</type>
+    <unique>false</unique>
+</CustomField>

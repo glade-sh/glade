@@ -1,0 +1,13 @@
+Native Salesforce deploy diagnostics, captured 2026-12-21 on campaign scratch orgs.
+Each capture deploys its classes and triggers together (one deployment per API,
+every file at that API) and keeps every componentFailures row.
+APIs: 50.0 to 68.0, one deployment each. The rows are identical at all 19,
+except "override methods require at least one of ...", which starts at 65.0.
+classes.txt: "=== <capture> <class or trigger file>" and the source.
+rows.tsv: file, line, column, how many times the row repeats, problem text.
+org.tsv: the rows of some files, one of each kind, at every API.
+Line 0: the row has no position. A file without a row compiled.
+Synthetic code only; no org ids or usernames.
+Subject: names that are not identifiers or are reserved, modifiers, duplicates,
+overrides, static members of inner types, and which other errors a type with
+such an error still reports. A trigger reports one error.

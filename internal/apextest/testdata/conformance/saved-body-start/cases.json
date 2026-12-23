@@ -1,0 +1,151 @@
+[
+ {
+  "id": "UwCNlErr",
+  "source": "/* c\n*/\n\n@IsTest private class UwCNlErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwCNlRun",
+  "source": "/* c\n*/\n\n@IsTest private class UwCNlRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwCNlSyn",
+  "source": "/* c\n*/\n\n@IsTest private class UwCNlSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwComErr",
+  "source": "\n// c\n@IsTest private class UwComErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwComNlErr",
+  "source": "// c\n\n@IsTest private class UwComNlErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwComNlRun",
+  "source": "// c\n\n@IsTest private class UwComNlRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwComNlSyn",
+  "source": "// c\n\n@IsTest private class UwComNlSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwComRun",
+  "source": "\n// c\n@IsTest private class UwComRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwComSyn",
+  "source": "\n// c\n@IsTest private class UwComSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwCrErr",
+  "source": "\r\n\r\n@IsTest private class UwCrErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwCrRun",
+  "source": "\r\n\r\n@IsTest private class UwCrRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwCrSyn",
+  "source": "\r\n\r\n@IsTest private class UwCrSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwFfErr",
+  "source": "\f\n@IsTest private class UwFfErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwFfRun",
+  "source": "\f\n@IsTest private class UwFfRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwFfSyn",
+  "source": "\f\n@IsTest private class UwFfSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwNl3Err",
+  "source": "\n\n\n@IsTest private class UwNl3Err { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwNl3Run",
+  "source": "\n\n\n@IsTest private class UwNl3Run { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwNl3Syn",
+  "source": "\n\n\n@IsTest private class UwNl3Syn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwNlErr",
+  "source": "\n@IsTest private class UwNlErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwNlRun",
+  "source": "\n@IsTest private class UwNlRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwNlSpErr",
+  "source": "\n   @IsTest private class UwNlSpErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwNlSpRun",
+  "source": "\n   @IsTest private class UwNlSpRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwNlSpSyn",
+  "source": "\n   @IsTest private class UwNlSpSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwNlSyn",
+  "source": "\n@IsTest private class UwNlSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwNoneErr",
+  "source": "@IsTest private class UwNoneErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwNoneRun",
+  "source": "@IsTest private class UwNoneRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwNoneSyn",
+  "source": "@IsTest private class UwNoneSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwSpErr",
+  "source": "   @IsTest private class UwSpErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwSpNlErr",
+  "source": "  \n@IsTest private class UwSpNlErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwSpNlRun",
+  "source": "  \n@IsTest private class UwSpNlRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwSpNlSyn",
+  "source": "  \n@IsTest private class UwSpNlSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwSpRun",
+  "source": "   @IsTest private class UwSpRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwSpSyn",
+  "source": "   @IsTest private class UwSpSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UwTabErr",
+  "source": "\t\n\t@IsTest private class UwTabErr { @IsTest static void t() { Integer x = 'a'; }\n  static void u() { String y = 1; } }\n"
+ },
+ {
+  "id": "UwTabRun",
+  "source": "\t\n\t@IsTest private class UwTabRun { @IsTest static void t() { String m = ''; try { Integer i = 1 / 0; } catch (Exception e) { m = e.getLineNumber() + '|' + e.getStackTraceString(); }\n  try { Object o = 'a'; Integer j = (Integer) o; } catch (Exception e) { m += '|' + e.getLineNumber() + '|' + e.getStackTraceString(); }\n  System.assert(false, 'OUT:' + m); } }\n"
+ },
+ {
+  "id": "UwTabSyn",
+  "source": "\t\n\t@IsTest private class UwTabSyn { @IsTest static void t() { Integer x = ; } }\n"
+ },
+ {
+  "id": "UxTrg",
+  "source": "@IsTest\nprivate class UxTrg {\n    \n    @IsTest static void t() { try { insert new Account(Name = 'a'); } catch (Exception e) { System.assert(false, 'OUT:' + e.getMessage().substringAfter('caused by')); } }\n}\n",
+  "trigger": "\n\n  trigger UxT on Account (before insert) {\n  Integer i = 1 / 0; }\n"
+ }
+]

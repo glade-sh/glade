@@ -173,6 +173,11 @@ func TestCaseInsensitiveEqualityAvoidsToLower(t *testing.T) {
 			if rel == "internal/vm/construct_runtime.go" && match == "strings."+"ToLower(left) ==" {
 				continue
 			}
+			// The class index is keyed by strings.ToLower; folding long s or the
+			// Kelvin sign would accept names that the index itself does not have.
+			if rel == "internal/visualforce/apex_classes.go" && match == "strings."+"ToLower(declaration.Name) ==" {
+				continue
+			}
 			t.Errorf("%s uses ToLower for equality; use strings.EqualFold: %s", rel, match)
 		}
 	}

@@ -9,6 +9,11 @@ import (
 
 const runtimeStructuralMaxDepth = 256
 
+// runtimeExprMaxDepth bounds expression nesting. A + b + c nests one level per
+// operand, and test classes write JSON bodies of several hundred lines as one
+// concatenation.
+const runtimeExprMaxDepth = 1 << 14
+
 const runtimeInlineExprVisits = 64
 
 type runtimeExprValidationState struct {
@@ -202,7 +207,7 @@ func runtimePatchInstructionStructurallyValid(instruction ir.Instruction, state 
 }
 
 func runtimePatchExprStructurallyValid(expr ir.Expr, state *runtimeExprValidationState, depth int) bool {
-	if depth > runtimeStructuralMaxDepth {
+	if depth > runtimeExprMaxDepth {
 		return false
 	}
 	for _, arg := range expr.Args {

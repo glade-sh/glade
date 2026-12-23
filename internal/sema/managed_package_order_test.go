@@ -29,7 +29,7 @@ func TestManagedPackageAccessDiagnosticOrderAcrossRuns(t *testing.T) {
 		{Severity: diagnostic.Error, Code: "dependency_access_denied", File: file, Message: "managed package dependency zulu type \"Service\" is not global"},
 	}
 	for run := range 20 {
-		got := new(Analyzer).checkManagedPackageAccess(index)
+		got := new(Analyzer).checkManagedPackageAccess(index, nil)
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("run %d diagnostics = %+v, want %+v", run+1, got, want)
 		}

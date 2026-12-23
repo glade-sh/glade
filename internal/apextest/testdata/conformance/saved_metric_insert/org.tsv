@@ -1,0 +1,15 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+metric_wrong_target	62.0	istest	false	false	metric_wrong_target: Unexpected token 'SObject'.	62.0	n/a	n/a
+metric_wrong_target	67.0	istest	false	false	metric_wrong_target: Unexpected token 'SObject'.	67.0	n/a	n/a
+metric_wrong_target	68.0	istest	false	false	metric_wrong_target: Unexpected token 'SObject'.	68.0	n/a	n/a
+metric_mixed_list	62.0	istest	false	false	metric_mixed_list: Unexpected token 'SObject'.	62.0	n/a	n/a
+metric_mixed_list	67.0	istest	false	false	metric_mixed_list: Unexpected token 'SObject'.	67.0	n/a	n/a
+metric_mixed_list	68.0	istest	false	false	metric_mixed_list: Unexpected token 'SObject'.	68.0	n/a	n/a
+metric_api_relay	68.0	istest	false	false	metric_api_relay: Unexpected token 'System.assertEquals'.	68.0	n/a	n/a
+scan_null_parent	62.0	istest	false	false	scan_null_parent: Unexpected token 'Schema.SObjectType'.	62.0	n/a	n/a
+scan_null_parent	67.0	istest	false	false	scan_null_parent: Unexpected token 'Schema.SObjectType'.	67.0	n/a	n/a
+scan_null_parent	68.0	istest	false	false	scan_null_parent: Unexpected token 'Schema.SObjectType'.	68.0	n/a	n/a
+metric_with_sharing	68.0	istest	false	false	metric_with_sharing: Unexpected token 'System.assertEquals'.	68.0	n/a	n/a
+metric_blank_typed	62.0	istest	false	false	metric_blank_typed: Unexpected token 'List'.	62.0	n/a	n/a
+metric_blank_typed	67.0	istest	false	false	metric_blank_typed: Unexpected token 'List'.	67.0	n/a	n/a
+metric_blank_typed	68.0	istest	false	false	metric_blank_typed: Unexpected token 'List'.	68.0	n/a	n/a

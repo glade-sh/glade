@@ -9,6 +9,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -95,21 +96,43 @@ func TestNativeSOQLImplicitLookupPopulation(t *testing.T) {
 
 func anonymousLookupObservation(t *testing.T, path, api string) string {
 	t.Helper()
+	return anonymousProjectObservation(t, path, api, typesys.Index{})
+}
+
+// anonymousProjectObservation runs an anonymous block, with the methods and
+// classes it declares, beside the saved classes of the index.
+func anonymousProjectObservation(t *testing.T, path, api string, index typesys.Index) string {
+	t.Helper()
 	source, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
+	prepared, err := PrepareAnonymousSource(string(source), index, api)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer prepared.Close()
+	program, err := vm.CompileAnonymousWithOptions(prepared.Body, vm.CompileOptions{APIVersion: api})
 	if err != nil {
 		t.Fatal(err)
 	}
 	org := storage.NewOrgState()
 	org.APIVersion = api
-	for _, name := range []string{"Account", "Contact", "Opportunity"} {
+	for _, name := range []string{"Account", "Contact", "Opportunity", "Product2", "Pricebook2", "PricebookEntry", "OpportunityLineItem", "OpportunityContactRole", "Attachment"} {
 		storage.EnsureStandardObject(&org, name)
 	}
+	seedL1Record(&org, "Pricebook2", "01s000000000001", map[string]storage.Value{
+		"Name": storage.StringValue("Standard Price Book"), "IsActive": storage.BooleanValue(true), "IsStandard": storage.BooleanValue(true),
+	})
 	machine := vm.New(nil)
-	machine.SetOrg(&org)
+	if len(index.Types) > 0 {
+		machine = newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org}).newMachine()
+	} else {
+		machine.SetOrg(&org)
+	}
+	if err := prepared.RegisterRuntime(machine); err != nil {
+		t.Fatal(err)
+	}
 	_, err = machine.Execute(program)
 	var exception *vm.RuntimeError
 	if !errors.As(err, &exception) {

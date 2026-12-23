@@ -94,14 +94,18 @@ type Options struct {
 	// permits disk-restored runtimes with parallel method workers. Product
 	// configuration and CLI surfaces intentionally do not expose it.
 	RestoredRuntimeMultiWorker bool
-	ClassDurationMS            map[string]int64
-	MethodDurationMS           map[string]int64
-	PerfCounters               bool
-	PreRunPhaseDurations       PreRunPhaseDurations
-	BuildArtifacts             *typesys.BuildArtifacts
-	ProjectSnapshot            *project.Project
-	SourceDigests              *typesys.SourceDigestSet
-	Progress                   func(TestProgress)
+	// DeferRuntimeCacheWrite makes a run with several workers leave the runtime
+	// cache unwritten until a second run of the same sources misses it. Writing
+	// it takes a second in a large project, and the next edit discards it.
+	DeferRuntimeCacheWrite bool
+	ClassDurationMS        map[string]int64
+	MethodDurationMS       map[string]int64
+	PerfCounters           bool
+	PreRunPhaseDurations   PreRunPhaseDurations
+	BuildArtifacts         *typesys.BuildArtifacts
+	ProjectSnapshot        *project.Project
+	SourceDigests          *typesys.SourceDigestSet
+	Progress               func(TestProgress)
 	// debugSink receives each test method's System.debug lines. It is a
 	// package-internal conformance transport: native captures read the test
 	// log, and the report has no debug section.
@@ -170,9 +174,11 @@ type PreRunPhaseDurations struct {
 type permissionSetMetadata struct {
 	Label                   string                           `xml:"label"`
 	UserLicense             string                           `xml:"userLicense"`
+	HasActivationRequired   bool                             `xml:"hasActivationRequired"`
 	ClassAccesses           []permissionSetClassAccess       `xml:"classAccesses"`
 	PageAccesses            []permissionSetPageAccess        `xml:"pageAccesses"`
 	MetadataTypeAccesses    []permissionSetCustomPermission  `xml:"customMetadataTypeAccesses"`
+	SettingAccesses         []permissionSetCustomPermission  `xml:"customSettingAccesses"`
 	ApplicationVisibilities []applicationVisibilityXML       `xml:"applicationVisibilities"`
 	TabSettings             []permissionSetTabSetting        `xml:"tabSettings"`
 	CustomPermission        []permissionSetCustomPermission  `xml:"customPermissions"`
@@ -533,6 +539,9 @@ func prepareRunSources(index typesys.Index, opts Options, runState *runExecution
 		sources.requestDigests.beginSealing()
 	}
 	sources.allowVisualforceDiskDigests = runState.diskCacheEnabled
+	if !opts.NoDiskCache && diskCacheEnabled() {
+		sources.savedClassLinesRoot = index.Project.Root
+	}
 	sources.backgroundDiskPublication = opts.BackgroundDiskPublication
 	// A matching snapshot selects the already-loaded project graph for runtime
 	// metadata generation and org setup; nil retains disk discovery. This keeps
@@ -641,7 +650,14 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	if emitProgress {
 		reportProgress(opts, TestProgress{Event: "compile_start"})
 	}
+	// A component the org cannot create fails the deploy, so no test runs.
+	if gate == nil {
+		if err := sources.foreignNamespaceDeployError(index); err != nil {
+			return fail(err)
+		}
+	}
 	generation.oneShot = opts.OneShotProcess
+	generation.deferCacheWrite = opts.DeferRuntimeCacheWrite && opts.ParallelMethods && opts.Parallelism > 1
 	early := startRuntimeBesideGate(ctx, index, opts, sources, generation, runState)
 	// Every exit, a panic included, releases a build the run did not finish.
 	defer early.abandon()
@@ -654,7 +670,10 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		return fail(gateErr)
 	}
 	generation.controllerCompilation = visualforceControllerCompilationHint(index, diagnostics)
-	diagnostics = gate.withoutScopedDependencyErrors(diagnostics)
+	if gate != nil {
+		generation.controllerCompilation = gate.controllerCompilation
+	}
+	diagnostics = withoutUndeclaredPackageErrors(gate.withoutScopedDependencyErrors(diagnostics))
 	compileErr := indexCompileError(diagnostics)
 	var result runtimeBesideGateResult
 	if compileErr != nil {
@@ -671,6 +690,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 			return fail(err)
 		}
 		freshGeneration.oneShot = generation.oneShot
+		freshGeneration.deferCacheWrite = generation.deferCacheWrite
 		freshGeneration.controllerCompilation = generation.controllerCompilation
 		sources, generation = fresh, freshGeneration
 	}
@@ -862,6 +882,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		freezeStarted = time.Now()
 	}
 	baseMachine.FreezeClassLookup()
+	baseMachine.LearnGatedPlatformClasses()
 	if runState.counters.enabled {
 		runState.counters.recordObservedPhaseDuration(&runState.counters.phases.projectCompileNS, time.Since(freezeStarted))
 	}
@@ -1288,7 +1309,7 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 				perfCounters.phases.semanticBuilds.Add(1)
 				perfCounters.phases.semanticAnalyses.Add(1)
 			}
-			analyzed := analyzeSemantic(ctx, analysisIndex, analyzeOptions)
+			analyzed, leaveState := analyzeSemantic(ctx, analysisIndex, analyzeOptions, cacheAllowed, cacheSlot)
 			if hooks.afterAnalysis != nil {
 				hooks.afterAnalysis()
 			}
@@ -1296,6 +1317,7 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 			if err := validateGeneration(); err != nil {
 				return sema.Result{}, err
 			}
+			leaveState()
 			return analyzed, nil
 		})
 		if cacheErr != nil {
@@ -1936,6 +1958,8 @@ type runtimeGeneration struct {
 	// oneShot is Options.OneShotProcess for the run that prepared this
 	// generation. It is not part of any cache key.
 	oneShot bool
+	// deferCacheWrite is Options.DeferRuntimeCacheWrite, also no key.
+	deferCacheWrite bool
 }
 
 func (generation runtimeGeneration) publishCachedPages(sources *sourceCache) {
@@ -2581,7 +2605,7 @@ func runtimeFromIndexWithPreparedGenerationProjected[T any](index typesys.Index,
 		}
 		publish := func() {
 			if publicationInput, ok := validatedDiskRuntimeInputForPublication(index, digests, lookupInput, digestLookup); ok {
-				persistDiskRuntimeWithValidatedInput(index, key, org, entry, publicationInput)
+				persistDiskRuntimeWithValidatedInput(index, key, org, entry, publicationInput, generation.deferCacheWrite)
 			}
 		}
 		root := filepath.Clean(strings.TrimSpace(index.Project.Root))
@@ -2812,7 +2836,7 @@ func runtimeFromIndexWithPreparedGenerationAndPerfProjected[T any](index typesys
 				publicationInput, ok := validatedDiskRuntimeInputForPublication(index, digests, lookupInput, digestLookup)
 				counters.recordObservedPhaseDuration(&counters.phases.cacheValidateNS, time.Since(publicationStarted))
 				if ok {
-					persistDiskRuntimeWithPerfValidatedInput(index, key, org, entry, publicationInput, counters)
+					persistDiskRuntimeWithPerfValidatedInput(index, key, org, entry, publicationInput, counters, generation.deferCacheWrite)
 				}
 			})
 		})
@@ -3033,6 +3057,7 @@ func prepareTestMethodMachine(base *vm.VM, selected int, methods []vm.Method) *v
 	if err := registerTestRuntime(machine, methods); err != nil {
 		return nil
 	}
+	machine.LearnGatedPlatformClasses()
 	return machine
 }
 
@@ -4093,6 +4118,7 @@ func prepareTestSetupOrg(ctx context.Context, className string, baseMachine *vm.
 	if opts.LimitMode != "" {
 		machine.SetLimitMode(opts.LimitMode)
 	}
+	machine.IgnoreLimitViolations()
 	if opts.LimitCapsSet {
 		machine.SetLimitCaps(opts.LimitCaps)
 	}
@@ -4175,6 +4201,7 @@ func runCase(ctx context.Context, testCase TestCase, testMethod vm.Method, testR
 	if opts.LimitMode != "" {
 		machine.SetLimitMode(opts.LimitMode)
 	}
+	machine.IgnoreLimitViolations()
 	if opts.LimitCapsSet {
 		machine.SetLimitCaps(opts.LimitCaps)
 	}
@@ -4704,7 +4731,7 @@ func CompileSavedTestForRequest(ctx context.Context, index typesys.Index, p proj
 				}
 			}
 		}
-		diagnostics := gate.withoutScopedDependencyErrors(result.Diagnostics)
+		diagnostics := withoutUndeclaredPackageErrors(gate.withoutScopedDependencyErrors(result.Diagnostics))
 		if reachable != nil {
 			// Competing source owners can change how an inherited operand binds.
 			diagnostics = slices.DeleteFunc(slices.Clone(diagnostics), func(d diagnostic.Diagnostic) bool {
@@ -5037,8 +5064,12 @@ type sourceCache struct {
 	capturedProject             *project.Project
 	privateRuntime              bool
 	allowVisualforceDiskDigests bool
-	recentVisualforce           map[string]recentVisualforceInput
-	generationValidator         func() error
+	// savedClassLinesRoot is the project whose class line sizes may come from
+	// an earlier process and be left for a later one. It is empty when the run
+	// uses no caches.
+	savedClassLinesRoot string
+	recentVisualforce   map[string]recentVisualforceInput
+	generationValidator func() error
 	// requestDigests is the seal of the generation this cache captured. Every
 	// validation boundary observes the files through it and every shared
 	// cache write goes through its publish; see requestFileDigests.
@@ -6236,7 +6267,7 @@ func compileTestSetupMethodsForClasses(index typesys.Index, selectedClasses map[
 				errs[setupSourceKey(typ.Name, typ.File)] = err
 				continue
 			}
-			method, err := compileProjectMethod(typ.Name, member.Name, member.Type, member.Modifiers, typ.File, member.Range, member.BodyRange, source, sources.apexAPIVersion(typ.File), namedPrefixApprovals(index, typ, member, source))
+			method, err := compileProjectMethod(typ.Name, member.Name, member.Type, member.Modifiers, typ.File, member.Range, member.BodyRange, source, sources.apexAPIVersion(typ.File))
 			if err != nil {
 				errs[typ.Name] = err
 				errs[setupSourceKey(typ.Name, typ.File)] = err
@@ -6290,15 +6321,9 @@ func compileTestMethodsForIndex(index *typesys.Index, cases []TestCase, caches .
 		if len(modifiers) == 0 {
 			modifiers = []string{"static"}
 		}
-		var approve func() map[int]bool
-		if index != nil {
-			if typ, member, found := testCaseSymbols(*index, testCase); found {
-				approve = namedPrefixApprovals(*index, typ, member, source)
-			}
-		}
 		// The body uses the source generation's execution API. The method
 		// descriptor retains the indexed API for the caller's source context.
-		method, err := compileProjectMethod(testCase.ClassName, testCase.MethodName, returnType, modifiers, testCase.File, testCase.Range, testCase.BodyRange, source, sources.apexAPIVersion(testCase.File), approve)
+		method, err := compileProjectMethod(testCase.ClassName, testCase.MethodName, returnType, modifiers, testCase.File, testCase.Range, testCase.BodyRange, source, sources.apexAPIVersion(testCase.File))
 		if err != nil {
 			errs[key] = err
 			continue
@@ -6617,6 +6642,9 @@ func buildProjectOrg(index typesys.Index, checked bool, caches ...*sourceCache) 
 	}
 	permissionSetMetadataCache := make(map[string]permissionSetMetadataCacheEntry)
 	if checked && shapeProject != nil {
+		if err := validateProjectRecordTypeParents(*shapeProject, features); err != nil {
+			return org, err
+		}
 		personAccountsEnabled := org.HasFeature("PersonAccounts") || slices.ContainsFunc(features, func(feature string) bool {
 			name, _, _ := strings.Cut(feature, ":")
 			return strings.EqualFold(strings.TrimSpace(name), "PersonAccounts")
@@ -6732,7 +6760,7 @@ func buildProjectOrg(index typesys.Index, checked bool, caches ...*sourceCache) 
 		applyManagedDependencyPermissionSetRecords(&org, *loadedProject, permissionSetMetadataCache, readMetadata)
 		work.check()
 		storage.EnsureDeterministicPlatformData(&org)
-		applyProjectAdminSecurityDefaults(&org, index.Objects)
+		applyProjectAdminSecurityDefaults(&org, index.Objects, loadedProject.ProfileFiles)
 		applyProjectPermissionSetGroupRecords(&org, *loadedProject, readMetadata)
 		if err := applyProjectPermissionSetGroupComponents(&org, *loadedProject, readMetadata); err != nil {
 			return org, err
@@ -6885,6 +6913,7 @@ var apexNewSObjectLiteralPattern = regexp.MustCompile(`(?s)\bnew\s+([A-Za-z_][A-
 var apexNamedArgumentPattern = regexp.MustCompile(`\b([A-Za-z][A-Za-z0-9_]*)\s*=`)
 var apexNamedArgumentSObjectIDPattern = regexp.MustCompile(`\b([A-Za-z][A-Za-z0-9_]*)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*(?i:Id)\b`)
 var apexTypedVariablePattern = regexp.MustCompile(`(?i)\b(?:(?:public|private|protected|global|static|final|transient|testvisible|with|without|inherited|sharing)\s+)*([A-Za-z_][A-Za-z0-9_]*(?:__[A-Za-z0-9_]+)?)\s+([A-Za-z_][A-Za-z0-9_]*)\b`)
+var apexInlineQueryStartPattern = regexp.MustCompile(`(?i)\[\s*(?:SELECT|FIND)\b`)
 var apexVariableFieldReferencePattern = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)\b`)
 var apexVariableFieldBooleanRightLiteralPattern = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)\s*(?:==|!=|=)\s*(?i:\btrue\b|\bfalse\b)`)
 var apexVariableFieldBooleanLeftLiteralPattern = regexp.MustCompile(`(?i:\btrue\b|\bfalse\b)\s*(?:==|!=)\s*([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)\b`)
@@ -7932,7 +7961,7 @@ var apexRecordTypeStringMethodRE = regexp.MustCompile(`(?is)\b([A-Za-z_][A-Za-z0
 
 func scanRecordTypesFromApexSource(source string) []projectRecordTypeReference {
 	var refs []projectRecordTypeReference
-	for _, match := range apexRecordTypeInfoCallRE.FindAllStringSubmatch(source, -1) {
+	for _, match := range recordTypeInfoCallMatches(source) {
 		objectName := match[1]
 		if objectName == "" {
 			objectName = match[2]
@@ -8056,7 +8085,7 @@ func projectReferencedRecordTypes(p project.Project, caches ...*sourceCache) []p
 }
 
 func projectReferencedTestDataHelperRecordTypes(source string) []projectRecordTypeReference {
-	objectMatch := apexGetSObjectTypeReturnRE.FindStringSubmatch(source)
+	objectMatch := getSObjectTypeReturnMatch(source)
 	if len(objectMatch) != 2 {
 		return nil
 	}
@@ -9105,7 +9134,7 @@ func compilePropertyAccessor(className, file string, member typesys.MemberSymbol
 	if err != nil {
 		return vm.Method{}, err
 	}
-	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion})
+	program, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{APIVersion: apiVersion, PrefixStatementCandidates: true, TrimmedLines: trimmedBodyLines(source)})
 	if err != nil {
 		return vm.Method{}, err
 	}
@@ -9448,8 +9477,9 @@ header:
 			return nil, fmt.Errorf("unsupported parameter %q", part)
 		}
 		params = append(params, vm.Param{
-			Type: paramType,
-			Name: paramName,
+			Type:  paramType,
+			Name:  paramName,
+			Final: strings.EqualFold(strings.Fields(part)[0], "final"),
 		})
 	}
 	return params, nil

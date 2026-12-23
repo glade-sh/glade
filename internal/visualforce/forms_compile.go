@@ -153,7 +153,7 @@ func formStandardControllerActions(recordSet bool) map[string]bool {
 	return actions
 }
 
-func formDeclaredReadable(class apexast.Declaration, name string, classes map[string]apexast.Declaration, seen map[string]bool) bool {
+func formDeclaredReadable(class apexast.Declaration, name string, classes *apexClasses, seen map[string]bool) bool {
 	key := strings.ToLower(class.Name)
 	if seen[key] {
 		return false
@@ -177,13 +177,13 @@ func formDeclaredReadable(class apexast.Declaration, name string, classes map[st
 			}
 		}
 	}
-	if parent, ok := classes[strings.ToLower(class.SuperClass)]; ok {
+	if parent, ok := classes.class(strings.ToLower(class.SuperClass)); ok {
 		return formDeclaredReadable(parent, name, classes, seen)
 	}
 	return false
 }
 
-func formDeclaredWritable(class apexast.Declaration, name string, classes map[string]apexast.Declaration, seen map[string]bool) bool {
+func formDeclaredWritable(class apexast.Declaration, name string, classes *apexClasses, seen map[string]bool) bool {
 	key := strings.ToLower(class.Name)
 	if seen[key] {
 		return false
@@ -210,7 +210,7 @@ func formDeclaredWritable(class apexast.Declaration, name string, classes map[st
 			}
 		}
 	}
-	if parent, ok := classes[strings.ToLower(class.SuperClass)]; ok {
+	if parent, ok := classes.class(strings.ToLower(class.SuperClass)); ok {
 		return formDeclaredWritable(parent, name, classes, seen)
 	}
 	return false

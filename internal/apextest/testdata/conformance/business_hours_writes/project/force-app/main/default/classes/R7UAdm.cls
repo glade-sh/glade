@@ -1,0 +1,1 @@
+@IsTest private class R7UAdm { @IsTest static void run() { User u=R7Bh.actor('System Administrator'); Map<String,Object> o=new Map<String,Object>(); System.runAs(u) { for(String n:new List<String>{'Default','Second'}) o.put(n,R7Bh.access(u.Id,n)); } R7Bh.done(o); } }

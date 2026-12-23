@@ -1,3 +1,12 @@
+Native recapture 2026-12-02 UTC
+Edition: Developer disposable scratch org
+Probe: observations.json source bodies and versioned class names.
+Transport: Salesforce Metadata and Apex SOAP APIs at the requested probe versions.
+New rows by API: 50.0=15, 51.0=15, 52.0=15, 53.0=15, 54.0=15, 55.0=15, 56.0=15, 57.0=15, 58.0=15, 59.0=15, 60.0=15, 61.0=15, 63.0=15, 64.0=15, 65.0=15, 66.0=15, 68.0=15.
+Each anonymous program ran directly. Named programs ran through executeAnonymous after deployment; saved tests ran through runTests. Identical input and typed-DML cases share the same native invocation and source digest.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+
+Rolling-line capture notes
 API 50.0 through 61.0, 63.0 through 66.0, and 68.0
 Salesforce Developer Edition scratch org. Replayed the existing EmailMessage sources from observations.json.
 Executed the anonymous cases, deployed the named and @IsTest cases at matching APIs, and invoked the named methods and test runner.

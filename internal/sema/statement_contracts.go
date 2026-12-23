@@ -25,12 +25,13 @@ func checkCustomExceptionNames(index typesys.Index, model *semaTypeMemberView) [
 func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member typesys.MemberSymbol, instructions []ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
 	nativeReturnReachability := typeUsesAPIVersionAtLeast(typ, 50)
 	anonymous := scope.anonymous
-	// Saved class methods and anonymous Apex use the native throw and try exit
-	// rules at API 50. See testdata/conformance/throw_reachability/org.tsv in
-	// internal/apextest and testdata/throw_successor/org.tsv.
+	// Saved classes and anonymous Apex use the native throw and try exit rules at
+	// API 50. See testdata/throw_successor/org.tsv, and in internal/apextest
+	// testdata/conformance/unreachable_statement/deploy.tsv and
+	// testdata/conformance/throw_reachability/org.tsv.
 	nativeReachability := typeUsesAPIVersionAtLeast(typ, 62) ||
 		nativeReturnReachability && (anonymous || typ.Kind == apexast.DeclarationClass &&
-			member.Kind == apexast.DeclarationMethod && len(member.Accessors) == 0)
+			(member.Kind == apexast.DeclarationMethod || member.Kind == apexast.DeclarationConstructor))
 	// The API 40 and 41 scratch controls accept a direct throw successor.
 	nativeThrowReachability := nativeReachability && apexversion.AtLeast(cmp.Or(typ.RequestedAPIVersion, typ.EffectiveAPIVersion), 50)
 	var getterAPI int
@@ -42,7 +43,7 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 	var walk func([]ir.Instruction, irStatementContext, *irSemaScope)
 	walk = func(items []ir.Instruction, context irStatementContext, currentScope *irSemaScope) {
 		context.blockDepth++
-		terminated, nativeExit := false, false
+		terminated, nativeExit, reported := false, false, false
 		for i, inst := range items {
 			// Anonymous top-level successors are accepted. A direct throw
 			// inside a nested block still makes its successor unreachable.
@@ -66,12 +67,21 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 				diagnostics = append(diagnostics, d)
 			}
 			if unreachable {
-				d := statementContractDiagnostic(typ, member, "instruction is unreachable", bodyOffset+inst.Pos, source)
-				if nativeExit || getterReturn {
-					d.NativeMessage = "Unreachable statement"
+				native := nativeExit || getterReturn
+				if !native || !reported {
+					d := statementContractDiagnostic(typ, member, "instruction is unreachable", bodyOffset+inst.Pos, source)
+					if native {
+						d.NativeMessage = "Unreachable statement"
+					}
+					diagnostics = append(diagnostics, d)
 				}
-				diagnostics = append(diagnostics, d)
-				continue
+				reported = true
+				if !native {
+					continue
+				}
+				// Native names the first unreachable statement of a list once
+				// and still checks what the unreachable statements hold.
+				// NATIVE unreachable_statement/deploy.tsv HgR04, HgR09, HgR10, HgR11.
 			}
 			switch inst.Op {
 			case ir.OpContinue:
@@ -86,6 +96,9 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 					diagnostics = append(diagnostics, d)
 				}
 			case ir.OpSwitch:
+				if a.hiddenValue(inst.Expr, *currentScope, model) {
+					break // Only the selector is reported.
+				}
 				selectorType := a.inferIRExprType(inst.Expr, *currentScope, model, typ.Name)
 				selectorType = semaResolveSwitchSelectorType(selectorType, typ.Name, model)
 				if selectorType != "" && !semaSupportedSwitchSelector(selectorType, model) {
@@ -148,7 +161,7 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 					}
 					walk(inits, context, &loopScope)
 				} else if inst.Op == ir.OpForEach {
-					loopScope.declare(inst.Name, resolveNestedTypeReference(model, typ.Name, inst.Type))
+					a.declareHiddenVariable(typ, &loopScope, inst.Name, inst.Type, model)
 				}
 				walk(inst.Then, irStatementContext{loopDepth: context.loopDepth + 1, switchDepth: context.switchDepth, blockDepth: context.blockDepth}, &loopScope)
 			case ir.OpIf:
@@ -168,11 +181,16 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 				seenCatchTypes := make(map[string]bool)
 				var priorCatchTypes []string
 				for _, catchClause := range catchClauses(inst) {
+					var block *diagnostic.Position
+					if !currentScope.anonymous {
+						block = catchBlockPosition(source, bodyOffset+catchClause.Pos)
+					}
 					for _, catchType := range catchClause.Types {
 						key := normalizeName(catchType)
 						if seenCatchTypes[key] {
 							d := statementContractDiagnostic(typ, member, "duplicate catch type", bodyOffset+catchClause.Pos, source)
 							d.NativeMessage = "Exception type already caught: " + exceptionDiagnosticType(resolveNestedTypeReference(model, typ.Name, catchType), model)
+							d.NativePosition = block
 							diagnostics = append(diagnostics, d)
 						}
 						seenCatchTypes[key] = true
@@ -182,6 +200,7 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 							d := statementContractDiagnostic(typ, member, message, bodyOffset+catchClause.Pos, source)
 							d.Code = "GLADESEMA006"
 							d.NativeMessage = message
+							d.NativePosition = block
 							diagnostics = append(diagnostics, d)
 							continue
 						}
@@ -190,12 +209,17 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 						if !deferredCatch && !semaAssignableToType("Exception", catchType, model) {
 							d := statementContractDiagnostic(typ, member, "catch requires an Exception type", bodyOffset+catchClause.Pos, source)
 							d.NativeMessage = "Catch block variable must be of type exception: " + catchType
+							if message, hidden := a.hiddenVariableType(model, typ, catchType); hidden {
+								d.NativeMessage = "Catch block variable must be of type exception: " + hiddenTypeName(message)
+							}
+							d.NativePosition = block
 							diagnostics = append(diagnostics, d)
 						}
 						for _, prior := range priorCatchTypes {
 							if semaAssignableToType(prior, catchType, model) {
 								d := statementContractDiagnostic(typ, member, "catch type is already covered by an earlier catch", bodyOffset+catchClause.Pos, source)
 								d.NativeMessage = "Exception type already caught: " + exceptionDiagnosticType(resolveNestedTypeReference(model, typ.Name, catchType), model)
+								d.NativePosition = block
 								diagnostics = append(diagnostics, d)
 								break
 							}
@@ -209,14 +233,14 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 						if len(catchClause.Types) > 0 {
 							catchType = catchClause.Types[0]
 						}
-						catchScope.declare(catchClause.Name, resolveNestedTypeReference(model, typ.Name, catchType))
+						a.declareHiddenVariable(typ, &catchScope, catchClause.Name, catchType, model)
 					}
 					walk(catchClause.Body, context, &catchScope)
 				}
 				finallyScope := *currentScope
 				finallyScope.push()
 				walk(inst.Finally, context, &finallyScope)
-			case ir.OpBlock:
+			case ir.OpBlock, ir.OpRunAs:
 				blockScope := *currentScope
 				blockScope.push()
 				walk(inst.Then, context, &blockScope)
@@ -224,18 +248,11 @@ func (a *Analyzer) checkIRStatementContracts(typ typesys.TypeSymbol, member type
 				walk(inst.Then, context, currentScope)
 			}
 			if inst.Op == ir.OpDeclare {
-				currentScope.declare(inst.Name, resolveNestedTypeReference(model, typ.Name, inst.Type))
+				a.declareHiddenVariable(typ, currentScope, inst.Name, inst.Type, model)
 			}
 			terminates := irInstructionTerminates(inst)
-			if inst.Op == ir.OpTry {
-				if nativeReachability {
-					// Native reachability uses the try and catch exits, even
-					// when finally always throws.
-					inst.Finally = nil
-					terminates = irInstructionTerminates(inst)
-				} else if len(inst.Finally) == 0 {
-					terminates = false
-				}
+			if inst.Op == ir.OpTry && !nativeReachability {
+				terminates = len(inst.Finally) > 0 && (terminates || irInstructionsTerminate(inst.Finally))
 			}
 			if terminates && (inst.Op != ir.OpThrow || nativeThrowReachability) {
 				// The return and conditional-return controls cover API 50 onward.
@@ -350,6 +367,9 @@ func semaSwitchValueCaseAllowed(selectorType string, expr ir.Expr, model *semaTy
 	if !ok || members.kind != apexast.DeclarationEnum {
 		return false
 	}
+	if members.enumValuesUnknown {
+		return true
+	}
 	field, ok := semaResolveField(model, selectorType, expr.Name, make(map[string]bool))
 	return ok &&
 		(field.member.Kind == apexast.DeclarationField || field.member.Kind == apexast.DeclarationProperty) &&
@@ -384,6 +404,9 @@ func semaSwitchSelectorEnumCaseType(selectorType string, expr ir.Expr, model *se
 	members, ok := model.lookup(normalizeName(selectorType))
 	if !ok || members.kind != apexast.DeclarationEnum {
 		return ""
+	}
+	if members.enumValuesUnknown {
+		return selectorType
 	}
 	field, ok := semaResolveField(model, selectorType, expr.Name, make(map[string]bool))
 	if !ok || !hasModifier(field.member.Modifiers, "static") {

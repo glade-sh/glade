@@ -1,0 +1,35 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+cl-rowstate	50.0	istest	true	Passed	deletedParent=Pass; hiddenOnly=Pass; invisibleParent=Pass; missingParent=Pass; oneVisibleControl=Pass; twoVisible=Pass	50.0	n/a	n/a
+cl-rowstate	55.0	istest	true	Passed	deletedParent=Pass; hiddenOnly=Pass; invisibleParent=Pass; missingParent=Pass; oneVisibleControl=Pass; twoVisible=Pass	55.0	n/a	n/a
+cl-rowstate	61.0	istest	true	Passed	deletedParent=Pass; hiddenOnly=Pass; invisibleParent=Pass; missingParent=Pass; oneVisibleControl=Pass; twoVisible=Pass	61.0	n/a	n/a
+cl-rowstate	68.0	istest	true	Passed	deletedParent=Pass; hiddenOnly=Pass; invisibleParent=Pass; missingParent=Pass; oneVisibleControl=Pass; twoVisible=Pass	68.0	n/a	n/a
+cl-predicate	50.0	istest	true	Passed	idBindControl=Pass; literalId=Pass; literalNull=Pass; nullBind=Pass; stringBind=Pass	50.0	n/a	n/a
+cl-predicate	55.0	istest	true	Passed	idBindControl=Pass; literalId=Pass; literalNull=Pass; nullBind=Pass; stringBind=Pass	55.0	n/a	n/a
+cl-predicate	61.0	istest	true	Passed	idBindControl=Pass; literalId=Pass; literalNull=Pass; nullBind=Pass; stringBind=Pass	61.0	n/a	n/a
+cl-predicate	68.0	istest	true	Passed	idBindControl=Pass; literalId=Pass; literalNull=Pass; nullBind=Pass; stringBind=Pass	68.0	n/a	n/a
+cl-consumer	50.0	istest	true	Passed	forLoop=Pass; lowercaseText=Pass; scalarSObject=Pass; typedList=Pass	50.0	n/a	n/a
+cl-consumer	55.0	istest	true	Passed	forLoop=Pass; lowercaseText=Pass; scalarSObject=Pass; typedList=Pass	55.0	n/a	n/a
+cl-consumer	61.0	istest	true	Passed	forLoop=Pass; lowercaseText=Pass; scalarSObject=Pass; typedList=Pass	61.0	n/a	n/a
+cl-consumer	68.0	istest	true	Passed	forLoop=Pass; lowercaseText=Pass; scalarSObject=Pass; typedList=Pass	68.0	n/a	n/a
+cl-interior-api	51.0	istest	true	Passed	capturedShape=Pass	51.0	n/a	n/a
+cl-interior-api	52.0	istest	true	Passed	capturedShape=Pass	52.0	n/a	n/a
+cl-interior-api	53.0	istest	true	Passed	capturedShape=Pass	53.0	n/a	n/a
+cl-interior-api	54.0	istest	true	Passed	capturedShape=Pass	54.0	n/a	n/a
+cl-interior-api	55.0	istest	true	Passed	capturedShape=Pass	55.0	n/a	n/a
+cl-interior-api	56.0	istest	true	Passed	capturedShape=Pass	56.0	n/a	n/a
+cl-interior-api	57.0	istest	true	Passed	capturedShape=Pass	57.0	n/a	n/a
+cl-interior-api	58.0	istest	true	Passed	capturedShape=Pass	58.0	n/a	n/a
+cl-interior-api	59.0	istest	true	Passed	capturedShape=Pass	59.0	n/a	n/a
+cl-interior-api	60.0	istest	true	Passed	capturedShape=Pass	60.0	n/a	n/a
+cl-sharing-withsharing	50.0	istest	true	Passed	capturedShape=Pass	50.0	n/a	n/a
+cl-sharing-withsharing	61.0	istest	true	Passed	capturedShape=Pass	61.0	n/a	n/a
+cl-sharing-withsharing	68.0	istest	true	Passed	capturedShape=Pass	68.0	n/a	n/a
+cl-sharing-inheritedsharing	50.0	istest	true	Passed	capturedShape=Pass	50.0	n/a	n/a
+cl-sharing-inheritedsharing	61.0	istest	true	Passed	capturedShape=Pass	61.0	n/a	n/a
+cl-sharing-inheritedsharing	68.0	istest	true	Passed	capturedShape=Pass	68.0	n/a	n/a
+cl-sharing-nosharingkeyword	50.0	istest	true	Passed	capturedShape=Pass	50.0	n/a	n/a
+cl-sharing-nosharingkeyword	61.0	istest	true	Passed	capturedShape=Pass	61.0	n/a	n/a
+cl-sharing-nosharingkeyword	68.0	istest	true	Passed	capturedShape=Pass	68.0	n/a	n/a
+cl-standard-parent	50.0	istest	true	Passed	accountParent=Pass	50.0	n/a	n/a
+cl-standard-parent	61.0	istest	true	Passed	accountParent=Pass	61.0	n/a	n/a
+cl-standard-parent	68.0	istest	true	Passed	accountParent=Pass	68.0	n/a	n/a

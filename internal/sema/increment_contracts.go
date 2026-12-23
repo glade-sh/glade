@@ -23,7 +23,7 @@ func semaIRIncrementCall(expr ir.Expr) bool {
 // C4-) are statements on both routes. Every other increment keeps the ordinary
 // call path.
 //
-// A shape spells the operand from its root. L is a non-final local and T a
+// A shape spells the operand from its root. L is a local or parameter and T a
 // class name. .f is a user-class instance field in a dotted name and :f one
 // after an index or call; .s and :s are the SObject equivalents; .S is a
 // static field; ?f and ?s are safe-navigation fields. [lit] and [var] index a
@@ -50,61 +50,17 @@ const (
 var semaIncrementRules = []semaIncrementRule{
 	// increment_value_routes/org.tsv: scalar results, collection statements
 	// and Map.get rejection twins, independently captured on both routes.
-	{shape: "L.f", types: "Integer Long Double Decimal"},
 	{anonymous: true, shape: "L.f", types: "Integer Long Double Decimal"},
-	{shape: "L.p", types: "Integer Long Double Decimal"},
 	{anonymous: true, shape: "L.p", types: "Integer Long Double Decimal"},
-	{statement: true, shape: "L[lit]", types: "Integer Long Double Decimal"},
 	{anonymous: true, statement: true, shape: "L[lit]", types: "Integer Long Double Decimal"},
-	{statement: true, shape: "L.mget(lit):f", types: "Integer Long Double Decimal"},
 	{anonymous: true, statement: true, shape: "L.mget(lit):f", types: "Integer Long Double Decimal"},
-	{statement: true, shape: "L.mget(lit)", types: "Integer", operators: semaPostIncrementOnly},
 	{anonymous: true, statement: true, shape: "L.mget(lit)", types: "Integer", operators: semaPostIncrementOnly},
 	// Named result: T observed = <increment>;
-	{shape: "L[lit]", types: "Integer Long Decimal Double String"},                        // C001-C032
-	{shape: "L[var]", types: "Decimal String"},                                            // C033-C040
-	{shape: "L.lget(lit)", types: "Decimal"},                                              // C042-C048 even
-	{shape: "L", types: "Decimal Integer"},                                                // C049-C055 odd; R001-R004
-	{shape: "L.mget(lit)", types: "Decimal"},                                              // C050-C056 even
-	{shape: "L.s", types: "Integer Decimal String"},                                       // C057-C072; R005-R008
-	{shape: "L.f.f", types: "Decimal String"},                                             // C073-C080; C121-C127 odd
-	{shape: "L[lit]:f", types: "Decimal String"},                                          // C081-C088; C178-C182 even
-	{shape: "L[lit]:f", types: "Integer", operators: semaNotPreDecrement},                 // C188-C192 even
-	{shape: "L[lit]:#f", types: "Decimal Integer", operators: semaNotPreDecrement},        // C177-C181, C187-C191 odd
-	{shape: "L[lit]:s", types: "Decimal String"},                                          // C089-C096
-	{shape: "T.S", types: "Decimal String"},                                               // C097-C104
-	{shape: "L.f", types: "Decimal String"},                                               // C105-C112; C113-C119, C137-C143 odd; R009-R012
-	{shape: "L.f", types: "Integer", operators: semaPostIncrementOnly},                    // C196
-	{shape: "L.#f", types: "Decimal Integer", operators: semaPostIncrementOnly},           // C185, C195
-	{shape: "L.!f", types: "Decimal"},                                                     // C138-C144 even
-	{shape: "L?f", types: "Decimal"},                                                      // C114-C120 even
-	{shape: "L?f:f", types: "Decimal"},                                                    // C122-C128 even
-	{shape: "L.f[lit]", types: "Decimal"},                                                 // C129-C135 odd
-	{shape: "L?f[lit]", types: "Decimal"},                                                 // C130-C136 even
-	{shape: "L[lit]:f:f", types: "Decimal"},                                               // C145-C151 odd
-	{shape: "L[lit]:!f:f", types: "Decimal"},                                              // C146-C152 even
-	{shape: "L.mget(lit):f:f", types: "Decimal"},                                          // C153-C159 odd
-	{shape: "L.mget(lit):!f:f", types: "Decimal"},                                         // C154-C160 even
-	{shape: "L.mget(var):f", types: "Decimal Integer", operators: semaPostIncrementOnly},  // C184, C194
-	{shape: "L.mget(var):#f", types: "Decimal Integer", operators: semaPostIncrementOnly}, // C183, C193
 	// Named statement: <increment>;
-	{statement: true, shape: "L[lit]", types: "Integer Decimal String"},                    // C161-C176; R013-R020; C4-40, C4-43
-	{statement: true, shape: "L[lit]", types: "Long Double", operators: semaPostIncPreDec}, // R4-40, R4-43
-	{statement: true, shape: "L[lit]:s", types: "Decimal"},                                 // R021-R024
 	// Named statement on a Map.get element's field. The r4 @IsTest rows hold
 	// Map<String,Account> and Map<Id,Account> (Decimal AnnualRevenue, Integer
 	// NumberOfEmployees, String Name) and Map<String,C> for a class C with
 	// Long, Double and String fields; ?s and ?f are the safe-navigation twins.
-	{statement: true, shape: "L.mget(lit):s", types: "Decimal Integer String", operators: semaPostIncPreInc},  // R4-01, R4-16; C4-01, C4-16
-	{statement: true, shape: "L.mget(var):s", types: "Decimal Integer String", operators: semaPreDecrement},   // R4-08; C4-08
-	{statement: true, shape: "L.mget(var):s", types: "Decimal Integer", operators: semaPostIncrementOnly},     // R4-13, R4-26 (missing key)
-	{statement: true, shape: "L.mget(path):s", types: "Decimal Integer String", operators: semaPostfixOnly},   // R4-10, R4-22; C4-10, C4-22
-	{statement: true, shape: "L.mget(var)?s", types: "Decimal Integer", operators: semaPostIncrementOnly},     // C4-13, C4-26
-	{statement: true, shape: "L.mget(lit):f", types: "Long Double String", operators: semaPreIncrement},       // R4-29; C4-29
-	{statement: true, shape: "L.mget(var):f", types: "Long Double String", operators: semaPreDecrement},       // R4-34; C4-34
-	{statement: true, shape: "L.mget(var):f", types: "Long Double", operators: semaPostIncrementOnly},         // R4-39 (missing key)
-	{statement: true, shape: "L.mget(path):f", types: "Long Double String", operators: semaPostIncrementOnly}, // R4-35; C4-35
-	{statement: true, shape: "L.mget(var)?f", types: "Long Double", operators: semaPostIncrementOnly},         // C4-39
 	// Anonymous result and statement.
 	{anonymous: true, shape: "L", types: "Integer"},                                  // R001-R004
 	{anonymous: true, shape: "L.s", types: "Integer"},                                // R005-R008
@@ -127,6 +83,8 @@ type semaIncrementTarget struct {
 	shape   string
 	private *diagnostic.Diagnostic
 	final   *resolvedMember
+	// readOnly is the native spelling of a formula field.
+	readOnly string
 }
 
 // checkIRIncrementOrExprVariables checks a declaration initializer or an
@@ -148,7 +106,15 @@ func (a *Analyzer) checkIRIncrementOrExprVariables(typ typesys.TypeSymbol, membe
 		scope.approvedPrefix[inst.Pos] = true
 	}
 	diagnostics := semaIncrementDiagnostics(typ, member, inst.Expr.Callee, target, operand, bodyOffset+inst.Pos, source)
-	return append(diagnostics, a.checkIRExprVariables(typ, member, *inst.Expr.Left, scope, inst.Pos, bodyOffset, source, model, constructability)...)
+	return append(diagnostics, a.checkIRIncrementOperand(typ, member, *inst.Expr.Left, scope, inst.Pos, bodyOffset, source, model, constructability)...)
+}
+
+func (a *Analyzer) checkIRIncrementOperand(typ typesys.TypeSymbol, member typesys.MemberSymbol, operand ir.Expr, scope *irSemaScope, pos, bodyOffset int, source string, model *semaTypeMemberView, constructability map[string]typesys.TypeSymbol) []diagnostic.Diagnostic {
+	outer := scope.incrementOperand
+	scope.incrementOperand = true
+	diagnostics := a.checkIRExprVariables(typ, member, operand, scope, pos, bodyOffset, source, model, constructability)
+	scope.incrementOperand = outer
+	return diagnostics
 }
 
 func (a *Analyzer) semaCapturedIncrement(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) (semaIncrementTarget, string, bool) {
@@ -156,13 +122,26 @@ func (a *Analyzer) semaCapturedIncrement(typ typesys.TypeSymbol, member typesys.
 		return target, operand, true
 	}
 	expr := inst.Expr
-	if !semaIRIncrementCall(expr) || expr.Left == nil || scope.incrementHeader ||
-		typ.Kind != apexast.DeclarationClass || member.Kind != apexast.DeclarationMethod || hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
+	if !semaIRIncrementCall(expr) || expr.Left == nil || hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
+		return semaIncrementTarget{}, "", false
+	}
+	if !scope.anonymous {
+		target, ok := a.semaNamedIncrementTarget(*expr.Left, typ, member, scope, model, bodyOffset+inst.Pos, source)
+		if !ok {
+			return semaIncrementTarget{}, "", false
+		}
+		operand := a.inferIRExprType(*expr.Left, scope, model, typ.Name)
+		return target, operand, target != (semaIncrementTarget{}) || operand != ""
+	}
+	if scope.incrementHeader || typ.Kind != apexast.DeclarationClass || member.Kind != apexast.DeclarationMethod {
 		return semaIncrementTarget{}, "", false
 	}
 	var target semaIncrementTarget
 	shape, ok := a.semaIncrementShape(*expr.Left, typ, member, scope, model, bodyOffset+inst.Pos, source, &target)
 	if !ok {
+		return semaIncrementTarget{}, "", false
+	}
+	if target.readOnly != "" {
 		return semaIncrementTarget{}, "", false
 	}
 	target.shape = shape
@@ -181,33 +160,6 @@ func (a *Analyzer) semaCapturedIncrement(typ typesys.TypeSymbol, member typesys.
 	return semaIncrementTarget{}, "", false
 }
 
-// ApprovedPrefixStatements returns the source offsets of the ++/-- statements a
-// class method body may lower through vm.CompileOptions.ApprovedPrefixStatements:
-// the prefix candidates a captured named rule covers, decided by the same walk
-// as the method's semantic check. It returns nil when no candidate is covered
-// or the body keeps the name-path result.
-func ApprovedPrefixStatements(index typesys.Index, typ typesys.TypeSymbol, member typesys.MemberSymbol, source string) map[int]bool {
-	if !semaPrefixStatementCandidates(typ, member, false) {
-		return nil
-	}
-	body, bodyOffset, ok := semaBodyFromRange(source, member.BodyRange)
-	if !ok || !semaPrefixCandidatesLowerBody(body) {
-		return nil
-	}
-	setup := anonymousSetupFor(index, typ.EffectiveAPIVersion)
-	model := setup.typeMembers.view()
-	member = semaNormalizeMemberTypes(model, typ.Name, member)
-	approved := map[int]bool{}
-	if _, compiled := setup.analyzer().checkBodyIRWithScopeOptions(typ, member, body, bodyOffset, source, semaBodyBaseScope(typ, member, model), model, buildConstructability(setup.index), false, approved); !compiled || len(approved) == 0 {
-		return nil
-	}
-	offsets := make(map[int]bool, len(approved))
-	for pos := range approved {
-		offsets[bodyOffset+pos] = true
-	}
-	return offsets
-}
-
 // semaPrefixCandidatesLowerBody reports a body that only lowers with its prefix
 // candidates; any other body needs no approval.
 func semaPrefixCandidatesLowerBody(body string) bool {
@@ -216,15 +168,6 @@ func semaPrefixCandidatesLowerBody(body string) bool {
 	}
 	_, err := vm.CompileAnonymousWithOptions(body, vm.CompileOptions{PrefixStatementCandidates: true})
 	return err == nil
-}
-
-// semaPrefixStatementCandidates reports a body whose VM prefix candidates are
-// typed against the captured rules: an execute-anonymous body or a class
-// method. Every other body keeps the name path, as the runtime does.
-func semaPrefixStatementCandidates(typ typesys.TypeSymbol, member typesys.MemberSymbol, anonymous bool) bool {
-	// Transient class methods also contain captured parameter and final-field
-	// samples. Uncaptured candidates still keep their name-path result.
-	return anonymous || typ.Kind == apexast.DeclarationClass && member.Kind == apexast.DeclarationMethod
 }
 
 // semaPrefixFallbackStatement reports a statement ++x...; or --x...; that the
@@ -252,6 +195,16 @@ func semaPrefixFallbackStatement(inst ir.Instruction, bodyOffset int, source str
 	return next < len(source) && ('a' <= source[next] && source[next] <= 'z' || 'A' <= source[next] && source[next] <= 'Z' || source[next] == '_')
 }
 
+// semaIncrementTypeName spells a scalar type the way the compiler reports it.
+func semaIncrementTypeName(typ string) string {
+	for _, name := range strings.Fields("String Boolean Date Datetime Time Blob Id Object") {
+		if strings.EqualFold(name, typ) {
+			return name
+		}
+	}
+	return typ
+}
+
 func semaWordListContains(list, word string) bool {
 	for _, item := range strings.Fields(list) {
 		if strings.EqualFold(item, word) {
@@ -271,8 +224,8 @@ func (a *Analyzer) semaIncrementShape(node ir.Expr, typ typesys.TypeSymbol, memb
 		if node.Left == nil {
 			// The parser flattens a get call on a bare local: l.get(0), m.get(k).
 			root, method, found := strings.Cut(node.Callee, ".")
-			rootType, local := semaIncrementLocal(root, scope)
-			if !found || method != "get" || !local || len(node.Args) != 1 {
+			rootType, final, local := semaIncrementRoot(root, scope)
+			if !found || method != "get" || !local || final || len(node.Args) != 1 {
 				return "", false
 			}
 			argument, ok := semaIncrementArgument(node.Args[0], scope, model)
@@ -307,14 +260,18 @@ func (a *Analyzer) semaIncrementShape(node ir.Expr, typ typesys.TypeSymbol, memb
 	return "", false
 }
 
-// A dotted name starts at a non-final local or, for a static field, a class.
+// A dotted name starts at a local or parameter or, for a static field, a class.
+// Final fixes the variable, not the fields of the object it holds.
 func (a *Analyzer) semaIncrementPathShape(name string, typ typesys.TypeSymbol, member typesys.MemberSymbol, scope irSemaScope, model *semaTypeMemberView, start int, source string, target *semaIncrementTarget) (string, bool) {
 	if strings.Contains(name, "?") {
 		return "", false
 	}
 	parts := strings.Split(name, ".")
 	shape := "L"
-	current, local := semaIncrementLocal(parts[0], scope)
+	current, final, local := semaIncrementRoot(parts[0], scope)
+	if final && len(parts) == 1 {
+		return "", false
+	}
 	if !local {
 		if _, bound := scope.binding(parts[0]); bound || len(parts) != 2 {
 			return "", false
@@ -336,9 +293,23 @@ func (a *Analyzer) semaIncrementPathShape(name string, typ typesys.TypeSymbol, m
 	return shape, true
 }
 
-func semaIncrementLocal(name string, scope irSemaScope) (string, bool) {
+// semaIncrementRoot resolves a local or parameter. Both are variables of the
+// method body, so they share every rule that starts at L.
+func semaIncrementRoot(name string, scope irSemaScope) (typ string, final, ok bool) {
 	binding, ok := scope.binding(name)
-	return binding.typ, ok && binding.origin == irSemaOriginLocal && name != "" && !strings.Contains(name, ".")
+	if !ok || name == "" || strings.Contains(name, ".") {
+		return "", false, false
+	}
+	switch binding.origin {
+	case irSemaOriginLocal:
+		return binding.typ, false, true
+	case irSemaOriginFinalLocal:
+		return binding.typ, true, true
+	case irSemaOriginParam:
+		// A parameter written final still accepts ++ and --.
+		return binding.typ, false, true
+	}
+	return "", false, false
 }
 
 // semaIncrementArgument names an index or key: a literal, a local, or (path)
@@ -352,7 +323,7 @@ func semaIncrementArgument(arg ir.Expr, scope irSemaScope, model *semaTypeMember
 		return "", false
 	}
 	root, field, dotted := strings.Cut(arg.Name, ".")
-	rootType, local := semaIncrementLocal(root, scope)
+	rootType, _, local := semaIncrementRoot(root, scope)
 	if !local {
 		return "", false
 	}
@@ -372,7 +343,11 @@ func semaIncrementArgument(arg ir.Expr, scope irSemaScope, model *semaTypeMember
 // must be public, or private and invisible to the caller; SObject fields must
 // be writable.
 func semaIncrementFieldStep(separator, receiverType, field string, static bool, typ typesys.TypeSymbol, member typesys.MemberSymbol, model *semaTypeMemberView, start int, source string, target *semaIncrementTarget) (string, bool) {
-	resolved, ok := semaResolveFieldPath(model, receiverType, field)
+	reader := semaBehindValue
+	if static {
+		reader = semaBehindType
+	}
+	resolved, ok := semaResolveFieldPathFor(model, receiverType, field, reader)
 	if !ok {
 		return "", false
 	}
@@ -397,6 +372,16 @@ func semaIncrementFieldStep(separator, receiverType, field string, static bool, 
 	// Standard SObject field members carry a static marker; SObject fields
 	// are only reached through a record.
 	if isSemaSObjectLike(receiverType, model) {
+		fieldName, readOnly := semaFormulaReadOnlyField(model, receiverType, field)
+		if !readOnly && semaStandardFieldAssignmentReadOnly(model, receiverType, field, false) {
+			fieldName, readOnly = resolved.owner+"."+resolved.member.Name, true
+		} else if !readOnly && semaDescribedReadOnlyField(resolved) {
+			fieldName, readOnly = resolved.owner+"."+resolved.member.Name, true
+		}
+		if readOnly && !static {
+			target.readOnly = fieldName
+			return separator + "s", true
+		}
 		if static || !semaIncrementSObjectFieldWritable(model, receiverType, field, resolved) {
 			return "", false
 		}
@@ -440,50 +425,73 @@ func semaIncrementFieldStep(separator, receiverType, field string, static bool, 
 // of a binary expression. Recover only the captured spelling before ordinary
 // assignment checks permit String concatenation or an Object numeric value.
 func (a *Analyzer) semaCapturedUnaryAssignment(typ typesys.TypeSymbol, member typesys.MemberSymbol, inst ir.Instruction, scope irSemaScope, start int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
-	if typ.Kind != apexast.DeclarationClass || member.Kind != apexast.DeclarationMethod || hasModifier(typ.Modifiers, vm.AnonymousClassModifier) ||
-		inst.Op != ir.OpAssign || inst.Expr.Kind != ir.ExprBinary || inst.Expr.Operator != "+" || start < 0 || start >= len(source) {
+	if hasModifier(typ.Modifiers, vm.AnonymousClassModifier) ||
+		inst.Op != ir.OpAssign || inst.Expr.Kind != ir.ExprBinary || inst.Expr.Operator != "+" && inst.Expr.Operator != "-" || start < 0 || start >= len(source) {
 		return diagnostic.Diagnostic{}, false
 	}
 	end := start
-	for end < len(source) && source[end] != ';' {
+	for end < len(source) && source[end] != ';' && source[end] != ')' && source[end] != ',' {
 		if next, comment := skipSemaComment(source, end); comment {
 			end = next + 1
 		} else {
 			end++
 		}
 	}
-	if end == len(source) || !strings.EqualFold(strings.Join(strings.Fields(sourceSyntaxCodeText(source[start:end])), ""), inst.Name+"++") {
+	if end == len(source) {
 		return diagnostic.Diagnostic{}, false
 	}
+	operator := ""
+	switch text := strings.Join(strings.Fields(sourceSyntaxCodeText(source[start:end])), ""); {
+	case strings.EqualFold(text, inst.Name+"++"), !scope.anonymous && strings.EqualFold(text, inst.Name+"--"):
+		operator = "postfix increment/decrement"
+	case !scope.anonymous && strings.EqualFold(text, "++"+inst.Name):
+		operator = "prefix increment"
+	case !scope.anonymous && strings.EqualFold(text, "--"+inst.Name):
+		operator = "prefix decrement"
+	default:
+		return diagnostic.Diagnostic{}, false
+	}
+	variable := ir.Expr{Kind: ir.ExprVariable, Name: inst.Name}
+	operand := a.inferIRExprType(variable, scope, model, typ.Name)
 	var target semaIncrementTarget
-	shape, ok := a.semaIncrementPathShape(inst.Name, typ, member, scope, model, start, source, &target)
-	if !ok {
+	captured := false
+	if scope.anonymous {
+		shape, ok := a.semaIncrementPathShape(inst.Name, typ, member, scope, model, start, source, &target)
+		captured = ok && (shape == "L" && semaWordListContains("String Object", operand) || shape == "L.s" && strings.EqualFold(operand, "String"))
+	} else {
+		// NATIVE internal/apextest/testdata/conformance/increment-receivers/org.tsv UxDateLoc, UxGetterOnly
+		target, captured = a.semaNamedIncrementTarget(variable, typ, member, scope, model, start, source)
+		if captured && target.private != nil {
+			return *target.private, true
+		}
+		captured = captured && target == (semaIncrementTarget{}) && operand != "" && !semaWordListContains("Integer Long Double Decimal", operand)
+	}
+	if !captured {
 		return diagnostic.Diagnostic{}, false
 	}
-	operand := a.inferIRExprType(ir.Expr{Kind: ir.ExprVariable, Name: inst.Name}, scope, model, typ.Name)
-	if !(shape == "L" && semaWordListContains("String Object", operand) || shape == "L.s" && strings.EqualFold(operand, "String")) {
-		return diagnostic.Diagnostic{}, false
-	}
-	return typeContractNativeDiagnostic(typ, "Unary postfix increment/decrement can only be applied to numeric expressions: "+operand, start, end, source), true
+	return typeContractNativeDiagnostic(typ, "Unary "+operator+" can only be applied to numeric expressions: "+semaIncrementTypeName(operand), start, end, source), true
 }
 
 func semaIncrementSObjectFieldWritable(model *semaTypeMemberView, receiverType, field string, resolved resolvedMember) bool {
-	if _, readOnly := semaFormulaReadOnlyField(model, receiverType, field); readOnly {
-		return false
-	}
 	if semaStandardFieldAssignmentReadOnly(model, receiverType, field, false) || semaPlatformEventWriteMessage(receiverType, field, model) != "" {
 		return false
 	}
-	// A standard field described as neither createable nor updateable, such
-	// as a calculated one, is not a captured target either.
-	if definition, known := storage.StandardObjectDefinition(resolved.owner); known {
-		for name, described := range definition.Fields {
-			if strings.EqualFold(name, resolved.member.Name) && !storage.FieldFlagValue(described.Createable, true) && !storage.FieldFlagValue(described.Updateable, true) {
-				return false
-			}
+	return semaProjectTypeShadowsPlatform(model, receiverType) || !semaAPI67ReadOnlyPlatformField(resolved.owner+"."+resolved.member.Name)
+}
+
+// semaDescribedReadOnlyField reports a standard field described as neither
+// createable nor updateable, such as a calculated one.
+func semaDescribedReadOnlyField(resolved resolvedMember) bool {
+	definition, known := storage.StandardObjectDefinition(resolved.owner)
+	if !known {
+		return false
+	}
+	for name, described := range definition.Fields {
+		if strings.EqualFold(name, resolved.member.Name) {
+			return !storage.FieldFlagValue(described.Createable, true) && !storage.FieldFlagValue(described.Updateable, true)
 		}
 	}
-	return semaProjectTypeShadowsPlatform(model, receiverType) || !semaAPI67ReadOnlyPlatformField(resolved.owner+"."+resolved.member.Name)
+	return false
 }
 
 // semaIncrementDiagnostics reports the native verdict for a captured shape.
@@ -495,18 +503,19 @@ func semaIncrementDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymbo
 	case target.private != nil:
 		// C138-C160 even.
 		return []diagnostic.Diagnostic{*target.private}
+	case target.readOnly != "":
+		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Field is not writeable: "+target.readOnly, start, start+1, source)}
 	case target.final != nil:
 		// C177-C195 odd.
-		d, _ := semaInstanceFinalFieldAssignmentDiagnostic(typ, member, *target.final, false, "", start, start+1, source)
-		return []diagnostic.Diagnostic{d}
-	case strings.EqualFold(operand, "String"):
+		return []diagnostic.Diagnostic{semaFinalMemberDiagnostic(typ, *target.final, start, start+1, source)}
+	case operand != "" && !semaWordListContains("Integer Long Double Decimal", operand):
 		operator := "postfix increment/decrement"
 		if callee == "__prefix:++" {
 			operator = "prefix increment"
 		} else if callee == "__prefix:--" {
 			operator = "prefix decrement"
 		}
-		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Unary "+operator+" can only be applied to numeric expressions: String", start, start+1, source)}
+		return []diagnostic.Diagnostic{typeContractNativeDiagnostic(typ, "Unary "+operator+" can only be applied to numeric expressions: "+semaIncrementTypeName(operand), start, start+1, source)}
 	}
 	return nil
 }

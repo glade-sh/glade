@@ -99,7 +99,7 @@ catch (System.InvalidParameterValueException expected) { }`,
 					storage.EnsureStandardObject(&org, "Knowledge__ka")
 					m := New(nil)
 					m.SetOrg(&org)
-					m.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true)}})
+					m.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}})
 					m.EnableTestContext()
 					if _, err = m.Execute(p); err != nil {
 						t.Fatal(err)

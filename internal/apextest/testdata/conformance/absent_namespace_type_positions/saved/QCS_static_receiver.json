@@ -1,0 +1,4 @@
+{
+  "name": "QCS_static_receiver",
+  "class": "@IsTest private class QCS_static_receiver {\n    @IsTest static void run() {\n        System.assertEquals(1, qcsAbsentNs.QcsFlat.x());\n    }\n}\n"
+}

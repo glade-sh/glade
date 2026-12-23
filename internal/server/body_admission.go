@@ -480,12 +480,12 @@ func (s *Server) requestBodyLimits(r *http.Request, staged *stagedRequestBody) (
 		if r.Method == http.MethodPost && (rest[1] == "reset" || (rest[1] == "fixture" && len(rest) == 2)) {
 			if rest[1] == "fixture" {
 				staged.jsonValue = true
-				return maxLocalRequestBodyBytes, false, func(prefix io.Reader) bool {
+				return maxFixtureRequestBodyBytes, false, func(prefix io.Reader) bool {
 					mode, err := requestedFixtureLoadMode(r)
 					if err != nil {
 						return false
 					}
-					fixture, err := storage.ReadFixture(http.MaxBytesReader(nil, io.NopCloser(prefix), maxLocalRequestBodyBytes))
+					fixture, err := storage.ReadFixture(http.MaxBytesReader(nil, io.NopCloser(prefix), maxFixtureRequestBodyBytes))
 					if err != nil {
 						return false
 					}

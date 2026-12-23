@@ -1,0 +1,1 @@
+R2Work.heapChars=2000000;insert new Account(Name='r2');System.assert(false,'CPU='+Limits.getCpuTime()+' HEAP='+Limits.getHeapSize()+' LOG='+R2Work.note);

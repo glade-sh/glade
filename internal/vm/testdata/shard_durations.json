@@ -1572,14 +1572,6 @@
    "durationMillis": 0
   },
   {
-   "name": "TestCollectionDisplayGuardConcatenation",
-   "durationMillis": 0
-  },
-  {
-   "name": "TestCollectionDisplayGuardLeavesNestedCollectionsUnchanged",
-   "durationMillis": 0
-  },
-  {
    "name": "TestCollectionDisplayGuardToString",
    "durationMillis": 0
   },
@@ -4133,10 +4125,6 @@
   },
   {
    "name": "TestExecDMLKeywordsAcceptUserAndSystemMode",
-   "durationMillis": 0
-  },
-  {
-   "name": "TestExecDMLLimitRowsCountsCascadeDeletes",
    "durationMillis": 0
   },
   {

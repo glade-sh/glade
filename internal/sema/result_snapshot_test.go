@@ -184,6 +184,8 @@ func TestResultSnapshotPreservesNativeDiagnosticFlags(t *testing.T) {
 		{Code: "GLADESEMA_QUERY_FIELD", HistoricalQueryField: true},
 		{Code: "GLADESEMA009", SavedCallRange: &diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 62}}},
 		{Code: "GLADESEMA032", NativeLine: &line, NativeLineAbsolute: true},
+		{Code: "GLADESEMA002", NativeRow: true},
+		{Code: "GLADESEMA004", NativeRow: true, UndeclaredPackage: true},
 		{Code: "GLADESEMA013", RecoveryAnchor: &diagnostic.Position{Line: 3, Column: 1, Offset: 70}},
 	}
 	data, err := json.Marshal(SnapshotResult(Result{Diagnostics: want}))

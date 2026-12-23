@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -21,8 +22,7 @@ import (
 // (ns) and a plain org (plain), through anonymous, named
 // (check-only deploy) and @IsTest routes. Native names the type in its
 // declared case with the project namespace prefix; the named rows carry
-// column numbers that Glade does not reproduce, so the test compares the
-// line and the message.
+// the line and the column of each error.
 const nestedTypeVisibilityDir = "testdata/conformance/nested_type_visibility"
 
 // nestedVisibilityDir is the fixture directory the shared helpers read.
@@ -191,6 +191,7 @@ func TestNestedTypeVisibilityNativeConformance(t *testing.T) {
 				classes := map[string]string{"V035Vis": base["V035Vis"], class: nestedVisibilityFixture(t, want[0].Source)}
 				single := nestedVisibilityProject(t, g.kind, g.api, classes)
 				nativeLines := map[string]map[string]bool{}
+				var nativeTokens, gladeTokens []string
 				for _, row := range want {
 					if row.Compile != "COMPILE_ERROR" {
 						continue
@@ -200,6 +201,7 @@ func TestNestedTypeVisibilityNativeConformance(t *testing.T) {
 						nativeLines[m[1]] = map[string]bool{}
 					}
 					nativeLines[m[1]][m[3]] = true
+					nativeTokens = append(nativeTokens, row.Observed)
 				}
 				glade := map[string]map[string]bool{}
 				for _, d := range sema.Analyze(single).Diagnostics {
@@ -211,6 +213,16 @@ func TestNestedTypeVisibilityNativeConformance(t *testing.T) {
 						glade[line] = map[string]bool{}
 					}
 					glade[line][nativeDiagnosticText(d)] = true
+					at := d.Range.Start
+					if d.NativePosition != nil {
+						at = *d.NativePosition
+					}
+					gladeTokens = append(gladeTokens, fmt.Sprintf("line %d col %d: %s", at.Line, at.Column, nativeDiagnosticText(d)))
+				}
+				slices.Sort(nativeTokens)
+				slices.Sort(gladeTokens)
+				if !slices.Equal(gladeTokens, nativeTokens) {
+					t.Errorf("%s named %s: Glade %q; native %q", class, g.api, gladeTokens, nativeTokens)
 				}
 				for line, messages := range nativeLines {
 					for message := range messages {

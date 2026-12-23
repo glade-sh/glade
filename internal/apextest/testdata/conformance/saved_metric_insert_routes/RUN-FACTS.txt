@@ -1,0 +1,21 @@
+Saved metric insert routes
+
+Salesforce ran six @IsTest probes in a plain Developer scratch org as the
+default administrator. Each probe class is `without sharing` and saved at
+the row API. EvergreenFactory is saved at 66.0 and is used only by
+metric_factory_api at 68.0. The supplied export includes no capture time.
+Trigger API and residue are n/a. No trigger or flow targets the objects.
+
+Each probe asserts INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY for a
+default insert of a one-element List<SObject>. A Pass means Salesforce
+reported that DML error. metric_test_setup asserts it during @TestSetup and
+then counts zero OrgMetric rows in the test method.
+
+scan_cleared assigns a null OrgMetricId to a newSObject(null, true)
+OrgMetricScanSummary, calls clear(), and inserts it. All three APIs ended
+the test with an uncatchable Internal Salesforce Error. The DmlException
+handler did not run. The incident numbers vary per run. The bracketed
+code 1709832719 was the same at every API.
+
+The probe sources are the .cls files in this directory. cases.tsv maps
+each case to its source and APIs.

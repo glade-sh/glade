@@ -136,7 +136,8 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 		org, err = orgForProject(root)
 		if err != nil {
 			var rejected *apextest.PersonRecordTypeReferenceError
-			if projectProvided || errors.As(err, &rejected) {
+			var parentMissing *apextest.RecordTypeParentObjectError
+			if projectProvided || errors.As(err, &rejected) || errors.As(err, &parentMissing) {
 				renderer.Finish(cliui.Result{OK: false, Label: "server failed"})
 				return err
 			}

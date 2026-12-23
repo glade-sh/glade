@@ -1,0 +1,77 @@
+id	api	route	channel	outcome	oracle_line
+bla_nort	50.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52745
+bla_nort	51.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52746
+bla_nort	52.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52747
+bla_nort	53.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52748
+bla_nort	54.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52749
+bla_nort	55.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52750
+bla_nort	56.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52751
+bla_nort	57.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52752
+bla_nort	58.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52753
+bla_nort	59.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52754
+bla_nort	60.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52755
+bla_nort	61.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52756
+bla_nort	62.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52757
+bla_nort	63.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52758
+bla_nort	64.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52759
+bla_nort	65.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52760
+bla_nort	66.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52761
+bla_nort	67.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52762
+bla_nort	68.0	anonymous-class	debug	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	52763
+bla_rt	50.0	anonymous-class	debug	R5|bla_rt|Category=License	31370
+bla_rt	51.0	anonymous-class	debug	R5|bla_rt|Category=License	31371
+bla_rt	52.0	anonymous-class	debug	R5|bla_rt|Category=License	31372
+bla_rt	53.0	anonymous-class	debug	R5|bla_rt|Category=License	31373
+bla_rt	54.0	anonymous-class	debug	R5|bla_rt|Category=License	31374
+bla_rt	55.0	anonymous-class	debug	R5|bla_rt|Category=License	31375
+bla_rt	56.0	anonymous-class	debug	R5|bla_rt|Category=License	31376
+bla_rt	57.0	anonymous-class	debug	R5|bla_rt|Category=License	31377
+bla_rt	58.0	anonymous-class	debug	R5|bla_rt|Category=License	31378
+bla_rt	59.0	anonymous-class	debug	R5|bla_rt|Category=License	31379
+bla_rt	60.0	anonymous-class	debug	R5|bla_rt|Category=License	31380
+bla_rt	61.0	anonymous-class	debug	R5|bla_rt|Category=License	31381
+bla_rt	62.0	anonymous-class	debug	R5|bla_rt|Category=License	31382
+bla_rt	63.0	anonymous-class	debug	R5|bla_rt|Category=License	31383
+bla_rt	64.0	anonymous-class	debug	R5|bla_rt|Category=License	31384
+bla_rt	65.0	anonymous-class	debug	R5|bla_rt|Category=License	31385
+bla_rt	66.0	anonymous-class	debug	R5|bla_rt|Category=License	31386
+bla_rt	67.0	anonymous-class	debug	R5|bla_rt|EXC|Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: <rtid>: [RecordTypeId]	31387
+bla_rt	68.0	anonymous-class	debug	R5|bla_rt|EXC|Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: <rtid>: [RecordTypeId]	31388
+bla_nort	50.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	42998
+bla_nort	51.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	42999
+bla_nort	52.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43000
+bla_nort	53.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43001
+bla_nort	54.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43002
+bla_nort	55.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43003
+bla_nort	56.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43004
+bla_nort	57.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43005
+bla_nort	58.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43006
+bla_nort	59.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43007
+bla_nort	60.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43008
+bla_nort	61.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43009
+bla_nort	62.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43010
+bla_nort	63.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43011
+bla_nort	64.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43012
+bla_nort	65.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43013
+bla_nort	66.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43014
+bla_nort	67.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43015
+bla_nort	68.0	anonymous-class	exception	R5|bla_nort|EXC|Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [Category]: [Category]	43016
+bla_rt	50.0	anonymous-class	exception	R5|bla_rt|Category=License	43397
+bla_rt	51.0	anonymous-class	exception	R5|bla_rt|Category=License	43398
+bla_rt	52.0	anonymous-class	exception	R5|bla_rt|Category=License	43399
+bla_rt	53.0	anonymous-class	exception	R5|bla_rt|Category=License	43400
+bla_rt	54.0	anonymous-class	exception	R5|bla_rt|Category=License	43401
+bla_rt	55.0	anonymous-class	exception	R5|bla_rt|Category=License	43402
+bla_rt	56.0	anonymous-class	exception	R5|bla_rt|Category=License	43403
+bla_rt	57.0	anonymous-class	exception	R5|bla_rt|Category=License	43404
+bla_rt	58.0	anonymous-class	exception	R5|bla_rt|Category=License	43405
+bla_rt	59.0	anonymous-class	exception	R5|bla_rt|Category=License	43406
+bla_rt	60.0	anonymous-class	exception	R5|bla_rt|Category=License	43407
+bla_rt	61.0	anonymous-class	exception	R5|bla_rt|Category=License	43408
+bla_rt	62.0	anonymous-class	exception	R5|bla_rt|Category=License	43409
+bla_rt	63.0	anonymous-class	exception	R5|bla_rt|Category=License	43410
+bla_rt	64.0	anonymous-class	exception	R5|bla_rt|Category=License	43411
+bla_rt	65.0	anonymous-class	exception	R5|bla_rt|Category=License	43412
+bla_rt	66.0	anonymous-class	exception	R5|bla_rt|Category=License	43413
+bla_rt	67.0	anonymous-class	exception	R5|bla_rt|EXC|Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: <rtid>: [RecordTypeId]	43414
+bla_rt	68.0	anonymous-class	exception	R5|bla_rt|EXC|Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: <rtid>: [RecordTypeId]	43415

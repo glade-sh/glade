@@ -194,7 +194,7 @@ func (a *Analyzer) apexMetadataAdmissionDiagnostics(typ typesys.TypeSymbol, prog
 			targetType := row.Type
 			if row.Op == ir.OpAssign {
 				checkField(row.Name, row.Pos)
-				targetType, _ = irAssignmentTargetType(row.Name, scope, model, typ.Name)
+				targetType, _ = a.irAssignmentTargetType(row.Name, scope, model, typ.Name)
 			}
 			ownedTarget := strings.Contains(strings.ToLower(targetType), "metadata.")
 			if receiver, _, qualified := strings.Cut(row.Name, "."); qualified {

@@ -1,0 +1,25 @@
+# Test enqueue insert from saved Apex
+
+Each row is one `@IsTest(SeeAllData=false)` run of the probe in `classes/`
+named `Quartz<id>.cls`, method `probe`. The probe class compiled at the row
+API. `QuartzRelay` compiled at 67.0 and `QuartzTarget` at 62.0, as in their
+original metadata. The probes run without sharing except `QuartzWithSharing`.
+They use default DML.
+
+Each probe asserts one expected result. `Passed` means Salesforce returned
+that result. `Failed` records the actual Salesforce result in `outcome`.
+
+- WrongFirst: a User ID on row 0 reports FIELD_INTEGRITY_EXCEPTION before the
+  enqueue check.
+- Status: dynamic `put` of `Status` on a new ApexTestQueueItem throws
+  `System.SObjectException: Field Status is not editable` before any insert.
+- MixedCaller: a test calls an API 67 class that calls back into the test
+  class. The insert reports CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY.
+- AfterBlank: a blank row 0 followed by an explicit null row reports
+  CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY on row 0.
+- ExistingClass: one row naming an existing test class reports
+  CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY.
+- WithSharing: the three-row null-first insert from a `with sharing` test
+  reports CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY.
+
+The rows contain no record IDs, org IDs, usernames or hosts.

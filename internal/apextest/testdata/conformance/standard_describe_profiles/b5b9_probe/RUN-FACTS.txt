@@ -1,3 +1,16 @@
+Native recapture 2026-12-02 UTC
+Edition: Developer disposable scratch org
+Probe: builder-anonymous.apex and describe-anonymous.apex, default Developer profile.
+Transport: Salesforce Metadata and Apex SOAP APIs at the requested probe versions.
+New rows by API: 50.0=13, 51.0=13, 52.0=13, 53.0=13, 54.0=13, 55.0=13, 56.0=13, 57.0=13, 58.0=13, 59.0=13, 60.0=13, 61.0=13, 63.0=13, 64.0=13, 65.0=13, 66.0=13, 68.0=13.
+These rows are from the developer profile on the anonymous route.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+
+Native recapture 2026-12-04 UTC
+Commerce: 221 observations, 13 per listed API, on a Developer scratch org created with profiles/P10.json. Metadata deploy pinned B5B9Synthetic to each source API. Apex SOAP executed describe-anonymous.apex and the named test at the same API. The named assertion failed at APIs 50 through 54 and passed at APIs 55 through 68 in the added rows.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+
+Rolling-line capture notes
 API 50.0 through 61.0, 63.0 through 66.0, and 68.0
 Salesforce Developer Edition scratch org with the default feature set.
 Ran builder-anonymous.apex and describe-anonymous.apex through execute anonymous at each API.

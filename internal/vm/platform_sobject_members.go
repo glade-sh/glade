@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/apexlang"
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -97,44 +98,13 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 	if idText, ok := typedIDValueText(value); ok {
 		return String(displayIDText(idText)), nil
 	}
-	// Crash guard only, native behavior uncaptured: see collection_display_guard.go.
-	if (value.Kind == ValueList || value.Kind == ValueSet || value.Kind == ValueMap) && collectionDisplayRecurses(value) {
-		return Null, recursiveCollectionDisplayError()
+	if err := vm.brokenDecimalDisplayError(value); err != nil {
+		return Null, err
 	}
 	switch value.Kind {
-	case ValueList:
-		if vm.cacheCapturedAPI() && strings.EqualFold(value.Type, "List<Blob>") && len(value.List) == 1 &&
-			value.List[0].Kind == ValueObject && strings.EqualFold(value.List[0].Type, "Blob") && !value.List[0].projectClass {
-			return String(fmt.Sprintf("(Blob[%d])", len(blobText(value.List[0])))), nil
-		}
-		text, err := vm.displayList(value.List, result)
+	case ValueList, ValueSet, ValueMap:
+		text, err := vm.newClassObjectDisplay(result).text(value)
 		return String(text), err
-	case ValueSet:
-		items, _ := setTextOrder(value.currentMapKeySet())
-		text, err := vm.displaySet(items, result)
-		return String(text), err
-	case ValueMap:
-		// Direct ordinary class values use native
-		// short names or custom toString; other map shapes retain their text.
-		keys, truncated := mapTextKeys(value)
-		parts := make([]string, 0, len(keys)+1)
-		for _, key := range keys {
-			item := value.Map[key]
-			text := apexMapValueCollectionString(item)
-			class, source := vm.lookupClass(item.Type)
-			if item.Kind == ValueObject && item.projectClass && source && !class.Dependency && len(class.EnumValues) == 0 && !vm.isSubclass(item.Type, "Exception") {
-				var err error
-				text, err = vm.displayString(item, result)
-				if err != nil {
-					return Null, err
-				}
-			}
-			parts = append(parts, mapStoredKey(value, key).String()+"="+text)
-		}
-		if truncated {
-			parts = append(parts, "...")
-		}
-		return String("{" + strings.Join(parts, ", ") + "}"), nil
 	case ValueObject:
 	default:
 		return String(value.String()), nil
@@ -222,7 +192,8 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 		return Null, vm.ambiguousOverloadError("toString", nil)
 	}
 	if !ok {
-		return String(vm.defaultObjectDisplayString(value)), nil
+		text, err := vm.defaultObjectDisplay(value, result)
+		return String(text), err
 	}
 	out, err := vm.callMethodWithReceiver(target, value, nil, result)
 	if err != nil {
@@ -237,6 +208,13 @@ func (vm *VM) displayStringValue(value Value, result *Result) (Value, error) {
 		return Null, fmt.Errorf("%s returned %s, want String", target.Name, out.Kind)
 	}
 	return out, nil
+}
+
+func (vm *VM) defaultObjectDisplay(value Value, result *Result) (string, error) {
+	if _, sale := vm.saleResponseString(value); !sale && vm.displaysDeclaredFields(value) {
+		return vm.newClassObjectDisplay(result).object(value)
+	}
+	return vm.defaultObjectDisplayString(vm.displayedSObject(value)), nil
 }
 
 func (vm *VM) defaultObjectDisplayString(value Value) string {
@@ -486,7 +464,11 @@ func dateDisplayTimeComponent(value Value) string {
 
 func (vm *VM) sObjectTypeDisplayName(typeName string) string {
 	objectName := typeName
-	if resolved, ok := vm.resolveObjectName(typeName); ok {
+	// The text needs the name only. A map of every object must not install
+	// each one it prints.
+	if owed, ok := storage.LazyStandardObjectName(vm.Org, typeName); ok && !strings.Contains(owed, "__") {
+		objectName = owed
+	} else if resolved, ok := vm.resolveObjectName(typeName); ok {
 		objectName = resolved
 	}
 	displayName := vm.describeObjectName(objectName)
@@ -502,44 +484,6 @@ func (vm *VM) sObjectTypeDisplayName(typeName string) string {
 // list_forms rows). Object.toString on a collection keeps the full text: no row.
 const collectionDisplayLimit = 10
 
-func (vm *VM) displayList(values []Value, result *Result) (string, error) {
-	truncated := len(values) > collectionDisplayLimit
-	if truncated {
-		values = values[:collectionDisplayLimit]
-	}
-	parts := make([]string, 0, len(values)+1)
-	for _, item := range values {
-		text, err := vm.displayString(item, result)
-		if err != nil {
-			return "", err
-		}
-		parts = append(parts, text)
-	}
-	if truncated {
-		parts = append(parts, "...")
-	}
-	return "(" + strings.Join(parts, ", ") + ")", nil
-}
-
-func (vm *VM) displaySet(values []Value, result *Result) (string, error) {
-	truncated := len(values) > collectionDisplayLimit
-	if truncated {
-		values = values[:collectionDisplayLimit]
-	}
-	parts := make([]string, 0, len(values)+1)
-	for _, item := range values {
-		text, err := vm.displayString(item, result)
-		if err != nil {
-			return "", err
-		}
-		parts = append(parts, text)
-	}
-	if truncated {
-		parts = append(parts, "...")
-	}
-	return "{" + strings.Join(parts, ", ") + "}", nil
-}
-
 const (
 	sobjectErrorsField                   = "__glade_errors"
 	sobjectReadOnlyField                 = "__glade_readonly"
@@ -550,10 +494,10 @@ const (
 	sobjectQueriedFieldsField                = "__glade_queried_fields"
 	sobjectModifiedSinceQueryField           = "__glade_modified_since_query"
 	sobjectSubqueryProjectionField           = "__glade_subquery_projection"
-	sobjectReadOnlyChildLookupField          = "__glade_readonly_child_lookup"
 	sobjectChildLookupAliasField             = "__glade_child_lookup_alias"
 	sobjectRejectChildLookupAliasField       = "__glade_reject_child_lookup_alias"
 	sobjectExplicitFieldsField               = "__glade_explicit_fields"
+	sobjectSavedReferenceFields              = "__glade_saved_reference_fields"
 	sobjectSetFieldsField                    = "__glade_set_fields"
 	sobjectUserSetFieldsField                = "__glade_user_set_fields"
 	sobjectDefaultedFieldsField              = "__glade_defaulted_fields"
@@ -567,15 +511,21 @@ const (
 	sobjectPopulatedFieldsOrderField         = "__glade_populated_fields_order"
 	sobjectCloneMarkerField                  = "__glade_clone"
 	sobjectCloneSourceIDField                = "__glade_clone_source_id"
+	sobjectClearedLoadedField                = "__glade_cleared_loaded"         // loaded record emptied by clear()
+	sobjectClearedCopyField                  = "__glade_cleared_copy"           // copy of a cleared loaded record; the value names the copy form
+	sobjectLoadedDeepCopyChainField          = "__glade_loaded_deep_copy_chain" // a deep copy is in the loaded record's clone chain
+	sobjectLoadedClearedField                = "__glade_loaded_cleared"
+	sobjectLoadedDeepCloneField              = "__glade_loaded_deep_clone"
+	sobjectLoadedPutField                    = "__glade_loaded_put"
 	sobjectEventOperationIDField             = "__glade_event_operation_id"
 	sobjectPublishedEventIDField             = "__glade_published_event_id"
 )
 
 func isInternalSObjectField(field string) bool {
-	if field == sobjectReadOnlyChildLookupField || field == sobjectChildLookupAliasField || field == sobjectRejectChildLookupAliasField || field == sobjectPopulatedFieldsOrderField || field == sobjectEventSubscriberStorageIDField || field == sobjectQuerySourceIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
+	if field == sobjectSavedReferenceFields || field == sobjectChildLookupAliasField || field == sobjectRejectChildLookupAliasField || field == sobjectPopulatedFieldsOrderField || field == sobjectEventSubscriberStorageIDField || field == sobjectQuerySourceIDField || field == sobjectPublishedEventIDField || field == jsonCapturedOwnerProjectionField || field == jsonSObjectQueryProjectionField || field == databaseAsyncLocatorField || isLexicalInstanceFieldStorage(field) {
 		return true
 	}
-	return field == sobjectLoadedReferencesField || field == sobjectErrorsField || field == sobjectReadOnlyField || field == sobjectQueriedFieldsField || field == sobjectModifiedSinceQueryField || field == sobjectSubqueryProjectionField || field == sobjectExplicitFieldsField || field == sobjectSetFieldsField || field == sobjectUserSetFieldsField || field == sobjectDefaultedFieldsField || field == sobjectLoadedDefaultsField || field == sobjectDMLOptionsField || field == sobjectDMLAccessibleField || field == sobjectTriggerField || field == sobjectParentProjectionField || field == sobjectStrippedChildRelationshipsField || field == sobjectCloneMarkerField || field == sobjectCloneSourceIDField || field == sobjectEventOperationIDField
+	return field == sobjectLoadedReferencesField || field == sobjectErrorsField || field == sobjectReadOnlyField || field == sobjectQueriedFieldsField || field == sobjectModifiedSinceQueryField || field == sobjectSubqueryProjectionField || field == sobjectExplicitFieldsField || field == sobjectSetFieldsField || field == sobjectUserSetFieldsField || field == sobjectDefaultedFieldsField || field == sobjectLoadedDefaultsField || field == sobjectDMLOptionsField || field == sobjectDMLAccessibleField || field == sobjectTriggerField || field == sobjectParentProjectionField || field == sobjectStrippedChildRelationshipsField || field == sobjectCloneMarkerField || field == sobjectCloneSourceIDField || field == sobjectLoadedClearedField || field == sobjectLoadedDeepCloneField || field == sobjectLoadedPutField || field == sobjectClearedLoadedField || field == sobjectClearedCopyField || field == sobjectLoadedDeepCopyChainField || field == sobjectEventOperationIDField
 }
 
 func markLoadedSObjectDefault(value *Value, field string) {
@@ -779,6 +729,14 @@ func (vm *VM) setSObjectMarkerEntry(owner *Value, name string, marker *Value, ke
 		vm.noteHeapStaticWrite(*marker)
 	}
 	if vm == nil || vm.heapAccount == nil {
+		if vm != nil && vm.hb.valid {
+			if old := owner.Fields[name]; old.Kind != ValueMap || old.Ref != marker.Ref {
+				vm.heapBoundGrow(*owner, heapSlotSize+len(name), Value{}, *marker)
+			}
+			if _, exists := marker.Map[key]; !exists {
+				vm.heapBoundGrow(*marker, heapMapEntrySize+heapMapKeySize(key), Value{}, Bool(true))
+			}
+		}
 		marker.Map[key] = Bool(true)
 		return
 	}
@@ -857,8 +815,37 @@ func isDefaultedSObjectField(value Value, field string) bool {
 	if !ok || selected.Kind != ValueMap {
 		return false
 	}
-	flag, ok := selected.Map[mapKey(String(strings.ToLower(field)))]
+	flag, ok := sobjectFieldMark(selected.Map, field)
 	return ok && flag.Kind == ValueBool && flag.Bool
+}
+
+// sobjectFieldMark finds a field in one of a record's marker maps, whose keys
+// are mapKey of the lowered name. A heap reading asks for every field of every
+// record it reaches, so a plain name builds its key on the stack.
+func sobjectFieldMark(marks map[string]Value, field string) (Value, bool) {
+	const prefix = string(ValueString) + ":"
+	var buf [128]byte
+	if len(marks) == 0 {
+		return Value{}, false
+	}
+	if len(prefix)+len(field) > len(buf) {
+		flag, ok := marks[mapKey(String(strings.ToLower(field)))]
+		return flag, ok
+	}
+	key := append(buf[:0], prefix...)
+	for i := 0; i < len(field); i++ {
+		c := field[i]
+		if c >= utf8.RuneSelf {
+			flag, ok := marks[mapKey(String(strings.ToLower(field)))]
+			return flag, ok
+		}
+		if 'A' <= c && c <= 'Z' {
+			c += 'a' - 'A'
+		}
+		key = append(key, c)
+	}
+	flag, ok := marks[string(key)]
+	return flag, ok
 }
 
 func isUserSetSObjectField(value Value, field string) bool {
@@ -899,6 +886,9 @@ func setExplicitSObjectFieldKeeping(value *Value, field string, fieldValue Value
 		value.Fields = make(map[string]Value)
 	}
 	clearScaleZeroNumberDynamicInput(value, field)
+	if _, ok := value.Fields[sobjectSavedReferenceFields]; ok {
+		vm.unmarkSObjectFieldMarker(value, sobjectSavedReferenceFields, field)
+	}
 	clearSObjectFieldAliasValues(value, field, vm)
 	vm.unmarkSObjectFieldMarker(value, sobjectDefaultedFieldsField, field)
 	if vm != nil {
@@ -1381,7 +1371,8 @@ func (vm *VM) lazyChildRelationshipValue(receiver Value, field string) (Value, b
 
 func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildRelationshipLookup {
 	vm.ensureMetadataCacheGeneration()
-	key := strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + vm.currentSourceExecutionPolicy().APIVersion
+	api := vm.currentSourceAPIVersion()
+	key := strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + api
 	if vm.lazyChildRelCache == nil {
 		vm.lazyChildRelCache = newLazyChildRelationshipLookupCache()
 	}
@@ -1397,7 +1388,7 @@ func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildR
 			continue
 		}
 		for _, relation := range childState.Definition.Relations {
-			if !storage.PlatformChildRelationshipAvailableAtVersion(parentObject, childName, relation.Field, vm.currentSourceExecutionPolicy().APIVersion) {
+			if !storage.PlatformChildRelationshipAvailableAtVersion(parentObject, childName, relation.Field, api) {
 				continue
 			}
 			if !relationshipTargetsObject(relation, parentObject) || strings.TrimSpace(relation.Field) == "" {
@@ -1405,7 +1396,7 @@ func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildR
 			}
 			childRelationshipName := relation.ChildRelationship
 			if childRelationshipName == "" && canDeriveChildRelationshipName(parentObject, childName, relation) {
-				childRelationshipName = derivedVMChildRelationshipName(childState.Definition)
+				childRelationshipName = derivedVMChildRelationshipName(childState.Definition, relation.Field)
 			}
 			if childRelationshipName == "" || !vmRelationshipNameMatches(vm.Org.Namespace, childRelationshipName, field) {
 				continue
@@ -1423,7 +1414,7 @@ func (vm *VM) lazyChildRelationshipLookup(parentObject, field string) lazyChildR
 			if fieldDef.APIName == "" {
 				fieldDef.APIName = fieldName
 			}
-			if !storage.PlatformChildRelationshipAvailableAtVersion(parentObject, childName, fieldDef.APIName, vm.currentSourceExecutionPolicy().APIVersion) {
+			if !storage.PlatformChildRelationshipAvailableAtVersion(parentObject, childName, fieldDef.APIName, api) {
 				continue
 			}
 			for _, childRelationshipName := range vmFieldChildRelationshipNames(childState.Definition, fieldDef) {
@@ -1545,7 +1536,8 @@ func (vm *VM) loadedChildRelationshipValue(receiver Value, field string) (string
 
 func (vm *VM) loadedChildRelationshipLookup(receiverType, parentObject, field string) loadedChildRelationshipLookup {
 	vm.ensureMetadataCacheGeneration()
-	key := strings.ToLower(strings.TrimSpace(receiverType)) + "\x00" + strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + vm.currentSourceExecutionPolicy().APIVersion
+	api := vm.currentSourceAPIVersion()
+	key := strings.ToLower(strings.TrimSpace(receiverType)) + "\x00" + strings.ToLower(strings.TrimSpace(parentObject)) + "\x00" + strings.ToLower(strings.TrimSpace(field)) + "\x00" + api
 	if vm.loadedChildRelCache == nil {
 		vm.loadedChildRelCache = newLoadedChildRelationshipLookupCache()
 	}
@@ -1562,7 +1554,7 @@ func (vm *VM) loadedChildRelationshipLookup(receiverType, parentObject, field st
 			continue
 		}
 		for _, relation := range childState.Definition.Relations {
-			if !storage.PlatformChildRelationshipAvailableAtVersion(parentObject, childName, relation.Field, vm.currentSourceExecutionPolicy().APIVersion) {
+			if !storage.PlatformChildRelationshipAvailableAtVersion(parentObject, childName, relation.Field, api) {
 				continue
 			}
 			if !relationshipTargetsObject(relation, parentObject) {
@@ -1570,7 +1562,7 @@ func (vm *VM) loadedChildRelationshipLookup(receiverType, parentObject, field st
 			}
 			childRelationshipName := relation.ChildRelationship
 			if childRelationshipName == "" && canDeriveChildRelationshipName(parentObject, childName, relation) {
-				childRelationshipName = derivedVMChildRelationshipName(childState.Definition)
+				childRelationshipName = derivedVMChildRelationshipName(childState.Definition, relation.Field)
 			}
 			if childRelationshipName == "" || !vmRelationshipNameMatches(vm.Org.Namespace, childRelationshipName, field) {
 				continue
@@ -1959,12 +1951,7 @@ func (vm *VM) resolveObjectNameInNamespace(name, caller string) (string, bool) {
 	if _, ok := vm.Org.Objects[prefixed]; ok {
 		return prefixed, true
 	}
-	for candidate := range vm.Org.Objects {
-		if strings.EqualFold(candidate, prefixed) {
-			return candidate, true
-		}
-	}
-	return "", false
+	return storage.ObjectNameFolding(*vm.Org, prefixed)
 }
 
 // sObjectDefinitionForRead resolves catalog-only standard objects without adding

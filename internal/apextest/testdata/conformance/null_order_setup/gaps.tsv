@@ -1,0 +1,24 @@
+class	method	apis	not modelled
+L2Load	all	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	FeedComment required-field flags; some loaded fields of other objects
+L2Matrix	template	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	later steps of the list: required Workload fields, duplicate EmailTemplate DeveloperName
+L2Matrix	workload	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	later steps of the list: required Workload fields, duplicate EmailTemplate DeveloperName
+L4Pay	EmailMessage_show	66.0 67.0 68.0	order of getPopulatedFieldsAsMap
+L4Pay	Group_get_t	67.0 68.0	OwnerId of a loaded Group in a partial insert
+L4Pay	Group_plain_t	67.0 68.0	OwnerId of a loaded Group in a partial insert
+L4Pay	Group_pop_t	67.0 68.0	OwnerId of a loaded Group in a partial insert
+L4Pay	Group_show	66.0 67.0 68.0	order of getPopulatedFieldsAsMap
+L4Pay	PayGroup_desc	66.0 67.0 68.0	PayGroup describe order and later fields
+L4Pay	PayGroup_getFreq	67.0 68.0	a loaded default that was read counts as written
+L4Pay	PayGroup_pop_f	67.0 68.0	a loaded default that was read counts as written
+L4Pay	PayGroup_pop_t	67.0 68.0	a loaded default that was read counts as written
+L4Pay	PayGroup_show	66.0 67.0 68.0	order of getPopulatedFieldsAsMap
+L4Pay	ServiceResource_plain_f	66.0 67.0 68.0	duplicate RelatedRecordId check
+L4Pay	ServiceResource_plain_t	66.0 67.0 68.0	duplicate RelatedRecordId check
+L4Pay	ServiceResource_show	66.0 67.0 68.0	order of getPopulatedFieldsAsMap
+L4Pay	Shipment_show	66.0 67.0 68.0	order of getPopulatedFieldsAsMap
+L2Misc	Shipment_childInsert	67.0 68.0	later insert outcome
+L2Misc	Shipment_end	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	later insert outcome
+L2Misc	ServiceResource_childInsert	67.0 68.0	duplicate RelatedRecordId
+L2Misc	ServiceResource_end	66.0 67.0 68.0	duplicate RelatedRecordId
+L2Misc	WorkDemographic_childInsert	67.0	later insert outcome
+L2Misc	WorkDemographic_end	67.0 68.0	later insert outcome

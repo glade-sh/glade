@@ -1,0 +1,39 @@
+case	api	route	line	column	problem
+direct	50.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	50.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	51.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	51.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	52.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	52.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	53.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	53.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	54.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	54.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	55.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	55.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	56.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	56.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	57.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	57.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	58.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	58.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	59.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	59.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	60.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	60.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	61.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	61.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	62.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	62.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	63.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	63.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	64.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	64.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	65.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	65.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	66.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	66.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	67.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	67.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.
+direct	68.0	deploy	9	22	Semi join sub-selects are not allowed with the 'OR' operator
+grouped	68.0	deploy	9	22	Semi join sub-selects are only allowed at the top level WHERE expressions and not in nested WHERE expressions.

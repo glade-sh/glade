@@ -167,6 +167,15 @@ func TestForeignNamespaceInnerTypeRejectedOnEveryRoute(t *testing.T) {
 			t.Run(api+"/"+tc.layout+"/"+tc.qualifier, func(t *testing.T) {
 				index := ownNamespaceProject(t, api, tc.layout, tc.qualifier, tc.declare)
 				rejected := map[string]bool{}
+				// Uses of the rejected locals, field and parameter follow on: the rows
+				// OwnNsConsumer and OwnNsConsumerTest of
+				// testdata/conformance/absent_type_uses.
+				followOns := map[string]int{
+					"OwnNsConsumer Variable does not exist: values":                                                            1,
+					"OwnNsConsumer Illegal assignment from " + reference + " to Object":                                        1,
+					"OwnNsConsumer Method does not exist or incorrect signature: void relay(NULL) from the type OwnNsConsumer": 1,
+					"OwnNsConsumerTest Variable does not exist: value":                                                         1,
+				}
 				for _, d := range sema.Analyze(index).Diagnostics {
 					if d.Severity != diagnostic.Error {
 						continue
@@ -175,10 +184,19 @@ func TestForeignNamespaceInnerTypeRejectedOnEveryRoute(t *testing.T) {
 					if file != "OwnNsConsumer" && file != "OwnNsConsumerTest" {
 						t.Errorf("error outside the consumers: %+v", d)
 					}
+					if key := file + " " + d.NativeMessage; followOns[key] > 0 {
+						followOns[key]--
+						continue
+					}
 					if d.NativeMessage != "" && d.NativeMessage != want {
 						t.Errorf("unexpected native error: %+v", d)
 					}
 					rejected[file] = rejected[file] || d.NativeMessage == want
+				}
+				for followOn, missing := range followOns {
+					if missing != 0 {
+						t.Errorf("missing %q", followOn)
+					}
 				}
 				if !rejected["OwnNsConsumer"] || !rejected["OwnNsConsumerTest"] {
 					t.Fatalf("foreign namespace type accepted in named/@IsTest class: %v", rejected)

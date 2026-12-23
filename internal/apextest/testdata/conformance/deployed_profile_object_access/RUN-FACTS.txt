@@ -1,0 +1,13 @@
+capture: ovr-1223 (2026-12-23T10:23:03Z)
+apis: 50.0 through 68.0 (the class deployed once per API version)
+routes: istest
+hub: campaign Dev Hub (one scratch org, Developer edition, deleted after the run)
+script: capture-v7, rename mode, 0 tainted
+Two shipped profiles deployed with object permissions that differ from their stock rows. Marketing User: Product2 read
+and edit (stock read). Contract Manager: Lead without delete (stock all four), Pricebook2 and Product2 with every
+permission false (stock read). Solution Manager is not deployed.
+row lines are the ObjectPermissions rows of the profile's own set (read, create, edit, delete); object lines are the
+describe of a user of the profile (accessible, createable, updateable, deletable).
+Result: a listed object has the deployed permissions, one listed without read access has no row and no access, and
+an object the file does not list keeps its stock row.
+org.tsv keeps one row per distinct observation with the APIs that gave it.

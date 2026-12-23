@@ -55,14 +55,14 @@ func (o *OrgState) EnableStandardSpreadSource() {
 			continue
 		}
 		if _, exists := o.Objects[name]; !exists {
-			// A template is already prepared. Keep the ordinary ensure for
-			// definitions that need repair or record-type seeding.
-			if canonical, installed := installSpreadObject(o, name); installed {
-				definition := o.Objects[canonical].Definition
-				signature := canonicalFeatureSignature(strings.Split(definition.Metadata[standardFieldsOverlayMarker], ","))
-				if len(definition.RecordTypes) == 0 && !standardObjectFieldsNeedWrite(definition, signature) && !standardObjectDefinitionNeedsWrite(definition, canonical, signature) {
-					continue
+			// A template is already prepared. Only its record types get rows
+			// in each org. Keep the ordinary ensure for definitions that need
+			// repair.
+			if canonical, installed := installSpreadObject(o, name); installed && spreadTemplatePrepared(o, canonical) {
+				if state := o.Objects[canonical]; len(state.Definition.RecordTypes) != 0 {
+					storeEnsuredStandardObject(o, canonical, state, false)
 				}
+				continue
 			}
 			ensureStandardObjectWithProfile(o, name, nil)
 		}
@@ -100,6 +100,16 @@ type spreadTemplateCell struct {
 	// cell is built, before done, and is nil for a cell built outside
 	// buildSpreadTemplateCell.
 	group *spreadTemplateGroup
+	// source is the plain template a refreshed cell was made from. changed says
+	// that its state is another definition, and settled that one more refresh
+	// leaves the state alone.
+	source           ObjectDefinition
+	changed, settled bool
+	// prepared remembers spreadTemplatePrepared.
+	preparedOnce sync.Once
+	prepared     bool
+	// orgID is the org id a plain cell was built with.
+	orgID string
 }
 
 // spreadTemplateGroupKey names a group: the templates of one phase and feature
@@ -234,9 +244,10 @@ func enforceSpreadTemplateBudget(caller spreadTemplateGroupKey) {
 		}
 		spreadTemplates.Range(func(k, v any) bool {
 			if k.(spreadTemplateKey).group() == victim {
-				if k.(spreadTemplateKey).legacy {
-					// Legacy installs consult only positive entries. They
-					// have no source-backed presence proof to remember.
+				if key := k.(spreadTemplateKey); key.legacy || key.phase == standardSpreadRefreshed {
+					// Legacy installs and refreshes consult only positive
+					// entries. They have no source-backed presence proof to
+					// remember.
 					spreadTemplates.CompareAndDelete(k, v)
 				} else if cell := v.(*spreadTemplateCell); !cell.evicted {
 					spreadTemplates.CompareAndSwap(k, cell, spreadTemplateTombstone)
@@ -278,19 +289,40 @@ var spreadTemplates sync.Map // spreadTemplateKey -> *spreadTemplateCell
 // at this org's phase and feature shape. The result is shared: callers install
 // a frozen copy and never write to it.
 func spreadTemplate(org *OrgState, canonical string) (ObjectState, bool) {
+	key := spreadTemplateKeyFor(org, canonical)
+	cell := liveSpreadTemplateCell(key)
+	buildSpreadTemplateOnce(cell, key, org.OrgID, org.Features, key.recordType)
+	cell.touch()
+	return key.withOrgCurrencyChoices(cell.state, org), cell.ok
+}
+
+func spreadTemplateKeyFor(org *OrgState, canonical string) spreadTemplateKey {
 	org.ensureFeatureProfile()
 	_, hasRecordType := org.Objects["RecordType"]
-	key := spreadTemplateKey{
+	return spreadTemplateKey{
 		phase:      org.StandardSpread,
 		signature:  canonicalFeatureSignature(org.Features),
 		multiCurr:  org.HasFeature("MultiCurrency"),
 		recordType: hasRecordType,
 		object:     canonical,
 	}
-	cell := liveSpreadTemplateCell(key)
-	buildSpreadTemplateOnce(cell, key, org.OrgID, org.Features, hasRecordType)
-	cell.touch()
-	return key.withOrgCurrencyChoices(cell.state, org), cell.ok
+}
+
+// spreadTemplatePrepared reports whether an ordinary ensure would leave the
+// template of this name alone, apart from record type rows. The answer depends
+// on the template only, so it is worked out once.
+func spreadTemplatePrepared(org *OrgState, canonical string) bool {
+	value, _ := spreadTemplates.Load(spreadTemplateKeyFor(org, canonical))
+	cell, _ := value.(*spreadTemplateCell)
+	if cell == nil || cell.evicted || !cell.done.Load() || !cell.ok {
+		return false
+	}
+	cell.preparedOnce.Do(func() {
+		definition := cell.state.Definition
+		signature := canonicalFeatureSignature(strings.Split(definition.Metadata[standardFieldsOverlayMarker], ","))
+		cell.prepared = !standardObjectFieldsNeedWrite(definition, signature) && !standardObjectDefinitionNeedsWrite(definition, canonical, signature)
+	})
+	return cell.prepared
 }
 
 func (key spreadTemplateKey) withOrgCurrencyChoices(state ObjectState, org *OrgState) ObjectState {
@@ -389,6 +421,7 @@ func buildSpreadTemplateCell(cell *spreadTemplateCell, key spreadTemplateKey, or
 	}
 	cell.state = scratch.Objects[key.object]
 	cell.ok = true
+	cell.orgID = orgID
 	cell.group = spreadGroupFor(key.group())
 }
 
@@ -408,6 +441,7 @@ func dropPlainSpreadTemplates() {
 	}
 	droppedPlainTemplates.mu.Lock()
 	defer droppedPlainTemplates.mu.Unlock()
+	dropped := make(map[string]bool)
 	spreadTemplates.Range(func(k, _ any) bool {
 		key := k.(spreadTemplateKey)
 		if key.phase != standardSpreadPlain {
@@ -422,7 +456,18 @@ func dropPlainSpreadTemplates() {
 			droppedPlainTemplates.keys = map[spreadTemplateKey]struct{}{}
 		}
 		droppedPlainTemplates.keys[key] = struct{}{}
+		dropped[key.object] = true
 		spreadTemplates.Delete(k)
+		return true
+	})
+	if len(dropped) == 0 {
+		return
+	}
+	// A refreshed template holds on to the plain one it was made from.
+	spreadTemplates.Range(func(k, _ any) bool {
+		if key := k.(spreadTemplateKey); key.phase == standardSpreadRefreshed && dropped[key.object] {
+			spreadTemplates.Delete(k)
+		}
 		return true
 	})
 }

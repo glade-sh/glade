@@ -69,13 +69,13 @@ func anonymousReferenceDiagnostics(index typesys.Index, units compileGateUnits, 
 			relevant[i].SavedCallRange = nil
 		}
 	}
-	return indexCompileError(relevant)
+	return indexCompileError(savedBodyDiagnostics(relevant, sources))
 }
 
 // Limit the dependency gate to files that the request actually reaches.
 func anonymousReachedDiagnostics(reached map[string]bool, diagnostics []diagnostic.Diagnostic, deferDiagnostic func(diagnostic.Diagnostic) bool) []diagnostic.Diagnostic {
 	var relevant []diagnostic.Diagnostic
-	for _, d := range diagnostics {
+	for _, d := range withoutUndeclaredPackageErrors(diagnostics) {
 		if reached[filepath.Clean(d.File)] && (deferDiagnostic == nil || !deferDiagnostic(d)) {
 			relevant = append(relevant, d)
 		}

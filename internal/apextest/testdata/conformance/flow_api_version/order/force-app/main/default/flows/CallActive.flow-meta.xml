@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>60.0</apiVersion>
+    <interviewLabel>CallActive</interviewLabel>
+    <label>CallActive</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start><locationX>50</locationX><locationY>0</locationY><connector><targetReference>S</targetReference></connector></start>
+    <status>Draft</status>
+    <subflows><name>S</name><label>S</label><locationX>1</locationX><locationY>1</locationY><flowName>HAct48</flowName></subflows>
+</Flow>

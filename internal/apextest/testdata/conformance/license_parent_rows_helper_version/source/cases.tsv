@@ -1,0 +1,3 @@
+id	route	file	api
+lic_xver_anon	anonymous	synth_lic_xver.apex	50.0 62.0 63.0 68.0
+lic_istest_relay	istest	SynthLicXverTest	50.0 62.0 63.0 68.0

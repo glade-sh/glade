@@ -1,0 +1,19 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+MemberCoordinateBounds	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MemberCoordinateBounds	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+MemberCoordinateBounds	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+MemberTypeValueSet	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MemberTypeValueSet	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+MemberTypeValueSet	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+MemberOtherFieldErrors	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MemberOtherFieldErrors	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+MemberOtherFieldErrors	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+MemberSeveralFieldErrors	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: coord+type:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; type+hours:0=FIELD_INTEGRITY_EXCEPTION/OperatingHoursId; coord+hours:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; coord+dates:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude;, Actual: coord+type:0=INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/TerritoryType; type+hours:0=INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/TerritoryType; coord+hours:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; coord+dates:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude;	62.0	n/a	n/a
+MemberSeveralFieldErrors	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: coord+type:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; type+hours:0=FIELD_INTEGRITY_EXCEPTION/OperatingHoursId; coord+hours:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; coord+dates:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude;, Actual: coord+type:0=INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/TerritoryType; type+hours:0=INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/TerritoryType; coord+hours:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; coord+dates:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude;	67.0	n/a	n/a
+MemberSeveralFieldErrors	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: coord+type:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; type+hours:0=FIELD_INTEGRITY_EXCEPTION/OperatingHoursId; coord+hours:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; coord+dates:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude;, Actual: coord+type:0=INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/TerritoryType; type+hours:0=INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST/TerritoryType; coord+hours:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude; coord+dates:0=NUMBER_OUTSIDE_VALID_RANGE/Latitude;	68.0	n/a	n/a
+MemberFieldErrorLaterRow	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MemberFieldErrorLaterRow	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+MemberFieldErrorLaterRow	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+MemberFieldErrorOrigin	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MemberFieldErrorOrigin	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+MemberFieldErrorOrigin	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a

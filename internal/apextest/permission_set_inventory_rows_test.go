@@ -66,7 +66,7 @@ func TestPermissionSetInventoryNativeRows(t *testing.T) {
 			t.Errorf("native permission set %s missing", want.Name)
 			continue
 		}
-		for key, value := range map[string]string{"Label": want.Label, "Type": want.Type, "NamespacePrefix": want.Namespace} {
+		for key, value := range map[string]string{"Label": laterNativeSetLabel(t, "62.0", want.Name, want.Label), "Type": want.Type, "NamespacePrefix": want.Namespace} {
 			if got.Fields[key].String != value {
 				t.Errorf("%s.%s = %q, native %q", want.Name, key, got.Fields[key].String, value)
 			}
@@ -92,7 +92,8 @@ func TestPermissionSetInventoryNativeRows(t *testing.T) {
 			t.Errorf("%s has counter-style seeded ID %s", want.Name, got.ID)
 		}
 	}
-	if count != 50 || len(sets) != count {
-		t.Errorf("non-profile sets: native %d, Glade %d", count, len(sets))
+	_, later := laterNativeSetCounts(t, "62.0")
+	if count != 50 || len(sets) != later {
+		t.Errorf("non-profile sets: native %d, later native %d, Glade %d", count, later, len(sets))
 	}
 }

@@ -17,6 +17,7 @@ type runtimeGenerationMetadataCaches struct {
 	lazyChildRelationship    *lazyChildRelationshipLookupCache
 	summarySideEffectObjects *summarySideEffectObjectCache
 	describeShare            *describeShareCache
+	fieldPermissions         *fieldPermissionShare
 }
 
 func runtimeGenerationCachesForOrg(org *storage.OrgState, stamp string) *runtimeGenerationMetadataCaches {
@@ -32,6 +33,7 @@ func runtimeGenerationCachesForOrg(org *storage.OrgState, stamp string) *runtime
 			lazyChildRelationship:    newLazyChildRelationshipLookupCache(),
 			summarySideEffectObjects: newSummarySideEffectObjectCache(stamp),
 			describeShare:            newDescribeShareCache(stamp),
+			fieldPermissions:         new(fieldPermissionShare),
 		}
 	}).(*runtimeGenerationMetadataCaches)
 }

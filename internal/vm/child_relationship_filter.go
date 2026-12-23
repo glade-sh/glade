@@ -42,7 +42,7 @@ var childRelFilterBlob []byte
 // recognizes (canonicalFeatureName). TestChildRelationshipFilterFeatureListIsComplete
 // keeps the list in step with that function.
 var childRelFilterFeatureNames = []string{
-	"PersonAccounts", "MultiCurrency", "Quotes", "OrderManagement", "OrderManagementEnabled",
+	"PersonAccounts", "MultiCurrency", "Quotes", "OrdersEnabled", "OrderManagement", "OrderManagementEnabled",
 	"B2BCommerce", "CommerceEnabled", "Territory2", "AccountTeams", "Forecasts", "OpportunityTeam",
 	"OpportunitySplits", "OmniChannel", "Surveys", "CampaignInfluence2Enabled", "KnowledgeEnabled",
 	"NetworksEnabled", "Sites", "Communities", "StateAndCountryPicklist", "ContactsToMultipleAccounts",
@@ -55,6 +55,7 @@ var childRelFilterFeatureNames = []string{
 var childRelFilterShapeTokens = []string{
 	project.UnspecifiedStandardFieldShape,
 	project.DeveloperOrdersShape,
+	project.DeveloperWithoutPortalFieldsShape,
 	project.StandardFieldEditionDeveloper,
 	project.StandardFieldEditionEnterprise,
 	project.StandardFieldEditionOther,
@@ -249,8 +250,8 @@ func childRelFilterApplies(org *storage.OrgState) *childRelFilter {
 // still owes can declare relationshipKey for parentObject, so a miss in the
 // installed objects is the answer a complete org gives too.
 func (vm *VM) childRelFilterMissIsFinal(parentObject, relationshipKey string) bool {
-	final, _ := ChildRelationshipFilterRulesOut(vm.Org, parentObject, relationshipKey)
-	return final
+	final, covered := ChildRelationshipFilterRulesOut(vm.Org, parentObject, relationshipKey)
+	return final || !covered && vm.completeSpreadLacks(parentObject, relationshipKey)
 }
 
 // ChildRelationshipFilterRulesOut reports whether the generated filter proves

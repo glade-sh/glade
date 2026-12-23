@@ -1,0 +1,1 @@
+public class R2Sub extends R2Inner {}

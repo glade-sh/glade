@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build the local standard permission inventory from owned native captures."""
 import csv
+import html
 import json
+import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
@@ -75,6 +77,57 @@ for r in rows:
     profile = sets[-1]['profile']
     if profile:
         sets[-1]['userType'] = user_types[(profile, licenses[sets[-1]['license']]['key'])]
+
+# Salesforce adds standard permission sets to existing releases. The later
+# listing (standard_catalog_additions, APIs 50.0 through 68.0) supplies the sets
+# the original inventory lacks and the current labels. Seeded IDs derive from
+# row position, so a new set goes to the end.
+additions = capture.parent / 'standard_catalog_additions'
+def carriers(name):
+    """Map API and test method to the observed lines of one capture."""
+    result = {}
+    with (additions / name).open() as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            result[r['api']] = {
+                part.split('=', 1)[0]: part.split('Assertion Failed: ', 1)[1].split('\\n')
+                for part in re.split(r'; (?=\w+=Fail )', html.unescape(r['outcome']))}
+    if sorted(result) != [f'{v}.0' for v in range(50, 69)]:
+        raise ValueError(f'{name}: expected one row at every API')
+    return result
+listings, details, set_grants = carriers('org.tsv'), {}, {}
+def listed_sets(api):
+    return [line.split('|')[1:] for method in ('s0', 's1', 's2') for line in listings[api][method][1:]]
+current = listed_sets('68.0')
+if any(listed_sets(api) != current for api in listings):
+    raise ValueError('permission set listing differs by API')
+for captured in (listings, carriers('sets.tsv')):
+    for method, lines in captured['68.0'].items():
+        if lines[0].startswith('ONE|'):
+            name = lines[0].split('|')[1]
+            details[name] = dict(line.split('=', 1) for line in lines[1:] if '=' in line)
+            set_grants[name] = [line.split(' ')[1:] for line in lines[1:] if line.startswith('OP ')]
+with (root / 'internal/storage/seeddata/saved_permission_set_checkboxes.tsv').open() as f:
+    checkbox_names = {r['name'].lower(): r['name'] for r in csv.DictReader(f, delimiter='\t')}
+license_keys = {('U:' if r['kind'] == 'UserLicense' else 'P:') + r['key']: i for i, r in enumerate(licenses)}
+standard = {seed['name']: seed for seed in sets if not seed['profile']}
+if standard.keys() - {row[0] for row in current}:
+    raise ValueError('the later listing lacks an original permission set')
+for name, label, kind, namespace, custom, license in current:
+    label = name if label == '=' else label
+    if name in standard:
+        seed = standard[name]
+        if [seed['type'], seed['namespace'], seed['custom'], seed['license']] != [kind, namespace, custom == '1', license_keys[license]]:
+            raise ValueError(f'permission set changed beyond its label: {name}')
+        seed['label'] = label
+        continue
+    enabled = {key for key, value in details[name].items() if value == 'true'}
+    if enabled - checkbox_names.keys():
+        raise ValueError(f'unknown permission fields of {name}: {sorted(enabled - checkbox_names.keys())}')
+    enabled = {checkbox_names[key] for key in enabled}
+    sets.append({'name': name, 'label': label, 'type': kind, 'namespace': namespace, 'custom': custom == '1',
+                 'profile': None, 'apiOnly': 'PermissionsApiUserOnly' in enabled,
+                 'modifyAll': 'PermissionsModifyAllData' in enabled, 'viewAll': 'PermissionsViewAllData' in enabled,
+                 'license': license_keys[license], 'enabled': sorted(enabled)})
 out = {'licenses': licenses, 'permissionSets': sets}
 (root / 'internal/storage/seeddata/permission_inventory.json').write_text(json.dumps(out, indent=2, ensure_ascii=False) + '\n')
 
@@ -170,3 +223,104 @@ for obj in subjects:
     elif any(before != after for _, before, after in controls):
         raise ValueError(f'unsupported object permission axis change: {obj}')
 (root / 'internal/storage/seeddata/object_permission_requirements.json').write_text(json.dumps(requirements, indent=2) + '\n')
+
+# Account and Contact ObjectPermissions and FieldPermissions rows of the
+# standard permission sets, and the field rows of profile-owned sets beyond
+# the two profiles seeded above (standard_permission_set_rows, anonymous, APIs
+# 50.0, 62.0, 63.0 and 68.0). A parent is P:<profile> for a profile-owned set,
+# S:<name> for another set, and N:<prefix>:<license> for a license parent.
+# License-parented rows appear only from API 63.0; the runtime hides them
+# from queries at earlier APIs.
+with (capture.parent / 'standard_permission_set_rows' / 'org.tsv').open() as f:
+    stdperm = {r['api']: html.unescape(r['outcome']).removeprefix('OBS ').split(';OBS ')
+               for r in csv.DictReader(f, delimiter='\t')}
+def stdperm_rows(api, licenses):
+    return sorted(line for line in stdperm[api]
+                  if licenses == line.split('|')[1].startswith('N:') and not line.startswith(('OPTOTAL', 'FPTOTAL')))
+if stdperm_rows('50.0', False) != stdperm_rows('62.0', False) or stdperm_rows('62.0', False) != stdperm_rows('63.0', False) \
+        or stdperm_rows('63.0', False) != stdperm_rows('68.0', False):
+    raise ValueError('permission set rows differ by API')
+if stdperm_rows('62.0', True) or stdperm_rows('63.0', True) != stdperm_rows('68.0', True):
+    raise ValueError('license-parented rows differ from the captured API split')
+named = {}
+for seed in sets:
+    if seed['name'] and not seed['profile']:
+        if seed['name'] in named:
+            raise ValueError(f'standard permission set name is ambiguous: {seed["name"]}')
+        named[seed['name']] = seed['namespace']
+seeded_profiles = {row['profile'] for row in field_rows}
+seeded_fields = {(row['profile'], row['field'], row['read'], row['edit']) for row in field_rows}
+seeded_objects = {(row['profile'], row['object']): row['flags'] for row in object_rows}
+set_objects, set_fields, later_objects = [], [], []
+added = {seed['name'] for seed in sets if 'enabled' in seed}
+for line in stdperm_rows('68.0', False):
+    kind, parent, obj, *rest = line.split('|')
+    owner, name = parent.split(':', 1)
+    if owner == 'S' and name not in named:
+        raise ValueError(f'permission set is absent from the inventory: {name}')
+    if kind == 'OP':
+        flags = [c == '1' for c in rest[0]]
+        if owner == 'P':
+            if seeded_objects.get((name, obj)) != flags:
+                raise ValueError(f'profile object row differs from the profile seed: {name} {obj}')
+            continue
+        # Seeded row IDs derive from position; rows of a later set go last.
+        (later_objects if name in added else set_objects).append(
+            dict(set=name, namespace=named[name], object=obj, flags=flags))
+        continue
+    prefix, count, listed = rest
+    entries = listed.split(',')
+    if prefix != '0PS' or len(entries) != int(count):
+        raise ValueError(f'unexpected field row group: {parent} {obj}')
+    if owner == 'P' and name in seeded_profiles:
+        for entry in entries:
+            field, flags = entry.split(':')
+            if (name, f'{obj}.{field}', flags[0] == '1', flags[1] == '1') not in seeded_fields:
+                raise ValueError(f'profile field row differs from the profile seed: {name} {obj}.{field}')
+        continue
+    # Two profile-owned sets can share a profile name; each lists every row,
+    # so the group holds each field once per set.
+    unique = sorted(set(entries))
+    if len(entries) % len(unique) or sorted(unique * (len(entries) // len(unique))) != sorted(entries):
+        raise ValueError(f'profile-owned sets of one profile list different rows: {name} {obj}')
+    for entry in unique:
+        field, flags = entry.split(':')
+        set_fields.append({'set': name if owner == 'S' else '', 'namespace': named.get(name, '') if owner == 'S' else '',
+                           'profile': name if owner == 'P' else '', 'object': obj, 'field': f'{obj}.{field}',
+                           'read': flags[0] == '1', 'edit': flags[1] == '1'})
+inventory_profiles = {seed['profile'] for seed in sets if seed['profile']}
+if any(row['profile'] and row['profile'] not in inventory_profiles for row in set_fields):
+    raise ValueError('captured profile is absent from the permission inventory')
+# The added sets list every object they grant, not just Account and Contact.
+for name in (seed['name'] for seed in sets if 'enabled' in seed):
+    listed = {row['object'] for row in later_objects if row['set'] == name}
+    for obj, flags in set_grants[name]:
+        if obj in listed:
+            continue
+        if obj in ('Account', 'Contact'):
+            raise ValueError(f'captures disagree on {name} {obj}')
+        later_objects.append(dict(set=name, namespace=named[name], object=obj, flags=[c == '1' for c in flags]))
+set_objects += later_objects
+# A license parent is N:0PL:PSL:<DeveloperName> or N:100:UL:<LicenseDefinitionKey>.
+# Its label comes from the queried license inventories, so the seed can add a
+# license the permission set inventory does not reference.
+set_license_names = {r['DeveloperName']: r['MasterLabel'] for r in set_licenses.values()}
+user_license_names = {r['LicenseDefinitionKey']: r['Name'] for r in user_licenses.values()}
+license_objects = []
+for line in stdperm_rows('68.0', True):
+    kind, parent, obj, flags = line.split('|')
+    _, prefix, license = parent.split(':', 2)
+    source, key = license.split(':', 1)
+    if kind != 'OP' or (prefix, source) not in (('0PL', 'PSL'), ('100', 'UL')):
+        raise ValueError(f'unexpected license-parented row: {line}')
+    names = set_license_names if source == 'PSL' else user_license_names
+    if key not in names:
+        raise ValueError(f'license is absent from the queried license inventories: {key}')
+    license_objects.append({'kind': 'PermissionSetLicense' if source == 'PSL' else 'UserLicense',
+                            'key': key, 'name': names[key], 'object': obj, 'flags': [c == '1' for c in flags]})
+if len(license_objects) != 82:
+    raise ValueError(f'expected 82 license-parented object rows, got {len(license_objects)}')
+with (root / 'internal/storage/seeddata/standard_permission_set_rows.json').open('w') as f:
+    f.write('{"objects": [\n' + ',\n'.join(json.dumps(r) for r in set_objects) + '\n],\n')
+    f.write('"licenseObjects": [\n' + ',\n'.join(json.dumps(r) for r in license_objects) + '\n],\n')
+    f.write('"fields": [\n' + ',\n'.join(json.dumps(r) for r in set_fields) + '\n]}\n')

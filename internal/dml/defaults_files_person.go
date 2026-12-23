@@ -124,7 +124,7 @@ func shouldRefreshRecordTypeDerivedDefault(definition storage.ObjectDefinition, 
 	if !strings.EqualFold(rawDefault, "$RecordType.Name") && !strings.EqualFold(rawDefault, "$RecordType.DeveloperName") {
 		return false
 	}
-	currentDefault := formulaRecordTypeValue(definition, record, rawDefault)
+	currentDefault := formulaRecordTypeValue(definition, record, rawDefault, false)
 	if currentDefault == "" {
 		return false
 	}
@@ -182,7 +182,7 @@ func (e *Engine) applyDefaultRecordTypeID(objectName string, definition storage.
 		record.Fields["RecordTypeId"] = storage.IDValue(id)
 		return
 	}
-	if e.Options.ApexRecordTypeInsertMode != "" && UsesImplicitMasterRecordType(definition) {
+	if e.Options.ApexRecordTypeInsertMode != "" && UsesImplicitMasterRecordType(e.apexRecordTypeDefinition(definition)) {
 		return
 	}
 	recordType, ok := defaultRecordTypeForRecord(objectName, definition.RecordTypes, *record)
@@ -265,7 +265,7 @@ func defaultValueForRecordFieldWithOptions(org *storage.OrgState, definition sto
 	rawDefault := strings.TrimSpace(field.DefaultValue)
 	options.LineFeedBR = true
 	if strings.EqualFold(rawDefault, "$RecordType.Name") || strings.EqualFold(rawDefault, "$RecordType.DeveloperName") {
-		if value, _, ok := workflowLiteralValue(field, formulaRecordTypeValue(definition, record, rawDefault)); ok {
+		if value, _, ok := workflowLiteralValue(field, formulaRecordTypeValue(definition, record, rawDefault, org != nil && org.FormulaScratchUngrantedRecordTypes())); ok {
 			return value, true
 		}
 	}
@@ -313,7 +313,7 @@ func (e *Engine) applyAutoNumberName(object storage.ObjectState, sequence uint64
 		if orderItemNumber && strings.TrimSpace(format) == "" {
 			number = e.nextOrderItemNumber(object, sequence)
 		} else {
-			number = formatAutoNumber(format, sequence)
+			number = formatAutoNumber(format, storage.StandardAutoNumberOffset(object.Definition.APIName)+sequence)
 		}
 		record.Fields[name] = storage.StringValue(number)
 		// A caller's initial null must not hide the generated value on query.

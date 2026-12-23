@@ -1,0 +1,133 @@
+source_api	helper	probe	outcome
+62.0	With	tf	true
+62.0	With	tfs	true
+62.0	With	ns	true
+62.0	With	fm	0
+62.0	With	sq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+62.0	With	sc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+62.0	With	dq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+62.0	With	dc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+62.0	With	dqs	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+62.0	With	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+62.0	With	own	false;15;false
+66.0	With	tf	true
+66.0	With	tfs	true
+66.0	With	ns	true
+66.0	With	fm	0
+66.0	With	sq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+66.0	With	sc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+66.0	With	dq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+66.0	With	dc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+66.0	With	dqs	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+66.0	With	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+66.0	With	own	false;15;false
+67.0	With	tf	true
+67.0	With	tfs	true
+67.0	With	ns	true
+67.0	With	fm	0
+67.0	With	sq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	With	sc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	With	dq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	With	dc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	With	dqs	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	With	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	With	own	false;15;false
+62.0	Wout	tf	false
+62.0	Wout	tfs	false
+62.0	Wout	ns	true
+62.0	Wout	fm	15
+62.0	Wout	sq	0
+62.0	Wout	sc	0
+62.0	Wout	dq	0
+62.0	Wout	dc	0
+62.0	Wout	dqs	0
+62.0	Wout	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+62.0	Wout	own	false;15;false
+66.0	Wout	tf	false
+66.0	Wout	tfs	false
+66.0	Wout	ns	true
+66.0	Wout	fm	15
+66.0	Wout	sq	0
+66.0	Wout	sc	0
+66.0	Wout	dq	0
+66.0	Wout	dc	0
+66.0	Wout	dqs	0
+66.0	Wout	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+66.0	Wout	own	false;15;false
+67.0	Wout	tf	false
+67.0	Wout	tfs	false
+67.0	Wout	ns	true
+67.0	Wout	fm	15
+67.0	Wout	sq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+67.0	Wout	sc	System.SecurityException: Access to entity 'FieldServiceMobileExtension' denied
+67.0	Wout	dq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+67.0	Wout	dc	System.SecurityException: Access to entity 'FieldServiceMobileExtension' denied
+67.0	Wout	dqs	0
+67.0	Wout	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+67.0	Wout	own	false;15;false
+62.0	Inh	tf	false
+62.0	Inh	tfs	false
+62.0	Inh	ns	true
+62.0	Inh	fm	15
+62.0	Inh	sq	0
+62.0	Inh	sc	0
+62.0	Inh	dq	0
+62.0	Inh	dc	0
+62.0	Inh	dqs	0
+62.0	Inh	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+62.0	Inh	own	false;15;false
+66.0	Inh	tf	false
+66.0	Inh	tfs	false
+66.0	Inh	ns	true
+66.0	Inh	fm	15
+66.0	Inh	sq	0
+66.0	Inh	sc	0
+66.0	Inh	dq	0
+66.0	Inh	dc	0
+66.0	Inh	dqs	0
+66.0	Inh	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+66.0	Inh	own	false;15;false
+67.0	Inh	tf	false
+67.0	Inh	tfs	false
+67.0	Inh	ns	true
+67.0	Inh	fm	15
+67.0	Inh	sq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+67.0	Inh	sc	System.SecurityException: Access to entity 'FieldServiceMobileExtension' denied
+67.0	Inh	dq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+67.0	Inh	dc	System.SecurityException: Access to entity 'FieldServiceMobileExtension' denied
+67.0	Inh	dqs	0
+67.0	Inh	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+67.0	Inh	own	false;15;false
+62.0	Omit	tf	false
+62.0	Omit	tfs	false
+62.0	Omit	ns	true
+62.0	Omit	fm	15
+62.0	Omit	sq	0
+62.0	Omit	sc	0
+62.0	Omit	dq	0
+62.0	Omit	dc	0
+62.0	Omit	dqs	0
+62.0	Omit	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+62.0	Omit	own	false;15;false
+66.0	Omit	tf	false
+66.0	Omit	tfs	false
+66.0	Omit	ns	true
+66.0	Omit	fm	15
+66.0	Omit	sq	0
+66.0	Omit	sc	0
+66.0	Omit	dq	0
+66.0	Omit	dc	0
+66.0	Omit	dqs	0
+66.0	Omit	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported. LONG
+66.0	Omit	own	false;15;false
+67.0	Omit	tf	true
+67.0	Omit	tfs	true
+67.0	Omit	ns	true
+67.0	Omit	fm	0
+67.0	Omit	sq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	Omit	sc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	Omit	dq	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	Omit	dc	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	Omit	dqs	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	Omit	dqu	System.QueryException: sObject type 'FieldServiceMobileExtension' is not supported.
+67.0	Omit	own	false;15;false

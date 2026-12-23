@@ -13,6 +13,9 @@ type ExecutionContext struct {
 	OrderedGroupFields bool
 	APIVersion         string
 	Language           string
+	// ScratchUngrantedRecordTypes: formulas read scratch-ungranted record
+	// types as unavailable (the caller's Apex chain is at a captured API).
+	ScratchUngrantedRecordTypes bool
 	// RESTProjection builds nested parent records and retains selected nulls.
 	RESTProjection bool
 	// CommittedQueryPopulation indicates that the candidate records reflect
@@ -46,7 +49,7 @@ type ExecutionContext struct {
 	// custom fields through EntityDefinition.Fields under Apex secure defaults.
 	CatalogFieldReadable func(objectName, fieldName string) bool
 	// AdditionalChildLookup enables implicit lookup projection on other query routes.
-	AdditionalChildLookup func(objectName, field string, hasCasingVariant bool) (readable, writable bool)
+	AdditionalChildLookup func(objectName, field string, hasCasingVariant, windowed bool) bool
 	WindowRecordVisible   func(objectName string, record storage.Record) bool
 	// AttachmentViewSourceVisible applies backing record privacy even to system-mode views.
 	AttachmentViewSourceVisible func(objectName string, record storage.Record) bool

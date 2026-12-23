@@ -19,15 +19,8 @@ func BenchmarkChildSemiJoinSiblingShape(b *testing.B) {
 			for b.Loop() {
 				q, err = Parse(source)
 			}
-			if name == "supported_neighbor" && err != nil {
-				b.Fatal(err)
-			}
-			if name == "captured" && err != nil && err.Error() != "soql: semi-join and anti-join subqueries are allowed only in the main WHERE clause" {
-				b.Fatal(err)
-			}
 			if err != nil {
-				b.Logf("outcome: rejected: %v", err)
-				return
+				b.Fatal(err)
 			}
 			encoded, e := json.Marshal(q)
 			if e != nil {

@@ -256,11 +256,57 @@ func sharingAccessResultsByAPI(index typesys.Index, rows [][]string, prefix stri
 	}
 }
 
+// A dynamic query with a WITH USER_MODE or WITH SYSTEM_MODE clause and an
+// AccessLevel argument is refused, whatever the two modes, the method and the
+// running user.
+//
+// NATIVE access_level_clause_conflict internal/apextest/testdata/conformance/access_level_clause_conflict/org.tsv:2-10 istest 50.0 54.0 57.0 58.0 61.0 62.0 66.0-68.0
+func TestAccessLevelClauseConflictNativeConformance(t *testing.T) {
+	dir := filepath.Join("testdata", "conformance", "access_level_clause_conflict")
+	const class = "ClauseArgProbeTest"
+	source := filepath.Join(dir, "project", "force-app", "main", "default", "classes", class+".cls")
+	for _, row := range readRouteRows(t, dir) {
+		api := row.fields["api"]
+		t.Run(api, func(t *testing.T) {
+			body, err := os.ReadFile(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+			classes := filepath.Join(root, "force-app", "main", "default", "classes")
+			writeFile(t, filepath.Join(classes, class+".cls"), string(body))
+			writeFile(t, filepath.Join(classes, class+".cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
+			result := sharingAccessResult(t, loadTestIndex(t, root), class, "observe")
+			_, got, _ := strings.Cut(result, "OBS#")
+			_, want, _ := strings.Cut(row.fields["outcome"], "OBS#")
+			if want == "" || got != want {
+				t.Errorf("%s\nGlade  %q\nnative %q", row.cite("access_level_clause_conflict", dir), got, want)
+			}
+		})
+	}
+}
+
+// sharingAccessResult is the failure text of one test method.
+func sharingAccessResult(t *testing.T, index typesys.Index, class, method string) string {
+	t.Helper()
+	opts := Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1}
+	run := RunCasesContext(t.Context(), index, opts, Discover(index, opts))
+	for _, suite := range run.Suites {
+		for _, c := range suite.Cases {
+			if strings.EqualFold(c.MethodName, method) && c.Problem != nil {
+				return c.Problem.Message
+			}
+		}
+	}
+	t.Fatalf("no failure of %s.%s: %+v", class, method, run.Summary())
+	return ""
+}
+
 // Shapes next to the captured sharing_access_* rows keep their earlier
 // behavior for API 54.0 Database.insert,
 // explicit user-mode upserts of hidden or create-only records, COUNT() with a
-// LIKE or a compound filter, a SYSTEM_MODE clause with a SYSTEM_MODE argument,
-// countQuery with a SYSTEM_MODE argument, clause conflicts outside runAs,
+// LIKE or a compound filter,
 // UPDATABLE stripping of an unreadable child and READABLE stripping outside
 // runAs, Search.suggest with fixed search results, a Batchable enqueued in
 // runAs and drained outside it, and an administrator's undelete. expected.tsv
@@ -269,6 +315,7 @@ func sharingAccessResultsByAPI(index typesys.Index, rows [][]string, prefix stri
 // access_denial_source_versions/direct-neighbors.tsv, read-only inserts
 // (d1_01_ins_user at 54.0 and 58.0), hidden updates (d2_upd_W_usr at 54.0,
 // 58.0 and 61.0) and the system-mode delete (d2_del_W_sys at 58.0).
+// The clause conflicts follow access_level_clause_conflict/org.tsv.
 // The insert and delete observations overlap sharing_access_version_grid.
 // The neighbor methods format the exception before the native probe appends
 // its separate post-write query result.

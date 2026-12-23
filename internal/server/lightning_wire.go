@@ -276,7 +276,7 @@ func (s *Server) lightningApexCacheable(className, methodName string) bool {
 					continue
 				}
 				for _, argument := range annotation.Arguments {
-					if strings.EqualFold(argument.Name, "cacheable") && argument.Value == "true" {
+					if strings.EqualFold(argument.Name, "cacheable") && strings.EqualFold(strings.Trim(argument.Value, "'"), "true") {
 						return true
 					}
 				}

@@ -1,0 +1,2 @@
+cluster	status	api_versions	evidence
+U0333	HARNESS	50.0-54.0	internal/server/anonymous_exception_pipe_native_test.go:22; internal/apexlog/apexlog.go:66; internal/gladecli/cli.go:3460

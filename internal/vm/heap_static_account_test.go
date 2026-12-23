@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 // staticHeapHelpers adds helpers that run ordinary statements against large
@@ -73,6 +74,43 @@ func TestStrictHeapStaticSnapshotSurvivesHelperCalls(t *testing.T) {
 		if cap == 0 && walks > steps/20 {
 			t.Fatalf("%d full walks for %d statements; static writes happen every 64 calls", walks, steps)
 		}
+	}
+}
+
+func TestStrictHeapDescribeGetterInvalidatesOnlyReachableStatics(t *testing.T) {
+	for _, retained := range []bool{false, true} {
+		t.Run(fmt.Sprintf("retained=%t", retained), func(t *testing.T) {
+			m, _ := staticHeapSelector(t, 64, 1)
+			org := storage.NewOrgState()
+			m.SetOrg(&org)
+			desc := Object("Schema.DescribeSObjectResult")
+			desc.Fields["name"] = String("Parcel__c")
+			if retained {
+				class, _ := m.classEntryRaw("AccountSelector")
+				class.StaticFields["describe"] = Field{Name: "describe", Static: true, Value: desc}
+				// A distinct identity can still write through the static's backing.
+				desc.Ref = newValueRef()
+			}
+			m.Globals["describe"] = desc
+			m.heapSizeAndArm()
+			snapshot := m.heapCheck.statics
+			if snapshot == nil {
+				t.Fatal("missing static snapshot before getter")
+			}
+			expr := compileHeapSelector(t, "describe.getChildRelationships();").Instructions[0].Expr
+			if _, err := m.eval(expr, &Result{}); err != nil {
+				t.Fatal(err)
+			}
+			if desc.Fields["childRelationships"].Kind != ValueList {
+				t.Fatal("getter did not populate the receiver")
+			}
+			if reused := m.heapCheck.statics == snapshot; reused == retained {
+				t.Fatalf("snapshot reused = %t for retained = %t", reused, retained)
+			}
+			if got, want := m.heapSizeAndArm(), m.currentHeapSizeFullWalk(); got != want {
+				t.Fatalf("heap = %d, full walk = %d", got, want)
+			}
+		})
 	}
 }
 

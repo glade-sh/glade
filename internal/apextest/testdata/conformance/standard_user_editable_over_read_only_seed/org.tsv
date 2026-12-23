@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+su_edit_up_rows	50.0	anonymous	True	True	OBS Case.AccountId&#124;13&#124;10,11,11,11,11,11,11,11,11,11,11,11,11	n/a	n/a	0
+su_edit_up_rows	62.0	anonymous	True	True	OBS Case.AccountId&#124;13&#124;10,11,11,11,11,11,11,11,11,11,11,11,11	n/a	n/a	0
+su_edit_up_rows	68.0	anonymous	True	True	OBS Case.AccountId&#124;13&#124;10,11,11,11,11,11,11,11,11,11,11,11,11	n/a	n/a	0
+su_edit_up_runas	50.0	istest	true	Passed	standardUserEditableOverReadOnlySeed=Pass	50.0	n/a	n/a
+su_edit_up_runas	62.0	istest	true	Passed	standardUserEditableOverReadOnlySeed=Pass	62.0	n/a	n/a
+su_edit_up_runas	68.0	istest	true	Passed	standardUserEditableOverReadOnlySeed=Pass	68.0	n/a	n/a

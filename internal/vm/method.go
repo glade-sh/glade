@@ -11,8 +11,9 @@ import (
 )
 
 type Param struct {
-	Name string
-	Type string
+	Name  string
+	Type  string
+	Final bool
 }
 
 type Method struct {
@@ -45,6 +46,8 @@ type Method struct {
 	RuntimeLowering bool
 	Dependency      bool
 	anonymousLocal  bool
+	// declaredSharing records that the class itself declares a sharing mode.
+	declaredSharing bool
 	// The runner binds this after loading the shared startup cache.
 	testStatementLineBytes int
 	hasTestStatementTable  bool
@@ -86,6 +89,10 @@ func (vm *VM) checkSourceUnit(file string) error {
 func (vm *VM) RegisterMethod(method Method) error {
 	if method.Name == "" {
 		return fmt.Errorf("method name is required")
+	}
+	// A method registered apart from its class still holds the class's sharing.
+	if class, ok := vm.Classes[method.ClassName]; ok && !method.declaredSharing {
+		method.declaredSharing = declaresSharing(&class)
 	}
 	if vm.runtimeArtifactsShared.Load() {
 		vm.registerSharedMethod(method)
@@ -316,6 +323,7 @@ func stampRegisteredMethods(class *Class, ownerName string, sorted bool) []Metho
 	if sorted {
 		sort.Strings(methodNames)
 	}
+	sharing := declaresSharing(class)
 	registrations := make([]Method, 0, len(methodNames))
 	for _, name := range methodNames {
 		method := class.Methods[name]
@@ -325,6 +333,7 @@ func stampRegisteredMethods(class *Class, ownerName string, sorted bool) []Metho
 		if method.ClassName == "" || strings.EqualFold(method.ClassName, class.Name) {
 			method.ClassName = ownerName
 		}
+		method.declaredSharing = sharing
 		class.Methods[name] = method
 		registrations = append(registrations, method)
 		if class.Namespace != "" && !strings.HasPrefix(method.Name, class.Namespace+".") {
@@ -337,6 +346,7 @@ func stampRegisteredMethods(class *Class, ownerName string, sorted bool) []Metho
 		}
 	}
 	for i := range class.Constructors {
+		class.Constructors[i].declaredSharing = sharing
 		if class.Constructors[i].Name == "" {
 			class.Constructors[i].Name = class.Name + ".<init>"
 		}
@@ -717,6 +727,7 @@ func (vm *VM) ensureClassInitialized(className string) error {
 			return err
 		}
 	}
+	vm.unsetFinalStatics(class)
 	if err := vm.runStaticInitializers(class); err != nil {
 		delete(vm.staticInitState, canonical)
 		return err

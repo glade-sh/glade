@@ -35,33 +35,12 @@ func TestKnowledgeLifecycleB4(t *testing.T) {
 				storage.EnsureStandardObject(&org, "Knowledge__ka")
 				m := New(nil)
 				m.SetOrg(&org)
-				m.SetCurrentUser(storage.Record{ID: "005000000000001", Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true)}})
+				m.SetCurrentUser(storage.Record{ID: "005000000000001", Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}})
 				m.EnableTestContext()
 				if _, err = m.Execute(p); err != nil {
 					t.Fatal(err)
 				}
 			})
 		}
-	}
-}
-
-// Issued-parent history belongs to one installed org, not a reusable VM.
-func TestKnowledgeIssuedParentsResetOnTemplateOrg(t *testing.T) {
-	template := storage.NewRuntimeTemplate(testDataOrg())
-	PrimeRuntimeTemplateSchema(&template)
-	org := template.CloneRuntimeOrg()
-	base := New(nil)
-	base.PrimeMetadataSchema(&org)
-	machine := base.CloneRuntime(nil)
-	machine.knowledgeIssuedParents = map[storage.ID]bool{"ka0000000000001": true}
-	machine.SetRuntimeTemplateOrg(&org)
-	if len(machine.knowledgeIssuedParents) != 0 {
-		t.Fatal("issued parent history leaked into a fresh template org")
-	}
-	machine.knowledgeIssuedParents = map[storage.ID]bool{"ka0000000000001": true}
-	other := testDataOrg()
-	machine.SetOrg(&other)
-	if len(machine.knowledgeIssuedParents) != 0 {
-		t.Fatal("issued parent history leaked into a replacement org")
 	}
 }

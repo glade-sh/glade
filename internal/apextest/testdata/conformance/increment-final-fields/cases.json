@@ -1,0 +1,1163 @@
+[
+ {
+  "id": "UnBlock",
+  "source": "@IsTest\nprivate class UnBlock {\n    public class K { public final Integer g; { g = 1; g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnBlockCtor",
+  "source": "@IsTest\nprivate class UnBlockCtor {\n    public class K { public final Integer g; { g = 1; } public K() { g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnConsumed",
+  "source": "@IsTest\nprivate class UnConsumed {\n    public class K { public final Long g; public Long r; public K() { g = 1; r = g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().r); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().r; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnDecimal",
+  "source": "@IsTest\nprivate class UnDecimal {\n    public class K { public final Decimal g; public K() { g = 1; g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnInitBlock",
+  "source": "@IsTest\nprivate class UnInitBlock {\n    public class K { public final Integer g = 1; { g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnInitInc",
+  "source": "@IsTest\nprivate class UnInitInc {\n    public class K { public final Integer g = 1; public K() { g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnInitSet",
+  "source": "@IsTest\nprivate class UnInitSet {\n    public class K { public final Integer g = 1; public K() { g = 2; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnList",
+  "source": "@IsTest\nprivate class UnList {\n    public class K { public final List<Integer> g; public K() { g = new List<Integer>{1}; g[0]++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g[0]); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g[0]; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnLocal",
+  "source": "@IsTest\nprivate class UnLocal {\n    \n    @IsTest static void t() { final Integer k = 1; k++; System.assert(false, 'OUT:' + k); }\n    @IsTest static void u() { String o; try { final Integer k = 1; k++; o = 'x' + k; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnLocalLate",
+  "source": "@IsTest\nprivate class UnLocalLate {\n    \n    @IsTest static void t() { final Integer k; k = 1; k++; System.assert(false, 'OUT:' + k); }\n    @IsTest static void u() { String o; try { final Integer k; k = 1; k++; o = 'x' + k; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnNull",
+  "source": "@IsTest\nprivate class UnNull {\n    public class K { public final Integer g; public K() { g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnParam",
+  "source": "@IsTest\nprivate class UnParam {\n    static Integer f(final Integer k) { k++; return k; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + f(1)); }\n    @IsTest static void u() { String o; try { o = 'x' + f(1); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnPrivate",
+  "source": "@IsTest\nprivate class UnPrivate {\n    public class K { private final Integer g; public K() { g = 1; g++; } public Integer v() { return g; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().v()); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().v(); } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnSetAdd",
+  "source": "@IsTest\nprivate class UnSetAdd {\n    public class K { public final Integer g; public K() { g = 1; g += 2; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnSetInc",
+  "source": "@IsTest\nprivate class UnSetInc {\n    public class K { public final Integer g; public K() { g = 1; g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnSetPre",
+  "source": "@IsTest\nprivate class UnSetPre {\n    public class K { public final Integer g; public K() { g = 1; --g; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnSetSet",
+  "source": "@IsTest\nprivate class UnSetSet {\n    public class K { public final Integer g; public K() { g = 1; g = 2; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnSetThis",
+  "source": "@IsTest\nprivate class UnSetThis {\n    public class K { public final Integer g; public K() { this.g = 1; this.g++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnStatic",
+  "source": "@IsTest\nprivate class UnStatic {\n    static final Integer S; static { S = 1; S++; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void u() { String o; try { o = 'x' + S; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnStaticInit",
+  "source": "@IsTest\nprivate class UnStaticInit {\n    static final Integer S = 1; static { S++; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void u() { String o; try { o = 'x' + S; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnStaticSet",
+  "source": "@IsTest\nprivate class UnStaticSet {\n    static final Integer S; static { S = 1; S = 2; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void u() { String o; try { o = 'x' + S; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnString",
+  "source": "@IsTest\nprivate class UnString {\n    public class K { public final String g; public K() { g = 'a'; g = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n    @IsTest static void u() { String o; try { o = 'x' + new K().g; } catch (Exception e) { o = 'CAUGHT ' + e.getTypeName() + ':' + e.getMessage(); } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UnAfter",
+  "source": "@IsTest\nprivate class UnAfter {\n    static final String S = 'a'; static { S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void n() { System.assert(false, 'OUT:none'); }\n}\n"
+ },
+ {
+  "id": "UnBefore",
+  "source": "@IsTest\nprivate class UnBefore {\n    static { S = 'a'; } static final String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void n() { System.assert(false, 'OUT:none'); }\n}\n"
+ },
+ {
+  "id": "UnOnce",
+  "source": "@IsTest\nprivate class UnOnce {\n    static final String S; static { String S; S = 'l'; } static { S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void n() { System.assert(false, 'OUT:none'); }\n}\n"
+ },
+ {
+  "id": "UnProp",
+  "source": "@IsTest\nprivate class UnProp {\n    static final String S { get; set; } static { S = 'a'; S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void n() { System.assert(false, 'OUT:none'); }\n}\n"
+ },
+ {
+  "id": "UnShadow",
+  "source": "@IsTest\nprivate class UnShadow {\n    static final String S; static { S = 'a'; if (true) { String S; S = 'l'; } } static { S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void n() { System.assert(false, 'OUT:none'); }\n}\n"
+ },
+ {
+  "id": "UnTwo",
+  "source": "@IsTest\nprivate class UnTwo {\n    static final String S; static { S = 'a'; } static { S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n    @IsTest static void n() { System.assert(false, 'OUT:none'); }\n}\n"
+ },
+ {
+  "id": "UnBefI",
+  "source": "@IsTest\nprivate class UnBefI {\n    { s = 'a'; } final String s; static String S2; { S2 = 's'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UnBefNf",
+  "source": "@IsTest\nprivate class UnBefNf {\n    static { S = 'a'; } static String S;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UnBefNo",
+  "source": "@IsTest\nprivate class UnBefNo {\n    static { S = 'a'; } static final String S;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UnBefQ",
+  "source": "@IsTest\nprivate class UnBefQ {\n    static { UnBefQ.S = 'a'; } static final String S;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfArg",
+  "source": "@IsTest\nprivate class UfArg {\n    static { String.valueOf(S); } static String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfCall",
+  "source": "@IsTest\nprivate class UfCall {\n    static { L.add(1); } static List<Integer> L = new List<Integer>();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfComp",
+  "source": "@IsTest\nprivate class UfComp {\n    static { N += 1; } static Integer N = 1;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfCross",
+  "source": "@IsTest\nprivate class UfCross {\n    { s = 'a'; } static String s;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfCtor",
+  "source": "@IsTest\nprivate class UfCtor {\n    UfCtor() { s = 'a'; } String s;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfFld",
+  "source": "@IsTest\nprivate class UfFld {\n    static Integer A = B; static Integer B = 1;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfIFld",
+  "source": "@IsTest\nprivate class UfIFld {\n    Integer a = b; Integer b = 1;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfIInc",
+  "source": "@IsTest\nprivate class UfIInc {\n    { n++; } Integer n = 1;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfIProp",
+  "source": "@IsTest\nprivate class UfIProp {\n    { s = 'a'; } String s { get; set; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfIRead",
+  "source": "@IsTest\nprivate class UfIRead {\n    { String x = s; } String s = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfIdx",
+  "source": "@IsTest\nprivate class UfIdx {\n    static { L[0] = 1; } static List<Integer> L = new List<Integer>{0};\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfInc",
+  "source": "@IsTest\nprivate class UfInc {\n    static { N++; } static Integer N = 1;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfNest",
+  "source": "@IsTest\nprivate class UfNest {\n    static { if (true) { S = 'a'; } } static String S;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfProp",
+  "source": "@IsTest\nprivate class UfProp {\n    static { S = 'a'; } static String S { get; set; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfRead",
+  "source": "@IsTest\nprivate class UfRead {\n    static { String x = S; } static String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfShad",
+  "source": "@IsTest\nprivate class UfShad {\n    static { String S; S = 'a'; } static String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UfThis",
+  "source": "@IsTest\nprivate class UfThis {\n    { this.s = 'a'; } String s;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgBlkF",
+  "source": "@IsTest\nprivate class UgBlkF {\n    { String x = DEF; } static final String DEF = 'x';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgCall",
+  "source": "@IsTest\nprivate class UgCall {\n    static Integer A = L.size(); static List<Integer> L = new List<Integer>();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgCtorF",
+  "source": "@IsTest\nprivate class UgCtorF {\n    UgCtorF() { String x = DEF; } static final String DEF = 'x';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgFin",
+  "source": "@IsTest\nprivate class UgFin {\n    String name = DEF; static final String DEF = 'x';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgFinQ",
+  "source": "@IsTest\nprivate class UgFinQ {\n    String name = UgFinQ.DEF; static final String DEF = 'x';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgFinS",
+  "source": "@IsTest\nprivate class UgFinS {\n    static String name = DEF; static final String DEF = 'x';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgInst",
+  "source": "@IsTest\nprivate class UgInst {\n    Object o = null; Boolean b = o instanceof Account; Account account;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgMem",
+  "source": "@IsTest\nprivate class UgMem {\n    static String A = R.Name; static Account R = new Account(Name = 'n');\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgPropF",
+  "source": "@IsTest\nprivate class UgPropF {\n    String p { get { return DEF; } set; } static final String DEF = 'x';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgSelf",
+  "source": "@IsTest\nprivate class UgSelf {\n    static Integer A = A;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgSoql",
+  "source": "@IsTest\nprivate class UgSoql {\n    static { List<Account> x = [SELECT Id FROM Account WHERE Name = :S]; } static String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UgStat",
+  "source": "@IsTest\nprivate class UgStat {\n    String name = DEF; static String DEF = 'x';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhBlkMem",
+  "source": "@IsTest\nprivate class UhBlkMem {\n    static { String x = R.Name; } static Account R = new Account();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhBlkSelfInst",
+  "source": "@IsTest\nprivate class UhBlkSelfInst {\n    { String x = r.Name; } Account r = new Account();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhBlkSet",
+  "source": "@IsTest\nprivate class UhBlkSet {\n    static { R.Name = 'x'; } static Account R = new Account();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhCast",
+  "source": "@IsTest\nprivate class UhCast {\n    Object a = (Object) b; Integer b = 1;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhChain",
+  "source": "@IsTest\nprivate class UhChain {\n    static String A = R.Owner.Name; static Contact R = new Contact();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhConst",
+  "source": "@IsTest\nprivate class UhConst {\n    String a = Hold.K; Hold hold; class Hold { static final String K = 'k'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhConstB",
+  "source": "@IsTest\nprivate class UhConstB {\n    static { String a = Hold.K; } static Hold hold; class Hold { static final String K = 'k'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhEnum",
+  "source": "@IsTest\nprivate class UhEnum {\n    static Level A = Level.LOW; static Level level; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhEnumI",
+  "source": "@IsTest\nprivate class UhEnumI {\n    Level a = Level.LOW; Level level; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhIdxR",
+  "source": "@IsTest\nprivate class UhIdxR {\n    static Integer A = L[0]; static List<Integer> L = new List<Integer>{0};\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhInstS",
+  "source": "@IsTest\nprivate class UhInstS {\n    static Object o = null; static Boolean b = o instanceof Inn; static Inn inn; class Inn {}\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhNew",
+  "source": "@IsTest\nprivate class UhNew {\n    List<Integer> a = new List<Integer>{ b }; Integer b = 1;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhProp",
+  "source": "@IsTest\nprivate class UhProp {\n    String a = p; String p { get; set; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhPropSelf",
+  "source": "@IsTest\nprivate class UhPropSelf {\n    String p { get { return p; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhSelfCall",
+  "source": "@IsTest\nprivate class UhSelfCall {\n    static List<Integer> L = new List<Integer>{ L.size() };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhSelfI",
+  "source": "@IsTest\nprivate class UhSelfI {\n    Integer a = a;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhSelfM",
+  "source": "@IsTest\nprivate class UhSelfM {\n    Account r = new Account(Name = r.Name);\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhSoqlCtor",
+  "source": "@IsTest\nprivate class UhSoqlCtor {\n    UhSoqlCtor() { List<Account> x = [SELECT Id FROM Account WHERE Name = :S]; } static String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhSoqlF",
+  "source": "@IsTest\nprivate class UhSoqlF {\n    static List<Account> A = [SELECT Id FROM Account WHERE Name = :S]; static String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhSoqlM",
+  "source": "@IsTest\nprivate class UhSoqlM {\n    static { List<Account> x = [SELECT Id FROM Account WHERE Name = :R.Name]; } static Account R = new Account();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhTern",
+  "source": "@IsTest\nprivate class UhTern {\n    Integer a = c ? 1 : 2; Boolean c = true;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UhTok",
+  "source": "@IsTest\nprivate class UhTok {\n    static Schema.SObjectField F = Account.Name; static Account account;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiBindS",
+  "source": "@IsTest\nprivate class UiBindS {\n    static { List<Account> x = [SELECT Id FROM Account WHERE Name = :s]; } String s;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiBlkEnumS",
+  "source": "@IsTest\nprivate class UiBlkEnumS {\n    static { Level x = Level.LOW; } Level level; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiCls",
+  "source": "@IsTest\nprivate class UiCls {\n    static Type T = Account.class; static Account account;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiClsBlk",
+  "source": "@IsTest\nprivate class UiClsBlk {\n    static { Type t = Account.class; } static Account account;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiClsI",
+  "source": "@IsTest\nprivate class UiClsI {\n    Type t = Account.class; Account account;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiClsSelf",
+  "source": "@IsTest\nprivate class UiClsSelf {\n    Object account = Account.class;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiEarlyS",
+  "source": "@IsTest\nprivate class UiEarlyS {\n    Level level; static Level A = Level.LOW; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiEnumIS",
+  "source": "@IsTest\nprivate class UiEnumIS {\n    Level a = Level.LOW; static Level level; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiEnumS",
+  "source": "@IsTest\nprivate class UiEnumS {\n    static Level A = Level.LOW; Level level; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiGenCls",
+  "source": "@IsTest\nprivate class UiGenCls {\n    static Type T = List<Account>.class; static String account;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiMapS",
+  "source": "@IsTest\nprivate class UiMapS {\n    static Map<Level, Integer> M = new Map<Level, Integer>{ Level.LOW => 1 }; Level level; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiNewT",
+  "source": "@IsTest\nprivate class UiNewT {\n    static Account A = new Account(); static Account account;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiOuter",
+  "source": "@IsTest\nprivate class UiOuter {\n    class Inn { String x = S; } static String S = 'b';\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UiQualCls",
+  "source": "@IsTest\nprivate class UiQualCls {\n    static Type T = Schema.Account.class; static String schema;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjBindIS1",
+  "source": "@IsTest\nprivate class UjBindIS1 {\n    String s; static List<Account> A = [SELECT Id FROM Account WHERE Name = :s];\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjBindIS2",
+  "source": "@IsTest\nprivate class UjBindIS2 {\n    static List<Account> A = [SELECT Id FROM Account WHERE Name = :s]; String s;\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjBindSS",
+  "source": "@IsTest\nprivate class UjBindSS {\n    static String s = 'a'; static List<Account> A = [SELECT Id FROM Account WHERE Name = :s];\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjIdxCall",
+  "source": "@IsTest\nprivate class UjIdxCall {\n    static Integer A = L[0].length(); static List<String> L = new List<String>{ 'a' };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjIdxF",
+  "source": "@IsTest\nprivate class UjIdxF {\n    static Integer A = L[0]; static List<Integer> L = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjParB",
+  "source": "@IsTest\nprivate class UjParB {\n    static { Integer a = (L).size(); } static List<Integer> L = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjParF",
+  "source": "@IsTest\nprivate class UjParF {\n    static Integer A = (L).size(); static List<Integer> L = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjParI",
+  "source": "@IsTest\nprivate class UjParI {\n    Integer a = (l).size(); List<Integer> l = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSafeB",
+  "source": "@IsTest\nprivate class UjSafeB {\n    static { Integer a = L?.size(); } static List<Integer> L = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSafeF",
+  "source": "@IsTest\nprivate class UjSafeF {\n    static Integer A = L?.size(); static List<Integer> L = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSafeI",
+  "source": "@IsTest\nprivate class UjSafeI {\n    Integer a = l?.size(); List<Integer> l = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSafeOk",
+  "source": "@IsTest\nprivate class UjSafeOk {\n    static List<Integer> L = new List<Integer>{ 1 }; static Integer A = L?.size();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSafeProp",
+  "source": "@IsTest\nprivate class UjSafeProp {\n    static String A = R?.Name; static Account R = new Account();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSelfEnumI",
+  "source": "@IsTest\nprivate class UjSelfEnumI {\n    Level level = Level.LOW; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSelfEnumS",
+  "source": "@IsTest\nprivate class UjSelfEnumS {\n    static Level level = Level.LOW; enum Level { LOW }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSelfNew",
+  "source": "@IsTest\nprivate class UjSelfNew {\n    Account account = new Account();\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UjSetVal",
+  "source": "@IsTest\nprivate class UjSetVal {\n    String p { set { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkAcc",
+  "source": "@IsTest\nprivate class UkAcc {\n    Integer p { get { return L?.size(); } } static List<Integer> L = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkAccInst",
+  "source": "@IsTest\nprivate class UkAccInst {\n    String s; Integer p { get { List<Account> x = [SELECT Id FROM Account WHERE Name = :s]; return x.size(); } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkAccStat",
+  "source": "@IsTest\nprivate class UkAccStat {\n    String s; static Integer P { get { List<Account> x = [SELECT Id FROM Account WHERE Name = :s]; return x.size(); } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkAccStatF",
+  "source": "@IsTest\nprivate class UkAccStatF {\n    static String s = 'a'; static Integer P { get { List<Account> x = [SELECT Id FROM Account WHERE Name = :s]; return x.size(); } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkCastB",
+  "source": "@IsTest\nprivate class UkCastB {\n    static { Integer a = ((List<Integer>) M).size(); } static Object M = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkCastF",
+  "source": "@IsTest\nprivate class UkCastF {\n    static Object L = null; static Integer A = ((List<Integer>) M).size(); static Object M = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkGetVal",
+  "source": "@IsTest\nprivate class UkGetVal {\n    Integer p { get { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; return x.size(); } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkInitVal",
+  "source": "@IsTest\nprivate class UkInitVal {\n    { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkSafeLoc",
+  "source": "@IsTest\nprivate class UkSafeLoc {\n    static { List<Integer> l = new List<Integer>{ 1 }; Integer a = l?.size(); } static List<Integer> L = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkSafeMeth",
+  "source": "@IsTest\nprivate class UkSafeMeth {\n    { Integer a = l?.size(); } List<Integer> l = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkSafeThis",
+  "source": "@IsTest\nprivate class UkSafeThis {\n    { Integer a = this.l?.size(); } List<Integer> l = new List<Integer>{ 1 };\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkSetCase",
+  "source": "@IsTest\nprivate class UkSetCase {\n    String p { set { List<Account> x = [SELECT Id FROM Account WHERE Name = :VALUE]; } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkSetNest",
+  "source": "@IsTest\nprivate class UkSetNest {\n    String p { get; set { if (value != null) { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; } } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkSetPath",
+  "source": "@IsTest\nprivate class UkSetPath {\n    Account p { set { List<Account> x = [SELECT Id FROM Account WHERE Name = :value.Name]; } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UkSetStat",
+  "source": "@IsTest\nprivate class UkSetStat {\n    static String P { set { List<Account> x = [SELECT Id FROM Account WHERE Name = :value]; } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UxBlkInst",
+  "source": "@IsTest\nprivate class UxBlkInst {\n    public class K { { g = new List<String>{ 'a' }; } public final List<String> g = new List<String>{ 'b' }; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().g); }\n}\n"
+ },
+ {
+  "id": "UxBlkInt",
+  "source": "@IsTest\nprivate class UxBlkInt {\n    static { g = 1; } static final Integer g = 1 + 1;\n    @IsTest static void t() { System.assert(false, 'OUT:' + g); }\n}\n"
+ },
+ {
+  "id": "UxBlkStat",
+  "source": "@IsTest\nprivate class UxBlkStat {\n    static { g = new List<String>{ 'a' }; } static final List<String> g = new List<String>{ 'b' };\n    @IsTest static void t() { System.assert(false, 'OUT:' + g); }\n}\n"
+ },
+ {
+  "id": "UxFuture",
+  "source": "@IsTest\nprivate class UxFuture {\n    static final List<String> L = new List<String>{ 'a' }; static final Set<String> S = new Set<String>{ 'x' }; static final Map<String,Integer> M = new Map<String,Integer>{ 'k' => 1 }; static final String P; static final String Q = 'q' + 1; static Boolean seen; static { P = 'p' + 1; }\n    @future static void j() { insert new Account(Name = P + Q + L.size() + S.size() + M.size() + seen); }\n    @IsTest static void t() { seen = true; L.add('b'); S.add('y'); M.put('l', 2); Test.startTest(); j(); Test.stopTest(); String o = ''; for (Account a : [SELECT Name FROM Account ORDER BY Name]) { o += a.Name + ';'; } System.assert(false, 'OUT:' + o + P + Q + L.size() + S.size() + M.size() + seen); }\n}\n"
+ },
+ {
+  "id": "UxHideInit",
+  "source": "@IsTest\nprivate class UxHideInit {\n    public virtual class B { public final Integer f = 1 + 1; public B() { f = 3; } }\n    public class D extends B { public Integer f = 5; public D() { super(); } }\n    @IsTest static void t() { D d = new D(); B b = d; System.assert(false, 'OUT:' + d.f + '/' + b.f); }\n}\n"
+ },
+ {
+  "id": "UxHideTwice",
+  "source": "@IsTest\nprivate class UxHideTwice {\n    public virtual class B { public final Integer f; public B() { f = 1; f = 3; } }\n    public class D extends B { public final Integer f = 5 + 1; public D() { super(); } }\n    @IsTest static void t() { D d = new D(); B b = d; System.assert(false, 'OUT:' + d.f + '/' + b.f); }\n}\n"
+ },
+ {
+  "id": "UxLoopFinal",
+  "source": "@IsTest\nprivate class UxLoopFinal {\n\n    @IsTest static void t() { String o = ''; for (Integer i = 0; i < 3; i++) { final Integer k = i * 2; final List<Integer> l; l = new List<Integer>{ k }; o += k + ':' + l; } System.assert(false, 'OUT:' + o); }\n}\n"
+ },
+ {
+  "id": "UxPreName",
+  "source": "@IsTest\nprivate class UxPreName {\n\n    @IsTest static void t() { Map<String,Account> m = new Map<String,Account>{ 'k' => new Account(AnnualRevenue = 1) }; Account acc = new Account(Name = 'k'); ++m.get(acc.Name).AnnualRevenue; System.assert(false, 'OUT:' + m.get('k').AnnualRevenue); }\n}\n"
+ },
+ {
+  "id": "UxPreOwner",
+  "source": "@IsTest\nprivate class UxPreOwner {\n\n    @IsTest static void t() { Map<String,Account> m = new Map<String,Account>{ 'k' => new Account(AnnualRevenue = 1) }; Account acc = new Account(Owner = new User(LastName = 'k')); ++m.get(acc.Owner.LastName).AnnualRevenue; System.assert(false, 'OUT:' + m.get('k').AnnualRevenue); }\n}\n"
+ },
+ {
+  "id": "UxPreParent",
+  "source": "@IsTest\nprivate class UxPreParent {\n\n    @IsTest static void t() { Map<String,Account> m = new Map<String,Account>{ 'k' => new Account(AnnualRevenue = 1) }; Contact c = new Contact(Account = new Account(Name = 'k')); --m.get(c.Account.Name).AnnualRevenue; System.assert(false, 'OUT:' + m.get('k').AnnualRevenue); }\n}\n"
+ },
+ {
+  "id": "UxQueue",
+  "source": "@IsTest\nprivate class UxQueue {\n    static final List<String> L = new List<String>{ 'a' }; static final Set<String> S = new Set<String>{ 'x' }; static final Map<String,Integer> M = new Map<String,Integer>{ 'k' => 1 }; static final String P; static final String Q = 'q' + 1; static Boolean seen; static { P = 'p' + 1; }\n    public class J implements Queueable { public void execute(QueueableContext c) { insert new Account(Name = P + Q + L.size() + S.size() + M.size() + seen); } }\n    @IsTest static void t() { seen = true; L.add('b'); S.add('y'); M.put('l', 2); Test.startTest(); System.enqueueJob(new J()); Test.stopTest(); String o = ''; for (Account a : [SELECT Name FROM Account ORDER BY Name]) { o += a.Name + ';'; } System.assert(false, 'OUT:' + o + P + Q + L.size() + S.size() + M.size() + seen); }\n}\n"
+ },
+ {
+  "id": "UxRecFinal",
+  "source": "@IsTest\nprivate class UxRecFinal {\n    static Integer f(final Integer n) { final Integer m = n - 1; return n <= 0 ? 0 : n + f(m); }\n    @IsTest static void t() { System.assert(false, 'OUT:' + (f(4) + f(3))); }\n}\n"
+ },
+ {
+  "id": "UxTwoNew",
+  "source": "@IsTest\nprivate class UxTwoNew {\n    public class K { public final List<String> g = new List<String>{ 'a' }; public final Integer h; public K(Integer i) { h = i; } public K() { this(7); } }\n    @IsTest static void t() { K a = new K(); K b = new K(2); System.assert(false, 'OUT:' + a.g + '/' + a.h + '/' + b.h); }\n}\n"
+ },
+ {
+  "id": "UxHideCtorRun",
+  "source": "@IsTest\nprivate class UxHideCtorRun {\n    public virtual class B { public final Integer f; public B() { f = 1; } }\n    public class D extends B { public final Integer f; public D() { super(); f = 2; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().f); }\n}\n"
+ },
+ {
+  "id": "UxHideLitRun",
+  "source": "@IsTest\nprivate class UxHideLitRun {\n    public virtual class B { public final Integer f; { f = 1; } }\n    public class D extends B { public final Integer f = 5; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().f); }\n}\n"
+ },
+ {
+  "id": "UxHidePrivRun",
+  "source": "@IsTest\nprivate class UxHidePrivRun {\n    public virtual class B { private final String f = 'b' + 1; }\n    public class D extends B { private final String f = 'd' + 1; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().f); }\n}\n"
+ },
+ {
+  "id": "UxHideRun",
+  "source": "@IsTest\nprivate class UxHideRun {\n    public virtual class B { public final List<String> f = new List<String>{ 'b' }; }\n    public class D extends B { public final List<String> f = new List<String>{ 'd' }; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().f); }\n}\n"
+ },
+ {
+  "id": "UxHideThisRun",
+  "source": "@IsTest\nprivate class UxHideThisRun {\n    public virtual class B { public final Integer f; public B() { this.f = 1; } }\n    public class D extends B { public final Integer f = 5 + 1; public D() { super(); } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().f); }\n}\n"
+ },
+ {
+  "id": "UqAfterInit",
+  "source": "@IsTest\nprivate class UqAfterInit {\n    static final String S { get; set; } static { S = 'a'; }\n    static void w() { S = 'b'; }\n    @IsTest static void t() { w(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UqBlkThenGet",
+  "source": "@IsTest\nprivate class UqBlkThenGet {\n    static final String S { get { S = S + 'g'; return S; } set; } static { S = 'a'; }\n    static String r = S;\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UqGetBlk",
+  "source": "@IsTest\nprivate class UqGetBlk {\n    private static final String S { get { if (S == null) { S = 'a'; S = S + 'b'; } return S; } set; }\n    static String r; static { r = S; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UqGetEach",
+  "source": "@IsTest\nprivate class UqGetEach {\n    static Integer n = 0; private static final String S { get { n++; S = 'a' + n; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S + S); }\n}\n"
+ },
+ {
+  "id": "UqGetInit",
+  "source": "@IsTest\nprivate class UqGetInit {\n    private static final String S { get { if (S == null) { S = 'a'; S = S + 'b'; } return S; } set; }\n    static String r = load(); static String load() { return S; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UqGetList",
+  "source": "@IsTest\nprivate class UqGetList {\n    private static final List<String> S { get { if (S == null) { S = new List<String>(); S = new List<String>{ 'x' }; } return S; } set; }\n    static List<String> r = load(); static List<String> load() { return S; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UqGetNoSet",
+  "source": "@IsTest\nprivate class UqGetNoSet {\n    private static final String S { get { if (S == null) { S = 'a'; S = S + 'b'; } return S; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UqGetNoSetInit",
+  "source": "@IsTest\nprivate class UqGetNoSetInit {\n    private static final String S { get { if (S == null) { S = 'a'; S = S + 'b'; } return S; } }\n    static String r = load(); static String load() { return S; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UqGetStat",
+  "source": "@IsTest\nprivate class UqGetStat {\n    static String r = S; private static final String S { get { if (S == null) { S = 'a'; S = S + 'b'; } return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UqGetTwice",
+  "source": "@IsTest\nprivate class UqGetTwice {\n    private static final String S { get { if (S == null) { S = 'a'; S = S + 'b'; } return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S + S); }\n}\n"
+ },
+ {
+  "id": "UqInstGet",
+  "source": "@IsTest\nprivate class UqInstGet {\n    public class K { public final String S { get { if (S == null) { S = 'a'; S = S + 'b'; } return S; } set; } public String r = '' + S; public K() { r += S; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().r); }\n}\n"
+ },
+ {
+  "id": "UqMethod",
+  "source": "@IsTest\nprivate class UqMethod {\n    static final String S { get; set; }\n    static String r = w(); static String w() { S = 'a'; S = 'b'; return S; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UqOtherGet",
+  "source": "@IsTest\nprivate class UqOtherGet {\n    static final String S { get; set; }\n    static String T { get { S = 'a'; S = 'b'; return S; } set; } static { String z = T; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UqSetBody2",
+  "source": "@IsTest\nprivate class UqSetBody2 {\n    static final String S { get; set { S = 'x'; S = value; } }\n    static { S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UqSetTwice",
+  "source": "@IsTest\nprivate class UqSetTwice {\n    static final String S { get; set { S = value; } }\n    static { S = 'a'; S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrFBlkI",
+  "source": "@IsTest\nprivate class UrFBlkI {\n    static final String S;\n    { S = 'a'; }\n    @IsTest static void t() { new UrFBlkI(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrFCtor",
+  "source": "@IsTest\nprivate class UrFCtor {\n    static final String S;\n    UrFCtor() { S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UrFGetI",
+  "source": "@IsTest\nprivate class UrFGetI {\n    static final String S;\n    String t { get { S = 'a'; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new UrFGetI().t); }\n}\n"
+ },
+ {
+  "id": "UrFGetS",
+  "source": "@IsTest\nprivate class UrFGetS {\n    static final String S;\n    static String T { get { S = 'a'; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UrFInc",
+  "source": "@IsTest\nprivate class UrFInc {\n    static final Integer S;\n    static Integer T { get { S = 1; S++; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UrFInit",
+  "source": "@IsTest\nprivate class UrFInit {\n    static final String S = 'q';\n    static String T { get { S = 'a'; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UrFMeth",
+  "source": "@IsTest\nprivate class UrFMeth {\n    static final String S;\n    static void w() { S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UrFMethI",
+  "source": "@IsTest\nprivate class UrFMethI {\n    static final String S;\n    void w() { S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UrFQual",
+  "source": "@IsTest\nprivate class UrFQual {\n    static final String S;\n    static void w() { UrFQual.S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UrFSetS",
+  "source": "@IsTest\nprivate class UrFSetS {\n    static final String S;\n    static String T { get; set { S = value; T = value; } }\n    @IsTest static void t() { T = 'z'; System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrFTwice",
+  "source": "@IsTest\nprivate class UrFTwice {\n    static final String S;\n    static String T { get { S = 'a'; S = 'b'; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UrIGet",
+  "source": "@IsTest\nprivate class UrIGet {\n    public class K { public final String s; public String t { get { s = 'a'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UrIGet2",
+  "source": "@IsTest\nprivate class UrIGet2 {\n    public class K { public final String s; public String t { get { s = 'a'; s = 'b'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UrIGetS",
+  "source": "@IsTest\nprivate class UrIGetS {\n    public class K { public final String s; }\n    static K k = new K(); static String T { get { k.s = 'a'; return k.s; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UrIPCtor",
+  "source": "@IsTest\nprivate class UrIPCtor {\n    public class K { public final String s { get; set; } public K() { s = 'a'; s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UrIPGet",
+  "source": "@IsTest\nprivate class UrIPGet {\n    public class K { public final String s { get; set; } public String t { get { s = 'a'; s = 'b'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UrIPMeth",
+  "source": "@IsTest\nprivate class UrIPMeth {\n    public class K { public final String s { get; set; } public void w() { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UrIPOut",
+  "source": "@IsTest\nprivate class UrIPOut {\n    public class K { public final String s { get; set; } }\n    @IsTest static void t() { K k = new K(); k.s = 'a'; System.assert(false, 'OUT:' + k.s); }\n}\n"
+ },
+ {
+  "id": "UrIPSet",
+  "source": "@IsTest\nprivate class UrIPSet {\n    public class K { public final String s { get; set { s = value; } } public K() { s = 'a'; s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UrIPThis",
+  "source": "@IsTest\nprivate class UrIPThis {\n    public class K { public final String s { get; set; } public void w() { this.s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UrISet",
+  "source": "@IsTest\nprivate class UrISet {\n    public class K { public final String s; public String t { get; set { s = value; } } }\n    @IsTest static void t() { K k = new K(); k.t = 'z'; k.t = 'y'; System.assert(false, 'OUT:' + k.s); }\n}\n"
+ },
+ {
+  "id": "UrIThis",
+  "source": "@IsTest\nprivate class UrIThis {\n    public class K { public final String s; public String t { get { this.s = 'a'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UrInCtor",
+  "source": "@IsTest\nprivate class UrInCtor {\n    static final String S { get; set; }\n    class K { K() { S = 'a'; } }\n    @IsTest static void t() { new K(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrInFGet",
+  "source": "@IsTest\nprivate class UrInFGet {\n    static final String S;\n    class K { String t { get { S = 'a'; return S; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UrInGet",
+  "source": "@IsTest\nprivate class UrInGet {\n    static final String S { get; set; }\n    class K { String t { get { S = 'a'; return S; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UrInitIncG",
+  "source": "@IsTest\nprivate class UrInitIncG {\n    public class K { public final Integer s = 1; public Integer t { get { s++; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UrOutFGet",
+  "source": "@IsTest\nprivate class UrOutFGet {\n    class K { public final String s; }\n    static String T { get { K k = new K(); k.s = 'a'; return k.s; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UrOutGet",
+  "source": "@IsTest\nprivate class UrOutGet {\n    class K { public final String s { get; set; } }\n    static String T { get { K k = new K(); k.s = 'a'; return k.s; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UrPAuto",
+  "source": "@IsTest\nprivate class UrPAuto {\n    static final String S { get; }\n    static { S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPBlkI",
+  "source": "@IsTest\nprivate class UrPBlkI {\n    static final String S { get; set; }\n    { S = 'a'; }\n    @IsTest static void t() { new UrPBlkI(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPCtor",
+  "source": "@IsTest\nprivate class UrPCtor {\n    static final String S { get; set; }\n    UrPCtor() { S = 'a'; }\n    @IsTest static void t() { new UrPCtor(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPGetI",
+  "source": "@IsTest\nprivate class UrPGetI {\n    static final String S { get; set; }\n    String t { get { S = 'a'; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new UrPGetI().t); }\n}\n"
+ },
+ {
+  "id": "UrPInc",
+  "source": "@IsTest\nprivate class UrPInc {\n    static final Integer S { get; set; }\n    static void w() { S++; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UrPIncG",
+  "source": "@IsTest\nprivate class UrPIncG {\n    static final Integer S { get { S = 1; S++; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPNoFin",
+  "source": "@IsTest\nprivate class UrPNoFin {\n    static String S { get { S = 'a'; return S; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPNoSet",
+  "source": "@IsTest\nprivate class UrPNoSet {\n    static final String S { get { S = 'a'; return S; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPNoSetI",
+  "source": "@IsTest\nprivate class UrPNoSetI {\n    String s { get { s = 'a'; return s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new UrPNoSetI().s); }\n}\n"
+ },
+ {
+  "id": "UrPNoSetR",
+  "source": "@IsTest\nprivate class UrPNoSetR {\n    static final String S { get { return 'r'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPQualG",
+  "source": "@IsTest\nprivate class UrPQualG {\n    static final String S { get { UrPQualG.S = 'a'; UrPQualG.S = 'b'; return 'r'; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPSetI",
+  "source": "@IsTest\nprivate class UrPSetI {\n    static final String S { get; set; }\n    String t { get; set { S = value; } }\n    @IsTest static void t() { new UrPSetI().t = 'z'; System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrPTest",
+  "source": "@IsTest\nprivate class UrPTest {\n    static final String S { get; set; }\n    @IsTest static void t() { S = 'a'; System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UrSubFGet",
+  "source": "@IsTest\nprivate class UrSubFGet {\n    public virtual class B { protected final String s; }\n    public class D extends B { public String t { get { s = 'a'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().t); }\n}\n"
+ },
+ {
+  "id": "UrSubGet",
+  "source": "@IsTest\nprivate class UrSubGet {\n    public virtual class B { protected final String s { get; set; } }\n    public class D extends B { public String t { get { s = 'a'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().t); }\n}\n"
+ },
+ {
+  "id": "UsBlkITwice",
+  "source": "@IsTest\nprivate class UsBlkITwice {\n    static final String S;\n    { S = 'a'; }\n    @IsTest static void t() { new UsBlkITwice(); new UsBlkITwice(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsFCtorQ",
+  "source": "@IsTest\nprivate class UsFCtorQ {\n    static final String S;\n    UsFCtorQ() { UsFCtorQ.S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UsFForce",
+  "source": "@IsTest\nprivate class UsFForce {\n    public class K { public final List<Integer> s = new List<Integer>{ 1 }; public void w() { s[0] = 2; } }\n    @IsTest static void t() { K k = new K(); k.w(); System.assert(false, 'OUT:' + k.s); }\n}\n"
+ },
+ {
+  "id": "UsFLocal",
+  "source": "@IsTest\nprivate class UsFLocal {\n    static final String S;\n    static void w() { String S; S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UsFMemM",
+  "source": "@IsTest\nprivate class UsFMemM {\n    public class K { public final String s; public void w(K o) { o.s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UsFOutBlk2",
+  "source": "@IsTest\nprivate class UsFOutBlk2 {\n    public class K { public final String s = 'q'; }\n    static String r; static { K k = new K(); k.s = 'a'; r = k.s; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UsFOutBlkS",
+  "source": "@IsTest\nprivate class UsFOutBlkS {\n    public class K { public final String s; }\n    static String r; static { K k = new K(); k.s = 'a'; r = k.s; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UsFOutCtor",
+  "source": "@IsTest\nprivate class UsFOutCtor {\n    public class K { public final String s; }\n    public class J { public String r; public J() { K k = new K(); k.s = 'a'; r = k.s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new J().r); }\n}\n"
+ },
+ {
+  "id": "UsFOutStat",
+  "source": "@IsTest\nprivate class UsFOutStat {\n    static final String S;\n    class K { { S = 'a'; } }\n    @IsTest static void t() { new K(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsFOutStat2",
+  "source": "@IsTest\nprivate class UsFOutStat2 {\n    class K { public String x = 'a'; { S = 'a'; } }\n    static final String S; static { S = 'q'; }\n    @IsTest static void t() { new K(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsFQualBlk",
+  "source": "@IsTest\nprivate class UsFQualBlk {\n    static final String S;\n    static { UsFQualBlk.S = 'a'; UsFQualBlk.S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsFQualBlkI",
+  "source": "@IsTest\nprivate class UsFQualBlkI {\n    static final String S;\n    { UsFQualBlkI.S = 'a'; }\n    @IsTest static void t() { new UsFQualBlkI(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsFSelfOther",
+  "source": "@IsTest\nprivate class UsFSelfOther {\n    public class K { public final String s; public String r; public K(K o) { o.s = 'a'; r = o.s; } public K() { } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K(new K()).r); }\n}\n"
+ },
+ {
+  "id": "UsFSubBlk",
+  "source": "@IsTest\nprivate class UsFSubBlk {\n    public virtual class B { protected final String s; }\n    public class D extends B { { s = 'a'; } public String g() { return s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UsFVal",
+  "source": "@IsTest\nprivate class UsFVal {\n    public class K { public final Account s; public String t { get { s.Name = 'a'; return s.Name; } set; } public K() { s = new Account(); } public void w() { s.Name = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UsGetITwice",
+  "source": "@IsTest\nprivate class UsGetITwice {\n    static final String S { get; set; }\n    String t { get { S = 'a'; S = 'b'; return S; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new UsGetITwice().t); }\n}\n"
+ },
+ {
+  "id": "UsInTwice",
+  "source": "@IsTest\nprivate class UsInTwice {\n    static final String S { get; set; }\n    class K { String t { get { S = 'a'; S = 'b'; return S; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UsOutTwice",
+  "source": "@IsTest\nprivate class UsOutTwice {\n    public class K { public final String s { get; set; } }\n    static String T { get { K k = new K(); k.s = 'a'; k.s = 'b'; return k.s; } set; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + T); }\n}\n"
+ },
+ {
+  "id": "UsPBlkCtor",
+  "source": "@IsTest\nprivate class UsPBlkCtor {\n    public class K { public final String s { get; set; } { s = 'a'; } public K() { s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPBlkITwice",
+  "source": "@IsTest\nprivate class UsPBlkITwice {\n    static final String S { get; set; }\n    { S = 'a'; }\n    @IsTest static void t() { new UsPBlkITwice(); new UsPBlkITwice(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsPBlkSI",
+  "source": "@IsTest\nprivate class UsPBlkSI {\n    static final String S { get; set; }\n    static { S = 'q'; }\n    { S = 'a'; }\n    @IsTest static void t() { new UsPBlkSI(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsPGetSet",
+  "source": "@IsTest\nprivate class UsPGetSet {\n    public class K { public final String s { get { return s; } set; } public K() { s = 'a'; s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPGetSetS",
+  "source": "@IsTest\nprivate class UsPGetSetS {\n    static final String S { get { return S; } set; }\n    static { S = 'a'; S = 'b'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsPInc",
+  "source": "@IsTest\nprivate class UsPInc {\n    public class K { public final Integer s { get; set; } public K() { s = 1; s++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPIncG",
+  "source": "@IsTest\nprivate class UsPIncG {\n    public class K { public final Integer s { get; set; } public Integer t { get { s = 1; s++; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UsPInitI",
+  "source": "@IsTest\nprivate class UsPInitI {\n    public class K { public final String s { get; set; } { s = 'a'; } { s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPList",
+  "source": "@IsTest\nprivate class UsPList {\n    public class K { public final List<String> s { get; set; } public K() { s = new List<String>(); s.add('a'); } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPNull",
+  "source": "@IsTest\nprivate class UsPNull {\n    public class K { public final String s { get; set; } public K() { s = null; s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPOutBlkS",
+  "source": "@IsTest\nprivate class UsPOutBlkS {\n    public class K { public final String s { get; set; } }\n    static String r; static { K k = new K(); k.s = 'a'; r = k.s; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + r); }\n}\n"
+ },
+ {
+  "id": "UsPOutCtor",
+  "source": "@IsTest\nprivate class UsPOutCtor {\n    public class K { public final String s { get; set; } }\n    public class J { public String r; public J() { K k = new K(); k.s = 'a'; r = k.s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new J().r); }\n}\n"
+ },
+ {
+  "id": "UsPOutStat",
+  "source": "@IsTest\nprivate class UsPOutStat {\n    static final String S { get; set; }\n    class K { { S = 'a'; } }\n    @IsTest static void t() { new K(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UsPQualM",
+  "source": "@IsTest\nprivate class UsPQualM {\n    static final String S { get; set; }\n    static void w() { UsPQualM.S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UsPReadS",
+  "source": "@IsTest\nprivate class UsPReadS {\n    public class K { public final String s { get; set; } public K() { s = 'a'; } public String t { get { s = 'b'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().t); }\n}\n"
+ },
+ {
+  "id": "UsPReadTwice",
+  "source": "@IsTest\nprivate class UsPReadTwice {\n    public class K { public final String s { get; set; } public String t { get { if (s == null) { s = 'b'; } return s; } set; } }\n    @IsTest static void t() { K k = new K(); System.assert(false, 'OUT:' + k.t + k.t); }\n}\n"
+ },
+ {
+  "id": "UsPSelfOther",
+  "source": "@IsTest\nprivate class UsPSelfOther {\n    public class K { public final String s { get; set; } public String r; public K(K o) { o.s = 'a'; r = o.s; } public K() { } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K(new K()).r); }\n}\n"
+ },
+ {
+  "id": "UsPSetGet",
+  "source": "@IsTest\nprivate class UsPSetGet {\n    public class K { public final String s { get; set { s = value; s = value + 'x'; } } public String t { get { s = 'a'; return s; } set; } }\n    @IsTest static void t() { K k = new K(); String a = k.t; System.assert(false, 'OUT:' + a + k.t); }\n}\n"
+ },
+ {
+  "id": "UsPSetInc",
+  "source": "@IsTest\nprivate class UsPSetInc {\n    public class K { public final Integer s { get; set { s = value; } } public K() { s = 1; s++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPSubBlk",
+  "source": "@IsTest\nprivate class UsPSubBlk {\n    public virtual class B { protected final String s { get; set; } }\n    public class D extends B { { s = 'a'; } public String g() { return s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UsPSubCtor",
+  "source": "@IsTest\nprivate class UsPSubCtor {\n    public virtual class B { protected final String s { get; set; } }\n    public class D extends B { public D() { s = 'a'; } public String g() { return s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UsPThis",
+  "source": "@IsTest\nprivate class UsPThis {\n    public class K { public final String s { get; set; } public K() { this.s = 'a'; this.s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsPThisG",
+  "source": "@IsTest\nprivate class UsPThisG {\n    public class K { public final String s { get { this.s = 'a'; this.s = 'b'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new K().s); }\n}\n"
+ },
+ {
+  "id": "UsSubTwice",
+  "source": "@IsTest\nprivate class UsSubTwice {\n    public virtual class B { protected final String s { get; set; } }\n    public class D extends B { public String t { get { s = 'a'; s = 'b'; return s; } set; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().t); }\n}\n"
+ },
+ {
+  "id": "UtGetBlk",
+  "source": "@IsTest\nprivate class UtGetBlk {\n    static final String S { get { if (S == null) { S = 'g'; } return S; } set; }\n    static { String x = S; S = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UtLoc",
+  "source": "@IsTest\nprivate class UtLoc {\n    class K { public final String s; }\n    @IsTest static void t() { K k = new K(); k.s = 'a'; }\n}\n"
+ },
+ {
+  "id": "UtPtBase",
+  "source": "@IsTest\nprivate class UtPtBase {\n    public virtual class B { protected final String s; public B() { s = 'q'; } }\n    public class D extends B { public D() { s = 'a'; } public String g() { return s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPtCtor",
+  "source": "@IsTest\nprivate class UtPtCtor {\n    public virtual class B { protected final String s; }\n    public class D extends B { public D() { s = 'a'; s = 'b'; } public String g() { return s; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPuBase",
+  "source": "@IsTest\nprivate class UtPuBase {\n    public virtual class B { public final String s = 'q'; }\n    public class D extends B { { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().s); }\n}\n"
+ },
+ {
+  "id": "UtPvBase",
+  "source": "@IsTest\nprivate class UtPvBase {\n    public virtual class B { private final String s; public B() { s = 'q'; } public String g() { return '' + s; } }\n    public class D extends B { public D() { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPvBlk",
+  "source": "@IsTest\nprivate class UtPvBlk {\n    public virtual class B { private final String s;  public String g() { return '' + s; } }\n    public class D extends B { { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPvCtor",
+  "source": "@IsTest\nprivate class UtPvCtor {\n    public virtual class B { private final String s;  public String g() { return '' + s; } }\n    public class D extends B { public D() { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPvDate",
+  "source": "@IsTest\nprivate class UtPvDate {\n    public virtual class B { private final Date s;  public String g() { return '' + s; } }\n    public class D extends B { public D() { s = Date.newInstance(2020,1,2); } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPvInit",
+  "source": "@IsTest\nprivate class UtPvInit {\n    public virtual class B { private final String s = 'q';  public String g() { return '' + s; } }\n    public class D extends B { public D() { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPvMeth",
+  "source": "@IsTest\nprivate class UtPvMeth {\n    public virtual class B { private final String s;  public String g() { return '' + s; } }\n    public class D extends B { public void w() { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtPvThis",
+  "source": "@IsTest\nprivate class UtPvThis {\n    public virtual class B { private final String s;  public String g() { return '' + s; } }\n    public class D extends B { public D() { this.s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UtStatInst",
+  "source": "@IsTest\nprivate class UtStatInst {\n    final String s;\n    static void w() { s = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UtStatInstB",
+  "source": "@IsTest\nprivate class UtStatInstB {\n    final String s;\n    static { s = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvBlkInc",
+  "source": "@IsTest\nprivate class UvBlkInc {\n    static final Integer S = 1;\n    { S++; }\n    @IsTest static void t() { new UvBlkInc(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UvCtorInc",
+  "source": "@IsTest\nprivate class UvCtorInc {\n    static final Integer S = 1;\n    UvCtorInc() { S++; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvPvAbs",
+  "source": "@IsTest\nprivate class UvPvAbs {\n    public virtual class B { private final String s;  public String g() { return '' + s; } }\n    public class D extends B { public D() { this.s = 'a'; this.s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UvPvAcc",
+  "source": "@IsTest\nprivate class UvPvAcc {\n    public virtual class B { private final String s { get; set; }  public String g() { return '' + s; } }\n    public class D extends B { public String t { get { s = 'a'; return 'x'; } set; } public D() { String x = t; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UvPvArg",
+  "source": "@IsTest\nprivate class UvPvArg {\n    public virtual class B { private final String s;  public String g() { return '' + s; } }\n    public class D extends B { public D() { this('a', 1); } public D(String x, Integer y) { s = x; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UvPvInc",
+  "source": "@IsTest\nprivate class UvPvInc {\n    public virtual class B { private final Integer s;  public String g() { return '' + s; } }\n    public class D extends B { public D() { s = 1; s++; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UvPvList",
+  "source": "@IsTest\nprivate class UvPvList {\n    public virtual class B { private final List<String> s;  public String g() { return '' + s; } }\n    public class D extends B { public D() { s = new List<String>(); s.add('a'); } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UvPvProp",
+  "source": "@IsTest\nprivate class UvPvProp {\n    public virtual class B { private final String s { get; set; }  public String g() { return '' + s; } }\n    public class D extends B { public D() { s = 'a'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UvPvPropT",
+  "source": "@IsTest\nprivate class UvPvPropT {\n    public virtual class B { private final String s { get; set; }  public String g() { return '' + s; } }\n    public class D extends B { public D() { s = 'a'; s = 'b'; } }\n    @IsTest static void t() { System.assert(false, 'OUT:' + new D().g()); }\n}\n"
+ },
+ {
+  "id": "UvStatInc",
+  "source": "@IsTest\nprivate class UvStatInc {\n    static final Integer S;\n    static { S = 1; S++; }\n    @IsTest static void t() { System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UvStatMember",
+  "source": "@IsTest\nprivate class UvStatMember {\n    final String s;\n    static void w() { this.s = 'a'; }\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UvSubBlkP",
+  "source": "@IsTest\nprivate class UvSubBlkP {\n    static final String S { get; set; }\n    public class D { { S = 'a'; S = 'b'; } }\n    @IsTest static void t() { new D(); System.assert(false, 'OUT:' + S); }\n}\n"
+ },
+ {
+  "id": "UyAccI",
+  "source": "@IsTest private class UyAccI extends UyBase { Integer a { get { return n; } }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyBase",
+  "source": "public virtual class UyBase { public static Integer n = 1; public static final Integer f = 2; public static Integer p { get; set; } public static Integer m() { return 4; } public static Integer q = 5; public virtual class Inx { public Integer z = 1; } public static final Integer w; }\n",
+  "helper": true
+ },
+ {
+  "id": "UyBlkQ",
+  "source": "@IsTest private class UyBlkQ extends UyBase { static { UyBase.w = 2; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyBlkW",
+  "source": "@IsTest private class UyBlkW extends UyBase { static { w = 2; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyCall",
+  "source": "@IsTest private class UyCall extends UyBase { static Integer g() { return m(); }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyCtorW",
+  "source": "@IsTest private class UyCtorW extends UyBase { UyCtorW() { w = 2; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyIBlkW",
+  "source": "@IsTest private class UyIBlkW extends UyBase { { w = 2; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyInc",
+  "source": "@IsTest private class UyInc extends UyBase { static void g() { n++; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyInit",
+  "source": "@IsTest private class UyInit extends UyBase { Integer x = n;  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyInst",
+  "source": "@IsTest private class UyInst extends UyBase { Integer g() { return n; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyInstF",
+  "source": "@IsTest private class UyInstF extends UyBase { Integer g() { return f; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyInstS",
+  "source": "@IsTest private class UyInstS extends UyBase { static Integer s() { return 1; } Integer g() { return s(); }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyLoc",
+  "source": "@IsTest private class UyLoc extends UyBase { static Integer g() { Integer n = 3; return n; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyOutIn",
+  "source": "@IsTest private class UyOutIn { public virtual class B { public Integer b; } public class C extends UyBase { Integer g() { return n; } } static Integer n = 7; class D extends UyBase { Integer g() { return n; } }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UySeed",
+  "source": "@IsTest\nprivate class UySeed {\n\n    @IsTest static void t() { System.assert(false, 'OUT:ran'); }\n}\n"
+ },
+ {
+  "id": "UyWrite",
+  "source": "@IsTest private class UyWrite extends UyBase { static void g() { n = 2; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ },
+ {
+  "id": "UyWriteI",
+  "source": "@IsTest private class UyWriteI extends UyBase { void g() { n = 2; }  @IsTest static void t() { System.assert(false, 'OUT:ran'); } }\n"
+ }
+]

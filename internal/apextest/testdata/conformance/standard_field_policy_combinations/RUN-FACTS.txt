@@ -1,0 +1,16 @@
+Native recapture 2026-12-02 UTC
+Edition: Developer disposable scratch org
+Probe: observations.json and Metadata API Quote and Order settings.
+Transport: Metadata SOAP deploy and Apex SOAP execution. Probes were pinned to each listed API; scratch configuration changes used the setup API.
+New rows by API: 50.0=12, 51.0=12, 52.0=12, 53.0=12, 54.0=12, 55.0=12, 56.0=12, 57.0=12, 58.0=12, 59.0=12, 60.0=12, 61.0=12, 63.0=12, 64.0=12, 65.0=12, 66.0=12, 68.0=12.
+Status: OPEN. Order Management, Person Accounts and Health Cloud need 255 observations (15 cases at each of 17 APIs) on their respective scratch definitions.
+Applied the neither, quotes-only, orders-only and quotes-and-orders definitions in that order. Each configuration supplied the named, anonymous and test-runner field-membership observations.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+HUB LIMIT (2026-12-04 UTC, rechecked after the post-creation Communities capture): all eight configured Dev Hubs returned LIMIT_EXCEEDED on fresh scratch creation. The missing configuration cells remain open.
+
+Later on 2026-12-04 UTC, fresh Developer and Enterprise signups succeeded for the enhanced orders and combined Industries captures. Neither scratch definition matches order-management-definition.json, person-address-definition.json or health-cloud-definition.json. The 255 observations for those three Developer configurations remain open.
+
+2026-12-07 UTC: A fresh Developer org was created from order-management-definition.json. The capture adapter passed the redacted access-token value from Salesforce CLI org display to Metadata SOAP. Salesforce rejected the session before compiling any probe. No rows were added. The creating Dev Hub verified ScratchOrgInfo.Status = Deleted.
+
+2026-12-08 UTC: A fresh Developer org from order-management-definition.json supplied all nine Order Management observations at each of the 17 missing APIs (153 rows). The same version-pinned classes and anonymous sources ran through Metadata SOAP deployments and Apex SOAP executeAnonymous/runTests. Each creating Dev Hub query confirmed ScratchOrgInfo.Status = Deleted after cleanup.
+Status: OPEN. Person Accounts with State and Country/Territory Picklists and Health Cloud still need 102 observations (six per requested API). Their provisioned features differ from the Order Management definition.

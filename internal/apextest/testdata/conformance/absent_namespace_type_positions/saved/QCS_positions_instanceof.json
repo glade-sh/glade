@@ -1,0 +1,4 @@
+{
+  "name": "QCS_positions_instanceof",
+  "class": "@IsTest private class QCS_positions_instanceof {\n    @IsTest static void run() {\n        Object o = new QcsFlat.Pn();\n        System.assertEquals(true, o instanceof qcsAbsentNs.QcsFlat.Pn);\n    }\n}\n"
+}

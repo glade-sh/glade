@@ -1,0 +1,1 @@
+try { List<SObject> a = Database.query('SELECT Id FROM Account WHERE Id IN (SELECT Nope__c FROM Opportunity WHERE FORMULA(\'Amount - Probability\') > 5)'); System.debug('OBS|ok'); } catch (Exception e) { System.debug('OBS|' + e.getTypeName() + '|' + e.getMessage().replace('\n', '~')); }

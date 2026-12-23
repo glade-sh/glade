@@ -1,0 +1,9 @@
+id	route	API	minimal synthetic Apex description	what it decides
+typeof-string	saved test	50-68	For both captured Task projections bind a String local containing the Task Id.	Record outer and nested populated member order.
+typeof-record	saved test	50-68	For both captured Task projections bind the Task SObject.	Record outer and nested populated member order.
+typeof-helper	saved test	50-68	Move each Task query and Id local into an ordinary helper on the entry class or a separate test utility. Vary utility API independently over 50-68.	Which frame and version govern the two orders?
+typeof-profile	saved test	50-68	Use Standard User with the same direct Text grant in the restricted Task query.	Compare order with Minimum Access.
+typeof-email	saved test	50-68	Directly grant and populate a custom Email field in the restricted query.	Does Email precede the nested Id?
+typeof-url	saved test	50-68	Directly grant and populate a custom URL field in the restricted query.	Does URL precede the nested Id?
+typeof-unique	saved test	50-68	Mark the granted Text field unique and keep the other describe properties.	Does unique Text precede the nested Id?
+typeof-order-sorted	saved test	62,67,68	Rerun the c11 restricted typeofAllowed method and also emit String.join(new List<String>(row.getPopulatedFieldsAsMap().keySet()),",") for the Task and its What.	Outer and nested key order at 62.0, 67.0 and 68.0.

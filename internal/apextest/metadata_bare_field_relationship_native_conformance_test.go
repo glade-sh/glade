@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 const bareFieldFixture = "testdata/conformance/metadata_bare_field_relationship"
@@ -34,7 +36,12 @@ func bareFieldExpected(t *testing.T) map[string]string {
 	return expected
 }
 
-func copyBareFieldFixture(t *testing.T, api, namespace string) string {
+// copyBareFieldFixture copies the captured project. The captures of the values
+// assigned its MeadowAccess permission set: without the grant, API 67.0 and
+// later hide the metadata records that point to the unreadable custom field.
+//
+// NATIVE metadata_relationship_grant/org.tsv 62.0, 66.0-68.0
+func copyBareFieldFixture(t *testing.T, api, namespace string, granted bool) string {
 	t.Helper()
 	root := t.TempDir()
 	base := filepath.Join(bareFieldFixture, "fixture")
@@ -65,6 +72,9 @@ func copyBareFieldFixture(t *testing.T, api, namespace string) string {
 		ns = fmt.Sprintf(`,"namespace":%q`, namespace)
 	}
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]%s}`, api, ns))
+	if granted {
+		writeCapturedAssignments(t, root, "MeadowAccess")
+	}
 	return root
 }
 
@@ -74,7 +84,7 @@ func TestMetadataBareFieldRelationshipNativeConformance(t *testing.T) {
 	expected := bareFieldExpected(t)
 	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
-			root := copyBareFieldFixture(t, api, "")
+			root := copyBareFieldFixture(t, api, "", true)
 			var assertions strings.Builder
 			for _, id := range bareFieldIDs {
 				want, ok := expected[api+"/istest/"+id]
@@ -117,7 +127,7 @@ func TestMetadataBareFieldRelationshipNamespacedNativeConformance(t *testing.T) 
 	}
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
-			root := copyBareFieldFixture(t, api, "gladens004")
+			root := copyBareFieldFixture(t, api, "gladens004", true)
 			if err := os.Remove(filepath.Join(root, "force-app/main/default/classes/MeadowNativeTest.cls")); err != nil {
 				t.Fatal(err)
 			}
@@ -134,6 +144,59 @@ func TestMetadataBareFieldRelationshipNamespacedNativeConformance(t *testing.T) 
 			if got := run.Summary(); got.Total != 1 || got.Passed != 1 {
 				t.Fatalf("native named assertions: summary=%+v problem=%s", got, firstRunProblem(run))
 			}
+		})
+	}
+}
+
+// Without a grant on the custom field that a metadata relationship points to,
+// API 67.0 and later hide the record from the running administrator. Earlier
+// versions, and an administrator with the grant, read it.
+//
+// NATIVE metadata_relationship_grant/org.tsv anonymous and istest 50.0, 62.0, 66.0-68.0
+func TestMetadataRelationshipGrantNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/metadata_relationship_grant/"
+	expected := map[string]map[string]string{}
+	for _, line := range strings.Split(strings.TrimSpace(readTestFile(t, fixture+"org.tsv")), "\n")[1:] {
+		row := strings.Split(line, "\t")
+		key := strings.Join(row[:3], "/")
+		if expected[key] == nil {
+			expected[key] = map[string]string{}
+		}
+		expected[key][row[3]] = row[4]
+	}
+	if len(expected) != 18 {
+		t.Fatalf("native routes = %d", len(expected))
+	}
+	observer := readTestFile(t, fixture+"observer.apex")
+	for key, want := range expected {
+		t.Run(key, func(t *testing.T) {
+			parts := strings.Split(key, "/")
+			root := copyBareFieldFixture(t, parts[1], "", parts[0] == "MeadowAccess")
+			if err := os.Remove(filepath.Join(root, "force-app/main/default/classes/MeadowNativeTest.cls")); err != nil {
+				t.Fatal(err)
+			}
+			if parts[2] == "istest" {
+				writeFile(t, filepath.Join(root, "force-app/main/default/classes/MeadowGrantTest.cls"), "@IsTest private class MeadowGrantTest { @IsTest static void observe(){"+observer+"}}")
+				run := Run(loadTestIndex(t, root), Options{NoDiskCache: true, Parallelism: 1})
+				compareObservedAnswers(t, firstRunProblem(run), want)
+				return
+			}
+			index := loadTestIndex(t, root)
+			program, err := vm.CompileAnonymousWithOptions(observer, vm.CompileOptions{APIVersion: parts[1]})
+			if err != nil {
+				t.Fatal(err)
+			}
+			org := orgFromIndex(index)
+			org.APIVersion = parts[1]
+			if parts[0] == "MeadowAccess" {
+				assignCapturedPermissionSets(t, &org, "MeadowAccess")
+			}
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			_, err = runner.execute(program)
+			if err == nil {
+				t.Fatal("the observer ends with an assertion")
+			}
+			compareObservedAnswers(t, err.Error(), want)
 		})
 	}
 }

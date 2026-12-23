@@ -1,0 +1,8 @@
+id	route	file	api
+WoRlMake50	tooling	mk_helper50.json	67.0
+WoRlMake60	tooling	mk_helper60.json	67.0
+WoRlMake66	tooling	mk_helper66.json	67.0
+WoRlMakeTrig	tooling	mk_trigger60.json	67.0
+WoRlClasses	tooling	list_classes.json	67.0 68.0
+WoRlTriggers	tooling	list_triggers.json	67.0 68.0
+WoRlRelay	istest	WoRlTest	67.0 68.0

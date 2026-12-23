@@ -1,0 +1,40 @@
+The historical API 68.0 join recorded System.QueryException with the message
+"Variable does not exist: tmpVar1" for PE08D_deliver,
+PE08F_deliver2 and PE06A_deliver2. The same outcome
+appeared on all 137 historical keys at both 67.0 and 68.0. The original
+methods in the granted recapture reached their assertions. With EvtFixture
+withheld, PE08D_deliver reproduced the historical error at 68.0.
+
+The recaptures used fresh Developer edition scratch orgs and the named methods
+from the existing extended, faults and flow_followups projects. The second
+action observer comes from the wrapper source beside this file. The event
+projects enable Chatter. Each granted run assigned its fixture permission set
+before running the named Apex tests synchronously.
+
+Project                     Permission set           Named methods
+extended                    EvtFixture               66
+faults                      FltFixture               69
+flow_followups              FlowCoreAOCaptureAccess  2
+
+The deployed Apex version was verified via ApexClass.ApiVersion. FlowDefinition
+readback confirmed version 1 was active at Flow API 62.0 for EvtAfterSub,
+EvtImmSub, FltAfterSub, FltAuto, FltImmSub, FltRecAfter, FF_NumberMerge,
+FF_Shadow and FlowCoreAOOutput. The floor run at Apex API 50.0 uses Metadata
+API 68.0 transport for the same Flow XML.
+
+cases.tsv lists all 137 probe keys for each scope API. Join each row to org.tsv
+by Apex API and fully qualified test method, using the granted fixture.
+The denied rows are separate controls. The 62.0 control reached EVT_OBS;
+the 67.0 and 68.0 controls returned the generated bind error. The 50.0 denied
+control was unavailable after HTTP 503 during org creation and no free scratch
+slot on retry. All scope keys have granted observations at both APIs.
+Each retained exception type and message came from the named test result.
+The capture scrubber replaces the guide URL. Comparison accounts for that
+exact redaction and checks the remaining text and the full JSON payload.
+Scratch orgs were deleted and verified absent.
+
+Salesforce native run
+
+Source API versions: 50.0, 62.0, 67.0, 68.0
+Captured at: 2026-12-16
+Observed outcomes: org.tsv

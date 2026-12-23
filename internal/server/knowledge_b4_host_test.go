@@ -152,7 +152,7 @@ func TestKnowledgeB4LicensedHostRoutes(t *testing.T) {
 			user := users.Records[storage.DefaultUserID]
 			user.Fields["UserPermissionsKnowledgeUser"] = storage.BooleanValue(true)
 			users.Records[storage.DefaultUserID] = user
-			users.Records["005000000000083AAA"] = storage.Record{ID: "005000000000083AAA", Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true)}}
+			users.Records["005000000000083AAA"] = storage.Record{ID: "005000000000083AAA", Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}}
 			users.Records["005000000000082AAA"] = storage.Record{ID: "005000000000082AAA", Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(false)}}
 			org.Objects["User"] = users
 			host := newLightningTestServer(t, &org, source)
@@ -160,6 +160,8 @@ func TestKnowledgeB4LicensedHostRoutes(t *testing.T) {
 			users = host.Org.Objects["User"]
 			user = users.Records[visualforceTestPrincipalID]
 			user.Fields["UserPermissionsKnowledgeUser"] = storage.BooleanValue(true)
+			// Article writing also needs the profile's Manage Articles permission.
+			user.Fields["ProfileId"] = users.Records[storage.DefaultUserID].Fields["ProfileId"]
 			users.Records[visualforceTestPrincipalID] = user
 			host.Org.Objects["User"] = users
 			host.SetProjectIndex(typesys.Build(p, sch))

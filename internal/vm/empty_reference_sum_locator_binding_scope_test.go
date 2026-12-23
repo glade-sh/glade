@@ -5,8 +5,9 @@ import (
 	"testing"
 )
 
-// These controls preserve the local candidate's lexical boundary. They do not
-// assert native construction behavior for property or static bind sources.
+// Salesforce reads the bind before it refuses the query, so a getter source runs.
+//
+// NATIVE internal/apextest/testdata/conformance/soql_handle_bind_reads/org.tsv agg/locN, grp/locN istest 50.0-68.0
 func TestEmptyReferenceSumLocatorRejectsGetterSources(t *testing.T) {
 	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		for _, source := range []string{"currentGetter", "inheritedGetter", "staticGetter"} {
@@ -57,16 +58,13 @@ return new Set<Id>{'001000000000099'};
 				_, err = machine.databaseQueryHandle(String(emptyReferenceSumBindingScopeQuery("parents")), Null, Null, false, &Result{})
 				assertEmptyReferenceSumBindingScopeRejection(t, err)
 				calls, err := machine.lookup("BindSource.calls")
-				if err != nil || calls.Kind != ValueInt || calls.Int != 0 {
-					t.Fatalf("construction evaluated the getter: calls=%v, err=%v", calls, err)
+				if err != nil || calls.Kind != ValueInt || calls.Int == 0 {
+					t.Fatalf("construction did not read the getter: calls=%v, err=%v", calls, err)
 				}
-				// Prove that ordinary lookup reaches the changing getter; a
-				// second lookup would no longer see an empty set.
-				for read, size := range []int{0, 1} {
-					value, err := machine.lookup("parents")
-					if err != nil || value.Kind != ValueSet || len(value.Set) != size {
-						t.Fatalf("ordinary getter lookup %d: value=%v, err=%v", read+1, value, err)
-					}
+				// Only the first read of the changing getter sees an empty set.
+				value, err := machine.lookup("parents")
+				if err != nil || value.Kind != ValueSet || len(value.Set) != 1 {
+					t.Fatalf("getter lookup after the refusal: value=%v, err=%v", value, err)
 				}
 			})
 		}
@@ -109,6 +107,7 @@ func TestEmptyReferenceSumLocatorRejectsStaticSources(t *testing.T) {
 	}
 }
 
+// NATIVE internal/apextest/testdata/conformance/soql_handle_refusal_order/org.tsv locN_clause/aggBind anonymous 50.0-68.0
 func TestEmptyReferenceSumLocatorRejectsClosedLocalSource(t *testing.T) {
 	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
@@ -119,7 +118,7 @@ func TestEmptyReferenceSumLocatorRejectsClosedLocalSource(t *testing.T) {
 				t.Fatal(err)
 			}
 			_, err = machine.Execute(program)
-			assertEmptyReferenceSumBindingScopeRejection(t, err)
+			assertLocatorPrecedenceException(t, err, "Variable does not exist: parents")
 			if _, present := machine.lookupGlobalName("parents"); present {
 				t.Fatal("closed local remains an active binding")
 			}

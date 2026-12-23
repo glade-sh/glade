@@ -1,0 +1,305 @@
+object	field	api	observed
+Profile	PermissionsShowPlannedRoute	50.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	50.0	absent/qfalse
+Profile	PermissionsCanViewDataCloudQueryPlans	50.0	absent/qfalse
+Profile	PermissionsHeadlessToolkitAccess	50.0	absent/qfalse
+Profile	PermissionsManageAgenticIdentity	50.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAccess	50.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAdminAccess	50.0	absent/qfalse
+Profile	PermissionsViewAgentObservability	50.0	absent/qfalse
+PermissionSet	PermissionsShowPlannedRoute	50.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	50.0	absent/qfalse
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	50.0	absent/qfalse
+PermissionSet	PermissionsHeadlessToolkitAccess	50.0	absent/qfalse
+PermissionSet	PermissionsManageAgenticIdentity	50.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAccess	50.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAdminAccess	50.0	absent/qfalse
+PermissionSet	PermissionsViewAgentObservability	50.0	absent/qfalse
+Profile	PermissionsShowPlannedRoute	51.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	51.0	absent/qfalse
+Profile	PermissionsCanViewDataCloudQueryPlans	51.0	absent/qfalse
+Profile	PermissionsHeadlessToolkitAccess	51.0	absent/qfalse
+Profile	PermissionsManageAgenticIdentity	51.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAccess	51.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAdminAccess	51.0	absent/qfalse
+Profile	PermissionsViewAgentObservability	51.0	absent/qfalse
+PermissionSet	PermissionsShowPlannedRoute	51.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	51.0	absent/qfalse
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	51.0	absent/qfalse
+PermissionSet	PermissionsHeadlessToolkitAccess	51.0	absent/qfalse
+PermissionSet	PermissionsManageAgenticIdentity	51.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAccess	51.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAdminAccess	51.0	absent/qfalse
+PermissionSet	PermissionsViewAgentObservability	51.0	absent/qfalse
+Profile	PermissionsShowPlannedRoute	52.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	52.0	absent/qfalse
+Profile	PermissionsCanViewDataCloudQueryPlans	52.0	absent/qfalse
+Profile	PermissionsHeadlessToolkitAccess	52.0	absent/qfalse
+Profile	PermissionsManageAgenticIdentity	52.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAccess	52.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAdminAccess	52.0	absent/qfalse
+Profile	PermissionsViewAgentObservability	52.0	absent/qfalse
+PermissionSet	PermissionsShowPlannedRoute	52.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	52.0	absent/qfalse
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	52.0	absent/qfalse
+PermissionSet	PermissionsHeadlessToolkitAccess	52.0	absent/qfalse
+PermissionSet	PermissionsManageAgenticIdentity	52.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAccess	52.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAdminAccess	52.0	absent/qfalse
+PermissionSet	PermissionsViewAgentObservability	52.0	absent/qfalse
+Profile	PermissionsShowPlannedRoute	53.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	53.0	absent/qfalse
+Profile	PermissionsCanViewDataCloudQueryPlans	53.0	absent/qfalse
+Profile	PermissionsHeadlessToolkitAccess	53.0	absent/qfalse
+Profile	PermissionsManageAgenticIdentity	53.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAccess	53.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAdminAccess	53.0	absent/qfalse
+Profile	PermissionsViewAgentObservability	53.0	absent/qfalse
+PermissionSet	PermissionsShowPlannedRoute	53.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	53.0	absent/qfalse
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	53.0	absent/qfalse
+PermissionSet	PermissionsHeadlessToolkitAccess	53.0	absent/qfalse
+PermissionSet	PermissionsManageAgenticIdentity	53.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAccess	53.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAdminAccess	53.0	absent/qfalse
+PermissionSet	PermissionsViewAgentObservability	53.0	absent/qfalse
+Profile	PermissionsShowPlannedRoute	54.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	54.0	absent/qfalse
+Profile	PermissionsCanViewDataCloudQueryPlans	54.0	absent/qfalse
+Profile	PermissionsHeadlessToolkitAccess	54.0	absent/qfalse
+Profile	PermissionsManageAgenticIdentity	54.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAccess	54.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAdminAccess	54.0	absent/qfalse
+Profile	PermissionsViewAgentObservability	54.0	absent/qfalse
+PermissionSet	PermissionsShowPlannedRoute	54.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	54.0	absent/qfalse
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	54.0	absent/qfalse
+PermissionSet	PermissionsHeadlessToolkitAccess	54.0	absent/qfalse
+PermissionSet	PermissionsManageAgenticIdentity	54.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAccess	54.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAdminAccess	54.0	absent/qfalse
+PermissionSet	PermissionsViewAgentObservability	54.0	absent/qfalse
+Profile	PermissionsShowPlannedRoute	55.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	55.0	absent/qfalse
+Profile	PermissionsCanViewDataCloudQueryPlans	55.0	absent/qfalse
+Profile	PermissionsHeadlessToolkitAccess	55.0	absent/qfalse
+Profile	PermissionsManageAgenticIdentity	55.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAccess	55.0	absent/qfalse
+Profile	PermissionsRevAgenticApiAdminAccess	55.0	absent/qfalse
+Profile	PermissionsViewAgentObservability	55.0	absent/qfalse
+PermissionSet	PermissionsShowPlannedRoute	55.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	55.0	absent/qfalse
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	55.0	absent/qfalse
+PermissionSet	PermissionsHeadlessToolkitAccess	55.0	absent/qfalse
+PermissionSet	PermissionsManageAgenticIdentity	55.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAccess	55.0	absent/qfalse
+PermissionSet	PermissionsRevAgenticApiAdminAccess	55.0	absent/qfalse
+PermissionSet	PermissionsViewAgentObservability	55.0	absent/qfalse
+Profile	PermissionsShowPlannedRoute	56.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	56.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	56.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	56.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	56.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	56.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	56.0	absent/no such column
+Profile	PermissionsViewAgentObservability	56.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	56.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	56.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	56.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	56.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	56.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	56.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	56.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	56.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	57.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	57.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	57.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	57.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	57.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	57.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	57.0	absent/no such column
+Profile	PermissionsViewAgentObservability	57.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	57.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	57.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	57.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	57.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	57.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	57.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	57.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	57.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	58.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	58.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	58.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	58.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	58.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	58.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	58.0	absent/no such column
+Profile	PermissionsViewAgentObservability	58.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	58.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	58.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	58.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	58.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	58.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	58.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	58.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	58.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	59.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	59.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	59.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	59.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	59.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	59.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	59.0	absent/no such column
+Profile	PermissionsViewAgentObservability	59.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	59.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	59.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	59.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	59.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	59.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	59.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	59.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	59.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	60.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	60.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	60.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	60.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	60.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	60.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	60.0	absent/no such column
+Profile	PermissionsViewAgentObservability	60.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	60.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	60.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	60.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	60.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	60.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	60.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	60.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	60.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	61.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	61.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	61.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	61.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	61.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	61.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	61.0	absent/no such column
+Profile	PermissionsViewAgentObservability	61.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	61.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	61.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	61.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	61.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	61.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	61.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	61.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	61.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	62.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	62.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	62.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	62.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	62.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	62.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	62.0	absent/no such column
+Profile	PermissionsViewAgentObservability	62.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	62.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	62.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	62.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	62.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	62.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	62.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	62.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	62.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	63.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	63.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	63.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	63.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	63.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	63.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	63.0	absent/no such column
+Profile	PermissionsViewAgentObservability	63.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	63.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	63.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	63.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	63.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	63.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	63.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	63.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	63.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	64.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	64.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	64.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	64.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	64.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	64.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	64.0	absent/no such column
+Profile	PermissionsViewAgentObservability	64.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	64.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	64.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	64.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	64.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	64.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	64.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	64.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	64.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	65.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	65.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	65.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	65.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	65.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	65.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	65.0	absent/no such column
+Profile	PermissionsViewAgentObservability	65.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	65.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	65.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	65.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	65.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	65.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	65.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	65.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	65.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	66.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	66.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	66.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	66.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	66.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	66.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	66.0	absent/no such column
+Profile	PermissionsViewAgentObservability	66.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	66.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	66.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	66.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	66.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	66.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	66.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	66.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	66.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	67.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	67.0	absent/no such column
+Profile	PermissionsCanViewDataCloudQueryPlans	67.0	absent/no such column
+Profile	PermissionsHeadlessToolkitAccess	67.0	absent/no such column
+Profile	PermissionsManageAgenticIdentity	67.0	absent/no such column
+Profile	PermissionsRevAgenticApiAccess	67.0	absent/no such column
+Profile	PermissionsRevAgenticApiAdminAccess	67.0	absent/no such column
+Profile	PermissionsViewAgentObservability	67.0	absent/no such column
+PermissionSet	PermissionsShowPlannedRoute	67.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	67.0	absent/no such column
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	67.0	absent/no such column
+PermissionSet	PermissionsHeadlessToolkitAccess	67.0	absent/no such column
+PermissionSet	PermissionsManageAgenticIdentity	67.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAccess	67.0	absent/no such column
+PermissionSet	PermissionsRevAgenticApiAdminAccess	67.0	absent/no such column
+PermissionSet	PermissionsViewAgentObservability	67.0	absent/no such column
+Profile	PermissionsShowPlannedRoute	68.0	absent/no such column
+Profile	PermissionsAllowDirectAgenticWriteMode	68.0	map/BOOLEAN/Bypass Agentic Validation/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+Profile	PermissionsCanViewDataCloudQueryPlans	68.0	map/BOOLEAN/View Data 360 Query Plans/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+Profile	PermissionsHeadlessToolkitAccess	68.0	map/BOOLEAN/Access Headless Toolkit/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+Profile	PermissionsManageAgenticIdentity	68.0	map/BOOLEAN/Manage Agent Identity/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+Profile	PermissionsRevAgenticApiAccess	68.0	map/BOOLEAN/Access Revenue Cloud Agentic APIs/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+Profile	PermissionsRevAgenticApiAdminAccess	68.0	map/BOOLEAN/Administer Revenue Cloud Agentic APIs/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+Profile	PermissionsViewAgentObservability	68.0	map/BOOLEAN/View Agent Observability/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+PermissionSet	PermissionsShowPlannedRoute	68.0	absent/no such column
+PermissionSet	PermissionsAllowDirectAgenticWriteMode	68.0	map/BOOLEAN/Bypass Agentic Validation/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+PermissionSet	PermissionsCanViewDataCloudQueryPlans	68.0	map/BOOLEAN/View Data 360 Query Plans/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+PermissionSet	PermissionsHeadlessToolkitAccess	68.0	map/BOOLEAN/Access Headless Toolkit/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+PermissionSet	PermissionsManageAgenticIdentity	68.0	map/BOOLEAN/Manage Agent Identity/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+PermissionSet	PermissionsRevAgenticApiAccess	68.0	map/BOOLEAN/Access Revenue Cloud Agentic APIs/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+PermissionSet	PermissionsRevAgenticApiAdminAccess	68.0	map/BOOLEAN/Administer Revenue Cloud Agentic APIs/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse
+PermissionSet	PermissionsViewAgentObservability	68.0	map/BOOLEAN/View Agent Observability/nfalse/atrue/ctrue/utrue/ftrue/sfalse/gfalse/dnull/qfalse

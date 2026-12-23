@@ -1,0 +1,14 @@
+capture: nb-1223 (2026-12-23T08:14:25Z)
+apis: 50.0 through 68.0 (the class deployed once per API version)
+routes: istest
+hub: campaign Dev Hub (one scratch org, Developer edition, deleted after the run)
+script: capture-v7, rename mode, 0 tainted
+Two deployed custom profiles on the Salesforce license, NbBare without a grant and NbObj with object rows for
+Account, Contact, Contract, Product2 and Pricebook2, and four shipped profiles. NbTxt__c is an optional text field
+on User, Contract, Asset and Pricebook2; NbSet grants it on User, Contract and Pricebook2.
+n0 to n5: describe, query and WITH USER_MODE of the field (isAccessible, isCreateable, isUpdateable).
+s0 to s4: object flags (accessible, createable, updateable, deletable), the flags of Id and CreatedDate, and
+whether any field of the object describes as accessible.
+a0: the administrator's own describe of the field before, inside and after System.runAs: never accessible.
+org.tsv keeps one row per distinct observation with the APIs that gave it.
+No namespaced org and no installed package was captured. gaps.tsv lists the facts Glade answers differently.

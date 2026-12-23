@@ -36,6 +36,13 @@ type semaSObjectFieldMapProvider struct {
 }
 
 func newSemaSObjectFieldProvider(namespace string, object schema.Object) semaSObjectFieldProvider {
+	if view := semaSharedStandardViewFor(namespace, object); view != nil {
+		return view.provider
+	}
+	return buildSemaSObjectFieldProvider(namespace, object)
+}
+
+func buildSemaSObjectFieldProvider(namespace string, object schema.Object) semaSObjectFieldProvider {
 	definitionName := object.Name
 	isChangeEvent := false
 	if baseName, ok := semaChangeEventBaseObjectName(object.Name); ok {

@@ -1,0 +1,13 @@
+source_api	sharing	observed
+62.0	with	tf=true;fields=0;q=System.QueryException
+62.0	without	tf=false;fields=15;q=0
+62.0	none	tf=false;fields=15;q=0
+66.0	with	tf=true;fields=0;q=System.QueryException
+66.0	without	tf=false;fields=15;q=0
+66.0	none	tf=false;fields=15;q=0
+67.0	with	tf=true;fields=0;q=System.QueryException
+67.0	without	tf=false;fields=15;q=System.QueryException
+67.0	none	tf=true;fields=0;q=System.QueryException
+68.0	with	tf=true;fields=0;q=System.QueryException
+68.0	without	tf=false;fields=15;q=System.QueryException
+68.0	none	tf=true;fields=0;q=System.QueryException

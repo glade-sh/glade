@@ -511,6 +511,10 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 		return Flow{ObjectName: objectName, File: path}, []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: "GLADEAUTO004", File: path, Message: raw.mergeProblem}}, nil
 	}
 	flow := Flow{ObjectName: objectName, File: path}
+	if rule, ok := backgroundOrchestration(raw, path, data); ok {
+		flow.Rules = []storage.FlowRule{rule}
+		return flow, nil, nil
+	}
 	if declaration, ok := screenFlowDeclaration(raw, path); ok {
 		flow.Declaration = &declaration
 	}
@@ -4772,7 +4776,9 @@ func processBuilderUncoveredFlowAction(flow Flow, flows map[string]storage.FlowR
 				continue
 			}
 			target, found := flows[strings.ToLower(strings.TrimSpace(step.Action.ActionName))]
-			if !found || !target.Active || strings.TrimSpace(target.TriggerType) != "" {
+			// The background orchestration model registers a rule for the
+			// interview only. Process Builder still has no source for it.
+			if !found || target.ProcessType == "Orchestrator" || !target.Active || strings.TrimSpace(target.TriggerType) != "" {
 				skip = fmt.Sprintf("flow action %q without its flow's source", step.Action.ActionName)
 			} else if _, linear := target.ProcessRecordUpdates(); !linear {
 				skip = fmt.Sprintf("flow action %q on a flow with other steps", step.Action.ActionName)

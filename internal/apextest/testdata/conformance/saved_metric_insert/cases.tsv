@@ -1,0 +1,7 @@
+id	apis	unexpected_token	control	baseline
+metric_wrong_target	62.0 67.0 68.0	SObject	MetricWriter.wrongTarget	FIELD_INTEGRITY_EXCEPTION
+metric_mixed_list	62.0 67.0 68.0	SObject	MetricWriter.mixedList	INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY/1/0
+metric_api_relay	68.0	System.assertEquals	MetricRelay.forwardInsert	INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+scan_null_parent	62.0 67.0 68.0	Schema.SObjectType	MetricWriter.nullParent	INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+metric_with_sharing	68.0	System.assertEquals	SharingWriter.observeInsert	INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+metric_blank_typed	62.0 67.0 68.0	List	MetricWriter.blankTyped	INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY

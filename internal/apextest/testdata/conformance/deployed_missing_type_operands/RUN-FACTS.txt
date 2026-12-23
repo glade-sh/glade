@@ -1,0 +1,7 @@
+capture: capd1 (lane D1), 2026-12-21, sf project deploy start --dry-run, one scratch org, deleted after the run
+apis: 50.0 62.0 68.0 (source API and class API are the same); the rows of the three APIs are identical
+org: plain Developer scratch org (no features, no settings). It has no type Zork and no field Account.Nope__c.
+bundles: Hx* (mg-x); Hi* (mi4, statements in fields and in methods), Hj* (mi5, types of a runAs argument), Hk* (mi6) and Hm* (mi7, r25) (blocks and arguments of a runAs with a wrong argument), captured the same way
+rows: every problem of every component in the project
+ordinary_gaps.txt: written by hand from the test, not captured. Lines whose problem Glade words or places differently (or misses) also when the operand is a declared Boolean or String.
+Captured in the same runs but left out of this fixture: HiX03 (two-argument runAs is a syntax error in Glade, which hides the missing types), HjL02, HjM02 and HjS02 (a qualified missing type Foo.Zork is not reported yet).

@@ -1,0 +1,7 @@
+ExtlRecShrStagedRecord columns Name, Payload and SourceName, native scratch org captures, 2026-12-21.
+Route istest. APIs 66.0, 67.0 and 68.0. Each class in classes/ was deployed and run at each API; every class ends in one failing assertion that carries its observations.
+The object is absent at 66.0, so the dynamic classes report "absent" there. N1StagedTyped names the type statically.
+N1StH is the shared helper; it replaces 15 to 18 character words with <id> before reporting.
+Left out: ORDER BY Payload ended in a Salesforce internal server error at 67.0 and 68.0, so it has no observation.
+N1StName ran at 67.0 and 68.0 only, both in one org; each test numbered its records from 0000100001.
+Orgs deleted after the runs.

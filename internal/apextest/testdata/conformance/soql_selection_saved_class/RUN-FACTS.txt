@@ -1,0 +1,9 @@
+capture: soqlsel, 2026-12-22, deployment of all classes, one plain Developer scratch org, deleted after the run
+apis: 50.0 62.0 67.0 68.0 (source API and class API are the same); the rows of the four APIs are identical
+rows: every problem of every component, in the order the deployment lists them; \n is a line break
+components: <case>Plain is a public class, <case>Test an @IsTest class; the statement is on line 6
+  Size:   Object r=[SELECT Id FROM Account WHERE Id IN (SELECT AccountId FROM Contact ORDER BY LastName)].size();
+  NoSize: the same without .size()
+  Typed:  List<Account> r=[the same query];
+  Res:    Object result=[the same query].size();
+Execute Anonymous of Size at 62.0 and 68.0 reports only: line 6, column 8: Unexpected token 'r'.

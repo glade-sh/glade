@@ -65,7 +65,7 @@ Public mode enforces:
 - rate limiting and session quotas by the direct peer address by default; forwarded headers are not trusted
 - separate ephemeral workspaces and in-memory org state per session
 - Secure, HttpOnly, SameSite=Lax session cookies with cross-origin mutation checks; the explicit loopback HTTP option above is the only exception to Secure
-- bounded concurrent requests, request-body deadlines, public run output and database snapshots (the public snapshot omits empty standard objects and is capped at 512 KiB)
+- bounded concurrent requests, request-body deadlines, public run output and database snapshots (the public snapshot omits empty standard objects and the standard setup records that the visitor has not changed, such as permission sets, profiles and licenses; they remain available to SOQL; it is capped at 1 MiB)
 - disabled `/playground/api/seed`
 - workspace file and total-size caps for public saves
 

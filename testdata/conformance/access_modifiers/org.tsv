@@ -1,0 +1,19 @@
+api	class	line	column	count	problem
+50.0	GM0007	2	29	1	Cannot reduce the visibility of method: String GM0007.g()
+50.0	GM0008	2	42	1	Cannot reduce the visibility of method: String GM0008.g()
+58.0	GM0007	2	29	1	Cannot reduce the visibility of method: String GM0007.g()
+58.0	GM0008	2	42	1	Cannot reduce the visibility of method: String GM0008.g()
+62.0	GM0007	2	29	1	Cannot reduce the visibility of method: String GM0007.g()
+62.0	GM0008	2	42	1	Cannot reduce the visibility of method: String GM0008.g()
+67.0	GM0005	2	29	1	abstract methods require at least one of the following global, public, protected
+67.0	GM0006	2	42	1	abstract methods require at least one of the following global, public, protected
+67.0	GM0007	2	29	1	Cannot reduce the visibility of method: String GM0007.g()
+67.0	GM0007	2	29	1	override methods require at least one of the following global, public, protected
+67.0	GM0008	2	42	1	Cannot reduce the visibility of method: String GM0008.g()
+67.0	GM0008	2	42	1	override methods require at least one of the following global, public, protected
+68.0	GM0005	2	29	1	abstract methods require at least one of the following global, public, protected
+68.0	GM0006	2	42	1	abstract methods require at least one of the following global, public, protected
+68.0	GM0007	2	29	1	Cannot reduce the visibility of method: String GM0007.g()
+68.0	GM0007	2	29	1	override methods require at least one of the following global, public, protected
+68.0	GM0008	2	42	1	Cannot reduce the visibility of method: String GM0008.g()
+68.0	GM0008	2	42	1	override methods require at least one of the following global, public, protected

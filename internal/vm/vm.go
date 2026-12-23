@@ -1056,6 +1056,9 @@ func (vm *VM) sObjectNameForID(idText string) (string, bool) {
 		if name, ok := vm.orgObjectNameHoldingID(storage.ID(idText)); ok {
 			return name, true
 		}
+		if vm.outboundTemplateStockRowID(idText) {
+			return "OutboundEngagementTmplView", true
+		}
 	}
 	return vm.sObjectNameForIDPrefix(idText[:3])
 }
@@ -1282,7 +1285,7 @@ func datetimeFromLocalParts(year, month, day, hour, minute, second, millisecond 
 
 func datetimeKiritimatiFromUniqueLocalParts(year, month, day, hour, minute, second, millisecond int) (time.Time, error) {
 	const zoneID = "Pacific/Kiritimati"
-	location, err := time.LoadLocation(zoneID)
+	location, err := storage.LoadTimeZone(zoneID)
 	if err != nil {
 		return time.Time{}, unsupportedCallError("Datetime.newInstance timezone " + zoneID)
 	}
@@ -1471,7 +1474,7 @@ func parseDatetimeParseTextLegacy(text, zoneID string) (time.Time, error) {
 	text = strings.TrimSpace(text)
 	location := time.UTC
 	if strings.TrimSpace(zoneID) != "" {
-		if loaded, err := time.LoadLocation(zoneID); err == nil {
+		if loaded, err := storage.LoadTimeZone(zoneID); err == nil {
 			location = loaded
 		}
 	}
@@ -1667,7 +1670,7 @@ func parseDayFirstDatetimeParse(text, zoneID string, grammar dayFirstParseGramma
 	}
 	location := time.UTC
 	if strings.TrimSpace(zoneID) != "" {
-		if loaded, err := time.LoadLocation(zoneID); err == nil {
+		if loaded, err := storage.LoadTimeZone(zoneID); err == nil {
 			location = loaded
 		}
 	}
@@ -1747,7 +1750,7 @@ func parseDatetimeParseFields(text, zoneID string, pattern *regexp.Regexp, month
 	}
 	location := time.UTC
 	if strings.TrimSpace(zoneID) != "" {
-		if loaded, err := time.LoadLocation(zoneID); err == nil {
+		if loaded, err := storage.LoadTimeZone(zoneID); err == nil {
 			location = loaded
 		}
 	}
@@ -1808,7 +1811,7 @@ func resolveDatetimeFormatZone(id string, raw time.Time, explicit bool) (datetim
 	// The one-argument overload follows a Kiritimati user's offset history,
 	// including the date-line change in 1994 (datetime_local_format F01-F06).
 	if !ok && !explicit && id == "Pacific/Kiritimati" {
-		if loc, err := time.LoadLocation(id); err == nil {
+		if loc, err := storage.LoadTimeZone(id); err == nil {
 			local = instant.In(loc)
 			_, seconds := local.Zone()
 			canonical, offset, label, ok = id, time.Duration(seconds)*time.Second, "LINT", true
@@ -2354,7 +2357,7 @@ func (zone modeledTimeZone) historicLocation() *time.Location {
 	if cached, ok := historicLocations.Load(zone.id); ok {
 		return cached.(*time.Location)
 	}
-	location, err := time.LoadLocation(zone.id)
+	location, err := storage.LoadTimeZone(zone.id)
 	if err != nil {
 		return nil
 	}
@@ -5737,6 +5740,8 @@ func stackFrames(frames []callFrame) []StackFrame {
 			File:   frame.File,
 			Line:   frame.Line,
 			Column: frame.Column,
+
+			trimmedLines: frame.trimmedLines,
 		})
 	}
 	return out
@@ -6007,11 +6012,6 @@ func (vm *VM) callCustomNotificationMember(receiver Value, method string, args [
 	case "send":
 		// Named tests suppress notification delivery and payload validation.
 		if vm.testContext != nil && len(args) == 1 {
-			if vm.hasNativeHostedHeapSizes() {
-				// The hosted test send retains a heap charge even without delivery.
-				const testSendHeapSize = 15
-				vm.limits.heapPlatformBytes += testSendHeapSize
-			}
 			return Null, receiver, false, true, nil
 		}
 		if err := vm.validateCustomNotificationSend(receiver, args); err != nil {

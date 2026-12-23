@@ -5191,8 +5191,12 @@ System.runAs(u) {
 	}
 }
 
+// Every field of an object the user cannot read is inaccessible, Id and
+// RecordTypeId included: NATIVE custom_profile_access/org.tsv L2Desc p8,
+// Standard Platform User on Opportunity, and access_neighbors/org.tsv NbAcc s3
+// on Case, istest 50.0-68.0. The rows hold for source with an API version.
 func TestExecStandardPlatformUserCannotReadCase(t *testing.T) {
-	program, err := CompileAnonymous(`
+	const source = `
 Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard Platform User'];
 User u = new User(
 	Username = 'platform-user@example.invalid',
@@ -5208,22 +5212,27 @@ User u = new User(
 insert u;
 	System.runAs(u) {
 		System.assertEquals(false, Case.SObjectType.getDescribe().isAccessible());
-		System.assertEquals(true, Case.RecordTypeId.getDescribe().isAccessible());
+		System.assertEquals(false, Case.RecordTypeId.getDescribe().isAccessible());
 		System.assertEquals(false, Case.CaseNumber.getDescribe().isAccessible());
 	}
-`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	machine := New(nil)
-	org := testDataOrg()
-	configureStandardField(&org, "Case", "RecordTypeId")
-	storage.EnsureDeterministicPlatformData(&org)
-	storage.EnsureStandardObject(&org, "Case")
-	machine.SetOrg(&org)
-	machine.EnableTestContext()
-	if _, err := machine.Execute(program); err != nil {
-		t.Fatal(err)
+`
+	for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
+		t.Run(api, func(t *testing.T) {
+			program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			org := testDataOrg()
+			configureStandardField(&org, "Case", "RecordTypeId")
+			storage.EnsureDeterministicPlatformData(&org)
+			storage.EnsureStandardObject(&org, "Case")
+			machine.SetOrg(&org)
+			machine.EnableTestContext()
+			if _, err := machine.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
 
@@ -13511,7 +13520,11 @@ insert new Account(Name = 'Beta', Rating = 'Warm');
 // A33 R025: countQuery requires scalar COUNT().
 Integer hotCount = Database.countQuery('SELECT COUNT() FROM Account WHERE Rating = \'Hot\'', AccessLevel.USER_MODE);
 System.assertEquals(1, hotCount);
-Integer totalCount = Database.countQuery('SELECT COUNT() FROM Account', AccessLevel.SYSTEM_MODE);
+// NATIVE anonymous_system_mode/org.tsv cq_ok anonymous 50.0-68.0
+Boolean denied = false;
+try { Database.countQuery('SELECT COUNT() FROM Account', AccessLevel.SYSTEM_MODE); } catch (SecurityException e) { denied = true; }
+System.assert(denied);
+Integer totalCount = Database.countQuery('SELECT COUNT() FROM Account', AccessLevel.USER_MODE);
 System.assertEquals(2, totalCount);
 `)
 	if err != nil {

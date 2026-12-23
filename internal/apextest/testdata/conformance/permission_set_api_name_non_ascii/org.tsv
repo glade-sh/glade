@@ -1,0 +1,4 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+PswNonAscii	50.0	istest	true	Passed	nonAsciiInsert=Pass; nonAsciiUpdate=Pass	50.0	n/a	n/a
+PswNonAscii	62.0	istest	true	Passed	nonAsciiInsert=Pass; nonAsciiUpdate=Pass	62.0	n/a	n/a
+PswNonAscii	68.0	istest	true	Passed	nonAsciiInsert=Pass; nonAsciiUpdate=Pass	68.0	n/a	n/a

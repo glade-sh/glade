@@ -40,7 +40,7 @@ System.assertEquals(0,Search.find(query).get('Knowledge__kav').size());
 	storage.EnsureStandardObject(&org, "Knowledge__ka")
 	m := New(nil)
 	m.SetOrg(&org)
-	m.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true)}})
+	m.SetCurrentUser(storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{"UserPermissionsKnowledgeUser": storage.BooleanValue(true), "PermissionsEditKnowledge": storage.BooleanValue(true)}})
 	m.EnableTestContext()
 	if generated {
 		if err = m.RegisterClass(Class{Name: "Search", PlatformType: true, Access: "global", Methods: map[string]Method{

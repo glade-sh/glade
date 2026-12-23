@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fields>
+        <fullName>A__c</fullName>
+        <fieldManageability>DeveloperControlled</fieldManageability>
+        <label>A</label>
+        <length>20</length>
+        <required>false</required>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>C__c</fullName>
+        <fieldManageability>DeveloperControlled</fieldManageability>
+        <label>C</label>
+        <length>20</length>
+        <required>false</required>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <label>GfBoth</label>
+    <pluralLabel>GfBoths</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

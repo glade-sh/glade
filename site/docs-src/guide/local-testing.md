@@ -180,7 +180,9 @@ GLADE_TEST_TIMEOUT=0 glade test
 
 With a finite memory limit, `--gc-aggressive` sets `GOGC=off` so Go's soft
 memory limit drives garbage collection instead of a heap-growth percentage.
-`glade test` uses a 4 GiB default limit and honors an explicit `GOMEMLIMIT`.
+Without that flag the default limit for `glade test` is half the memory of the
+machine or container, at least 4 GiB and at most 16 GiB. With the flag it is
+4 GiB. An explicit `GOMEMLIMIT` always wins.
 If the effective limit is unlimited (`GOMEMLIMIT=off` or Go's maximum `int64`
 limit), the flag falls back to `GOGC=50`, keeping heap-growth collection enabled.
 The memory limit is a soft target for Go runtime memory, not a hard process RSS

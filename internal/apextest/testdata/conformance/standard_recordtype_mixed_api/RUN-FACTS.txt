@@ -1,0 +1,64 @@
+capture: capreq for the mixed-API and explicit-null inputs of the unassigned
+BusinessLicenseApplication record type, 2026-12-18, one scratch org
+apis: the api column is the anonymous Apex API version only (68.0, or 49.0 for
+bla_mixver_nort). class_api in org.tsv repeats that anonymous version; it is
+not the version of RtMix49 or RtMix68.
+route: anonymous (top-level source, each prints one OBS line)
+Classes keep fixed versions on purpose: RtMix49 is 49.0 and RtMix68 is 68.0
+(project/). They are not rewritten to the row API.
+Org: Developer scratch definition with features PublicSectorAccess and
+RecordTypes, the same shape as standard_recordtype_routes. Deployed:
+BusinessLicenseApplication record type RT (Category: License default, Permit),
+permission set RTP, formula field BusinessLicenseApplication.RtDev__c
+($RecordType.DeveloperName) and RtMix49, RtMix68. No profile deployed; RTP is
+not assigned, so RT is not the running user's. RT, RTP and RtDev__c come from
+standard_recordtype_unassigned/project and standard_recordtype_routes/project.
+Cases:
+  bla_mixver_desc_68first  68.0 anonymous calls RtMix68.avail() then RtMix49.avail()
+  bla_mixver_desc_49first  68.0 anonymous calls RtMix49.avail() then RtMix68.avail()
+  bla_mixver_nort          49.0 anonymous calls RtMix68.nort() (RecordTypeId omitted)
+  bla_nullrt_formula       68.0 anonymous calls RtMix68.nullrt() (RecordTypeId=null,
+                           Category=License), then reads RtDev__c and RecordTypeId
+Scrub: no record ids, record type ids, org ids, usernames or hosts are kept.
+residue: bla_mixver_nort is tainted:unchecked-dml:2 (the insert of
+RegulatoryAuthorizationType before the failing insert was not verified as
+cleaned). Its outcome does not depend on that record. The others are 0 or
+cleaned.
+
+capture round 2: capreq for mixed-API chains of the same unassigned record
+type, 2026-12-18, the same org shape (Developer scratch, PublicSectorAccess and
+RecordTypes, no profile, RTP deployed and not assigned)
+Added classes, fixed versions (project/): RtW68 68.0, RtQ49 49.0 (Queueable),
+RtQTest68 68.0 (@IsTest).
+Rows org.tsv:6-9:
+  bla_mixapi_cls68_rt_anon49   49.0 anonymous calls RtW68.rt() (explicit
+                               RecordTypeId=RT from the describe)
+  bla_mixapi_desc_anon49       49.0 anonymous calls RtMix68.avail() then
+                               RtMix49.avail()
+  bla_mixapi_cls68_upd_anon49  49.0 anonymous calls RtW68.upd() (inserts with
+                               Category, then updates RecordTypeId to RT)
+  bla_async_q49_from_t68       istest RtQTest68.queueable49FromTest68 at 68.0
+                               enqueues RtQ49 (49.0); Test.stopTest() runs it.
+                               The job records RT isAvailable() in a Contact
+                               Title; the test asserts 'q avail=false'.
+                               success=Passed means that assertion held.
+For the istest row the api and class_api columns are the test class API.
+Scrub: no record ids, record type ids, org ids, usernames or hosts are kept.
+
+capture round 3: capreq for describe stickiness of the same unassigned record
+type on the @IsTest route, 2026-12-18, the same org shape (Developer scratch,
+PublicSectorAccess and RecordTypes, no profile, RTP deployed and not assigned)
+Added classes, fixed versions (project/): RtStkTest49 49.0 (@IsTest),
+RtStkAsyncTest49 49.0 (@IsTest). RtMix49, RtMix68 and RtQ49 are unchanged.
+Rows org.tsv:10-11:
+  bla_sticky_desc_istest49            istest RtStkTest49.stickyDescribeInTest49
+                                      at 49.0 calls RtMix68.avail() then
+                                      RtMix49.avail(); asserts
+                                      't avail=false|false'.
+  bla_sticky_desc_async_q49_from_t49  istest RtStkAsyncTest49.describeThenQueueable49
+                                      at 49.0 calls RtMix68.avail(), then
+                                      Test.stopTest() runs RtQ49 (49.0), which
+                                      describes RT; asserts 'false|q avail=false'.
+success=Passed means the assertion held. The api and class_api columns are the
+test class API.
+Scrub: no record ids, record type ids, org ids, usernames or hosts are kept.

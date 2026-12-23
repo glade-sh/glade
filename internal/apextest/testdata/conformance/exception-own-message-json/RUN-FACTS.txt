@@ -1,0 +1,21 @@
+capture: JSON of a class that extends Exception and declares a field or property
+  named message, next to setMessage and new X('text'); serialize, serializePretty,
+  deserialize, deserializeStrict, deserializeUntyped, JSONGenerator, JSONParser
+captured: 2026-12-23 UTC
+apis: 50.0, 62.0, 67.0, 68.0; JqGenF also 63.0, 64.0, 65.0, 66.0; JqGenG only 63.0 to 66.0
+route: istest, one class per case (JmTopException is a helper of JmTop)
+orgs: four disposable scratch orgs, one per capture, deleted after the run; the
+  rows at 63.0 to 66.0 come from two more, with equal answers
+rows: 136 (33 cases); the outcomes differ only between 50.0-62.0 and 63.0-68.0,
+  where JSON refuses exceptions
+org.tsv: outcomes as returned; the version suffix that the capture adds to a class
+  name is removed; a line break is written \n
+JqPlain, JqTranC: ordinary classes, for custom setters and transient members
+Below API 63 an exception with a property that has no getter body cannot be
+  written: JSON.serialize returns null, a JSONGenerator throws
+open-cases.json, open-org.tsv: rows that Glade does not match yet and no test reads:
+  super() and super(String) in an exception class compile in Glade; the text of an
+  exception does not name the parent class of an inherited field; a private field
+  message of a parent is not written a second time next to that of the child; a
+  strict read reports an unknown field before a wrong type of an earlier field;
+  a JSONGenerator refuses an exception class of the platform from API 63

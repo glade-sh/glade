@@ -180,6 +180,9 @@ func runChildJoinCapture(t *testing.T, fixture, stem, class, want string) {
 	}
 }
 
+// NATIVE internal/apextest/testdata/conformance/soql_access_mode_order/org.tsv
+// aCsemiParentSemi anonymous 50.0-68.0. The runtime rejects an
+// OFFSET of a child query with several parents.
 func TestChildJoinConjunctionNeighbor(t *testing.T) {
 	for name, query := range map[string]string{
 		"offset":      "SELECT Id, (SELECT Id FROM Contacts WHERE LastName != null AND Id IN (SELECT ContactId FROM Case WHERE ContactId != null) LIMIT 1 OFFSET 1), (SELECT Id FROM Opportunities LIMIT 1) FROM Account",
@@ -187,8 +190,8 @@ func TestChildJoinConjunctionNeighbor(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := soql.Parse(query)
-			if err == nil || !strings.Contains(err.Error(), "semi-join and anti-join subqueries are allowed only in the main WHERE clause") {
-				t.Fatalf("uncaptured neighbor changed: %v", err)
+			if err != nil {
+				t.Fatal(err)
 			}
 		})
 	}
@@ -212,8 +215,9 @@ func TestChildJoinConjunctionCapturedNeighborsAccepted(t *testing.T) {
 	}
 }
 
-// Scalar operands with no captured row keep origin/main's rejection.
-func TestChildJoinConjunctionUncapturedScalarsRejected(t *testing.T) {
+// NATIVE internal/apextest/testdata/conformance/soql_access_mode_order/org.tsv
+// aCsemiFour, aCsemiGreater, aCsemiLike anonymous 50.0-68.0
+func TestChildJoinConjunctionScalarsAccepted(t *testing.T) {
 	const join = "Id IN (SELECT ContactId FROM Case WHERE ContactId != null)"
 	for name, where := range map[string]string{
 		"equals_null": "LastName = null AND " + join,
@@ -223,8 +227,8 @@ func TestChildJoinConjunctionUncapturedScalarsRejected(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := soql.Parse("SELECT Id, (SELECT Id FROM Contacts WHERE " + where + " LIMIT 1), (SELECT Id FROM Opportunities LIMIT 1) FROM Account")
-			if err == nil || !strings.Contains(err.Error(), "semi-join and anti-join subqueries are allowed only in the main WHERE clause") {
-				t.Fatalf("uncaptured scalar changed: %v", err)
+			if err != nil {
+				t.Fatal(err)
 			}
 		})
 	}
@@ -233,7 +237,7 @@ func TestChildJoinConjunctionUncapturedScalarsRejected(t *testing.T) {
 func BenchmarkChildJoinControl(b *testing.B) {
 	for _, tc := range []struct{ name, query, rejection string }{
 		{"accepted", "SELECT Id, (SELECT Id FROM Contacts WHERE Id IN (SELECT ContactId FROM Case WHERE ContactId != null)) FROM Account", ""},
-		{"neighbor", "SELECT Id, (SELECT Id FROM Contacts WHERE LastName != null AND Id IN (SELECT ContactId FROM Case WHERE ContactId != null) LIMIT 1 OFFSET 1), (SELECT Id FROM Opportunities LIMIT 1) FROM Account", "soql: semi-join and anti-join subqueries are allowed only in the main WHERE clause"},
+		{"neighbor", "SELECT Id, (SELECT Id FROM Contacts WHERE LastName != null AND Id IN (SELECT ContactId FROM Case WHERE ContactId != null) LIMIT 1), (SELECT Id FROM Opportunities LIMIT 1) FROM Account", ""},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
 			parsed, err := soql.Parse(tc.query)

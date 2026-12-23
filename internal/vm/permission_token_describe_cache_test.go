@@ -17,6 +17,8 @@ func savedPermissionTestMachine(t *testing.T, api string) *VM {
 	return machine
 }
 
+// NATIVE an ordinary class sees the token as a test class does
+// internal/apextest/testdata/conformance/permission_fields_by_shape/ordinary-class.tsv tok2 50.0
 func TestPermissionTokenDescribeCacheIsolatesSavedRoutes(t *testing.T) {
 	const field = "PermissionsAcceptInboundBundling"
 	stock := storage.Field{APIName: field, Label: "Accept Inbound Bundling", Type: storage.FieldBoolean, Accessible: storage.BoolFlag(true)}
@@ -44,7 +46,7 @@ func TestPermissionTokenDescribeCacheIsolatesSavedRoutes(t *testing.T) {
 			org.Objects[tc.object] = object
 			machine := savedPermissionTestMachine(t, "50.0")
 			machine.SetOrg(&org)
-			fields := machine.describeSObjectValue(tc.object, object.Definition).Fields["fields"].Fields["map"]
+			fields := machine.describeSObjectValue(tc.object, object.Definition).Fields["fields"].Fields["map"].currentMapKeySet()
 			if _, present := fields.Map[mapKey(String(field))]; present != tc.configured {
 				t.Errorf("describe map contains %s = %t, want %t", field, present, tc.configured)
 			}
@@ -54,7 +56,7 @@ func TestPermissionTokenDescribeCacheIsolatesSavedRoutes(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				want := map[string]Value{"localName": String(field), "byteLength": Int(0), "accessible": Bool(tc.configured || class == "Ordinary")}
+				want := map[string]Value{"localName": String(field), "byteLength": Int(0), "accessible": Bool(tc.configured)}
 				if tc.declared.Type == storage.FieldString {
 					want = map[string]Value{"type": schemaDisplayTypeValue("STRING")}
 				} else if tc.configured {
@@ -113,7 +115,7 @@ func TestDeveloperPermissionInventoryWithLegacyMetadata(t *testing.T) {
 				org.Objects[name] = object
 				machine := savedPermissionTestMachine(t, "67.0")
 				machine.SetOrg(&org)
-				fields := machine.describeSObjectValue(name, object.Definition).Fields["fields"].Fields["map"]
+				fields := machine.describeSObjectValue(name, object.Definition).Fields["fields"].Fields["map"].currentMapKeySet()
 				if _, present := fields.Map[mapKey(String(headless))]; present != (variant == "configured") {
 					t.Errorf("%s membership = %t for %s metadata", headless, present, variant)
 				}

@@ -244,12 +244,16 @@ func TestStrictHeapPricedChecksMatchFullWalk(t *testing.T) {
 			if tc.wantErr == "" && want.err != "" {
 				t.Fatalf("full walk err = %q", want.err)
 			}
-			if got.priced < tc.minPriced {
+			if got.priced < tc.minPriced && !HeapBoundSkipsForTest() {
 				t.Fatalf("priced %d checks, want at least %d", got.priced, tc.minPriced)
 			}
 			got.priced, want.priced = 0, 0
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("priced outcome differs from full walk:\n got  %+v\n want %+v", got, want)
+			}
+			SkipHeapChecksForTest(func() { got = runStrictHeapCase(t, tc.source, tc.heapCap, tc.setup, false) })
+			if got.priced = 0; !reflect.DeepEqual(got, want) {
+				t.Fatalf("outcome with skipped checks differs from full walk:\n got  %+v\n want %+v", got, want)
 			}
 		})
 	}
@@ -642,6 +646,7 @@ func TestStrictHeapFullWalkExpiresLoopBinding(t *testing.T) {
 // trigger context has other live roots, so it uses ordinary field writeback.
 // Both frames can publish the DML results through the direct slot index.
 func TestStrictHeapRecordPublicationInFrames(t *testing.T) {
+	keepExactHeapChecks(t)
 	const api = "67.0"
 	body := compileHeapReviewProbe(t, api, `
 List<Account> rows = new List<Account>();

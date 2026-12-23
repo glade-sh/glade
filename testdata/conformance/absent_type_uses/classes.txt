@@ -1,0 +1,2992 @@
+=== d2-absent DxLocal
+public class DxLocal {
+    public String nameOf() { return 'x'; }
+    public class Leaf { }
+}
+=== d2-absent DxMis
+public class DxWrong { public String marker = 'owned'; public class Leaf { } }
+=== d2-absent DxMisBad
+public class DxWrongBad { public String marker = 'owned'; public void f() { Integer i = 'x'; } }
+=== d2-absent DxMisI
+public interface DxWrongI { void f(); }
+=== d2-absent DxMisT
+@IsTest private class DxWrongT { @IsTest static void t() { } }
+=== d2-absent DxMisU1
+public class DxMisU1 { public void f() { DxWrong v = new DxWrong(); String s = v.marker; } }
+=== d2-absent DxMisU2
+public class DxMisU2 { public void f() { DxMis v = new DxMis(); String s = v.marker; } }
+=== d2-absent DxMisU3
+public class DxMisU3 { public void f() { DxWrongBad v = new DxWrongBad(); String s = v.marker; } }
+=== d2-absent DxMisU4
+public class DxMisU4 { public DxWrong f; }
+=== d2-absent DxMisU5
+public class DxMisU5 { public void f() { DxWrong v = null; v.zip(); } }
+=== d2-absent DxMisU6
+public class DxMisU6 { public void f() { DxMisCase v = new DxMisCase(); } }
+=== d2-absent DxMisU7
+public class DxMisU7 { public void f() { DxMisU1 v = new DxMisU1(); } }
+=== d2-absent DxMisU8
+public class DxMisU8 { public void f() { DxMisU3 v = new DxMisU3(); } }
+=== d2-absent DxMisU9
+public class DxMisU9 { public void f() { Object v = DxWrong.Leaf.class; } }
+=== d2-absent DxMisUI
+public class DxMisUI implements DxWrongI { public void f() { } }
+=== d2-absent DxOk
+public interface DxOk {
+    String nameOf();
+}
+=== d2-absent DxaC
+public class DxaC {
+    private Nope__c f1;
+    public static List<Nope__c> f2;
+    public Map<Id, Nope__c> f3;
+    public Nope__c p1 { get; set; }
+    public List<Nope__c> p2 { get; }
+    public Nope__c r1() { return null; }
+    public List<Nope__c> r2() { return null; }
+    public void a1(Nope__c x) { }
+    public void a2(Integer i, List<Nope__c> x, Nope__c y) { }
+    public DxaC(Nope__c x) { }
+    public Nope__c[] f4;
+    final Nope__c f5 = null, f6;
+}
+=== d2-absent DxaL
+public class DxaL {
+    private acme.DxLocal f1;
+    public static List<acme.DxLocal> f2;
+    public Map<Id, acme.DxLocal> f3;
+    public acme.DxLocal p1 { get; set; }
+    public List<acme.DxLocal> p2 { get; }
+    public acme.DxLocal r1() { return null; }
+    public List<acme.DxLocal> r2() { return null; }
+    public void a1(acme.DxLocal x) { }
+    public void a2(Integer i, List<acme.DxLocal> x, acme.DxLocal y) { }
+    public DxaL(acme.DxLocal x) { }
+    public acme.DxLocal[] f4;
+    final acme.DxLocal f5 = null, f6;
+}
+=== d2-absent DxaN
+public class DxaN {
+    private acme__Nope__c f1;
+    public static List<acme__Nope__c> f2;
+    public Map<Id, acme__Nope__c> f3;
+    public acme__Nope__c p1 { get; set; }
+    public List<acme__Nope__c> p2 { get; }
+    public acme__Nope__c r1() { return null; }
+    public List<acme__Nope__c> r2() { return null; }
+    public void a1(acme__Nope__c x) { }
+    public void a2(Integer i, List<acme__Nope__c> x, acme__Nope__c y) { }
+    public DxaN(acme__Nope__c x) { }
+    public acme__Nope__c[] f4;
+    final acme__Nope__c f5 = null, f6;
+}
+=== d2-absent DxaP
+public class DxaP {
+    private ProductCatalog f1;
+    public static List<ProductCatalog> f2;
+    public Map<Id, ProductCatalog> f3;
+    public ProductCatalog p1 { get; set; }
+    public List<ProductCatalog> p2 { get; }
+    public ProductCatalog r1() { return null; }
+    public List<ProductCatalog> r2() { return null; }
+    public void a1(ProductCatalog x) { }
+    public void a2(Integer i, List<ProductCatalog> x, ProductCatalog y) { }
+    public DxaP(ProductCatalog x) { }
+    public ProductCatalog[] f4;
+    final ProductCatalog f5 = null, f6;
+}
+=== d2-absent DxaQ
+public class DxaQ {
+    private acme.Nope f1;
+    public static List<acme.Nope> f2;
+    public Map<Id, acme.Nope> f3;
+    public acme.Nope p1 { get; set; }
+    public List<acme.Nope> p2 { get; }
+    public acme.Nope r1() { return null; }
+    public List<acme.Nope> r2() { return null; }
+    public void a1(acme.Nope x) { }
+    public void a2(Integer i, List<acme.Nope> x, acme.Nope y) { }
+    public DxaQ(acme.Nope x) { }
+    public acme.Nope[] f4;
+    final acme.Nope f5 = null, f6;
+}
+=== d2-absent DxaU
+public class DxaU {
+    private Nope f1;
+    public static List<Nope> f2;
+    public Map<Id, Nope> f3;
+    public Nope p1 { get; set; }
+    public List<Nope> p2 { get; }
+    public Nope r1() { return null; }
+    public List<Nope> r2() { return null; }
+    public void a1(Nope x) { }
+    public void a2(Integer i, List<Nope> x, Nope y) { }
+    public DxaU(Nope x) { }
+    public Nope[] f4;
+    final Nope f5 = null, f6;
+}
+=== d2-absent DxbC
+public class DxbC {
+    public static void take(Object o) { }
+    public static void takeS(String s) { }
+    public static void l1() { Nope__c v; }
+    public static void l2() { Nope__c v = null; }
+    public static void l3() { Nope__c v = new Nope__c(); }
+    public static void l4() { Object v = new Nope__c(); }
+    public static void l5() { List<Nope__c> v = new List<Nope__c>(); }
+    public static void l6() { Object v = (Nope__c) null; }
+    public static void l7() { Object o = null; Boolean v = o instanceof Nope__c; }
+    public static void l8() { Object v = Nope__c.class; }
+    public static void l9() { for (Nope__c v : new List<Nope__c>()) { } }
+    public static void l10() { Object v = new Map<Id, Nope__c>(); }
+    public static void l11() { Nope__c v = new Nope__c(); v.foo(); }
+    public static void l12() { Nope__c v = new Nope__c(); String s = v.Name; }
+    public static void l13() { Nope__c v = new Nope__c(Name='n'); insert v; }
+    public static void l14() { Nope__c v; v = null; }
+    public static void l15() { take(new Nope__c()); }
+    public static void l16() { takeS(new Nope__c()); }
+    public static void l17() { Nope__c v = null; take(v); takeS(v); }
+    public static void l18() { String s = new Nope__c().foo(); }
+    public static void l19() { Nope__c v = new Nope__c(); v.Name = 'x'; }
+    public static void l20() { insert new Nope__c(); }
+    public static void l21() { List<Nope__c> v = null; insert v; v.add(null); Integer n = v.size(); }
+    public static void l22() { throw new Nope__c(); }
+    public static void l23() { Database.insert(new Nope__c()); }
+    public static void l24() { Nope__c v = null; v.Name += 1; }
+    public static void l25() { Nope__c v = null; v.a.b = 1; }
+    public static void l26() { Nope__c v = null; Object o = v; String s = (String) v; }
+    public static void l27() { Nope__c v = null; Object o = v.a.b; }
+    public static void l28() { Nope__c v = null; update v; delete v; }
+    public static void l29() { Nope__c v = null; Nope__c z = v; z = v; }
+    public static void l30() { if (true) { Nope__c v = null; v.foo(); } }
+    public static void l31() { Nope__c v, z; }
+    public static void l32() { Nope__c[] v = new Nope__c[]{}; Object o = v[0]; }
+    public static void l33() { Set<Nope__c> v; }
+    public static void l34() { new DxcC(new Nope__c()); }
+    public static void l35() { new DxhC().a(new Nope__c()); }
+    public static void l36() { new DxzC(new Nope__c()).ok('x'); }
+    public static Object q1() { return new Nope__c(); }
+    public static Nope__c q2() { return new Nope__c(); }
+}
+=== d2-absent DxbL
+public class DxbL {
+    public static void take(Object o) { }
+    public static void takeS(String s) { }
+    public static void l1() { acme.DxLocal v; }
+    public static void l2() { acme.DxLocal v = null; }
+    public static void l3() { acme.DxLocal v = new acme.DxLocal(); }
+    public static void l4() { Object v = new acme.DxLocal(); }
+    public static void l5() { List<acme.DxLocal> v = new List<acme.DxLocal>(); }
+    public static void l6() { Object v = (acme.DxLocal) null; }
+    public static void l7() { Object o = null; Boolean v = o instanceof acme.DxLocal; }
+    public static void l8() { Object v = acme.DxLocal.class; }
+    public static void l9() { for (acme.DxLocal v : new List<acme.DxLocal>()) { } }
+    public static void l10() { Object v = new Map<Id, acme.DxLocal>(); }
+    public static void l11() { acme.DxLocal v = new acme.DxLocal(); v.foo(); }
+    public static void l12() { acme.DxLocal v = new acme.DxLocal(); String s = v.Name; }
+    public static void l13() { acme.DxLocal v = new acme.DxLocal(Name='n'); insert v; }
+    public static void l14() { acme.DxLocal v; v = null; }
+    public static void l15() { take(new acme.DxLocal()); }
+    public static void l16() { takeS(new acme.DxLocal()); }
+    public static void l17() { acme.DxLocal v = null; take(v); takeS(v); }
+    public static void l18() { String s = new acme.DxLocal().foo(); }
+    public static void l19() { acme.DxLocal v = new acme.DxLocal(); v.Name = 'x'; }
+    public static void l20() { insert new acme.DxLocal(); }
+    public static void l21() { List<acme.DxLocal> v = null; insert v; v.add(null); Integer n = v.size(); }
+    public static void l22() { throw new acme.DxLocal(); }
+    public static void l23() { Database.insert(new acme.DxLocal()); }
+    public static void l24() { acme.DxLocal v = null; v.Name += 1; }
+    public static void l25() { acme.DxLocal v = null; v.a.b = 1; }
+    public static void l26() { acme.DxLocal v = null; Object o = v; String s = (String) v; }
+    public static void l27() { acme.DxLocal v = null; Object o = v.a.b; }
+    public static void l28() { acme.DxLocal v = null; update v; delete v; }
+    public static void l29() { acme.DxLocal v = null; acme.DxLocal z = v; z = v; }
+    public static void l30() { if (true) { acme.DxLocal v = null; v.foo(); } }
+    public static void l31() { acme.DxLocal v, z; }
+    public static void l32() { acme.DxLocal[] v = new acme.DxLocal[]{}; Object o = v[0]; }
+    public static void l33() { Set<acme.DxLocal> v; }
+    public static void l34() { new DxcL(new acme.DxLocal()); }
+    public static void l35() { new DxhL().a(new acme.DxLocal()); }
+    public static void l36() { new DxzL(new acme.DxLocal()).ok('x'); }
+    public static Object q1() { return new acme.DxLocal(); }
+    public static acme.DxLocal q2() { return new acme.DxLocal(); }
+}
+=== d2-absent DxbN
+public class DxbN {
+    public static void take(Object o) { }
+    public static void takeS(String s) { }
+    public static void l1() { acme__Nope__c v; }
+    public static void l2() { acme__Nope__c v = null; }
+    public static void l3() { acme__Nope__c v = new acme__Nope__c(); }
+    public static void l4() { Object v = new acme__Nope__c(); }
+    public static void l5() { List<acme__Nope__c> v = new List<acme__Nope__c>(); }
+    public static void l6() { Object v = (acme__Nope__c) null; }
+    public static void l7() { Object o = null; Boolean v = o instanceof acme__Nope__c; }
+    public static void l8() { Object v = acme__Nope__c.class; }
+    public static void l9() { for (acme__Nope__c v : new List<acme__Nope__c>()) { } }
+    public static void l10() { Object v = new Map<Id, acme__Nope__c>(); }
+    public static void l11() { acme__Nope__c v = new acme__Nope__c(); v.foo(); }
+    public static void l12() { acme__Nope__c v = new acme__Nope__c(); String s = v.Name; }
+    public static void l13() { acme__Nope__c v = new acme__Nope__c(Name='n'); insert v; }
+    public static void l14() { acme__Nope__c v; v = null; }
+    public static void l15() { take(new acme__Nope__c()); }
+    public static void l16() { takeS(new acme__Nope__c()); }
+    public static void l17() { acme__Nope__c v = null; take(v); takeS(v); }
+    public static void l18() { String s = new acme__Nope__c().foo(); }
+    public static void l19() { acme__Nope__c v = new acme__Nope__c(); v.Name = 'x'; }
+    public static void l20() { insert new acme__Nope__c(); }
+    public static void l21() { List<acme__Nope__c> v = null; insert v; v.add(null); Integer n = v.size(); }
+    public static void l22() { throw new acme__Nope__c(); }
+    public static void l23() { Database.insert(new acme__Nope__c()); }
+    public static void l24() { acme__Nope__c v = null; v.Name += 1; }
+    public static void l25() { acme__Nope__c v = null; v.a.b = 1; }
+    public static void l26() { acme__Nope__c v = null; Object o = v; String s = (String) v; }
+    public static void l27() { acme__Nope__c v = null; Object o = v.a.b; }
+    public static void l28() { acme__Nope__c v = null; update v; delete v; }
+    public static void l29() { acme__Nope__c v = null; acme__Nope__c z = v; z = v; }
+    public static void l30() { if (true) { acme__Nope__c v = null; v.foo(); } }
+    public static void l31() { acme__Nope__c v, z; }
+    public static void l32() { acme__Nope__c[] v = new acme__Nope__c[]{}; Object o = v[0]; }
+    public static void l33() { Set<acme__Nope__c> v; }
+    public static void l34() { new DxcN(new acme__Nope__c()); }
+    public static void l35() { new DxhN().a(new acme__Nope__c()); }
+    public static void l36() { new DxzN(new acme__Nope__c()).ok('x'); }
+    public static Object q1() { return new acme__Nope__c(); }
+    public static acme__Nope__c q2() { return new acme__Nope__c(); }
+}
+=== d2-absent DxbP
+public class DxbP {
+    public static void take(Object o) { }
+    public static void takeS(String s) { }
+    public static void l1() { ProductCatalog v; }
+    public static void l2() { ProductCatalog v = null; }
+    public static void l3() { ProductCatalog v = new ProductCatalog(); }
+    public static void l4() { Object v = new ProductCatalog(); }
+    public static void l5() { List<ProductCatalog> v = new List<ProductCatalog>(); }
+    public static void l6() { Object v = (ProductCatalog) null; }
+    public static void l7() { Object o = null; Boolean v = o instanceof ProductCatalog; }
+    public static void l8() { Object v = ProductCatalog.class; }
+    public static void l9() { for (ProductCatalog v : new List<ProductCatalog>()) { } }
+    public static void l10() { Object v = new Map<Id, ProductCatalog>(); }
+    public static void l11() { ProductCatalog v = new ProductCatalog(); v.foo(); }
+    public static void l12() { ProductCatalog v = new ProductCatalog(); String s = v.Name; }
+    public static void l13() { ProductCatalog v = new ProductCatalog(Name='n'); insert v; }
+    public static void l14() { ProductCatalog v; v = null; }
+    public static void l15() { take(new ProductCatalog()); }
+    public static void l16() { takeS(new ProductCatalog()); }
+    public static void l17() { ProductCatalog v = null; take(v); takeS(v); }
+    public static void l18() { String s = new ProductCatalog().foo(); }
+    public static void l19() { ProductCatalog v = new ProductCatalog(); v.Name = 'x'; }
+    public static void l20() { insert new ProductCatalog(); }
+    public static void l21() { List<ProductCatalog> v = null; insert v; v.add(null); Integer n = v.size(); }
+    public static void l22() { throw new ProductCatalog(); }
+    public static void l23() { Database.insert(new ProductCatalog()); }
+    public static void l24() { ProductCatalog v = null; v.Name += 1; }
+    public static void l25() { ProductCatalog v = null; v.a.b = 1; }
+    public static void l26() { ProductCatalog v = null; Object o = v; String s = (String) v; }
+    public static void l27() { ProductCatalog v = null; Object o = v.a.b; }
+    public static void l28() { ProductCatalog v = null; update v; delete v; }
+    public static void l29() { ProductCatalog v = null; ProductCatalog z = v; z = v; }
+    public static void l30() { if (true) { ProductCatalog v = null; v.foo(); } }
+    public static void l31() { ProductCatalog v, z; }
+    public static void l32() { ProductCatalog[] v = new ProductCatalog[]{}; Object o = v[0]; }
+    public static void l33() { Set<ProductCatalog> v; }
+    public static void l34() { new DxcP(new ProductCatalog()); }
+    public static void l35() { new DxhP().a(new ProductCatalog()); }
+    public static void l36() { new DxzP(new ProductCatalog()).ok('x'); }
+    public static Object q1() { return new ProductCatalog(); }
+    public static ProductCatalog q2() { return new ProductCatalog(); }
+}
+=== d2-absent DxbQ
+public class DxbQ {
+    public static void take(Object o) { }
+    public static void takeS(String s) { }
+    public static void l1() { acme.Nope v; }
+    public static void l2() { acme.Nope v = null; }
+    public static void l3() { acme.Nope v = new acme.Nope(); }
+    public static void l4() { Object v = new acme.Nope(); }
+    public static void l5() { List<acme.Nope> v = new List<acme.Nope>(); }
+    public static void l6() { Object v = (acme.Nope) null; }
+    public static void l7() { Object o = null; Boolean v = o instanceof acme.Nope; }
+    public static void l8() { Object v = acme.Nope.class; }
+    public static void l9() { for (acme.Nope v : new List<acme.Nope>()) { } }
+    public static void l10() { Object v = new Map<Id, acme.Nope>(); }
+    public static void l11() { acme.Nope v = new acme.Nope(); v.foo(); }
+    public static void l12() { acme.Nope v = new acme.Nope(); String s = v.Name; }
+    public static void l13() { acme.Nope v = new acme.Nope(Name='n'); insert v; }
+    public static void l14() { acme.Nope v; v = null; }
+    public static void l15() { take(new acme.Nope()); }
+    public static void l16() { takeS(new acme.Nope()); }
+    public static void l17() { acme.Nope v = null; take(v); takeS(v); }
+    public static void l18() { String s = new acme.Nope().foo(); }
+    public static void l19() { acme.Nope v = new acme.Nope(); v.Name = 'x'; }
+    public static void l20() { insert new acme.Nope(); }
+    public static void l21() { List<acme.Nope> v = null; insert v; v.add(null); Integer n = v.size(); }
+    public static void l22() { throw new acme.Nope(); }
+    public static void l23() { Database.insert(new acme.Nope()); }
+    public static void l24() { acme.Nope v = null; v.Name += 1; }
+    public static void l25() { acme.Nope v = null; v.a.b = 1; }
+    public static void l26() { acme.Nope v = null; Object o = v; String s = (String) v; }
+    public static void l27() { acme.Nope v = null; Object o = v.a.b; }
+    public static void l28() { acme.Nope v = null; update v; delete v; }
+    public static void l29() { acme.Nope v = null; acme.Nope z = v; z = v; }
+    public static void l30() { if (true) { acme.Nope v = null; v.foo(); } }
+    public static void l31() { acme.Nope v, z; }
+    public static void l32() { acme.Nope[] v = new acme.Nope[]{}; Object o = v[0]; }
+    public static void l33() { Set<acme.Nope> v; }
+    public static void l34() { new DxcQ(new acme.Nope()); }
+    public static void l35() { new DxhQ().a(new acme.Nope()); }
+    public static void l36() { new DxzQ(new acme.Nope()).ok('x'); }
+    public static Object q1() { return new acme.Nope(); }
+    public static acme.Nope q2() { return new acme.Nope(); }
+}
+=== d2-absent DxbU
+public class DxbU {
+    public static void take(Object o) { }
+    public static void takeS(String s) { }
+    public static void l1() { Nope v; }
+    public static void l2() { Nope v = null; }
+    public static void l3() { Nope v = new Nope(); }
+    public static void l4() { Object v = new Nope(); }
+    public static void l5() { List<Nope> v = new List<Nope>(); }
+    public static void l6() { Object v = (Nope) null; }
+    public static void l7() { Object o = null; Boolean v = o instanceof Nope; }
+    public static void l8() { Object v = Nope.class; }
+    public static void l9() { for (Nope v : new List<Nope>()) { } }
+    public static void l10() { Object v = new Map<Id, Nope>(); }
+    public static void l11() { Nope v = new Nope(); v.foo(); }
+    public static void l12() { Nope v = new Nope(); String s = v.Name; }
+    public static void l13() { Nope v = new Nope(Name='n'); insert v; }
+    public static void l14() { Nope v; v = null; }
+    public static void l15() { take(new Nope()); }
+    public static void l16() { takeS(new Nope()); }
+    public static void l17() { Nope v = null; take(v); takeS(v); }
+    public static void l18() { String s = new Nope().foo(); }
+    public static void l19() { Nope v = new Nope(); v.Name = 'x'; }
+    public static void l20() { insert new Nope(); }
+    public static void l21() { List<Nope> v = null; insert v; v.add(null); Integer n = v.size(); }
+    public static void l22() { throw new Nope(); }
+    public static void l23() { Database.insert(new Nope()); }
+    public static void l24() { Nope v = null; v.Name += 1; }
+    public static void l25() { Nope v = null; v.a.b = 1; }
+    public static void l26() { Nope v = null; Object o = v; String s = (String) v; }
+    public static void l27() { Nope v = null; Object o = v.a.b; }
+    public static void l28() { Nope v = null; update v; delete v; }
+    public static void l29() { Nope v = null; Nope z = v; z = v; }
+    public static void l30() { if (true) { Nope v = null; v.foo(); } }
+    public static void l31() { Nope v, z; }
+    public static void l32() { Nope[] v = new Nope[]{}; Object o = v[0]; }
+    public static void l33() { Set<Nope> v; }
+    public static void l34() { new DxcU(new Nope()); }
+    public static void l35() { new DxhU().a(new Nope()); }
+    public static void l36() { new DxzU(new Nope()).ok('x'); }
+    public static Object q1() { return new Nope(); }
+    public static Nope q2() { return new Nope(); }
+}
+=== d2-absent DxcC
+public class DxcC {
+    public DxcC(Nope__c x) { }
+    public void ok(String s) { }
+}
+=== d2-absent DxcL
+public class DxcL {
+    public DxcL(acme.DxLocal x) { }
+    public void ok(String s) { }
+}
+=== d2-absent DxcN
+public class DxcN {
+    public DxcN(acme__Nope__c x) { }
+    public void ok(String s) { }
+}
+=== d2-absent DxcP
+public class DxcP {
+    public DxcP(ProductCatalog x) { }
+    public void ok(String s) { }
+}
+=== d2-absent DxcQ
+public class DxcQ {
+    public DxcQ(acme.Nope x) { }
+    public void ok(String s) { }
+}
+=== d2-absent DxcU
+public class DxcU {
+    public DxcU(Nope x) { }
+    public void ok(String s) { }
+}
+=== d2-absent DxdC
+public class DxdC { public void f() { new DxhC().ok('x'); } }
+=== d2-absent DxdL
+public class DxdL { public void f() { new DxhL().ok('x'); } }
+=== d2-absent DxdN
+public class DxdN { public void f() { new DxhN().ok('x'); } }
+=== d2-absent DxdP
+public class DxdP { public void f() { new DxhP().ok('x'); } }
+=== d2-absent DxdQ
+public class DxdQ { public void f() { new DxhQ().ok('x'); } }
+=== d2-absent DxdU
+public class DxdU { public void f() { new DxhU().ok('x'); } }
+=== d2-absent DxeC
+public class DxeC extends Nope__c {
+    private Nope__c f;
+    public Integer n = 0;
+    public Nope__c r() { return null; }
+    public void a(Nope__c x) { }
+    public void b() { Nope__c v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxeL
+public class DxeL extends acme.DxLocal {
+    private acme.DxLocal f;
+    public Integer n = 0;
+    public acme.DxLocal r() { return null; }
+    public void a(acme.DxLocal x) { }
+    public void b() { acme.DxLocal v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxeN
+public class DxeN extends acme__Nope__c {
+    private acme__Nope__c f;
+    public Integer n = 0;
+    public acme__Nope__c r() { return null; }
+    public void a(acme__Nope__c x) { }
+    public void b() { acme__Nope__c v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxeP
+public class DxeP extends ProductCatalog {
+    private ProductCatalog f;
+    public Integer n = 0;
+    public ProductCatalog r() { return null; }
+    public void a(ProductCatalog x) { }
+    public void b() { ProductCatalog v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxeQ
+public class DxeQ extends acme.Nope {
+    private acme.Nope f;
+    public Integer n = 0;
+    public acme.Nope r() { return null; }
+    public void a(acme.Nope x) { }
+    public void b() { acme.Nope v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxeU
+public class DxeU extends Nope {
+    private Nope f;
+    public Integer n = 0;
+    public Nope r() { return null; }
+    public void a(Nope x) { }
+    public void b() { Nope v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxgC
+public class DxgC { public void f() { DxsC s = null; } }
+=== d2-absent DxgL
+public class DxgL { public void f() { DxsL s = null; } }
+=== d2-absent DxgN
+public class DxgN { public void f() { DxsN s = null; } }
+=== d2-absent DxgP
+public class DxgP { public void f() { DxsP s = null; } }
+=== d2-absent DxgQ
+public class DxgQ { public void f() { DxsQ s = null; } }
+=== d2-absent DxgU
+public class DxgU { public void f() { DxsU s = null; } }
+=== d2-absent DxhC
+public class DxhC {
+    public Nope__c f;
+    public static Nope__c sf;
+    public Nope__c p { get; set; }
+    public Nope__c r() { return null; }
+    public static Nope__c sr() { return null; }
+    public void a(Nope__c x) { }
+    public static void sa(Nope__c x) { }
+    public void ov(Nope__c x) { }
+    public void ov(String x) { }
+    public static String mix(Nope__c x, String s) { return s; }
+    public List<Nope__c> lr() { return null; }
+    public void ok(String s) { }
+    public void u1() { this.r(); }
+    public void u2() { Object o = this.r(); }
+    public void u3() { sr(); }
+    public void u4() { this.a(null); }
+    public void u5() { sa(null); }
+    public void u6() { this.ov('x'); }
+    public void u7() { this.ov(null); }
+    public void u8() { this.f = null; }
+    public void u9() { Object o = this.f; }
+    public void u10() { this.p = null; }
+    public void u11() { Object o = this.p; }
+    public void u12() { this.r().foo(); }
+    public void u13() { sr().foo(); }
+    public void u14() { mix(null, 'a'); }
+    public void u15() { Integer n = this.lr().size(); }
+    public void u16() { this.ok('x'); }
+    public void u17() { Object o = sf; }
+    public void u18() { this.f.foo(); }
+    public void u19() { Object o = this.f.bar; }
+    public void u20() { this.a('x'); }
+    public void u21() { this.zip(); }
+    public void u22() { Integer n = this.r(); }
+    public void u23() { for (Object o : this.lr()) { } }
+    public void u24() { String s = this.p.Name; }
+}
+=== d2-absent DxhL
+public class DxhL {
+    public acme.DxLocal f;
+    public static acme.DxLocal sf;
+    public acme.DxLocal p { get; set; }
+    public acme.DxLocal r() { return null; }
+    public static acme.DxLocal sr() { return null; }
+    public void a(acme.DxLocal x) { }
+    public static void sa(acme.DxLocal x) { }
+    public void ov(acme.DxLocal x) { }
+    public void ov(String x) { }
+    public static String mix(acme.DxLocal x, String s) { return s; }
+    public List<acme.DxLocal> lr() { return null; }
+    public void ok(String s) { }
+    public void u1() { this.r(); }
+    public void u2() { Object o = this.r(); }
+    public void u3() { sr(); }
+    public void u4() { this.a(null); }
+    public void u5() { sa(null); }
+    public void u6() { this.ov('x'); }
+    public void u7() { this.ov(null); }
+    public void u8() { this.f = null; }
+    public void u9() { Object o = this.f; }
+    public void u10() { this.p = null; }
+    public void u11() { Object o = this.p; }
+    public void u12() { this.r().foo(); }
+    public void u13() { sr().foo(); }
+    public void u14() { mix(null, 'a'); }
+    public void u15() { Integer n = this.lr().size(); }
+    public void u16() { this.ok('x'); }
+    public void u17() { Object o = sf; }
+    public void u18() { this.f.foo(); }
+    public void u19() { Object o = this.f.bar; }
+    public void u20() { this.a('x'); }
+    public void u21() { this.zip(); }
+    public void u22() { Integer n = this.r(); }
+    public void u23() { for (Object o : this.lr()) { } }
+    public void u24() { String s = this.p.Name; }
+}
+=== d2-absent DxhN
+public class DxhN {
+    public acme__Nope__c f;
+    public static acme__Nope__c sf;
+    public acme__Nope__c p { get; set; }
+    public acme__Nope__c r() { return null; }
+    public static acme__Nope__c sr() { return null; }
+    public void a(acme__Nope__c x) { }
+    public static void sa(acme__Nope__c x) { }
+    public void ov(acme__Nope__c x) { }
+    public void ov(String x) { }
+    public static String mix(acme__Nope__c x, String s) { return s; }
+    public List<acme__Nope__c> lr() { return null; }
+    public void ok(String s) { }
+    public void u1() { this.r(); }
+    public void u2() { Object o = this.r(); }
+    public void u3() { sr(); }
+    public void u4() { this.a(null); }
+    public void u5() { sa(null); }
+    public void u6() { this.ov('x'); }
+    public void u7() { this.ov(null); }
+    public void u8() { this.f = null; }
+    public void u9() { Object o = this.f; }
+    public void u10() { this.p = null; }
+    public void u11() { Object o = this.p; }
+    public void u12() { this.r().foo(); }
+    public void u13() { sr().foo(); }
+    public void u14() { mix(null, 'a'); }
+    public void u15() { Integer n = this.lr().size(); }
+    public void u16() { this.ok('x'); }
+    public void u17() { Object o = sf; }
+    public void u18() { this.f.foo(); }
+    public void u19() { Object o = this.f.bar; }
+    public void u20() { this.a('x'); }
+    public void u21() { this.zip(); }
+    public void u22() { Integer n = this.r(); }
+    public void u23() { for (Object o : this.lr()) { } }
+    public void u24() { String s = this.p.Name; }
+}
+=== d2-absent DxhP
+public class DxhP {
+    public ProductCatalog f;
+    public static ProductCatalog sf;
+    public ProductCatalog p { get; set; }
+    public ProductCatalog r() { return null; }
+    public static ProductCatalog sr() { return null; }
+    public void a(ProductCatalog x) { }
+    public static void sa(ProductCatalog x) { }
+    public void ov(ProductCatalog x) { }
+    public void ov(String x) { }
+    public static String mix(ProductCatalog x, String s) { return s; }
+    public List<ProductCatalog> lr() { return null; }
+    public void ok(String s) { }
+    public void u1() { this.r(); }
+    public void u2() { Object o = this.r(); }
+    public void u3() { sr(); }
+    public void u4() { this.a(null); }
+    public void u5() { sa(null); }
+    public void u6() { this.ov('x'); }
+    public void u7() { this.ov(null); }
+    public void u8() { this.f = null; }
+    public void u9() { Object o = this.f; }
+    public void u10() { this.p = null; }
+    public void u11() { Object o = this.p; }
+    public void u12() { this.r().foo(); }
+    public void u13() { sr().foo(); }
+    public void u14() { mix(null, 'a'); }
+    public void u15() { Integer n = this.lr().size(); }
+    public void u16() { this.ok('x'); }
+    public void u17() { Object o = sf; }
+    public void u18() { this.f.foo(); }
+    public void u19() { Object o = this.f.bar; }
+    public void u20() { this.a('x'); }
+    public void u21() { this.zip(); }
+    public void u22() { Integer n = this.r(); }
+    public void u23() { for (Object o : this.lr()) { } }
+    public void u24() { String s = this.p.Name; }
+}
+=== d2-absent DxhQ
+public class DxhQ {
+    public acme.Nope f;
+    public static acme.Nope sf;
+    public acme.Nope p { get; set; }
+    public acme.Nope r() { return null; }
+    public static acme.Nope sr() { return null; }
+    public void a(acme.Nope x) { }
+    public static void sa(acme.Nope x) { }
+    public void ov(acme.Nope x) { }
+    public void ov(String x) { }
+    public static String mix(acme.Nope x, String s) { return s; }
+    public List<acme.Nope> lr() { return null; }
+    public void ok(String s) { }
+    public void u1() { this.r(); }
+    public void u2() { Object o = this.r(); }
+    public void u3() { sr(); }
+    public void u4() { this.a(null); }
+    public void u5() { sa(null); }
+    public void u6() { this.ov('x'); }
+    public void u7() { this.ov(null); }
+    public void u8() { this.f = null; }
+    public void u9() { Object o = this.f; }
+    public void u10() { this.p = null; }
+    public void u11() { Object o = this.p; }
+    public void u12() { this.r().foo(); }
+    public void u13() { sr().foo(); }
+    public void u14() { mix(null, 'a'); }
+    public void u15() { Integer n = this.lr().size(); }
+    public void u16() { this.ok('x'); }
+    public void u17() { Object o = sf; }
+    public void u18() { this.f.foo(); }
+    public void u19() { Object o = this.f.bar; }
+    public void u20() { this.a('x'); }
+    public void u21() { this.zip(); }
+    public void u22() { Integer n = this.r(); }
+    public void u23() { for (Object o : this.lr()) { } }
+    public void u24() { String s = this.p.Name; }
+}
+=== d2-absent DxhU
+public class DxhU {
+    public Nope f;
+    public static Nope sf;
+    public Nope p { get; set; }
+    public Nope r() { return null; }
+    public static Nope sr() { return null; }
+    public void a(Nope x) { }
+    public static void sa(Nope x) { }
+    public void ov(Nope x) { }
+    public void ov(String x) { }
+    public static String mix(Nope x, String s) { return s; }
+    public List<Nope> lr() { return null; }
+    public void ok(String s) { }
+    public void u1() { this.r(); }
+    public void u2() { Object o = this.r(); }
+    public void u3() { sr(); }
+    public void u4() { this.a(null); }
+    public void u5() { sa(null); }
+    public void u6() { this.ov('x'); }
+    public void u7() { this.ov(null); }
+    public void u8() { this.f = null; }
+    public void u9() { Object o = this.f; }
+    public void u10() { this.p = null; }
+    public void u11() { Object o = this.p; }
+    public void u12() { this.r().foo(); }
+    public void u13() { sr().foo(); }
+    public void u14() { mix(null, 'a'); }
+    public void u15() { Integer n = this.lr().size(); }
+    public void u16() { this.ok('x'); }
+    public void u17() { Object o = sf; }
+    public void u18() { this.f.foo(); }
+    public void u19() { Object o = this.f.bar; }
+    public void u20() { this.a('x'); }
+    public void u21() { this.zip(); }
+    public void u22() { Integer n = this.r(); }
+    public void u23() { for (Object o : this.lr()) { } }
+    public void u24() { String s = this.p.Name; }
+}
+=== d2-absent DxiC
+public interface DxiC {
+    Nope__c r1();
+    void a1(Nope__c x);
+    List<Nope__c> r2(Nope__c y, String z);
+}
+=== d2-absent DxiL
+public interface DxiL {
+    acme.DxLocal r1();
+    void a1(acme.DxLocal x);
+    List<acme.DxLocal> r2(acme.DxLocal y, String z);
+}
+=== d2-absent DxiN
+public interface DxiN {
+    acme__Nope__c r1();
+    void a1(acme__Nope__c x);
+    List<acme__Nope__c> r2(acme__Nope__c y, String z);
+}
+=== d2-absent DxiP
+public interface DxiP {
+    ProductCatalog r1();
+    void a1(ProductCatalog x);
+    List<ProductCatalog> r2(ProductCatalog y, String z);
+}
+=== d2-absent DxiQ
+public interface DxiQ {
+    acme.Nope r1();
+    void a1(acme.Nope x);
+    List<acme.Nope> r2(acme.Nope y, String z);
+}
+=== d2-absent DxiU
+public interface DxiU {
+    Nope r1();
+    void a1(Nope x);
+    List<Nope> r2(Nope y, String z);
+}
+=== d2-absent DxjC
+public class DxjC implements DxiC {
+    public Nope__c r1() { return null; }
+    public void a1(Nope__c x) { }
+    public List<Nope__c> r2(Nope__c y, String z) { return null; }
+}
+=== d2-absent DxjL
+public class DxjL implements DxiL {
+    public acme.DxLocal r1() { return null; }
+    public void a1(acme.DxLocal x) { }
+    public List<acme.DxLocal> r2(acme.DxLocal y, String z) { return null; }
+}
+=== d2-absent DxjN
+public class DxjN implements DxiN {
+    public acme__Nope__c r1() { return null; }
+    public void a1(acme__Nope__c x) { }
+    public List<acme__Nope__c> r2(acme__Nope__c y, String z) { return null; }
+}
+=== d2-absent DxjP
+public class DxjP implements DxiP {
+    public ProductCatalog r1() { return null; }
+    public void a1(ProductCatalog x) { }
+    public List<ProductCatalog> r2(ProductCatalog y, String z) { return null; }
+}
+=== d2-absent DxjQ
+public class DxjQ implements DxiQ {
+    public acme.Nope r1() { return null; }
+    public void a1(acme.Nope x) { }
+    public List<acme.Nope> r2(acme.Nope y, String z) { return null; }
+}
+=== d2-absent DxjU
+public class DxjU implements DxiU {
+    public Nope r1() { return null; }
+    public void a1(Nope x) { }
+    public List<Nope> r2(Nope y, String z) { return null; }
+}
+=== d2-absent DxkC
+public class DxkC implements DxiC {
+}
+=== d2-absent DxkL
+public class DxkL implements DxiL {
+}
+=== d2-absent DxkN
+public class DxkN implements DxiN {
+}
+=== d2-absent DxkP
+public class DxkP implements DxiP {
+}
+=== d2-absent DxkQ
+public class DxkQ implements DxiQ {
+}
+=== d2-absent DxkU
+public class DxkU implements DxiU {
+}
+=== d2-absent DxmC
+public class DxmC implements DxOk, Nope__c, MissingC {
+    private Nope__c f;
+    public Integer n = 0;
+    public Nope__c r() { return null; }
+    public void a(Nope__c x) { }
+    public void b() { Nope__c v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxmL
+public class DxmL implements DxOk, acme.DxLocal, MissingL {
+    private acme.DxLocal f;
+    public Integer n = 0;
+    public acme.DxLocal r() { return null; }
+    public void a(acme.DxLocal x) { }
+    public void b() { acme.DxLocal v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxmN
+public class DxmN implements DxOk, acme__Nope__c, MissingN {
+    private acme__Nope__c f;
+    public Integer n = 0;
+    public acme__Nope__c r() { return null; }
+    public void a(acme__Nope__c x) { }
+    public void b() { acme__Nope__c v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxmP
+public class DxmP implements DxOk, ProductCatalog, MissingP {
+    private ProductCatalog f;
+    public Integer n = 0;
+    public ProductCatalog r() { return null; }
+    public void a(ProductCatalog x) { }
+    public void b() { ProductCatalog v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxmQ
+public class DxmQ implements DxOk, acme.Nope, MissingQ {
+    private acme.Nope f;
+    public Integer n = 0;
+    public acme.Nope r() { return null; }
+    public void a(acme.Nope x) { }
+    public void b() { acme.Nope v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxmU
+public class DxmU implements DxOk, Nope, MissingU {
+    private Nope f;
+    public Integer n = 0;
+    public Nope r() { return null; }
+    public void a(Nope x) { }
+    public void b() { Nope v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxnC
+public class DxnC {
+    private class In1 implements Nope__c {
+        public void a(Nope__c x) { }
+    }
+    public class In2 extends Nope__c { }
+    public interface In3 extends Nope__c { }
+    private Nope__c f;
+    public void a(Nope__c x) { }
+    public void u1() { new In1().a(null); }
+    public void u2() { In1 v = new In1(); v.a(new Nope__c()); }
+    public void u3() { In1 v = new In1(); v.zip(); }
+    public void u4() { new DxcC(new In1()); }
+    public void u5() { In1 v = null; new DxzC(v).ok('x'); }
+    public void u6() { Nope__c v = new In1(); }
+}
+=== d2-absent DxnL
+public class DxnL {
+    private class In1 implements acme.DxLocal {
+        public void a(acme.DxLocal x) { }
+    }
+    public class In2 extends acme.DxLocal { }
+    public interface In3 extends acme.DxLocal { }
+    private acme.DxLocal f;
+    public void a(acme.DxLocal x) { }
+    public void u1() { new In1().a(null); }
+    public void u2() { In1 v = new In1(); v.a(new acme.DxLocal()); }
+    public void u3() { In1 v = new In1(); v.zip(); }
+    public void u4() { new DxcL(new In1()); }
+    public void u5() { In1 v = null; new DxzL(v).ok('x'); }
+    public void u6() { acme.DxLocal v = new In1(); }
+}
+=== d2-absent DxnN
+public class DxnN {
+    private class In1 implements acme__Nope__c {
+        public void a(acme__Nope__c x) { }
+    }
+    public class In2 extends acme__Nope__c { }
+    public interface In3 extends acme__Nope__c { }
+    private acme__Nope__c f;
+    public void a(acme__Nope__c x) { }
+    public void u1() { new In1().a(null); }
+    public void u2() { In1 v = new In1(); v.a(new acme__Nope__c()); }
+    public void u3() { In1 v = new In1(); v.zip(); }
+    public void u4() { new DxcN(new In1()); }
+    public void u5() { In1 v = null; new DxzN(v).ok('x'); }
+    public void u6() { acme__Nope__c v = new In1(); }
+}
+=== d2-absent DxnP
+public class DxnP {
+    private class In1 implements ProductCatalog {
+        public void a(ProductCatalog x) { }
+    }
+    public class In2 extends ProductCatalog { }
+    public interface In3 extends ProductCatalog { }
+    private ProductCatalog f;
+    public void a(ProductCatalog x) { }
+    public void u1() { new In1().a(null); }
+    public void u2() { In1 v = new In1(); v.a(new ProductCatalog()); }
+    public void u3() { In1 v = new In1(); v.zip(); }
+    public void u4() { new DxcP(new In1()); }
+    public void u5() { In1 v = null; new DxzP(v).ok('x'); }
+    public void u6() { ProductCatalog v = new In1(); }
+}
+=== d2-absent DxnQ
+public class DxnQ {
+    private class In1 implements acme.Nope {
+        public void a(acme.Nope x) { }
+    }
+    public class In2 extends acme.Nope { }
+    public interface In3 extends acme.Nope { }
+    private acme.Nope f;
+    public void a(acme.Nope x) { }
+    public void u1() { new In1().a(null); }
+    public void u2() { In1 v = new In1(); v.a(new acme.Nope()); }
+    public void u3() { In1 v = new In1(); v.zip(); }
+    public void u4() { new DxcQ(new In1()); }
+    public void u5() { In1 v = null; new DxzQ(v).ok('x'); }
+    public void u6() { acme.Nope v = new In1(); }
+}
+=== d2-absent DxnU
+public class DxnU {
+    private class In1 implements Nope {
+        public void a(Nope x) { }
+    }
+    public class In2 extends Nope { }
+    public interface In3 extends Nope { }
+    private Nope f;
+    public void a(Nope x) { }
+    public void u1() { new In1().a(null); }
+    public void u2() { In1 v = new In1(); v.a(new Nope()); }
+    public void u3() { In1 v = new In1(); v.zip(); }
+    public void u4() { new DxcU(new In1()); }
+    public void u5() { In1 v = null; new DxzU(v).ok('x'); }
+    public void u6() { Nope v = new In1(); }
+}
+=== d2-absent DxsC
+public class DxsC implements Nope__c {
+    private Nope__c f;
+    public Integer n = 0;
+    public Nope__c r() { return null; }
+    public void a(Nope__c x) { }
+    public void b() { Nope__c v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxsL
+public class DxsL implements acme.DxLocal {
+    private acme.DxLocal f;
+    public Integer n = 0;
+    public acme.DxLocal r() { return null; }
+    public void a(acme.DxLocal x) { }
+    public void b() { acme.DxLocal v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxsN
+public class DxsN implements acme__Nope__c {
+    private acme__Nope__c f;
+    public Integer n = 0;
+    public acme__Nope__c r() { return null; }
+    public void a(acme__Nope__c x) { }
+    public void b() { acme__Nope__c v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxsP
+public class DxsP implements ProductCatalog {
+    private ProductCatalog f;
+    public Integer n = 0;
+    public ProductCatalog r() { return null; }
+    public void a(ProductCatalog x) { }
+    public void b() { ProductCatalog v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxsQ
+public class DxsQ implements acme.Nope {
+    private acme.Nope f;
+    public Integer n = 0;
+    public acme.Nope r() { return null; }
+    public void a(acme.Nope x) { }
+    public void b() { acme.Nope v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxsU
+public class DxsU implements Nope {
+    private Nope f;
+    public Integer n = 0;
+    public Nope r() { return null; }
+    public void a(Nope x) { }
+    public void b() { Nope v; }
+    public void c() { Integer i = 'x'; }
+    public void d() { missing(); }
+    public String nameOf() { return 'x'; }
+}
+=== d2-absent DxuC
+public class DxuC {
+    private DxhC h = new DxhC();
+    public void u1() { h.r(); }
+    public void u2() { Object o = h.r(); }
+    public void u3() { DxhC.sr(); }
+    public void u4() { h.a(null); }
+    public void u5() { DxhC.sa(null); }
+    public void u6() { h.ov('x'); }
+    public void u7() { h.ov(null); }
+    public void u8() { h.f = null; }
+    public void u9() { Object o = h.f; }
+    public void u10() { h.p = null; }
+    public void u11() { Object o = h.p; }
+    public void u12() { h.r().foo(); }
+    public void u13() { DxhC.sr().foo(); }
+    public void u14() { DxhC.mix(null, 'a'); }
+    public void u15() { Integer n = h.lr().size(); }
+    public void u16() { h.ok('x'); }
+    public void u17() { Object o = DxhC.sf; }
+    public void u18() { h.f.foo(); }
+    public void u19() { Object o = h.f.bar; }
+    public void u20() { h.a('x'); }
+    public void u21() { h.zip(); }
+    public void u22() { Integer n = h.r(); }
+    public void u23() { for (Object o : h.lr()) { } }
+    public void u24() { String s = h.p.Name; }
+    public void e1() { DxsC s = new DxsC(); s.r(); }
+    public void e2() { DxsC s = new DxsC(); s.a(null); }
+    public void e3() { DxsC s = new DxsC(); s.d(); Integer i = s.n; }
+    public void e4() { DxsC s = new DxsC(); s.zip(); }
+    public void e5() { DxOk s = new DxmC(); }
+    public void e6() { DxeC s = new DxeC(); s.d(); }
+    public void e7() { new DxcC(null); }
+    public void e8() { new DxcC(); }
+    public void e9() { new DxcC('x'); }
+    public void e10() { new DxcC(new DxsC()); }
+    public void e11() { DxiC s = new DxjC(); s.a1(null); }
+    public void e12() { DxiC s = null; s.r1(); }
+    public void e13() { new DxjC().a1(new Nope__c()); }
+    public void e14() { DxsC s = null; new DxzC(s).ok('x'); }
+    public void e15() { Nope__c v = new Nope__c(); new DxzC(v).ok2(v); }
+    public void e16() { new DxzC(new DxsC()).ok2(new Nope__c()); }
+    public void e17() { DxiC s = new DxsC(); }
+}
+=== d2-absent DxuL
+public class DxuL {
+    private DxhL h = new DxhL();
+    public void u1() { h.r(); }
+    public void u2() { Object o = h.r(); }
+    public void u3() { DxhL.sr(); }
+    public void u4() { h.a(null); }
+    public void u5() { DxhL.sa(null); }
+    public void u6() { h.ov('x'); }
+    public void u7() { h.ov(null); }
+    public void u8() { h.f = null; }
+    public void u9() { Object o = h.f; }
+    public void u10() { h.p = null; }
+    public void u11() { Object o = h.p; }
+    public void u12() { h.r().foo(); }
+    public void u13() { DxhL.sr().foo(); }
+    public void u14() { DxhL.mix(null, 'a'); }
+    public void u15() { Integer n = h.lr().size(); }
+    public void u16() { h.ok('x'); }
+    public void u17() { Object o = DxhL.sf; }
+    public void u18() { h.f.foo(); }
+    public void u19() { Object o = h.f.bar; }
+    public void u20() { h.a('x'); }
+    public void u21() { h.zip(); }
+    public void u22() { Integer n = h.r(); }
+    public void u23() { for (Object o : h.lr()) { } }
+    public void u24() { String s = h.p.Name; }
+    public void e1() { DxsL s = new DxsL(); s.r(); }
+    public void e2() { DxsL s = new DxsL(); s.a(null); }
+    public void e3() { DxsL s = new DxsL(); s.d(); Integer i = s.n; }
+    public void e4() { DxsL s = new DxsL(); s.zip(); }
+    public void e5() { DxOk s = new DxmL(); }
+    public void e6() { DxeL s = new DxeL(); s.d(); }
+    public void e7() { new DxcL(null); }
+    public void e8() { new DxcL(); }
+    public void e9() { new DxcL('x'); }
+    public void e10() { new DxcL(new DxsL()); }
+    public void e11() { DxiL s = new DxjL(); s.a1(null); }
+    public void e12() { DxiL s = null; s.r1(); }
+    public void e13() { new DxjL().a1(new acme.DxLocal()); }
+    public void e14() { DxsL s = null; new DxzL(s).ok('x'); }
+    public void e15() { acme.DxLocal v = new acme.DxLocal(); new DxzL(v).ok2(v); }
+    public void e16() { new DxzL(new DxsL()).ok2(new acme.DxLocal()); }
+    public void e17() { DxiL s = new DxsL(); }
+}
+=== d2-absent DxuN
+public class DxuN {
+    private DxhN h = new DxhN();
+    public void u1() { h.r(); }
+    public void u2() { Object o = h.r(); }
+    public void u3() { DxhN.sr(); }
+    public void u4() { h.a(null); }
+    public void u5() { DxhN.sa(null); }
+    public void u6() { h.ov('x'); }
+    public void u7() { h.ov(null); }
+    public void u8() { h.f = null; }
+    public void u9() { Object o = h.f; }
+    public void u10() { h.p = null; }
+    public void u11() { Object o = h.p; }
+    public void u12() { h.r().foo(); }
+    public void u13() { DxhN.sr().foo(); }
+    public void u14() { DxhN.mix(null, 'a'); }
+    public void u15() { Integer n = h.lr().size(); }
+    public void u16() { h.ok('x'); }
+    public void u17() { Object o = DxhN.sf; }
+    public void u18() { h.f.foo(); }
+    public void u19() { Object o = h.f.bar; }
+    public void u20() { h.a('x'); }
+    public void u21() { h.zip(); }
+    public void u22() { Integer n = h.r(); }
+    public void u23() { for (Object o : h.lr()) { } }
+    public void u24() { String s = h.p.Name; }
+    public void e1() { DxsN s = new DxsN(); s.r(); }
+    public void e2() { DxsN s = new DxsN(); s.a(null); }
+    public void e3() { DxsN s = new DxsN(); s.d(); Integer i = s.n; }
+    public void e4() { DxsN s = new DxsN(); s.zip(); }
+    public void e5() { DxOk s = new DxmN(); }
+    public void e6() { DxeN s = new DxeN(); s.d(); }
+    public void e7() { new DxcN(null); }
+    public void e8() { new DxcN(); }
+    public void e9() { new DxcN('x'); }
+    public void e10() { new DxcN(new DxsN()); }
+    public void e11() { DxiN s = new DxjN(); s.a1(null); }
+    public void e12() { DxiN s = null; s.r1(); }
+    public void e13() { new DxjN().a1(new acme__Nope__c()); }
+    public void e14() { DxsN s = null; new DxzN(s).ok('x'); }
+    public void e15() { acme__Nope__c v = new acme__Nope__c(); new DxzN(v).ok2(v); }
+    public void e16() { new DxzN(new DxsN()).ok2(new acme__Nope__c()); }
+    public void e17() { DxiN s = new DxsN(); }
+}
+=== d2-absent DxuP
+public class DxuP {
+    private DxhP h = new DxhP();
+    public void u1() { h.r(); }
+    public void u2() { Object o = h.r(); }
+    public void u3() { DxhP.sr(); }
+    public void u4() { h.a(null); }
+    public void u5() { DxhP.sa(null); }
+    public void u6() { h.ov('x'); }
+    public void u7() { h.ov(null); }
+    public void u8() { h.f = null; }
+    public void u9() { Object o = h.f; }
+    public void u10() { h.p = null; }
+    public void u11() { Object o = h.p; }
+    public void u12() { h.r().foo(); }
+    public void u13() { DxhP.sr().foo(); }
+    public void u14() { DxhP.mix(null, 'a'); }
+    public void u15() { Integer n = h.lr().size(); }
+    public void u16() { h.ok('x'); }
+    public void u17() { Object o = DxhP.sf; }
+    public void u18() { h.f.foo(); }
+    public void u19() { Object o = h.f.bar; }
+    public void u20() { h.a('x'); }
+    public void u21() { h.zip(); }
+    public void u22() { Integer n = h.r(); }
+    public void u23() { for (Object o : h.lr()) { } }
+    public void u24() { String s = h.p.Name; }
+    public void e1() { DxsP s = new DxsP(); s.r(); }
+    public void e2() { DxsP s = new DxsP(); s.a(null); }
+    public void e3() { DxsP s = new DxsP(); s.d(); Integer i = s.n; }
+    public void e4() { DxsP s = new DxsP(); s.zip(); }
+    public void e5() { DxOk s = new DxmP(); }
+    public void e6() { DxeP s = new DxeP(); s.d(); }
+    public void e7() { new DxcP(null); }
+    public void e8() { new DxcP(); }
+    public void e9() { new DxcP('x'); }
+    public void e10() { new DxcP(new DxsP()); }
+    public void e11() { DxiP s = new DxjP(); s.a1(null); }
+    public void e12() { DxiP s = null; s.r1(); }
+    public void e13() { new DxjP().a1(new ProductCatalog()); }
+    public void e14() { DxsP s = null; new DxzP(s).ok('x'); }
+    public void e15() { ProductCatalog v = new ProductCatalog(); new DxzP(v).ok2(v); }
+    public void e16() { new DxzP(new DxsP()).ok2(new ProductCatalog()); }
+    public void e17() { DxiP s = new DxsP(); }
+}
+=== d2-absent DxuQ
+public class DxuQ {
+    private DxhQ h = new DxhQ();
+    public void u1() { h.r(); }
+    public void u2() { Object o = h.r(); }
+    public void u3() { DxhQ.sr(); }
+    public void u4() { h.a(null); }
+    public void u5() { DxhQ.sa(null); }
+    public void u6() { h.ov('x'); }
+    public void u7() { h.ov(null); }
+    public void u8() { h.f = null; }
+    public void u9() { Object o = h.f; }
+    public void u10() { h.p = null; }
+    public void u11() { Object o = h.p; }
+    public void u12() { h.r().foo(); }
+    public void u13() { DxhQ.sr().foo(); }
+    public void u14() { DxhQ.mix(null, 'a'); }
+    public void u15() { Integer n = h.lr().size(); }
+    public void u16() { h.ok('x'); }
+    public void u17() { Object o = DxhQ.sf; }
+    public void u18() { h.f.foo(); }
+    public void u19() { Object o = h.f.bar; }
+    public void u20() { h.a('x'); }
+    public void u21() { h.zip(); }
+    public void u22() { Integer n = h.r(); }
+    public void u23() { for (Object o : h.lr()) { } }
+    public void u24() { String s = h.p.Name; }
+    public void e1() { DxsQ s = new DxsQ(); s.r(); }
+    public void e2() { DxsQ s = new DxsQ(); s.a(null); }
+    public void e3() { DxsQ s = new DxsQ(); s.d(); Integer i = s.n; }
+    public void e4() { DxsQ s = new DxsQ(); s.zip(); }
+    public void e5() { DxOk s = new DxmQ(); }
+    public void e6() { DxeQ s = new DxeQ(); s.d(); }
+    public void e7() { new DxcQ(null); }
+    public void e8() { new DxcQ(); }
+    public void e9() { new DxcQ('x'); }
+    public void e10() { new DxcQ(new DxsQ()); }
+    public void e11() { DxiQ s = new DxjQ(); s.a1(null); }
+    public void e12() { DxiQ s = null; s.r1(); }
+    public void e13() { new DxjQ().a1(new acme.Nope()); }
+    public void e14() { DxsQ s = null; new DxzQ(s).ok('x'); }
+    public void e15() { acme.Nope v = new acme.Nope(); new DxzQ(v).ok2(v); }
+    public void e16() { new DxzQ(new DxsQ()).ok2(new acme.Nope()); }
+    public void e17() { DxiQ s = new DxsQ(); }
+}
+=== d2-absent DxuU
+public class DxuU {
+    private DxhU h = new DxhU();
+    public void u1() { h.r(); }
+    public void u2() { Object o = h.r(); }
+    public void u3() { DxhU.sr(); }
+    public void u4() { h.a(null); }
+    public void u5() { DxhU.sa(null); }
+    public void u6() { h.ov('x'); }
+    public void u7() { h.ov(null); }
+    public void u8() { h.f = null; }
+    public void u9() { Object o = h.f; }
+    public void u10() { h.p = null; }
+    public void u11() { Object o = h.p; }
+    public void u12() { h.r().foo(); }
+    public void u13() { DxhU.sr().foo(); }
+    public void u14() { DxhU.mix(null, 'a'); }
+    public void u15() { Integer n = h.lr().size(); }
+    public void u16() { h.ok('x'); }
+    public void u17() { Object o = DxhU.sf; }
+    public void u18() { h.f.foo(); }
+    public void u19() { Object o = h.f.bar; }
+    public void u20() { h.a('x'); }
+    public void u21() { h.zip(); }
+    public void u22() { Integer n = h.r(); }
+    public void u23() { for (Object o : h.lr()) { } }
+    public void u24() { String s = h.p.Name; }
+    public void e1() { DxsU s = new DxsU(); s.r(); }
+    public void e2() { DxsU s = new DxsU(); s.a(null); }
+    public void e3() { DxsU s = new DxsU(); s.d(); Integer i = s.n; }
+    public void e4() { DxsU s = new DxsU(); s.zip(); }
+    public void e5() { DxOk s = new DxmU(); }
+    public void e6() { DxeU s = new DxeU(); s.d(); }
+    public void e7() { new DxcU(null); }
+    public void e8() { new DxcU(); }
+    public void e9() { new DxcU('x'); }
+    public void e10() { new DxcU(new DxsU()); }
+    public void e11() { DxiU s = new DxjU(); s.a1(null); }
+    public void e12() { DxiU s = null; s.r1(); }
+    public void e13() { new DxjU().a1(new Nope()); }
+    public void e14() { DxsU s = null; new DxzU(s).ok('x'); }
+    public void e15() { Nope v = new Nope(); new DxzU(v).ok2(v); }
+    public void e16() { new DxzU(new DxsU()).ok2(new Nope()); }
+    public void e17() { DxiU s = new DxsU(); }
+}
+=== d2-absent DxzC
+public class DxzC {
+    private Nope__c held;
+    public DxzC(Nope__c x) { held = x; }
+    private Nope__c exposed() { return held; }
+    public String ok(String s) { return exposed().echo(s); }
+    public Object ok2(Nope__c s) { return exposed().echo(s); }
+    public Object ok3() { return held.echo(1); }
+    public Object ok4() { return this.exposed(); }
+}
+=== d2-absent DxzL
+public class DxzL {
+    private acme.DxLocal held;
+    public DxzL(acme.DxLocal x) { held = x; }
+    private acme.DxLocal exposed() { return held; }
+    public String ok(String s) { return exposed().echo(s); }
+    public Object ok2(acme.DxLocal s) { return exposed().echo(s); }
+    public Object ok3() { return held.echo(1); }
+    public Object ok4() { return this.exposed(); }
+}
+=== d2-absent DxzN
+public class DxzN {
+    private acme__Nope__c held;
+    public DxzN(acme__Nope__c x) { held = x; }
+    private acme__Nope__c exposed() { return held; }
+    public String ok(String s) { return exposed().echo(s); }
+    public Object ok2(acme__Nope__c s) { return exposed().echo(s); }
+    public Object ok3() { return held.echo(1); }
+    public Object ok4() { return this.exposed(); }
+}
+=== d2-absent DxzP
+public class DxzP {
+    private ProductCatalog held;
+    public DxzP(ProductCatalog x) { held = x; }
+    private ProductCatalog exposed() { return held; }
+    public String ok(String s) { return exposed().echo(s); }
+    public Object ok2(ProductCatalog s) { return exposed().echo(s); }
+    public Object ok3() { return held.echo(1); }
+    public Object ok4() { return this.exposed(); }
+}
+=== d2-absent DxzQ
+public class DxzQ {
+    private acme.Nope held;
+    public DxzQ(acme.Nope x) { held = x; }
+    private acme.Nope exposed() { return held; }
+    public String ok(String s) { return exposed().echo(s); }
+    public Object ok2(acme.Nope s) { return exposed().echo(s); }
+    public Object ok3() { return held.echo(1); }
+    public Object ok4() { return this.exposed(); }
+}
+=== d2-absent DxzU
+public class DxzU {
+    private Nope held;
+    public DxzU(Nope x) { held = x; }
+    private Nope exposed() { return held; }
+    public String ok(String s) { return exposed().echo(s); }
+    public Object ok2(Nope s) { return exposed().echo(s); }
+    public Object ok3() { return held.echo(1); }
+    public Object ok4() { return this.exposed(); }
+}
+=== d2-absent dxmiscase
+public class DxMisCase { public String marker; }
+=== d2-uses DyFace
+public interface DyFace { void f(); }
+=== d2-uses DyOk
+public class DyOk { public String s; public void one(String a) { } public void two(String a, Object b) { } public class In { public String t; } }
+=== d2-uses DybC
+public class DybC {
+    private Nope__c f;
+    private static List<Nope__c> sl;
+    public static void l1() { Nope__c v = null; Object o = null; o = v; }
+    public static void l2() { Nope__c v = null; v = 'x'; }
+    public static void l3() { Nope__c v = null; String s = v; }
+    public static void l4() { Nope__c v = null; Object o; o = v; o = v; }
+    public static void l5() { Nope__c v = null; String s = '' + v; }
+    public static void l6() { Nope__c v = null; String s = 'a' + v + 'b'; }
+    public static void l7() { Nope__c v = null; Boolean b = v == null; }
+    public static void l8() { Nope__c v = null; Boolean b = v != null; }
+    public static void l9() { Nope__c v = null; Boolean b = v == v; }
+    public static void l10() { Nope__c v = null; Boolean b = v == 'x'; }
+    public static void l11() { Nope__c v = null; if (v == null) { } }
+    public static void l12() { Nope__c v = null; if (v) { } }
+    public static void l13() { Nope__c v = null; while (v.ok) { } }
+    public static void l14() { Nope__c v = null; Object o = true ? v : null; }
+    public static void l15() { Nope__c v = null; Object o = true ? v : 'x'; }
+    public static void l16() { Nope__c v = null; Nope__c z = true ? v : null; }
+    public static void l17() { Nope__c v = null; Object o = v ?? null; }
+    public static void l18() { Nope__c v = null; Object o = v?.foo; }
+    public static void l19() { Nope__c v = null; v?.foo(); }
+    public static void l20() { Nope__c v = null; Object o = v?.foo(); }
+    public static void l21() { Nope__c v = null; throw v; }
+    public static void l22() { Nope__c v = null; Boolean b = v instanceof Nope__c; }
+    public static void l23() { Nope__c v = null; Boolean b = v instanceof String; }
+    public static void l24() { Nope__c v = null; Object o = (Nope__c) v; }
+    public static void l25() { Nope__c v = null; Object o = (Object) v; }
+    public static void l26() { Nope__c v = null; System.debug(v); }
+    public static void l27() { Nope__c v = null; String s = String.valueOf(v); }
+    public static void l28() { Nope__c v = null; String s = JSON.serialize(v); }
+    public static void l29() { Nope__c v = null; Database.insert(v); }
+    public static void l30() { Nope__c v = null; upsert v; }
+    public static void l31() { Nope__c v = null; upsert v Id; }
+    public static void l32() { Nope__c v = null; merge v v; }
+    public static void l33() { Nope__c v = null; undelete v; }
+    public static void l34() { Nope__c v = null; List<Object> z = new List<Object>{ v }; }
+    public static void l35() { Nope__c v = null; List<Object> z = new List<Object>(); z.add(v); }
+    public static void l36() { Nope__c v = null; Map<String, Object> z = new Map<String, Object>{ 'a' => v }; }
+    public static void l37() { Nope__c v = null; Object o = new List<String>{ v }; }
+    public static void l38() { Nope__c v = null; Object o = new List<Nope__c>{ v }; }
+    public static void l39() { Nope__c v = null; v.foo(new Missing()); }
+    public static void l40() { Nope__c v = null; v.foo(missing()); }
+    public static void l41() { Nope__c v = null; v.a.b.c(); }
+    public static void l42() { Nope__c v = null; v.a.b(); }
+    public static void l43() { Nope__c v = null; Object o = v.a.b.c; }
+    public static void l44() { Nope__c v = null; v.a.b += 1; }
+    public static void l45() { Nope__c v = null; v.n++; }
+    public static void l46() { Nope__c v = null; v++; }
+    public static void l47() { Nope__c v = null; Integer i = -v; }
+    public static void l48() { Nope__c v = null; Boolean b = !v; }
+    public static void l49() { Nope__c v = null; switch on v { when null { } } }
+    public static void l50() { Object o = null; switch on o { when Nope__c n { n.foo(); } when else { } } }
+    public static void l51() { try { } catch (Nope__c e) { e.getMessage(); } }
+    public static void l52() { try { } catch (Nope__c e) { } }
+    public static void l53() { Nope__c v = null; v.getClass().getName(); }
+    public static void l54() { Nope__c v = null; Object o = v.class; }
+    public static void l55() { List<Nope__c> v = null; Object o = v; }
+    public static void l56() { List<Nope__c> v = null; v[0].foo(); }
+    public static void l57() { List<Nope__c> v = null; Object o = v[0].foo; }
+    public static void l58() { List<Nope__c> v = null; v[0].foo = 1; }
+    public static void l59() { List<Nope__c> v = null; v[0] = null; }
+    public static void l60() { List<Nope__c> v = null; v[0] = 'x'; }
+    public static void l61() { List<Nope__c> v = null; for (Object o : v) { } }
+    public static void l62() { List<Nope__c> v = null; for (Nope__c o : v) { o.foo(); } }
+    public static void l63() { List<Nope__c> v = null; for (String o : v) { } }
+    public static void l64() { List<Nope__c> v = null; v.size(); }
+    public static void l65() { List<Nope__c> v = null; v.get(0).foo(); }
+    public static void l66() { List<Nope__c> v = null; Object o = v.isEmpty(); }
+    public static void l67() { List<Nope__c> v = null; List<Nope__c> z = v; }
+    public static void l68() { List<Nope__c> v = null; List<Object> z = v; }
+    public static void l69() { List<Nope__c> v = null; List<SObject> z = v; }
+    public static void l70() { List<Nope__c> v = null; Database.insert(v); }
+    public static void l71() { List<Nope__c> v = null; v = new List<String>(); }
+    public static void l72() { Map<Id, Nope__c> v = null; Object o = v.get(null); }
+    public static void l73() { Map<Id, Nope__c> v = null; for (Id i : v.keySet()) { } }
+    public static void l74() { Map<Nope__c, Id> v = null; v.put(null, null); }
+    public static void l75() { Set<Nope__c> v = null; v.contains(null); }
+    public static void l76() { new Nope__c().foo = 1; }
+    public static void l77() { Object o = new Nope__c().foo; }
+    public static void l78() { new Nope__c(missing()); }
+    public static void l79() { new Nope__c(Name = missing()); }
+    public static void l80() { Object o = new List<Nope__c>{ new Nope__c(), new Nope__c() }; }
+    public static void l81() { Object o = new Nope__c[2]; }
+    public static void l82() { Object o = new Map<Id, Nope__c>{ null => new Nope__c() }; }
+    public static void l83() { new DyOk().one(new Nope__c().foo()); }
+    public static void l84() { new DyOk().two(missing(), new Nope__c()); }
+    public static void l85() { missing(new Nope__c()); }
+    public static void l86() { new DyOk().zip(new Nope__c()); }
+    public static void l87() { Nope__c v = null; missing(v); }
+    public static void l88() { Nope__c v = null; new DyOk().zip(v); }
+    public static void l89() { Nope__c v = null; new DyOk().one(v); }
+    public static void l90() { Nope__c v = null; new DyOk(v); }
+    public static void l91() { Nope__c v = null; new DyOk().s = v; }
+    public static void l92() { Nope__c v = null; DyOk z = v; }
+    public static void l93() { Nope__c v = null; v.one('a'); v.three = 1; }
+    public static void l94() { Nope__c.foo(); }
+    public static void l95() { Object o = Nope__c.FOO; }
+    public static void l96() { Nope__c.FOO = 1; }
+    public static void l97() { Object o = Nope__c.a.b; }
+    public static void l98() { Object o = (Nope__c) missing(); }
+    public static void l99() { Object o = (List<Nope__c>) null; }
+    public static void l100() { String s = (Nope__c) null; }
+    public static void l101() { Object o = ((Nope__c) null).foo(); }
+    public static void l102() { Object o = missing() instanceof Nope__c; }
+    public static void l103() { Object o = List<Nope__c>.class; }
+    public static void l104() { Nope__c v = missing(); }
+    public static void l105() { Nope__c v = 'x'; }
+    public static void l106() { Nope__c v = null; Nope__c v = null; }
+    public static void l107() { final Nope__c v = null; v = null; }
+    public static void l108() { { Nope__c v = null; } v.foo(); }
+    public static void l109() { for (Integer i = 0; i < 1; i++) { Nope__c v = null; Object o = v.foo; } }
+    public static void l110() { Object o = [SELECT Id FROM Nope__c]; }
+    public static void l111() { for (Nope__c v : [SELECT Id FROM Account]) { v.foo(); } }
+    public static void l112() { Nope__c v = [SELECT Id FROM Account]; }
+    public static void l113() { System.runAs(v) { } }
+    public static Object q1(Nope__c v) { return v; }
+    public static String q2(Nope__c v) { return v; }
+    public static Nope__c q3() { Nope__c v = null; return v; }
+    public static Nope__c q4() { return 'x'; }
+    public static List<Object> q5() { List<Nope__c> v = null; return v; }
+    public static void q6() { Nope__c v = null; return v; }
+    public void g1() { f = 'x'; }
+    public void g2() { this.f = f; }
+    public void g3() { f.foo(); }
+    public void g4() { f.a += 1; }
+    public static void g5() { sl.add(null); }
+    public static void g6() { sl = new List<String>(); }
+    public void g7() { Nope__c f = null; this.f.foo(); f.foo(); }
+    public static void g8() { f.foo(); }
+    public Object w1 { get { Nope__c v = null; return v; } set; }
+    public Nope__c w2 { get; }
+    public Nope__c w3 { get { return null; } }
+    public Nope__c w4 { set; get; }
+    public Nope__c w5 { get { return w5; } set { w5 = value; value.foo(); } }
+    public static Nope__c w6 { get; private set; }
+    public Nope__c w7 { set { } }
+    private Object i1 = new Nope__c();
+    private Nope__c i2 = new Nope__c();
+    private Nope__c i3 = 'x';
+    private Object i4 = f;
+    static { sl.size(); }
+    static { Nope__c v = null; v.foo(); }
+    { f.foo(); }
+    public void h1(Nope__c v) { v.foo(); }
+    public void h2(Nope__c v) { Object o = v; }
+    public void h3(List<Nope__c> v) { v.size(); }
+}
+=== d2-uses DybN
+public class DybN {
+    private acme__Nope__c f;
+    private static List<acme__Nope__c> sl;
+    public static void l1() { acme__Nope__c v = null; Object o = null; o = v; }
+    public static void l2() { acme__Nope__c v = null; v = 'x'; }
+    public static void l3() { acme__Nope__c v = null; String s = v; }
+    public static void l4() { acme__Nope__c v = null; Object o; o = v; o = v; }
+    public static void l5() { acme__Nope__c v = null; String s = '' + v; }
+    public static void l6() { acme__Nope__c v = null; String s = 'a' + v + 'b'; }
+    public static void l7() { acme__Nope__c v = null; Boolean b = v == null; }
+    public static void l8() { acme__Nope__c v = null; Boolean b = v != null; }
+    public static void l9() { acme__Nope__c v = null; Boolean b = v == v; }
+    public static void l10() { acme__Nope__c v = null; Boolean b = v == 'x'; }
+    public static void l11() { acme__Nope__c v = null; if (v == null) { } }
+    public static void l12() { acme__Nope__c v = null; if (v) { } }
+    public static void l13() { acme__Nope__c v = null; while (v.ok) { } }
+    public static void l14() { acme__Nope__c v = null; Object o = true ? v : null; }
+    public static void l15() { acme__Nope__c v = null; Object o = true ? v : 'x'; }
+    public static void l16() { acme__Nope__c v = null; acme__Nope__c z = true ? v : null; }
+    public static void l17() { acme__Nope__c v = null; Object o = v ?? null; }
+    public static void l18() { acme__Nope__c v = null; Object o = v?.foo; }
+    public static void l19() { acme__Nope__c v = null; v?.foo(); }
+    public static void l20() { acme__Nope__c v = null; Object o = v?.foo(); }
+    public static void l21() { acme__Nope__c v = null; throw v; }
+    public static void l22() { acme__Nope__c v = null; Boolean b = v instanceof acme__Nope__c; }
+    public static void l23() { acme__Nope__c v = null; Boolean b = v instanceof String; }
+    public static void l24() { acme__Nope__c v = null; Object o = (acme__Nope__c) v; }
+    public static void l25() { acme__Nope__c v = null; Object o = (Object) v; }
+    public static void l26() { acme__Nope__c v = null; System.debug(v); }
+    public static void l27() { acme__Nope__c v = null; String s = String.valueOf(v); }
+    public static void l28() { acme__Nope__c v = null; String s = JSON.serialize(v); }
+    public static void l29() { acme__Nope__c v = null; Database.insert(v); }
+    public static void l30() { acme__Nope__c v = null; upsert v; }
+    public static void l31() { acme__Nope__c v = null; upsert v Id; }
+    public static void l32() { acme__Nope__c v = null; merge v v; }
+    public static void l33() { acme__Nope__c v = null; undelete v; }
+    public static void l34() { acme__Nope__c v = null; List<Object> z = new List<Object>{ v }; }
+    public static void l35() { acme__Nope__c v = null; List<Object> z = new List<Object>(); z.add(v); }
+    public static void l36() { acme__Nope__c v = null; Map<String, Object> z = new Map<String, Object>{ 'a' => v }; }
+    public static void l37() { acme__Nope__c v = null; Object o = new List<String>{ v }; }
+    public static void l38() { acme__Nope__c v = null; Object o = new List<acme__Nope__c>{ v }; }
+    public static void l39() { acme__Nope__c v = null; v.foo(new Missing()); }
+    public static void l40() { acme__Nope__c v = null; v.foo(missing()); }
+    public static void l41() { acme__Nope__c v = null; v.a.b.c(); }
+    public static void l42() { acme__Nope__c v = null; v.a.b(); }
+    public static void l43() { acme__Nope__c v = null; Object o = v.a.b.c; }
+    public static void l44() { acme__Nope__c v = null; v.a.b += 1; }
+    public static void l45() { acme__Nope__c v = null; v.n++; }
+    public static void l46() { acme__Nope__c v = null; v++; }
+    public static void l47() { acme__Nope__c v = null; Integer i = -v; }
+    public static void l48() { acme__Nope__c v = null; Boolean b = !v; }
+    public static void l49() { acme__Nope__c v = null; switch on v { when null { } } }
+    public static void l50() { Object o = null; switch on o { when acme__Nope__c n { n.foo(); } when else { } } }
+    public static void l51() { try { } catch (acme__Nope__c e) { e.getMessage(); } }
+    public static void l52() { try { } catch (acme__Nope__c e) { } }
+    public static void l53() { acme__Nope__c v = null; v.getClass().getName(); }
+    public static void l54() { acme__Nope__c v = null; Object o = v.class; }
+    public static void l55() { List<acme__Nope__c> v = null; Object o = v; }
+    public static void l56() { List<acme__Nope__c> v = null; v[0].foo(); }
+    public static void l57() { List<acme__Nope__c> v = null; Object o = v[0].foo; }
+    public static void l58() { List<acme__Nope__c> v = null; v[0].foo = 1; }
+    public static void l59() { List<acme__Nope__c> v = null; v[0] = null; }
+    public static void l60() { List<acme__Nope__c> v = null; v[0] = 'x'; }
+    public static void l61() { List<acme__Nope__c> v = null; for (Object o : v) { } }
+    public static void l62() { List<acme__Nope__c> v = null; for (acme__Nope__c o : v) { o.foo(); } }
+    public static void l63() { List<acme__Nope__c> v = null; for (String o : v) { } }
+    public static void l64() { List<acme__Nope__c> v = null; v.size(); }
+    public static void l65() { List<acme__Nope__c> v = null; v.get(0).foo(); }
+    public static void l66() { List<acme__Nope__c> v = null; Object o = v.isEmpty(); }
+    public static void l67() { List<acme__Nope__c> v = null; List<acme__Nope__c> z = v; }
+    public static void l68() { List<acme__Nope__c> v = null; List<Object> z = v; }
+    public static void l69() { List<acme__Nope__c> v = null; List<SObject> z = v; }
+    public static void l70() { List<acme__Nope__c> v = null; Database.insert(v); }
+    public static void l71() { List<acme__Nope__c> v = null; v = new List<String>(); }
+    public static void l72() { Map<Id, acme__Nope__c> v = null; Object o = v.get(null); }
+    public static void l73() { Map<Id, acme__Nope__c> v = null; for (Id i : v.keySet()) { } }
+    public static void l74() { Map<acme__Nope__c, Id> v = null; v.put(null, null); }
+    public static void l75() { Set<acme__Nope__c> v = null; v.contains(null); }
+    public static void l76() { new acme__Nope__c().foo = 1; }
+    public static void l77() { Object o = new acme__Nope__c().foo; }
+    public static void l78() { new acme__Nope__c(missing()); }
+    public static void l79() { new acme__Nope__c(Name = missing()); }
+    public static void l80() { Object o = new List<acme__Nope__c>{ new acme__Nope__c(), new acme__Nope__c() }; }
+    public static void l81() { Object o = new acme__Nope__c[2]; }
+    public static void l82() { Object o = new Map<Id, acme__Nope__c>{ null => new acme__Nope__c() }; }
+    public static void l83() { new DyOk().one(new acme__Nope__c().foo()); }
+    public static void l84() { new DyOk().two(missing(), new acme__Nope__c()); }
+    public static void l85() { missing(new acme__Nope__c()); }
+    public static void l86() { new DyOk().zip(new acme__Nope__c()); }
+    public static void l87() { acme__Nope__c v = null; missing(v); }
+    public static void l88() { acme__Nope__c v = null; new DyOk().zip(v); }
+    public static void l89() { acme__Nope__c v = null; new DyOk().one(v); }
+    public static void l90() { acme__Nope__c v = null; new DyOk(v); }
+    public static void l91() { acme__Nope__c v = null; new DyOk().s = v; }
+    public static void l92() { acme__Nope__c v = null; DyOk z = v; }
+    public static void l93() { acme__Nope__c v = null; v.one('a'); v.three = 1; }
+    public static void l94() { acme__Nope__c.foo(); }
+    public static void l95() { Object o = acme__Nope__c.FOO; }
+    public static void l96() { acme__Nope__c.FOO = 1; }
+    public static void l97() { Object o = acme__Nope__c.a.b; }
+    public static void l98() { Object o = (acme__Nope__c) missing(); }
+    public static void l99() { Object o = (List<acme__Nope__c>) null; }
+    public static void l100() { String s = (acme__Nope__c) null; }
+    public static void l101() { Object o = ((acme__Nope__c) null).foo(); }
+    public static void l102() { Object o = missing() instanceof acme__Nope__c; }
+    public static void l103() { Object o = List<acme__Nope__c>.class; }
+    public static void l104() { acme__Nope__c v = missing(); }
+    public static void l105() { acme__Nope__c v = 'x'; }
+    public static void l106() { acme__Nope__c v = null; acme__Nope__c v = null; }
+    public static void l107() { final acme__Nope__c v = null; v = null; }
+    public static void l108() { { acme__Nope__c v = null; } v.foo(); }
+    public static void l109() { for (Integer i = 0; i < 1; i++) { acme__Nope__c v = null; Object o = v.foo; } }
+    public static void l110() { Object o = [SELECT Id FROM acme__Nope__c]; }
+    public static void l111() { for (acme__Nope__c v : [SELECT Id FROM Account]) { v.foo(); } }
+    public static void l112() { acme__Nope__c v = [SELECT Id FROM Account]; }
+    public static void l113() { System.runAs(v) { } }
+    public static Object q1(acme__Nope__c v) { return v; }
+    public static String q2(acme__Nope__c v) { return v; }
+    public static acme__Nope__c q3() { acme__Nope__c v = null; return v; }
+    public static acme__Nope__c q4() { return 'x'; }
+    public static List<Object> q5() { List<acme__Nope__c> v = null; return v; }
+    public static void q6() { acme__Nope__c v = null; return v; }
+    public void g1() { f = 'x'; }
+    public void g2() { this.f = f; }
+    public void g3() { f.foo(); }
+    public void g4() { f.a += 1; }
+    public static void g5() { sl.add(null); }
+    public static void g6() { sl = new List<String>(); }
+    public void g7() { acme__Nope__c f = null; this.f.foo(); f.foo(); }
+    public static void g8() { f.foo(); }
+    public Object w1 { get { acme__Nope__c v = null; return v; } set; }
+    public acme__Nope__c w2 { get; }
+    public acme__Nope__c w3 { get { return null; } }
+    public acme__Nope__c w4 { set; get; }
+    public acme__Nope__c w5 { get { return w5; } set { w5 = value; value.foo(); } }
+    public static acme__Nope__c w6 { get; private set; }
+    public acme__Nope__c w7 { set { } }
+    private Object i1 = new acme__Nope__c();
+    private acme__Nope__c i2 = new acme__Nope__c();
+    private acme__Nope__c i3 = 'x';
+    private Object i4 = f;
+    static { sl.size(); }
+    static { acme__Nope__c v = null; v.foo(); }
+    { f.foo(); }
+    public void h1(acme__Nope__c v) { v.foo(); }
+    public void h2(acme__Nope__c v) { Object o = v; }
+    public void h3(List<acme__Nope__c> v) { v.size(); }
+}
+=== d2-uses DybQ
+public class DybQ {
+    private acme.Nope f;
+    private static List<acme.Nope> sl;
+    public static void l1() { acme.Nope v = null; Object o = null; o = v; }
+    public static void l2() { acme.Nope v = null; v = 'x'; }
+    public static void l3() { acme.Nope v = null; String s = v; }
+    public static void l4() { acme.Nope v = null; Object o; o = v; o = v; }
+    public static void l5() { acme.Nope v = null; String s = '' + v; }
+    public static void l6() { acme.Nope v = null; String s = 'a' + v + 'b'; }
+    public static void l7() { acme.Nope v = null; Boolean b = v == null; }
+    public static void l8() { acme.Nope v = null; Boolean b = v != null; }
+    public static void l9() { acme.Nope v = null; Boolean b = v == v; }
+    public static void l10() { acme.Nope v = null; Boolean b = v == 'x'; }
+    public static void l11() { acme.Nope v = null; if (v == null) { } }
+    public static void l12() { acme.Nope v = null; if (v) { } }
+    public static void l13() { acme.Nope v = null; while (v.ok) { } }
+    public static void l14() { acme.Nope v = null; Object o = true ? v : null; }
+    public static void l15() { acme.Nope v = null; Object o = true ? v : 'x'; }
+    public static void l16() { acme.Nope v = null; acme.Nope z = true ? v : null; }
+    public static void l17() { acme.Nope v = null; Object o = v ?? null; }
+    public static void l18() { acme.Nope v = null; Object o = v?.foo; }
+    public static void l19() { acme.Nope v = null; v?.foo(); }
+    public static void l20() { acme.Nope v = null; Object o = v?.foo(); }
+    public static void l21() { acme.Nope v = null; throw v; }
+    public static void l22() { acme.Nope v = null; Boolean b = v instanceof acme.Nope; }
+    public static void l23() { acme.Nope v = null; Boolean b = v instanceof String; }
+    public static void l24() { acme.Nope v = null; Object o = (acme.Nope) v; }
+    public static void l25() { acme.Nope v = null; Object o = (Object) v; }
+    public static void l26() { acme.Nope v = null; System.debug(v); }
+    public static void l27() { acme.Nope v = null; String s = String.valueOf(v); }
+    public static void l28() { acme.Nope v = null; String s = JSON.serialize(v); }
+    public static void l29() { acme.Nope v = null; Database.insert(v); }
+    public static void l30() { acme.Nope v = null; upsert v; }
+    public static void l31() { acme.Nope v = null; upsert v Id; }
+    public static void l32() { acme.Nope v = null; merge v v; }
+    public static void l33() { acme.Nope v = null; undelete v; }
+    public static void l34() { acme.Nope v = null; List<Object> z = new List<Object>{ v }; }
+    public static void l35() { acme.Nope v = null; List<Object> z = new List<Object>(); z.add(v); }
+    public static void l36() { acme.Nope v = null; Map<String, Object> z = new Map<String, Object>{ 'a' => v }; }
+    public static void l37() { acme.Nope v = null; Object o = new List<String>{ v }; }
+    public static void l38() { acme.Nope v = null; Object o = new List<acme.Nope>{ v }; }
+    public static void l39() { acme.Nope v = null; v.foo(new Missing()); }
+    public static void l40() { acme.Nope v = null; v.foo(missing()); }
+    public static void l41() { acme.Nope v = null; v.a.b.c(); }
+    public static void l42() { acme.Nope v = null; v.a.b(); }
+    public static void l43() { acme.Nope v = null; Object o = v.a.b.c; }
+    public static void l44() { acme.Nope v = null; v.a.b += 1; }
+    public static void l45() { acme.Nope v = null; v.n++; }
+    public static void l46() { acme.Nope v = null; v++; }
+    public static void l47() { acme.Nope v = null; Integer i = -v; }
+    public static void l48() { acme.Nope v = null; Boolean b = !v; }
+    public static void l49() { acme.Nope v = null; switch on v { when null { } } }
+    public static void l50() { Object o = null; switch on o { when acme.Nope n { n.foo(); } when else { } } }
+    public static void l51() { try { } catch (acme.Nope e) { e.getMessage(); } }
+    public static void l52() { try { } catch (acme.Nope e) { } }
+    public static void l53() { acme.Nope v = null; v.getClass().getName(); }
+    public static void l54() { acme.Nope v = null; Object o = v.class; }
+    public static void l55() { List<acme.Nope> v = null; Object o = v; }
+    public static void l56() { List<acme.Nope> v = null; v[0].foo(); }
+    public static void l57() { List<acme.Nope> v = null; Object o = v[0].foo; }
+    public static void l58() { List<acme.Nope> v = null; v[0].foo = 1; }
+    public static void l59() { List<acme.Nope> v = null; v[0] = null; }
+    public static void l60() { List<acme.Nope> v = null; v[0] = 'x'; }
+    public static void l61() { List<acme.Nope> v = null; for (Object o : v) { } }
+    public static void l62() { List<acme.Nope> v = null; for (acme.Nope o : v) { o.foo(); } }
+    public static void l63() { List<acme.Nope> v = null; for (String o : v) { } }
+    public static void l64() { List<acme.Nope> v = null; v.size(); }
+    public static void l65() { List<acme.Nope> v = null; v.get(0).foo(); }
+    public static void l66() { List<acme.Nope> v = null; Object o = v.isEmpty(); }
+    public static void l67() { List<acme.Nope> v = null; List<acme.Nope> z = v; }
+    public static void l68() { List<acme.Nope> v = null; List<Object> z = v; }
+    public static void l69() { List<acme.Nope> v = null; List<SObject> z = v; }
+    public static void l70() { List<acme.Nope> v = null; Database.insert(v); }
+    public static void l71() { List<acme.Nope> v = null; v = new List<String>(); }
+    public static void l72() { Map<Id, acme.Nope> v = null; Object o = v.get(null); }
+    public static void l73() { Map<Id, acme.Nope> v = null; for (Id i : v.keySet()) { } }
+    public static void l74() { Map<acme.Nope, Id> v = null; v.put(null, null); }
+    public static void l75() { Set<acme.Nope> v = null; v.contains(null); }
+    public static void l76() { new acme.Nope().foo = 1; }
+    public static void l77() { Object o = new acme.Nope().foo; }
+    public static void l78() { new acme.Nope(missing()); }
+    public static void l79() { new acme.Nope(Name = missing()); }
+    public static void l80() { Object o = new List<acme.Nope>{ new acme.Nope(), new acme.Nope() }; }
+    public static void l81() { Object o = new acme.Nope[2]; }
+    public static void l82() { Object o = new Map<Id, acme.Nope>{ null => new acme.Nope() }; }
+    public static void l83() { new DyOk().one(new acme.Nope().foo()); }
+    public static void l84() { new DyOk().two(missing(), new acme.Nope()); }
+    public static void l85() { missing(new acme.Nope()); }
+    public static void l86() { new DyOk().zip(new acme.Nope()); }
+    public static void l87() { acme.Nope v = null; missing(v); }
+    public static void l88() { acme.Nope v = null; new DyOk().zip(v); }
+    public static void l89() { acme.Nope v = null; new DyOk().one(v); }
+    public static void l90() { acme.Nope v = null; new DyOk(v); }
+    public static void l91() { acme.Nope v = null; new DyOk().s = v; }
+    public static void l92() { acme.Nope v = null; DyOk z = v; }
+    public static void l93() { acme.Nope v = null; v.one('a'); v.three = 1; }
+    public static void l94() { acme.Nope.foo(); }
+    public static void l95() { Object o = acme.Nope.FOO; }
+    public static void l96() { acme.Nope.FOO = 1; }
+    public static void l97() { Object o = acme.Nope.a.b; }
+    public static void l98() { Object o = (acme.Nope) missing(); }
+    public static void l99() { Object o = (List<acme.Nope>) null; }
+    public static void l100() { String s = (acme.Nope) null; }
+    public static void l101() { Object o = ((acme.Nope) null).foo(); }
+    public static void l102() { Object o = missing() instanceof acme.Nope; }
+    public static void l103() { Object o = List<acme.Nope>.class; }
+    public static void l104() { acme.Nope v = missing(); }
+    public static void l105() { acme.Nope v = 'x'; }
+    public static void l106() { acme.Nope v = null; acme.Nope v = null; }
+    public static void l107() { final acme.Nope v = null; v = null; }
+    public static void l108() { { acme.Nope v = null; } v.foo(); }
+    public static void l109() { for (Integer i = 0; i < 1; i++) { acme.Nope v = null; Object o = v.foo; } }
+    public static void l110() { Integer z; }
+    public static void l111() { for (acme.Nope v : [SELECT Id FROM Account]) { v.foo(); } }
+    public static void l112() { acme.Nope v = [SELECT Id FROM Account]; }
+    public static void l113() { System.runAs(v) { } }
+    public static Object q1(acme.Nope v) { return v; }
+    public static String q2(acme.Nope v) { return v; }
+    public static acme.Nope q3() { acme.Nope v = null; return v; }
+    public static acme.Nope q4() { return 'x'; }
+    public static List<Object> q5() { List<acme.Nope> v = null; return v; }
+    public static void q6() { acme.Nope v = null; return v; }
+    public void g1() { f = 'x'; }
+    public void g2() { this.f = f; }
+    public void g3() { f.foo(); }
+    public void g4() { f.a += 1; }
+    public static void g5() { sl.add(null); }
+    public static void g6() { sl = new List<String>(); }
+    public void g7() { acme.Nope f = null; this.f.foo(); f.foo(); }
+    public static void g8() { f.foo(); }
+    public Object w1 { get { acme.Nope v = null; return v; } set; }
+    public acme.Nope w2 { get; }
+    public acme.Nope w3 { get { return null; } }
+    public acme.Nope w4 { set; get; }
+    public acme.Nope w5 { get { return w5; } set { w5 = value; value.foo(); } }
+    public static acme.Nope w6 { get; private set; }
+    public acme.Nope w7 { set { } }
+    private Object i1 = new acme.Nope();
+    private acme.Nope i2 = new acme.Nope();
+    private acme.Nope i3 = 'x';
+    private Object i4 = f;
+    static { sl.size(); }
+    static { acme.Nope v = null; v.foo(); }
+    { f.foo(); }
+    public void h1(acme.Nope v) { v.foo(); }
+    public void h2(acme.Nope v) { Object o = v; }
+    public void h3(List<acme.Nope> v) { v.size(); }
+}
+=== d2-uses DybU
+public class DybU {
+    private Nope f;
+    private static List<Nope> sl;
+    public static void l1() { Nope v = null; Object o = null; o = v; }
+    public static void l2() { Nope v = null; v = 'x'; }
+    public static void l3() { Nope v = null; String s = v; }
+    public static void l4() { Nope v = null; Object o; o = v; o = v; }
+    public static void l5() { Nope v = null; String s = '' + v; }
+    public static void l6() { Nope v = null; String s = 'a' + v + 'b'; }
+    public static void l7() { Nope v = null; Boolean b = v == null; }
+    public static void l8() { Nope v = null; Boolean b = v != null; }
+    public static void l9() { Nope v = null; Boolean b = v == v; }
+    public static void l10() { Nope v = null; Boolean b = v == 'x'; }
+    public static void l11() { Nope v = null; if (v == null) { } }
+    public static void l12() { Nope v = null; if (v) { } }
+    public static void l13() { Nope v = null; while (v.ok) { } }
+    public static void l14() { Nope v = null; Object o = true ? v : null; }
+    public static void l15() { Nope v = null; Object o = true ? v : 'x'; }
+    public static void l16() { Nope v = null; Nope z = true ? v : null; }
+    public static void l17() { Nope v = null; Object o = v ?? null; }
+    public static void l18() { Nope v = null; Object o = v?.foo; }
+    public static void l19() { Nope v = null; v?.foo(); }
+    public static void l20() { Nope v = null; Object o = v?.foo(); }
+    public static void l21() { Nope v = null; throw v; }
+    public static void l22() { Nope v = null; Boolean b = v instanceof Nope; }
+    public static void l23() { Nope v = null; Boolean b = v instanceof String; }
+    public static void l24() { Nope v = null; Object o = (Nope) v; }
+    public static void l25() { Nope v = null; Object o = (Object) v; }
+    public static void l26() { Nope v = null; System.debug(v); }
+    public static void l27() { Nope v = null; String s = String.valueOf(v); }
+    public static void l28() { Nope v = null; String s = JSON.serialize(v); }
+    public static void l29() { Nope v = null; Database.insert(v); }
+    public static void l30() { Nope v = null; upsert v; }
+    public static void l31() { Nope v = null; upsert v Id; }
+    public static void l32() { Nope v = null; merge v v; }
+    public static void l33() { Nope v = null; undelete v; }
+    public static void l34() { Nope v = null; List<Object> z = new List<Object>{ v }; }
+    public static void l35() { Nope v = null; List<Object> z = new List<Object>(); z.add(v); }
+    public static void l36() { Nope v = null; Map<String, Object> z = new Map<String, Object>{ 'a' => v }; }
+    public static void l37() { Nope v = null; Object o = new List<String>{ v }; }
+    public static void l38() { Nope v = null; Object o = new List<Nope>{ v }; }
+    public static void l39() { Nope v = null; v.foo(new Missing()); }
+    public static void l40() { Nope v = null; v.foo(missing()); }
+    public static void l41() { Nope v = null; v.a.b.c(); }
+    public static void l42() { Nope v = null; v.a.b(); }
+    public static void l43() { Nope v = null; Object o = v.a.b.c; }
+    public static void l44() { Nope v = null; v.a.b += 1; }
+    public static void l45() { Nope v = null; v.n++; }
+    public static void l46() { Nope v = null; v++; }
+    public static void l47() { Nope v = null; Integer i = -v; }
+    public static void l48() { Nope v = null; Boolean b = !v; }
+    public static void l49() { Nope v = null; switch on v { when null { } } }
+    public static void l50() { Object o = null; switch on o { when Nope n { n.foo(); } when else { } } }
+    public static void l51() { try { } catch (Nope e) { e.getMessage(); } }
+    public static void l52() { try { } catch (Nope e) { } }
+    public static void l53() { Nope v = null; v.getClass().getName(); }
+    public static void l54() { Nope v = null; Object o = v.class; }
+    public static void l55() { List<Nope> v = null; Object o = v; }
+    public static void l56() { List<Nope> v = null; v[0].foo(); }
+    public static void l57() { List<Nope> v = null; Object o = v[0].foo; }
+    public static void l58() { List<Nope> v = null; v[0].foo = 1; }
+    public static void l59() { List<Nope> v = null; v[0] = null; }
+    public static void l60() { List<Nope> v = null; v[0] = 'x'; }
+    public static void l61() { List<Nope> v = null; for (Object o : v) { } }
+    public static void l62() { List<Nope> v = null; for (Nope o : v) { o.foo(); } }
+    public static void l63() { List<Nope> v = null; for (String o : v) { } }
+    public static void l64() { List<Nope> v = null; v.size(); }
+    public static void l65() { List<Nope> v = null; v.get(0).foo(); }
+    public static void l66() { List<Nope> v = null; Object o = v.isEmpty(); }
+    public static void l67() { List<Nope> v = null; List<Nope> z = v; }
+    public static void l68() { List<Nope> v = null; List<Object> z = v; }
+    public static void l69() { List<Nope> v = null; List<SObject> z = v; }
+    public static void l70() { List<Nope> v = null; Database.insert(v); }
+    public static void l71() { List<Nope> v = null; v = new List<String>(); }
+    public static void l72() { Map<Id, Nope> v = null; Object o = v.get(null); }
+    public static void l73() { Map<Id, Nope> v = null; for (Id i : v.keySet()) { } }
+    public static void l74() { Map<Nope, Id> v = null; v.put(null, null); }
+    public static void l75() { Set<Nope> v = null; v.contains(null); }
+    public static void l76() { new Nope().foo = 1; }
+    public static void l77() { Object o = new Nope().foo; }
+    public static void l78() { new Nope(missing()); }
+    public static void l79() { new Nope(Name = missing()); }
+    public static void l80() { Object o = new List<Nope>{ new Nope(), new Nope() }; }
+    public static void l81() { Object o = new Nope[2]; }
+    public static void l82() { Object o = new Map<Id, Nope>{ null => new Nope() }; }
+    public static void l83() { new DyOk().one(new Nope().foo()); }
+    public static void l84() { new DyOk().two(missing(), new Nope()); }
+    public static void l85() { missing(new Nope()); }
+    public static void l86() { new DyOk().zip(new Nope()); }
+    public static void l87() { Nope v = null; missing(v); }
+    public static void l88() { Nope v = null; new DyOk().zip(v); }
+    public static void l89() { Nope v = null; new DyOk().one(v); }
+    public static void l90() { Nope v = null; new DyOk(v); }
+    public static void l91() { Nope v = null; new DyOk().s = v; }
+    public static void l92() { Nope v = null; DyOk z = v; }
+    public static void l93() { Nope v = null; v.one('a'); v.three = 1; }
+    public static void l94() { Nope.foo(); }
+    public static void l95() { Object o = Nope.FOO; }
+    public static void l96() { Nope.FOO = 1; }
+    public static void l97() { Object o = Nope.a.b; }
+    public static void l98() { Object o = (Nope) missing(); }
+    public static void l99() { Object o = (List<Nope>) null; }
+    public static void l100() { String s = (Nope) null; }
+    public static void l101() { Object o = ((Nope) null).foo(); }
+    public static void l102() { Object o = missing() instanceof Nope; }
+    public static void l103() { Object o = List<Nope>.class; }
+    public static void l104() { Nope v = missing(); }
+    public static void l105() { Nope v = 'x'; }
+    public static void l106() { Nope v = null; Nope v = null; }
+    public static void l107() { final Nope v = null; v = null; }
+    public static void l108() { { Nope v = null; } v.foo(); }
+    public static void l109() { for (Integer i = 0; i < 1; i++) { Nope v = null; Object o = v.foo; } }
+    public static void l110() { Object o = [SELECT Id FROM Nope]; }
+    public static void l111() { for (Nope v : [SELECT Id FROM Account]) { v.foo(); } }
+    public static void l112() { Nope v = [SELECT Id FROM Account]; }
+    public static void l113() { System.runAs(v) { } }
+    public static Object q1(Nope v) { return v; }
+    public static String q2(Nope v) { return v; }
+    public static Nope q3() { Nope v = null; return v; }
+    public static Nope q4() { return 'x'; }
+    public static List<Object> q5() { List<Nope> v = null; return v; }
+    public static void q6() { Nope v = null; return v; }
+    public void g1() { f = 'x'; }
+    public void g2() { this.f = f; }
+    public void g3() { f.foo(); }
+    public void g4() { f.a += 1; }
+    public static void g5() { sl.add(null); }
+    public static void g6() { sl = new List<String>(); }
+    public void g7() { Nope f = null; this.f.foo(); f.foo(); }
+    public static void g8() { f.foo(); }
+    public Object w1 { get { Nope v = null; return v; } set; }
+    public Nope w2 { get; }
+    public Nope w3 { get { return null; } }
+    public Nope w4 { set; get; }
+    public Nope w5 { get { return w5; } set { w5 = value; value.foo(); } }
+    public static Nope w6 { get; private set; }
+    public Nope w7 { set { } }
+    private Object i1 = new Nope();
+    private Nope i2 = new Nope();
+    private Nope i3 = 'x';
+    private Object i4 = f;
+    static { sl.size(); }
+    static { Nope v = null; v.foo(); }
+    { f.foo(); }
+    public void h1(Nope v) { v.foo(); }
+    public void h2(Nope v) { Object o = v; }
+    public void h3(List<Nope> v) { v.size(); }
+}
+=== d2-uses DyfC
+public class DyfC {
+    @Future public static Nope__c bad() { return null; }
+    @Future public static void bad2(Nope__c x) { missing(); }
+    @InvocableMethod public static List<Nope__c> inv(List<Nope__c> x) { return null; }
+    @AuraEnabled public static Nope__c au(Nope__c x) { return missing(); }
+    @AuraEnabled public Nope__c ap { get; set; }
+}
+=== d2-uses DyfN
+public class DyfN {
+    @Future public static acme__Nope__c bad() { return null; }
+    @Future public static void bad2(acme__Nope__c x) { missing(); }
+    @InvocableMethod public static List<acme__Nope__c> inv(List<acme__Nope__c> x) { return null; }
+    @AuraEnabled public static acme__Nope__c au(acme__Nope__c x) { return missing(); }
+    @AuraEnabled public acme__Nope__c ap { get; set; }
+}
+=== d2-uses DyfQ
+public class DyfQ {
+    @Future public static acme.Nope bad() { return null; }
+    @Future public static void bad2(acme.Nope x) { missing(); }
+    @InvocableMethod public static List<acme.Nope> inv(List<acme.Nope> x) { return null; }
+    @AuraEnabled public static acme.Nope au(acme.Nope x) { return missing(); }
+    @AuraEnabled public acme.Nope ap { get; set; }
+}
+=== d2-uses DyfU
+public class DyfU {
+    @Future public static Nope bad() { return null; }
+    @Future public static void bad2(Nope x) { missing(); }
+    @InvocableMethod public static List<Nope> inv(List<Nope> x) { return null; }
+    @AuraEnabled public static Nope au(Nope x) { return missing(); }
+    @AuraEnabled public Nope ap { get; set; }
+}
+=== d2-uses DygC
+public class DygC implements Database.Batchable<Nope__c>, Comparable, Iterable<Nope__c> {
+    public Iterable<Nope__c> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<Nope__c> x) { }
+    public void finish(Database.BatchableContext c) { }
+    public Integer compareTo(Object o) { return missing(); }
+}
+=== d2-uses DygN
+public class DygN implements Database.Batchable<acme__Nope__c>, Comparable, Iterable<acme__Nope__c> {
+    public Iterable<acme__Nope__c> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme__Nope__c> x) { }
+    public void finish(Database.BatchableContext c) { }
+    public Integer compareTo(Object o) { return missing(); }
+}
+=== d2-uses DygQ
+public class DygQ implements Database.Batchable<acme.Nope>, Comparable, Iterable<acme.Nope> {
+    public Iterable<acme.Nope> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<acme.Nope> x) { }
+    public void finish(Database.BatchableContext c) { }
+    public Integer compareTo(Object o) { return missing(); }
+}
+=== d2-uses DygU
+public class DygU implements Database.Batchable<Nope>, Comparable, Iterable<Nope> {
+    public Iterable<Nope> start(Database.BatchableContext c) { return null; }
+    public void execute(Database.BatchableContext c, List<Nope> x) { }
+    public void finish(Database.BatchableContext c) { }
+    public Integer compareTo(Object o) { return missing(); }
+}
+=== d2-uses DyiC
+public interface DyiC extends Nope__c { Nope__c r(); void a(Nope__c x); void ok(); }
+=== d2-uses DyiN
+public interface DyiN extends acme__Nope__c { acme__Nope__c r(); void a(acme__Nope__c x); void ok(); }
+=== d2-uses DyiQ
+public interface DyiQ extends acme.Nope { acme.Nope r(); void a(acme.Nope x); void ok(); }
+=== d2-uses DyiU
+public interface DyiU extends Nope { Nope r(); void a(Nope x); void ok(); }
+=== d2-uses DyjC
+public class DyjC implements DyiC { public void ok() { missing(); } }
+=== d2-uses DyjN
+public class DyjN implements DyiN { public void ok() { missing(); } }
+=== d2-uses DyjQ
+public class DyjQ implements DyiQ { public void ok() { missing(); } }
+=== d2-uses DyjU
+public class DyjU implements DyiU { public void ok() { missing(); } }
+=== d2-uses DykC
+public class DykC extends DyxC { public void ok() { missing(); this.zip(); f(); Object o = sr(); } }
+=== d2-uses DykN
+public class DykN extends DyxN { public void ok() { missing(); this.zip(); f(); Object o = sr(); } }
+=== d2-uses DykQ
+public class DykQ extends DyxQ { public void ok() { missing(); this.zip(); f(); Object o = sr(); } }
+=== d2-uses DykU
+public class DykU extends DyxU { public void ok() { missing(); this.zip(); f(); Object o = sr(); } }
+=== d2-uses DypC
+public class DypC {
+    public Nope__c dup() { return null; }
+    public Nope__c dup() { return null; }
+    public void ov2(Nope__c v) { missing(); }
+    public void ov2(Nope__c v) { }
+}
+=== d2-uses DypN
+public class DypN {
+    public acme__Nope__c dup() { return null; }
+    public acme__Nope__c dup() { return null; }
+    public void ov2(acme__Nope__c v) { missing(); }
+    public void ov2(acme__Nope__c v) { }
+}
+=== d2-uses DypQ
+public class DypQ {
+    public acme.Nope dup() { return null; }
+    public acme.Nope dup() { return null; }
+    public void ov2(acme.Nope v) { missing(); }
+    public void ov2(acme.Nope v) { }
+}
+=== d2-uses DypU
+public class DypU {
+    public Nope dup() { return null; }
+    public Nope dup() { return null; }
+    public void ov2(Nope v) { missing(); }
+    public void ov2(Nope v) { }
+}
+=== d2-uses DyxC
+public class DyxC extends Nope__c {
+    public class In { private Nope__c f; public void m() { missing(); Nope__c v = null; v.foo(); } }
+    public interface If2 { Nope__c r(); void a(Nope__c x); }
+    public enum En { A }
+    public Nope__c p { get; set; }
+    public List<Nope__c> r(Nope__c x) { return null; }
+    public static Nope__c sr() { return null; }
+    private Object i = missing();
+    public Missing2 r2() { return null; }
+    public void f() { }
+}
+=== d2-uses DyxN
+public class DyxN extends acme__Nope__c {
+    public class In { private acme__Nope__c f; public void m() { missing(); acme__Nope__c v = null; v.foo(); } }
+    public interface If2 { acme__Nope__c r(); void a(acme__Nope__c x); }
+    public enum En { A }
+    public acme__Nope__c p { get; set; }
+    public List<acme__Nope__c> r(acme__Nope__c x) { return null; }
+    public static acme__Nope__c sr() { return null; }
+    private Object i = missing();
+    public Missing2 r2() { return null; }
+    public void f() { }
+}
+=== d2-uses DyxQ
+public class DyxQ extends acme.Nope {
+    public class In { private acme.Nope f; public void m() { missing(); acme.Nope v = null; v.foo(); } }
+    public interface If2 { acme.Nope r(); void a(acme.Nope x); }
+    public enum En { A }
+    public acme.Nope p { get; set; }
+    public List<acme.Nope> r(acme.Nope x) { return null; }
+    public static acme.Nope sr() { return null; }
+    private Object i = missing();
+    public Missing2 r2() { return null; }
+    public void f() { }
+}
+=== d2-uses DyxU
+public class DyxU extends Nope {
+    public class In { private Nope f; public void m() { missing(); Nope v = null; v.foo(); } }
+    public interface If2 { Nope r(); void a(Nope x); }
+    public enum En { A }
+    public Nope p { get; set; }
+    public List<Nope> r(Nope x) { return null; }
+    public static Nope sr() { return null; }
+    private Object i = missing();
+    public Missing2 r2() { return null; }
+    public void f() { }
+}
+=== d2-uses DyxxC
+public class DyxxC extends Nope__c {
+    @Future public static Integer bad() { return 1; }
+    public void f() { } public void f() { }
+    private Integer z; private Integer z;
+}
+=== d2-uses DyxxN
+public class DyxxN extends acme__Nope__c {
+    @Future public static Integer bad() { return 1; }
+    public void f() { } public void f() { }
+    private Integer z; private Integer z;
+}
+=== d2-uses DyxxQ
+public class DyxxQ extends acme.Nope {
+    @Future public static Integer bad() { return 1; }
+    public void f() { } public void f() { }
+    private Integer z; private Integer z;
+}
+=== d2-uses DyxxU
+public class DyxxU extends Nope {
+    @Future public static Integer bad() { return 1; }
+    public void f() { } public void f() { }
+    private Integer z; private Integer z;
+}
+=== d2-uses DyyC
+public class DyyC { public virtual class A extends Nope__c { public String s; public void m() { } } public class B extends A { private Nope__c f; public void n() { missing(); s = null; m(); zip(); } } public void u() { new B().m(); new B().zip(); new A().s = null; Object o = new B().zip; A a = new B(); DyFace d = new A(); } }
+=== d2-uses DyyN
+public class DyyN { public virtual class A extends acme__Nope__c { public String s; public void m() { } } public class B extends A { private acme__Nope__c f; public void n() { missing(); s = null; m(); zip(); } } public void u() { new B().m(); new B().zip(); new A().s = null; Object o = new B().zip; A a = new B(); DyFace d = new A(); } }
+=== d2-uses DyyQ
+public class DyyQ { public virtual class A extends acme.Nope { public String s; public void m() { } } public class B extends A { private acme.Nope f; public void n() { missing(); s = null; m(); zip(); } } public void u() { new B().m(); new B().zip(); new A().s = null; Object o = new B().zip; A a = new B(); DyFace d = new A(); } }
+=== d2-uses DyyU
+public class DyyU { public virtual class A extends Nope { public String s; public void m() { } } public class B extends A { private Nope f; public void n() { missing(); s = null; m(); zip(); } } public void u() { new B().m(); new B().zip(); new A().s = null; Object o = new B().zip; A a = new B(); DyFace d = new A(); } }
+=== d2-plat DzFace
+public interface DzFace { void f(); }
+=== d2-plat DzOk
+public class DzOk { public String s; }
+=== d2-plat DzhA
+public class DzhA implements DzFace {
+    private Nope f;
+    public Nope p { get; set; }
+    public Nope r(Nope x) { return null; }
+    public void b() { Nope v = null; missing(); }
+    public class In1 { private Nope g; public void m() { missing(); } }
+}
+=== d2-plat DzhB
+public class DzhB extends DzOk {
+    private Nope f;
+    public Nope p { get; set; }
+    public Nope r(Nope x) { return null; }
+    public void b() { Nope v = null; missing(); }
+    public class In1 { private Nope g; public void m() { missing(); } }
+}
+=== d2-plat DzhC
+public class DzhC {
+    public class A implements DzFace {
+        private Nope f;
+        public Nope p { get; set; }
+        public Nope r(Nope x) { return null; }
+        public void b() { Nope v = null; missing(); }
+    }
+    public class Z extends DzOk { private Nope f; public void b() { missing(); } }
+    private Nope o;
+    public void t() { missing(); new A().zip(); }
+}
+=== d2-plat DzhD
+public class DzhD { public void t() { DzhA a = null; a.r(null); a.b(); } }
+=== d2-plat DzhE
+public class DzhE { public void t() { DzhB a = null; a.r(null); a.b(); } }
+=== d2-neigh BarConstructions
+public with sharing class BarConstructions {
+    private Object initial = new bar.Wrapper();
+    public static Object make(Boolean live) {
+        if (!live) { return null; }
+        return new bar.Wrapper();
+    }
+    public static List<Object> collect(Boolean live) {
+        List<Object> values = new List<Object>();
+        if (!live) { return values; }
+        Object holder = new bar.OtherWrapper();
+        values.add(holder);
+        values.add(new bar.LogBuilder());
+        values.add(new bar.Wrapper('payload'));
+        values.add(new List<bar.Wrapper>());
+        values.add(new Map<String, bar.OtherWrapper>());
+        List<Object> literal = new List<Object>{ new bar.Wrapper() };
+        values.addAll(literal);
+        for (bar.Wrapper item : new List<bar.Wrapper>()) { values.add(item); }
+        values.add(new fooNs.LocalThing());
+        values.add(new fooNs.Unknown());
+        return values;
+    }
+}
+=== d2-neigh BarConsumerTest
+@IsTest
+private class BarConsumerTest {
+    @IsTest
+    static void compilesAgainstUndeclaredNamespaceTypes() {
+        System.assertEquals(null, BarConstructions.make(false));
+        System.assertEquals(0, BarConstructions.collect(false).size());
+        BarSignatures signatures = new BarSignatures();
+        System.assertEquals(null, signatures.relay(null, null, null));
+        System.assertEquals(0, signatures.guarded(false));
+        Object deferred = null;
+        if (deferred != null) { deferred = new bar.Wrapper(); }
+        System.assertEquals(null, deferred);
+    }
+}
+=== d2-neigh BarExtension
+public with sharing class BarExtension extends bar.BaseHandler implements bar.Callback {
+    public void handle(fooNs.LocalThing owned, List<fooNs.Unknown> absent) {}
+}
+=== d2-neigh BarLocals
+public with sharing class BarLocals {
+    public static void run() {
+        bar.Logger.log('sending');
+        bar.LogBuilder builder = new bar.LogBuilder();
+        bar.Wrapper request = new bar.Wrapper();
+        List<bar.OtherWrapper> responses = new List<bar.OtherWrapper>();
+        fooNs.LocalThing owned = new fooNs.LocalThing();
+        fooNs.Unknown absent = null;
+    }
+}
+=== d2-neigh BarSignatures
+public with sharing class BarSignatures {
+    public bar.Wrapper wrapper;
+    public List<bar.OtherWrapper> others;
+    public Map<String, bar.Wrapper> byKey;
+    public fooNs.LocalThing ownType;
+    public fooNs.Unknown absentType;
+    public BarSignatures() {}
+    public BarSignatures(bar.Wrapper initial) { wrapper = initial; }
+    public bar.OtherWrapper relay(bar.Wrapper request, List<bar.OtherWrapper> history, fooNs.Unknown extra) {
+        return null;
+    }
+    public Integer guarded(Boolean live) {
+        if (!live) { return 0; }
+        try {
+            return 1;
+        } catch (bar.CustomException e) {
+            return -1;
+        }
+    }
+}
+=== d2-neigh Dn00
+public class Dn00 {
+    public static void m() {
+        System.debug('x' + absentns.Nope.see());
+    }
+}
+=== d2-neigh Dn01
+public class Dn01 {
+    public static void m() {
+        absentns.Nope v; System.debug(v.size());
+    }
+}
+=== d2-neigh Dn02
+public class Dn02 {
+    public static void m() {
+        Nope v; System.debug(v.size());
+    }
+}
+=== d2-neigh Dn03
+public class Dn03 {
+    public static void m() {
+        System.debug(absentns.Hub.Wide.class);
+    }
+}
+=== d2-neigh Dn04
+public class Dn04 {
+    public static void m() {
+        Object o = new absentns.Hub();
+    }
+}
+=== d2-neigh Dn05
+public class Dn05 {
+    public static void m() {
+        Object o = new absentns.Hub.Wide.Deep();
+    }
+}
+=== d2-neigh Dn06
+public class Dn06 {
+    public static void m() {
+        absentns.Hub h = new absentns.Hub(); System.debug(String.valueOf(h));
+    }
+}
+=== d2-neigh Dn07
+public class Dn07 {
+    public static void m() {
+        absentns.Hub.Wide v = new absentns.Hub.Wide(); Hub.Wide w; w = v;
+    }
+}
+=== d2-neigh Dn08
+public class Dn08 {
+    public static void m() {
+        System.debug('x' + absentns.Hub.see());
+    }
+}
+=== d2-neigh Dn09
+public class Dn09 {
+    public static void m() {
+        Integer n = new absentns.Hub.Wide().size();
+    }
+}
+=== d2-neigh Dn10
+public class Dn10 {
+    public static void m() {
+        absentns.Hub.Wide v = new absentns.Hub.Wide(); System.debug(v.size());
+    }
+}
+=== d2-neigh Dn11
+public class Dn11 {
+    public static void m() {
+        String s = gladens004.V035OwnPub.Pn.class.getName();
+    }
+}
+=== d2-neigh Dn12
+public class Dn12 {
+    public static void m() {
+        Type t = gladens004.V035OwnPub.Pn.class;
+    }
+}
+=== d2-neigh Dn13
+public class Dn13 {
+    public static void m() {
+        String s = absentns.Hub.class.getName();
+    }
+}
+=== d2-neigh Dn14
+public class Dn14 {
+    public static void m() {
+        Type t = Nope.class;
+    }
+}
+=== d2-neigh Dn15
+public class Dn15 {
+    public static void m() {
+        String s = Nope.class.getName();
+    }
+}
+=== d2-neigh DnFields
+public class DnFields {
+    private PositionAbsent__c field00a, field00b;
+    private PositionAbsent__c field01a, field01b;
+    public Integer ok;
+    public PositionAbsent__c x, y, z;
+}
+=== d2-neigh DnParcel
+public class DnParcel { missingns.Parcel.Options options; public void observe() { missingns.Parcel.Instance.save(); } }
+=== d2-neigh DnParcelT
+@IsTest private class DnParcelT { static missingns.Parcel.Options options; @IsTest static void observe() { missingns.Parcel.Instance.save(); } }
+=== d2-neigh DnRecvT
+@IsTest private class DnRecvT {
+@IsTest static void probe() {
+String s = gladens004.V035OwnPub.Pn.class.getName();
+}
+}
+=== d2-neigh DnSynth
+public class DnSynth {
+    syntheticpackage.UncataloguedShape partialPackage;
+}
+=== d2-neigh Hub
+public class Hub {
+    public class Wide { public Wide() {} public Integer size() { return 2; } }
+    public static String see() { return 'x'; }
+}
+=== d2-neigh LocalThing
+public with sharing class LocalThing {
+    public Integer size() { return 1; }
+}
+=== d2-neigh NamespaceExtends0
+public class NamespaceExtends0 extends bar.Wrapper {}
+=== d2-neigh NamespaceExtends1
+public class NamespaceExtends1 extends fooNs.Unknown {}
+=== d2-neigh NamespaceExtends2
+public class NamespaceExtends2 extends baz.Type {}
+=== d2-neigh NamespaceExtends3
+public class NamespaceExtends3 extends fooNs.X {}
+=== d2-neigh NamespaceImplements0
+public class NamespaceImplements0 implements bar.Wrapper {}
+=== d2-neigh NamespaceImplements1
+public class NamespaceImplements1 implements fooNs.Unknown {}
+=== d2-neigh NamespaceImplements2
+public class NamespaceImplements2 implements baz.Type {}
+=== d2-neigh NamespaceImplements3
+public class NamespaceImplements3 implements fooNs.X.Callback {}
+=== d2-neigh NamespacePositions
+public class NamespacePositions {
+    public Group.Wrapper groupNamespaceField;
+    public Organization.Logger organizationNamespaceField;
+    public Profile.Helper profileNamespaceField;
+    public static void sobjectNamespaceCollisions() {
+        if (false) {
+            Group.Wrapper groupValue = new Group.Wrapper();
+            Organization.Logger organizationValue = new Organization.Logger();
+            Profile.Helper profileValue = new Profile.Helper();
+            Group.Wrapper.log();
+            Organization.Logger.log();
+            Profile.Helper.log();
+        }
+    }
+    public bar.Wrapper field0;
+    public bar.Wrapper relay0(bar.Wrapper parameter) {
+        bar.Wrapper local = null;
+        List<bar.Wrapper> values = new List<bar.Wrapper>();
+        if (false) { local = new bar.Wrapper(); }
+        return local;
+    }
+    public fooNs.Unknown field1;
+    public fooNs.Unknown relay1(fooNs.Unknown parameter) {
+        fooNs.Unknown local = null;
+        List<fooNs.Unknown> values = new List<fooNs.Unknown>();
+        if (false) { local = new fooNs.Unknown(); }
+        return local;
+    }
+    public baz.Type field2;
+    public baz.Type relay2(baz.Type parameter) {
+        baz.Type local = null;
+        List<baz.Type> values = new List<baz.Type>();
+        if (false) { local = new baz.Type(); }
+        return local;
+    }
+    public fooNs.X field3;
+    public fooNs.X relay3(fooNs.X parameter) {
+        fooNs.X local = null;
+        List<fooNs.X> values = new List<fooNs.X>();
+        if (false) { local = new fooNs.X(); }
+        return local;
+    }
+    public static void guarded() {
+        if (false) { System.Http.UncataloguedType.log(); System.String.UncataloguedType.log(); NamespaceExtends0.Uncatalogued.log(); Label.ns.Hello.toLowerCase(); Label.ns.Other.toLowerCase(); Label.otherNs.Other.toLowerCase(); Messaging.UncataloguedType.log(); Schema.UncataloguedType.log(); }
+        try {} catch (bar.Wrapper caught) {}
+        try {} catch (fooNs.Unknown caught) {}
+        try {} catch (baz.Type caught) {}
+        try {} catch (fooNs.X.CustomException caught) {}
+    }
+    public q.Type fieldShort;
+    public Object boxedShortField = fieldShort;
+    public q.Type relayShort(q.Type parameter) {
+        q.Type local = null;
+        Object boxed = local;
+        String rendered = String.valueOf(local);
+        Map<String,Object> byKey = new Map<String,Object>{'value' => local};
+        List<q.Type> values = new List<q.Type>();
+        for (q.Type item : values) {}
+        for (q.Type item = null; false;) {}
+        try {} catch (q.Type caught) {}
+        if (false) {
+            local = new q.Type();
+            local.run();
+            Type token = q.Type.class;
+            Type collectionToken = List<q.Type>.class;
+            Object raw = null;
+            q.Type converted = (q.Type) raw;
+            Boolean matches = raw instanceof q.Type;
+        }
+        return local;
+    }
+    public class ExtendsShort extends q.Type {}
+    public class ImplementsShort implements q.Type {}
+    public bar.wrapper fieldLower;
+    public Object boxedLowerField = fieldLower;
+    public bar.wrapper relayLower(bar.wrapper parameter) {
+        bar.wrapper local = null;
+        Object boxed = local;
+        String rendered = String.valueOf(local);
+        Map<String,Object> byKey = new Map<String,Object>{'value' => local};
+        List<bar.wrapper> values = new List<bar.wrapper>();
+        for (bar.wrapper item : values) {}
+        for (bar.wrapper item = null; false;) {}
+        try {} catch (bar.wrapper caught) {}
+        if (false) {
+            local = new bar.wrapper();
+            local.run();
+            Type token = bar.wrapper.class;
+            Type collectionToken = List<bar.wrapper>.class;
+            Object raw = null;
+            bar.wrapper converted = (bar.wrapper) raw;
+            Boolean matches = raw instanceof bar.wrapper;
+        }
+        return local;
+    }
+    public class ExtendsLower extends bar.wrapper {}
+    public class ImplementsLower implements bar.wrapper {}
+    public NamespaceExtends0.Uncatalogued openField0;
+    public NamespaceExtends0.Uncatalogued relayOpen0(NamespaceExtends0.Uncatalogued parameter) {
+        NamespaceExtends0.Uncatalogued local = null;
+        List<NamespaceExtends0.Uncatalogued> values = new List<NamespaceExtends0.Uncatalogued>();
+        try {} catch (NamespaceExtends0.Uncatalogued caught) {}
+        if (false) { local = new NamespaceExtends0.Uncatalogued(); }
+        return local;
+    }
+    public NamespaceImplements0.Uncatalogued openField1;
+    public NamespaceImplements0.Uncatalogued relayOpen1(NamespaceImplements0.Uncatalogued parameter) {
+        NamespaceImplements0.Uncatalogued local = null;
+        List<NamespaceImplements0.Uncatalogued> values = new List<NamespaceImplements0.Uncatalogued>();
+        try {} catch (NamespaceImplements0.Uncatalogued caught) {}
+        if (false) { local = new NamespaceImplements0.Uncatalogued(); }
+        return local;
+    }
+    public NamespacePositions.ExtendsShort.Uncatalogued openField2;
+    public NamespacePositions.ExtendsShort.Uncatalogued relayOpen2(NamespacePositions.ExtendsShort.Uncatalogued parameter) {
+        NamespacePositions.ExtendsShort.Uncatalogued local = null;
+        List<NamespacePositions.ExtendsShort.Uncatalogued> values = new List<NamespacePositions.ExtendsShort.Uncatalogued>();
+        try {} catch (NamespacePositions.ExtendsShort.Uncatalogued caught) {}
+        if (false) { local = new NamespacePositions.ExtendsShort.Uncatalogued(); }
+        return local;
+    }
+}
+=== d2-neigh NamespacePositionsTest
+@IsTest private class NamespacePositionsTest { @IsTest static void observe() { NamespacePositions value = new NamespacePositions(); System.assertEquals(null, value.relay0(null)); System.assertEquals(null, value.relay1(null)); System.assertEquals(null, value.relay2(null)); System.assertEquals(null, value.relay3(null)); System.assertEquals(null, value.relayShort(null)); System.assertEquals(null, value.relayLower(null)); System.assertEquals(null, value.relayOpen0(null)); System.assertEquals(null, value.relayOpen1(null)); System.assertEquals(null, value.relayOpen2(null)); NamespacePositions.guarded(); } }
+=== d2-neigh Parcel
+public class Parcel { public String local() { return 'local'; } }
+=== d2-neigh SignatureTwin
+public with sharing class SignatureTwin {
+    public vendorTwin.CoreThing current;
+    public static vendorTwin.CoreThing relay(vendorTwin.CoreThing request) { return request; }
+    public static void handle(TriggersTwin.Context context, List<vendorTwin.CoreThing> items) {}
+    public static Integer count(Map<String, TriggersTwin.Context> byName) { return byName == null ? 0 : byName.size(); }
+}
+=== d2-neigh SignatureTwinTest
+@IsTest private class SignatureTwinTest {
+    static vendorTwin.CoreThing cached;
+    static Integer measure(TriggersTwin.Context context) { return 1; }
+    @IsTest static void compiles() {
+        System.assertEquals(null, SignatureTwin.relay(null));
+        System.assertEquals(1, measure(null));
+        System.assertEquals(0, SignatureTwin.count(null));
+    }
+}
+=== d2-neigh Tone
+public enum Tone { A, B }
+=== d2-neigh V035OwnPub
+public class V035OwnPub { public class Pn {} }
+=== d2-neigh X
+public virtual class X { public Integer size() { return 1; } public interface Callback {} public class CustomException extends Exception {} }
+=== d2-trivia Cookie
+public class Cookie { public String Name; }
+=== d2-trivia DtAnnot
+@SuppressWarnings('PMD.{x}')
+public class DtAnnot extends missns.Nope { public Nope f; }
+=== d2-trivia DtBody
+public class DtBody {
+    void m() {
+        Nope /* = */ v = /* c */ null;
+        /* ( */ if /* ( */ (v) {}
+        v /* ++ */ ++;
+        v /* = */ = 1;
+        String s = '=' + v.size();
+        Integer n = v /* c */ . size();
+    }
+}
+=== d2-trivia DtCatch
+public class DtCatch {
+    void m() {
+        try { Hub.see(); } catch (Nope /* { */ e) { Hub.see(); }
+        for (Nope /* c */ x : new List<Integer>()) {}
+    }
+}
+=== d2-trivia DtCookie
+public class DtCookie {
+    void a() { Cookie v = new Cookie(); v.Name = 'x'; String s = v.Name; }
+}
+=== d2-trivia DtExtends
+public class DtExtends /* {@link X} */ extends missns.Nope { }
+=== d2-trivia DtExtends2
+public class DtExtends2 extends /* missns.Nope */ missns.Nope { }
+=== d2-trivia DtField
+public class DtField {
+    public Nope /* c */ a;
+    public missns.Nope /* c */ b;
+    public Map<String, /* c */ Nope> c;
+    public Nope // { c
+        d;
+    public /* Nope */ Nope e, /* c */ f;
+}
+=== d2-trivia DtMethod
+public class DtMethod {
+    public Nope /* c */ a() { return null; }
+    public Nope /* c */ p { get; set; }
+    public void b(Nope /* c */ x) {}
+    public void c(/* Nope */ Integer x, /* c */ Nope y) {}
+}
+=== d2-trivia DtNet
+public class DtNet {
+    void a() {
+        String s = [SELECT Id, Name FROM Network][0].Name;
+        s = [SELECT Id, Name FROM Network][0]?.Name;
+        s = [SELECT Id, Name FROM Network].get(0).Name;
+        s = [SELECT Id, Name FROM Network].Name;
+    }
+}
+=== d2-trivia DtNet2
+public class DtNet2 {
+    void a() {
+        for (Schema.Network n : [SELECT Id, Name FROM Network]) { String s = n.Name; }
+        List<Schema.Network> l = [SELECT Id, Name FROM Network]; String t = l[0].Name;
+    }
+}
+=== d2-trivia DtNet3
+public class DtNet3 {
+    void a() {
+        String s = [SELECT Id, Name FROM Network][0].Nope;
+    }
+}
+=== d2-trivia DtType
+public class DtType {
+    void a() { Type v = new Type(); v.Name = 'x'; String s = v.Name; }
+}
+=== d2-trivia DtUrl
+public class DtUrl {
+    Url mk() { return null; }
+    void a() { String s = mk().Name; Url v = new Url(); v.Name = 'x'; List<Url> l = new List<Url>{ v }; s = l[0].Name; Object o = v; s = ((Url) o).Name; }
+}
+=== d2-trivia DtUrl2
+public class DtUrl2 {
+    void a() { Url v = new Url(); String s = v.Path; }
+}
+=== d2-trivia DtUrl3
+public class DtUrl3 {
+    void a() { System.Url v; String s = v.Name; }
+}
+=== d2-trivia Type
+public class Type { public String Name; }
+=== d2-trivia Url
+public class Url { public String Name; }
+=== d2-netorg EnA
+public class EnA {
+    static Object a() { Network v = [SELECT Id, Name FROM Network LIMIT 1]; return v.Name; }
+}
+=== d2-netorg EnB
+public class EnB {
+    static Object b() { List<Network> l = [SELECT Id, Name FROM Network]; return l[0].Name; }
+}
+=== d2-netorg EnC
+public class EnC {
+    static void c() { for (Network n : [SELECT Id, Name FROM Network]) { Object o = n.Name; } }
+}
+=== d2-netorg EnE
+public class EnE {
+    static Object e() { Network v = new Network(); return v; }
+}
+=== d2-netorg EnF
+public class EnF {
+    static Object f(Network v) { return v.Name; }
+}
+=== d2-netorg EnG
+public class EnG {
+    static Object g() { System.Network v; return v.Name; }
+}
+=== d2-netorg EnH
+public class EnH {
+    static Object h() { Schema.Network v; return v.Name; }
+}
+=== d2-netorg EnI
+public class EnI {
+    static Object i() { return Network.getNetworkId(); }
+}
+=== d2-netorg EnJ
+public class EnJ {
+    static Object j() { SObject s = [SELECT Id FROM Network LIMIT 1]; return ((Network) s).Name; }
+}
+=== d2-netorg EnK
+public class EnK {
+    static Object k() { Network v; return v.getNetworkId(); }
+}
+=== d2-netorg EnL
+public class EnL {
+    static Object l() { List<Network> l = new List<Network>(); insert l; return l; }
+}
+=== d2-clash Address
+public class Address {
+    public String other;
+}
+=== d2-clash Base
+public virtual class Base { public String other; }
+=== d2-clash FkAddr
+public class FkAddr {
+    Nope z;
+    static Account mk() { return null; }
+    static String a() { return mk().BillingAddress.getCity(); }
+    static String b(List<Account> la) { return la[0].BillingAddress.getCity(); }
+    static String c(Account a) { return a.BillingAddress.getCity(); }
+}
+=== d2-clash FkBroken
+public class FkBroken {
+    public static void take(Nope n) { }
+    public static void take(Integer n, Nope m) { }
+}
+=== d2-clash FkFace
+public class FkFace {
+    Nope z;
+    public interface Fn { Integer b(); }
+    static Integer a(Fn f) { return f.b(); }
+    static Integer c(Fn f) { return f.gone(); }
+}
+=== d2-clash FkField
+public class FkField {
+    Nope z;
+    public class Result { public Integer total; public Integer size() { return 1; } }
+    static Integer a(Result r) { return r.total; }
+    static Integer b(Result r) { return r.size(); }
+    static Integer c(List<Result> l) { return l[0].total; }
+    static Integer d(Map<Id, Result> m) { return m.get(null).total; }
+    public Result p { get; set { p = value; Integer q = value.total; } }
+    public List<Result> s { get; set { s = value; Integer q = value[0].total; } }
+    static Integer e(Result r) { return r.nothing; }
+    static Integer f(Result r) { return r.gone(); }
+}
+=== d2-clash FkHeir
+public class FkHeir extends FkHost {
+    Nope z;
+    static Integer a(Result r) { return r.n; }
+    static Integer b(Result r) { return r.sz(); }
+}
+=== d2-clash FkHost
+public virtual class FkHost { public class Result { public Integer n; public Integer sz() { return 1; } } }
+=== d2-clash FkKid
+public class FkKid {
+    Nope z;
+    public virtual class Base { public Integer foo() { return 1; } }
+    public class Kid extends Base { public Integer bar() { return super.foo(); } public Integer baz() { return super.gone(); } }
+}
+=== d2-clash FkLoc
+public class FkLoc {
+    Nope z;
+    static Object a() { return System.Location.newInstance(1, 2).getLatitude(); }
+}
+=== d2-clash FkPage
+public class FkPage {
+    Nope z;
+    static Object a() { return ApexPages.currentPage().getParameters(); }
+    static Object b() { return ApexPages.currentPage().getCookies(); }
+    static Object c() { return ApexPages.currentPage().other; }
+}
+=== d2-clash FkPat
+public class FkPat {
+    Nope z;
+    static Object a(Matcher m) { return m.pattern().pattern(); }
+    static Object b() { return System.Pattern.compile('a').pattern(); }
+}
+=== d2-clash FkSaved
+public class FkSaved {
+    Nope z;
+    static Object a(Address a) { return a.getCity(); }
+    static Object b(Pattern p) { return p.pattern(); }
+    static Object c(Address a) { return a.other; }
+}
+=== d2-clash FkUse
+public class FkUse {
+    public class Result { public Integer total; }
+    static Integer z(Result r) { FkBroken.take(null); return r.total; }
+}
+=== d2-clash Fn
+public class Fn {
+    public String other;
+}
+=== d2-clash Location
+public class Location {
+    public String other;
+}
+=== d2-clash PageReference
+public class PageReference {
+    public String other;
+}
+=== d2-clash Pattern
+public class Pattern {
+    public String other;
+}
+=== d2-clash Result
+public class Result {
+    public String other;
+}
+=== d2-misname AmUser
+public class AmUser { public void f() { GmDecl.go(); } }
+=== d2-misname GmBadUser
+public class GmBadUser { public void f() { GmDecl.go(); Integer i = 'x'; } }
+=== d2-misname GmBadUser2
+public class GmBadUser2 { GmBadUser f; }
+=== d2-misname GmBroken
+public virtual class GmBroken { public String s; public void f() { Integer i = 'x'; } }
+=== d2-misname GmChain
+public class GmChain { GmChild f; ZmUser g; }
+=== d2-misname GmChild
+public class GmChild extends GmDecl { }
+=== d2-misname GmFile
+public virtual class GmDecl { public String s; public static void go() { } }
+=== d2-misname GmTest
+@IsTest private class GmTest { @IsTest static void t() { GmDecl v = new GmDecl(); System.assertEquals(null, v.s); } }
+=== d2-misname GnFile
+public class GnDecl { GmBroken f; public static void go() { } }
+=== d2-misname GnUser
+public class GnUser { public void f() { GnDecl.go(); } }
+=== d2-misname GoFile
+public class GoDecl extends GmBroken { public static void go() { } }
+=== d2-misname GoUser
+public class GoUser { public void f() { GoDecl.go(); } }
+=== d2-misname GpFile
+public class GpDecl { public static void go() { Integer i = 'x'; } }
+=== d2-misname GpUser
+public class GpUser { public void f() { GpDecl.go(); } }
+=== d2-misname GqFile
+public interface GqDecl { void f(); }
+=== d2-misname GqMiss
+public class GqMiss implements GqDecl { }
+=== d2-misname GqUser
+public class GqUser { GqMiss f; }
+=== d2-misname GrFile
+public abstract class GrDecl { public abstract void f(); }
+=== d2-misname GrMiss
+public class GrMiss extends GrDecl { }
+=== d2-misname GsFile
+public class GsDecl { GmDecl f; public static void go() { } }
+=== d2-misname GsUser
+public class GsUser { public void f() { GsDecl.go(); } }
+=== d2-misname ZmUser
+public class ZmUser { public void f() { GmDecl.go(); } }
+=== d2-pins GtKid
+public class GtKid extends GtOuter.Base { }
+=== d2-pins GtOuter
+public class GtOuter {
+    public abstract class Base {
+        public abstract
+            void f();
+    }
+    public class Kid extends Base { }
+}
+=== d2-pins GuBase
+public abstract class GuBase {
+    public abstract
+        void f();
+}
+=== d2-pins GuKid
+public class GuKid extends GuBase { public void f() { } }
+=== d2-pins OwnNsConsumer
+public with sharing class OwnNsConsumer {
+    public foreignNsTwin.OwnNsOuter.OwnNsInner field;
+    public static foreignNsTwin.OwnNsOuter.OwnNsInner relay(foreignNsTwin.OwnNsOuter.OwnNsInner parameter) {
+        foreignNsTwin.OwnNsOuter.OwnNsInner local = new foreignNsTwin.OwnNsOuter.OwnNsInner();
+        List<foreignNsTwin.OwnNsOuter.OwnNsInner> values = new List<foreignNsTwin.OwnNsOuter.OwnNsInner>{ local };
+        values.add(new foreignNsTwin.OwnNsOuter.OwnNsInner());
+        Object raw = values[0];
+        foreignNsTwin.OwnNsOuter.OwnNsInner converted = (foreignNsTwin.OwnNsOuter.OwnNsInner) raw;
+        Boolean matches = raw instanceof foreignNsTwin.OwnNsOuter.OwnNsInner;
+        return parameter == null ? converted : parameter;
+    }
+    public static Integer size() { return relay(null).size(); }
+}
+=== d2-pins OwnNsConsumerTest
+@IsTest private class OwnNsConsumerTest {
+    @IsTest static void resolves() {
+        foreignNsTwin.OwnNsOuter.OwnNsInner value = new foreignNsTwin.OwnNsOuter.OwnNsInner();
+        System.assertEquals(2, value.size());
+        System.assertEquals(2, OwnNsConsumer.size());
+        System.assertEquals(2, OwnNsOuter.make().size());
+    }
+}
+=== d2-pins OwnNsOuter
+global with sharing class OwnNsOuter {
+    global class OwnNsInner {
+        global Integer size() { return 2; }
+    }
+    global static OwnNsInner make() { return new OwnNsInner(); }
+}
+=== d2-pins PinAWrite
+public class PinAWrite {
+ static void m() {
+  V035Vis.Pv v; v = null;
+ }
+}
+=== d2-pins PinBTypedAssignment
+public class PinBTypedAssignment {
+ static void m() {
+  Object o = null; V035Vis.Pv v = (V035Vis.Pv) o; Integer i = v;
+ }
+}
+=== d2-pins PinCHiddenMismatchedInitializer
+public class PinCHiddenMismatchedInitializer {
+ static void m() {
+  V035Vis.Pv v = 'x';
+ }
+}
+=== d2-pins PinCustomUndeclaredAccount
+public class PinCustomUndeclaredAccount {
+ static void m() {
+  Account a = [SELECT Id FROM Ghost__c LIMIT 1];
+ }
+}
+=== d2-pins PinCustomUndeclaredInteger
+public class PinCustomUndeclaredInteger {
+ static void m() {
+  Integer n = [SELECT Id FROM Ghost__c];
+ }
+}
+=== d2-pins PinDUnknownTypeInitializer
+public class PinDUnknownTypeInitializer {
+ static void m() {
+  NoSuchTypeQ f = 1;
+ }
+}
+=== d2-pins PinEAssignmentAfterHidden
+public class PinEAssignmentAfterHidden {
+ static void m() {
+  Object o = null; V035Vis.Pv v = (V035Vis.Pv) o; Integer i = v;
+ }
+}
+=== d2-pins PinGMemberWrite
+public class PinGMemberWrite {
+ static void m() {
+  V035Vis.Pv v; v.x = 1;
+ }
+}
+=== d2-pins PinHNestedBlock
+public class PinHNestedBlock {
+ static void m() {
+  V035Vis.Pv v; for (Integer i = 0; i < 1; i++) { v.y(); }
+ }
+}
+=== d2-pins PinPkg
+@IsTest private class PinPkg {
+    @IsTest static void t() {
+        V035Nada.GlobalInner v = new V035Nada.GlobalInner();
+        System.assertEquals(2, v.size());
+    }
+}
+=== d2-pins PinReferenceOnlyInteger
+public class PinReferenceOnlyInteger {
+ static void m() {
+  Integer n = [SELECT Id FROM AccountPlanObjectiveCategory];
+ }
+}
+=== d2-pins V035Vis
+public class V035Vis {
+  class Dn { public Dn(){} public Integer y(){return 7;} }
+  private class Pv { public Pv(){} public Integer y(){return 8;} }
+  @TestVisible private class Tv { public Tv(){} public Integer y(){return 9;} }
+  @TestVisible class Tdn { public Tdn(){} public Integer y(){return 10;} }
+  private enum Pen { A, B }
+  private interface Pi { Integer f(); }
+  public class Pb { public Pb(){} public Integer y(){return 11;} }
+  public static Integer inner() { Pv p = new Pv(); Dn d = new Dn(); Pen e = Pen.B; return p.y() + d.y(); }
+  public static String fn(String n) { Type t = Type.forName(n); return t == null ? 'null' : t.getName(); }
+  public class Sib { public Integer z() { Pv p = new Pv(); Dn d = new Dn(); return p.y() + d.y(); } }
+}

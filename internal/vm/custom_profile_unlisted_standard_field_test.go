@@ -35,7 +35,7 @@ func TestCustomProfileUnlistedStandardFieldSkipsShippedProfiles(t *testing.T) {
 		{"Solution Manager", "Account", "Phone", false},
 		{"Marketing User", "Contact", "Phone", false},
 	} {
-		if got := machine.customProfileUnlistedStandardField(tc.name, profile, "", tc.object, tc.field); got != tc.denied {
+		if got := machine.customProfileUnlistedStandardField(tc.name, profile, "", tc.object, tc.field, "isAccessible"); got != tc.denied {
 			t.Errorf("%s %s.%s denied = %v, want %v", tc.name, tc.object, tc.field, got, tc.denied)
 		}
 	}

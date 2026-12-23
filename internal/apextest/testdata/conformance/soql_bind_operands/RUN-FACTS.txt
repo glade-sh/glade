@@ -1,0 +1,13 @@
+Salesforce native run
+
+API versions: 50.0, 62.0, 67.0 and 68.0
+Captured at: 2026-12-22
+Sources: cases.tsv (case, route, source as a JSON string, for a saved class the anonymous Apex that runs it)
+Observed outcomes: org.tsv (case, API, route, compiled, outcome)
+
+Setup: Developer Edition scratch org, no custom metadata, no records.
+Route: Tooling API execute anonymous ran the a_* cases. The s_* cases are classes deployed at the API of the row and run by anonymous Apex.
+Each case runs one inline query with a bind. "OUT:ran" is the assertion after the query: the query compiled and ran. "class deployed" rows (50.0, 62.0 and 68.0) are compile only.
+The a_dyn* cases run a dynamic query instead: its outcome is the exception of the call.
+Second run on 2026-12-23 (a_idint and the cases after it): the same setup and routes, two orgs.
+Third run on 2026-12-23 (a_eq_id and the cases after it, === and !== on non-numeric and Long/Double operands): the same setup and routes, 50.0, 62.0, 67.0, 68.0.

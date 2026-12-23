@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>E1__c</fullName>
+    <defaultValue>NOT(true)</defaultValue>
+    <label>L</label>
+    <type>Checkbox</type>
+</CustomField>

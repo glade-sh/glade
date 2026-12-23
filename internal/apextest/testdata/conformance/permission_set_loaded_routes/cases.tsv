@@ -1,0 +1,8 @@
+id	route	file	api
+PswName	istest	PswNameTest	50.0 62.0 68.0
+PswMode62	istest	PswMode62Test	62.0
+PswMode68	istest	PswMode68Test	68.0
+PswLoadedEarly	istest	PswLoadedEarlyTest	55.0 61.0
+PswLoadedMid	istest	PswLoadedMidTest	64.0
+PswLoadedInsert	istest	PswLoadedInsertTest	67.0 68.0
+PswTrigger	istest	PswTriggerTest	62.0 68.0

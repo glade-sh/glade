@@ -38,9 +38,10 @@ var observedPlatformSourceTypeRejections = map[string]map[string]bool{
 	// rejections in a Commerce-enabled scratch org.
 	"commercestorepricing.contractresolutionrequest":  {"62.0": true, "67.0": true},
 	"commercestorepricing.contractresolutionresponse": {"62.0": true, "67.0": true},
-	// NATIVE symbol_reference_65_66/org.tsv:2-3 reject this saved-class type.
-	// Other source versions keep the base availability range.
-	"database.deletefilter": {"65.0": true, "66.0": true},
+	// delete_filter/org.tsv rejects this saved-class type at every
+	// API version from 50.0 to 68.0. The generated range covers the versions
+	// before 62.0 and from 67.0.
+	"database.deletefilter": {"62.0": true, "63.0": true, "64.0": true, "65.0": true, "66.0": true},
 }
 
 // Messaging C019 compiles this callback at API 65 as well as 66/67.
@@ -192,6 +193,14 @@ func semaPlatformTypeUnavailable(version, typeName string) bool {
 	return semaPlatformTypeUnavailableInModel(version, typeName, nil)
 }
 
+func semaSourceOwnedType(model *semaTypeMemberView, typeName string) bool {
+	if model == nil {
+		return false
+	}
+	members, _, found := semaLookupTypeMembers(model, typeName)
+	return found && !members.platform && !members.sobject
+}
+
 func semaPlatformTypeUnavailableInModel(version, typeName string, model *semaTypeMemberView) bool {
 	for _, key := range semaPlatformTypeKeys(typeName) {
 		if semaPlatformExplicitlyUnsupported("apex:" + key) {
@@ -202,12 +211,7 @@ func semaPlatformTypeUnavailableInModel(version, typeName string, model *semaTyp
 				// A declared source or dependency type can have the same
 				// qualified name. Only skip this platform observation; ordinary
 				// source constructor and method checks still apply.
-				sourceOwned := false
-				if model != nil {
-					members, _, found := semaLookupTypeMembers(model, typeName)
-					sourceOwned = found && !members.platform && !members.sobject
-				}
-				if !sourceOwned {
+				if !semaSourceOwnedType(model, typeName) {
 					return true
 				}
 			}
@@ -215,12 +219,10 @@ func semaPlatformTypeUnavailableInModel(version, typeName string, model *semaTyp
 		if rng, ok := observedPlatformSourceTypeAvailability[key]; ok {
 			return !semaVersionAllows(version, rng)
 		}
-		// This range was in the generated catalog on origin/main. The
-		// current catalog omits the symbol, so preserve its prior availability.
-		if key == "database.deletefilter" {
-			return !semaVersionAllows(version, apexversion.Range{Since: 62, Until: 67})
-		}
 		if rng, ok := generatedPlatformTypeAvailability[key]; ok {
+			if strings.EqualFold(key, databaseDeleteFilterType) && semaSourceOwnedType(model, typeName) {
+				return false
+			}
 			return !semaVersionAllows(version, rng)
 		}
 	}

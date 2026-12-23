@@ -13,14 +13,14 @@ func TestCartPlatformCalculatorProjectRoutesNativeConformance(t *testing.T) {
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
 			index := nativeBoundaryIndex(t, api, map[string]string{
-				"OrchardCartHelper.cls": `public class OrchardCartHelper {
+				"OrchardCartHelper": `public class OrchardCartHelper {
  public static CartExtension.CommerceObject itemAsCommerce(CartExtension.CartItem item) { return item; }
  public static CartExtension.CommerceObject groupAsCommerce(CartExtension.CartDeliveryGroup groupValue) { return groupValue; }
  public static void updateItems(CartExtension.CartItemList items, CartExtension.CartDeliveryGroup groupValue, CartExtension.CartItem item) {
   items.add(groupValue); items.remove(groupValue); items.add(item); items.remove(item);
  }
 }`,
-				"OrchardCartCalculator.cls": `public class OrchardCartCalculator extends CartExtension.PricingCartCalculator {
+				"OrchardCartCalculator": `public class OrchardCartCalculator extends CartExtension.PricingCartCalculator {
  public static Integer calls=0;
  public override void calculate(CartExtension.CartCalculateCalculatorRequest request) {
   calls++;
@@ -29,7 +29,7 @@ func TestCartPlatformCalculatorProjectRoutesNativeConformance(t *testing.T) {
   OrchardCartHelper.updateItems(cart.getCartItems(),new CartExtension.CartDeliveryGroup(),null);
  }
 }`,
-				"OrchardCartProof.cls": `@IsTest private class OrchardCartProof {
+				"OrchardCartProof": `@IsTest private class OrchardCartProof {
  @IsTest static void inheritedCalculatorHelperRoute() {
   CartExtension.PricingCartCalculator calculator=new OrchardCartCalculator();
   System.assertNotEquals(null,calculator);

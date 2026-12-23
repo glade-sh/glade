@@ -1,0 +1,99 @@
+package vm
+
+import (
+	"maps"
+	"strings"
+)
+
+// staticFieldNames holds the folded "namespace\x00name" of every static field
+// of a class table. A call on a lower-case name that nothing else resolves
+// asks each class of the current namespace for a static field of that name.
+// In a project of thousands of classes almost every such search is in vain,
+// and this set ends it at once. It may name a field that is gone; the search
+// decides then. It must not miss one, so every write that can add a field to a
+// class reports it here.
+type staticFieldNames map[string]struct{}
+
+// verifyStaticFieldNames, set by the package tests, repeats the search after
+// every answer of the set.
+var verifyStaticFieldNames bool
+
+func staticFieldNameKey(namespace, name string) string {
+	return strings.ToLower(namespace) + "\x00" + strings.ToLower(strings.TrimSpace(name))
+}
+
+func (names staticFieldNames) add(class Class) {
+	for key, field := range class.StaticFields {
+		names[staticFieldNameKey(class.Namespace, key)] = struct{}{}
+		if field.Name != "" && field.Name != key {
+			names[staticFieldNameKey(class.Namespace, field.Name)] = struct{}{}
+		}
+	}
+}
+
+// noteStaticFieldNames records the fields of a class written after the set was
+// taken, or after the class table was frozen for clones that share one.
+func (vm *VM) noteStaticFieldNames(class Class) {
+	if len(class.StaticFields) == 0 || vm.staticNames == nil && vm.frozenClassLookup == nil {
+		return // The set is still to be built and will list the class.
+	}
+	added := staticFieldNames{}
+	added.add(class)
+	for key := range added {
+		_, known := vm.staticNames[key]
+		if !known {
+			_, known = vm.staticNamesAdded[key]
+		}
+		if known {
+			delete(added, key)
+		}
+	}
+	if len(added) == 0 {
+		return
+	}
+	// Clones share the map, so a new one takes its place.
+	maps.Copy(added, vm.staticNamesAdded)
+	vm.staticNamesAdded = added
+}
+
+// resetStaticFieldNames forgets the set when the class table is frozen again.
+func (vm *VM) resetStaticFieldNames() { vm.staticNames, vm.staticNamesAdded = nil, nil }
+
+// lacksNamespaceStaticField reports that no class of a namespace has a static
+// field of this name.
+func (vm *VM) lacksNamespaceStaticField(namespace, fieldName string) bool {
+	for i := range len(fieldName) {
+		if fieldName[i] >= 0x80 {
+			return false // The search folds more than ToLower does.
+		}
+	}
+	if vm.staticNames == nil {
+		vm.staticNames = vm.listStaticFieldNames()
+	}
+	key := staticFieldNameKey(namespace, fieldName)
+	if _, ok := vm.staticNames[key]; ok {
+		return false
+	}
+	_, ok := vm.staticNamesAdded[key]
+	return !ok
+}
+
+// listStaticFieldNames returns the set of this class table. Clones of a frozen
+// table share one. The machine that builds it may hold classes of its own,
+// which only adds names.
+func (vm *VM) listStaticFieldNames() staticFieldNames {
+	frozen := vm.frozenClassLookup
+	if frozen != nil {
+		if names := frozen.staticNames.Load(); names != nil {
+			return *names
+		}
+	}
+	names := staticFieldNames{}
+	for _, class := range vm.classEntriesNoLazy() {
+		names.add(class)
+	}
+	if frozen != nil && !frozen.staticNames.CompareAndSwap(nil, &names) {
+		return *frozen.staticNames.Load()
+	}
+	return names
+}

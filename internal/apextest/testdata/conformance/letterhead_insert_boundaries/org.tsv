@@ -1,0 +1,27 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+deepcopy	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+deepcopy	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+deepcopy	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+clearedclone	62.0	istest	true	Failed	probe=Fail Internal Salesforce Error: 1263175921-303095 (1133912313) (1133912313)	62.0	n/a	n/a
+clearedclone	67.0	istest	true	Failed	probe=Fail Internal Salesforce Error: 72173328-455858 (1133912313) (1133912313)	67.0	n/a	n/a
+clearedclone	68.0	istest	true	Failed	probe=Fail Internal Salesforce Error: 2027463935-61272 (1133912313) (1133912313)	68.0	n/a	n/a
+olderfactory	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+olderfactory	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+runasorigin	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+runasorigin	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+runasorigin	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+mixedcontent	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+mixedcontent	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+mixedcontent	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+onerow	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+onerow	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+onerow	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+nullcontent	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+nullcontent	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+nullcontent	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+threerow	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+threerow	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+threerow	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+mixedtype	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+mixedtype	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+mixedtype	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a

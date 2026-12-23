@@ -8,14 +8,16 @@ import (
 // The exact observed API 62/67/68 cells are asserted by
 // TestDynamicSOQLClosedScopeNativeConformance. These focused checks also retain
 // uncaptured boundaries; only departed if-block String locals are admitted by
-// the fallback.
+// the fallback. Anonymous Apex refuses AccessLevel.SYSTEM_MODE, so the access
+// level here is USER_MODE.
+// NATIVE anonymous system mode internal/apextest/testdata/conformance/anonymous_system_mode/org.tsv:20 anonymous 50.0,58.0,66.0,67.0,68.0
 func TestExecDynamicSOQLClosedIfStringCandidate(t *testing.T) {
 	program, err := CompileAnonymous(`
 insert new Account(Name='Bound');
 String query;
 if(query==null){String wanted='Other';wanted='Bound';query='SELECT Id FROM Account WHERE Name=:wanted';}
 System.assertEquals(1,Database.query(query).size());
-System.assertEquals(1,Database.query('SELECT Id FROM Account WHERE Name=:WANTED',AccessLevel.SYSTEM_MODE).size());
+System.assertEquals(1,Database.query('SELECT Id FROM Account WHERE Name=:WANTED',AccessLevel.USER_MODE).size());
 System.assertEquals(1,Database.countQuery('SELECT count() FROM Account WHERE Name=:wanted'));
 Database.QueryLocator locator=Database.getQueryLocator(query);
 System.assert(locator.iterator().hasNext());

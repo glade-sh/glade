@@ -105,8 +105,55 @@ func (a *Analyzer) semaPaymentConstructorNotAdded(typ typesys.TypeSymbol, resolv
 		return diagnostic.Diagnostic{}, false
 	}
 	message := paymentConstructorVersionPrefix + strconv.Itoa(added) + ".0: void " + name + ".<init>(" + strings.Join(params, ", ") + ")"
+	d := diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA028", File: typ.File,
+		Message: message, NativeMessage: message, Range: semaRange(source, start, start+len(resolvedTypeName))}
+	if !model.anonymous && d.Range != nil {
+		// A saved class reports the `new` token (x22_payment_properties/org.tsv).
+		// The Range alone keeps one error per line, as before.
+		position := d.Range.Start
+		d.NativePosition = &position
+	}
+	return d, true
+}
+
+// semaRejectedReversalRequest reports whether an initializer is itself the
+// AuthorizationReversalRequest construction that the API version rejects.
+func semaRejectedReversalRequest(initializer ir.Expr, diagnostics []diagnostic.Diagnostic) bool {
+	return initializer.Kind == ir.ExprCall && strings.HasPrefix(initializer.Callee, "new:") && len(diagnostics) == 1 &&
+		strings.HasPrefix(diagnostics[0].NativeMessage, paymentConstructorVersionPrefix) &&
+		strings.Contains(diagnostics[0].NativeMessage, ": void commercepayments.AuthorizationReversalRequest.<init>(")
+}
+
+// A plain read of a property that the type's later version added is its own
+// error, after the constructor's, at the property name. Proven for the two
+// AuthorizationReversalRequest properties of a local that the rejected
+// constructor initialized, in a saved test class at API 50.0
+// (x22_payment_properties/org.tsv). Other receivers, writes (also the ones that
+// read their target), anonymous Apex and other types have no capture, so they
+// stay silent.
+func semaPaymentPropertyNotAdded(typ typesys.TypeSymbol, receiverType, field string, expr ir.Expr, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
+	// The read that a compound assignment adds has no member position.
+	if !typ.IsTest || expr.Pos == 0 || scope.incrementOperand || !strings.EqualFold(receiverType, "commercepayments.AuthorizationReversalRequest") ||
+		!apexversion.Before(typ.EffectiveAPIVersion, authorizationReversalRequestAdded) {
+		return diagnostic.Diagnostic{}, false
+	}
+	receiver, _, _ := strings.Cut(expr.Name, ".")
+	if binding, ok := scope.binding(receiver); !ok || !binding.rejectedPaymentRequest {
+		return diagnostic.Diagnostic{}, false
+	}
+	var name string
+	for _, added := range []string{"amount", "paymentAuthorizationId"} {
+		if strings.EqualFold(field, added) {
+			name = added
+		}
+	}
+	if name == "" {
+		return diagnostic.Diagnostic{}, false
+	}
+	start := bodyOffset + expr.Pos
+	message := "Property not added until version " + strconv.Itoa(authorizationReversalRequestAdded) + ".0: " + name
 	return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA028", File: typ.File,
-		Message: message, NativeMessage: message, Range: semaRange(source, start, start+len(resolvedTypeName))}, true
+		Message: message, NativeMessage: message, HasNativeTokenRange: true, Range: semaRange(source, start, start+len(field))}, true
 }
 
 func (a *Analyzer) paymentPlatformOperand(expr ir.Expr, scope, locals irSemaScope, model, platform *semaTypeMemberView, currentType string) bool {

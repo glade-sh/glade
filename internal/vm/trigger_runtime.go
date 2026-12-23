@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/dml"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -187,6 +188,16 @@ func (vm *VM) qualifyAnonymousTriggerDMLException(dmlErr error) error {
 }
 
 func dmlExceptionFromTriggerError(op string, err error) error {
+	message, refused := triggerErrorRefusal(err)
+	if !refused {
+		return err
+	}
+	return databaseDMLException(op, []dml.Result{{Error: message, StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}}, nil)
+}
+
+// triggerErrorRefusal returns the text of the row error that a trigger's
+// exception becomes, and false for an error that passes the statement unchanged.
+func triggerErrorRefusal(err error) (string, bool) {
 	var thrown *apexThrowError
 	message := err.Error()
 	if errors.As(err, &thrown) {
@@ -196,16 +207,14 @@ func dmlExceptionFromTriggerError(op string, err error) error {
 		if strings.Contains(message, ": maximum trigger depth exceeded\n") {
 			// The depth failure reaches each enclosing DML statement as the
 			// same DmlException (test_boundary_edges tr_depth).
-			return err
+			return "", false
 		}
-	} else {
-		if _, readonly := triggerReadOnlyMessage(err); !readonly {
-			return err
-		}
+	} else if _, readonly := triggerReadOnlyMessage(err); !readonly {
+		return "", false
 	}
 	// A trigger failure is a row-bearing DmlException,
 	// including uncatchable readonly failures from a trigger context.
-	return databaseDMLException(op, []dml.Result{{Error: message, StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}}, nil)
+	return message, true
 }
 
 // Read-only trigger failures escape Apex catches but become row-bearing DML
@@ -310,6 +319,11 @@ func (vm *VM) rollbackAfterTriggerFailures(op string, records []storage.Record, 
 func (vm *VM) hasAfterTriggerForDML(op string, records []storage.Record) bool {
 	return vm.hasTriggerForDML(triggerTimingAfter, op, records)
 }
+
+func (vm *VM) hasTriggersForDML(op string, records []storage.Record) bool {
+	return vm.hasTriggerForDML(triggerTimingBefore, op, records) || vm.hasAfterTriggerForDML(op, records)
+}
+
 func (vm *VM) hasTriggerForDML(timing, op string, records []storage.Record) bool {
 	if vm == nil || len(records) == 0 {
 		return false
@@ -1002,8 +1016,10 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	vm.triggerGlobals = frame
 	vm.currentClass = trigger.Name
 	vm.currentNamespace = strings.TrimSpace(trigger.Namespace)
+	defer vm.enterScratchUngrantedCaller(callerMethod.APIVersion)()
 	vm.currentMethod = Method{
 		Name:                trigger.Name,
+		Program:             ir.Program{TrimmedLines: trigger.Program.TrimmedLines},
 		ClassName:           trigger.Name,
 		File:                trigger.File,
 		APIVersion:          trigger.APIVersion,
@@ -1031,7 +1047,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	if vm.currentNamespace != "" {
 		vm.activeTriggerNamespaces = append(vm.activeTriggerNamespaces, vm.currentNamespace)
 	}
-	vm.callStack = append(vm.callStack, callFrame{Symbol: trigger.Name, File: trigger.File, Line: trigger.Line, Column: trigger.Column, APIVersion: trigger.APIVersion, SharingMode: "without sharing"})
+	vm.callStack = append(vm.callStack, callFrame{Symbol: trigger.Name, File: trigger.File, Line: trigger.Line, Column: trigger.Column, APIVersion: trigger.APIVersion, SharingMode: "without sharing", trigger: true})
 	frameHeap := heapFrameCost(trigger.APIVersion)
 	vm.heapFrameTotal += frameHeap
 	defer func() {

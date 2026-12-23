@@ -1,0 +1,6 @@
+id	apis	glade	reason
+delS	50.0 52.0 56.0 57.0 62.0	before true/false;delete ok;same false/false;nested false/false;back false/false;next false/false	Glade reads the flags of a standard object when the getter runs, not when the describe is taken
+insS	50.0 52.0 56.0 57.0 62.0	before false/false;insert ok;same true/false;nested true/false;back true/false;next true/false	Glade reads the flags of a standard object when the getter runs, not when the describe is taken
+othS	50.0 52.0 56.0 57.0 62.0 67.0 68.0	before true/false;delete ok;back false/false;nested false/false;again false/false;next false/false	Glade reads the flags of a standard object when the getter runs, not when the describe is taken
+updC	50.0 52.0 56.0 57.0 62.0	before true/false;update System.DmlException:Update failed. First exception on row 0 with id 110100000000;same true/false;nested true/false;back true/false;next true/false	A user with Minimum Access cannot update ObjectPermissions in Glade
+updS	50.0 52.0 56.0 57.0 62.0	before true/false;update System.DmlException:Update failed. First exception on row 0 with id 110100000000;same true/false;nested true/false;back true/false;next true/false	A user with Minimum Access cannot update ObjectPermissions in Glade

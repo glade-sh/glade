@@ -1,0 +1,1 @@
+String s='x'.repeat(100000);System.assert(false,'CPU='+Limits.getCpuTime()+' HEAP='+Limits.getHeapSize()+' len='+s.length()+' LOG='+R2Work.note);

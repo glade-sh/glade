@@ -64,7 +64,7 @@ func semaInnerEnumReceiverFieldAccess(typ typesys.TypeSymbol, member typesys.Mem
 	if !ok || selected.kind != apexast.DeclarationEnum || !strings.Contains(selected.name, ".") || selected.platform || selected.dependency {
 		return diagnostic.Diagnostic{}, false
 	}
-	field, ok := semaResolveField(model, owner, name, make(map[string]bool))
+	field, ok := semaResolveFieldFor(model, owner, name, semaBehindType)
 	if !ok || !hasModifier(field.member.Modifiers, "static") {
 		return diagnostic.Diagnostic{}, false
 	}

@@ -1,0 +1,21 @@
+Native Salesforce saved @IsTest results for List.deepClone of a cleared
+loaded-default letterhead in non-test helper classes with each sharing
+declaration.
+Route: istest. APIs: 62.0, 67.0 and 68.0.
+Capture: 2026-12-19T13:14Z, Developer edition scratch org, rename mode (each
+class ran as a per-version copy, so every helper ran at the row API). The org
+was deleted after the run.
+
+The probe is the complete @IsTest class in classes/; cases.tsv maps the case
+to it. The other classes in classes/ are the helpers, deployed beside it.
+cleared() is a loaded EnhancedLetterhead (newSObject(null, true)) with Name
+and a header, emptied by clear() and given Name again. Each helper returns
+items.deepClone(false, false, false); they differ only in their sharing
+declaration: none, with sharing, without sharing and inherited sharing.
+
+"Fail System.UnexpectedException: Cannot invoke ... this.delegate is null"
+is the uncatchable null-delegate fault List.deepClone raises.
+
+Every helper raises the fault at every API, whatever its sharing
+declaration. populatedControl, the deep clone of the record before clear(),
+passes.

@@ -9,7 +9,9 @@ func (vm *VM) scopeMinePaginationBoundary(raw string, capturedMode bool) error {
 	if err != nil || !strings.EqualFold(query.UsingScope, "mine") {
 		return nil
 	}
-	if capturedMode && query.SecurityMode == "" {
+	// A USER_MODE or SYSTEM_MODE clause next to the AccessLevel argument is
+	// refused by the query route itself, after the names of the query.
+	if capturedMode && (query.SecurityMode == "" || query.SecurityMode == "USER_MODE" || query.SecurityMode == "SYSTEM_MODE") {
 		return nil
 	}
 	return &RuntimeError{Type: "UnsupportedFeature", Message: "soql: USING SCOPE " + query.UsingScope + " is not supported by the local SOQL runtime"}

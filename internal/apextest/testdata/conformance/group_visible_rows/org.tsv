@@ -1,0 +1,8 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+GqLimitTwo	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GqLimitTwo	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+GqLimitTwo	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+GqNone	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: visible=1: Expected: 0, Actual: 1	66.0	n/a	n/a
+GqNone	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: visible=1: Expected: 0, Actual: 1	67.0	n/a	n/a
+GqNone	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: visible=1: Expected: 0, Actual: 1	68.0	n/a	n/a
+GqAnonTypes	68.0	anonymous	True	True	OBS 1&#124;{"Organization":1}	n/a	n/a	0

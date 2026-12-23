@@ -10,37 +10,33 @@ import (
 )
 
 type childParentProjection struct {
-	contacts          bool
-	writableContact   bool
-	opportunities     bool
 	rejectExact       bool
 	lowercaseAlias    bool
 	rejectAliasUpdate bool
 	mixedAlias        bool
-	// The R5G3-30 and R5G3-32 captures write the implicit lookup back on save
-	// when the user can edit it, and deny anonymous SYSTEM_MODE on the dynamic
-	// route.
-	writableIfEditable bool
-	denySystemMode     bool
-	// Saved Id-only Opportunities retain their parent lookup for display and writeback.
-	opportunitySnapshot bool
-	// systemDefault is the unqualified (system mode) subquery in a saved test.
-	// Native rows for APIs 50.0-66.0 populate the implicit lookup of every child
-	// row whatever its field-level security, and a stale update writes it back;
-	// a USER_MODE update then checks the field like any assigned field.
-	systemDefault bool
+	// The R5G3-32 captures deny anonymous SYSTEM_MODE on the dynamic route.
+	denySystemMode bool
+	// activityLookup keeps WhatId on the Tasks and Events of an Account in the
+	// default-mode static queries of a test.
+	activityLookup bool
 }
 
 // The native matrix covers ordinary Account subqueries. The existing
 // user-mode child visibility and lookup policies also serve other queries.
 func (vm *VM) childParentProjection(query soql.Query, ordinary bool) childParentProjection {
 	projection := vm.savedChildParentProjection(query, ordinary)
-	// The native rows run the query in a helper class called from the test
-	// method, so the test context, not the calling method, selects this rule.
-	projection.systemDefault = ordinary && strings.EqualFold(query.Object, "Account") && len(query.ChildQueries) != 0 &&
-		!vm.currentTrigger && vm.testContext != nil && vm.staticSOQLQuery && vm.dynamicSOQLBindRoute == "" &&
+	projection.activityLookup = ordinary && !vm.currentTrigger && vm.testContext != nil && vm.staticSOQLQuery && vm.dynamicSOQLBindRoute == "" &&
 		query.SecurityMode == "" && (apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentSourceExecutionPolicy().APIVersion)
 	return projection
+}
+
+// accountActivityLookup reports the polymorphic lookup from a Task or an Event
+// to its Account. The captured child rows that hold an unselected parent lookup
+// (c11_child_row_lookup, c11_child_row_access) cover plain lookups only, so
+// these rows keep the answers of Glade 0.4.3.
+func accountActivityLookup(parent, child, field string) bool {
+	return strings.EqualFold(parent, "Account") && strings.EqualFold(field, "WhatId") &&
+		(strings.EqualFold(child, "Task") || strings.EqualFold(child, "Event"))
 }
 
 func (vm *VM) savedChildParentProjection(query soql.Query, ordinary bool) childParentProjection {
@@ -66,24 +62,16 @@ func (vm *VM) savedChildParentProjection(query soql.Query, ordinary bool) childP
 		// in exact-child-alias/org.tsv. Saved lowercase reads also have the
 		// separate stale-child-alias captures at 67 and 68.
 		aliasControls := inWindow && api != "60.0" && api != "62.0" && api != "67.0"
-		savedLookup := userMode && saved && inWindow
-		anonymousLookup := userMode && anonymous && inWindow
 		return childParentProjection{
-			writableContact: userMode && api == "68.0",
-			contacts:        savedLookup || anonymousLookup,
-			opportunities:   savedLookup || anonymousLookup,
-			// R5G3-29: saved user-mode snapshots restore the captured parent
-			// on a stale update when the user can edit the lookup.
-			writableIfEditable: savedLookup && (apexversion.Range{Since: 50, Until: 62}).Allows(api) || savedLookup && api == "68.0",
-			rejectExact:        userMode && inWindow || query.SecurityMode == "" && aliasControls,
-			lowercaseAlias:     userMode && (api == "67.0" || api == "68.0" || anonymous && aliasControls),
-			rejectAliasUpdate:  userMode && (api == "67.0" || api == "68.0"),
+			rejectExact:       userMode && inWindow || query.SecurityMode == "" && aliasControls,
+			lowercaseAlias:    userMode && (api == "67.0" || api == "68.0" || anonymous && aliasControls),
+			rejectAliasUpdate: userMode && (api == "67.0" || api == "68.0"),
 		}
 	}
 	if api == "61.0" && userMode && vm.dynamicSOQLBindRoute == "Database.query" {
 		for _, child := range query.ChildQueries {
 			if strings.EqualFold(child.Relationship, "Opportunities") && capturedOpportunityProjection(child.Query) {
-				return childParentProjection{opportunities: true, rejectExact: true, mixedAlias: true}
+				return childParentProjection{rejectExact: true, mixedAlias: true}
 			}
 		}
 	}
@@ -150,13 +138,29 @@ func childLabelLookupAlias(query soql.Query, source string) string {
 	return ""
 }
 
-func (p childParentProjection) includesLookup(object, field string) bool {
-	if p.systemDefault {
-		return true
+// orderChildRowLookup puts the parent lookup and then Id before the selected
+// fields of a child row, in its populated map and in its Apex text, without
+// making the lookup a selected field (c11_child_row_lookup/org.tsv).
+func (vm *VM) orderChildRowLookup(row *Value, parent, relationship string) {
+	for _, target := range vm.lazyChildRelationshipLookup(parent, relationship).Targets {
+		if !strings.EqualFold(target.ChildName, row.Type) {
+			continue
+		}
+		lookup, value, ok := objectFieldValue(*row, target.LookupField)
+		if !ok || value.Kind == ValueNull {
+			return
+		}
+		selected := row.Fields[sobjectQueriedFieldsField]
+		order := []string{mapKey(String(lookup)), mapKey(String("id"))}
+		for _, key := range selected.MapOrder {
+			if name := mapStoredKey(selected, key).String(); !strings.EqualFold(name, lookup) && !strings.EqualFold(name, "id") {
+				order = append(order, key)
+			}
+		}
+		selected.MapOrder = order
+		row.Fields[sobjectQueriedFieldsField] = selected
+		return
 	}
-	return strings.EqualFold(field, "AccountId") &&
-		(p.contacts && strings.EqualFold(object, "Contact") ||
-			p.opportunities && strings.EqualFold(object, "Opportunity"))
 }
 
 func (p childParentProjection) markChildAlias(row *Value, query soql.ChildQuery) {
@@ -193,65 +197,14 @@ func (p childParentProjection) markChildAlias(row *Value, query soql.ChildQuery)
 	}
 }
 
-// An implicit join can populate the child map and participate in DML even
-// though Apex did not select it. Field permissions still apply.
-func (p childParentProjection) withCaptured(includeLookup, denySystemMode bool) childParentProjection {
-	if includeLookup || p.opportunitySnapshot {
-		p.contacts, p.opportunities = true, true
-		p.writableIfEditable = true
-	}
-	p.denySystemMode = p.denySystemMode || denySystemMode
-	return p
-}
-
-// capturedChildParentProjection recognises the narrow Account shapes in the
-// R5G3-30 (static, Contacts and Opportunities) and R5G3-32 (dynamic,
-// Opportunities) native rows.
-func (vm *VM) capturedChildParentProjection(query soql.Query, bindUserMode bool) (includeLookup, denySystemMode bool) {
-	if len(query.ChildQueries) == 0 || vm.currentTrigger || !strings.EqualFold(query.Object, "Account") ||
-		!selectsOnlyID(query) || query.Where == nil ||
-		!strings.EqualFold(query.Where.Field, "Id") || query.Where.Op != "=" {
-		return false, false
-	}
-	anonymous := vm.inTopLevelAnonymousSource()
-	if !anonymous {
-		if vm.testContext == nil || vm.testContext.RunAsDepth != 0 {
-			return false, false
-		}
-		class, known := vm.lookupClass(vm.currentMethod.ClassName)
-		if !methodHasModifier(vm.currentMethod.Modifiers, "IsTest") && !(known && class.IsTest) {
-			return false, false
-		}
-	}
-
-	api := vm.currentSourceExecutionPolicy().APIVersion
-	if !(apexversion.Range{Since: 50, Until: 69}).Allows(api) {
-		return false, false
-	}
-	children := query.ChildQueries
-	if vm.staticSOQLQuery && vm.dynamicSOQLBindRoute == "" {
-		// The two-child static save has no native rows at APIs 60 and 67.
-		return query.SecurityMode == "USER_MODE" && api != "60.0" && api != "67.0" &&
-			len(children) == 2 && isAccountChildIDSubquery(children[0], "Contacts") &&
-			isAccountChildIDSubquery(children[1], "Opportunities"), false
-	}
-	if len(children) != 1 || !isAccountChildIDSubquery(children[0], "Opportunities") {
-		return false, false
-	}
-	if bindUserMode {
-		return query.SecurityMode == "", false
-	}
-	if vm.dynamicSOQLBindRoute != "Database.query" {
-		return false, false
-	}
-	switch query.SecurityMode {
-	case "", "USER_MODE":
-		return true, false
-	case "SYSTEM_MODE":
-		return !anonymous, anonymous
-	default:
-		return false, false
-	}
+// deniesAnonymousChildSystemMode recognises the narrow dynamic Account shape
+// of the R5G3-32 native rows.
+func (vm *VM) deniesAnonymousChildSystemMode(query soql.Query) bool {
+	return query.SecurityMode == "SYSTEM_MODE" && accountOpportunityIDSubquery(query) &&
+		!vm.currentTrigger && vm.inTopLevelAnonymousSource() &&
+		query.Where != nil && strings.EqualFold(query.Where.Field, "Id") && query.Where.Op == "=" &&
+		vm.dynamicSOQLBindRoute == "Database.query" &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentSourceExecutionPolicy().APIVersion)
 }
 
 func accountOpportunityIDSubquery(query soql.Query) bool {

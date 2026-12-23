@@ -2,6 +2,7 @@ package sema
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -63,7 +64,9 @@ func TestUnknownNamespaceSignatureTypesCompile(t *testing.T) {
 					continue
 				}
 				rejected++
-				if d.NativeMessage != "Invalid type: vendorTwin.CoreThing" && d.NativeMessage != "Invalid type: TriggersTwin.Context" {
+				// absent_type_uses/rows.tsv SignatureTwin, SignatureTwinTest.
+				if !slices.Contains([]string{"Invalid type: vendorTwin.CoreThing", "Invalid type: TriggersTwin.Context", "Variable does not exist: byName",
+					"Method does not exist or incorrect signature: void relay(NULL) from the type SignatureTwin"}, d.NativeMessage) {
 					t.Errorf("undeclared: %s %q | %q", d.Code, d.NativeMessage, d.Message)
 				}
 			}

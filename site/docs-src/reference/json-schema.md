@@ -123,7 +123,7 @@ Important fields are:
 | `configOK` / `configMissing` | boolean | Distinguish an invalid config from an absent one. |
 | `configStatus` | string | Parse or validation detail for an invalid config. |
 | `sourceApiVersion` | string | Project Apex API default; individual class metadata can override it. |
-| `sourceApiInCheckedWindow` | boolean | The default is in the 62.0 through 68.0 checked window. This does not mean Salesforce was queried during this run. |
+| `sourceApiInCheckedWindow` | boolean | The default is in the 50.0 through 68.0 checked window. This does not mean Salesforce was queried during this run. |
 | `parserOK` | boolean | The binary passed a real Apex parser self-check. |
 | `toolchainOK` | boolean | LWC compiler/runtime assets were found. This is advisory for Apex check and test. |
 | `localData` | object | Project-local DB state and schema binding when present; a failed state is advisory for Apex and blocks DB-backed confidence. |

@@ -82,7 +82,7 @@ func assertNamespaceAbsenceLocalRejections(t *testing.T, route string, ds []diag
 		// Each ordinary fixture type also appears in a field/return and
 		// parameter; retain their distinct diagnostics rather than accepting
 		// an arbitrary code or count for the reference.
-		if ref != "fooNs.X.Callback" && ref != "Account.Uncatalogued" {
+		if ref != "fooNs.X.Callback" && ref != "fooNs.X.CustomException" && ref != "Account.Uncatalogued" {
 			for _, code := range []string{"GLADESEMA002", "GLADESEMA004"} {
 				if !got[ref][code] {
 					t.Errorf("%s: %s missing %s: %v", route, ref, code, got[ref])
@@ -121,7 +121,16 @@ func TestNamespaceAbsenceProofRoutes(t *testing.T) {
 				if index.HasErrors() {
 					t.Fatal(index.Diagnostics)
 				}
-				assertNamespaceAbsenceLocalRejections(t, "project", sema.Analyze(index).Diagnostics, namespaceAbsenceLocalRejections(namespace))
+				// The errors that follow from these types are compared with the native
+				// rows in TestAbsentTypeUsesNativeConformance.
+				rejections := slices.DeleteFunc(sema.Analyze(index).Diagnostics, func(d diagnostic.Diagnostic) bool {
+					return !strings.HasPrefix(d.NativeMessage, "Invalid type: ")
+				})
+				projectWant := namespaceAbsenceLocalRejections(namespace)
+				if namespace != "fooNs" {
+					projectWant = append(projectWant, "fooNs.X.CustomException")
+				}
+				assertNamespaceAbsenceLocalRejections(t, "project", rejections, projectWant)
 				for _, warm := range []bool{false, true} {
 					run := Run(index, Options{Parallelism: 1, SelectedClasses: []string{"NamespacePositionsTest"}})
 					summary := run.Summary()
@@ -133,7 +142,10 @@ func TestNamespaceAbsenceProofRoutes(t *testing.T) {
 						supertype, owned := excluded[entry.ClassName]
 						switch {
 						case owned && strings.Contains(entry.Message, "Invalid type: "+supertype):
-						case entry.ClassName == "NamespacePositionsTest" && entry.DependsOn == "NamespacePositions":
+						// The test has errors of its own (absent_type_uses/rows.tsv NamespacePositionsTest).
+						case entry.ClassName == "NamespacePositionsTest" && entry.DependsOn == "" &&
+							strings.HasPrefix(entry.Message, "Method does not exist or incorrect signature: void relay") &&
+							strings.HasSuffix(entry.Message, " from the type NamespacePositions"):
 						default:
 							t.Fatalf("warm=%v unexpected exclusion: %+v", warm, entry)
 						}

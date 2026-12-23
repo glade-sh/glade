@@ -745,7 +745,7 @@ func (vm *VM) lwcJSONFromValue(value Value) any {
 				if !ok || field.Static || !methodHasAuraEnabled(field.Modifiers) {
 					continue
 				}
-				_, item, present := objectFieldValue(value, name)
+				_, item, present := declaredFieldValue(value, owner, field, name)
 				if field.Getter != nil {
 					getterValue, err := vm.callGetter(vm.getterOwner(owner, field), field, value)
 					if err != nil {
@@ -765,7 +765,8 @@ func (vm *VM) lwcJSONFromValue(value Value) any {
 				}
 			}
 			for _, name := range deferred {
-				_, item, present := objectFieldValue(value, name)
+				field, owner, _ := vm.lookupField(value.Type, name)
+				_, item, present := declaredFieldValue(value, owner, field, name)
 				if present && item.Kind != ValueNull {
 					out[name] = vm.lwcJSONFromValue(item)
 				}

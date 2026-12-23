@@ -1,0 +1,14 @@
+Salesforce native runs
+
+The default Developer scratch org grid from 2026-11-25 ran the saved
+test in ../standard_profile_account/ProfileProbe.cls at every source
+and entry API from 50.0 through 68.0. Rows 2-20 preserve the JSON
+following PROFILE_CAPTURE in each intentional assertion failure.
+
+Rows 21-23 preserve the same observation from a fresh scratch org on
+2026-12-20 at saved and entry APIs 50.0, 62.0 and 68.0. The Profile
+sequence agrees. The five qualifying PermissionSet rows occur in another
+order, with a different first result. The earlier captures in
+../standard_profile_account also show variation in Profile order.
+
+The payloads contain standard names, counts and permission flags only.

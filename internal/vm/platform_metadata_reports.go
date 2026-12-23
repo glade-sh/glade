@@ -464,10 +464,17 @@ func (vm *VM) flowInterviewCreate(args []Value) (Value, error) {
 	if offset == 1 && args[0].Kind == ValueString && args[0].Text != "" {
 		name = args[0].Text + "." + name
 	}
+	background := false
 	if !vm.hasFlowInterview(name) {
-		return Null, newExceptionError("System.TypeException", "Invalid type: "+name)
+		background = vm.startableOrchestration(name)
+		if !background {
+			return Null, newExceptionError("System.TypeException", "Invalid type: "+name)
+		}
 	}
 	interview := Object("Flow.Interview")
+	if background {
+		interview.Fields[flowBackgroundOrchestrationField] = Bool(true)
+	}
 	if offset == 1 {
 		interview.Fields["namespace"] = args[0]
 	}
@@ -751,6 +758,7 @@ func (vm *VM) applyCustomMetadataDeployment(item Value) error {
 }
 
 func (vm *VM) applyCustomObjectDeployment(item Value) error {
+	vm.buildPendingFieldMaps()
 	fullName, ok := metadataStringField(item, "fullName")
 	if !ok || strings.TrimSpace(fullName) == "" {
 		return fmt.Errorf("Metadata.CustomObject.fullName is required")
@@ -801,6 +809,7 @@ func (vm *VM) applyCustomObjectDeployment(item Value) error {
 }
 
 func (vm *VM) applyCustomFieldDeployment(item Value) error {
+	vm.buildPendingFieldMaps()
 	fullName, ok := metadataStringField(item, "fullName")
 	if !ok || strings.TrimSpace(fullName) == "" {
 		return fmt.Errorf("Metadata.CustomField.fullName is required")

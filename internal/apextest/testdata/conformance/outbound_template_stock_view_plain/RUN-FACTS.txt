@@ -1,0 +1,23 @@
+Stock outbound engagement template view in a plain Developer scratch org
+(project-scratch-def.json: no features, no settings). Each org was created
+on a campaign Dev Hub for one day and deleted after the run.
+
+Run 1 (org.tsv lines 2-7), 2026-12-19, APIs 63.0 and 68.0, istest and
+anonymous. Cases OtvWideProbe (SeeAllData=true), OtvWideIsolatedProbe and
+OtvWideAnonymousProbe. Rename mode: every class ran as a per-version copy;
+the org reported class_api equal to the run API.
+
+Run 2 (org.tsv lines 8-9), 2026-12-19, APIs 63.0 and 68.0, anonymous only.
+Case OtvAnonIdCountProbe: the stock Id shape, then Database.countQuery with
+WHERE Id != null, with LIMIT 1, and with AccessLevel.SYSTEM_MODE.
+
+Every istest probe asserts the value an earlier local build returned, so
+Pass means Salesforce agreed with that value and Fail records the native
+value after "Actual:". The idShape method failed: the native value is the
+view's type name, the first three characters of the Id and its length. The
+anonymous probe prints its value after "OBS"; the capture writes each "|" in
+that value as "&#124;". The test transactions rolled back. The anonymous
+runs show residue 0.
+
+The count outcomes record the exception type only. The runs did not record
+the ExternalObjectException or SecurityException message.

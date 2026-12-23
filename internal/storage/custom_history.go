@@ -11,3 +11,9 @@ func IsGeneratedHistoryObject(definition ObjectDefinition) bool {
 func IsGeneratedShareObject(definition ObjectDefinition) bool {
 	return definition.Metadata["kind"] == "generatedShare" && definition.Metadata["parentObject"] != ""
 }
+
+// IsGeneratedFeedObject distinguishes the feed type derived for a custom object
+// that enables feeds.
+func IsGeneratedFeedObject(definition ObjectDefinition) bool {
+	return definition.Metadata["kind"] == "generatedFeed" && definition.Metadata["parentObject"] != ""
+}

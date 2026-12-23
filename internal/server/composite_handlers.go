@@ -22,6 +22,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/dml"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
@@ -500,6 +501,8 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 				failure["exceptionMessage"] = runtimeErr.ExceptionMessage()
 			} else if runtimeErr.Type == "System.QueryException" || typedCursorFault {
 				failure["exceptionMessage"] = runtimeErr.Type + ": " + runtimeErr.ExceptionMessage()
+			} else if toolingGET && capturedAnonymousCalloutException(apiVersion, program, runtimeErr) {
+				failure["exceptionMessage"] = "System." + runtimeErr.Error()
 			}
 			if nativeSOAP {
 				if fault := runtimeErr.CapturedSOAPException(apiVersion); fault != nil {
@@ -574,6 +577,27 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		"column":              -1,
 		"logs":                strings.Join(responseLogs(nil), "\n"),
 	})
+}
+
+// NATIVE uncaught_builtin internal/apextest/testdata/conformance/s043_anon_exception_pipe/org.tsv:26 anonymous 50.0
+// Rows 26–31 qualify the builtin type for a direct throw with a pipe-delimited message.
+func capturedAnonymousCalloutException(apiVersion string, program ir.Program, fault *vm.RuntimeError) bool {
+	if fault.Type != "CalloutException" || fault.ExceptionFromClassInstance() || !strings.Contains(fault.Message, "|") {
+		return false
+	}
+	switch apiVersion {
+	case "50.0", "51.0", "52.0", "53.0", "54.0", "67.0":
+	default:
+		return false
+	}
+	if len(program.Instructions) != 1 || len(program.LocalMethods) != 0 {
+		return false
+	}
+	statement := program.Instructions[0]
+	constructor := statement.Expr
+	return statement.Op == ir.OpThrow && constructor.Kind == ir.ExprCall && strings.EqualFold(constructor.Callee, "new:CalloutException") &&
+		len(constructor.Args) == 1 && len(constructor.NamedArgs) == 0 &&
+		constructor.Args[0].Kind == ir.ExprLiteral && strings.HasPrefix(constructor.Args[0].Value, "'")
 }
 
 func executeAnonymousBodySource(r *http.Request) (string, error) {

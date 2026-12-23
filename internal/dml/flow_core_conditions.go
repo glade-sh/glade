@@ -110,7 +110,7 @@ func evaluateCapturedCaseAfterSaveCriterion(item storage.WorkflowCriteriaItem, r
 			return present && value.Kind == storage.ValueBoolean && value.Boolean == (want == "true"), true
 		}
 		if ok && definition.Fields[name].Type == storage.FieldCalculated && strings.EqualFold(definition.Fields[name].DisplayType, string(storage.FieldString)) && strings.EqualFold(strings.TrimSpace(definition.Fields[name].Formula), "RecordType.DeveloperName") {
-			value := formulaRecordTypeValue(definition, record, "$RecordType.DeveloperName")
+			value := formulaRecordTypeValue(definition, record, "$RecordType.DeveloperName", false)
 			return compareFormulaValues(formulaValue{kind: formulaString, text: value}, formulaValue{kind: formulaString, text: trimFormulaLiteral(item.Value)}, "="), true
 		}
 	}

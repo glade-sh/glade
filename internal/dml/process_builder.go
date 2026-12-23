@@ -1072,7 +1072,7 @@ func (e *Engine) spellProcessNumbers(record *storage.Record) {
 // no other step.
 func (e *Engine) subflowRecordUpdates(flowName string) (storage.FlowRule, []storage.FlowRecordUpdate, bool) {
 	for _, rule := range e.Org.Metadata.Flows {
-		if !rule.Active || !strings.EqualFold(rule.Name, flowName) {
+		if !rule.Active || rule.ProcessType == "Orchestrator" || !strings.EqualFold(rule.Name, flowName) {
 			continue
 		}
 		updates, ok := rule.ProcessRecordUpdates()

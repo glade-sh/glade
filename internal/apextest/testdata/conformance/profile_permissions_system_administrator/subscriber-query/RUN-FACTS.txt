@@ -4,3 +4,9 @@ Added APIs 50.0–66.0. Ran the retained inventory script as anonymous Apex and 
 Follow-up capture: 2026-12-07 UTC, fresh 1-day Developer scratch org with no extra features.
 Added the API 67.0 anonymous inventory from two identical executions of inventory.apex. The saved probe matched the ordered field and enabled-value hashes and null counts. The scratch org was deleted and verified gone.
 See docs/native-evidence/profile_permissions_system_administrator/native-run.md for API 68.0.
+
+Correction, 2026-12-21. Two fresh orgs of the plain shape and two with Person Accounts returned equal rows
+at 66.0, 67.0 and 68.0, on the anonymous and the saved route. Profile and PermissionSet permission fields:
+407/408 at 66.0, 428/429 at 67.0, 445/446 at 68.0. PermissionsShowPlannedRoute is no longer returned at any
+of these versions, and seven fields were added at 68.0. The 66.0-68.0 rows here come from those runs;
+older counts named in this file (408/409, 429/430, 439/440) describe the earlier runs.

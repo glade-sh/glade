@@ -1,0 +1,50 @@
+capture	api	deploy	component	file	line	column	problem
+class_file_name	49.0	all-files	FnmEnumFile	classes/FnmEnumFile.cls	-	-	File name mismatch with class name: FnmEnumDeclared
+class_file_name	49.0	all-files	FnmGlobalFile	classes/FnmGlobalFile.cls	-	-	File name mismatch with class name: FnmGlobalDeclared
+class_file_name	49.0	all-files	FnmIfaceFile	classes/FnmIfaceFile.cls	-	-	File name mismatch with class name: FnmIfaceDeclared
+class_file_name	49.0	all-files	FnmPublicFile	classes/FnmPublicFile.cls	-	-	File name mismatch with class name: FnmPublicDeclared
+class_file_name	49.0	all-files	FnmSharingFile	classes/FnmSharingFile.cls	-	-	File name mismatch with class name: FnmSharingDeclared
+class_file_name	49.0	all-files	FnmTestFile	classes/FnmTestFile.cls	-	-	File name mismatch with class name: FnmTestDeclared
+class_file_name	49.0	all-files	fnmcasecontrol	classes/fnmcasecontrol.cls	-	-	File name mismatch with class name: FnmCaseControl
+class_file_name	50.0	all-files	FnmEnumFile	classes/FnmEnumFile.cls	-	-	File name mismatch with class name: FnmEnumDeclared
+class_file_name	50.0	all-files	FnmGlobalFile	classes/FnmGlobalFile.cls	-	-	File name mismatch with class name: FnmGlobalDeclared
+class_file_name	50.0	all-files	FnmIfaceFile	classes/FnmIfaceFile.cls	-	-	File name mismatch with class name: FnmIfaceDeclared
+class_file_name	50.0	all-files	FnmPublicFile	classes/FnmPublicFile.cls	-	-	File name mismatch with class name: FnmPublicDeclared
+class_file_name	50.0	all-files	FnmSharingFile	classes/FnmSharingFile.cls	-	-	File name mismatch with class name: FnmSharingDeclared
+class_file_name	50.0	all-files	FnmTestFile	classes/FnmTestFile.cls	-	-	File name mismatch with class name: FnmTestDeclared
+class_file_name	50.0	all-files	fnmcasecontrol	classes/fnmcasecontrol.cls	-	-	File name mismatch with class name: FnmCaseControl
+class_file_name	67.0	all-files	FnmEnumFile	classes/FnmEnumFile.cls	-	-	File name mismatch with class name: FnmEnumDeclared
+class_file_name	67.0	all-files	FnmGlobalFile	classes/FnmGlobalFile.cls	-	-	File name mismatch with class name: FnmGlobalDeclared
+class_file_name	67.0	all-files	FnmIfaceFile	classes/FnmIfaceFile.cls	-	-	File name mismatch with class name: FnmIfaceDeclared
+class_file_name	67.0	all-files	FnmPublicFile	classes/FnmPublicFile.cls	-	-	File name mismatch with class name: FnmPublicDeclared
+class_file_name	67.0	all-files	FnmSharingFile	classes/FnmSharingFile.cls	-	-	File name mismatch with class name: FnmSharingDeclared
+class_file_name	67.0	all-files	FnmTestFile	classes/FnmTestFile.cls	-	-	File name mismatch with class name: FnmTestDeclared
+class_file_name	67.0	all-files	fnmcasecontrol	classes/fnmcasecontrol.cls	-	-	File name mismatch with class name: FnmCaseControl
+class_file_name	68.0	all-files	FnmEnumFile	classes/FnmEnumFile.cls	-	-	File name mismatch with class name: FnmEnumDeclared
+class_file_name	68.0	all-files	FnmGlobalFile	classes/FnmGlobalFile.cls	-	-	File name mismatch with class name: FnmGlobalDeclared
+class_file_name	68.0	all-files	FnmIfaceFile	classes/FnmIfaceFile.cls	-	-	File name mismatch with class name: FnmIfaceDeclared
+class_file_name	68.0	all-files	FnmPublicFile	classes/FnmPublicFile.cls	-	-	File name mismatch with class name: FnmPublicDeclared
+class_file_name	68.0	all-files	FnmSharingFile	classes/FnmSharingFile.cls	-	-	File name mismatch with class name: FnmSharingDeclared
+class_file_name	68.0	all-files	FnmTestFile	classes/FnmTestFile.cls	-	-	File name mismatch with class name: FnmTestDeclared
+class_file_name	68.0	all-files	fnmcasecontrol	classes/fnmcasecontrol.cls	-	-	File name mismatch with class name: FnmCaseControl
+class_file_name_combined	50.0	all-files	FnmBodyErrFile	classes/FnmBodyErrFile.cls	1	75	Illegal assignment from String to Integer
+class_file_name_combined	50.0	all-files	FnmDupFile	classes/FnmDupFile.cls	-	-	File name mismatch with class name: FnmDupTarget
+class_file_name_combined	50.0	all-files	FnmDupTarget	classes/FnmDupTarget.cls	1	14	Type name already in use: FnmDupTarget
+class_file_name_combined	50.0	all-files	FnmSyntaxFile	classes/FnmSyntaxFile.cls	1	78	Unexpected token ';'.
+class_file_name_combined	50.0	all-files	FnmUsedFile	classes/FnmUsedFile.cls	-	-	File name mismatch with class name: FnmUsedDeclared
+class_file_name_combined	50.0	without-failed	FnmCallerUse	classes/FnmCallerUse.cls	1	68	Variable does not exist: FnmUsedDeclared
+class_file_name_combined	50.0	without-failed	FnmCallerUseTest	classes/FnmCallerUseTest.cls	1	95	Variable does not exist: FnmUsedDeclared
+class_file_name_combined	67.0	all-files	FnmBodyErrFile	classes/FnmBodyErrFile.cls	1	75	Illegal assignment from String to Integer
+class_file_name_combined	67.0	all-files	FnmDupFile	classes/FnmDupFile.cls	-	-	File name mismatch with class name: FnmDupTarget
+class_file_name_combined	67.0	all-files	FnmDupTarget	classes/FnmDupTarget.cls	1	14	Type name already in use: FnmDupTarget
+class_file_name_combined	67.0	all-files	FnmSyntaxFile	classes/FnmSyntaxFile.cls	1	78	Unexpected token ';'.
+class_file_name_combined	67.0	all-files	FnmUsedFile	classes/FnmUsedFile.cls	-	-	File name mismatch with class name: FnmUsedDeclared
+class_file_name_combined	67.0	without-failed	FnmCallerUse	classes/FnmCallerUse.cls	1	68	Variable does not exist: FnmUsedDeclared
+class_file_name_combined	67.0	without-failed	FnmCallerUseTest	classes/FnmCallerUseTest.cls	1	95	Variable does not exist: FnmUsedDeclared
+class_file_name_combined	68.0	all-files	FnmBodyErrFile	classes/FnmBodyErrFile.cls	1	75	Illegal assignment from String to Integer
+class_file_name_combined	68.0	all-files	FnmDupFile	classes/FnmDupFile.cls	-	-	File name mismatch with class name: FnmDupTarget
+class_file_name_combined	68.0	all-files	FnmDupTarget	classes/FnmDupTarget.cls	1	14	Type name already in use: FnmDupTarget
+class_file_name_combined	68.0	all-files	FnmSyntaxFile	classes/FnmSyntaxFile.cls	1	78	Unexpected token ';'.
+class_file_name_combined	68.0	all-files	FnmUsedFile	classes/FnmUsedFile.cls	-	-	File name mismatch with class name: FnmUsedDeclared
+class_file_name_combined	68.0	without-failed	FnmCallerUse	classes/FnmCallerUse.cls	1	68	Variable does not exist: FnmUsedDeclared
+class_file_name_combined	68.0	without-failed	FnmCallerUseTest	classes/FnmCallerUseTest.cls	1	95	Variable does not exist: FnmUsedDeclared

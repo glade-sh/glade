@@ -16,10 +16,11 @@ func capturedInheritedFinalDiagnostics(index typesys.Index, state *semaTypeMembe
 	views := &semaLazyView{state: state, index: index}
 	var model *semaTypeMemberView
 	var sources *semaSources
-	protectedStatics := make(map[string]bool)
 	var out []diagnostic.Diagnostic
 	for _, d := range diagnostics {
-		if d.NativeMessage != "" || d.Range == nil || d.Code != "GLADESEMA010" && d.Code != "GLADESEMA027" {
+		// A write to a private field already has the text for a field out of
+		// reach. Salesforce names the final field in some of these writes.
+		if d.NativeMessage != "" && !hiddenFieldReference(d) || d.Range == nil || d.Code != "GLADESEMA010" && d.Code != "GLADESEMA027" {
 			out = append(out, d)
 			continue
 		}
@@ -55,10 +56,14 @@ func capturedInheritedFinalDiagnostics(index typesys.Index, state *semaTypeMembe
 		}
 		target := strings.TrimSpace(source[d.Range.Start.Offset:d.Range.End.Offset])
 		fieldName := shortNestedTypeName(target)
-		field, found := semaResolveField(model, typ.Name, fieldName, make(map[string]bool))
+		reader := semaBareName
+		if strings.Contains(target, ".") {
+			reader = semaBehindValue
+		}
+		field, found := semaResolveFieldFor(model, typ.Name, fieldName, reader)
 		if prefix, _, qualified := strings.Cut(target, "."); qualified && !strings.EqualFold(prefix, "this") && !strings.EqualFold(prefix, "super") {
 			if at := strings.LastIndexByte(target, '.'); at > 0 {
-				field, found = semaResolveField(model, resolveNestedTypeName(model, typ.Name, target[:at]), fieldName, make(map[string]bool))
+				field, found = semaResolveFieldFor(model, resolveNestedTypeName(model, typ.Name, target[:at]), fieldName, semaBehindType)
 			}
 		}
 		outer := typ.OwnerName
@@ -78,17 +83,7 @@ func capturedInheritedFinalDiagnostics(index typesys.Index, state *semaTypeMembe
 		static := hasModifier(field.member.Modifiers, "static")
 		if static && (directBase && typ.NestingDepth == 0 && base.nestingDepth == 0 || outerStatic) {
 			d.NativeMessage = "Final members can only be assigned in their declaration, init blocks, or constructors: " + field.member.Name
-			if hasModifier(field.member.Modifiers, "protected") && !protectedStatics[field.owner+"."+field.member.Name] {
-				for _, owner := range index.Types {
-					if strings.EqualFold(owner.Name, field.owner) {
-						declaration := declarationContractDiagnostic(owner, field.member.Range, "protected fields cannot be static")
-						declaration.NativeMessage = declaration.Message
-						out = append(out, declaration)
-						protectedStatics[field.owner+"."+field.member.Name] = true
-						break
-					}
-				}
-			}
+			d.Message = d.NativeMessage
 		} else if !static && directBase && typ.NestingDepth == 0 && base.nestingDepth <= 1 &&
 			hasModifier(field.member.Modifiers, "private") && !semaSameTypeFamily(typ.Name, field.owner) {
 			d.NativeMessage = "Variable is not visible: " + field.owner + "." + field.member.Name
@@ -106,7 +101,9 @@ func capturedInheritedStaticFinalWrites(index typesys.Index, views *semaLazyView
 	var sources *semaSources
 	appendUnique := func(d diagnostic.Diagnostic) {
 		for _, existing := range diagnostics {
-			sameRange := existing.Range == nil && d.Range == nil || existing.Range != nil && d.Range != nil && *existing.Range == *d.Range
+			// The other report of a write can mark the field name alone.
+			sameRange := existing.Range == nil && d.Range == nil || existing.Range != nil && d.Range != nil &&
+				existing.Range.Start.Offset >= d.Range.Start.Offset && existing.Range.End.Offset == d.Range.End.Offset
 			if existing.File == d.File && existing.NativeMessage == d.NativeMessage && sameRange {
 				return
 			}
@@ -145,7 +142,7 @@ func capturedInheritedStaticFinalWrites(index typesys.Index, views *semaLazyView
 				continue
 			}
 			ownerName := resolveNestedTypeName(model, typ.Name, inst.Name[:at])
-			field, found := semaResolveField(model, ownerName, inst.Name[at+1:], make(map[string]bool))
+			field, found := semaResolveFieldFor(model, ownerName, inst.Name[at+1:], semaBehindType)
 			owner, _, ownerOK := semaLookupTypeMembers(model, field.owner)
 			outer := typ.OwnerName
 			if outer == "" {
@@ -178,11 +175,6 @@ func capturedInheritedStaticFinalWrites(index typesys.Index, views *semaLazyView
 			ownerSource, ok := sources.rawForType(declaring)
 			if !ok || !semaStaticFinalFieldHasDeclarationInitializer(field.member, ownerSource) {
 				continue
-			}
-			if hasModifier(field.member.Modifiers, "protected") {
-				d := declarationContractDiagnostic(declaring, field.member.Range, "protected fields cannot be static")
-				d.NativeMessage = d.Message
-				appendUnique(d)
 			}
 			message := "Final members can only be assigned in their declaration, init blocks, or constructors: " + field.member.Name
 			appendUnique(diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA027", Message: message,

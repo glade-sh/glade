@@ -1,0 +1,15 @@
+case	apis	reason
+plain_class_0300000	62.0	refresh
+plain_dml_list200	50.0	refresh
+plain_heavy_008000	62.0	refresh
+plain_list200_then_dml	62.0	refresh
+plain_long_then_dml	62.0	refresh
+plain_loop_0100000	50.0	refresh
+plain_outer40_trig_plain	50.0	trace
+plain_outer40_trig_spin30	50.0	trace
+read_trig_020	62.0 67.0 68.0	trace
+read_trig_030	62.0 67.0 68.0	trace
+read_trig_060	62.0 67.0 68.0	trace
+read_trig_100	62.0 67.0 68.0	trace
+read_trig_outer60	62.0 67.0 68.0	trace
+read_trig_twice60	62.0 67.0 68.0	trace

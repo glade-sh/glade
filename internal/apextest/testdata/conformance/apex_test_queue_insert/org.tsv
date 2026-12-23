@@ -1,0 +1,18 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+WrongFirst	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Actual: FIELD_INTEGRITY_EXCEPTION	62.0	n/a	n/a
+WrongFirst	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Actual: FIELD_INTEGRITY_EXCEPTION	67.0	n/a	n/a
+WrongFirst	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Actual: FIELD_INTEGRITY_EXCEPTION	68.0	n/a	n/a
+Status	62.0	istest	true	Failed	probe=Fail System.SObjectException: Field Status is not editable	62.0	n/a	n/a
+Status	67.0	istest	true	Failed	probe=Fail System.SObjectException: Field Status is not editable	67.0	n/a	n/a
+Status	68.0	istest	true	Failed	probe=Fail System.SObjectException: Field Status is not editable	68.0	n/a	n/a
+MixedCaller	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+MixedCaller	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+AfterBlank	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY@1, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY@0	62.0	n/a	n/a
+AfterBlank	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY@1, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY@0	67.0	n/a	n/a
+AfterBlank	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY@1, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY@0	68.0	n/a	n/a
+ExistingClass	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+ExistingClass	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+ExistingClass	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+WithSharing	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+WithSharing	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+WithSharing	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a

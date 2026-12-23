@@ -1,0 +1,1 @@
+Integer c=0;while(Limits.getCpuTime()<300){c++;}System.assert(false,'CPU='+Limits.getCpuTime()+' HEAP='+Limits.getHeapSize()+' LOG='+R2Work.note);

@@ -73,11 +73,7 @@ func TestEnhancedCommerceOrdersCompileNativeConformance(t *testing.T) {
 	rows := readEnhancedOrdersRows(t, "org.tsv")
 	for major := 50; major <= 68; major++ {
 		api := strconv.Itoa(major) + ".0"
-		variants := []string{"setting-only", "capitalized-settings"}
-		if major == 62 || major == 67 {
-			variants = append(variants, "feature-only", "feature-and-setting")
-		}
-		for _, variant := range variants {
+		for _, variant := range []string{"feature-only", "setting-only", "feature-and-setting", "capitalized-settings"} {
 			t.Run(api+"/"+variant, func(t *testing.T) {
 				root := enhancedOrdersProject(t, api, variant)
 				for _, probe := range probes {
@@ -127,9 +123,8 @@ func diagnosticFiles(diagnostics []diagnostic.Diagnostic) []string {
 	return files
 }
 
-// The granted route: insert and select observations after the running user was
-// granted read access to the gated fields. The setting-only and
-// feature-and-setting orgs agree at both APIs.
+// Compile RtOrd on each captured configuration. Replay its granted DML and
+// describe observations on the configurations where Salesforce compiled it.
 func TestEnhancedCommerceOrdersRuntimeNativeConformance(t *testing.T) {
 	source, err := os.ReadFile(enhancedOrdersDir + "setup/RtOrd.cls")
 	if err != nil {
@@ -138,17 +133,28 @@ func TestEnhancedCommerceOrdersRuntimeNativeConformance(t *testing.T) {
 	rows := readEnhancedOrdersRows(t, "org.tsv")
 	for major := 50; major <= 68; major++ {
 		api := strconv.Itoa(major) + ".0"
-		variants := []string{"setting-only"}
-		if major == 62 || major == 67 {
-			variants = append(variants, "feature-and-setting")
-		}
-		for _, variant := range variants {
+		for _, variant := range []string{"feature-only", "setting-only", "feature-and-setting"} {
 			t.Run(api+"/"+variant, func(t *testing.T) {
 				root := enhancedOrdersProject(t, api, variant)
 				writeEnhancedOrdersClass(t, root, api, "RtOrd", string(source))
 				index := loadTestIndex(t, root)
-				if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
-					t.Fatalf("native source compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
+				analysis := sema.Analyze(index)
+				compiled := !index.HasErrors() && !analysis.HasErrors()
+				outcome := ""
+				for _, row := range rows {
+					if row["api"] == api && row["variant"] == variant && row["route"] == "test-runner-compile" && row["case"] == "runtime-class" {
+						outcome = row["outcome"]
+						break
+					}
+				}
+				if outcome != "accepted" && outcome != "rejected" {
+					t.Fatalf("missing RtOrd compile observation")
+				}
+				if compiled != (outcome == "accepted") {
+					t.Fatalf("native %s; Glade diagnostics: %v %v", outcome, index.Diagnostics, analysis.Diagnostics)
+				}
+				if !compiled {
+					return
 				}
 				for _, method := range []string{"dml", "members"} {
 					run := Run(index, Options{SelectedClasses: []string{"RtOrd"}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})

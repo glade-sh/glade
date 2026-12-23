@@ -2,7 +2,9 @@ package dml
 
 import (
 	"fmt"
+	"maps"
 	"math/big"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -925,6 +927,15 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 			return missingStandardInsertFields(record, "Body")
 		}
 	}
+	if strings.EqualFold(definition.APIName, "Knowledge__kav") {
+		// An insert names the first missing column, an update all of them.
+		// NATIVE internal/apextest/testdata/conformance/knowledge_access_by_user/org.tsv istest N1K13Un 50.0-62.0
+		for _, field := range []string{"Title", "UrlName"} {
+			if value, _ := record.GetField(field); requiredFieldValueIsBlank(definition.Fields[field], value) {
+				return dmlErrorf("REQUIRED_FIELD_MISSING", []string{field}, "Required fields are missing: [%s]", field)
+			}
+		}
+	}
 	// A missing time slot still reports an invalid topic choice before
 	// required fields. Valid work type groups use the normal required checks.
 	if materializedDMLObject(definition.APIName) == appointmentTopicTimeSlotObject && missingInsertField(record, "TimeSlotId") {
@@ -937,7 +948,7 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 	if strings.EqualFold(definition.APIName, "ServiceAppointment") && missingInsertField(record, "ParentRecordId") {
 		return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"ParentRecordId"}, "Required fields are missing: [ParentRecordId]")
 	}
-	if strings.EqualFold(definition.APIName, "WorkOrderLineItem") && e.SavedApexTest && !e.Options.ApexUserMode &&
+	if strings.EqualFold(definition.APIName, "WorkOrderLineItem") && (e.SavedApexTest || e.ToolingExecuteAnonymous) &&
 		(apexversion.Range{Since: 50, Until: 69}).Allows(e.ApexSourceVersion) &&
 		e.Org.HasFeature(project.PlainDeveloperObjectShape) && missingInsertField(record, "WorkOrderId") {
 		return dmlErrorf("INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY", nil, "insufficient access rights on cross-reference id")
@@ -1050,9 +1061,8 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 			return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"CommunityId"}, "Required fields are missing: [CommunityId]")
 		}
 	}
-	if materializedDMLObject(definition.APIName) == liveChatVisitorObject &&
-		!e.Org.HasFeature(project.UnspecifiedStandardFieldShape) && !e.Org.HasFeature("LiveAgentEnabled") {
-		return dmlErrorf("INSUFFICIENT_ACCESS_OR_READONLY", []string{"Id"}, "You can't create or update this record because Live Agent isn't configured in your org. You can still view and delete existing records.")
+	if err := e.validateLiveAgentInsert(record); err != nil {
+		return err
 	}
 	if strings.EqualFold(definition.APIName, "MessagingChannel") && !e.Org.HasFeature("LiveMessageEnabled") {
 		version, _ := apexversion.Major(e.Org.APIVersion)
@@ -1078,7 +1088,10 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 			}
 		}
 	}
-	if err := validateRequiredWithInsertDefaults(definition, record, e.Org, e.Options.ApexMultirowInput); err != nil {
+	if err := e.validateFilterCriteriaSource(record); err != nil {
+		return err
+	}
+	if err := validateRequiredWithInsertDefaults(e.insertDefinitionAtAPI(definition), record, e.Org, e.Options.ApexMultirowInput); err != nil {
 		return err
 	}
 	if definition.APIName == "WorkPlan" {
@@ -1230,6 +1243,20 @@ func missingInsertField(record storage.Record, name string) bool {
 	return !present || value.Kind == storage.ValueNull || record.HasExplicitNull(name)
 }
 
+// insertDefinitionAtAPI drops the standard fields the calling API does not have
+// yet, so an insert does not ask for them.
+func (e *Engine) insertDefinitionAtAPI(definition storage.ObjectDefinition) storage.ObjectDefinition {
+	later := storage.StandardFieldsAfterAPI(definition.APIName, e.Options.ApexSourceAPIVersion)
+	if len(later) == 0 {
+		return definition
+	}
+	definition.Fields = maps.Clone(definition.Fields)
+	for _, name := range later {
+		delete(definition.Fields, name)
+	}
+	return definition
+}
+
 func validateRequiredWithInsertDefaults(definition storage.ObjectDefinition, record storage.Record, insertOrg *storage.OrgState, multirow bool) error {
 	inserting := insertOrg != nil
 	var missing []string
@@ -1268,6 +1295,10 @@ func validateRequiredWithInsertDefaults(definition storage.ObjectDefinition, rec
 	}
 	if inserting {
 		missing = appendMissingStandardStubInsertFields(insertOrg, definition, record, missing)
+		if materializedDMLObject(definition.APIName) == accountPartnerObject && fieldServiceReference(record, "OpportunityId") != "" {
+			// The opportunity supplies the account, and may have none.
+			missing = slices.DeleteFunc(missing, func(name string) bool { return name == "AccountFromId" })
+		}
 	}
 	missing = appendMissingListCustomSettingName(definition, record, missing)
 	// R5G2-16 distinguishes omission from explicit null in multirow
@@ -1492,7 +1523,7 @@ func requiredFieldsMessage(definition storage.ObjectDefinition, missing []string
 		// Apex Database.Error uses the API field name for the standard Account
 		// required-name failure. Keep the label-based wording for other object
 		// surfaces, which may expose a user-facing field label instead.
-		if strings.EqualFold(definition.APIName, "Account") {
+		if strings.EqualFold(definition.APIName, "Account") || materializedDMLObject(definition.APIName) == "RecordsetFilterCriteria" {
 			return fmt.Sprintf("Required fields are missing: [%s]", strings.Join(missing, ", "))
 		}
 		if field, ok := fieldByName(definition, "Name"); ok {
@@ -1585,6 +1616,11 @@ func isDMLRequiredFieldForRecord(definition storage.ObjectDefinition, name strin
 		return resourceType.String != "C" || fieldServiceReference(record, "ServiceCrewId") == ""
 	}
 	return true
+}
+
+// IsRequiredField reports a field that insert validation requires a value for.
+func IsRequiredField(definition storage.ObjectDefinition, name string, field storage.Field) bool {
+	return isDMLRequiredField(definition, name, field)
 }
 
 func isDMLRequiredField(definition storage.ObjectDefinition, name string, field storage.Field) bool {
@@ -1838,6 +1874,30 @@ func validateAssetContactParent(contact storage.Record) error {
 	return nil
 }
 
+// queryLocalReference reports whether id names a row the caller's query
+// served from a query-local view of a reference target of field.
+func (e *Engine) queryLocalReference(field storage.Field, id storage.ID) bool {
+	if e.Options.QueryLocalReferenceObject == "" {
+		return false
+	}
+	targeted := false
+	for _, target := range field.ReferenceTo {
+		if strings.EqualFold(target, e.Options.QueryLocalReferenceObject) {
+			targeted = true
+			break
+		}
+	}
+	if !targeted {
+		return false
+	}
+	for _, local := range e.Options.QueryLocalReferenceIDs {
+		if storage.IDsEqual(local, id) {
+			return true
+		}
+	}
+	return false
+}
+
 func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefinition, record storage.Record, operation referenceValidationOperation) error {
 	update := operation == referenceValidationUpdate
 	if err := e.validateFieldPermissionTarget(record); err != nil {
@@ -1914,6 +1974,12 @@ func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefin
 				deleted = true
 			}
 		}
+		if !found && !deleted && operation == referenceValidationInsert && e.queryLocalReference(field, id) {
+			found = true
+		}
+		if !found && !deleted && operation == referenceValidationInsert && definition.APIName == "FeedComment" && name == "FeedItemId" {
+			found = storage.SavedPostExists(e.Org, id, e.systemUserID())
+		}
 		// Captured muting permission sets can be the parent of an object
 		// permission or the member of a permission-set group. Keep this
 		// extension scoped to those two references.
@@ -1936,6 +2002,9 @@ func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefin
 		}
 		if !found && allowDescribeOnlyMasterRecordTypeReference(name, field, id) {
 			continue
+		}
+		if !found && !update && bareMissingReferences[materializedDMLObject(definition.APIName)][name] && storage.ValidateID(id) == nil {
+			return bareCrossReferenceError()
 		}
 		if !found && !update && !isPolymorphicReference(definition, name) {
 			if requiresSelfLookupInsertTarget(definition, field, id) {
@@ -2225,7 +2294,7 @@ func (e *Engine) referenceExistsInAnyObject(id storage.ID) bool {
 
 func (e *Engine) validateUnique(objectName string, definition storage.ObjectDefinition, record storage.Record, currentID storage.ID) error {
 	uniqueFields := e.uniqueFieldNames(objectName, definition)
-	if len(uniqueFields) == 0 {
+	if len(uniqueFields) == 0 || materializedDMLObject(objectName) == bundlePolicyObject { // validateBundlePolicyUnique
 		return nil
 	}
 	for _, fieldName := range uniqueFields {

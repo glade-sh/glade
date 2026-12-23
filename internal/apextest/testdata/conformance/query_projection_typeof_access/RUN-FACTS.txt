@@ -1,0 +1,18 @@
+Salesforce native run
+
+Source API versions: 61.0, 62.0, 63.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-17
+Observed outcomes: org.tsv
+
+The supplied Salesforce export contains 36 saved @IsTest outcomes. Each
+class ran observe at the source versions in cases.tsv. The reader has
+Minimum Access and owns the Task and its custom What target. The query is
+a dynamic WITH USER_MODE lookup by a local Id inside System.runAs. The
+metadata under force-app supplies the objects, fields and permission sets.
+
+OrbitOmitWhat omits read access to Task.WhatId and reports the full
+QueryException. The other classes completed successfully with an extra
+group assignment, two direct grants, no EditTask grant, a with sharing
+entry or a ReadWrite target. Their rows contain no debug payload. The
+export establishes completion only, leaving row counts and key order
+unobserved. No trigger or residue observations were reported.

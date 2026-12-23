@@ -28,7 +28,7 @@ func semaClassLiteralPrefix(model *semaTypeMemberView, owner, name string) (stri
 			return "", false
 		}
 		next, _, _ := strings.Cut(name[dot+1:], ".")
-		if field, ok := semaResolveField(model, prefix, next, make(map[string]bool)); ok && hasModifier(field.member.Modifiers, "static") {
+		if field, ok := semaResolveFieldFor(model, prefix, next, semaBehindType); ok && hasModifier(field.member.Modifiers, "static") {
 			return "", true
 		}
 		return prefix, false
@@ -43,16 +43,29 @@ func (a *Analyzer) missingNamespacedInnerLiteral(typ typesys.TypeSymbol, literal
 		return diagnostic.Diagnostic{}, false
 	}
 	name := literal[:len(literal)-len(".class")]
-	// Native resolves Flow.Interview.<Name>.class to a Type whether or not the
-	// flow exists; only the declaration and constructor forms are rejected.
-	if len(name) > len("Flow.Interview.") && strings.EqualFold(name[:len("Flow.Interview.")], "Flow.Interview.") {
+	if _, system := absentDatabaseTypeName(name); system || semaFlowInterviewLiteral(name) {
 		return diagnostic.Diagnostic{}, false
 	}
-	if strings.Count(name, ".") < 2 || strings.Contains(name, "<") || !a.qualifiedTypeMissRejected(typ.Name, name, model, false) {
+	if strings.ContainsAny(name, "<[") {
 		return diagnostic.Diagnostic{}, false
 	}
-	if prefix, _ := semaClassLiteralPrefix(model, typ.Name, name); prefix != "" {
+	switch strings.Count(name, ".") {
+	case 0:
 		return diagnostic.Diagnostic{}, false
+	case 1:
+		// ns.Outer.class over an unnamespaced source class, where ns names no
+		// namespace, project source or type, is rejected on the @IsTest and
+		// anonymous routes at 50.0-68.0 (absent_namespace_type_positions/org.tsv).
+		if !unboundQualifiedSourceLiteral(a, model, name) && !absentDatabaseType(model, typ.Name, name) {
+			return diagnostic.Diagnostic{}, false
+		}
+	default:
+		if !a.qualifiedTypeMissRejected(typ.Name, name, model, false) {
+			return diagnostic.Diagnostic{}, false
+		}
+		if prefix, _ := semaClassLiteralPrefix(model, typ.Name, name); prefix != "" {
+			return diagnostic.Diagnostic{}, false
+		}
 	}
 	at, end, found := semaIRNameSpan(source, start, literal)
 	if !found {
@@ -63,6 +76,38 @@ func (a *Analyzer) missingNamespacedInnerLiteral(typ typesys.TypeSymbol, literal
 		Severity: diagnostic.Error, Code: "GLADESEMA006", Message: message, NativeMessage: message,
 		File: typ.File, Range: semaRange(source, at, end), HasNativeTokenRange: found,
 	}, true
+}
+
+// missingCollectionLiteral reports a collection literal of a flow or a Database
+// type that does not exist. Unlike the literal of Flow.Interview.X or of a
+// Database type with System in front, it needs its element types
+// (flow_collection_literal/org.tsv, delete_filter/org.tsv). A call on the literal is a syntax error.
+func (a *Analyzer) missingCollectionLiteral(typ typesys.TypeSymbol, literal string, start int, source string, model *semaTypeMemberView) (diagnostic.Diagnostic, bool) {
+	name, ok := cutSuffixFold(literal, ".class")
+	if !ok || !strings.ContainsAny(name, "<[") {
+		return diagnostic.Diagnostic{}, false
+	}
+	for _, ref := range extractTypeNames(name) {
+		if absentDatabaseType(model, typ.Name, ref) ||
+			semaFlowInterviewLiteral(ref) && !semaTypePositionKnownAtVersion(a, model, typ.Name, ref, typ.EffectiveAPIVersion) {
+			message := "Invalid type: " + ref
+			return diagnostic.Diagnostic{
+				Severity: diagnostic.Error, Code: "GLADESEMA006", Message: message, NativeMessage: message,
+				File: typ.File, Range: semaRange(source, start, start+len(literal)), HasNativeTokenRange: true,
+			}, true
+		}
+	}
+	return diagnostic.Diagnostic{}, false
+}
+
+// semaFlowInterviewLiteral reports whether target is Flow.Interview.<Name>,
+// without an array suffix.
+// Native resolves the class literal of such a name to a Type whether or not
+// the flow exists; only the declaration and constructor forms are rejected
+// (flow_interview_missing/org.tsv).
+func semaFlowInterviewLiteral(target string) bool {
+	const prefix = "Flow.Interview."
+	return len(target) > len(prefix) && strings.EqualFold(target[:len(prefix)], prefix) && !strings.ContainsAny(target, "<[")
 }
 
 // An unknown qualifier cannot name an unnamespaced saved class merely because

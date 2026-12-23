@@ -214,26 +214,41 @@ var systemAdministratorPermissionDefaults = []string{
 	"PermissionsViewUserPII",
 }
 
-// These additional defaults were observed on both records in the plain
-// Developer versioned inventories. The seed carries them independently of
-// source API because the versioned schema controls their visibility.
+// These additional defaults were observed on both records in the versioned
+// inventories of every captured org shape. The seed carries them independently
+// of source API and shape because the versioned schema controls their
+// visibility.
 var developerAdditionalAdministratorPermissions = []string{
 	"PermissionsAcceptInboundBundling",
 	"PermissionsCreateSalesforcePages",
 	"PermissionsCreateWorkBadgeDefinition",
 	"PermissionsDeploySalesforcePages",
 	"PermissionsGrantOutboundBundling",
+	"PermissionsInboundMigrationToolsUser",
 	"PermissionsManageDataMaskPolicies",
+	"PermissionsManageMobileAppSecurity",
 	"PermissionsManagePackageLicenses",
+	"PermissionsManagePartners",
+	"PermissionsManageTrustMeasures",
+	"PermissionsOutboundMigrationToolsUser",
 	"PermissionsPlatformWebIdeUser",
 	"PermissionsRunGlobalOptimization",
 	"PermissionsRunInDayOptimization",
+	"PermissionsScheduleJob",
 	"PermissionsSendExternalEmailAvailable",
 	"PermissionsSetAdvancedOptimizationFilters",
+	"PermissionsShareFilesWithNetworks",
+	"PermissionsUseFulfillmentAPIs",
 	"PermissionsUseOrderManagementSetupAPIs",
-	"PermissionsViewSALifecycle",
+	"PermissionsUseRegisterGuestBuyerAPI",
+	"PermissionsUseReturnOrder",
+	"PermissionsUseReturnOrderAPIs",
 	"PermissionsViewFlowUsageAndFlowEventData",
+	"PermissionsViewLicenseUtilization",
+	"PermissionsViewProductLimits",
+	"PermissionsViewSALifecycle",
 	"PermissionsViewSalesforcePages",
 	"PermissionsViewSetupAuditTrail",
+	"PermissionsViewTrustMeasures",
 	"PermissionsWorkCalibrationUser",
 }

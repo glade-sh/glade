@@ -1,0 +1,13 @@
+capture: sf project deploy start --dry-run, 2026-12-21, one scratch org per run, deleted after the run
+apis: 50.0 62.0 68.0 (__API__ in the sources stands for the source API); the rows of the three APIs are identical
+org: plain Developer scratch org (orgName and edition only). The labels, checkbox, metadata-values and metadata-required bundles gave the same rows
+  at 50.0 and 68.0 in a second org with communities enabled; object-files and standard-field-label gave the same rows there at all three APIs.
+deploy.tsv: every problem of every component of each bundle. Lines count in the file the deployment tool sends.
+rich-org.tsv: 50.0 and 68.0, a Developer org with PersonAccounts, MultiCurrency, ServiceCloud, Communities and ContactsToMultipleAccounts, account and
+  opportunity teams, account history, case feed and territory management. never-deployed is one object file (label and plural label) for each name.
+metadata-values-nil and metadata-values-untyped: captured 2026-12-22 the same way, in one plain org each. No row for a value with an xsi:type and
+  xsi:nil="1" or "false", with text beside xsi:nil="true", with another attribute, or for values without a value element: they deploy.
+gaps.txt: rows where Glade reports nothing or another problem (bundle/file:line:column): standard entities and fields a metadata reference refuses,
+  restricted picklist values, an xsi:type that does not resolve, record names over 40 characters, object files of non-customizable objects, and two D&B and portal account fields.
+left out, not stable in the org: a record with two FieldDefinition values that both lack their controlling value (either one is named), the
+  wording of a number out of range, and a refusal that prints an org id.

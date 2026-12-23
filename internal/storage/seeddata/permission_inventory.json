@@ -1179,7 +1179,7 @@
     },
     {
       "name": "PagesCreator",
-      "label": "Create and View Quick Pages (Beta)",
+      "label": "Create and View Quick Pages",
       "type": "Standard",
       "namespace": "force",
       "custom": false,
@@ -1191,7 +1191,7 @@
     },
     {
       "name": "PagesViewer",
-      "label": "View Quick Pages (Beta)",
+      "label": "View Quick Pages",
       "type": "Standard",
       "namespace": "force",
       "custom": false,
@@ -1310,6 +1310,73 @@
       "modifyAll": false,
       "viewAll": false,
       "license": 15
+    },
+    {
+      "name": "HeadlessToolkitManage",
+      "label": "Manage Headless Toolkit",
+      "type": "Standard",
+      "namespace": "force",
+      "custom": false,
+      "profile": null,
+      "apiOnly": false,
+      "modifyAll": false,
+      "viewAll": false,
+      "license": 12,
+      "enabled": [
+        "PermissionsHeadlessToolkitAccess",
+        "PermissionsManageAgenticIdentity",
+        "PermissionsViewAgentObservability"
+      ]
+    },
+    {
+      "name": "AxlServiceC2CPermSet",
+      "label": "AxlServiceC2CPermSet",
+      "type": "Session",
+      "namespace": "force",
+      "custom": false,
+      "profile": null,
+      "apiOnly": false,
+      "modifyAll": false,
+      "viewAll": false,
+      "license": 15,
+      "enabled": [
+        "HasActivationRequired",
+        "PermissionsApiEnabled"
+      ]
+    },
+    {
+      "name": "C2CScsPermSet",
+      "label": "C2CScsPermSet",
+      "type": "Session",
+      "namespace": "force",
+      "custom": false,
+      "profile": null,
+      "apiOnly": true,
+      "modifyAll": false,
+      "viewAll": false,
+      "license": 15,
+      "enabled": [
+        "HasActivationRequired",
+        "PermissionsApiEnabled",
+        "PermissionsApiUserOnly"
+      ]
+    },
+    {
+      "name": "IdentityWasmRefAppC2CPermSet",
+      "label": "IdentityWasmRefAppC2CPermSet",
+      "type": "Session",
+      "namespace": "force",
+      "custom": false,
+      "profile": null,
+      "apiOnly": false,
+      "modifyAll": false,
+      "viewAll": false,
+      "license": 15,
+      "enabled": [
+        "HasActivationRequired",
+        "PermissionsApiEnabled",
+        "PermissionsViewAllUsers"
+      ]
     }
   ]
 }

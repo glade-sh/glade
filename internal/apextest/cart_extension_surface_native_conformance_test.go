@@ -62,11 +62,11 @@ func TestCartExtensionDispatchNativeConformance(t *testing.T) {
 			t.Fatal("missing captured source: " + row[2])
 		}
 		t.Run(key, func(t *testing.T) {
-			files := map[string]string{c.name + ".cls": c.source}
+			files := map[string]string{c.name: c.source}
 			// Retain only this captured method's wrapper so unrelated extension
 			// availability cannot hide the independent dispatch observation.
 			if row[1] == "istest" {
-				files["GardenSurfaceTest.cls"] = "@IsTest private class GardenSurfaceTest { @IsTest static void " + row[2] + "() { System.assertEquals(true, " + c.name + ".observe()); } }"
+				files["GardenSurfaceTest"] = "@IsTest private class GardenSurfaceTest { @IsTest static void " + row[2] + "() { System.assertEquals(true, " + c.name + ".observe()); } }"
 			}
 			index := nativeBoundaryIndex(t, row[0], files, nil)
 			analysis := sema.Analyze(index)

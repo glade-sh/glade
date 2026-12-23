@@ -1,0 +1,11 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+np_omit_anon	50.0	anonymous	True	True	OBS map=true;OBS token=true;OBS helper=true	50.0	n/a	0
+np_omit_anon	56.0	anonymous	True	True	OBS map=true;OBS token=true;OBS helper=true	56.0	n/a	0
+np_omit_anon	62.0	anonymous	True	True	OBS map=true;OBS token=true;OBS helper=true	62.0	n/a	0
+np_omit_anon	67.0	anonymous	True	True	OBS map=true;OBS token=true;OBS helper=true	67.0	n/a	0
+np_omit_anon	68.0	anonymous	True	True	OBS map=true;OBS token=true;OBS helper=true	68.0	n/a	0
+np_omit_istest	50.0	istest	true	Passed	entryMap=Pass; helper=Pass; typedToken=Pass	50.0	n/a	n/a
+np_omit_istest	56.0	istest	true	Passed	entryMap=Pass; helper=Pass; typedToken=Pass	56.0	n/a	n/a
+np_omit_istest	62.0	istest	true	Passed	entryMap=Pass; helper=Pass; typedToken=Pass	62.0	n/a	n/a
+np_omit_istest	67.0	istest	true	Passed	entryMap=Pass; helper=Pass; typedToken=Pass	67.0	n/a	n/a
+np_omit_istest	68.0	istest	true	Passed	entryMap=Pass; helper=Pass; typedToken=Pass	68.0	n/a	n/a

@@ -1,0 +1,20 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+wc4_anon_called_fields	50.0	anonymous	True	True	OBS called=object=absent	50.0	n/a	0
+wc4_anon_called_fields	51.0	anonymous	True	True	OBS called=object=absent	51.0	n/a	0
+wc4_anon_called_fields	52.0	anonymous	True	True	OBS called=object=absent	52.0	n/a	0
+wc4_anon_called_fields	53.0	anonymous	True	True	OBS called=object=absent	53.0	n/a	0
+wc4_anon_called_fields	54.0	anonymous	True	True	OBS called=object=absent	54.0	n/a	0
+wc4_anon_called_fields	55.0	anonymous	True	True	OBS called=put=ok null;query=0	55.0	n/a	0
+wc4_anon_called_fields	56.0	anonymous	True	True	OBS called=put=ok null;query=0	56.0	n/a	0
+wc4_anon_called_fields	57.0	anonymous	True	True	OBS called=put=ok null;query=0	57.0	n/a	0
+wc4_anon_called_fields	58.0	anonymous	True	True	OBS called=put=ok null;query=0	58.0	n/a	0
+wc4_anon_called_fields	59.0	anonymous	True	True	OBS called=put=ok null;query=0	59.0	n/a	0
+wc4_anon_called_fields	60.0	anonymous	True	True	OBS called=put=ok null;query=0	60.0	n/a	0
+wc4_anon_called_fields	61.0	anonymous	True	True	OBS called=put=ok null;query=0	61.0	n/a	0
+wc4_anon_called_fields	62.0	anonymous	True	True	OBS called=put=ok null;query=0	62.0	n/a	0
+wc4_anon_called_fields	63.0	anonymous	True	True	OBS called=put=ok null;query=0	63.0	n/a	0
+wc4_anon_called_fields	64.0	anonymous	True	True	OBS called=put=ok null;query=0	64.0	n/a	0
+wc4_anon_called_fields	65.0	anonymous	True	True	OBS called=put=ok null;query=0	65.0	n/a	0
+wc4_anon_called_fields	66.0	anonymous	True	True	OBS called=put=ok null;query=0	66.0	n/a	0
+wc4_anon_called_fields	67.0	anonymous	True	True	OBS called=put=ok null;query=0	67.0	n/a	0
+wc4_anon_called_fields	68.0	anonymous	True	True	OBS called=put=ok null;query=0	68.0	n/a	0

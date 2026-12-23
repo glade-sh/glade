@@ -1,0 +1,8 @@
+# Saved outbound template parent lookup
+
+The observer and helper ran at matching source APIs in a plain Developer
+scratch org. At APIs 63 through 68 the two lookup traces report
+`OutboundEngagementTmplView` as a non-createable parent. The ordered Id query
+returns too few visible rows. The API 62 rows preserve the earlier behavior.
+The independent fixture with Loyalty features and installed templates is
+`../../nulls_order_outbound_target/org.tsv`.

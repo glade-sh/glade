@@ -201,3 +201,97 @@ func defaultChildOrder(query Query, childObjectName string) []OrderSpec {
 	}
 	return query.Order
 }
+
+// Six standard profiles have a stored name that differs from the label a query
+// returns. The stored text itself is not visible. Each key sorts between the
+// custom profile names that bracketed the profile in the captured order
+// (profile_stored_name_order/org.tsv).
+var profileStoredNameKeys = map[string]string{
+	"system administrator":   "",
+	"standard platform user": "9",
+	"standard user":          "PT19",
+	"solution manager":       "PT3a",
+	"marketing user":         "PT4a",
+	"contract manager":       "PT5b",
+}
+
+// profileStoredNames supplies the text that orders Profile rows by Name when
+// Salesforce walks the name index instead of sorting the labels. The index is
+// used when the query asks for less than a tenth of the rows, sorts by nothing
+// after Name but Id, and has no test that a scan would answer better. It holds
+// stored names, so System Administrator is first.
+func profileStoredNames(query Query, records []storage.Record, total int) []string {
+	if !query.HasLimit || query.Limit*10 >= total || !profileNameWalkFilter(query.Where, false) {
+		return nil
+	}
+	for _, key := range query.Order[1:] {
+		if !strings.EqualFold(profileField(key.Field), "Id") {
+			return nil
+		}
+	}
+	texts := make([]string, len(records))
+	for i := range records {
+		value, _ := records[i].GetField("Name")
+		texts[i] = value.String
+		if key, ok := profileStoredNameKeys[strings.ToLower(value.String)]; ok {
+			texts[i] = key
+		}
+	}
+	return texts
+}
+
+func profileField(field string) string {
+	if qualifier, name, qualified := strings.Cut(field, "."); qualified && strings.EqualFold(qualifier, "Profile") {
+		return name
+	}
+	return field
+}
+
+// profileNameOrder reports a query of Profile rows sorted by Name first.
+func profileNameOrder(query Query, objectName string) bool {
+	if !strings.EqualFold(objectName, "Profile") || len(query.Order) == 0 {
+		return false
+	}
+	return strings.EqualFold(profileField(query.Order[0].Field), "Name")
+}
+
+// profileNameWalkFilter reports a filter that leaves the name index in use.
+// Each test must be one Salesforce expects every row to pass: a field that is
+// not null, an Id other than the given ones, or a created or modified date
+// before a time still to come. One other test, such as a UserType value, a
+// license field, a permission, a date in the past or an Id outside a subquery's
+// rows, sorts the labels instead.
+func profileNameWalkFilter(where *Condition, negated bool) bool {
+	if where == nil {
+		return true
+	}
+	negated = negated != where.Not
+	if len(where.And)+len(where.Or) != 0 {
+		for _, group := range [][]Condition{where.And, where.Or} {
+			for i := range group {
+				if !profileNameWalkFilter(&group[i], negated) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	if where.Subquery != nil || where.fromSubquery || where.Formula != nil {
+		return false
+	}
+	op := strings.ToUpper(where.Op)
+	if negated {
+		op = map[string]string{"=": "!=", "IN": "NOT IN", ">": "<=", ">=": "<"}[op]
+	}
+	field := strings.ToLower(profileField(where.Field))
+	if op == "!=" && (where.Value.Kind == storage.ValueNull || where.Value.Kind == storage.ValueString && where.Value.String == "") {
+		return !strings.Contains(field, ".") && !strings.HasPrefix(field, "permissions")
+	}
+	switch field {
+	case "id":
+		return op == "!=" || op == "NOT IN"
+	case "createddate", "lastmodifieddate":
+		return where.laterThanToday && (op == "<" || op == "<=")
+	}
+	return false
+}

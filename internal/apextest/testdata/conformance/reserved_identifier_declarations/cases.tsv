@@ -1,0 +1,10 @@
+id	route	file	api
+RSV_InnerClass	istest	RsvInnerClassTest	50.0 66.0 67.0 68.0
+RSV_InnerUpper	istest	RsvInnerUpperTest	50.0 66.0 67.0 68.0
+RSV_Field	istest	RsvFieldTest	50.0 66.0 67.0 68.0
+RSV_Local	istest	RsvLocalTest	50.0 66.0 67.0 68.0
+RSV_Param	istest	RsvParamTest	50.0 66.0 67.0 68.0
+RSV_MethodName	istest	RsvMethodNameTest	50.0 66.0 67.0 68.0
+RSV_Namesake	istest	RsvNamesakeTest	50.0 66.0 67.0 68.0
+RSVA_local	anonymous	anonymous/RsvAnonLocal.apex	50.0 66.0 67.0 68.0
+RSVA_namesake	anonymous	anonymous/RsvAnonNamesake.apex	50.0 66.0 67.0 68.0

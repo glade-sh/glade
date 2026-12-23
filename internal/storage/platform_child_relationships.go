@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"slices"
 	"strings"
 	"sync"
 
@@ -63,6 +64,20 @@ var platformChildRelationshipSupplements = map[string][]platformChildRelationshi
 }
 
 // These polymorphic platform edges are present on ordinary custom objects.
+// NATIVE custom_feed_object/org.tsv a_child 50.0 62.0 68.0: the children of a
+// custom object's feed. Some edges have no relationship name.
+var customFeedChildRelationships = []platformChildRelationship{
+	{name: "FeedAttachments", child: "FeedAttachment", field: "FeedEntityId"},
+	{name: "FeedComments", child: "FeedComment", field: "FeedItemId"},
+	{child: "FeedLike", field: "FeedEntityId"},
+	{name: "FeedLikes", child: "FeedLike", field: "FeedItemId"},
+	{child: "FeedPollChoice", field: "FeedItemId"},
+	{child: "FeedPollVote", field: "FeedItemId"},
+	{child: "FeedSignal", field: "FeedEntityId"},
+	{name: "FeedSignals", child: "FeedSignal", field: "FeedItemId"},
+	{name: "FeedTrackedChanges", child: "FeedTrackedChange", field: "FeedItemId"},
+}
+
 var customPlatformChildRelationships = []platformChildRelationship{
 	{name: "ApprovalSubmissions", child: "ApprovalSubmission", field: "RelatedRecordId"},
 	{name: "ApprovalWorkItems", child: "ApprovalWorkItem", field: "RelatedRecordId"},
@@ -151,6 +166,98 @@ func (edge platformChildEdgeField) field() Field {
 		ReferenceTo: append([]string(nil), edge.targets...), RelationshipName: edge.relationship, ChildRelationshipName: edge.childRelationship,
 		Nillable: BoolFlag(edge.nillable), Createable: BoolFlag(edge.createable), Updateable: BoolFlag(edge.updateable),
 		DefaultedOnCreate: BoolFlag(false), Accessible: BoolFlag(edge.accessible),
+		// An insert must supply a writable reference that cannot be null.
+		Required: edge.createable && !edge.nillable,
+	}
+}
+
+// platformChildColumn is a non-reference column of a child entity that the
+// embedded describe baseline does not contain. The versioned describe details
+// supply its type, length and write facets.
+type platformChildColumn struct {
+	name, label      string
+	autoNumberFormat string
+}
+
+// Every source API that has the entity has these columns, so they need no
+// version gate. Captures: staged_record_columns.
+var platformChildColumns = map[string][]platformChildColumn{
+	"ExtlRecShrStagedRecord": {
+		{name: "Name", label: "External Record Share Staged Record Name", autoNumberFormat: "ERSSR-{0000000000}"},
+		{name: "Payload", label: "Payload"},
+		{name: "SourceName", label: "Source Name"},
+	},
+}
+
+const platformChildColumnAPI = "68.0"
+
+// StandardAutoNumberOffset is added to an object's insert sequence to form its
+// generated number. The platform numbers staged external records from 100001.
+func StandardAutoNumberOffset(objectName string) uint64 {
+	if strings.EqualFold(objectName, "ExtlRecShrStagedRecord") {
+		return 100000
+	}
+	return 0
+}
+
+func (column platformChildColumn) field(objectName string) (Field, bool) {
+	field, ok := SavedDeveloperFieldDetail(objectName, column.name, platformChildColumnAPI)
+	if !ok {
+		return Field{}, false
+	}
+	field.Label = column.label
+	field.Permissionable = BoolFlag(false)
+	if field.DisplayType == "TEXTAREA" {
+		field.Filterable = BoolFlag(false)
+	}
+	if column.autoNumberFormat != "" {
+		field.AutoNumber = true
+		field.DisplayFormat = column.autoNumberFormat
+		// A generated record name is indexed for lookup but never grouped.
+		field.IDLookup = true
+		field.Groupable = BoolFlag(false)
+	}
+	return field, true
+}
+
+// platformChildColumnGenerated reports a column whose value the platform
+// numbers, so no write reaches it.
+func platformChildColumnGenerated(objectName, fieldName string) bool {
+	for object, columns := range platformChildColumns {
+		if !strings.EqualFold(object, objectName) {
+			continue
+		}
+		for _, column := range columns {
+			if column.autoNumberFormat != "" && strings.EqualFold(column.name, fieldName) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func platformChildColumnsNeedRepair(definition ObjectDefinition) bool {
+	for _, column := range platformChildColumns[definition.APIName] {
+		if _, ok := ResolveFieldName(definition, "", column.name); !ok {
+			return true
+		}
+	}
+	return false
+}
+
+func applyPlatformChildColumns(definition *ObjectDefinition) {
+	for _, column := range platformChildColumns[definition.APIName] {
+		if _, ok := ResolveFieldName(*definition, "", column.name); ok {
+			continue
+		}
+		field, ok := column.field(definition.APIName)
+		if !ok {
+			continue
+		}
+		if definition.Fields == nil {
+			definition.Fields = make(map[string]Field)
+		}
+		definition.Fields[field.APIName] = field
 	}
 }
 
@@ -161,7 +268,7 @@ func platformChildEdgeFieldMatches(existing, want Field) bool {
 		existing.DefaultedOnCreate == nil || existing.Accessible == nil {
 		return false
 	}
-	return existing.Type == want.Type && existing.DisplayType == want.DisplayType &&
+	return existing.Type == want.Type && existing.DisplayType == want.DisplayType && existing.Required == want.Required &&
 		strings.Join(existing.ReferenceTo, ",") == strings.Join(want.ReferenceTo, ",") &&
 		existing.RelationshipName == want.RelationshipName && existing.ChildRelationshipName == want.ChildRelationshipName &&
 		*existing.Nillable == *want.Nillable && *existing.Createable == *want.Createable &&
@@ -172,6 +279,9 @@ func platformChildEdgeFieldMatches(existing, want Field) bool {
 // platformChildEdgeFieldsNeedRepair reports a definition persisted before these
 // fields existed, or with different facets.
 func platformChildEdgeFieldsNeedRepair(definition ObjectDefinition) bool {
+	if platformChildColumnsNeedRepair(definition) {
+		return true
+	}
 	for _, edge := range platformChildEdgeFields[definition.APIName] {
 		name, ok := ResolveFieldName(definition, "", edge.name)
 		if !ok || !platformChildEdgeFieldMatches(definition.Fields[name], edge.field()) {
@@ -182,6 +292,7 @@ func platformChildEdgeFieldsNeedRepair(definition ObjectDefinition) bool {
 }
 
 func applyPlatformChildEdgeFields(definition *ObjectDefinition) {
+	applyPlatformChildColumns(definition)
 	for _, edge := range platformChildEdgeFields[definition.APIName] {
 		if definition.Fields == nil {
 			definition.Fields = make(map[string]Field)
@@ -209,6 +320,13 @@ func platformChildRelationships(parent ObjectDefinition) []platformChildRelation
 		rows = append(rows, platformChildRelationship{name: "Shares", child: parent.APIName[:len(parent.APIName)-3] + "__Share", field: "ParentId"})
 		for i := range rows {
 			rows[i].relationship = Relationship{Field: rows[i].field, ParentObjects: []string{parent.APIName}, ChildRelationship: rows[i].name, Polymorphic: true}
+		}
+		return rows
+	}
+	if strings.HasSuffix(strings.ToLower(parent.APIName), "__feed") && (IsGeneratedFeedObject(parent) || !IsStandardFeedTypeName(parent.APIName)) {
+		rows := slices.Clone(customFeedChildRelationships)
+		for i := range rows {
+			rows[i].relationship = Relationship{Field: rows[i].field, ParentObjects: []string{parent.APIName}, ChildRelationship: rows[i].name, CascadeDelete: true}
 		}
 		return rows
 	}

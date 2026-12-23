@@ -1,0 +1,23 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Captured at: 2026-12-18
+Observed outcomes: org.tsv
+
+The rows cover the four sources in cases.tsv. DelaySequence is an
+active orchestration with one stage and one background step. Its
+autolaunched child DelayTask starts at a duration wait. Both flows use
+metadata API 62.0 and SystemModeWithoutSharing.
+
+The three saved sources are complete isolated test classes. Each asserts
+the earlier local result. A failed probe records the actual value from
+the first failing assertion. RepeatResidue passed, so the native value
+equals its asserted string.
+
+AnonStageRead ran once per API in one org and each run succeeded. Its
+stageRows value counts every stage row the org returns. The values 2, 4
+and 6 at 62.0, 67.0 and 68.0 include the two stage rows of each earlier
+successful run; no other anonymous source ran in this capture, and the
+saved tests roll back. stagesUnlinked and stepsUnlinked are deltas within one run. The
+residue check covers ordinary records only. It does not cover
+orchestration instance, stage or step rows.

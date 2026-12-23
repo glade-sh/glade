@@ -1,0 +1,2030 @@
+=== d2-absent DxNet
+public class DxNet {
+    public static void l1() { Network v = null; Object o = v.Name; }
+    public static void l2() { Network v = null; v.Name = 'x'; }
+    public static void l3() { Network v = null; v.Name += 1; }
+    public static void l4() { Network v = null; Object o = v.Name.Foo; }
+    public static void l5() { Network v = null; v.zip(); }
+    public static void l6() { Network v = null; Object o = v.Name.zip(); }
+    public static void l7() { Http v = null; Object o = v.Name; }
+    public static void l8() { Http v = null; v.Name = 'x'; }
+    public static void l9() { Http v = null; v.Name += 1; }
+    public static void l10() { Http v = null; Object o = v.Name.Foo; }
+    public static void l11() { Http v = null; v.zip(); }
+    public static void l12() { Http v = null; Object o = v.Name.zip(); }
+    public static void l13() { HttpRequest v = null; Object o = v.Name; }
+    public static void l14() { HttpRequest v = null; v.Name = 'x'; }
+    public static void l15() { HttpRequest v = null; v.Name += 1; }
+    public static void l16() { HttpRequest v = null; Object o = v.Name.Foo; }
+    public static void l17() { HttpRequest v = null; v.zip(); }
+    public static void l18() { HttpRequest v = null; Object o = v.Name.zip(); }
+    public static void l19() { Savepoint v = null; Object o = v.Name; }
+    public static void l20() { Savepoint v = null; v.Name = 'x'; }
+    public static void l21() { Savepoint v = null; v.Name += 1; }
+    public static void l22() { Savepoint v = null; Object o = v.Name.Foo; }
+    public static void l23() { Savepoint v = null; v.zip(); }
+    public static void l24() { Savepoint v = null; Object o = v.Name.zip(); }
+    public static void l25() { Schema.SObjectType v = null; Object o = v.Name; }
+    public static void l26() { Schema.SObjectType v = null; v.Name = 'x'; }
+    public static void l27() { Schema.SObjectType v = null; v.Name += 1; }
+    public static void l28() { Schema.SObjectType v = null; Object o = v.Name.Foo; }
+    public static void l29() { Schema.SObjectType v = null; v.zip(); }
+    public static void l30() { Schema.SObjectType v = null; Object o = v.Name.zip(); }
+    public static void l31() { Database.SaveResult v = null; Object o = v.Name; }
+    public static void l32() { Database.SaveResult v = null; v.Name = 'x'; }
+    public static void l33() { Database.SaveResult v = null; v.Name += 1; }
+    public static void l34() { Database.SaveResult v = null; Object o = v.Name.Foo; }
+    public static void l35() { Database.SaveResult v = null; v.zip(); }
+    public static void l36() { Database.SaveResult v = null; Object o = v.Name.zip(); }
+    public static void l37() { Messaging.SingleEmailMessage v = null; Object o = v.Name; }
+    public static void l38() { Messaging.SingleEmailMessage v = null; v.Name = 'x'; }
+    public static void l39() { Messaging.SingleEmailMessage v = null; v.Name += 1; }
+    public static void l40() { Messaging.SingleEmailMessage v = null; Object o = v.Name.Foo; }
+    public static void l41() { Messaging.SingleEmailMessage v = null; v.zip(); }
+    public static void l42() { Messaging.SingleEmailMessage v = null; Object o = v.Name.zip(); }
+    public static void l43() { Approval.ProcessResult v = null; Object o = v.Name; }
+    public static void l44() { Approval.ProcessResult v = null; v.Name = 'x'; }
+    public static void l45() { Approval.ProcessResult v = null; v.Name += 1; }
+    public static void l46() { Approval.ProcessResult v = null; Object o = v.Name.Foo; }
+    public static void l47() { Approval.ProcessResult v = null; v.zip(); }
+    public static void l48() { Approval.ProcessResult v = null; Object o = v.Name.zip(); }
+    public static void l49() { Site v = null; Object o = v.Name; }
+    public static void l50() { Site v = null; v.Name = 'x'; }
+    public static void l51() { Site v = null; v.Name += 1; }
+    public static void l52() { Site v = null; Object o = v.Name.Foo; }
+    public static void l53() { Site v = null; v.zip(); }
+    public static void l54() { Site v = null; Object o = v.Name.zip(); }
+    public static void l55() { Pattern v = null; Object o = v.Name; }
+    public static void l56() { Pattern v = null; v.Name = 'x'; }
+    public static void l57() { Pattern v = null; v.Name += 1; }
+    public static void l58() { Pattern v = null; Object o = v.Name.Foo; }
+    public static void l59() { Pattern v = null; v.zip(); }
+    public static void l60() { Pattern v = null; Object o = v.Name.zip(); }
+    public static void l61() { List<String> v = null; Object o = v.Name; }
+    public static void l62() { List<String> v = null; v.Name = 'x'; }
+    public static void l63() { List<String> v = null; v.Name += 1; }
+    public static void l64() { List<String> v = null; Object o = v.Name.Foo; }
+    public static void l65() { List<String> v = null; v.zip(); }
+    public static void l66() { List<String> v = null; Object o = v.Name.zip(); }
+    public static void l67() { String v = null; Object o = v.Name; }
+    public static void l68() { String v = null; v.Name = 'x'; }
+    public static void l69() { String v = null; v.Name += 1; }
+    public static void l70() { String v = null; Object o = v.Name.Foo; }
+    public static void l71() { String v = null; v.zip(); }
+    public static void l72() { String v = null; Object o = v.Name.zip(); }
+    public static void l73() { Integer v = null; Object o = v.Name; }
+    public static void l74() { Integer v = null; v.Name = 'x'; }
+    public static void l75() { Integer v = null; v.Name += 1; }
+    public static void l76() { Integer v = null; Object o = v.Name.Foo; }
+    public static void l77() { Integer v = null; v.zip(); }
+    public static void l78() { Integer v = null; Object o = v.Name.zip(); }
+    public static void l79() { Blob v = null; Object o = v.Name; }
+    public static void l80() { Blob v = null; v.Name = 'x'; }
+    public static void l81() { Blob v = null; v.Name += 1; }
+    public static void l82() { Blob v = null; Object o = v.Name.Foo; }
+    public static void l83() { Blob v = null; v.zip(); }
+    public static void l84() { Blob v = null; Object o = v.Name.zip(); }
+    public static void l85() { Date v = null; Object o = v.Name; }
+    public static void l86() { Date v = null; v.Name = 'x'; }
+    public static void l87() { Date v = null; v.Name += 1; }
+    public static void l88() { Date v = null; Object o = v.Name.Foo; }
+    public static void l89() { Date v = null; v.zip(); }
+    public static void l90() { Date v = null; Object o = v.Name.zip(); }
+    public static void l91() { Network v = [SELECT Id, Name FROM Network LIMIT 1]; Object o = v.Name; }
+    public static void l92() { List<Network> v = [SELECT Id, Name FROM Network]; Object o = v[0].Name; }
+    public static void l93() { for (Network v : [SELECT Id, Name FROM Network]) { Object o = v.Name; } }
+    public static void l94() { Network v = [SELECT Id, Name FROM Network LIMIT 1]; Object o = v.Id; }
+    public static void l95() { Network v = [SELECT Id, Name FROM Network LIMIT 1]; Object o = v.get('Name'); }
+    public static void l96() { Network v = new Network(); Object o = v.Name; }
+    public static void l97() { Network v = new Network(Name='x'); }
+    public static void l98() { Network v = null; insert v; }
+    public static void l99() { Schema.Network v = null; Object o = v.Name; }
+    public static void l100() { Schema.Network v = [SELECT Id, Name FROM Network LIMIT 1]; Object o = v.Name; }
+    public static void l101() { Network v = [SELECT Id, Name FROM Network LIMIT 1]; Map<String, Object> m = new Map<String, Object>(); m.put('a', v.Name); }
+    public static void l102() { Network v = [SELECT Id, Name FROM Network LIMIT 1]; v.Name = 'x'; update v; }
+    public static void l103() { Network v = [SELECT Id FROM Network LIMIT 1]; if (v.Name == null) { String s = v.Name + v.Name; } }
+    private Network f;
+    private static Http g;
+    public Network p { get; set; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public static Object m3() { return g.Name; }
+    public Object m4() { return p.Name; }
+    public Object m5(Network a) { return a.Name; }
+    public static Http mk() { return null; }
+    public Object m6() { return mk().Name; }
+    public Object m7() { return new Http().Name; }
+    public Object m8() { Object o = null; return ((Http) o).Name; }
+}
+=== d2-plat Dz00
+public class Dz00 {
+    public static void l1() { Object v = null; Object o = v.Name; }
+    public static void l2() { Object v = null; v.Name = null; }
+    public static void l3() { Object v = null; Object o = v.hashCode; }
+    public static void l4() { Object v = null; v.hashCode = null; }
+    public static void l5() { Object v = null; Object o = v.className; }
+    public static void l6() { Object v = null; v.className = null; }
+    public static void l7() { Object v = null; v.Name += null; }
+    public static void l8() { Object v = null; Object o = v.Name.Foo; }
+    public static void l9() { Object v = null; v.zip(); }
+    public static void l10() { Object v = null; Object o = v.Name.zip(); }
+    public static void l11() { Object v = null; Object o = v?.Name; }
+    public static void l12() { Object v = null; insert v; }
+    private Object f;
+    public Object p { get; set; }
+    public static Object mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Object a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Object) o).Name; }
+    public Object m7() { List<Object> a = null; return a[0].Name; }
+    public Object m8() { for (Object a : new List<Object>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz01
+public class Dz01 {
+    public static void l1() { Boolean v = null; Object o = v.Name; }
+    public static void l2() { Boolean v = null; v.Name = null; }
+    public static void l3() { Boolean v = null; Object o = v.value; }
+    public static void l4() { Boolean v = null; v.value = null; }
+    public static void l5() { Boolean v = null; v.Name += null; }
+    public static void l6() { Boolean v = null; Object o = v.Name.Foo; }
+    public static void l7() { Boolean v = null; v.zip(); }
+    public static void l8() { Boolean v = null; Object o = v.Name.zip(); }
+    public static void l9() { Boolean v = null; Object o = v?.Name; }
+    public static void l10() { Boolean v = null; insert v; }
+    private Boolean f;
+    public Boolean p { get; set; }
+    public static Boolean mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Boolean a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Boolean) o).Name; }
+    public Object m7() { List<Boolean> a = null; return a[0].Name; }
+    public Object m8() { for (Boolean a : new List<Boolean>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz02
+public class Dz02 {
+    public static void l1() { String v = null; Object o = v.Name; }
+    public static void l2() { String v = null; v.Name = null; }
+    public static void l3() { String v = null; Object o = v.length; }
+    public static void l4() { String v = null; v.length = null; }
+    public static void l5() { String v = null; Object o = v.size; }
+    public static void l6() { String v = null; v.size = null; }
+    public static void l7() { String v = null; Object o = v.value; }
+    public static void l8() { String v = null; v.value = null; }
+    public static void l9() { String v = null; v.Name += null; }
+    public static void l10() { String v = null; Object o = v.Name.Foo; }
+    public static void l11() { String v = null; v.zip(); }
+    public static void l12() { String v = null; Object o = v.Name.zip(); }
+    public static void l13() { String v = null; Object o = v?.Name; }
+    public static void l14() { String v = null; insert v; }
+    private String f;
+    public String p { get; set; }
+    public static String mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(String a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((String) o).Name; }
+    public Object m7() { List<String> a = null; return a[0].Name; }
+    public Object m8() { for (String a : new List<String>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz03
+public class Dz03 {
+    public static void l1() { Integer v = null; Object o = v.Name; }
+    public static void l2() { Integer v = null; v.Name = null; }
+    public static void l3() { Integer v = null; Object o = v.value; }
+    public static void l4() { Integer v = null; v.value = null; }
+    public static void l5() { Integer v = null; Object o = v.intValue; }
+    public static void l6() { Integer v = null; v.intValue = null; }
+    public static void l7() { Integer v = null; v.Name += null; }
+    public static void l8() { Integer v = null; Object o = v.Name.Foo; }
+    public static void l9() { Integer v = null; v.zip(); }
+    public static void l10() { Integer v = null; Object o = v.Name.zip(); }
+    public static void l11() { Integer v = null; Object o = v?.Name; }
+    public static void l12() { Integer v = null; insert v; }
+    private Integer f;
+    public Integer p { get; set; }
+    public static Integer mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Integer a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Integer) o).Name; }
+    public Object m7() { List<Integer> a = null; return a[0].Name; }
+    public Object m8() { for (Integer a : new List<Integer>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz04
+public class Dz04 {
+    public static void l1() { Long v = null; Object o = v.Name; }
+    public static void l2() { Long v = null; v.Name = null; }
+    public static void l3() { Long v = null; Object o = v.value; }
+    public static void l4() { Long v = null; v.value = null; }
+    public static void l5() { Long v = null; Object o = v.intValue; }
+    public static void l6() { Long v = null; v.intValue = null; }
+    public static void l7() { Long v = null; v.Name += null; }
+    public static void l8() { Long v = null; Object o = v.Name.Foo; }
+    public static void l9() { Long v = null; v.zip(); }
+    public static void l10() { Long v = null; Object o = v.Name.zip(); }
+    public static void l11() { Long v = null; Object o = v?.Name; }
+    public static void l12() { Long v = null; insert v; }
+    private Long f;
+    public Long p { get; set; }
+    public static Long mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Long a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Long) o).Name; }
+    public Object m7() { List<Long> a = null; return a[0].Name; }
+    public Object m8() { for (Long a : new List<Long>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz05
+public class Dz05 {
+    public static void l1() { Double v = null; Object o = v.Name; }
+    public static void l2() { Double v = null; v.Name = null; }
+    public static void l3() { Double v = null; Object o = v.value; }
+    public static void l4() { Double v = null; v.value = null; }
+    public static void l5() { Double v = null; Object o = v.intValue; }
+    public static void l6() { Double v = null; v.intValue = null; }
+    public static void l7() { Double v = null; v.Name += null; }
+    public static void l8() { Double v = null; Object o = v.Name.Foo; }
+    public static void l9() { Double v = null; v.zip(); }
+    public static void l10() { Double v = null; Object o = v.Name.zip(); }
+    public static void l11() { Double v = null; Object o = v?.Name; }
+    public static void l12() { Double v = null; insert v; }
+    private Double f;
+    public Double p { get; set; }
+    public static Double mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Double a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Double) o).Name; }
+    public Object m7() { List<Double> a = null; return a[0].Name; }
+    public Object m8() { for (Double a : new List<Double>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz06
+public class Dz06 {
+    public static void l1() { Decimal v = null; Object o = v.Name; }
+    public static void l2() { Decimal v = null; v.Name = null; }
+    public static void l3() { Decimal v = null; Object o = v.value; }
+    public static void l4() { Decimal v = null; v.value = null; }
+    public static void l5() { Decimal v = null; Object o = v.scale; }
+    public static void l6() { Decimal v = null; v.scale = null; }
+    public static void l7() { Decimal v = null; Object o = v.precision; }
+    public static void l8() { Decimal v = null; v.precision = null; }
+    public static void l9() { Decimal v = null; v.Name += null; }
+    public static void l10() { Decimal v = null; Object o = v.Name.Foo; }
+    public static void l11() { Decimal v = null; v.zip(); }
+    public static void l12() { Decimal v = null; Object o = v.Name.zip(); }
+    public static void l13() { Decimal v = null; Object o = v?.Name; }
+    public static void l14() { Decimal v = null; insert v; }
+    private Decimal f;
+    public Decimal p { get; set; }
+    public static Decimal mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Decimal a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Decimal) o).Name; }
+    public Object m7() { List<Decimal> a = null; return a[0].Name; }
+    public Object m8() { for (Decimal a : new List<Decimal>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz07
+public class Dz07 {
+    public static void l1() { Id v = null; Object o = v.Name; }
+    public static void l2() { Id v = null; v.Name = null; }
+    public static void l3() { Id v = null; Object o = v.value; }
+    public static void l4() { Id v = null; v.value = null; }
+    public static void l5() { Id v = null; Object o = v.sObjectType; }
+    public static void l6() { Id v = null; v.sObjectType = null; }
+    public static void l7() { Id v = null; v.Name += null; }
+    public static void l8() { Id v = null; Object o = v.Name.Foo; }
+    public static void l9() { Id v = null; v.zip(); }
+    public static void l10() { Id v = null; Object o = v.Name.zip(); }
+    public static void l11() { Id v = null; Object o = v?.Name; }
+    public static void l12() { Id v = null; insert v; }
+    private Id f;
+    public Id p { get; set; }
+    public static Id mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Id a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Id) o).Name; }
+    public Object m7() { List<Id> a = null; return a[0].Name; }
+    public Object m8() { for (Id a : new List<Id>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz08
+public class Dz08 {
+    public static void l1() { Blob v = null; Object o = v.Name; }
+    public static void l2() { Blob v = null; v.Name = null; }
+    public static void l3() { Blob v = null; Object o = v.size; }
+    public static void l4() { Blob v = null; v.size = null; }
+    public static void l5() { Blob v = null; Object o = v.value; }
+    public static void l6() { Blob v = null; v.value = null; }
+    public static void l7() { Blob v = null; Object o = v.length; }
+    public static void l8() { Blob v = null; v.length = null; }
+    public static void l9() { Blob v = null; v.Name += null; }
+    public static void l10() { Blob v = null; Object o = v.Name.Foo; }
+    public static void l11() { Blob v = null; v.zip(); }
+    public static void l12() { Blob v = null; Object o = v.Name.zip(); }
+    public static void l13() { Blob v = null; Object o = v?.Name; }
+    public static void l14() { Blob v = null; insert v; }
+    private Blob f;
+    public Blob p { get; set; }
+    public static Blob mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Blob a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Blob) o).Name; }
+    public Object m7() { List<Blob> a = null; return a[0].Name; }
+    public Object m8() { for (Blob a : new List<Blob>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz09
+public class Dz09 {
+    public static void l1() { Date v = null; Object o = v.Name; }
+    public static void l2() { Date v = null; v.Name = null; }
+    public static void l3() { Date v = null; Object o = v.year; }
+    public static void l4() { Date v = null; v.year = null; }
+    public static void l5() { Date v = null; Object o = v.month; }
+    public static void l6() { Date v = null; v.month = null; }
+    public static void l7() { Date v = null; Object o = v.day; }
+    public static void l8() { Date v = null; v.day = null; }
+    public static void l9() { Date v = null; v.Name += null; }
+    public static void l10() { Date v = null; Object o = v.Name.Foo; }
+    public static void l11() { Date v = null; v.zip(); }
+    public static void l12() { Date v = null; Object o = v.Name.zip(); }
+    public static void l13() { Date v = null; Object o = v?.Name; }
+    public static void l14() { Date v = null; insert v; }
+    private Date f;
+    public Date p { get; set; }
+    public static Date mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Date a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Date) o).Name; }
+    public Object m7() { List<Date> a = null; return a[0].Name; }
+    public Object m8() { for (Date a : new List<Date>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz10
+public class Dz10 {
+    public static void l1() { Datetime v = null; Object o = v.Name; }
+    public static void l2() { Datetime v = null; v.Name = null; }
+    public static void l3() { Datetime v = null; Object o = v.year; }
+    public static void l4() { Datetime v = null; v.year = null; }
+    public static void l5() { Datetime v = null; Object o = v.time; }
+    public static void l6() { Datetime v = null; v.time = null; }
+    public static void l7() { Datetime v = null; Object o = v.date1; }
+    public static void l8() { Datetime v = null; v.date1 = null; }
+    public static void l9() { Datetime v = null; v.Name += null; }
+    public static void l10() { Datetime v = null; Object o = v.Name.Foo; }
+    public static void l11() { Datetime v = null; v.zip(); }
+    public static void l12() { Datetime v = null; Object o = v.Name.zip(); }
+    public static void l13() { Datetime v = null; Object o = v?.Name; }
+    public static void l14() { Datetime v = null; insert v; }
+    private Datetime f;
+    public Datetime p { get; set; }
+    public static Datetime mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Datetime a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Datetime) o).Name; }
+    public Object m7() { List<Datetime> a = null; return a[0].Name; }
+    public Object m8() { for (Datetime a : new List<Datetime>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz11
+public class Dz11 {
+    public static void l1() { Time v = null; Object o = v.Name; }
+    public static void l2() { Time v = null; v.Name = null; }
+    public static void l3() { Time v = null; Object o = v.hour; }
+    public static void l4() { Time v = null; v.hour = null; }
+    public static void l5() { Time v = null; Object o = v.minute; }
+    public static void l6() { Time v = null; v.minute = null; }
+    public static void l7() { Time v = null; v.Name += null; }
+    public static void l8() { Time v = null; Object o = v.Name.Foo; }
+    public static void l9() { Time v = null; v.zip(); }
+    public static void l10() { Time v = null; Object o = v.Name.zip(); }
+    public static void l11() { Time v = null; Object o = v?.Name; }
+    public static void l12() { Time v = null; insert v; }
+    private Time f;
+    public Time p { get; set; }
+    public static Time mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Time a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Time) o).Name; }
+    public Object m7() { List<Time> a = null; return a[0].Name; }
+    public Object m8() { for (Time a : new List<Time>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz12
+public class Dz12 {
+    public static void l1() { List<String> v = null; Object o = v.Name; }
+    public static void l2() { List<String> v = null; v.Name = null; }
+    public static void l3() { List<String> v = null; Object o = v.size; }
+    public static void l4() { List<String> v = null; v.size = null; }
+    public static void l5() { List<String> v = null; Object o = v.length; }
+    public static void l6() { List<String> v = null; v.length = null; }
+    public static void l7() { List<String> v = null; Object o = v.empty; }
+    public static void l8() { List<String> v = null; v.empty = null; }
+    public static void l9() { List<String> v = null; Object o = v.isEmpty; }
+    public static void l10() { List<String> v = null; v.isEmpty = null; }
+    public static void l11() { List<String> v = null; v.Name += null; }
+    public static void l12() { List<String> v = null; Object o = v.Name.Foo; }
+    public static void l13() { List<String> v = null; v.zip(); }
+    public static void l14() { List<String> v = null; Object o = v.Name.zip(); }
+    public static void l15() { List<String> v = null; Object o = v?.Name; }
+    public static void l16() { List<String> v = null; insert v; }
+    private List<String> f;
+    public List<String> p { get; set; }
+    public static List<String> mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(List<String> a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((List<String>) o).Name; }
+    public Object m7() { List<List<String>> a = null; return a[0].Name; }
+    public Object m8() { for (List<String> a : new List<List<String>>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz13
+public class Dz13 {
+    public static void l1() { Set<String> v = null; Object o = v.Name; }
+    public static void l2() { Set<String> v = null; v.Name = null; }
+    public static void l3() { Set<String> v = null; Object o = v.size; }
+    public static void l4() { Set<String> v = null; v.size = null; }
+    public static void l5() { Set<String> v = null; Object o = v.empty; }
+    public static void l6() { Set<String> v = null; v.empty = null; }
+    public static void l7() { Set<String> v = null; v.Name += null; }
+    public static void l8() { Set<String> v = null; Object o = v.Name.Foo; }
+    public static void l9() { Set<String> v = null; v.zip(); }
+    public static void l10() { Set<String> v = null; Object o = v.Name.zip(); }
+    public static void l11() { Set<String> v = null; Object o = v?.Name; }
+    public static void l12() { Set<String> v = null; insert v; }
+    private Set<String> f;
+    public Set<String> p { get; set; }
+    public static Set<String> mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Set<String> a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Set<String>) o).Name; }
+    public Object m7() { List<Set<String>> a = null; return a[0].Name; }
+    public Object m8() { for (Set<String> a : new List<Set<String>>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz14
+public class Dz14 {
+    public static void l1() { Map<String, String> v = null; Object o = v.Name; }
+    public static void l2() { Map<String, String> v = null; v.Name = null; }
+    public static void l3() { Map<String, String> v = null; Object o = v.size; }
+    public static void l4() { Map<String, String> v = null; v.size = null; }
+    public static void l5() { Map<String, String> v = null; Object o = v.keySet; }
+    public static void l6() { Map<String, String> v = null; v.keySet = null; }
+    public static void l7() { Map<String, String> v = null; Object o = v.values; }
+    public static void l8() { Map<String, String> v = null; v.values = null; }
+    public static void l9() { Map<String, String> v = null; v.Name += null; }
+    public static void l10() { Map<String, String> v = null; Object o = v.Name.Foo; }
+    public static void l11() { Map<String, String> v = null; v.zip(); }
+    public static void l12() { Map<String, String> v = null; Object o = v.Name.zip(); }
+    public static void l13() { Map<String, String> v = null; Object o = v?.Name; }
+    public static void l14() { Map<String, String> v = null; insert v; }
+    private Map<String, String> f;
+    public Map<String, String> p { get; set; }
+    public static Map<String, String> mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Map<String, String> a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Map<String, String>) o).Name; }
+    public Object m7() { List<Map<String, String>> a = null; return a[0].Name; }
+    public Object m8() { for (Map<String, String> a : new List<Map<String, String>>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz15
+public class Dz15 {
+    public static void l1() { Network v = null; Object o = v.Name; }
+    public static void l2() { Network v = null; v.Name = null; }
+    public static void l3() { Network v = null; Object o = v.loginUrl; }
+    public static void l4() { Network v = null; v.loginUrl = null; }
+    public static void l5() { Network v = null; Object o = v.selfRegUrl; }
+    public static void l6() { Network v = null; v.selfRegUrl = null; }
+    public static void l7() { Network v = null; Object o = v.networkId; }
+    public static void l8() { Network v = null; v.networkId = null; }
+    public static void l9() { Network v = null; Object o = v.Id; }
+    public static void l10() { Network v = null; v.Id = null; }
+    public static void l11() { Network v = null; v.Name += null; }
+    public static void l12() { Network v = null; Object o = v.Name.Foo; }
+    public static void l13() { Network v = null; v.zip(); }
+    public static void l14() { Network v = null; Object o = v.Name.zip(); }
+    public static void l15() { Network v = null; Object o = v?.Name; }
+    public static void l16() { Network v = null; insert v; }
+    private Network f;
+    public Network p { get; set; }
+    public static Network mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Network a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Network) o).Name; }
+    public Object m7() { List<Network> a = null; return a[0].Name; }
+    public Object m8() { for (Network a : new List<Network>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz16
+public class Dz16 {
+    public static void l1() { Http v = null; Object o = v.Name; }
+    public static void l2() { Http v = null; v.Name = null; }
+    public static void l3() { Http v = null; Object o = v.request; }
+    public static void l4() { Http v = null; v.request = null; }
+    public static void l5() { Http v = null; Object o = v.response; }
+    public static void l6() { Http v = null; v.response = null; }
+    public static void l7() { Http v = null; v.Name += null; }
+    public static void l8() { Http v = null; Object o = v.Name.Foo; }
+    public static void l9() { Http v = null; v.zip(); }
+    public static void l10() { Http v = null; Object o = v.Name.zip(); }
+    public static void l11() { Http v = null; Object o = v?.Name; }
+    public static void l12() { Http v = null; insert v; }
+    private Http f;
+    public Http p { get; set; }
+    public static Http mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Http a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Http) o).Name; }
+    public Object m7() { List<Http> a = null; return a[0].Name; }
+    public Object m8() { for (Http a : new List<Http>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz17
+public class Dz17 {
+    public static void l1() { HttpRequest v = null; Object o = v.Name; }
+    public static void l2() { HttpRequest v = null; v.Name = null; }
+    public static void l3() { HttpRequest v = null; Object o = v.body; }
+    public static void l4() { HttpRequest v = null; v.body = null; }
+    public static void l5() { HttpRequest v = null; Object o = v.endpoint; }
+    public static void l6() { HttpRequest v = null; v.endpoint = null; }
+    public static void l7() { HttpRequest v = null; Object o = v.method; }
+    public static void l8() { HttpRequest v = null; v.method = null; }
+    public static void l9() { HttpRequest v = null; Object o = v.header; }
+    public static void l10() { HttpRequest v = null; v.header = null; }
+    public static void l11() { HttpRequest v = null; Object o = v.compressed; }
+    public static void l12() { HttpRequest v = null; v.compressed = null; }
+    public static void l13() { HttpRequest v = null; Object o = v.bodyAsBlob; }
+    public static void l14() { HttpRequest v = null; v.bodyAsBlob = null; }
+    public static void l15() { HttpRequest v = null; Object o = v.timeout; }
+    public static void l16() { HttpRequest v = null; v.timeout = null; }
+    public static void l17() { HttpRequest v = null; Object o = v.clientCertificateName; }
+    public static void l18() { HttpRequest v = null; v.clientCertificateName = null; }
+    public static void l19() { HttpRequest v = null; v.Name += null; }
+    public static void l20() { HttpRequest v = null; Object o = v.Name.Foo; }
+    public static void l21() { HttpRequest v = null; v.zip(); }
+    public static void l22() { HttpRequest v = null; Object o = v.Name.zip(); }
+    public static void l23() { HttpRequest v = null; Object o = v?.Name; }
+    public static void l24() { HttpRequest v = null; insert v; }
+    private HttpRequest f;
+    public HttpRequest p { get; set; }
+    public static HttpRequest mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(HttpRequest a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((HttpRequest) o).Name; }
+    public Object m7() { List<HttpRequest> a = null; return a[0].Name; }
+    public Object m8() { for (HttpRequest a : new List<HttpRequest>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz18
+public class Dz18 {
+    public static void l1() { HttpResponse v = null; Object o = v.Name; }
+    public static void l2() { HttpResponse v = null; v.Name = null; }
+    public static void l3() { HttpResponse v = null; Object o = v.body; }
+    public static void l4() { HttpResponse v = null; v.body = null; }
+    public static void l5() { HttpResponse v = null; Object o = v.status; }
+    public static void l6() { HttpResponse v = null; v.status = null; }
+    public static void l7() { HttpResponse v = null; Object o = v.statusCode; }
+    public static void l8() { HttpResponse v = null; v.statusCode = null; }
+    public static void l9() { HttpResponse v = null; Object o = v.headerKeys; }
+    public static void l10() { HttpResponse v = null; v.headerKeys = null; }
+    public static void l11() { HttpResponse v = null; Object o = v.bodyAsBlob; }
+    public static void l12() { HttpResponse v = null; v.bodyAsBlob = null; }
+    public static void l13() { HttpResponse v = null; Object o = v.header; }
+    public static void l14() { HttpResponse v = null; v.header = null; }
+    public static void l15() { HttpResponse v = null; v.Name += null; }
+    public static void l16() { HttpResponse v = null; Object o = v.Name.Foo; }
+    public static void l17() { HttpResponse v = null; v.zip(); }
+    public static void l18() { HttpResponse v = null; Object o = v.Name.zip(); }
+    public static void l19() { HttpResponse v = null; Object o = v?.Name; }
+    public static void l20() { HttpResponse v = null; insert v; }
+    private HttpResponse f;
+    public HttpResponse p { get; set; }
+    public static HttpResponse mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(HttpResponse a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((HttpResponse) o).Name; }
+    public Object m7() { List<HttpResponse> a = null; return a[0].Name; }
+    public Object m8() { for (HttpResponse a : new List<HttpResponse>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz19
+public class Dz19 {
+    public static void l1() { Savepoint v = null; Object o = v.Name; }
+    public static void l2() { Savepoint v = null; v.Name = null; }
+    public static void l3() { Savepoint v = null; Object o = v.value; }
+    public static void l4() { Savepoint v = null; v.value = null; }
+    public static void l5() { Savepoint v = null; Object o = v.Id; }
+    public static void l6() { Savepoint v = null; v.Id = null; }
+    public static void l7() { Savepoint v = null; Object o = v.released; }
+    public static void l8() { Savepoint v = null; v.released = null; }
+    public static void l9() { Savepoint v = null; v.Name += null; }
+    public static void l10() { Savepoint v = null; Object o = v.Name.Foo; }
+    public static void l11() { Savepoint v = null; v.zip(); }
+    public static void l12() { Savepoint v = null; Object o = v.Name.zip(); }
+    public static void l13() { Savepoint v = null; Object o = v?.Name; }
+    public static void l14() { Savepoint v = null; insert v; }
+    private Savepoint f;
+    public Savepoint p { get; set; }
+    public static Savepoint mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Savepoint a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Savepoint) o).Name; }
+    public Object m7() { List<Savepoint> a = null; return a[0].Name; }
+    public Object m8() { for (Savepoint a : new List<Savepoint>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz20
+public class Dz20 {
+    public static void l1() { Pattern v = null; Object o = v.Name; }
+    public static void l2() { Pattern v = null; v.Name = null; }
+    public static void l3() { Pattern v = null; Object o = v.pattern; }
+    public static void l4() { Pattern v = null; v.pattern = null; }
+    public static void l5() { Pattern v = null; Object o = v.flags; }
+    public static void l6() { Pattern v = null; v.flags = null; }
+    public static void l7() { Pattern v = null; v.Name += null; }
+    public static void l8() { Pattern v = null; Object o = v.Name.Foo; }
+    public static void l9() { Pattern v = null; v.zip(); }
+    public static void l10() { Pattern v = null; Object o = v.Name.zip(); }
+    public static void l11() { Pattern v = null; Object o = v?.Name; }
+    public static void l12() { Pattern v = null; insert v; }
+    private Pattern f;
+    public Pattern p { get; set; }
+    public static Pattern mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Pattern a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Pattern) o).Name; }
+    public Object m7() { List<Pattern> a = null; return a[0].Name; }
+    public Object m8() { for (Pattern a : new List<Pattern>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz21
+public class Dz21 {
+    public static void l1() { Matcher v = null; Object o = v.Name; }
+    public static void l2() { Matcher v = null; v.Name = null; }
+    public static void l3() { Matcher v = null; Object o = v.group1; }
+    public static void l4() { Matcher v = null; v.group1 = null; }
+    public static void l5() { Matcher v = null; Object o = v.start; }
+    public static void l6() { Matcher v = null; v.start = null; }
+    public static void l7() { Matcher v = null; Object o = v.groupCount; }
+    public static void l8() { Matcher v = null; v.groupCount = null; }
+    public static void l9() { Matcher v = null; v.Name += null; }
+    public static void l10() { Matcher v = null; Object o = v.Name.Foo; }
+    public static void l11() { Matcher v = null; v.zip(); }
+    public static void l12() { Matcher v = null; Object o = v.Name.zip(); }
+    public static void l13() { Matcher v = null; Object o = v?.Name; }
+    public static void l14() { Matcher v = null; insert v; }
+    private Matcher f;
+    public Matcher p { get; set; }
+    public static Matcher mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Matcher a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Matcher) o).Name; }
+    public Object m7() { List<Matcher> a = null; return a[0].Name; }
+    public Object m8() { for (Matcher a : new List<Matcher>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz22
+public class Dz22 {
+    public static void l1() { PageReference v = null; Object o = v.Name; }
+    public static void l2() { PageReference v = null; v.Name = null; }
+    public static void l3() { PageReference v = null; Object o = v.url; }
+    public static void l4() { PageReference v = null; v.url = null; }
+    public static void l5() { PageReference v = null; Object o = v.parameters; }
+    public static void l6() { PageReference v = null; v.parameters = null; }
+    public static void l7() { PageReference v = null; Object o = v.headers; }
+    public static void l8() { PageReference v = null; v.headers = null; }
+    public static void l9() { PageReference v = null; Object o = v.cookies; }
+    public static void l10() { PageReference v = null; v.cookies = null; }
+    public static void l11() { PageReference v = null; Object o = v.redirect; }
+    public static void l12() { PageReference v = null; v.redirect = null; }
+    public static void l13() { PageReference v = null; Object o = v.redirectCode; }
+    public static void l14() { PageReference v = null; v.redirectCode = null; }
+    public static void l15() { PageReference v = null; Object o = v.anchor; }
+    public static void l16() { PageReference v = null; v.anchor = null; }
+    public static void l17() { PageReference v = null; Object o = v.content; }
+    public static void l18() { PageReference v = null; v.content = null; }
+    public static void l19() { PageReference v = null; v.Name += null; }
+    public static void l20() { PageReference v = null; Object o = v.Name.Foo; }
+    public static void l21() { PageReference v = null; v.zip(); }
+    public static void l22() { PageReference v = null; Object o = v.Name.zip(); }
+    public static void l23() { PageReference v = null; Object o = v?.Name; }
+    public static void l24() { PageReference v = null; insert v; }
+    private PageReference f;
+    public PageReference p { get; set; }
+    public static PageReference mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(PageReference a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((PageReference) o).Name; }
+    public Object m7() { List<PageReference> a = null; return a[0].Name; }
+    public Object m8() { for (PageReference a : new List<PageReference>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz23
+public class Dz23 {
+    public static void l1() { Url v = null; Object o = v.Name; }
+    public static void l2() { Url v = null; v.Name = null; }
+    public static void l3() { Url v = null; Object o = v.host; }
+    public static void l4() { Url v = null; v.host = null; }
+    public static void l5() { Url v = null; Object o = v.path; }
+    public static void l6() { Url v = null; v.path = null; }
+    public static void l7() { Url v = null; Object o = v.protocol; }
+    public static void l8() { Url v = null; v.protocol = null; }
+    public static void l9() { Url v = null; Object o = v.query; }
+    public static void l10() { Url v = null; v.query = null; }
+    public static void l11() { Url v = null; Object o = v.file; }
+    public static void l12() { Url v = null; v.file = null; }
+    public static void l13() { Url v = null; Object o = v.port; }
+    public static void l14() { Url v = null; v.port = null; }
+    public static void l15() { Url v = null; v.Name += null; }
+    public static void l16() { Url v = null; Object o = v.Name.Foo; }
+    public static void l17() { Url v = null; v.zip(); }
+    public static void l18() { Url v = null; Object o = v.Name.zip(); }
+    public static void l19() { Url v = null; Object o = v?.Name; }
+    public static void l20() { Url v = null; insert v; }
+    private Url f;
+    public Url p { get; set; }
+    public static Url mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Url a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Url) o).Name; }
+    public Object m7() { List<Url> a = null; return a[0].Name; }
+    public Object m8() { for (Url a : new List<Url>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz24
+public class Dz24 {
+    public static void l1() { Version v = null; Object o = v.Name; }
+    public static void l2() { Version v = null; v.Name = null; }
+    public static void l3() { Version v = null; Object o = v.major; }
+    public static void l4() { Version v = null; v.major = null; }
+    public static void l5() { Version v = null; Object o = v.minor; }
+    public static void l6() { Version v = null; v.minor = null; }
+    public static void l7() { Version v = null; Object o = v.patch; }
+    public static void l8() { Version v = null; v.patch = null; }
+    public static void l9() { Version v = null; v.Name += null; }
+    public static void l10() { Version v = null; Object o = v.Name.Foo; }
+    public static void l11() { Version v = null; v.zip(); }
+    public static void l12() { Version v = null; Object o = v.Name.zip(); }
+    public static void l13() { Version v = null; Object o = v?.Name; }
+    public static void l14() { Version v = null; insert v; }
+    private Version f;
+    public Version p { get; set; }
+    public static Version mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Version a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Version) o).Name; }
+    public Object m7() { List<Version> a = null; return a[0].Name; }
+    public Object m8() { for (Version a : new List<Version>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz25
+public class Dz25 {
+    public static void l1() { Uuid v = null; Object o = v.Name; }
+    public static void l2() { Uuid v = null; v.Name = null; }
+    public static void l3() { Uuid v = null; Object o = v.value; }
+    public static void l4() { Uuid v = null; v.value = null; }
+    public static void l5() { Uuid v = null; v.Name += null; }
+    public static void l6() { Uuid v = null; Object o = v.Name.Foo; }
+    public static void l7() { Uuid v = null; v.zip(); }
+    public static void l8() { Uuid v = null; Object o = v.Name.zip(); }
+    public static void l9() { Uuid v = null; Object o = v?.Name; }
+    public static void l10() { Uuid v = null; insert v; }
+    private Uuid f;
+    public Uuid p { get; set; }
+    public static Uuid mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Uuid a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Uuid) o).Name; }
+    public Object m7() { List<Uuid> a = null; return a[0].Name; }
+    public Object m8() { for (Uuid a : new List<Uuid>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz26
+public class Dz26 {
+    public static void l1() { Type v = null; Object o = v.Name; }
+    public static void l2() { Type v = null; v.Name = null; }
+    public static void l3() { Type v = null; Object o = v.name1; }
+    public static void l4() { Type v = null; v.name1 = null; }
+    public static void l5() { Type v = null; Object o = v.className; }
+    public static void l6() { Type v = null; v.className = null; }
+    public static void l7() { Type v = null; v.Name += null; }
+    public static void l8() { Type v = null; Object o = v.Name.Foo; }
+    public static void l9() { Type v = null; v.zip(); }
+    public static void l10() { Type v = null; Object o = v.Name.zip(); }
+    public static void l11() { Type v = null; Object o = v?.Name; }
+    public static void l12() { Type v = null; insert v; }
+    private Type f;
+    public Type p { get; set; }
+    public static Type mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Type a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Type) o).Name; }
+    public Object m7() { List<Type> a = null; return a[0].Name; }
+    public Object m8() { for (Type a : new List<Type>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz27
+public class Dz27 {
+    public static void l1() { TimeZone v = null; Object o = v.Name; }
+    public static void l2() { TimeZone v = null; v.Name = null; }
+    public static void l3() { TimeZone v = null; Object o = v.displayName; }
+    public static void l4() { TimeZone v = null; v.displayName = null; }
+    public static void l5() { TimeZone v = null; Object o = v.ID; }
+    public static void l6() { TimeZone v = null; v.ID = null; }
+    public static void l7() { TimeZone v = null; Object o = v.offset; }
+    public static void l8() { TimeZone v = null; v.offset = null; }
+    public static void l9() { TimeZone v = null; v.Name += null; }
+    public static void l10() { TimeZone v = null; Object o = v.Name.Foo; }
+    public static void l11() { TimeZone v = null; v.zip(); }
+    public static void l12() { TimeZone v = null; Object o = v.Name.zip(); }
+    public static void l13() { TimeZone v = null; Object o = v?.Name; }
+    public static void l14() { TimeZone v = null; insert v; }
+    private TimeZone f;
+    public TimeZone p { get; set; }
+    public static TimeZone mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(TimeZone a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((TimeZone) o).Name; }
+    public Object m7() { List<TimeZone> a = null; return a[0].Name; }
+    public Object m8() { for (TimeZone a : new List<TimeZone>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz28
+public class Dz28 {
+    public static void l1() { JSONGenerator v = null; Object o = v.Name; }
+    public static void l2() { JSONGenerator v = null; v.Name = null; }
+    public static void l3() { JSONGenerator v = null; Object o = v.asString; }
+    public static void l4() { JSONGenerator v = null; v.asString = null; }
+    public static void l5() { JSONGenerator v = null; Object o = v.closed; }
+    public static void l6() { JSONGenerator v = null; v.closed = null; }
+    public static void l7() { JSONGenerator v = null; v.Name += null; }
+    public static void l8() { JSONGenerator v = null; Object o = v.Name.Foo; }
+    public static void l9() { JSONGenerator v = null; v.zip(); }
+    public static void l10() { JSONGenerator v = null; Object o = v.Name.zip(); }
+    public static void l11() { JSONGenerator v = null; Object o = v?.Name; }
+    public static void l12() { JSONGenerator v = null; insert v; }
+    private JSONGenerator f;
+    public JSONGenerator p { get; set; }
+    public static JSONGenerator mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(JSONGenerator a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((JSONGenerator) o).Name; }
+    public Object m7() { List<JSONGenerator> a = null; return a[0].Name; }
+    public Object m8() { for (JSONGenerator a : new List<JSONGenerator>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz29
+public class Dz29 {
+    public static void l1() { JSONParser v = null; Object o = v.Name; }
+    public static void l2() { JSONParser v = null; v.Name = null; }
+    public static void l3() { JSONParser v = null; Object o = v.text; }
+    public static void l4() { JSONParser v = null; v.text = null; }
+    public static void l5() { JSONParser v = null; Object o = v.currentToken; }
+    public static void l6() { JSONParser v = null; v.currentToken = null; }
+    public static void l7() { JSONParser v = null; Object o = v.currentName; }
+    public static void l8() { JSONParser v = null; v.currentName = null; }
+    public static void l9() { JSONParser v = null; v.Name += null; }
+    public static void l10() { JSONParser v = null; Object o = v.Name.Foo; }
+    public static void l11() { JSONParser v = null; v.zip(); }
+    public static void l12() { JSONParser v = null; Object o = v.Name.zip(); }
+    public static void l13() { JSONParser v = null; Object o = v?.Name; }
+    public static void l14() { JSONParser v = null; insert v; }
+    private JSONParser f;
+    public JSONParser p { get; set; }
+    public static JSONParser mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(JSONParser a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((JSONParser) o).Name; }
+    public Object m7() { List<JSONParser> a = null; return a[0].Name; }
+    public Object m8() { for (JSONParser a : new List<JSONParser>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz30
+public class Dz30 {
+    public static void l1() { Exception v = null; Object o = v.Name; }
+    public static void l2() { Exception v = null; v.Name = null; }
+    public static void l3() { Exception v = null; Object o = v.message; }
+    public static void l4() { Exception v = null; v.message = null; }
+    public static void l5() { Exception v = null; Object o = v.cause; }
+    public static void l6() { Exception v = null; v.cause = null; }
+    public static void l7() { Exception v = null; Object o = v.typeName; }
+    public static void l8() { Exception v = null; v.typeName = null; }
+    public static void l9() { Exception v = null; Object o = v.lineNumber; }
+    public static void l10() { Exception v = null; v.lineNumber = null; }
+    public static void l11() { Exception v = null; Object o = v.stackTraceString; }
+    public static void l12() { Exception v = null; v.stackTraceString = null; }
+    public static void l13() { Exception v = null; v.Name += null; }
+    public static void l14() { Exception v = null; Object o = v.Name.Foo; }
+    public static void l15() { Exception v = null; v.zip(); }
+    public static void l16() { Exception v = null; Object o = v.Name.zip(); }
+    public static void l17() { Exception v = null; Object o = v?.Name; }
+    public static void l18() { Exception v = null; insert v; }
+    private Exception f;
+    public Exception p { get; set; }
+    public static Exception mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Exception a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Exception) o).Name; }
+    public Object m7() { List<Exception> a = null; return a[0].Name; }
+    public Object m8() { for (Exception a : new List<Exception>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz31
+public class Dz31 {
+    public static void l1() { DmlException v = null; Object o = v.Name; }
+    public static void l2() { DmlException v = null; v.Name = null; }
+    public static void l3() { DmlException v = null; Object o = v.message; }
+    public static void l4() { DmlException v = null; v.message = null; }
+    public static void l5() { DmlException v = null; Object o = v.numDml; }
+    public static void l6() { DmlException v = null; v.numDml = null; }
+    public static void l7() { DmlException v = null; Object o = v.dmlIndex; }
+    public static void l8() { DmlException v = null; v.dmlIndex = null; }
+    public static void l9() { DmlException v = null; Object o = v.dmlType; }
+    public static void l10() { DmlException v = null; v.dmlType = null; }
+    public static void l11() { DmlException v = null; v.Name += null; }
+    public static void l12() { DmlException v = null; Object o = v.Name.Foo; }
+    public static void l13() { DmlException v = null; v.zip(); }
+    public static void l14() { DmlException v = null; Object o = v.Name.zip(); }
+    public static void l15() { DmlException v = null; Object o = v?.Name; }
+    public static void l16() { DmlException v = null; insert v; }
+    private DmlException f;
+    public DmlException p { get; set; }
+    public static DmlException mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(DmlException a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((DmlException) o).Name; }
+    public Object m7() { List<DmlException> a = null; return a[0].Name; }
+    public Object m8() { for (DmlException a : new List<DmlException>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz32
+public class Dz32 {
+    public static void l1() { QueueableContext v = null; Object o = v.Name; }
+    public static void l2() { QueueableContext v = null; v.Name = null; }
+    public static void l3() { QueueableContext v = null; Object o = v.jobId; }
+    public static void l4() { QueueableContext v = null; v.jobId = null; }
+    public static void l5() { QueueableContext v = null; v.Name += null; }
+    public static void l6() { QueueableContext v = null; Object o = v.Name.Foo; }
+    public static void l7() { QueueableContext v = null; v.zip(); }
+    public static void l8() { QueueableContext v = null; Object o = v.Name.zip(); }
+    public static void l9() { QueueableContext v = null; Object o = v?.Name; }
+    public static void l10() { QueueableContext v = null; insert v; }
+    private QueueableContext f;
+    public QueueableContext p { get; set; }
+    public static QueueableContext mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(QueueableContext a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((QueueableContext) o).Name; }
+    public Object m7() { List<QueueableContext> a = null; return a[0].Name; }
+    public Object m8() { for (QueueableContext a : new List<QueueableContext>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz33
+public class Dz33 {
+    public static void l1() { SchedulableContext v = null; Object o = v.Name; }
+    public static void l2() { SchedulableContext v = null; v.Name = null; }
+    public static void l3() { SchedulableContext v = null; Object o = v.triggerId; }
+    public static void l4() { SchedulableContext v = null; v.triggerId = null; }
+    public static void l5() { SchedulableContext v = null; v.Name += null; }
+    public static void l6() { SchedulableContext v = null; Object o = v.Name.Foo; }
+    public static void l7() { SchedulableContext v = null; v.zip(); }
+    public static void l8() { SchedulableContext v = null; Object o = v.Name.zip(); }
+    public static void l9() { SchedulableContext v = null; Object o = v?.Name; }
+    public static void l10() { SchedulableContext v = null; insert v; }
+    private SchedulableContext f;
+    public SchedulableContext p { get; set; }
+    public static SchedulableContext mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(SchedulableContext a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((SchedulableContext) o).Name; }
+    public Object m7() { List<SchedulableContext> a = null; return a[0].Name; }
+    public Object m8() { for (SchedulableContext a : new List<SchedulableContext>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz34
+public class Dz34 {
+    public static void l1() { Database.BatchableContext v = null; Object o = v.Name; }
+    public static void l2() { Database.BatchableContext v = null; v.Name = null; }
+    public static void l3() { Database.BatchableContext v = null; Object o = v.jobId; }
+    public static void l4() { Database.BatchableContext v = null; v.jobId = null; }
+    public static void l5() { Database.BatchableContext v = null; Object o = v.childJobId; }
+    public static void l6() { Database.BatchableContext v = null; v.childJobId = null; }
+    public static void l7() { Database.BatchableContext v = null; v.Name += null; }
+    public static void l8() { Database.BatchableContext v = null; Object o = v.Name.Foo; }
+    public static void l9() { Database.BatchableContext v = null; v.zip(); }
+    public static void l10() { Database.BatchableContext v = null; Object o = v.Name.zip(); }
+    public static void l11() { Database.BatchableContext v = null; Object o = v?.Name; }
+    public static void l12() { Database.BatchableContext v = null; insert v; }
+    private Database.BatchableContext f;
+    public Database.BatchableContext p { get; set; }
+    public static Database.BatchableContext mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Database.BatchableContext a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Database.BatchableContext) o).Name; }
+    public Object m7() { List<Database.BatchableContext> a = null; return a[0].Name; }
+    public Object m8() { for (Database.BatchableContext a : new List<Database.BatchableContext>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz35
+public class Dz35 {
+    public static void l1() { Database.QueryLocator v = null; Object o = v.Name; }
+    public static void l2() { Database.QueryLocator v = null; v.Name = null; }
+    public static void l3() { Database.QueryLocator v = null; Object o = v.query; }
+    public static void l4() { Database.QueryLocator v = null; v.query = null; }
+    public static void l5() { Database.QueryLocator v = null; v.Name += null; }
+    public static void l6() { Database.QueryLocator v = null; Object o = v.Name.Foo; }
+    public static void l7() { Database.QueryLocator v = null; v.zip(); }
+    public static void l8() { Database.QueryLocator v = null; Object o = v.Name.zip(); }
+    public static void l9() { Database.QueryLocator v = null; Object o = v?.Name; }
+    public static void l10() { Database.QueryLocator v = null; insert v; }
+    private Database.QueryLocator f;
+    public Database.QueryLocator p { get; set; }
+    public static Database.QueryLocator mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Database.QueryLocator a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Database.QueryLocator) o).Name; }
+    public Object m7() { List<Database.QueryLocator> a = null; return a[0].Name; }
+    public Object m8() { for (Database.QueryLocator a : new List<Database.QueryLocator>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz36
+public class Dz36 {
+    public static void l1() { Database.DMLOptions v = null; Object o = v.Name; }
+    public static void l2() { Database.DMLOptions v = null; v.Name = null; }
+    public static void l3() { Database.DMLOptions v = null; Object o = v.optAllOrNone; }
+    public static void l4() { Database.DMLOptions v = null; v.optAllOrNone = null; }
+    public static void l5() { Database.DMLOptions v = null; Object o = v.assignmentRuleHeader; }
+    public static void l6() { Database.DMLOptions v = null; v.assignmentRuleHeader = null; }
+    public static void l7() { Database.DMLOptions v = null; Object o = v.emailHeader; }
+    public static void l8() { Database.DMLOptions v = null; v.emailHeader = null; }
+    public static void l9() { Database.DMLOptions v = null; Object o = v.missing1; }
+    public static void l10() { Database.DMLOptions v = null; v.missing1 = null; }
+    public static void l11() { Database.DMLOptions v = null; v.Name += null; }
+    public static void l12() { Database.DMLOptions v = null; Object o = v.Name.Foo; }
+    public static void l13() { Database.DMLOptions v = null; v.zip(); }
+    public static void l14() { Database.DMLOptions v = null; Object o = v.Name.zip(); }
+    public static void l15() { Database.DMLOptions v = null; Object o = v?.Name; }
+    public static void l16() { Database.DMLOptions v = null; insert v; }
+    private Database.DMLOptions f;
+    public Database.DMLOptions p { get; set; }
+    public static Database.DMLOptions mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Database.DMLOptions a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Database.DMLOptions) o).Name; }
+    public Object m7() { List<Database.DMLOptions> a = null; return a[0].Name; }
+    public Object m8() { for (Database.DMLOptions a : new List<Database.DMLOptions>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz37
+public class Dz37 {
+    public static void l1() { Database.EmptyRecycleBinResult v = null; Object o = v.Name; }
+    public static void l2() { Database.EmptyRecycleBinResult v = null; v.Name = null; }
+    public static void l3() { Database.EmptyRecycleBinResult v = null; Object o = v.id; }
+    public static void l4() { Database.EmptyRecycleBinResult v = null; v.id = null; }
+    public static void l5() { Database.EmptyRecycleBinResult v = null; Object o = v.success; }
+    public static void l6() { Database.EmptyRecycleBinResult v = null; v.success = null; }
+    public static void l7() { Database.EmptyRecycleBinResult v = null; Object o = v.errors; }
+    public static void l8() { Database.EmptyRecycleBinResult v = null; v.errors = null; }
+    public static void l9() { Database.EmptyRecycleBinResult v = null; v.Name += null; }
+    public static void l10() { Database.EmptyRecycleBinResult v = null; Object o = v.Name.Foo; }
+    public static void l11() { Database.EmptyRecycleBinResult v = null; v.zip(); }
+    public static void l12() { Database.EmptyRecycleBinResult v = null; Object o = v.Name.zip(); }
+    public static void l13() { Database.EmptyRecycleBinResult v = null; Object o = v?.Name; }
+    public static void l14() { Database.EmptyRecycleBinResult v = null; insert v; }
+    private Database.EmptyRecycleBinResult f;
+    public Database.EmptyRecycleBinResult p { get; set; }
+    public static Database.EmptyRecycleBinResult mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Database.EmptyRecycleBinResult a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Database.EmptyRecycleBinResult) o).Name; }
+    public Object m7() { List<Database.EmptyRecycleBinResult> a = null; return a[0].Name; }
+    public Object m8() { for (Database.EmptyRecycleBinResult a : new List<Database.EmptyRecycleBinResult>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz38
+public class Dz38 {
+    public static void l1() { Approval.ProcessResult v = null; Object o = v.Name; }
+    public static void l2() { Approval.ProcessResult v = null; v.Name = null; }
+    public static void l3() { Approval.ProcessResult v = null; Object o = v.entityId; }
+    public static void l4() { Approval.ProcessResult v = null; v.entityId = null; }
+    public static void l5() { Approval.ProcessResult v = null; Object o = v.errors; }
+    public static void l6() { Approval.ProcessResult v = null; v.errors = null; }
+    public static void l7() { Approval.ProcessResult v = null; Object o = v.instanceId; }
+    public static void l8() { Approval.ProcessResult v = null; v.instanceId = null; }
+    public static void l9() { Approval.ProcessResult v = null; Object o = v.instanceStatus; }
+    public static void l10() { Approval.ProcessResult v = null; v.instanceStatus = null; }
+    public static void l11() { Approval.ProcessResult v = null; Object o = v.newWorkitemIds; }
+    public static void l12() { Approval.ProcessResult v = null; v.newWorkitemIds = null; }
+    public static void l13() { Approval.ProcessResult v = null; Object o = v.success; }
+    public static void l14() { Approval.ProcessResult v = null; v.success = null; }
+    public static void l15() { Approval.ProcessResult v = null; Object o = v.actorIds; }
+    public static void l16() { Approval.ProcessResult v = null; v.actorIds = null; }
+    public static void l17() { Approval.ProcessResult v = null; v.Name += null; }
+    public static void l18() { Approval.ProcessResult v = null; Object o = v.Name.Foo; }
+    public static void l19() { Approval.ProcessResult v = null; v.zip(); }
+    public static void l20() { Approval.ProcessResult v = null; Object o = v.Name.zip(); }
+    public static void l21() { Approval.ProcessResult v = null; Object o = v?.Name; }
+    public static void l22() { Approval.ProcessResult v = null; insert v; }
+    private Approval.ProcessResult f;
+    public Approval.ProcessResult p { get; set; }
+    public static Approval.ProcessResult mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Approval.ProcessResult a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Approval.ProcessResult) o).Name; }
+    public Object m7() { List<Approval.ProcessResult> a = null; return a[0].Name; }
+    public Object m8() { for (Approval.ProcessResult a : new List<Approval.ProcessResult>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz39
+public class Dz39 {
+    public static void l1() { Approval.LockResult v = null; Object o = v.Name; }
+    public static void l2() { Approval.LockResult v = null; v.Name = null; }
+    public static void l3() { Approval.LockResult v = null; Object o = v.id; }
+    public static void l4() { Approval.LockResult v = null; v.id = null; }
+    public static void l5() { Approval.LockResult v = null; Object o = v.errors; }
+    public static void l6() { Approval.LockResult v = null; v.errors = null; }
+    public static void l7() { Approval.LockResult v = null; Object o = v.success; }
+    public static void l8() { Approval.LockResult v = null; v.success = null; }
+    public static void l9() { Approval.LockResult v = null; v.Name += null; }
+    public static void l10() { Approval.LockResult v = null; Object o = v.Name.Foo; }
+    public static void l11() { Approval.LockResult v = null; v.zip(); }
+    public static void l12() { Approval.LockResult v = null; Object o = v.Name.zip(); }
+    public static void l13() { Approval.LockResult v = null; Object o = v?.Name; }
+    public static void l14() { Approval.LockResult v = null; insert v; }
+    private Approval.LockResult f;
+    public Approval.LockResult p { get; set; }
+    public static Approval.LockResult mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Approval.LockResult a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Approval.LockResult) o).Name; }
+    public Object m7() { List<Approval.LockResult> a = null; return a[0].Name; }
+    public Object m8() { for (Approval.LockResult a : new List<Approval.LockResult>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz40
+public class Dz40 {
+    public static void l1() { Approval.UnlockResult v = null; Object o = v.Name; }
+    public static void l2() { Approval.UnlockResult v = null; v.Name = null; }
+    public static void l3() { Approval.UnlockResult v = null; Object o = v.id; }
+    public static void l4() { Approval.UnlockResult v = null; v.id = null; }
+    public static void l5() { Approval.UnlockResult v = null; Object o = v.errors; }
+    public static void l6() { Approval.UnlockResult v = null; v.errors = null; }
+    public static void l7() { Approval.UnlockResult v = null; Object o = v.success; }
+    public static void l8() { Approval.UnlockResult v = null; v.success = null; }
+    public static void l9() { Approval.UnlockResult v = null; v.Name += null; }
+    public static void l10() { Approval.UnlockResult v = null; Object o = v.Name.Foo; }
+    public static void l11() { Approval.UnlockResult v = null; v.zip(); }
+    public static void l12() { Approval.UnlockResult v = null; Object o = v.Name.zip(); }
+    public static void l13() { Approval.UnlockResult v = null; Object o = v?.Name; }
+    public static void l14() { Approval.UnlockResult v = null; insert v; }
+    private Approval.UnlockResult f;
+    public Approval.UnlockResult p { get; set; }
+    public static Approval.UnlockResult mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Approval.UnlockResult a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Approval.UnlockResult) o).Name; }
+    public Object m7() { List<Approval.UnlockResult> a = null; return a[0].Name; }
+    public Object m8() { for (Approval.UnlockResult a : new List<Approval.UnlockResult>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz41
+public class Dz41 {
+    public static void l1() { Approval.ProcessSubmitRequest v = null; Object o = v.Name; }
+    public static void l2() { Approval.ProcessSubmitRequest v = null; v.Name = null; }
+    public static void l3() { Approval.ProcessSubmitRequest v = null; Object o = v.objectId; }
+    public static void l4() { Approval.ProcessSubmitRequest v = null; v.objectId = null; }
+    public static void l5() { Approval.ProcessSubmitRequest v = null; Object o = v.comments; }
+    public static void l6() { Approval.ProcessSubmitRequest v = null; v.comments = null; }
+    public static void l7() { Approval.ProcessSubmitRequest v = null; Object o = v.nextApproverIds; }
+    public static void l8() { Approval.ProcessSubmitRequest v = null; v.nextApproverIds = null; }
+    public static void l9() { Approval.ProcessSubmitRequest v = null; Object o = v.submitterId; }
+    public static void l10() { Approval.ProcessSubmitRequest v = null; v.submitterId = null; }
+    public static void l11() { Approval.ProcessSubmitRequest v = null; v.Name += null; }
+    public static void l12() { Approval.ProcessSubmitRequest v = null; Object o = v.Name.Foo; }
+    public static void l13() { Approval.ProcessSubmitRequest v = null; v.zip(); }
+    public static void l14() { Approval.ProcessSubmitRequest v = null; Object o = v.Name.zip(); }
+    public static void l15() { Approval.ProcessSubmitRequest v = null; Object o = v?.Name; }
+    public static void l16() { Approval.ProcessSubmitRequest v = null; insert v; }
+    private Approval.ProcessSubmitRequest f;
+    public Approval.ProcessSubmitRequest p { get; set; }
+    public static Approval.ProcessSubmitRequest mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Approval.ProcessSubmitRequest a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Approval.ProcessSubmitRequest) o).Name; }
+    public Object m7() { List<Approval.ProcessSubmitRequest> a = null; return a[0].Name; }
+    public Object m8() { for (Approval.ProcessSubmitRequest a : new List<Approval.ProcessSubmitRequest>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz42
+public class Dz42 {
+    public static void l1() { Messaging.SingleEmailMessage v = null; Object o = v.Name; }
+    public static void l2() { Messaging.SingleEmailMessage v = null; v.Name = null; }
+    public static void l3() { Messaging.SingleEmailMessage v = null; Object o = v.toAddresses; }
+    public static void l4() { Messaging.SingleEmailMessage v = null; v.toAddresses = null; }
+    public static void l5() { Messaging.SingleEmailMessage v = null; Object o = v.subject; }
+    public static void l6() { Messaging.SingleEmailMessage v = null; v.subject = null; }
+    public static void l7() { Messaging.SingleEmailMessage v = null; Object o = v.optOutPolicy; }
+    public static void l8() { Messaging.SingleEmailMessage v = null; v.optOutPolicy = null; }
+    public static void l9() { Messaging.SingleEmailMessage v = null; Object o = v.plainTextBody; }
+    public static void l10() { Messaging.SingleEmailMessage v = null; v.plainTextBody = null; }
+    public static void l11() { Messaging.SingleEmailMessage v = null; Object o = v.htmlBody; }
+    public static void l12() { Messaging.SingleEmailMessage v = null; v.htmlBody = null; }
+    public static void l13() { Messaging.SingleEmailMessage v = null; Object o = v.replyTo; }
+    public static void l14() { Messaging.SingleEmailMessage v = null; v.replyTo = null; }
+    public static void l15() { Messaging.SingleEmailMessage v = null; Object o = v.targetObjectId; }
+    public static void l16() { Messaging.SingleEmailMessage v = null; v.targetObjectId = null; }
+    public static void l17() { Messaging.SingleEmailMessage v = null; Object o = v.whatId; }
+    public static void l18() { Messaging.SingleEmailMessage v = null; v.whatId = null; }
+    public static void l19() { Messaging.SingleEmailMessage v = null; Object o = v.fileAttachments; }
+    public static void l20() { Messaging.SingleEmailMessage v = null; v.fileAttachments = null; }
+    public static void l21() { Messaging.SingleEmailMessage v = null; Object o = v.saveAsActivity; }
+    public static void l22() { Messaging.SingleEmailMessage v = null; v.saveAsActivity = null; }
+    public static void l23() { Messaging.SingleEmailMessage v = null; Object o = v.ccAddresses; }
+    public static void l24() { Messaging.SingleEmailMessage v = null; v.ccAddresses = null; }
+    public static void l25() { Messaging.SingleEmailMessage v = null; v.Name += null; }
+    public static void l26() { Messaging.SingleEmailMessage v = null; Object o = v.Name.Foo; }
+    public static void l27() { Messaging.SingleEmailMessage v = null; v.zip(); }
+    public static void l28() { Messaging.SingleEmailMessage v = null; Object o = v.Name.zip(); }
+    public static void l29() { Messaging.SingleEmailMessage v = null; Object o = v?.Name; }
+    public static void l30() { Messaging.SingleEmailMessage v = null; insert v; }
+    private Messaging.SingleEmailMessage f;
+    public Messaging.SingleEmailMessage p { get; set; }
+    public static Messaging.SingleEmailMessage mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Messaging.SingleEmailMessage a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Messaging.SingleEmailMessage) o).Name; }
+    public Object m7() { List<Messaging.SingleEmailMessage> a = null; return a[0].Name; }
+    public Object m8() { for (Messaging.SingleEmailMessage a : new List<Messaging.SingleEmailMessage>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz43
+public class Dz43 {
+    public static void l1() { Messaging.EmailFileAttachment v = null; Object o = v.Name; }
+    public static void l2() { Messaging.EmailFileAttachment v = null; v.Name = null; }
+    public static void l3() { Messaging.EmailFileAttachment v = null; Object o = v.body; }
+    public static void l4() { Messaging.EmailFileAttachment v = null; v.body = null; }
+    public static void l5() { Messaging.EmailFileAttachment v = null; Object o = v.fileName; }
+    public static void l6() { Messaging.EmailFileAttachment v = null; v.fileName = null; }
+    public static void l7() { Messaging.EmailFileAttachment v = null; Object o = v.contentType; }
+    public static void l8() { Messaging.EmailFileAttachment v = null; v.contentType = null; }
+    public static void l9() { Messaging.EmailFileAttachment v = null; Object o = v.inline; }
+    public static void l10() { Messaging.EmailFileAttachment v = null; v.inline = null; }
+    public static void l11() { Messaging.EmailFileAttachment v = null; Object o = v.id; }
+    public static void l12() { Messaging.EmailFileAttachment v = null; v.id = null; }
+    public static void l13() { Messaging.EmailFileAttachment v = null; v.Name += null; }
+    public static void l14() { Messaging.EmailFileAttachment v = null; Object o = v.Name.Foo; }
+    public static void l15() { Messaging.EmailFileAttachment v = null; v.zip(); }
+    public static void l16() { Messaging.EmailFileAttachment v = null; Object o = v.Name.zip(); }
+    public static void l17() { Messaging.EmailFileAttachment v = null; Object o = v?.Name; }
+    public static void l18() { Messaging.EmailFileAttachment v = null; insert v; }
+    private Messaging.EmailFileAttachment f;
+    public Messaging.EmailFileAttachment p { get; set; }
+    public static Messaging.EmailFileAttachment mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Messaging.EmailFileAttachment a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Messaging.EmailFileAttachment) o).Name; }
+    public Object m7() { List<Messaging.EmailFileAttachment> a = null; return a[0].Name; }
+    public Object m8() { for (Messaging.EmailFileAttachment a : new List<Messaging.EmailFileAttachment>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz44
+public class Dz44 {
+    public static void l1() { Messaging.SendEmailResult v = null; Object o = v.Name; }
+    public static void l2() { Messaging.SendEmailResult v = null; v.Name = null; }
+    public static void l3() { Messaging.SendEmailResult v = null; Object o = v.success; }
+    public static void l4() { Messaging.SendEmailResult v = null; v.success = null; }
+    public static void l5() { Messaging.SendEmailResult v = null; Object o = v.errors; }
+    public static void l6() { Messaging.SendEmailResult v = null; v.errors = null; }
+    public static void l7() { Messaging.SendEmailResult v = null; v.Name += null; }
+    public static void l8() { Messaging.SendEmailResult v = null; Object o = v.Name.Foo; }
+    public static void l9() { Messaging.SendEmailResult v = null; v.zip(); }
+    public static void l10() { Messaging.SendEmailResult v = null; Object o = v.Name.zip(); }
+    public static void l11() { Messaging.SendEmailResult v = null; Object o = v?.Name; }
+    public static void l12() { Messaging.SendEmailResult v = null; insert v; }
+    private Messaging.SendEmailResult f;
+    public Messaging.SendEmailResult p { get; set; }
+    public static Messaging.SendEmailResult mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Messaging.SendEmailResult a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Messaging.SendEmailResult) o).Name; }
+    public Object m7() { List<Messaging.SendEmailResult> a = null; return a[0].Name; }
+    public Object m8() { for (Messaging.SendEmailResult a : new List<Messaging.SendEmailResult>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz45
+public class Dz45 {
+    public static void l1() { Messaging.InboundEmail v = null; Object o = v.Name; }
+    public static void l2() { Messaging.InboundEmail v = null; v.Name = null; }
+    public static void l3() { Messaging.InboundEmail v = null; Object o = v.subject; }
+    public static void l4() { Messaging.InboundEmail v = null; v.subject = null; }
+    public static void l5() { Messaging.InboundEmail v = null; Object o = v.plainTextBody; }
+    public static void l6() { Messaging.InboundEmail v = null; v.plainTextBody = null; }
+    public static void l7() { Messaging.InboundEmail v = null; v.Name += null; }
+    public static void l8() { Messaging.InboundEmail v = null; Object o = v.Name.Foo; }
+    public static void l9() { Messaging.InboundEmail v = null; v.zip(); }
+    public static void l10() { Messaging.InboundEmail v = null; Object o = v.Name.zip(); }
+    public static void l11() { Messaging.InboundEmail v = null; Object o = v?.Name; }
+    public static void l12() { Messaging.InboundEmail v = null; insert v; }
+    private Messaging.InboundEmail f;
+    public Messaging.InboundEmail p { get; set; }
+    public static Messaging.InboundEmail mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Messaging.InboundEmail a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Messaging.InboundEmail) o).Name; }
+    public Object m7() { List<Messaging.InboundEmail> a = null; return a[0].Name; }
+    public Object m8() { for (Messaging.InboundEmail a : new List<Messaging.InboundEmail>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz46
+public class Dz46 {
+    public static void l1() { Schema.DescribeSObjectResult v = null; Object o = v.Name; }
+    public static void l2() { Schema.DescribeSObjectResult v = null; v.Name = null; }
+    public static void l3() { Schema.DescribeSObjectResult v = null; Object o = v.label; }
+    public static void l4() { Schema.DescribeSObjectResult v = null; v.label = null; }
+    public static void l5() { Schema.DescribeSObjectResult v = null; Object o = v.fields; }
+    public static void l6() { Schema.DescribeSObjectResult v = null; v.fields = null; }
+    public static void l7() { Schema.DescribeSObjectResult v = null; Object o = v.fieldSets; }
+    public static void l8() { Schema.DescribeSObjectResult v = null; v.fieldSets = null; }
+    public static void l9() { Schema.DescribeSObjectResult v = null; Object o = v.keyPrefix; }
+    public static void l10() { Schema.DescribeSObjectResult v = null; v.keyPrefix = null; }
+    public static void l11() { Schema.DescribeSObjectResult v = null; Object o = v.localName; }
+    public static void l12() { Schema.DescribeSObjectResult v = null; v.localName = null; }
+    public static void l13() { Schema.DescribeSObjectResult v = null; Object o = v.custom; }
+    public static void l14() { Schema.DescribeSObjectResult v = null; v.custom = null; }
+    public static void l15() { Schema.DescribeSObjectResult v = null; v.Name += null; }
+    public static void l16() { Schema.DescribeSObjectResult v = null; Object o = v.Name.Foo; }
+    public static void l17() { Schema.DescribeSObjectResult v = null; v.zip(); }
+    public static void l18() { Schema.DescribeSObjectResult v = null; Object o = v.Name.zip(); }
+    public static void l19() { Schema.DescribeSObjectResult v = null; Object o = v?.Name; }
+    public static void l20() { Schema.DescribeSObjectResult v = null; insert v; }
+    private Schema.DescribeSObjectResult f;
+    public Schema.DescribeSObjectResult p { get; set; }
+    public static Schema.DescribeSObjectResult mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.DescribeSObjectResult a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.DescribeSObjectResult) o).Name; }
+    public Object m7() { List<Schema.DescribeSObjectResult> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.DescribeSObjectResult a : new List<Schema.DescribeSObjectResult>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz47
+public class Dz47 {
+    public static void l1() { Schema.DescribeFieldResult v = null; Object o = v.Name; }
+    public static void l2() { Schema.DescribeFieldResult v = null; v.Name = null; }
+    public static void l3() { Schema.DescribeFieldResult v = null; Object o = v.label; }
+    public static void l4() { Schema.DescribeFieldResult v = null; v.label = null; }
+    public static void l5() { Schema.DescribeFieldResult v = null; Object o = v.type; }
+    public static void l6() { Schema.DescribeFieldResult v = null; v.type = null; }
+    public static void l7() { Schema.DescribeFieldResult v = null; Object o = v.length; }
+    public static void l8() { Schema.DescribeFieldResult v = null; v.length = null; }
+    public static void l9() { Schema.DescribeFieldResult v = null; Object o = v.localName; }
+    public static void l10() { Schema.DescribeFieldResult v = null; v.localName = null; }
+    public static void l11() { Schema.DescribeFieldResult v = null; Object o = v.custom; }
+    public static void l12() { Schema.DescribeFieldResult v = null; v.custom = null; }
+    public static void l13() { Schema.DescribeFieldResult v = null; v.Name += null; }
+    public static void l14() { Schema.DescribeFieldResult v = null; Object o = v.Name.Foo; }
+    public static void l15() { Schema.DescribeFieldResult v = null; v.zip(); }
+    public static void l16() { Schema.DescribeFieldResult v = null; Object o = v.Name.zip(); }
+    public static void l17() { Schema.DescribeFieldResult v = null; Object o = v?.Name; }
+    public static void l18() { Schema.DescribeFieldResult v = null; insert v; }
+    private Schema.DescribeFieldResult f;
+    public Schema.DescribeFieldResult p { get; set; }
+    public static Schema.DescribeFieldResult mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.DescribeFieldResult a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.DescribeFieldResult) o).Name; }
+    public Object m7() { List<Schema.DescribeFieldResult> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.DescribeFieldResult a : new List<Schema.DescribeFieldResult>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz48
+public class Dz48 {
+    public static void l1() { Schema.SObjectField v = null; Object o = v.Name; }
+    public static void l2() { Schema.SObjectField v = null; v.Name = null; }
+    public static void l3() { Schema.SObjectField v = null; Object o = v.label; }
+    public static void l4() { Schema.SObjectField v = null; v.label = null; }
+    public static void l5() { Schema.SObjectField v = null; Object o = v.describe; }
+    public static void l6() { Schema.SObjectField v = null; v.describe = null; }
+    public static void l7() { Schema.SObjectField v = null; v.Name += null; }
+    public static void l8() { Schema.SObjectField v = null; Object o = v.Name.Foo; }
+    public static void l9() { Schema.SObjectField v = null; v.zip(); }
+    public static void l10() { Schema.SObjectField v = null; Object o = v.Name.zip(); }
+    public static void l11() { Schema.SObjectField v = null; Object o = v?.Name; }
+    public static void l12() { Schema.SObjectField v = null; insert v; }
+    private Schema.SObjectField f;
+    public Schema.SObjectField p { get; set; }
+    public static Schema.SObjectField mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.SObjectField a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.SObjectField) o).Name; }
+    public Object m7() { List<Schema.SObjectField> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.SObjectField a : new List<Schema.SObjectField>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz49
+public class Dz49 {
+    public static void l1() { Schema.PicklistEntry v = null; Object o = v.Name; }
+    public static void l2() { Schema.PicklistEntry v = null; v.Name = null; }
+    public static void l3() { Schema.PicklistEntry v = null; Object o = v.label; }
+    public static void l4() { Schema.PicklistEntry v = null; v.label = null; }
+    public static void l5() { Schema.PicklistEntry v = null; Object o = v.value; }
+    public static void l6() { Schema.PicklistEntry v = null; v.value = null; }
+    public static void l7() { Schema.PicklistEntry v = null; Object o = v.active; }
+    public static void l8() { Schema.PicklistEntry v = null; v.active = null; }
+    public static void l9() { Schema.PicklistEntry v = null; Object o = v.defaultValue; }
+    public static void l10() { Schema.PicklistEntry v = null; v.defaultValue = null; }
+    public static void l11() { Schema.PicklistEntry v = null; v.Name += null; }
+    public static void l12() { Schema.PicklistEntry v = null; Object o = v.Name.Foo; }
+    public static void l13() { Schema.PicklistEntry v = null; v.zip(); }
+    public static void l14() { Schema.PicklistEntry v = null; Object o = v.Name.zip(); }
+    public static void l15() { Schema.PicklistEntry v = null; Object o = v?.Name; }
+    public static void l16() { Schema.PicklistEntry v = null; insert v; }
+    private Schema.PicklistEntry f;
+    public Schema.PicklistEntry p { get; set; }
+    public static Schema.PicklistEntry mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.PicklistEntry a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.PicklistEntry) o).Name; }
+    public Object m7() { List<Schema.PicklistEntry> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.PicklistEntry a : new List<Schema.PicklistEntry>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz50
+public class Dz50 {
+    public static void l1() { Schema.RecordTypeInfo v = null; Object o = v.Name; }
+    public static void l2() { Schema.RecordTypeInfo v = null; v.Name = null; }
+    public static void l3() { Schema.RecordTypeInfo v = null; Object o = v.recordTypeId; }
+    public static void l4() { Schema.RecordTypeInfo v = null; v.recordTypeId = null; }
+    public static void l5() { Schema.RecordTypeInfo v = null; Object o = v.available; }
+    public static void l6() { Schema.RecordTypeInfo v = null; v.available = null; }
+    public static void l7() { Schema.RecordTypeInfo v = null; Object o = v.master; }
+    public static void l8() { Schema.RecordTypeInfo v = null; v.master = null; }
+    public static void l9() { Schema.RecordTypeInfo v = null; v.Name += null; }
+    public static void l10() { Schema.RecordTypeInfo v = null; Object o = v.Name.Foo; }
+    public static void l11() { Schema.RecordTypeInfo v = null; v.zip(); }
+    public static void l12() { Schema.RecordTypeInfo v = null; Object o = v.Name.zip(); }
+    public static void l13() { Schema.RecordTypeInfo v = null; Object o = v?.Name; }
+    public static void l14() { Schema.RecordTypeInfo v = null; insert v; }
+    private Schema.RecordTypeInfo f;
+    public Schema.RecordTypeInfo p { get; set; }
+    public static Schema.RecordTypeInfo mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.RecordTypeInfo a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.RecordTypeInfo) o).Name; }
+    public Object m7() { List<Schema.RecordTypeInfo> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.RecordTypeInfo a : new List<Schema.RecordTypeInfo>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz51
+public class Dz51 {
+    public static void l1() { Schema.ChildRelationship v = null; Object o = v.Name; }
+    public static void l2() { Schema.ChildRelationship v = null; v.Name = null; }
+    public static void l3() { Schema.ChildRelationship v = null; Object o = v.field; }
+    public static void l4() { Schema.ChildRelationship v = null; v.field = null; }
+    public static void l5() { Schema.ChildRelationship v = null; Object o = v.childSObject; }
+    public static void l6() { Schema.ChildRelationship v = null; v.childSObject = null; }
+    public static void l7() { Schema.ChildRelationship v = null; Object o = v.relationshipName; }
+    public static void l8() { Schema.ChildRelationship v = null; v.relationshipName = null; }
+    public static void l9() { Schema.ChildRelationship v = null; v.Name += null; }
+    public static void l10() { Schema.ChildRelationship v = null; Object o = v.Name.Foo; }
+    public static void l11() { Schema.ChildRelationship v = null; v.zip(); }
+    public static void l12() { Schema.ChildRelationship v = null; Object o = v.Name.zip(); }
+    public static void l13() { Schema.ChildRelationship v = null; Object o = v?.Name; }
+    public static void l14() { Schema.ChildRelationship v = null; insert v; }
+    private Schema.ChildRelationship f;
+    public Schema.ChildRelationship p { get; set; }
+    public static Schema.ChildRelationship mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.ChildRelationship a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.ChildRelationship) o).Name; }
+    public Object m7() { List<Schema.ChildRelationship> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.ChildRelationship a : new List<Schema.ChildRelationship>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz52
+public class Dz52 {
+    public static void l1() { Schema.FieldSet v = null; Object o = v.Name; }
+    public static void l2() { Schema.FieldSet v = null; v.Name = null; }
+    public static void l3() { Schema.FieldSet v = null; Object o = v.label; }
+    public static void l4() { Schema.FieldSet v = null; v.label = null; }
+    public static void l5() { Schema.FieldSet v = null; Object o = v.fields; }
+    public static void l6() { Schema.FieldSet v = null; v.fields = null; }
+    public static void l7() { Schema.FieldSet v = null; Object o = v.description; }
+    public static void l8() { Schema.FieldSet v = null; v.description = null; }
+    public static void l9() { Schema.FieldSet v = null; v.Name += null; }
+    public static void l10() { Schema.FieldSet v = null; Object o = v.Name.Foo; }
+    public static void l11() { Schema.FieldSet v = null; v.zip(); }
+    public static void l12() { Schema.FieldSet v = null; Object o = v.Name.zip(); }
+    public static void l13() { Schema.FieldSet v = null; Object o = v?.Name; }
+    public static void l14() { Schema.FieldSet v = null; insert v; }
+    private Schema.FieldSet f;
+    public Schema.FieldSet p { get; set; }
+    public static Schema.FieldSet mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.FieldSet a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.FieldSet) o).Name; }
+    public Object m7() { List<Schema.FieldSet> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.FieldSet a : new List<Schema.FieldSet>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz53
+public class Dz53 {
+    public static void l1() { Schema.FieldSetMember v = null; Object o = v.Name; }
+    public static void l2() { Schema.FieldSetMember v = null; v.Name = null; }
+    public static void l3() { Schema.FieldSetMember v = null; Object o = v.fieldPath; }
+    public static void l4() { Schema.FieldSetMember v = null; v.fieldPath = null; }
+    public static void l5() { Schema.FieldSetMember v = null; Object o = v.label; }
+    public static void l6() { Schema.FieldSetMember v = null; v.label = null; }
+    public static void l7() { Schema.FieldSetMember v = null; Object o = v.type; }
+    public static void l8() { Schema.FieldSetMember v = null; v.type = null; }
+    public static void l9() { Schema.FieldSetMember v = null; v.Name += null; }
+    public static void l10() { Schema.FieldSetMember v = null; Object o = v.Name.Foo; }
+    public static void l11() { Schema.FieldSetMember v = null; v.zip(); }
+    public static void l12() { Schema.FieldSetMember v = null; Object o = v.Name.zip(); }
+    public static void l13() { Schema.FieldSetMember v = null; Object o = v?.Name; }
+    public static void l14() { Schema.FieldSetMember v = null; insert v; }
+    private Schema.FieldSetMember f;
+    public Schema.FieldSetMember p { get; set; }
+    public static Schema.FieldSetMember mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Schema.FieldSetMember a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Schema.FieldSetMember) o).Name; }
+    public Object m7() { List<Schema.FieldSetMember> a = null; return a[0].Name; }
+    public Object m8() { for (Schema.FieldSetMember a : new List<Schema.FieldSetMember>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz54
+public class Dz54 {
+    public static void l1() { ApexPages.Message v = null; Object o = v.Name; }
+    public static void l2() { ApexPages.Message v = null; v.Name = null; }
+    public static void l3() { ApexPages.Message v = null; Object o = v.summary; }
+    public static void l4() { ApexPages.Message v = null; v.summary = null; }
+    public static void l5() { ApexPages.Message v = null; Object o = v.detail; }
+    public static void l6() { ApexPages.Message v = null; v.detail = null; }
+    public static void l7() { ApexPages.Message v = null; Object o = v.severity; }
+    public static void l8() { ApexPages.Message v = null; v.severity = null; }
+    public static void l9() { ApexPages.Message v = null; v.Name += null; }
+    public static void l10() { ApexPages.Message v = null; Object o = v.Name.Foo; }
+    public static void l11() { ApexPages.Message v = null; v.zip(); }
+    public static void l12() { ApexPages.Message v = null; Object o = v.Name.zip(); }
+    public static void l13() { ApexPages.Message v = null; Object o = v?.Name; }
+    public static void l14() { ApexPages.Message v = null; insert v; }
+    private ApexPages.Message f;
+    public ApexPages.Message p { get; set; }
+    public static ApexPages.Message mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(ApexPages.Message a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((ApexPages.Message) o).Name; }
+    public Object m7() { List<ApexPages.Message> a = null; return a[0].Name; }
+    public Object m8() { for (ApexPages.Message a : new List<ApexPages.Message>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz55
+public class Dz55 {
+    public static void l1() { ApexPages.StandardController v = null; Object o = v.Name; }
+    public static void l2() { ApexPages.StandardController v = null; v.Name = null; }
+    public static void l3() { ApexPages.StandardController v = null; Object o = v.record; }
+    public static void l4() { ApexPages.StandardController v = null; v.record = null; }
+    public static void l5() { ApexPages.StandardController v = null; Object o = v.id; }
+    public static void l6() { ApexPages.StandardController v = null; v.id = null; }
+    public static void l7() { ApexPages.StandardController v = null; v.Name += null; }
+    public static void l8() { ApexPages.StandardController v = null; Object o = v.Name.Foo; }
+    public static void l9() { ApexPages.StandardController v = null; v.zip(); }
+    public static void l10() { ApexPages.StandardController v = null; Object o = v.Name.zip(); }
+    public static void l11() { ApexPages.StandardController v = null; Object o = v?.Name; }
+    public static void l12() { ApexPages.StandardController v = null; insert v; }
+    private ApexPages.StandardController f;
+    public ApexPages.StandardController p { get; set; }
+    public static ApexPages.StandardController mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(ApexPages.StandardController a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((ApexPages.StandardController) o).Name; }
+    public Object m7() { List<ApexPages.StandardController> a = null; return a[0].Name; }
+    public Object m8() { for (ApexPages.StandardController a : new List<ApexPages.StandardController>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz56
+public class Dz56 {
+    public static void l1() { Cookie v = null; Object o = v.Name; }
+    public static void l2() { Cookie v = null; v.Name = null; }
+    public static void l3() { Cookie v = null; Object o = v.value; }
+    public static void l4() { Cookie v = null; v.value = null; }
+    public static void l5() { Cookie v = null; Object o = v.path; }
+    public static void l6() { Cookie v = null; v.path = null; }
+    public static void l7() { Cookie v = null; Object o = v.maxAge; }
+    public static void l8() { Cookie v = null; v.maxAge = null; }
+    public static void l9() { Cookie v = null; Object o = v.domain; }
+    public static void l10() { Cookie v = null; v.domain = null; }
+    public static void l11() { Cookie v = null; Object o = v.secure; }
+    public static void l12() { Cookie v = null; v.secure = null; }
+    public static void l13() { Cookie v = null; v.Name += null; }
+    public static void l14() { Cookie v = null; Object o = v.Name.Foo; }
+    public static void l15() { Cookie v = null; v.zip(); }
+    public static void l16() { Cookie v = null; Object o = v.Name.zip(); }
+    public static void l17() { Cookie v = null; Object o = v?.Name; }
+    public static void l18() { Cookie v = null; insert v; }
+    private Cookie f;
+    public Cookie p { get; set; }
+    public static Cookie mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Cookie a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Cookie) o).Name; }
+    public Object m7() { List<Cookie> a = null; return a[0].Name; }
+    public Object m8() { for (Cookie a : new List<Cookie>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz57
+public class Dz57 {
+    public static void l1() { SelectOption v = null; Object o = v.Name; }
+    public static void l2() { SelectOption v = null; v.Name = null; }
+    public static void l3() { SelectOption v = null; Object o = v.label; }
+    public static void l4() { SelectOption v = null; v.label = null; }
+    public static void l5() { SelectOption v = null; Object o = v.value; }
+    public static void l6() { SelectOption v = null; v.value = null; }
+    public static void l7() { SelectOption v = null; Object o = v.disabled; }
+    public static void l8() { SelectOption v = null; v.disabled = null; }
+    public static void l9() { SelectOption v = null; Object o = v.escapeItem; }
+    public static void l10() { SelectOption v = null; v.escapeItem = null; }
+    public static void l11() { SelectOption v = null; v.Name += null; }
+    public static void l12() { SelectOption v = null; Object o = v.Name.Foo; }
+    public static void l13() { SelectOption v = null; v.zip(); }
+    public static void l14() { SelectOption v = null; Object o = v.Name.zip(); }
+    public static void l15() { SelectOption v = null; Object o = v?.Name; }
+    public static void l16() { SelectOption v = null; insert v; }
+    private SelectOption f;
+    public SelectOption p { get; set; }
+    public static SelectOption mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(SelectOption a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((SelectOption) o).Name; }
+    public Object m7() { List<SelectOption> a = null; return a[0].Name; }
+    public Object m8() { for (SelectOption a : new List<SelectOption>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz58
+public class Dz58 {
+    public static void l1() { Dom.Document v = null; Object o = v.Name; }
+    public static void l2() { Dom.Document v = null; v.Name = null; }
+    public static void l3() { Dom.Document v = null; Object o = v.rootElement; }
+    public static void l4() { Dom.Document v = null; v.rootElement = null; }
+    public static void l5() { Dom.Document v = null; Object o = v.xmlString; }
+    public static void l6() { Dom.Document v = null; v.xmlString = null; }
+    public static void l7() { Dom.Document v = null; v.Name += null; }
+    public static void l8() { Dom.Document v = null; Object o = v.Name.Foo; }
+    public static void l9() { Dom.Document v = null; v.zip(); }
+    public static void l10() { Dom.Document v = null; Object o = v.Name.zip(); }
+    public static void l11() { Dom.Document v = null; Object o = v?.Name; }
+    public static void l12() { Dom.Document v = null; insert v; }
+    private Dom.Document f;
+    public Dom.Document p { get; set; }
+    public static Dom.Document mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Dom.Document a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Dom.Document) o).Name; }
+    public Object m7() { List<Dom.Document> a = null; return a[0].Name; }
+    public Object m8() { for (Dom.Document a : new List<Dom.Document>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz59
+public class Dz59 {
+    public static void l1() { Dom.XmlNode v = null; Object o = v.Name; }
+    public static void l2() { Dom.XmlNode v = null; v.Name = null; }
+    public static void l3() { Dom.XmlNode v = null; Object o = v.text; }
+    public static void l4() { Dom.XmlNode v = null; v.text = null; }
+    public static void l5() { Dom.XmlNode v = null; Object o = v.children; }
+    public static void l6() { Dom.XmlNode v = null; v.children = null; }
+    public static void l7() { Dom.XmlNode v = null; Object o = v.parent; }
+    public static void l8() { Dom.XmlNode v = null; v.parent = null; }
+    public static void l9() { Dom.XmlNode v = null; Object o = v.nodeType; }
+    public static void l10() { Dom.XmlNode v = null; v.nodeType = null; }
+    public static void l11() { Dom.XmlNode v = null; Object o = v.namespace; }
+    public static void l12() { Dom.XmlNode v = null; v.namespace = null; }
+    public static void l13() { Dom.XmlNode v = null; v.Name += null; }
+    public static void l14() { Dom.XmlNode v = null; Object o = v.Name.Foo; }
+    public static void l15() { Dom.XmlNode v = null; v.zip(); }
+    public static void l16() { Dom.XmlNode v = null; Object o = v.Name.zip(); }
+    public static void l17() { Dom.XmlNode v = null; Object o = v?.Name; }
+    public static void l18() { Dom.XmlNode v = null; insert v; }
+    private Dom.XmlNode f;
+    public Dom.XmlNode p { get; set; }
+    public static Dom.XmlNode mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Dom.XmlNode a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Dom.XmlNode) o).Name; }
+    public Object m7() { List<Dom.XmlNode> a = null; return a[0].Name; }
+    public Object m8() { for (Dom.XmlNode a : new List<Dom.XmlNode>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz60
+public class Dz60 {
+    public static void l1() { XmlStreamReader v = null; Object o = v.Name; }
+    public static void l2() { XmlStreamReader v = null; v.Name = null; }
+    public static void l3() { XmlStreamReader v = null; Object o = v.text; }
+    public static void l4() { XmlStreamReader v = null; v.text = null; }
+    public static void l5() { XmlStreamReader v = null; Object o = v.localName; }
+    public static void l6() { XmlStreamReader v = null; v.localName = null; }
+    public static void l7() { XmlStreamReader v = null; Object o = v.version; }
+    public static void l8() { XmlStreamReader v = null; v.version = null; }
+    public static void l9() { XmlStreamReader v = null; Object o = v.encoding; }
+    public static void l10() { XmlStreamReader v = null; v.encoding = null; }
+    public static void l11() { XmlStreamReader v = null; v.Name += null; }
+    public static void l12() { XmlStreamReader v = null; Object o = v.Name.Foo; }
+    public static void l13() { XmlStreamReader v = null; v.zip(); }
+    public static void l14() { XmlStreamReader v = null; Object o = v.Name.zip(); }
+    public static void l15() { XmlStreamReader v = null; Object o = v?.Name; }
+    public static void l16() { XmlStreamReader v = null; insert v; }
+    private XmlStreamReader f;
+    public XmlStreamReader p { get; set; }
+    public static XmlStreamReader mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(XmlStreamReader a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((XmlStreamReader) o).Name; }
+    public Object m7() { List<XmlStreamReader> a = null; return a[0].Name; }
+    public Object m8() { for (XmlStreamReader a : new List<XmlStreamReader>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz61
+public class Dz61 {
+    public static void l1() { XmlStreamWriter v = null; Object o = v.Name; }
+    public static void l2() { XmlStreamWriter v = null; v.Name = null; }
+    public static void l3() { XmlStreamWriter v = null; Object o = v.xmlString; }
+    public static void l4() { XmlStreamWriter v = null; v.xmlString = null; }
+    public static void l5() { XmlStreamWriter v = null; v.Name += null; }
+    public static void l6() { XmlStreamWriter v = null; Object o = v.Name.Foo; }
+    public static void l7() { XmlStreamWriter v = null; v.zip(); }
+    public static void l8() { XmlStreamWriter v = null; Object o = v.Name.zip(); }
+    public static void l9() { XmlStreamWriter v = null; Object o = v?.Name; }
+    public static void l10() { XmlStreamWriter v = null; insert v; }
+    private XmlStreamWriter f;
+    public XmlStreamWriter p { get; set; }
+    public static XmlStreamWriter mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(XmlStreamWriter a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((XmlStreamWriter) o).Name; }
+    public Object m7() { List<XmlStreamWriter> a = null; return a[0].Name; }
+    public Object m8() { for (XmlStreamWriter a : new List<XmlStreamWriter>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz62
+public class Dz62 {
+    public static void l1() { Auth.JWT v = null; Object o = v.Name; }
+    public static void l2() { Auth.JWT v = null; v.Name = null; }
+    public static void l3() { Auth.JWT v = null; Object o = v.sub; }
+    public static void l4() { Auth.JWT v = null; v.sub = null; }
+    public static void l5() { Auth.JWT v = null; Object o = v.iss; }
+    public static void l6() { Auth.JWT v = null; v.iss = null; }
+    public static void l7() { Auth.JWT v = null; Object o = v.aud; }
+    public static void l8() { Auth.JWT v = null; v.aud = null; }
+    public static void l9() { Auth.JWT v = null; Object o = v.validityLength; }
+    public static void l10() { Auth.JWT v = null; v.validityLength = null; }
+    public static void l11() { Auth.JWT v = null; v.Name += null; }
+    public static void l12() { Auth.JWT v = null; Object o = v.Name.Foo; }
+    public static void l13() { Auth.JWT v = null; v.zip(); }
+    public static void l14() { Auth.JWT v = null; Object o = v.Name.zip(); }
+    public static void l15() { Auth.JWT v = null; Object o = v?.Name; }
+    public static void l16() { Auth.JWT v = null; insert v; }
+    private Auth.JWT f;
+    public Auth.JWT p { get; set; }
+    public static Auth.JWT mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Auth.JWT a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Auth.JWT) o).Name; }
+    public Object m7() { List<Auth.JWT> a = null; return a[0].Name; }
+    public Object m8() { for (Auth.JWT a : new List<Auth.JWT>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz63
+public class Dz63 {
+    public static void l1() { Cache.OrgPartition v = null; Object o = v.Name; }
+    public static void l2() { Cache.OrgPartition v = null; v.Name = null; }
+    public static void l3() { Cache.OrgPartition v = null; Object o = v.capacity; }
+    public static void l4() { Cache.OrgPartition v = null; v.capacity = null; }
+    public static void l5() { Cache.OrgPartition v = null; Object o = v.keys; }
+    public static void l6() { Cache.OrgPartition v = null; v.keys = null; }
+    public static void l7() { Cache.OrgPartition v = null; v.Name += null; }
+    public static void l8() { Cache.OrgPartition v = null; Object o = v.Name.Foo; }
+    public static void l9() { Cache.OrgPartition v = null; v.zip(); }
+    public static void l10() { Cache.OrgPartition v = null; Object o = v.Name.zip(); }
+    public static void l11() { Cache.OrgPartition v = null; Object o = v?.Name; }
+    public static void l12() { Cache.OrgPartition v = null; insert v; }
+    private Cache.OrgPartition f;
+    public Cache.OrgPartition p { get; set; }
+    public static Cache.OrgPartition mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(Cache.OrgPartition a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((Cache.OrgPartition) o).Name; }
+    public Object m7() { List<Cache.OrgPartition> a = null; return a[0].Name; }
+    public Object m8() { for (Cache.OrgPartition a : new List<Cache.OrgPartition>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz64
+public class Dz64 {
+    public static void l1() { BusinessHours v = null; Object o = v.Name; }
+    public static void l2() { BusinessHours v = null; v.Name = null; }
+    public static void l3() { BusinessHours v = null; Object o = v.TimeZoneSidKey; }
+    public static void l4() { BusinessHours v = null; v.TimeZoneSidKey = null; }
+    public static void l5() { BusinessHours v = null; Object o = v.missing1; }
+    public static void l6() { BusinessHours v = null; v.missing1 = null; }
+    public static void l7() { BusinessHours v = null; v.Name += null; }
+    public static void l8() { BusinessHours v = null; Object o = v.Name.Foo; }
+    public static void l9() { BusinessHours v = null; v.zip(); }
+    public static void l10() { BusinessHours v = null; Object o = v.Name.zip(); }
+    public static void l11() { BusinessHours v = null; Object o = v?.Name; }
+    public static void l12() { BusinessHours v = null; insert v; }
+    private BusinessHours f;
+    public BusinessHours p { get; set; }
+    public static BusinessHours mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(BusinessHours a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((BusinessHours) o).Name; }
+    public Object m7() { List<BusinessHours> a = null; return a[0].Name; }
+    public Object m8() { for (BusinessHours a : new List<BusinessHours>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz65
+public class Dz65 {
+    public static void l1() { StaticResourceCalloutMock v = null; Object o = v.Name; }
+    public static void l2() { StaticResourceCalloutMock v = null; v.Name = null; }
+    public static void l3() { StaticResourceCalloutMock v = null; Object o = v.staticResource; }
+    public static void l4() { StaticResourceCalloutMock v = null; v.staticResource = null; }
+    public static void l5() { StaticResourceCalloutMock v = null; Object o = v.statusCode; }
+    public static void l6() { StaticResourceCalloutMock v = null; v.statusCode = null; }
+    public static void l7() { StaticResourceCalloutMock v = null; v.Name += null; }
+    public static void l8() { StaticResourceCalloutMock v = null; Object o = v.Name.Foo; }
+    public static void l9() { StaticResourceCalloutMock v = null; v.zip(); }
+    public static void l10() { StaticResourceCalloutMock v = null; Object o = v.Name.zip(); }
+    public static void l11() { StaticResourceCalloutMock v = null; Object o = v?.Name; }
+    public static void l12() { StaticResourceCalloutMock v = null; insert v; }
+    private StaticResourceCalloutMock f;
+    public StaticResourceCalloutMock p { get; set; }
+    public static StaticResourceCalloutMock mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(StaticResourceCalloutMock a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((StaticResourceCalloutMock) o).Name; }
+    public Object m7() { List<StaticResourceCalloutMock> a = null; return a[0].Name; }
+    public Object m8() { for (StaticResourceCalloutMock a : new List<StaticResourceCalloutMock>()) { Object o = a.Name; } return null; }
+}
+=== d2-plat Dz66
+public class Dz66 {
+    public static void l1() { ConnectApi.FeedItem v = null; Object o = v.Name; }
+    public static void l2() { ConnectApi.FeedItem v = null; v.Name = null; }
+    public static void l3() { ConnectApi.FeedItem v = null; Object o = v.body; }
+    public static void l4() { ConnectApi.FeedItem v = null; v.body = null; }
+    public static void l5() { ConnectApi.FeedItem v = null; Object o = v.id; }
+    public static void l6() { ConnectApi.FeedItem v = null; v.id = null; }
+    public static void l7() { ConnectApi.FeedItem v = null; Object o = v.missing1; }
+    public static void l8() { ConnectApi.FeedItem v = null; v.missing1 = null; }
+    public static void l9() { ConnectApi.FeedItem v = null; v.Name += null; }
+    public static void l10() { ConnectApi.FeedItem v = null; Object o = v.Name.Foo; }
+    public static void l11() { ConnectApi.FeedItem v = null; v.zip(); }
+    public static void l12() { ConnectApi.FeedItem v = null; Object o = v.Name.zip(); }
+    public static void l13() { ConnectApi.FeedItem v = null; Object o = v?.Name; }
+    public static void l14() { ConnectApi.FeedItem v = null; insert v; }
+    private ConnectApi.FeedItem f;
+    public ConnectApi.FeedItem p { get; set; }
+    public static ConnectApi.FeedItem mk() { return null; }
+    public Object m1() { return f.Name; }
+    public Object m2() { return this.f.Name; }
+    public Object m3() { return p.Name; }
+    public Object m4(ConnectApi.FeedItem a) { return a.Name; }
+    public Object m5() { return mk().Name; }
+    public Object m6() { Object o = null; return ((ConnectApi.FeedItem) o).Name; }
+    public Object m7() { List<ConnectApi.FeedItem> a = null; return a[0].Name; }
+    public Object m8() { for (ConnectApi.FeedItem a : new List<ConnectApi.FeedItem>()) { Object o = a.Name; } return null; }
+}

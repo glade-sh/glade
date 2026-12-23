@@ -22,10 +22,12 @@ func TestConfiguredUserReadPermissionScope(t *testing.T) {
 			}
 		})
 	}
-	for _, facet := range []string{"isCreateable", "isUpdateable", "isDeletable"} {
+	// NATIVE internal/apextest/testdata/conformance/strip_object_access/org.tsv
+	// istest 50.0-68.0, MIN User: a Minimum Access user creates and updates User.
+	for facet, native := range map[string]bool{"isCreateable": true, "isUpdateable": true, "isDeletable": false} {
 		t.Run(facet, func(t *testing.T) {
-			if configuredUserReadMachine(t).currentUserObjectPermission("User", facet) {
-				t.Fatalf("User read configuration granted %s", facet)
+			if got := configuredUserReadMachine(t).currentUserObjectPermission("User", facet); got != native {
+				t.Fatalf("User %s = %v, native %v", facet, got, native)
 			}
 		})
 	}

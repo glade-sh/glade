@@ -1,0 +1,6 @@
+id	route	file	api
+LcxSwarmSetupTest	istest	LcxSwarmSetupTest	67.0 68.0
+LcxLoadedCellsTest	istest	LcxLoadedCellsTest	67.0 68.0
+LcxSetupOriginTest	istest	LcxSetupOriginTest	67.0 68.0
+LcxWithSharingTest	istest	LcxWithSharingTest	67.0 68.0
+LcxSeeAllTest	istest	LcxSeeAllTest	67.0 68.0

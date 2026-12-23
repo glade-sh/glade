@@ -2,8 +2,64 @@ package project
 
 import (
 	"encoding/xml"
+	"path/filepath"
+	"runtime"
 	"strings"
+	"sync"
+	"sync/atomic"
 )
+
+// setupFileEvidence is what one project file contributes to the setup
+// suggestions.
+type setupFileEvidence struct {
+	features []string
+	// permissionSetSource is the source of a class that names PermissionSetAssignment.
+	permissionSetSource string
+	// insertsAssignments marks a class that builds permission set assignments.
+	insertsAssignments bool
+}
+
+// scanSetupFiles matches every file against the rules. A failed test run ends
+// with this scan of the whole project, so the files are shared out to all
+// processors. Results keep the order of paths. read supplies the content.
+func scanSetupFiles(paths []string, rules []featureEvidence, read func(string) ([]byte, error)) []setupFileEvidence {
+	found := make([]setupFileEvidence, len(paths))
+	var next atomic.Int64
+	var group sync.WaitGroup
+	for range min(runtime.GOMAXPROCS(0), len(paths)) {
+		group.Go(func() {
+			for i := int(next.Add(1)) - 1; i < len(paths); i = int(next.Add(1)) - 1 {
+				found[i] = scanSetupFile(paths[i], rules, read)
+			}
+		})
+	}
+	group.Wait()
+	return found
+}
+
+func scanSetupFile(path string, rules []featureEvidence, read func(string) ([]byte, error)) (found setupFileEvidence) {
+	data, err := read(path)
+	if err != nil {
+		return found
+	}
+	text, name := string(data), filepath.Base(path)
+	if ext := strings.ToLower(filepath.Ext(name)); ext == ".cls" || ext == ".trigger" {
+		text = stripApexComments(text)
+	}
+	scan := setupEvidenceScan{raw: text, metadata: strings.HasSuffix(name, ".xml")}
+	for _, rule := range rules {
+		if scan.matches(rule) {
+			found.features = append(found.features, rule.feature)
+		}
+	}
+	if strings.HasSuffix(name, ".cls") && strings.Contains(text, "PermissionSetAssignment") {
+		found.permissionSetSource = text
+	}
+	if strings.HasSuffix(name, ".cls") {
+		found.insertsAssignments = scan.mayContain("permissionsetassignment") && permSetInsertRE.get().MatchString(text)
+	}
+	return found
+}
 
 // One file can supply several feature predicates. Each consumes the same
 // immutable stripped source, string mask, query list and metadata tree.

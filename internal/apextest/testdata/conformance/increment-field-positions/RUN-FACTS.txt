@@ -1,0 +1,7 @@
+capture: the position of the incremented field in its object
+captured: 2026-12-21 and 2026-12-22 UTC
+apis: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+route: istest, one class per case
+org: disposable scratch orgs, deleted after the run
+org.tsv: outcomes as returned; the volatile incident id reads <id>, a class loader hash reads <hash>
+left out: rows without a native result, because the server closed the connection

@@ -1,0 +1,11 @@
+capture: capreq api68-query-proj--child-lookup-L1 (denied child lookup at APIs 50-61 and 68)
+rows: 34
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 68.0 (per case in cases.tsv)
+routes: istest
+cases: 8 (cl-rowstate, cl-predicate, cl-consumer, cl-interior-api, cl-sharing-withsharing, cl-sharing-inheritedsharing, cl-sharing-nosharingkeyword, cl-standard-parent)
+hub: campaign Dev Hub (scratch org)
+mode: live
+source: project/force-app (probe classes, CLParent__c, CLChild__c, CLAcctChild__c, permission set CLReader); every class ran at the API in class_api
+probe contract: each method asserts the QueryException message "Didn't understand relationship '<rel>'" and getInaccessibleFields() == {<child object> => {<lookup>}}; Pass means Salesforce returned that map
+running user: a Minimum Access - Salesforce user with CLReader (object read, no field permission on the lookups), inside System.runAs
+residue rows: n/a=34

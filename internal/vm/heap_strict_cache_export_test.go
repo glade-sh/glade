@@ -9,6 +9,14 @@ func (vm *VM) HeapChecksPricedForTest() int { return vm.heapCheck.priced }
 // HeapChecksWalkedForTest reports how many strict heap checks walked the heap.
 func (vm *VM) HeapChecksWalkedForTest() int { return vm.heapCheck.walked }
 
+// HeapMeasuredForTest reports how many times this machine visited everything
+// its frame could reach to price the heap.
+func (vm *VM) HeapMeasuredForTest() int { return vm.heapCheck.measured }
+
+// HeapComparedForTest reports how many exact figures this machine offered for
+// a comparison with a full walk.
+func (vm *VM) HeapComparedForTest() int { return vm.heapVerified }
+
 // SetHeapStatementPlansOffForTest makes every strict heap check walk in full
 // until the returned restore runs.
 func SetHeapStatementPlansOffForTest(off bool) (restore func()) {

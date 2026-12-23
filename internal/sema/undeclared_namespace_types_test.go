@@ -58,28 +58,36 @@ func undeclaredNamespaceIndex(t *testing.T, api, namespace string, extra map[str
 
 // Check the shared fixture as well as the class under test. Its rejections
 // are native-backed by namespace_external_positions/org.tsv at APIs 62/67.
+// The errors that follow from the undeclared types in the shared fixture.
+const (
+	undeclaredNamespaceAddError   = "Method does not exist or incorrect signature: void add(bar.Wrapper) from the type List<Object>"
+	undeclaredNamespaceRelayError = "Method does not exist or incorrect signature: void relay(NULL, NULL, NULL) from the type BarSignatures"
+)
+
 func assertUndeclaredSharedFixtureDiagnostics(t *testing.T, ds []diagnostic.Diagnostic, target, namespace string) {
 	t.Helper()
 	want := map[string]int{}
-	add := func(file, code, ref string, n int) { want[file+"|"+code+"|Invalid type: "+ref] = n }
-	add("BarExtension.cls", "GLADESEMA006", "bar.BaseHandler", 1)
-	add("BarExtension.cls", "GLADESEMA006", "bar.Callback", 1)
-	add("BarExtension.cls", "GLADESEMA004", "fooNs.Unknown", 1)
-	add("BarSignatures.cls", "GLADESEMA002", "bar.Wrapper", 2)
-	add("BarSignatures.cls", "GLADESEMA002", "bar.OtherWrapper", 2)
-	add("BarSignatures.cls", "GLADESEMA002", "fooNs.Unknown", 1)
-	add("BarSignatures.cls", "GLADESEMA004", "bar.Wrapper", 2)
-	add("BarSignatures.cls", "GLADESEMA004", "bar.OtherWrapper", 1)
-	add("BarSignatures.cls", "GLADESEMA004", "fooNs.Unknown", 1)
-	add("BarConstructions.cls", "GLADESEMA006", "bar.Wrapper", 5)
-	add("BarConstructions.cls", "GLADESEMA006", "bar.OtherWrapper", 2)
-	add("BarConstructions.cls", "GLADESEMA006", "bar.LogBuilder", 1)
-	add("BarConstructions.cls", "GLADESEMA006", "fooNs.Unknown", 1)
-	add("BarConsumerTest.cls", "GLADESEMA006", "bar.Wrapper", 1)
+	// Native: testdata/conformance/absent_type_uses/rows.tsv, same class names.
+	add := func(file, message string, n int) { want[file+"|GLADESEMA006|"+message] = n }
+	declared := func(code, ref string, n int) { want["BarSignatures.cls|"+code+"|Invalid type: "+ref] = n }
+	add("BarExtension.cls", "Invalid type: bar.BaseHandler", 1)
+	declared("GLADESEMA002", "bar.Wrapper", 2)
+	declared("GLADESEMA002", "bar.OtherWrapper", 2)
+	declared("GLADESEMA002", "fooNs.Unknown", 1)
+	declared("GLADESEMA004", "bar.Wrapper", 2)
+	declared("GLADESEMA004", "bar.OtherWrapper", 1)
+	declared("GLADESEMA004", "fooNs.Unknown", 1)
+	add("BarSignatures.cls", "Invalid type: bar.CustomException", 1)
+	add("BarConstructions.cls", "Invalid type: bar.Wrapper", 7)
+	add("BarConstructions.cls", "Invalid type: bar.OtherWrapper", 2)
+	add("BarConstructions.cls", "Invalid type: bar.LogBuilder", 1)
+	add("BarConstructions.cls", "Invalid type: fooNs.Unknown", 1)
+	add("BarConstructions.cls", undeclaredNamespaceAddError, 1)
+	add("BarConsumerTest.cls", "Invalid type: bar.Wrapper", 1)
+	add("BarConsumerTest.cls", undeclaredNamespaceRelayError, 1)
 	if namespace == "" {
-		add("BarExtension.cls", "GLADESEMA004", "fooNs.LocalThing", 1)
-		add("BarSignatures.cls", "GLADESEMA002", "fooNs.LocalThing", 1)
-		add("BarConstructions.cls", "GLADESEMA006", "fooNs.LocalThing", 1)
+		declared("GLADESEMA002", "fooNs.LocalThing", 1)
+		add("BarConstructions.cls", "Invalid type: fooNs.LocalThing", 1)
 	}
 	got := map[string]int{}
 	for _, d := range ds {
@@ -138,6 +146,9 @@ func undeclaredNamespaceErrorsInFile(t *testing.T, route, namespace, file string
 			continue
 		}
 		count++
+		if d.NativeMessage == undeclaredNamespaceAddError || d.NativeMessage == undeclaredNamespaceRelayError {
+			continue
+		}
 		ref, ok := strings.CutPrefix(d.NativeMessage, "Invalid type: ")
 		if !ok || !strings.HasPrefix(ref, "bar.") && ref != "fooNs.Unknown" && !(namespace == "" && ref == "fooNs.LocalThing") {
 			t.Errorf("%s: unexpected error %s %q | %q", route, d.Code, d.NativeMessage, d.Message)
@@ -227,7 +238,7 @@ func TestUndeclaredNamespaceBaseBoundaryDeferred(t *testing.T) {
 			}
 			// The static call keeps the release rejection; the qualified locals
 			// reject under the v0.3.1 local-declaration rule (A04 C055).
-			want := []string{`GLADESEMA008 method "run" calls unknown method "bar.Logger.log" | Variable does not exist: bar.Logger`}
+			want := []string{"GLADESEMA008 Variable does not exist: bar.Logger | Variable does not exist: bar.Logger"}
 			for _, ref := range []string{"bar.LogBuilder", "bar.Wrapper", "bar.OtherWrapper", "fooNs.LocalThing", "fooNs.Unknown"} {
 				want = append(want, "GLADESEMA006 Invalid type: "+ref+" | Invalid type: "+ref)
 			}

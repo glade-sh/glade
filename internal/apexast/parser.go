@@ -153,7 +153,7 @@ func (p *Parser) ParseDocument(key any, path, source string) File {
 
 func (p *Parser) finishSource(path, source string, file external.File) File {
 	file.Diagnostics = p.refineInlineSOSLDiagnostics(path, source, file.Diagnostics)
-	return nativeReservedStaticPriority(withSharingDeclarationDiagnostics(nativePropertySyntax(nativeAnnotationSyntax(convertFile(file), source), source), source))
+	return withSharingDeclarationDiagnostics(nativePropertySyntax(nativeAnnotationSyntax(convertFile(file), source), source), source)
 }
 
 func (p *Parser) ForgetDocument(key any) {

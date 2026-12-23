@@ -1,0 +1,40 @@
+Salesforce native run
+
+Captured: 2026-12-19T00:31:04Z to 00:32:13Z
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest method in a with sharing test class
+Org: scratch Developer org on the campaign Dev Hub, deleted after the run
+Mode: rename. Every class ran as a per-version copy. At each API the test
+class and ZoneRelay both had that API (ApexClass.ApiVersion 62.0, 67.0 and
+68.0). The ZoneRelay meta file here keeps the source request's 62.0; the
+replay gives it the row's API, as the copies had.
+
+The probe inserts operating hours and a territory with IsActive unset.
+Every member omits ServiceResourceId. typeAndLatitude writes TerritoryType
+'Unknown', Latitude 95 and Longitude 0. The probe joins each cell as
+label:index=DmlType/fields and asserts the value HEAD gave before this
+capture. The org disagreed, so the Actual text in the failure is the native
+result for every cell:
+
+  sharing      one typeAndLatitude row in the test class: TerritoryType
+  second       a plain row, then a typeAndLatitude row: INVALID_FIELD on
+               ServiceTerritoryId, then TerritoryType
+  three        typeAndLatitude, plain, and TerritoryType 'Unknown' with
+               OperatingHoursId set to a User id: TerritoryType,
+               INVALID_FIELD, TerritoryType
+  flow         the before-save flow SetMemberTerritory assigns the territory
+               from City: TerritoryType
+  relay        the test passes itself to ZoneRelay.relay, a without sharing
+               non-test class, which calls back save() on the test class
+               for the insert: TerritoryType
+  olderinsert  ZoneRelay.direct, a without sharing non-test class at the
+               test's API, runs the insert itself: TerritoryType
+  dynamic      a Schema newSObject row with put calls, TerritoryType
+               'Unknown' and OperatingHoursId set to a User id: TerritoryType
+  runas        one typeAndLatitude row inside System.runAs(new
+               User(Id=UserInfo.getUserId())): TerritoryType
+
+No row covers a plain member (no field error) inside runAs or in a non-test
+class, a non-test class at another API, or runAs of another user.
+
+No Apex trigger is deployed.

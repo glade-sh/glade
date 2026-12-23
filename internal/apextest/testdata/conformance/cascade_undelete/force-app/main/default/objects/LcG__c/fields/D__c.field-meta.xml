@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>D__c</fullName><label>D</label><referenceTo>LcD__c</referenceTo><relationshipLabel>LcGD</relationshipLabel><relationshipName>LcGD</relationshipName><relationshipOrder>0</relationshipOrder><reparentableMasterDetail>false</reparentableMasterDetail><writeRequiresMasterRead>false</writeRequiresMasterRead><type>MasterDetail</type></CustomField>

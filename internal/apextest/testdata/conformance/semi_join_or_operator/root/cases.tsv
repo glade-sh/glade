@@ -1,0 +1,7 @@
+id	route	file	api
+root_or_group_and	anonymous	root_or_group_and.apex	50.0 66.0 67.0 68.0
+root_or_group_and_test	istest	SjRootOrGroupAndTest	50.0 66.0 67.0 68.0
+root_and_or_group	anonymous	root_and_or_group.apex	50.0 66.0 67.0 68.0
+root_and_or_group_test	istest	SjRootAndOrGroupTest	50.0 66.0 67.0 68.0
+root_or_group_whole	anonymous	root_or_group_whole.apex	50.0 66.0 67.0 68.0
+root_or_group_whole_test	istest	SjRootOrGroupWholeTest	50.0 66.0 67.0 68.0

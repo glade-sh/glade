@@ -1,0 +1,1 @@
+List<Account> r=new List<Account>();for(Integer i=0;i<50;i++)r.add(new Account(Name='r'+i));insert r;System.assert(false,'R2|'+R2Work.note);

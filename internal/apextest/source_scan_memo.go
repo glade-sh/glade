@@ -175,39 +175,104 @@ func standardFieldMatchesFromSource(source string) *standardFieldSourceMatches {
 	matches := &standardFieldSourceMatches{
 		childRefs:  projectChildRelationshipSourceReferences(source),
 		scanSource: scanSource,
-		typed:      apexTypedVariablePattern.FindAllStringSubmatch(scanSource, -1),
+		typed:      typedVariableMatches(scanSource),
 	}
 	hasCall := strings.Contains(scanSource, "(")
 	if hasCall && strings.Contains(scanSource, ")") {
-		matches.literals = apexSObjectLiteralPattern.FindAllStringSubmatchIndex(scanSource, -1)
+		matches.literals = sObjectLiteralMatches(scanSource)
 		if strings.Contains(scanSource, "new") {
-			matches.newLiterals = apexNewSObjectLiteralPattern.FindAllStringSubmatchIndex(scanSource, -1)
+			matches.newLiterals = newSObjectLiteralMatches(scanSource)
 		}
 	}
 	if !strings.Contains(scanSource, ".") {
 		return matches
 	}
 	if hasCall {
-		matches.getAll = apexCustomSettingGetAllPattern.FindAllStringSubmatchIndex(scanSource, -1)
+		matches.getAll = getAllMatches(scanSource)
 	}
 	if strings.Contains(scanSource, "=") {
-		matches.booleanRight = apexVariableFieldBooleanRightLiteralPattern.FindAllStringSubmatchIndex(scanSource, -1)
-		matches.booleanLeft = apexVariableFieldBooleanLeftLiteralPattern.FindAllStringSubmatchIndex(scanSource, -1)
+		matches.booleanRight = booleanRightMatches(scanSource)
+		matches.booleanLeft = booleanLeftMatches(scanSource)
 	}
 	if strings.Contains(scanSource, "!") {
-		matches.booleanNot = apexVariableFieldBooleanNegationPattern.FindAllStringSubmatchIndex(scanSource, -1)
+		matches.booleanNot = booleanNegationMatches(scanSource)
 	}
 	if strings.ContainsAny(scanSource, "=<>") {
-		matches.numericRight = apexVariableFieldNumericRightLiteralPattern.FindAllStringSubmatchIndex(scanSource, -1)
-		matches.numericLeft = apexVariableFieldNumericLeftLiteralPattern.FindAllStringSubmatchIndex(scanSource, -1)
+		matches.numericRight = numericRightMatches(scanSource)
+		matches.numericLeft = numericLeftMatches(scanSource)
 	}
-	matches.schemaFields = apexSchemaSObjectTypeFieldReferencePattern.FindAllStringSubmatchIndex(scanSource, -1)
-	matches.sobjectFields = apexSObjectTypeFieldReferencePattern.FindAllStringSubmatchIndex(scanSource, -1)
+	if mayContainFolded(scanSource, strings.ToLower(scanSource), ".sobjecttype.") {
+		matches.schemaFields = apexSchemaSObjectTypeFieldReferencePattern.FindAllStringSubmatchIndex(scanSource, -1)
+		matches.sobjectFields = apexSObjectTypeFieldReferencePattern.FindAllStringSubmatchIndex(scanSource, -1)
+	}
 	// These patterns have identical captures. Replay them separately against the
 	// org and local variables to retain their original precedence.
 	matches.staticFields = dottedFieldReferenceMatches(scanSource)
 	matches.variableField = matches.staticFields
 	return matches
+}
+
+// typedVariableMatches returns the "Type name" pairs of source. A field that a
+// query selects, filters or sorts by can stand before a keyword the way a type
+// stands before a variable (SELECT Id,Other__c FROM Parent__c), and naming that
+// field does not declare an object. Inside a query only the names that can hold
+// an object count.
+func typedVariableMatches(source string) [][]string {
+	var queries [][]int
+	if strings.Contains(source, "[") {
+		queries = apexInlineQueryStartPattern.FindAllStringIndex(source, -1)
+	}
+	var matches [][]string
+	queryEnd, next := 0, 0
+	for _, offsets := range typedVariableOffsets(source) {
+		typeStart := offsets[2]
+		for next < len(queries) && queries[next][0] < typeStart {
+			if queries[next][0] >= queryEnd {
+				queryEnd = inlineQueryEnd(source, queries[next][0])
+			}
+			next++
+		}
+		if typeStart < queryEnd && !queryNamesObjectAt(source, typeStart) {
+			continue
+		}
+		matches = append(matches, []string{
+			source[offsets[0]:offsets[1]], source[offsets[2]:offsets[3]], source[offsets[4]:offsets[5]],
+		})
+	}
+	return matches
+}
+
+// inlineQueryEnd returns the offset of the bracket that closes the query opened
+// at start, or the end of source. A bind expression can hold brackets itself.
+func inlineQueryEnd(source string, start int) int {
+	depth := 0
+	for i := start; i < len(source); i++ {
+		switch source[i] {
+		case '[':
+			depth++
+		case ']':
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return len(source)
+}
+
+// queryNamesObjectAt reports whether the name at start follows a query keyword
+// that takes an object: FROM, RETURNING, or WHEN in a TYPEOF clause.
+func queryNamesObjectAt(source string, start int) bool {
+	end := start
+	for end > 0 && strings.IndexByte(" \t\r\n", source[end-1]) >= 0 {
+		end--
+	}
+	wordStart := end
+	for wordStart > 0 && isApexIdentifierPart(source[wordStart-1]) {
+		wordStart--
+	}
+	word := source[wordStart:end]
+	return strings.EqualFold(word, "FROM") || strings.EqualFold(word, "RETURNING") || strings.EqualFold(word, "WHEN")
 }
 
 // dottedFieldReferenceMatches follows the field scanner's ASCII identifier
@@ -252,6 +317,9 @@ func dottedFieldReferenceMatches(source string) [][]int {
 var fieldSetConstantMemo sourceScanMemo[[][]string]
 
 func fieldSetConstantMatches(source string) [][]string {
+	if !mayContainFolded(source, strings.ToLower(source), "field_set", "fieldset") {
+		return nil
+	}
 	return apexFieldSetConstantPattern.FindAllStringSubmatch(source, -1)
 }
 

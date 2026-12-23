@@ -53,36 +53,127 @@ func (e *Engine) linkedEmailTask(message storage.Record) storage.ID {
 	return id
 }
 
+// articleVersions relates an article to the versions that go and come back with it.
+var articleVersions = deleteRelation{childObject: "Knowledge__kav", field: "KnowledgeArticleId"}
+
 func (e *Engine) cascadeDeleteChildren(objectName string, id storage.ID, seen map[string]bool, ctx *deleteContext) error {
+	if objectName == "Knowledge__ka" {
+		// An article takes all its versions with it. The describe result does not
+		// call this a cascade, and the versions are not counted as DML rows.
+		if err := e.cascadeDeleteRelation(objectName, id, articleVersions, e.referenceIndexForRelation(articleVersions, nil), seen, ctx); err != nil {
+			return err
+		}
+	}
 	relations := e.cascadeDeleteRelations(objectName, ctx)
 	for _, relation := range relations {
-		childrenByParent := e.referenceIndexForRelation(relation, ctx)
-		for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
-			childObject := e.Org.Objects[relation.childObject]
-			childRecord, ok := childObject.Records[childID]
-			if !ok || childRecord.System.IsDeleted {
-				continue
-			}
-			if e.ownsDeleteReference(objectName, id, childRecord, relation.field) {
-				if err := e.deleteRecord(relation.childObject, childID, seen, ctx, &cascadeDeleteParent{object: objectName, id: id}); err != nil {
-					return err
-				}
+		if err := e.cascadeDeleteRelation(objectName, id, relation, e.referenceIndexForRelation(relation, ctx), seen, ctx); err != nil {
+			return err
+		}
+	}
+	for _, relation := range relations {
+		e.dropDeletedDetails(objectName, id, relation, seen, ctx)
+	}
+	return nil
+}
+
+// dropDeletedDetails takes the details that an earlier delete removed out of
+// the recycle bin when their master, or another master of theirs, goes too.
+// Nothing brings them back. ALL ROWS still returns them, except a partner pair
+// that an earlier statement deleted. Details that went with this same record
+// come back with it.
+//
+// NATIVE cascade_undelete/org.tsv, @IsTest at 50.0, 62.0 and 68.0.
+func (e *Engine) dropDeletedDetails(objectName string, id storage.ID, relation deleteRelation, seen map[string]bool, ctx *deleteContext) {
+	key := deleteRelationIndexKey(relation, id)
+	var earlier []storage.ID
+	if ctx != nil {
+		earlier = ctx.deletedDetails[relation][key]
+		for _, childID := range ctx.referenceIndex[relation][key] {
+			e.dropDeletedDetail(objectName, id, relation, childID, seen, false)
+		}
+	} else {
+		earlier = e.indexReferences(relation, true)[key]
+	}
+	for _, childID := range earlier {
+		e.dropDeletedDetail(objectName, id, relation, childID, seen, true)
+	}
+}
+
+func (e *Engine) dropDeletedDetail(objectName string, id storage.ID, relation deleteRelation, childID storage.ID, seen map[string]bool, earlier bool) {
+	if seen[relation.childObject+":"+string(childID)] {
+		return
+	}
+	child, ok := e.Org.Objects[relation.childObject].Records[childID]
+	if !ok || !child.System.IsDeleted || child.System.RecycleBinEmptied || !e.ownsDeleteReference(objectName, id, child, relation.field) {
+		return
+	}
+	storage.EnsureMutableObjectRecords(e.Org, relation.childObject)
+	childObject := e.Org.Objects[relation.childObject]
+	child = childObject.Records[childID]
+	if e.IsolationJournal != nil {
+		e.IsolationJournal.RecordUpdate(relation.childObject, childID, child)
+	}
+	if earlier && materializedDMLObject(relation.childObject) == accountPartnerObject {
+		e.purgePartner(childID)
+		return
+	}
+	child.System.RecycleBinEmptied = true
+	childObject.PutRecord(childID, child)
+	e.Org.Objects[relation.childObject] = childObject
+}
+
+func (e *Engine) cascadeDeleteRelation(objectName string, id storage.ID, relation deleteRelation, childrenByParent map[storage.ID][]storage.ID, seen map[string]bool, ctx *deleteContext) error {
+	for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
+		childObject := e.Org.Objects[relation.childObject]
+		childRecord, ok := childObject.Records[childID]
+		if !ok || childRecord.System.IsDeleted {
+			continue
+		}
+		if e.ownsDeleteReference(objectName, id, childRecord, relation.field) {
+			if err := e.deleteRecord(relation.childObject, childID, seen, ctx, &cascadeDeleteParent{object: objectName, id: id}); err != nil {
+				return err
 			}
 		}
 	}
 	return nil
 }
 
-func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID, seen map[string]bool) {
-	key := objectName + ":" + string(id)
-	if seen[key] {
-		return
+type cascadeParent struct {
+	object string
+	id     storage.ID
+}
+
+// restoreCascadeDeletedChildren restores what the delete of a record took with
+// it. A child of two parents that come back together waits until both are
+// active, also when they are on different branches (cascade_undelete r1 rows).
+func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID) {
+	parents := []cascadeParent{{objectName, id}}
+	for restored := true; restored; {
+		restored = false
+		var waiting []cascadeParent
+		for i := 0; i < len(parents); i++ {
+			children, waits := e.restoreCascadeDeletedRelations(parents[i].object, parents[i].id)
+			parents = append(parents, children...)
+			restored = restored || len(children) > 0
+			if waits {
+				waiting = append(waiting, parents[i])
+			}
+		}
+		parents = waiting
 	}
-	seen[key] = true
+}
+
+// restoreCascadeDeletedRelations restores the children whose parents are all
+// active. It returns them and whether one had to wait.
+func (e *Engine) restoreCascadeDeletedRelations(objectName string, id storage.ID) (restored []cascadeParent, waiting bool) {
 	relations := e.cascadeDeleteRelations(objectName, nil)
 	emailActivity := deleteRelation{childObject: "Task"}
 	if objectName == "EmailMessage" {
 		relations = append(relations, emailActivity)
+	}
+	if objectName == "Knowledge__ka" {
+		// NATIVE internal/apextest/testdata/conformance/knowledge_access_by_user/org.tsv istest N1NbUnd, N1NbUndP 50.0, 62.0, 67.0, 68.0
+		relations = append(relations, articleVersions)
 	}
 	for _, relation := range relations {
 		childObject := e.Org.Objects[relation.childObject]
@@ -109,6 +200,7 @@ func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID,
 				}
 			}
 			if e.childHasDeletedCascadeMaster(childObject, child) {
+				waiting = true
 				continue
 			}
 			if _, cloned := storage.EnsureMutableObjectRecords(e.Org, relation.childObject); cloned {
@@ -132,13 +224,14 @@ func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID,
 			e.addUniqueIndexRecord(relation.childObject, childObject.Definition, child)
 			e.recalculateSummaryFieldsForChildren(relation.childObject, before, child)
 			changed = true
-			e.restoreCascadeDeletedChildren(relation.childObject, childID, seen)
+			restored = append(restored, cascadeParent{relation.childObject, childID})
 		}
 		if changed {
 			childObject.Indexes = nil
 			e.Org.Objects[relation.childObject] = childObject
 		}
 	}
+	return restored, waiting
 }
 
 // childHasDeletedCascadeMaster prevents a cascade-deleted junction child from
@@ -181,6 +274,7 @@ func (e *Engine) buildDeleteContext() *deleteContext {
 		cascadeByParent:    make(map[string][]deleteRelation),
 		setNullByParent:    make(map[string][]deleteRelation),
 		referenceIndex:     make(map[deleteRelation]map[storage.ID][]storage.ID),
+		deletedDetails:     make(map[deleteRelation]map[storage.ID][]storage.ID),
 	}
 	for childObjectName, childObject := range e.Org.Objects {
 		for _, relation := range childObject.Definition.Relations {
@@ -189,6 +283,9 @@ func (e *Engine) buildDeleteContext() *deleteContext {
 			}
 			rel := deleteRelation{childObject: childObjectName, field: relation.Field, setNull: relation.SetNullOnDelete}
 			ctx.referenceIndex[rel] = e.referenceIndexForRelation(rel, nil)
+			if relation.CascadeDelete {
+				ctx.deletedDetails[rel] = e.indexReferences(rel, true)
+			}
 			for _, parentObject := range relation.ParentObjects {
 				if relation.RestrictedDelete {
 					ctx.restrictedByParent[parentObject] = append(ctx.restrictedByParent[parentObject], rel)
@@ -247,9 +344,14 @@ func (e *Engine) referenceIndexForRelation(relation deleteRelation, ctx *deleteC
 	if ctx != nil {
 		return ctx.referenceIndex[relation]
 	}
+	return e.indexReferences(relation, false)
+}
+
+// indexReferences lists the active or the deleted children by their parent.
+func (e *Engine) indexReferences(relation deleteRelation, deleted bool) map[storage.ID][]storage.ID {
 	index := make(map[storage.ID][]storage.ID)
 	for childID, child := range e.Org.Objects[relation.childObject].Records {
-		if child.System.IsDeleted {
+		if child.System.IsDeleted != deleted {
 			continue
 		}
 		value, ok := child.GetField(relation.field)

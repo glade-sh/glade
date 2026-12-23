@@ -1,0 +1,7 @@
+api	source	line	column	problem
+50.0	[SELECT Nope__c FROM Account WHERE Id = :missing];	1	42	Variable does not exist: missing
+50.0	List<Account> l = [SELECT Nope__c, Nada__c FROM Account WHERE Zip__c = 1];	1	19	\nSELECT Nope__c, Nada__c FROM Account WHERE\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+62.0	[SELECT Nope__c FROM Account WHERE Id = :missing];	1	42	Variable does not exist: missing
+62.0	List<Account> l = [SELECT Nope__c, Nada__c FROM Account WHERE Zip__c = 1];	1	19	\nSELECT Nope__c, Nada__c FROM Account WHERE\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	[SELECT Nope__c FROM Account WHERE Id = :missing];	1	42	Variable does not exist: missing
+68.0	List<Account> l = [SELECT Nope__c, Nada__c FROM Account WHERE Zip__c = 1];	1	19	\nSELECT Nope__c, Nada__c FROM Account WHERE\n       ^\nERROR at Row:1:Column:8\nNo such column 'Nope__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

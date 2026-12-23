@@ -163,7 +163,14 @@ func receiverFollowupDiagnostic(source, file, route string, item receiverTrivia,
 	ts, dot := item.tokens, item.dot
 	switch rule.resolve {
 	case "call":
-		candidates := preferResolvedMethodsByReceiverMode(resolveMemberMethods(model(), ts[dot-1].text, ts[dot+1].text), "class")
+		methods := resolveMemberMethods(model(), ts[dot-1].text, ts[dot+1].text)
+		// The parser stops at the name before it looks for the method, so a
+		// method the class does not have is reported in the same way.
+		// NATIVE internal/sema/testdata/receiver_split/followup-missing-method.tsv
+		if owner, known := model().lookupName(ts[dot-1].text); len(methods) == 0 && known && !owner.platform && !owner.dependency {
+			break
+		}
+		candidates := preferResolvedMethodsByReceiverMode(methods, "class")
 		member, ok, ambiguous := bestResolvedMemberByArgTypes(candidates, nil, model())
 		if !ok || ambiguous || !receiverFollowupStaticString(member) {
 			return nil, false

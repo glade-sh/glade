@@ -1,0 +1,7 @@
+id	api	route	statement	assertion
+template_list	68.0	istest	String outcome = TemplateReadProbe.assignList( 'SELECT Id FROM OutboundEngagementTmplView ORDER BY Id LIMIT 1' );	System.assertEquals('System.TypeException', outcome);
+template_relay	68.0	istest	Integer seen = TemplateReadRelay.rowCount( 'SELECT Id FROM OutboundEngagementTmplView ORDER BY Id LIMIT 1' );	System.assertEquals(0, seen);
+template_count	68.0	istest	String outcome = TemplateReadProbe.aggregateCount( 'SELECT COUNT(Id) tally FROM OutboundEngagementTmplView' );	System.assertEquals('1,0', outcome);
+template_lock	68.0	istest	Integer seen = TemplateReadProbe.rowCount( 'SELECT Id FROM OutboundEngagementTmplView LIMIT 1 FOR UPDATE' );	System.assertEquals(0, seen);
+template_shared	68.0	istest	Integer seen = TemplateSharedProbe.rowCount( 'SELECT Id FROM OutboundEngagementTmplView ORDER BY Id LIMIT 1' );	System.assertEquals(0, seen);
+template_filter	68.0	istest	Integer seen = TemplateReadProbe.rowCount( 'SELECT Id FROM OutboundEngagementTmplView WHERE Id != null ORDER BY Id LIMIT 1' );	System.assertEquals(0, seen);

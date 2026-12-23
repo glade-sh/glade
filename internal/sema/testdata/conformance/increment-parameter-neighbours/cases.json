@@ -1,0 +1,98 @@
+[
+ {
+  "id": "RvAmount",
+  "source": "public with sharing class RvAmount {\n public static void f(Ledger__c r) { Decimal c = ++r.Amount__c; }\n}\n"
+ },
+ {
+  "id": "RvCaptured",
+  "source": "public with sharing class RvCaptured {\n public static Ledger__c apply(Ledger__c r, String mode) { if (mode == 'x') { Decimal changed = ++r.Count__c; } return r; }\n}\n"
+ },
+ {
+  "id": "RvClassAnn",
+  "source": "@SuppressWarnings('PMD')\npublic with sharing class RvClassAnn {\n public static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvFinalParam",
+  "source": "public with sharing class RvFinalParam {\n public static void f(final Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvGlobal",
+  "source": "global with sharing class RvGlobal {\n public static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvInherited",
+  "source": "public inherited sharing class RvInherited {\n public static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvInner",
+  "source": "public with sharing class RvInner {\n public class Nested { public void f(Ledger__c r) { Decimal c = ++r.Count__c; } }\n}\n"
+ },
+ {
+  "id": "RvInstance",
+  "source": "public with sharing class RvInstance {\n public void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvIntParam",
+  "source": "public with sharing class RvIntParam {\n public static Ledger__c f(Ledger__c r, Integer mode) { if (mode == 1) { Decimal c = ++r.Count__c; } return r; }\n}\n"
+ },
+ {
+  "id": "RvMethodAnn",
+  "source": "public with sharing class RvMethodAnn {\n @TestVisible public static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvNoBlock",
+  "source": "public with sharing class RvNoBlock {\n public static Ledger__c f(Ledger__c r, String mode) { Decimal c = ++r.Count__c; return r; }\n}\n"
+ },
+ {
+  "id": "RvNoSharing",
+  "source": "public class RvNoSharing {\n public static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvOneParam",
+  "source": "public with sharing class RvOneParam {\n public static Ledger__c f(Ledger__c r) { Decimal c = r.Count__c--; return r; }\n}\n"
+ },
+ {
+  "id": "RvPrivate",
+  "source": "public with sharing class RvPrivate {\n private static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvRate",
+  "source": "public with sharing class RvRate {\n public static void f(Ledger__c r) { Decimal c = ++r.Rate__c; }\n}\n"
+ },
+ {
+  "id": "RvRatio",
+  "source": "public with sharing class RvRatio {\n public static void f(Ledger__c r) { Decimal c = ++r.Ratio__c; }\n}\n"
+ },
+ {
+  "id": "RvRetDecimal",
+  "source": "public with sharing class RvRetDecimal {\n public static Decimal f(Ledger__c r, String mode) { Decimal c = --r.Count__c; return c; }\n}\n"
+ },
+ {
+  "id": "RvScalar",
+  "source": "public with sharing class RvScalar {\n public static void f(Decimal r) { Decimal c = ++r; }\n}\n"
+ },
+ {
+  "id": "RvStandard",
+  "source": "public with sharing class RvStandard {\n public static void f(Account r) { Decimal c = ++r.AnnualRevenue; }\n}\n"
+ },
+ {
+  "id": "RvTextReject",
+  "source": "public with sharing class RvTextReject {\n public static void f(Ledger__c r) { String c = ++r.Note__c; }\n}\n"
+ },
+ {
+  "id": "RvValues",
+  "source": "@IsTest\nprivate class RvValues {\n @IsTest static void values() {\n  Ledger__c r = new Ledger__c(Count__c = 5); String o = '';\n  Decimal c = pre(r); o += c + ':' + r.Count__c + ';';\n  c = post(r); o += c + ':' + r.Count__c + ';';\n  c = preDec(r); o += c + ':' + r.Count__c + ';';\n  c = postDec(r); o += c + ':' + r.Count__c + ';';\n  System.assert(false, 'OUT:' + o);\n }\n static Decimal pre(Ledger__c r) { Decimal c = ++r.Count__c; return c; }\n static Decimal post(Ledger__c r) { Decimal c = r.Count__c++; return c; }\n static Decimal preDec(Ledger__c r) { Decimal c = --r.Count__c; return c; }\n static Decimal postDec(Ledger__c r) { Decimal c = r.Count__c--; return c; }\n}\n"
+ },
+ {
+  "id": "RvVoidOne",
+  "source": "public with sharing class RvVoidOne {\n public static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ },
+ {
+  "id": "RvVoidTwo",
+  "source": "public with sharing class RvVoidTwo {\n public static void f(Ledger__c r, String mode) { if (mode == 'x') { Decimal c = r.Count__c++; } }\n}\n"
+ },
+ {
+  "id": "RvWithout",
+  "source": "public without sharing class RvWithout {\n public static void f(Ledger__c r) { Decimal c = ++r.Count__c; }\n}\n"
+ }
+]

@@ -22,7 +22,7 @@ func TestZeroFieldFlagsCoverEveryPointerScalar(t *testing.T) {
 			if elem := rt.Elem(); elem.Kind() <= reflect.Complex128 || elem.Kind() == reflect.String {
 				// The payload restores these before returning the org.
 				if !onStack[fieldType] && path != "payload.Org.Metadata.Labels[].TranslationSourceRaw" &&
-					path != "payload.Org.SingleEmailRemaining" {
+					path != "payload.Org.SingleEmailRemaining" && path != "payload.Org.Metadata.OrdersOutsideProject" {
 					outside = append(outside, path)
 				}
 				return
@@ -116,6 +116,7 @@ func TestSplitCachePreservesZeroFieldFlags(t *testing.T) {
 	unset := storage.Field{APIName: "Unset__c", Type: storage.FieldBoolean}
 	org := storage.NewOrgState()
 	org.SingleEmailRemaining = new(0)
+	org.Metadata.OrdersOutsideProject = new(false)
 	org.Objects["Flags__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Flags__c", Fields: map[string]storage.Field{
 		"Zero__c": zero, "Set__c": nonZero, "Unset__c": unset,
 	}}}
@@ -134,6 +135,9 @@ func TestSplitCachePreservesZeroFieldFlags(t *testing.T) {
 	}
 	if remaining := got.Org.SingleEmailRemaining; remaining == nil || *remaining != 0 {
 		t.Fatalf("sampled zero SingleEmail balance did not survive the split cache: %v", remaining)
+	}
+	if outside := got.Org.Metadata.OrdersOutsideProject; outside == nil || *outside {
+		t.Fatalf("explicit false Orders capability did not survive the split cache: %v", outside)
 	}
 	fields := got.Org.Objects["Flags__c"].Definition.Fields
 	for name, want := range map[string]storage.Field{"Zero__c": zero, "Set__c": nonZero, "Unset__c": unset} {

@@ -16,6 +16,7 @@ import (
 func TestC11CustomTypeofAPI68(t *testing.T) {
 	root := filepath.Join("testdata", "conformance", "c11sharing_typeof_custom")
 	rows := map[string]map[string]any{}
+	nativeRows := map[string]json.RawMessage{}
 	var apis []string
 	for _, line := range strings.Split(strings.TrimSpace(string(c12Read(t, filepath.Join(root, "org.tsv")))), "\n")[1:] {
 		p := strings.SplitN(line, "\t", 4)
@@ -31,12 +32,24 @@ func TestC11CustomTypeofAPI68(t *testing.T) {
 			t.Fatalf("duplicate native row %s", key)
 		}
 		rows[key] = v
+		var raw struct{ Rows json.RawMessage }
+		if err := json.Unmarshal([]byte(p[3]), &raw); err != nil {
+			t.Fatal(err)
+		}
+		nativeRows[key] = raw.Rows
 		if !slices.Contains(apis, p[0]) {
 			apis = append(apis, p[0])
 		}
 	}
 	if !slices.Contains(apis, "68.0") || len(rows) != 4*len(apis) {
 		t.Fatal("incomplete native TYPEOF matrix")
+	}
+	// RUN-FACTS lists the APIs of the run that kept getPopulatedFieldsAsMap
+	// order (What, WhatId, Id). The 62.0, 67.0 and 68.0 rows list keys in
+	// sorted order and are compared as maps only.
+	orderPreserving := c11OrderPreservingAPIs(t, filepath.Join(root, "RUN-FACTS.txt"))
+	if len(orderPreserving) == 0 || slices.Contains(orderPreserving, "62.0") || slices.Contains(orderPreserving, "67.0") || slices.Contains(orderPreserving, "68.0") {
+		t.Fatalf("unexpected order-preserving APIs %v", orderPreserving)
 	}
 	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
@@ -86,6 +99,10 @@ func TestC11CustomTypeofAPI68(t *testing.T) {
 							actual["exception"] = exc
 						}
 						if observed, ok := got["rows"].([]any); ok {
+							var payload struct{ Rows json.RawMessage }
+							if err := json.Unmarshal(raw, &payload); err != nil || len(observed) != 1 {
+								t.Fatal("expected one serialized TYPEOF row")
+							}
 							for _, item := range observed {
 								row := item.(map[string]any)
 								rowID, rowOK := row["Id"].(string)
@@ -94,6 +111,14 @@ func TestC11CustomTypeofAPI68(t *testing.T) {
 								projectedID, projectedOK := what["Id"].(string)
 								if !rowOK || !targetOK || !whatOK || !projectedOK || !originalValid18(rowID) || !originalValid18(targetID) || targetID != projectedID || rowID == targetID {
 									t.Fatal("invalid TYPEOF identity projection")
+								}
+								// Rule T2: the restricted reader's row keeps the native
+								// serialized order where the row preserves it.
+								if arm.label == "restricted" && slices.Contains(orderPreserving, api) {
+									redacted := strings.NewReplacer(rowID, "<ID:REDACTED>", targetID, "<ID:REDACTED>").Replace(string(payload.Rows))
+									if want := string(nativeRows[api+"/"+arm.label+"/"+method]); redacted != want {
+										t.Fatalf("serialized order: native=%s; Glade=%s", want, redacted)
+									}
 								}
 								row["Id"] = "<ID:REDACTED>"
 								row["WhatId"] = "<ID:REDACTED>"
@@ -109,4 +134,21 @@ func TestC11CustomTypeofAPI68(t *testing.T) {
 			}
 		})
 	}
+}
+
+// c11OrderPreservingAPIs reads the source API versions of the run whose
+// rows kept serialized key order.
+func c11OrderPreservingAPIs(t *testing.T, path string) []string {
+	t.Helper()
+	for _, line := range strings.Split(string(c12Read(t, path)), "\n") {
+		if list, ok := strings.CutPrefix(line, "Source API versions:"); ok {
+			var apis []string
+			for _, api := range strings.Split(list, ",") {
+				apis = append(apis, strings.TrimSpace(api))
+			}
+			return apis
+		}
+	}
+	t.Fatal("RUN-FACTS has no source API versions")
+	return nil
 }

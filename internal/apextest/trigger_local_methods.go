@@ -141,7 +141,7 @@ func compileTriggerLocalMethod(source string, trigger typesys.TriggerSymbol, dec
 		return vm.Method{}
 	}
 	r := diagnostic.Range{Start: diagnostic.Position(decl.node.Range.Start), End: diagnostic.Position(decl.node.Range.End)}
-	method, err := compileProjectMethod(trigger.Name, decl.name, returnType, nil, trigger.File, r, body, source, trigger.EffectiveAPIVersion, nil)
+	method, err := compileProjectMethod(trigger.Name, decl.name, returnType, nil, trigger.File, r, body, source, trigger.EffectiveAPIVersion)
 	if err != nil {
 		return vm.Method{}
 	}

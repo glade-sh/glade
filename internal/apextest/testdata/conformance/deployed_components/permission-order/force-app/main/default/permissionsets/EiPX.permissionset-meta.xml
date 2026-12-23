@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>EiPX</label>
+    <pageAccesses>
+        <apexPage>Nope</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Nope</name>
+    </customPermissions>
+</PermissionSet>

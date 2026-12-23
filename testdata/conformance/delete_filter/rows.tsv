@@ -1,0 +1,39 @@
+class	line	column	count	problem
+DfField	2	5	1	Invalid type: Database.DeleteFilter
+DfList	3	9	1	Invalid type: Database.DeleteFilter
+DfLocal	3	9	1	Invalid type: Database.DeleteFilter
+DfParam	2	43	1	Invalid type: Database.DeleteFilter
+DfReturn	2	34	1	Invalid type: Database.DeleteFilter
+DfTest	5	9	1	Invalid type: Database.DeleteFilter
+DfUse	3	20	1	Variable does not exist: Database.DeleteFilter
+DfUse	4	20	1	Variable does not exist: Database.DeleteFilter
+DfUse	5	20	1	Variable does not exist: Database.DeleteFilter
+DcCallback	3	20	1	Variable does not exist: Database.DmlAsyncCallback
+DcCallback	4	20	1	Invalid type: Database.DmlAsyncCallback
+DcCase	2	5	1	Invalid type: database.deletefilter
+DcCase	4	20	1	Variable does not exist: DATABASE.DELETEFILTER
+DcCase	5	20	1	Variable does not exist: database.deleteFilter
+DcCast	3	20	1	Invalid type: Database.DeleteFilter
+DcCast	4	21	1	Invalid type: Database.DeleteFilter
+DcCast	5	20	1	Invalid type: Database.DeleteFilter
+DcLit	3	20	1	Invalid type: Database.DeleteFilter
+DcLitBeside	2	5	1	Invalid type: Database.DeleteFilter
+DcLitBeside	4	20	1	Invalid type: Database.DeleteFilter
+DcLitList	3	20	1	Invalid type: Database.DeleteFilter
+DcSysField	2	5	1	Invalid type: System.Database.DeleteFilter
+DcSysLocal	3	9	1	Invalid type: System.Database.DeleteFilter
+DcSysUse	3	20	1	Variable does not exist: System.Database.DeleteFilter
+DcSysUse	4	20	1	Variable does not exist: System.Database.DeleteFilter
+DsListField	2	5	1	Invalid type: System.Database.DeleteFilter
+DsListLit	3	20	1	Invalid type: System.Database.DeleteFilter
+DsLitArg	4	29	1	Invalid type: Database.DeleteFilter
+DsLitArg	4	64	1	Invalid type: Database.DeleteFilter
+DsLitCall	3	20	1	Invalid type: Database.DeleteFilter
+DsLitCallAlone	3	20	1	Invalid type: Database.DeleteFilter
+DsNew	3	20	1	Invalid type: System.Database.DeleteFilter
+DsNew	4	21	1	Invalid type: System.Database.DeleteFilter
+DsNew	5	20	1	Invalid type: System.Database.DeleteFilter
+DsSysCallback	2	5	1	Invalid type: System.Database.DmlAsyncCallback
+DsSysCallback	4	20	1	Variable does not exist: System.Database.DmlAsyncCallback
+DsSysParam	2	41	1	Invalid type: System.Database.DeleteFilter
+DsSysParam	2	73	1	Invalid type: System.Database.DeleteFilter

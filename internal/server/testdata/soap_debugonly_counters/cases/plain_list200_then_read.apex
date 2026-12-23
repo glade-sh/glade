@@ -1,0 +1,1 @@
+List<Contact> r=new List<Contact>();for(Integer i=0;i<200;i++)r.add(new Contact(LastName='r'+i));insert r;for(Integer i=0;i<5;i++){insert new Contact(LastName='s'+i);}R2Work.note+='read='+Limits.getCpuTime()+' ';System.assert(false,'R2|'+R2Work.note);

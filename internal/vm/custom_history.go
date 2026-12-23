@@ -24,7 +24,14 @@ func (vm *VM) allowTestHistoryInsert() bool {
 func (vm *VM) generatedHistoryDMLBoundary(operation string, records []storage.Record) error {
 	for _, record := range records {
 		name, ok := storage.ResolveObjectName(*vm.Org, record.Object)
-		if !ok || !storage.IsGeneratedHistoryObject(vm.Org.Objects[name].Definition) {
+		if !ok {
+			continue
+		}
+		// NATIVE custom_feed_object/org.tsv a_dml 50.0 62.0 68.0.
+		if operation == "update" && storage.IsGeneratedFeedObject(vm.Org.Objects[name].Definition) {
+			return newExceptionError("System.TypeException", "DML operation UPDATE not allowed on "+name)
+		}
+		if !storage.IsGeneratedHistoryObject(vm.Org.Objects[name].Definition) {
 			continue
 		}
 		if operation != "insert" && operation != "update" && operation != "delete" {

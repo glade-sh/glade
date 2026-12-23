@@ -65,6 +65,17 @@ func semaClosedSourceTypeMiss(a *Analyzer, model *semaTypeMemberView, caller, re
 }
 
 func semaTypeReferenceKnownAtVersion(a *Analyzer, model *semaTypeMemberView, owner, reference, version string) bool {
+	return semaTypeKnownAtVersion(a, model, owner, reference, version, true)
+}
+
+// semaValueTypeKnownAtVersion is semaTypeReferenceKnownAtVersion for the type of
+// a value. A hidden platform type is unknown there: only a member of another
+// class has such a value, and the error is at its declaration.
+func semaValueTypeKnownAtVersion(a *Analyzer, model *semaTypeMemberView, owner, reference, version string) bool {
+	return semaTypeKnownAtVersion(a, model, owner, reference, version, false)
+}
+
+func semaTypeKnownAtVersion(a *Analyzer, model *semaTypeMemberView, owner, reference, version string, position bool) bool {
 	// R5G2-18 finds the standard object absent in anonymous Apex at 50.0.
 	if version == "50.0" && model != nil && model.anonymous && strings.EqualFold(reference, "ProductServiceCampaignItem") {
 		if members, known := model.lookupName(reference); !known || members.sobject {
@@ -97,6 +108,11 @@ func semaTypeReferenceKnownAtVersion(a *Analyzer, model *semaTypeMemberView, own
 				return false
 			}
 		}
+	}
+	// The visibility check reports a hidden platform type of a saved class. It
+	// does not run for a trigger: there the reference stays unknown.
+	if position && model != nil && !model.anonymous && hiddenPlatformType(version, reference, model) != "" && ownerIsSavedType(model, owner) {
+		return true
 	}
 	// Captured Commerce type visibility applies to signatures as well as bodies.
 	if _, observed := observedPlatformSourceTypeRejections[normalizeName(reference)]; observed &&
@@ -143,14 +159,13 @@ func semaTypeReferenceKnownAtVersion(a *Analyzer, model *semaTypeMemberView, own
 			return a.hasKnownAtVersion(systemType, version)
 		}
 	}
-	// Schema.<object> names the SObject type itself unless a project type
-	// named Schema shadows the namespace. Native:
-	// testdata/schema_relationship_gate/org.tsv:301,307,319,325.
+	// Schema.<object> names the SObject type itself, also beside a project
+	// class named Schema that has no nested type of that name. Native:
+	// testdata/schema_relationship_gate/org.tsv:301,307,319,325 and
+	// deployed_components classes-named-like-namespaces Oa23.
 	if len(reference) > len("Schema.") && strings.EqualFold(reference[:len("Schema.")], "Schema.") {
 		object := strings.TrimSpace(reference[len("Schema."):])
-		members, shadowed := model.lookupName(resolveNestedTypeReference(model, owner, "Schema"))
-		shadowed = shadowed && !members.platform && !members.dependency
-		if !shadowed && !strings.Contains(object, ".") && (semaSObjectExistsInModel(object, model) || storage.IsKnownStandardObject(object)) {
+		if !strings.Contains(object, ".") && (semaSObjectExistsInModel(object, model) || storage.IsKnownStandardObject(object)) {
 			return a.hasKnownAtVersion(object, version)
 		}
 	}
@@ -406,7 +421,7 @@ func semaQualifiedCallReceiverKnown(a *Analyzer, currentType, receiver string, s
 			return false
 		}
 	}
-	return semaTypeReferenceKnownAtVersion(a, model, currentType, receiver, version)
+	return semaValueTypeKnownAtVersion(a, model, currentType, receiver, version)
 }
 
 // Unresolved type receivers share one boundary in the IR and text call walks.
@@ -473,16 +488,32 @@ func semaKnownClassLiteralReceiver(a *Analyzer, currentType, receiver string, mo
 	typeName := strings.TrimSpace(receiver[:len(receiver)-len(".class")])
 	for _, ref := range extractTypeNames(resolveNestedTypeReference(model, currentType, typeName)) {
 		if !semaTypeReferenceKnownAtVersion(a, model, currentType, ref, "") {
-			return false
+			return semaClassLiteralOfUnknownNested(model, currentType, typeName)
 		}
 	}
 	return true
 }
 
+// semaClassLiteralOfUnknownNested reports a class literal of a nested type that
+// a class of the project does not have. The org accepts it, but not one of a
+// variable.
+//
+// NATIVE missing_static_members internal/apextest/testdata/conformance/deployed_components/deploy.tsv deploy 50.0, 62.0, 68.0
+func semaClassLiteralOfUnknownNested(model *semaTypeMemberView, currentType, typeName string) bool {
+	root, member, nested := strings.Cut(typeName, ".")
+	owner, known := model.lookupName(resolveNestedTypeName(model, currentType, root))
+	if !nested || !known || owner.platform || owner.dependency || owner.sobject || model.anonymous || !closedProjectType(model, owner) {
+		return false
+	}
+	member, _, _ = strings.Cut(member, ".")
+	_, variable := owner.fields[normalizeName(strings.TrimSpace(member))]
+	return !variable
+}
+
 // A type prefix does not close its nested inventory. Only shared type absence
 // or a positively resolved value/member prefix makes a missing receiver strict.
 func semaQualifiedReceiverHasIndexedTypePrefix(a *Analyzer, receiver, currentType string, model *semaTypeMemberView, version string) bool {
-	if !semaTypeReferenceKnownAtVersion(a, model, currentType, receiver, version) {
+	if !semaValueTypeKnownAtVersion(a, model, currentType, receiver, version) {
 		return true
 	}
 	parts := strings.Split(receiver, ".")
@@ -520,13 +551,13 @@ func semaQualifiedStaticReceiverPathKnown(model *semaTypeMemberView, currentType
 		if !ok || members.sobject {
 			continue
 		}
-		first, ok := semaResolveField(model, members.name, parts[end], make(map[string]bool))
+		first, ok := semaResolveFieldFor(model, members.name, parts[end], semaBehindType)
 		if !ok || !hasModifier(first.member.Modifiers, "static") {
 			continue
 		}
 		receiverType := first.member.Type
 		for i := end + 1; i < len(parts); i++ {
-			field, ok := semaResolveField(model, receiverType, parts[i], make(map[string]bool))
+			field, ok := semaResolveFieldFor(model, receiverType, parts[i], semaBehindValue)
 			if !ok {
 				return false
 			}

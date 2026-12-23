@@ -20,6 +20,8 @@ type semaDeclarationPositions struct {
 	lines      apexast.LineMap
 	names      map[semaDeclarationPositionKey]diagnostic.Range
 	fieldTypes map[int]diagnostic.Range
+	// fieldTypeStarts also covers generic, array and qualified field types.
+	fieldTypeStarts map[int]int
 }
 
 func (s *semaSources) declarationPositionsForType(typ typesys.TypeSymbol) (*semaDeclarationPositions, bool) {
@@ -36,6 +38,8 @@ func (s *semaSources) declarationPositionsForType(typ typesys.TypeSymbol) (*sema
 		lines:      apexast.NewLineMap(source),
 		names:      make(map[semaDeclarationPositionKey]diagnostic.Range),
 		fieldTypes: make(map[int]diagnostic.Range),
+
+		fieldTypeStarts: make(map[int]int),
 	}
 	positions.index(apexast.ParseSourceAST(typ.File, source).Nodes)
 	if s.declarationPositions == nil {
@@ -48,7 +52,7 @@ func (s *semaSources) declarationPositionsForType(typ typesys.TypeSymbol) (*sema
 func (p *semaDeclarationPositions) index(nodes []apexast.ASTNode) {
 	for _, node := range nodes {
 		switch node.Kind {
-		case "class_declaration", "interface_declaration", "enum_declaration", "method_declaration":
+		case "class_declaration", "interface_declaration", "enum_declaration", "method_declaration", "constructor_declaration":
 			for _, child := range node.Children {
 				if child.Kind == "identifier" && p.validToken(child.Range) {
 					key := semaDeclarationPositionKey{kind: node.Kind, offset: node.Range.Start.Offset}
@@ -58,6 +62,7 @@ func (p *semaDeclarationPositions) index(nodes []apexast.ASTNode) {
 			}
 		case "field_declaration", "constant_declaration":
 			p.indexFieldType(node.Children)
+			p.indexPropertyName(node)
 		}
 		p.index(node.Children)
 	}
@@ -67,16 +72,42 @@ func (p *semaDeclarationPositions) index(nodes []apexast.ASTNode) {
 // same declaration shares one type token.
 func (p *semaDeclarationPositions) indexFieldType(nodes []apexast.ASTNode) {
 	var typeRange diagnostic.Range
+	typeStart := -1
 	for _, node := range nodes {
 		switch node.Kind {
 		case "type_identifier":
 			if p.validToken(node.Range) {
 				typeRange = p.tokenRange(node.Range.Start.Offset, node.Range.End.Offset)
+				typeStart = node.Range.Start.Offset
 			}
 		case "variable_declarator":
 			offset := node.Range.Start.Offset
+			if typeStart >= 0 {
+				p.fieldTypeStarts[offset] = typeStart
+			}
 			if typeRange.End.Offset > 0 && typeRange.End.Offset <= offset {
 				p.fieldTypes[offset] = typeRange
+			}
+		case "modifiers", "line_comment", "block_comment", ",", ";":
+		default:
+			if typeStart < 0 && p.validToken(node.Range) {
+				typeStart = node.Range.Start.Offset
+			}
+		}
+	}
+}
+
+// A property symbol starts at its declaration, not at its declarator.
+func (p *semaDeclarationPositions) indexPropertyName(node apexast.ASTNode) {
+	for _, declarator := range node.Children {
+		if declarator.Kind != "variable_declarator" {
+			continue
+		}
+		for _, child := range declarator.Children {
+			if child.Kind == "identifier" && p.validToken(child.Range) {
+				key := semaDeclarationPositionKey{kind: "property", offset: node.Range.Start.Offset}
+				p.names[key] = p.tokenRange(child.Range.Start.Offset, child.Range.End.Offset)
+				return
 			}
 		}
 	}

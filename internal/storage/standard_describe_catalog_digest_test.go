@@ -59,7 +59,7 @@ func TestStandardDescribeCatalogV2DigestOracle(t *testing.T) {
 		childRowCount += len(describe.ChildRelationships)
 		recordTypeCount += len(describe.RecordTypeInfos)
 	}
-	if got := []int{len(typedBundle.Describes), fieldCount, childRowCount, recordTypeCount}; !reflect.DeepEqual(got, []int{5330, 82953, 43649, 771}) {
+	if got := []int{len(typedBundle.Describes), fieldCount, childRowCount, recordTypeCount}; !reflect.DeepEqual(got, []int{5330, 82955, 43653, 771}) {
 		t.Fatalf("raw counts objects/fields/childRows/recordTypes = %v", got)
 	}
 
@@ -239,9 +239,11 @@ func TestStandardDescribeCatalogV2DigestOracle(t *testing.T) {
 	// Projected fields also retain catalog-origin provenance so configuration
 	// exclusions preserve explicit and native validation rules. The raw, rich,
 	// and reverse catalogs are unchanged by this projection-only addition.
+	// standard_catalog_additions/org.tsv adds TimeSheetEntry.Category and
+	// ReferenceRecordId with their child rows to the raw and projected catalogs.
 	wantDigests := map[string]string{
-		"RAW-BROAD-v1":       "b6c7b9de2ee8f1a5180893d80630accd80d9af2f819bdca838a2bd9dcf86db18",
-		"PROJECTED-BROAD-v1": "3d4611102621d9c69c4c6a702315ba8b1ee3e9f246d9ce34d228bdec6c4b5265",
+		"RAW-BROAD-v1":       "d0a5991b4b683f30a6160f2396be1e3656d694bc409db73fc514a4d6b4c8d9c6",
+		"PROJECTED-BROAD-v1": "b4579ecfb995cce04ba4a3522d87d04a36ee1dffeee7077029722075266455e8",
 		"RICH-v1":            "92239c48aed07e0db93739fb128fa64e8ac26d3b22228e79b9cc5fc3d826130f",
 		"REVERSE-v1":         "f3384ddb6255bfc28fd23f827a083e3ddcdc0460e1854b1a48a3ef269c63eeaa",
 	}
@@ -541,7 +543,7 @@ func TestStandardDescribeCatalogStandardPicklistValues(t *testing.T) {
 		}
 		allowed[value] = true
 	}
-	if len(allowed) != 59040 || len(values) != len(allowed) {
+	if len(allowed) != 59052 || len(values) != len(allowed) {
 		t.Fatalf("allowlist count = %d/%d", len(values), len(allowed))
 	}
 	if !allowed["Pickup"] {

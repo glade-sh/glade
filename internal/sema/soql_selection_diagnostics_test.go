@@ -12,7 +12,7 @@ func TestSOQLSelectionCompileSyntaxUsesAssignmentTarget(t *testing.T) {
 	checker := newQuerySemanticsChecker(typesys.Index{})
 	for _, target := range []string{"r", "result"} {
 		source := strings.Repeat("\n", 5) + "Object " + target + "=[SELECT Id FROM Account WHERE Id IN (SELECT AccountId FROM Contact ORDER BY LastName)].size();"
-		diagnostics := checker.checkFile("SOQLSelectionProbe.cls", source)
+		diagnostics := checker.checkFile("", source)
 		if len(diagnostics) != 1 || diagnostics[0].Message != "Unexpected token '"+target+"'." {
 			t.Fatalf("target %s diagnostics = %#v", target, diagnostics)
 		}

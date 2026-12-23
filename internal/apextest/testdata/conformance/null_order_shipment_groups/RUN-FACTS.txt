@@ -1,0 +1,8 @@
+captures: l2-ship-rS (2026-12-22T00:03:41Z, 67.0; 2026-12-22T00:06:03Z, 67.0 and 68.0), equal
+apis: 67.0 and 68.0
+routes: istest (class deployed once per API version, class ApiVersion as listed)
+hub: campaign Dev Hub (scratch org, Developer edition, 1 day, deleted after the run)
+script: capture-v7, rename mode
+org state: four public groups deployed with the classes. A test sees them, so the probe
+finds existing Group parents. An org without groups goes on to User parents instead.
+outcome: the assertion message of the test method.

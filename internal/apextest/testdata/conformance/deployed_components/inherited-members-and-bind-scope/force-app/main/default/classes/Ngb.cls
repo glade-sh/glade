@@ -1,0 +1,1 @@
+public class Ngb implements Iterable<Id> { public Iterator<Id> iterator() { return null; } }

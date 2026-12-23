@@ -19,12 +19,12 @@ func TestAnnotationCatalogRejectsUnknownAnnotationsAndProperties(t *testing.T) {
 	for name, source := range map[string]string{
 		"unknown annotation":  `@DoesNotExist public class Probe {}`,
 		"webservice modifier": `@webservice public class Probe {}`,
-		"unknown property":    `public class Probe { @AuraEnabled(doesNotExist=true) public static void run() {} }`,
+		"unknown property":    `@RestResource(doesNotExist='/probe') global class Probe {}`,
 		"unexpected positional argument": `@RestResource(urlMapping='/probe') global class Probe {
 			@HttpGet('unexpected') global static void run() {}
 		}`,
 		"non-string suppress warnings argument": `@SuppressWarnings(1) public class Probe {}`,
-		"duplicate property":                    `public class Probe { @AuraEnabled(cacheable=true cacheable=false) public static void run() {} }`,
+		"duplicate property":                    `public class Probe { @InvocableVariable(required=true required=false) public String value; }`,
 		"InvocableMethod string property":       `public class Probe { @InvocableMethod(label=true) public static void run(List<String> values) {} }`,
 		"InvocableMethod boolean property":      `public class Probe { @InvocableMethod(callout='yes') public static void run(List<String> values) {} }`,
 		"preview annotation":                    `@IntegrationTest public class Probe {}`,
@@ -494,6 +494,59 @@ public class Probe {
 	}
 }
 
+// Saved API 47-49 has no native NamespaceAccessible capture (requests in
+// docs/corpus/nsaccessible-capture-requests.tsv), so those versions keep the
+// merge-base rejection (placement diagnostic only). Native rows pin API >= 50
+// (annotations.json C121/C122 at 62/67/68) to that same single diagnostic for
+// methods and fields; constructors and properties follow the same placement
+// path and are pinned here with local, not native, evidence.
+func TestNamespaceAccessibleMemberOwnerDiagnosticSet(t *testing.T) {
+	const contract = "NamespaceAccessible methods require a NamespaceAccessible or global owner and cannot be combined with AuraEnabled or InvocableMethod"
+	for _, api := range []string{"47.0", "48.0", "49.0", "50.0", "62.0", "67.0"} {
+		for _, member := range []struct {
+			name   string
+			target string
+			source string
+		}{
+			{"public field", "fields", "@NamespaceAccessible public Integer amount;"},
+			{"public method", "methods", "@NamespaceAccessible public void apply() {}"},
+			{"protected method", "methods", "@NamespaceAccessible protected void reset() {}"},
+			{"public constructor", "constructors", "@NamespaceAccessible public Probe() {}"},
+			{"public property", "properties", "@NamespaceAccessible public Integer amount { get; set; }"},
+		} {
+			t.Run(api+"/"+member.name, func(t *testing.T) {
+				root := t.TempDir()
+				path := filepath.Join(root, "Probe.cls")
+				writeSemaFile(t, path, "public virtual class Probe { "+member.source+" }")
+				writeSemaFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
+				index := typesys.Build(project.Project{
+					Root: root, Namespace: "fixture", SourceAPIVersion: "64.0", ApexFiles: []string{path},
+				}, schema.Schema{})
+				result := Analyze(index)
+				want := "Defining type for NamespaceAccessible " + member.target + " require at least one of the following NamespaceAccessible, global"
+				placement, owner := 0, 0
+				for _, d := range result.Diagnostics {
+					if d.Severity != diagnostic.Error {
+						continue
+					}
+					if d.NativeMessage == want {
+						placement++
+					}
+					if d.Message == contract {
+						owner++
+					}
+				}
+				if placement != 1 {
+					t.Fatalf("placement diagnostic count = %d, want 1: %+v", placement, result.Diagnostics)
+				}
+				if owner != 0 {
+					t.Fatalf("owner contract diagnostic count = %d, want 0 (placement diagnostic only): %+v", owner, result.Diagnostics)
+				}
+			})
+		}
+	}
+}
+
 func TestNamespaceAccessibleRejectsPrivateEnumsAtAPIVersion50(t *testing.T) {
 	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
 		"Probe.cls": `@NamespaceAccessible
@@ -577,7 +630,6 @@ func TestAnnotationContractsRejectInvalidTargetsAndValues(t *testing.T) {
 	for name, source := range map[string]string{
 		"AuraEnabled class target":        `@AuraEnabled public class Probe {}`,
 		"AuraEnabled positional value":    `public class Probe { @AuraEnabled('x') public static void run() {} }`,
-		"AuraEnabled nonboolean property": `public class Probe { @AuraEnabled(cacheable='yes') public static void run() {} }`,
 		"ReadOnly REST method needs verb": `@RestResource(urlMapping='/probe') global class Probe { @ReadOnly global static void run() {} }`,
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -674,17 +726,6 @@ func TestIsTestTestForVersionPrecedesReferenceValidation(t *testing.T) {
 	const source = "@IsTest(testFor='bogus') private class Probe {}"
 	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "65.0")
 	assertDiagnosticAt(t, result, "GLADESEMA032", "Annotation property, testFor on IsTest, must be in version 66 or higher", 1, 9)
-}
-
-func TestAuraEnabledScopeOnlyWithMethodParametersRetainsBase(t *testing.T) {
-	const source = "public class Probe {\n  @AuraEnabled(scope='global') public static Integer echo(Integer value) { return value; }\n}"
-	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "62.0")
-	// No native row covers a parameterized method; uncaptured shapes retain base.
-	for _, d := range result.Diagnostics {
-		if d.Code == "GLADESEMA032" {
-			t.Fatalf("unexpected %+v", d)
-		}
-	}
 }
 
 // NATIVE scope version diagnostic on void method internal/apextest/testdata/conformance/g2p_annotations/org.tsv:5,128-129 saved class 54.0

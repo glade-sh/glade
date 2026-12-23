@@ -1,0 +1,33 @@
+Salesforce native run
+
+Source API versions: 62.0, 67.0, 68.0
+Route: saved @IsTest methods, default list insert, without sharing
+The supplied Salesforce results contain no capture timestamp.
+
+Each probe inserts operating hours and a territory with IsActive unset.
+Each member omits ServiceResourceId. Each probe joins every variant as
+label:index=DmlType/fields and asserts one expected string. A pass confirms
+that string.
+
+MemberTypePrecedenceValues writes TerritoryType 'Unknown' with latitude 95
+and longitude 200, with latitude -95, with latitude 95 and OperatingHoursId
+set to a User id, with latitude 95 and an end date before the start, with
+OperatingHoursId set to a User id and an end date before the start, and with
+GeocodeAccuracy 'Bogus' and latitude 95. It also writes TerritoryType
+'Primary' (a label, not a code) with latitude 95. Every variant reports
+INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST on TerritoryType.
+
+MemberTypeLookupPair sets TravelModeId to a User id together with
+TerritoryType 'Unknown' and OperatingHoursId set to a User id, then with
+TerritoryType 'Unknown' and latitude 95, then with OperatingHoursId alone.
+The first two report INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST on
+TerritoryType. The third reports FIELD_INTEGRITY_EXCEPTION on
+OperatingHoursId.
+
+The org also held the API 68 before-save flow SetMemberTerritory and a
+62.0 relay class for a third probe, MemberTypePrecedenceRoutes. That probe
+did not compile here (the relay class could not see the private test
+class). Its recapture with an interface callback is in
+saved_territory_member_type_routes.
+
+No Apex trigger is deployed.

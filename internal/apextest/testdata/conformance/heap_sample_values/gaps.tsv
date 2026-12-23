@@ -1,0 +1,41 @@
+capture	class	method	apis	glade	reason
+1	T6Qa	b10	50,62,66,67,68	340,340,340,345,345	the block of a finally clause; not modelled
+1	T6Qd	e3	50,62,66,67,68	210,210,210,215,215	getHeapSize() read inside an expression or a map literal; not modelled
+1	T6Rb	r6	50,62,66,67,68	266,266,266,271,271	the size of a child query on a query row; not modelled
+1	T6Rb	r7	50,62,66,67,68	298,298,298,303,303	the size of a child query on a query row; not modelled
+1	T6Rb	r15	50,62,66,67,68	268,268,268,273,273	an Id read from a query row into a String is counted again; not modelled
+1	T6Rc	d8	50,62,66,67,68	386,386,386,391,391	the size of a describe result; not modelled
+1	T6Rc	d11	50,62,66,67,68	1216,1216,1216,1221,1221	the field map of an object depends on the fields of the org; not modelled
+1	T6Rc	d15	50,62,66,67,68	291,291,291,296,296	the size of a describe result; not modelled
+1	T6Rc	d19	50,62,66,67,68	414,414,414,419,419	the size of a describe result; not modelled
+1	T6Rc	g2	50,62,66,67,68	1216,1216,1216,1221,1221	the field map of an object depends on the fields of the org; not modelled
+1	T6Sa	c8	50,62,66,67,68	391,391,391,396,396	a relationship field on a PermissionSet row; not modelled
+1	T6Sc	c10	50,62,66,67,68	308,308,308,313,313	the size of a describe result; not modelled
+1	T6Sc	c12	50,62,66,67,68	308,308,308,313,313	the size of a describe result; not modelled
+1	T6Sc	c13	50,62,66,67,68	311,311,311,316,316	the size of a describe result; not modelled
+1	T6Td	c8	50,62,66,67,68	288,288,288,293,293	getHeapSize() read inside an expression or a map literal; not modelled
+1	T6Td	c9	50,62,66,67,68	300,300,300,305,305	getHeapSize() read inside an expression or a map literal; not modelled
+1	T6Td	c22	50,62,66,67,68	532,532,532,537,537	the block of System.runAs; not modelled
+1	T6Td	c24	50,62,66,67,68	319,319,319,324,324	the query result held by a for loop; not modelled
+1	T6Td	c25	50,62,66,67,68	359,359,359,364,364	the query result held by a for loop; not modelled
+1	T6Td	c26	50,62,66,67,68	363,363,363,368,368	the query result held by a for loop; not modelled
+1	T6Td	c30	50,62,66,67,68	299,299,299,304,304	the block of a finally clause; not modelled
+1	T6Va	k19	50,62,66,67,68	430,430,430,435,435	an Id read from a query row into a String is counted again; not modelled
+1	T6Va	k21	50,62,66,67,68	448,448,448,453,453	an Id read from a query row into a String is counted again; not modelled
+1	T6Va	k22	50,62,66,67,68	383,383,383,388,388	an Id read from a query row into a String is counted again; not modelled
+2	T6Ya	y3	50,62,66,67,68	1158,1158,1158,1163,1163	one literal text used at two places is shared natively; not modelled
+2	T6Ya	y6	50,62,66,67,68	1118,1118,1118,1123,1123	one literal text used at two places is shared natively; not modelled
+2	T6Ya	y10	50,62,66,67,68	1136,1136,1136,1141,1141	a List built from a keySet; not modelled
+2	T6Ya	y11	50,62,66,67,68	1130,1130,1130,1135,1135	one literal text used at two places is shared natively; not modelled
+2	T6Ya	y17	50,62,66,67,68	1231,1231,1231,1236,1236	an Id used as a map key; not modelled
+2	T6Ya	y18	50,62,66,67,68	1148,1148,1148,1153,1153	an Integer value shared by a cloned map; not modelled
+2	T6Ya	y19	50,62,66,67,68	1148,1148,1148,1153,1153	an Integer value shared by a cloned map; not modelled
+5	T6Hf	d4	50,62,66,67,68	205,205,205,220,220	a finished block's local in a called method that does not read the heap itself; not modelled
+5	T6Hf	d10	50,62,66,67,68	265,265,265,280,280	a finished block's local in a called method that does not read the heap itself; not modelled
+6	T6Qc	k0	50,62,66,67,68	585,585,585,590,590	the size of a cursor or query locator iterator; not modelled
+6	T6Qc	k1	50,62,66,67,68	709,709,709,714,714	the size of a cursor or query locator iterator; not modelled
+6	T6Qc	k2	50,62,66,67,68	833,833,833,838,838	the size of a cursor or query locator iterator; not modelled
+6	T6Qc	k3	50,62,66,67,68	825,825,825,830,830	the size of a cursor or query locator iterator; not modelled
+6	T6Qc	k4	50,62,66,67,68	507,507,507,512,512	the size of a cursor or query locator iterator; not modelled
+6	T6Qm	it1	50,62,66,67,68	433,433,433,438,438	the size of a cursor or query locator iterator; not modelled
+6	T6Qm	it2	50,62,66,67,68	549,549,549,554,554	the size of a cursor or query locator iterator; not modelled

@@ -1,1 +1,20 @@
+Native recapture 2026-12-02 UTC
+Edition: Enterprise disposable scratch org
+Probe: isolated.apex on license-profile.json before and after enabling Commerce.
+Transport: Metadata SOAP deploy and Apex SOAP execution. Probes were pinned to each listed API; scratch configuration changes used the setup API.
+New rows by API: 50.0=6, 51.0=6, 52.0=6, 53.0=6, 54.0=6, 55.0=6, 56.0=6, 57.0=6, 58.0=6, 59.0=6, 60.0=6, 61.0=6, 63.0=6, 64.0=6, 65.0=6, 66.0=6, 68.0=6.
+At the end of the December 2 run, industry, commerce, combined, isolated-contacts, isolated-name and isolated-industries still needed 663 observations (39 cases at each of 17 APIs) across their scratch configurations.
+Created from license-profile.json, ran isolated-license, enabled Commerce.settings, then ran isolated-commerce. All new rows use the anonymous route.
+Cleanup: the creating Dev Hub reported ScratchOrgInfo.Status = Deleted.
+HUB LIMIT (2026-12-04 UTC, rechecked after the post-creation Communities capture): all eight configured Dev Hubs returned LIMIT_EXCEEDED on fresh scratch creation. No rows were added during that signup attempt.
+
+2026-12-04 UTC: Created the Enterprise combined configuration from TestStandardIndustriesSchemaNativeRoutes. At each of the 17 missing APIs, Apex SOAP executed probe.apex anonymously, through a version-pinned saved class, and inside SchemaNativeTest.observe before its original assertions. All three routes emitted six field observations (306 rows). At 50.0 through 54.0 the test then raised System.NullPointerException: Attempt to de-reference a null object on the absent ProductSellingModelId. The original test assertions passed at the other recaptured APIs. The creating Dev Hub verified ScratchOrgInfo.Status = Deleted.
+Status: OPEN. Industry, commerce, isolated-contacts, isolated-name and isolated-industries still need 357 observations (21 per requested API). These controls have different scratch configurations from the combined Enterprise org.
+Original 2026-11-03 run facts identify the industry profile as Enterprise with PublicSectorAccess, matching isolated-industries. The commerce profile is Enterprise with OrderManagement, B2BCommerce and Communities, with Order Management and Communities settings enabled. The remaining isolated Enterprise definitions are in TestStandardIndustriesSchemaIsolatedRoutes. Four additional Enterprise configurations cover the five open profiles.
+
+2026-12-07 UTC: A fresh Enterprise org was created with PublicSectorAccess for the industry and isolated-industries profiles. The capture adapter passed the redacted access-token value from Salesforce CLI org display to Apex SOAP. Salesforce rejected the session before executing any probe. No rows were added. The creating Dev Hub verified ScratchOrgInfo.Status = Deleted.
+
+2026-12-08 UTC: A fresh Enterprise org was created with PublicSectorAccess. The capture process had loaded Dev Hub aliases before signup, and its cached alias state could not resolve the new scratch connection. No probes ran. The creating Dev Hub verified ScratchOrgInfo.Status = Deleted. The 357 Enterprise observations remain open.
+
+Rolling-line capture notes
 Captured 2026-12-06 UTC. Enterprise scratch org with PublicSectorAccess, OrderManagement, B2BCommerce, Communities, and ContactsToMultipleAccounts. Enabled Order Management, networks, commerce, and middle names. Ran the six field describe cases in probe.apex anonymously, through saved Apex, and through a saved Apex test. Saved Apex classes and anonymous Tooling endpoints used the row API. Combined profile additions cover APIs 55.0–61.0, 63.0–66.0, and 68.0. At APIs 50.0–54.0 all three routes reported PricebookEntry.ProductSellingModelId absent. The other provisioning profiles require distinct org definitions.

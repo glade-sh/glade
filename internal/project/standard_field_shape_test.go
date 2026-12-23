@@ -124,3 +124,53 @@ func TestDeveloperOrdersShape(t *testing.T) {
 		})
 	}
 }
+
+func TestOrderSettingShape(t *testing.T) {
+	for _, tc := range []struct {
+		name, primary, secondary, deployed string
+		disabled, enabled, capitalized     bool
+		ignored                            bool
+	}{
+		{name: "omitted"},
+		{name: "explicitly disabled", primary: "false", disabled: true},
+		{name: "explicitly enabled", primary: "true", enabled: true},
+		// standard_enhanced_commerce_orders/definitions/capitalized-settings.json.
+		{name: "capitalized block enabled", primary: "true", enabled: true, capitalized: true},
+		{name: "capitalized block disabled", primary: "false", disabled: true, capitalized: true},
+		{name: "disabled in just one definition", secondary: "false"},
+		{name: "conflicting scratch definitions", primary: "false", secondary: "true", enabled: true},
+		{name: "deployed setting disables orders", primary: "true", deployed: "false", disabled: true},
+		{name: "deployed setting enables orders", primary: "false", deployed: "true", enabled: true},
+		{name: "ignored setting does not enable orders", deployed: "true", ignored: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+			definition := func(value string) string {
+				if value == "" {
+					return `{"edition":"Developer"}`
+				}
+				block := "orderSettings"
+				if tc.capitalized {
+					block = "OrderSettings"
+				}
+				return `{"edition":"Developer","settings":{"` + block + `":{"enableOrders":` + value + `}}}`
+			}
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), definition(tc.primary))
+			if tc.secondary != "" {
+				writeFile(t, filepath.Join(root, "cumulusci.yml"), "config_file: config/second.json\n")
+				writeFile(t, filepath.Join(root, "config/second.json"), definition(tc.secondary))
+			}
+			if tc.deployed != "" {
+				writeSourceSetting(t, root, "Order", "<enableOrders>"+tc.deployed+"</enableOrders>")
+			}
+			if tc.ignored {
+				writeFile(t, filepath.Join(root, ".forceignore"), "**/Order.settings-meta.xml\n")
+			}
+			features := StandardFieldPolicyFeatures(Project{Root: root})
+			if slices.Contains(features, "__glade_orders_disabled") != tc.disabled || slices.Contains(features, "OrdersEnabled") != tc.enabled {
+				t.Fatalf("effective order settings %v", features)
+			}
+		})
+	}
+}

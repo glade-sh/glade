@@ -1,0 +1,48 @@
+class	line	column	count	problem
+FlArrA	3	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlArrB	3	9	1	Invalid type: NoSuchTypeZork
+FlArrB	4	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlCastA	3	20	1	Invalid type: Flow.Interview.NoSuchFlow
+FlCastB	3	9	1	Invalid type: NoSuchTypeZork
+FlCastB	4	20	1	Invalid type: Flow.Interview.NoSuchFlow
+FlInstA	3	31	1	Invalid type: Flow.Interview.NoSuchFlow
+FlInstB	3	9	1	Invalid type: NoSuchTypeZork
+FlInstB	4	31	1	Invalid type: Flow.Interview.NoSuchFlow
+FlListA	3	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlListB	3	9	1	Invalid type: NoSuchTypeZork
+FlListB	4	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlListCallA	0	0	1	Expression cannot be assigned
+FlListCallA	3	20	2	Unexpected token 'List'.
+FlListCallA	3	51	1	Unexpected token '.'.
+FlListCallB	0	0	1	Expression cannot be assigned
+FlListCallB	3	9	1	Invalid type: NoSuchTypeZork
+FlListCallB	4	20	2	Unexpected token 'List'.
+FlListCallB	4	51	1	Unexpected token '.'.
+FlListDeclA	3	9	1	Invalid type: Flow.Interview.NoSuchFlow
+FlListDeclB	3	9	1	Invalid type: NoSuchTypeZork
+FlListDeclB	4	9	1	Invalid type: Flow.Interview.NoSuchFlow
+FlListNewA	3	20	1	Invalid type: Flow.Interview.NoSuchFlow
+FlListNewB	3	9	1	Invalid type: NoSuchTypeZork
+FlListNewB	4	20	1	Invalid type: Flow.Interview.NoSuchFlow
+FlLitB	3	9	1	Invalid type: NoSuchTypeZork
+FlMapA	3	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlMapB	3	9	1	Invalid type: NoSuchTypeZork
+FlMapB	4	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlMapNestA	3	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlMapNestB	3	9	1	Invalid type: NoSuchTypeZork
+FlMapNestB	4	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlSetA	3	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlSetB	3	9	1	Invalid type: NoSuchTypeZork
+FlSetB	4	18	1	Invalid type: Flow.Interview.NoSuchFlow
+FlStaticA	3	20	1	Variable does not exist: Flow.Interview.NoSuchFlow
+FlStaticB	3	9	1	Invalid type: NoSuchTypeZork
+FlStaticB	4	20	1	Variable does not exist: Flow.Interview.NoSuchFlow
+FlSubPlainA	3	20	1	SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account\n                           ^\nERROR at Row:1:Column:28\nDidn't understand relationship 'NoSuchKids' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+FlSubPlainB	3	9	1	Invalid type: NoSuchTypeZork
+FlSubPlainB	4	20	1	SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account\n                           ^\nERROR at Row:1:Column:28\nDidn't understand relationship 'NoSuchKids' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+FlTernSubA	3	49	1	SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account\n                           ^\nERROR at Row:1:Column:28\nDidn't understand relationship 'NoSuchKids' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+FlTernSubB	3	9	1	Invalid type: NoSuchTypeZork
+FlTernSubB	4	49	1	SELECT Id, (SELECT Id FROM NoSuchKids) FROM Account\n                           ^\nERROR at Row:1:Column:28\nDidn't understand relationship 'NoSuchKids' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+FlTernSubFldA	3	49	1	SELECT Id, (SELECT NoSuchField FROM Contacts) FROM\n                   ^\nERROR at Row:1:Column:20\nNo such column 'NoSuchField' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+FlTernSubFldB	3	9	1	Invalid type: NoSuchTypeZork
+FlTernSubFldB	4	49	1	SELECT Id, (SELECT NoSuchField FROM Contacts) FROM\n                   ^\nERROR at Row:1:Column:20\nNo such column 'NoSuchField' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

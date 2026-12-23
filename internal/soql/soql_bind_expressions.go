@@ -170,16 +170,20 @@ func BindExpressions(query string) ([]BindExpression, error) {
 	if err != nil {
 		return nil, err
 	}
+	return bindExpressionsOf(tokens, func(first byte) bool { return first == '(' || soqlBindIdentifierStart(first) }), nil
+}
+
+func bindExpressionsOf(tokens []token, starts func(first byte) bool) []BindExpression {
 	var out []BindExpression
 	for _, tok := range tokens {
 		if !strings.HasPrefix(tok.text, ":") || len(tok.text) < 2 {
 			continue
 		}
 		text := strings.TrimSpace(tok.text[1:])
-		if text == "" || text[0] != '(' && !soqlBindIdentifierStart(text[0]) {
+		if text == "" || !starts(text[0]) {
 			continue
 		}
 		out = append(out, BindExpression{Text: text, Offset: tok.offset})
 	}
-	return out, nil
+	return out
 }

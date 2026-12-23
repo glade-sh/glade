@@ -1,0 +1,41 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+GpPlainTwo	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpPlainTwo	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpPlainTwo	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId|OwnerId	67.0	n/a	n/a
+GpPlainTwo	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId|OwnerId	68.0	n/a	n/a
+GpPlainOne	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpPlainOne	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpPlainOne	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId|OwnerId	67.0	n/a	n/a
+GpPlainOne	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId|OwnerId	68.0	n/a	n/a
+GpSystemTwo	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpSystemTwo	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpSystemTwo	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+GpSystemTwo	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+GpNoDefaultsTwo	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpNoDefaultsTwo	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpNoDefaultsTwo	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+GpNoDefaultsTwo	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+GpTypedTwo	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpTypedTwo	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpTypedTwo	67.0	istest	true	Passed	probe=Pass	67.0	n/a	n/a
+GpTypedTwo	68.0	istest	true	Passed	probe=Pass	68.0	n/a	n/a
+GpNonTestHelper	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpNonTestHelper	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpNonTestHelper	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId	67.0	n/a	n/a
+GpNonTestHelper	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId	68.0	n/a	n/a
+GpWithSharing	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpWithSharing	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpWithSharing	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId	67.0	n/a	n/a
+GpWithSharing	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId	68.0	n/a	n/a
+GpRunAsSelf	62.0	istest	true	Passed	probe=Pass	62.0	n/a	n/a
+GpRunAsSelf	66.0	istest	true	Passed	probe=Pass	66.0	n/a	n/a
+GpRunAsSelf	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId|OwnerId	67.0	n/a	n/a
+GpRunAsSelf	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: Expected: ok, Actual: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Group, check errors on Exception or Result!  fieldNames: OwnerId|OwnerId	68.0	n/a	n/a
+GpLoadedDefaults	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS|DoesIncludeBosses=false,DoesSendEmailToMembers=false,OwnerId=005REDACTED,Type=Regular	62.0	n/a	n/a
+GpLoadedDefaults	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS|DoesIncludeBosses=false,DoesSendEmailToMembers=false,OwnerId=005REDACTED,Type=Regular	66.0	n/a	n/a
+GpLoadedDefaults	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS|DoesIncludeBosses=false,DoesSendEmailToMembers=false,OwnerId=005REDACTED,Type=Regular	67.0	n/a	n/a
+GpLoadedDefaults	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: OBS|DoesIncludeBosses=false,DoesSendEmailToMembers=false,OwnerId=005REDACTED,Type=Regular	68.0	n/a	n/a
+GpAnon	62.0	anonymous	True	True	OBS ok	n/a	n/a	tainted:unchecked-dml:2
+GpAnon	66.0	anonymous	True	True	OBS ok	n/a	n/a	tainted:unchecked-dml:2
+GpAnon	67.0	anonymous	True	True	OBS ok	n/a	n/a	tainted:unchecked-dml:2
+GpAnon	68.0	anonymous	True	True	OBS ok	n/a	n/a	tainted:unchecked-dml:2

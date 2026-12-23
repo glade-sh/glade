@@ -1,0 +1,8 @@
+capture: l2-session (2026-12-21T23:43:45Z)
+apis: 50.0 through 68.0
+routes: istest (class deployed once per API version, class ApiVersion as listed)
+hub: campaign Dev Hub (scratch org, Developer edition, 1 day, deleted after the run)
+script: capture-v7, rename mode
+outcome: the assertion message of the test method.
+Flags are accessible, createable, updateable, deletable of SesAlpha__c for a user of
+Minimum Access - Salesforce after the assignment the method names.

@@ -143,70 +143,41 @@ func TestVersionedPermissionQueryReplacesInferredField(t *testing.T) {
 	}
 }
 
-// NATIVE saved_user_field_soql_dynamic/org.tsv:2-5 and
-// saved_user_field_soql_static/org.tsv:2-5 cover the prospecting checkbox.
-// A saved describe alone does not authorize adding a query column.
-func TestSavedUserQueryRequiresQueryEvidence(t *testing.T) {
+// A query on User, or on a path to it, gets the columns that a saved test
+// describes in its source version and no others. The retirement checkbox left
+// the describe at 58.0.
+//
+// NATIVE described_user_field_queries internal/apextest/testdata/conformance/described_user_field_queries/org.tsv:2-20 istest 50.0-68.0
+func TestSavedUserQueryColumnsFollowDescribe(t *testing.T) {
 	org := storage.NewOrgState()
 	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
 	storage.EnsureDeterministicPlatformData(&org)
-	machine := savedPermissionTestMachine(t, "67.0")
-	machine.currentMethod.ClassName = machine.currentClass
-	machine.SetOrg(&org)
-	machine.dynamicSOQLBindRoute = "Database.query"
-	for _, name := range []string{"UserPermissionsJigsawProspectingUser", "JigsawImportLimitOverride", "UserPermissionsSiteforceContributorUser"} {
-		if _, ok := storage.SavedDeveloperFieldDetail("User", name, "67.0"); !ok {
-			t.Fatalf("missing describe control %s", name)
-		}
-		for _, from := range []string{"User", "Opportunity"} {
-			projection := name
-			if from == "Opportunity" {
-				projection = "CreatedBy." + name
+	for _, api := range []string{"57.0", "67.0"} {
+		machine := savedPermissionTestMachine(t, api)
+		machine.currentMethod.ClassName = machine.currentClass
+		machine.SetOrg(&org)
+		for name, want := range map[string]bool{
+			"UserPermissionsJigsawProspectingUser":     true,
+			"JigsawImportLimitOverride":                true,
+			"UserPermissionsSiteforceContributorUser":  true,
+			"UserPreferencesHideLegacyRetirementModal": api == "57.0",
+			"UserPermissionsNoSuchThing":               false,
+			"Name":                                     false,
+		} {
+			for _, text := range []string{
+				"SELECT Id, " + name + " FROM User LIMIT 1",
+				"SELECT Id FROM User WHERE " + name + " = null",
+				"SELECT Id, CreatedBy." + name + " FROM Opportunity LIMIT 1",
+				"SELECT Id, (SELECT Id, CreatedBy." + name + " FROM Contacts) FROM Account LIMIT 1",
+			} {
+				query, err := machine.parseSOQLAt(text)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := machine.orgWithDescribedUserFields(&org, &query) != &org; got != want {
+					t.Errorf("%s %s: added a column = %v, want %v", api, text, got, want)
+				}
 			}
-			q, err := machine.parseSOQLAt("SELECT " + projection + " FROM " + from + " LIMIT 1")
-			if err != nil {
-				t.Fatal(err)
-			}
-			got, err := machine.orgWithSavedInventoryQueryFields(&org, &q, false)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want := name == "UserPermissionsJigsawProspectingUser"
-			if (got != &org) != want {
-				t.Errorf("projection %s added a column = %v, want %v", projection, got != &org, want)
-			}
-		}
-	}
-}
-
-// Only the plain projection has a native capture; child-query, security-mode
-// and access-level variants of the same column are explicitly unsupported.
-func TestSavedUserQueryRejectsUncapturedVariants(t *testing.T) {
-	org := storage.NewOrgState()
-	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
-	storage.EnsureDeterministicPlatformData(&org)
-	machine := savedPermissionTestMachine(t, "67.0")
-	machine.currentMethod.ClassName = machine.currentClass
-	machine.SetOrg(&org)
-	machine.dynamicSOQLBindRoute = "Database.query"
-	const col = "UserPermissionsJigsawProspectingUser"
-	for _, tc := range []struct {
-		name, text string
-		access     bool
-	}{
-		{"child query", "SELECT " + col + ", (SELECT Id FROM Opportunities) FROM User LIMIT 1", false},
-		{"security mode", "SELECT " + col + " FROM User WITH USER_MODE LIMIT 1", true},
-		{"access level", "SELECT " + col + " FROM User LIMIT 1", true},
-	} {
-		q, err := machine.parseSOQLAt(tc.text)
-		if err != nil {
-			t.Fatalf("%s: %v", tc.name, err)
-		}
-		if len(q.Fields) != 1 || q.Where != nil {
-			t.Fatalf("%s: parsed shape %v does not reach the capture gate", tc.name, q.Fields)
-		}
-		if _, err := machine.orgWithSavedInventoryQueryFields(&org, &q, tc.access); err == nil {
-			t.Errorf("%s: want an unsupported error", tc.name)
 		}
 	}
 }

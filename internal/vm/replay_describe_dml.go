@@ -150,7 +150,7 @@ func (vm *VM) replayDescribeDatabaseDML(op string, args []Value, result *Result)
 		}
 		return Null, true, newExceptionError("System.TypeException", message)
 	case "delete":
-		return Null, true, newExceptionError("System.DmlException", "Argument must be of internal sObject type. use deleteAsync() or deleteImmediate() instead")
+		return Null, true, newExceptionError("System.DmlException", eventDeleteMessage)
 	}
 	return Null, false, nil
 }

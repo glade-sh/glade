@@ -68,13 +68,14 @@ func assertPrincipalTestObservation(t *testing.T, root, class, method, marker, w
 	}
 }
 
+// NATIVE unsaved delete_without_id/org.tsv User/dbp anonymous 67.0
 func TestPartialUserDeletePreflight(t *testing.T) {
 	for _, tc := range []struct{ name, api, body string }{
 		{"unsaved", "67.0", `
    try {
     Database.delete(new List<SObject>{new User()}, false);
-    System.assert(false, 'Expected denied User access');
-   } catch (SecurityException e) { System.assertEquals('Access to entity \'User\' denied', e.getMessage()); }`},
+    System.assert(false, 'Expected a missing Id error');
+   } catch (ListException e) { System.assertEquals('Invalid id at index 0: null', e.getMessage()); }`},
 		{"runAs", "67.0", `
    User u = new User(Alias='deluser', LastName='Delete fixture', Email='delete@example.invalid',
     EmailEncodingKey='UTF-8', LanguageLocaleKey='en_US', LocaleSidKey='en_US', TimeZoneSidKey='America/Los_Angeles',

@@ -56,8 +56,8 @@ func TestSyntheticRecordAccessMatchesFullPermissionScan(t *testing.T) {
 					},
 				}
 			}
-			want := wantMachine.buildSyntheticUserRecordAccess(read, query, fields, nil)
-			got := gotMachine.orgWithSyntheticUserRecordAccess(read, query, fields)
+			want := wantMachine.buildSyntheticUserRecordAccess(read, query, fields, nil, nil)
+			got := gotMachine.orgWithSyntheticUserRecordAccess(read, query, fields, nil)
 			wantRows := want.Objects["UserRecordAccess"].Records
 			if len(wantRows) == 0 || !reflect.DeepEqual(wantRows, got.Objects["UserRecordAccess"].Records) {
 				t.Fatalf("synthetic rows differ from full permission scan with read=%t", read)

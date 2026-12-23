@@ -1,0 +1,30 @@
+route=anonymous apex calling saved classes
+api_first=50.0
+api_last=68.0
+observations=95
+source=frozen native API grid
+
+Five anonymous probes (remaining-31f598e23fca37fbb9bc50b5,
+remaining-5e6d4fd709cac9dae6e4820c, remaining-a648c7df3bb033c51256ec42,
+remaining-c880601bc942856c452ae9a3 and remaining-f1018c48c94dc315427e2283)
+deployed the same saved classes in a Developer org and ran anonymous Apex
+that called them, at each grid API from 50.0 through 68.0. One saved class,
+a public with-sharing top-level class, declares:
+
+    public static Ledger__c apply(Ledger__c r, String mode) {
+        if (mode == 'preinc') { Decimal changed = ++r.Count__c; }
+        else if (mode == 'postinc') { Decimal changed = r.Count__c++; }
+        else if (mode == 'predec') { Decimal changed = --r.Count__c; }
+        else if (mode == 'postdec') { Decimal changed = r.Count__c--; }
+        return r;
+    }
+
+Ledger__c stands for the probe's custom object (ReadWrite sharing, text name
+field) and Count__c is its Number(18,0) field. The method also has other
+branches that do not use ++ or --. All five probes reported compiled=true at
+every API (95 observations, one row per API here). Their later assertion
+outcome concerns namespace naming and is outside this fixture.
+
+Uncaptured: standard-object fields, scalar parameters, test classes, inner
+classes, instance or non-public methods, other class sharing or access
+modifiers, and other field types, precisions or scales.

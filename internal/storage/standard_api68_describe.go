@@ -6,6 +6,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -86,23 +87,38 @@ func standardAPI68GeneratedSignatures() map[string]string {
 // StandardAPI68DescribeProfile selects only an exactly captured shape. A
 // missing edition or an unobserved combination has no inferred profile.
 func StandardAPI68DescribeProfile(features []string) (string, bool) {
-	signature := standardDescribeProfileSignature(features)
-	profile, ok := standardAPI68GeneratedSignatures()[signature]
-	return profile, ok
+	shape := standardDescribeProfileFeatures(features)
+	signatures := standardAPI68GeneratedSignatures()
+	signature := canonicalFeatureSignature(shape)
+	if profile, ok := signatures[signature]; ok {
+		return profile, true
+	}
+	if !featureSignatureHas(signature, "OrdersEnabled") {
+		return "", false
+	}
+	// P5 and PU enabled orders before the project loader recorded the
+	// setting in the feature signature.
+	shape = slices.DeleteFunc(shape, func(feature string) bool { return canonicalFeatureName(feature) == "OrdersEnabled" })
+	profile := signatures[canonicalFeatureSignature(shape)]
+	if profile == "P5" || profile == "PU" {
+		return profile, true
+	}
+	return "", false
 }
 
 // Project provenance distinguishes saved Apex routes without adding a license
 // or feature to the existing standard describe profile.
-func standardDescribeProfileSignature(features []string) string {
+func standardDescribeProfileFeatures(features []string) []string {
+	features = project.WithoutDeveloperOrdersShape(features)
 	shape := make([]string, 0, len(features))
 	for _, feature := range features {
 		switch feature {
-		case project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape, project.DeveloperOrdersShape:
+		case project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape:
 		default:
 			shape = append(shape, feature)
 		}
 	}
-	return canonicalFeatureSignature(shape)
+	return shape
 }
 
 // standardDescribeDefinitionFeatures holds the effective features of the
@@ -127,9 +143,11 @@ func StandardDescribeCaptureProfile(features []string) (string, bool) {
 	if profile, ok := StandardAPI68DescribeProfile(features); ok {
 		return profile, true
 	}
-	signature := standardDescribeProfileSignature(features)
+	signature := canonicalFeatureSignature(standardDescribeProfileFeatures(features))
 	for name, definition := range standardDescribeDefinitionFeatures {
-		if canonicalFeatureSignature(definition) == signature {
+		if canonicalFeatureSignature(definition) == signature ||
+			name == "PU" && featureSignatureHas(signature, "OrdersEnabled") &&
+				canonicalFeatureSignature(append(slices.Clip(definition), "OrdersEnabled")) == signature {
 			return name, true
 		}
 	}

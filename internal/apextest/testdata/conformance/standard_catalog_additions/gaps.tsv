@@ -1,0 +1,217 @@
+method	apis	line
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|BetweenShifts/Between Shifts/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|BreakTime/Break Time/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|DriveTime/Drive Time/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|IdleTime/Idle Time/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|MandatoryBreakTime/Mandatory Break Time/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|MealTime/Meal Time/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|MeetingTime/Meeting Time/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|OtherAuto/Other-Auto/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|OtherManual/Other-Manual/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|SpreadTime/Spread Time/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|TimeSheetEntryChangeEvent.Category
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|UnpaidVacation/Unpaid Vacation/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|Vacation/Vacation/10
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|WorkTime/Work Time/11
+catEvent	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra PV|TimeSheetEntryChangeEvent.Category absent
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	COUNTS|FieldPermissions WHERE Field='TimeSheetEntry.ReferenceRecordId'=5
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	COUNTS|FieldPermissions=26529
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0	COUNTS|ObjectPermissions=3939
+counts	63.0 64.0 65.0 66.0 67.0 68.0	COUNTS|ObjectPermissions=7039
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	COUNTS|PermissionSetAssignment=8
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	COUNTS|PermissionSetLicense=33
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	COUNTS|PermissionSetTabSetting=79213
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	COUNTS|SetupEntityAccess=961
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra COUNTS|FieldPermissions WHERE Field='TimeSheetEntry.ReferenceRecordId'=0
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra COUNTS|FieldPermissions=1879
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0	extra COUNTS|ObjectPermissions=217
+counts	63.0 64.0 65.0 66.0 67.0 68.0	extra COUNTS|ObjectPermissions=299
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra COUNTS|PermissionSetAssignment=1
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra COUNTS|PermissionSetLicense=24
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra COUNTS|PermissionSetTabSetting=0
+counts	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra COUNTS|SetupEntityAccess=1
+d0	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	DESC|TimeSheetEntry.Category local=Category label=Category type=PICKLIST soap=STRING len=255 bytes=765 prec=0 scale=0 digits=0 help=null def=WorkTime deff=null calc=null ctl=null rel=null relOrder=null refTo=() refField=null flags acc=1 cre=1 upd=1 nil=1 defd=1 filt=1 sort=1 grp=1 agg=1 uniq=0 cs=0 ext=0 name=0 npt=0 cust=0 calc=0 auto=0 depP=0 restP=1 restD=0 casc=0 html=0 idl=0 perm=0 wrm=0 depr=0 enc=0 sp=0 fd=0 pv=(DriveTime/Drive Time/10, WorkTime/Work Time/11, BreakTime/Break Time/10, MealTime/Meal Time/10, MeetingTime/Meeting Time/10, SpreadTime/Spread Time/10, IdleTime/Idle Time/10, MandatoryBreakTime/Mandatory Break Time/10, BetweenShifts/Between Shifts/10, Vacation/Vacation/10, ...)
+d0	66.0 67.0 68.0	DESC|TimeSheetEntry.ReferenceRecordId local=ReferenceRecordId label=Reference Record ID type=REFERENCE soap=ID len=18 bytes=18 prec=0 scale=0 digits=0 help=null def=null deff=null calc=null ctl=null rel=ReferenceRecord relOrder=null refTo=(ResourceAbsence, Shift) refField=null flags acc=1 cre=1 upd=1 nil=1 defd=0 filt=1 sort=1 grp=1 agg=1 uniq=0 cs=0 ext=0 name=0 npt=1 cust=0 calc=0 auto=0 depP=0 restP=0 restD=0 casc=0 html=0 idl=0 perm=1 wrm=0 depr=0 enc=0 sp=1 fd=0 pv=()
+d0	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra DESC|TimeSheetEntry.Category local=Category label=Category type=PICKLIST soap=STRING len=255 bytes=765 prec=0 scale=0 digits=0 help=null def=WorkTime deff=WorkTime calc=null ctl=null rel=null relOrder=null refTo=() refField=null flags acc=1 cre=1 upd=1 nil=1 defd=1 filt=1 sort=1 grp=1 agg=1 uniq=0 cs=0 ext=0 name=0 npt=0 cust=0 calc=0 auto=0 depP=0 restP=1 restD=0 casc=0 html=0 idl=0 perm=0 wrm=0 depr=0 enc=0 sp=0 fd=0 pv=(DriveTime/Drive Time/10, WorkTime/Work Time/11, BreakTime/Break Time/10, MealTime/Meal Time/10, MeetingTime/Meeting Time/10, SpreadTime/Spread Time/10, IdleTime/Idle Time/10, MandatoryBreakTime/Mandatory Break Time/10, BetweenShifts/Between Shifts/10, Vacation/Vacation/10, ...)
+d0	66.0 67.0 68.0	extra DESC|TimeSheetEntry.ReferenceRecordId local=ReferenceRecordId label=Reference Record ID type=REFERENCE soap=ID len=18 bytes=18 prec=0 scale=0 digits=0 help=null def=null deff=null calc=null ctl=null rel=ReferenceRecord relOrder=null refTo=(ResourceAbsence, Shift) refField=null flags acc=1 cre=1 upd=1 nil=1 defd=0 filt=1 sort=1 grp=1 agg=1 uniq=0 cs=0 ext=0 name=0 npt=1 cust=0 calc=0 auto=0 depP=0 restP=0 restD=0 casc=0 html=0 idl=0 perm=1 wrm=0 depr=0 enc=0 sp=0 fd=0 pv=()
+d1	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	DESC|TimeSheetEntry.Type local=Type label=Type type=PICKLIST soap=STRING len=40 bytes=120 prec=0 scale=0 digits=0 help=null def=Direct deff=null calc=null ctl=null rel=null relOrder=null refTo=() refField=null flags acc=1 cre=1 upd=1 nil=1 defd=1 filt=1 sort=1 grp=1 agg=1 uniq=0 cs=0 ext=0 name=0 npt=0 cust=0 calc=0 auto=0 depP=0 restP=0 restD=0 casc=0 html=0 idl=0 perm=1 wrm=0 depr=0 enc=0 sp=0 fd=0 pv=(Direct/Direct/11, Indirect/Indirect/10)
+d1	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	DESC|TimeSheetEntryChangeEvent.Category local=Category label=Category type=PICKLIST soap=STRING len=255 bytes=765 prec=0 scale=0 digits=0 help=null def=WorkTime deff=null calc=null ctl=null rel=null relOrder=null refTo=() refField=null flags acc=1 cre=0 upd=0 nil=1 defd=1 filt=0 sort=0 grp=0 agg=0 uniq=0 cs=0 ext=0 name=0 npt=0 cust=0 calc=0 auto=0 depP=0 restP=1 restD=0 casc=0 html=0 idl=0 perm=0 wrm=0 depr=0 enc=0 sp=0 fd=0 pv=(DriveTime/Drive Time/10, WorkTime/Work Time/11, BreakTime/Break Time/10, MealTime/Meal Time/10, MeetingTime/Meeting Time/10, SpreadTime/Spread Time/10, IdleTime/Idle Time/10, MandatoryBreakTime/Mandatory Break Time/10, BetweenShifts/Between Shifts/10, Vacation/Vacation/10, ...)
+d1	66.0 67.0 68.0	DESC|TimeSheetEntryChangeEvent.ReferenceRecordId local=ReferenceRecordId label=Reference Record ID type=REFERENCE soap=ID len=18 bytes=18 prec=0 scale=0 digits=0 help=null def=null deff=null calc=null ctl=null rel=null relOrder=null refTo=(ResourceAbsence, Shift) refField=null flags acc=1 cre=0 upd=0 nil=1 defd=0 filt=0 sort=0 grp=0 agg=0 uniq=0 cs=0 ext=0 name=0 npt=0 cust=0 calc=0 auto=0 depP=0 restP=0 restD=0 casc=0 html=0 idl=0 perm=0 wrm=0 depr=0 enc=0 sp=0 fd=0 pv=()
+d1	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra DESC|TimeSheetEntry.Type local=Type label=Type type=PICKLIST soap=STRING len=40 bytes=120 prec=0 scale=0 digits=0 help=null def=Direct deff=Direct calc=null ctl=null rel=null relOrder=null refTo=() refField=null flags acc=1 cre=1 upd=1 nil=1 defd=1 filt=1 sort=1 grp=1 agg=1 uniq=0 cs=0 ext=0 name=0 npt=0 cust=0 calc=0 auto=0 depP=0 restP=0 restD=0 casc=0 html=0 idl=0 perm=1 wrm=0 depr=0 enc=0 sp=0 fd=0 pv=(Direct/Direct/11, Indirect/Indirect/10)
+d1	61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra DESC|TimeSheetEntryChangeEvent.Category absent
+d1	66.0 67.0 68.0	extra DESC|TimeSheetEntryChangeEvent.ReferenceRecordId absent
+dml	66.0 67.0 68.0	DML|ReferenceRecordId=id System.DmlException Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Reference Record ID: id value of incorrect type: <id>: [ReferenceRecordId]
+dml	66.0 67.0 68.0	extra DML|ReferenceRecordId=<id> ok true
+fieldOrder	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0	ORDER|TimeSheetEntryChangeEvent 1000 19 Id,ReplayId,ChangeEventHeader,TimeSheetEntryNumber,CreatedDate,CreatedById,LastModifiedDate,LastModifiedById,TimeSheetId,StartTime,EndTime,Status,Type,WorkOrderId,WorkOrderLineItemId,Description,Subject,DurationInMinutes,LocationTimeZone
+fieldOrder	61.0 62.0 63.0 64.0 65.0	ORDER|TimeSheetEntryChangeEvent 1000 20 Id,ReplayId,ChangeEventHeader,TimeSheetEntryNumber,CreatedDate,CreatedById,LastModifiedDate,LastModifiedById,TimeSheetId,StartTime,EndTime,Status,Type,WorkOrderId,WorkOrderLineItemId,Description,Subject,DurationInMinutes,LocationTimeZone,Category
+fieldOrder	66.0 67.0 68.0	ORDER|TimeSheetEntryChangeEvent 1000 21 Id,ReplayId,ChangeEventHeader,TimeSheetEntryNumber,CreatedDate,CreatedById,LastModifiedDate,LastModifiedById,TimeSheetId,StartTime,EndTime,Status,Type,WorkOrderId,WorkOrderLineItemId,Description,Subject,DurationInMinutes,LocationTimeZone,Category,ReferenceRecordId
+fieldOrder	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ORDER|TimeSheetEntryFeed 1001 17 Id,ParentId,Type,CreatedById,CreatedDate,IsDeleted,LastModifiedDate,SystemModstamp,CommentCount,LikeCount,Title,Body,LinkUrl,IsRichText,RelatedRecordId,InsertedById,BestCommentId
+fieldOrder	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ORDER|TimeSheetEntryHistory 1000 9 Id,IsDeleted,TimeSheetEntryId,CreatedById,CreatedDate,Field,DataType,OldValue,NewValue
+fieldOrder	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra ORDER|TimeSheetEntryChangeEvent 1000 6 CreatedById,CreatedDate,Id,LastModifiedById,LastModifiedDate,SystemModstamp
+fieldOrder	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra ORDER|TimeSheetEntryFeed 1001 20 BestCommentId,Body,CommentCount,CreatedById,CreatedDate,Id,InsertedById,IsDeleted,IsRichText,LastModifiedById,LastModifiedDate,LikeCount,LinkUrl,NetworkScope,ParentId,RelatedRecordId,SystemModstamp,Title,Type,Visibility
+fieldOrder	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra ORDER|TimeSheetEntryHistory 1000 13 CreatedById,CreatedDate,DataType,Division,Field,Id,IsDeleted,LastModifiedById,LastModifiedDate,NewValue,OldValue,SystemModstamp,TimeSheetEntryId
+hist	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	HIST|(Category/Category, created/Created., customPersonMerged/Custom Person Merged, Description/Description, DurationInMinutes/Duration (In Minutes), EndTime/End Time, feedEvent/Feed event, individualMerged/Individual Merged, LocationTimeZone/Location Time Zone, ownerAccepted/Owner (Accepted), ...)
+hist	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra HIST|(created/Created., CurrencyIsoCode/Currency ISO Code, customPersonMerged/Custom Person Merged, Description/Description, DurationInMinutes/Duration (In Minutes), EndTime/End Time, feedEvent/Feed event, individualMerged/Individual Merged, LocationTimeZone/Location Time Zone, ownerAccepted/Owner (Accepted), ...)
+histField	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|Category/Category/10
+histField	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	PV|ReferenceRecord/Reference Record/10
+histField	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra PV|CurrencyIsoCode/Currency ISO Code/10
+rels	66.0 67.0 68.0	RELS|ResourceAbsence TimeSheetEntryChangeEvent.ReferenceRecordId null 000 ()()
+rels	66.0 67.0 68.0	RELS|Shift TimeSheetEntryChangeEvent.ReferenceRecordId null 000 ()()
+rels	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	RELS|TimeSheet TimeSheetEntryChangeEvent.TimeSheetId null 000 ()()
+rels	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	RELS|WorkOrder TimeSheetEntryChangeEvent.WorkOrderId null 000 ()()
+rels	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	RELS|WorkOrderLineItem TimeSheetEntryChangeEvent.WorkOrderLineItemId null 000 ()()
+w0	63.0 64.0 65.0 66.0 67.0 68.0	ONE|psgcount=0
+w1	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|description=Grants access to the Headless Toolkit app and lets users manage agent identity setup. Users with this permission can register AI agents, set Scoped Access definitions and assignments, and view Agent Observability pages.
+w1	63.0 64.0 65.0 66.0 67.0 68.0	ONE|psgcount=0
+w2	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|description=Create, edit, view, and delete a Quick Page.
+w2	68.0	ONE|permissionscreatesalesforcepages=true
+w2	68.0	ONE|permissionsdeploysalesforcepages=true
+w2	68.0	ONE|permissionsviewsalesforcepages=true
+w2	63.0 64.0 65.0 66.0 67.0 68.0	ONE|psgcount=0
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AIInsightReason 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AIRecordInsight 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Address 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AlternativePaymentMethod 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AppointmentTopicTimeSlot 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundleAggrDurDnscale 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundleAggrPolicy 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundleConfig 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundlePolicy 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundlePolicySvcTerr 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundlePropagatePolicy 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundleRestrictPolicy 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ApptBundleSortPolicy 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Asset 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AssetAccountParticipant 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AssetContactParticipant 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AuthorizationForm 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AuthorizationFormConsent 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AuthorizationFormDataUse 111110
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP AuthorizationFormText 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP BackgroundOperation 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP BusinessBrand 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Campaign 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP CardPaymentMethod 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Case 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP CommSubscription 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP CommSubscriptionChannelType 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP CommSubscriptionConsent 101111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP CommSubscriptionTiming 101111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ConsumptionSchedule 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ContactPointAddress 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ContactPointConsent 101111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ContactPointEmail 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ContactPointPhone 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ContactPointTypeConsent 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ContactRequest 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Contract 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ContractLineItem 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Customer 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP DandBCompany 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP DataUseLegalBasis 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP DataUsePurpose 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP DigitalWallet 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Document 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP DuplicateRecordSet 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP DynamicDataCapture 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP EngagementChannelType 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Entitlement 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP EntitlementContact 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Expense 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ExpenseReport 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP GtwyProvPaymentMethodType 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Idea 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Image 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Individual 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Invoice 101010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Lead 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP LiveAgentSession 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP LiveChatTranscript 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP LiveChatVisitor 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Location 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP LocationGroup 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP LocationGroupAssignment 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Macro 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP MaintenancePlan 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP MaintenanceWorkRule 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP McpServerDefinition 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP MessagingEndUser 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP OperatingHours 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Opportunity 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Order 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP PartyConsent 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Payment 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP PaymentAuthorization 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP PaymentGateway 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP PaymentGatewayLog 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP PaymentGroup 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Pricebook2 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ProcessException 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Product2 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ProductItem 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ProductRequest 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ProductServiceCampaign 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ProductTransfer 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP PushTopic 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP QuickText 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP RecordsetFilterCriteria 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ReturnOrder 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP SchedulingWorkspace 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP SchedulingWorkspaceTerritory 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Scorecard 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ScorecardAssociation 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ScorecardMetric 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Seller 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP SerializedProduct 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ServiceAppointment 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ServiceContract 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ServiceCrew 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ServiceResource 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP ServiceTerritory 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Shift 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Shipment 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP Solution 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP StreamingChannel 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP TimeSheet 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP TravelMode 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP UnitOfMeasure 100010
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WarrantyTerm 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WebCartDocument 100000
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkCapacityAvailability 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkCapacityLimit 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkCapacityUsage 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkOrder 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkPlan 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkPlanSelectionRule 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkPlanTemplate 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkStepTemplate 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|OP WorkType 111111
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|description=View a Quick Page.
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|hasactivationrequired=true
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|permissionsapexrestservices=true
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|permissionsapienabled=true
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|permissionscanaccessce=true
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|permissionschatterinternaluser=true
+w3	64.0 65.0 66.0 67.0 68.0	ONE|permissionsmcpmetadataapi=true
+w3	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	ONE|permissionspasswordneverexpires=true
+w3	68.0	ONE|permissionsviewsalesforcepages=true
+w3	63.0 64.0 65.0 66.0 67.0 68.0	ONE|psgcount=0
+children	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	Q|TimeSheet.TimeSheetEntries__r=System.QueryException Didn't understand relationship 'TimeSheetEntries__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+children	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	Q|WorkOrder.TimeSheetEntries__r=System.QueryException Didn't understand relationship 'TimeSheetEntries__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+children	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	Q|WorkOrderLineItem.TimeSheetEntries__r=System.QueryException Didn't understand relationship 'TimeSheetEntries__r' in FROM part of query call. If you are attempting to use a custom relationship, be sure to append the '__r' after the custom relationship name. Please reference your WSDL or the describe call for the appropriate names.
+children	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra Q|TimeSheet.TimeSheetEntries__r=ok 0
+children	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra Q|WorkOrder.TimeSheetEntries__r=ok 0
+children	50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0	extra Q|WorkOrderLineItem.TimeSheetEntries__r=ok 0
+paths	66.0 67.0 68.0	Q|shiftonly=System.QueryException No such column 'StartTime' on entity 'Name'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+paths	67.0 68.0	extra Q|shiftonly=System.QueryException No such column 'ReferenceRecord.StartTime' on entity 'TimeSheetEntry' for USER_MODE
+paths	66.0	extra Q|shiftonly=ok 0
+values	66.0 67.0 68.0	Q|e0=Name named true Shift same true
+values	66.0 67.0 68.0	Q|e1=Name named true ResourceAbsence same true
+values	66.0 67.0 68.0	extra Q|e0=Shift named true Shift same true
+values	66.0 67.0 68.0	extra Q|e1=ResourceAbsence named true ResourceAbsence same true
+lookup	50.0 51.0 52.0 53.0 54.0	Q|lookup=System.QueryException sObject type 'WorkCapacityLimit' is not supported.
+lookup	50.0 51.0 52.0 53.0 54.0	Q|name=System.QueryException sObject type 'WorkCapacityLimit' is not supported.
+lookup	50.0 51.0 52.0 53.0 54.0	Q|where=System.QueryException sObject type 'WorkCapacityLimit' is not supported.
+lookup	50.0 51.0 52.0 53.0 54.0	extra Q|lookup=System.QueryException No such column 'ServiceTerritoryId' on entity 'WorkCapacityLimit'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+lookup	50.0 51.0 52.0 53.0 54.0	extra Q|name=System.QueryException No such relation 'ServiceTerritory' on entity 'WorkCapacityLimit'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+lookup	50.0 51.0 52.0 53.0 54.0	extra Q|where=System.QueryException No such relation 'ServiceTerritory' on entity 'WorkCapacityLimit'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.

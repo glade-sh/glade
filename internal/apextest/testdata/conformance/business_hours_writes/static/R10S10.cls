@@ -1,0 +1,1 @@
+@IsTest private class R10S10 { @IsTest static void run() { BusinessHours b=[SELECT Id, Name FROM BusinessHours WHERE IsDefault = true LIMIT 1]; List<BusinessHours> l=new List<BusinessHours>{b}; String r=''; try { for(Database.SaveResult s:Database.insert(l)) r+=R10Bh.row(s.isSuccess(),s.getErrors()); } catch(Exception p) { r=R10Bh.esc(p); } R10Bh.done(r); } }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -175,8 +176,12 @@ func objectWriteCaptureRows(t *testing.T, file string) [][]string {
 }
 
 func TestObjectWriteDescribeNativeConformance(t *testing.T) {
-	// These facets come from the native P0 standard describe captures.
-	for _, row := range objectWriteCaptureRows(t, "describe-org.tsv") {
+	// Report and ContentDocument come from the native P0 standard describe
+	// captures, which are REST. For BusinessHours Apex answers differently:
+	// NATIVE limited_profile_baseline_access/org.tsv R2AccAdm admin, istest
+	// 50.0, 62.0, 67.0, 68.0.
+	rows := slices.DeleteFunc(objectWriteCaptureRows(t, "describe-org.tsv"), func(row []string) bool { return row[0] == "BusinessHours" })
+	for _, row := range append(rows, objectWriteCaptureRows(t, "describe-apex-org.tsv")...) {
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
 			source := fmt.Sprintf(`
 				Schema.DescribeSObjectResult d = Schema.getGlobalDescribe().get('%s').getDescribe();

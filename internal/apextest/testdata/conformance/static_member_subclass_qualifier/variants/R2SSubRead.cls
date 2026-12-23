@@ -1,0 +1,1 @@
+public class R2SSubRead { public static String go() { return R2Sub.publish; } }

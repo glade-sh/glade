@@ -1,0 +1,4 @@
+id	route	file	api
+WoCapSecure	istest	WoCapSecureTest	67.0 68.0
+WoCapLegacy	istest	WoCapLegacyTest	60.0 66.0
+WoCapAnonymous	anonymous	WoCapAnonymous.apex	66.0 67.0 68.0

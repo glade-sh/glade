@@ -57,6 +57,8 @@ type snapshotDiagnostic struct {
 	IncompatibleMethodOwner string               `json:"incompatibleMethodOwner,omitempty"`
 	HistoricalQueryField    bool                 `json:"historicalQueryField,omitempty"`
 	NativeLineAbsolute      bool                 `json:"nativeLineAbsolute,omitempty"`
+	NativeRow               bool                 `json:"nativeRow,omitempty"`
+	UndeclaredPackage       bool                 `json:"undeclaredPackage,omitempty"`
 	RecoveryAnchor          *diagnostic.Position `json:"recoveryAnchor,omitempty"`
 }
 
@@ -91,6 +93,8 @@ func (snapshot ResultSnapshot) MarshalJSON() ([]byte, error) {
 				IncompatibleMethodOwner: d.IncompatibleMethodOwner,
 				HistoricalQueryField:    d.HistoricalQueryField,
 				NativeLineAbsolute:      d.NativeLineAbsolute,
+				NativeRow:               d.NativeRow,
+				UndeclaredPackage:       d.UndeclaredPackage,
 				RecoveryAnchor:          d.RecoveryAnchor,
 			}
 		}
@@ -118,6 +122,8 @@ func (snapshot *ResultSnapshot) UnmarshalJSON(data []byte) error {
 			diagnostics[i].IncompatibleMethodOwner = d.IncompatibleMethodOwner
 			diagnostics[i].HistoricalQueryField = d.HistoricalQueryField
 			diagnostics[i].NativeLineAbsolute = d.NativeLineAbsolute
+			diagnostics[i].NativeRow = d.NativeRow
+			diagnostics[i].UndeclaredPackage = d.UndeclaredPackage
 			diagnostics[i].RecoveryAnchor = d.RecoveryAnchor
 		}
 	}

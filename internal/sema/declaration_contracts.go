@@ -27,7 +27,7 @@ func (a *Analyzer) checkDeclarationContracts(index typesys.Index, state *semaTyp
 		}
 		diagnostics = append(diagnostics, memberIdentityDiagnostics(typ, a.sources)...)
 	}
-	return diagnostics
+	return append(diagnostics, classFileNameDiagnostics(index)...)
 }
 
 func declarationFromParsedSource(typ typesys.TypeSymbol) bool {
@@ -57,8 +57,18 @@ func declarationIdentityDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnos
 }
 
 func declarationModifierDiagnostics(index typesys.Index, typ typesys.TypeSymbol, sources *semaSources) []diagnostic.Diagnostic {
+	if nestedInInnerType(typ) {
+		return innerTypeNestedDiagnostics(typ, sources)
+	}
 	var diagnostics []diagnostic.Diagnostic
 	mods := typ.Modifiers
+	if typ.Kind == apexast.DeclarationClass && typ.NestingDepth > 0 && savedApexType(typ) {
+		if message := accessModifierError(mods, false); message != "" {
+			d := declarationContractDiagnostic(typ, typ.Range, message)
+			d.NativeMessage = message
+			diagnostics = append(diagnostics, d)
+		}
+	}
 	if typ.Kind == apexast.DeclarationClass && typ.NestingDepth > 0 && hasModifier(mods, "protected") {
 		diagnostics = append(diagnostics, declarationContractDiagnostic(typ, typ.Range, "protected is not allowed on classes"))
 	}
@@ -86,10 +96,6 @@ func declarationModifierDiagnostics(index typesys.Index, typ typesys.TypeSymbol,
 			}
 			diagnostics = append(diagnostics, d)
 		}
-	}
-	if typ.NestingDepth > 1 && (typ.Kind == apexast.DeclarationClass || typ.Kind == apexast.DeclarationInterface || typ.Kind == apexast.DeclarationEnum) {
-		diagnostics = append(diagnostics, declarationContractDiagnostic(typ, typ.Range,
-			fmt.Sprintf("type %q nests deeper than one inner level", typ.Name)))
 	}
 	if typ.Kind == apexast.DeclarationClass {
 		if hasModifier(mods, "transient") {
@@ -165,6 +171,7 @@ func memberModifierDiagnostics(views *semaLazyView, typ typesys.TypeSymbol) []di
 		if typ.NestingDepth > 0 && typ.Kind != apexast.DeclarationEnum && hasModifier(member.Modifiers, "static") && (member.Kind == apexast.DeclarationField || member.Kind == apexast.DeclarationProperty) {
 			diagnostics = append(diagnostics, declarationContractDiagnostic(typ, member.Range, "static can only be used on fields of a top level type"))
 		}
+		diagnostics = append(diagnostics, savedMemberModifierDiagnostics(typ, member)...)
 		switch member.Kind {
 		case apexast.DeclarationMethod:
 			diagnostics = append(diagnostics, methodContractDiagnostics(views, typ, member)...)
@@ -218,7 +225,8 @@ func methodContractDiagnostics(views *semaLazyView, typ typesys.TypeSymbol, memb
 		diagnostics = append(diagnostics, declarationContractDiagnostic(typ, member.Range,
 			fmt.Sprintf("inner type %q cannot declare a static method %q", typ.Name, member.Name)))
 	}
-	if static && hasModifier(mods, "protected") {
+	badAccess := typ.Kind == apexast.DeclarationClass && savedApexType(typ) && accessModifierError(mods, true) != ""
+	if static && hasModifier(mods, "protected") && !badAccess {
 		diagnostics = append(diagnostics, remoteActionProtectedMethodDiagnostics(typ, member)...)
 	}
 	if hasModifier(mods, "global") && !hasModifier(typ.Modifiers, "global") {
@@ -231,7 +239,7 @@ func methodContractDiagnostics(views *semaLazyView, typ typesys.TypeSymbol, memb
 	}
 	// Report the access error after the inheritance errors for the captured
 	// concrete overrides.
-	if (abstract || override) && typeUsesAPIVersionAtLeast(typ, 65) && !hasAnyAccessModifier(mods) &&
+	if (abstract || override) && typeUsesAPIVersionAtLeast(typ, 65) && !hasAnyAccessModifier(mods) && !badAccess &&
 		!semaPrivateClassOverride(typ, member) && (abstract || !deferOmittedOverrideAccess(views, typ, member)) {
 		access := declarationContractDiagnostic(typ, member.Range,
 			fmt.Sprintf("%s method %q requires an explicit protected, public, or global access modifier in API version 65.0 or later", methodModifierKind(abstract), member.Name))

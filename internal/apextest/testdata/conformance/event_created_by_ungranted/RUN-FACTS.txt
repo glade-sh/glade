@@ -1,0 +1,6 @@
+Static query of ungranted custom fields on a custom object, written by a platform event subscriber trigger.
+source: the archived native version-oracle grid capture of 2026-11-25, default-shape scratch org, Apex test route, one run per API version 50.0 through 68.0. Org ids, usernames, hosts, record ids and timestamps are not recorded.
+project: the event_created_by fixture project, unchanged. Every metadata file was saved at the row's API version. The QAll permission set was deployed. Nothing assigned it to the running user, and no profile metadata was deployed.
+metadata: LogRec__c is an ordinary custom object with Usr__c (Lookup to User), CB__c (Text 30) and CD__c (DateTime). Log__e is a platform event. The LogSub trigger inserts one LogRec__c per delivered event.
+route: EvtTest.t, an @IsTest method with no System.runAs. It publishes one Log__e, delivers it inside Test.startTest/stopTest, then runs [SELECT Usr__c, CB__c, CD__c FROM LogRec__c].
+observation: APIs 50.0 through 66.0 pass and debug ROWS=1. APIs 67.0 and 68.0 fail with System.QueryException and the missing-column message in org.tsv, which names the first selected field, Usr__c. The grid marked 50.0 through 66.0 nondeterministic only because the record id and CreatedDate debug values differ per run; both are dropped here.

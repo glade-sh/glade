@@ -1,0 +1,12 @@
+== T6Za.cls
+@isTest private class T6Za {
+ @isTest static void m2(){Map<String,Integer> a=new Map<String,Integer>{'k'=>1};List<Object> l=new List<Object>{a,a,new Map<String,Integer>{'k'=>1}};System.assert(false,'T|'+String.valueOf(l));}
+ @isTest static void l2(){List<Integer> a=new List<Integer>{1};List<Object> l=new List<Object>{a,a};System.assert(false,'T|'+String.valueOf(l));}
+ @isTest static void s2(){Set<Integer> a=new Set<Integer>{1};List<Object> l=new List<Object>{a,a};System.assert(false,'T|'+String.valueOf(l));}
+ @isTest static void f2(){Map<String,Schema.SObjectField> f=Account.SObjectType.getDescribe().fields.getMap();Map<String,Schema.SObjectField> g=Account.SObjectType.getDescribe().fields.getMap();List<Object> l=new List<Object>{f,(Map<String,SObjectField>)f,g};String s=String.valueOf(l);System.assert(false,'T|'+(s.length()-2*String.valueOf(f).length())+'|'+s.countMatches('(already output)')+'|'+(String.valueOf(f).length()==String.valueOf(g).length()));}
+}
+
+== am2.apex
+Map<String,Integer> a=new Map<String,Integer>{'k'=>1};List<Object> l=new List<Object>{a,a,new Map<String,Integer>{'k'=>1}};System.assert(false,'T|'+String.valueOf(l));
+== af2.apex
+Map<String,Schema.SObjectField> f=Account.SObjectType.getDescribe().fields.getMap();Map<String,Schema.SObjectField> g=Account.SObjectType.getDescribe().fields.getMap();List<Object> l=new List<Object>{f,(Map<String,SObjectField>)f,g};String s=String.valueOf(l);System.assert(false,'T|'+(s.length()-2*String.valueOf(f).length())+'|'+s.countMatches('(already output)')+'|'+(String.valueOf(f).length()==String.valueOf(g).length()));

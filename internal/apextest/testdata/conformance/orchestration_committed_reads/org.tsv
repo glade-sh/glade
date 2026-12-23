@@ -1,0 +1,6 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+CommittedReadShapes	62.0	anonymous	True	True	OBS residue=false instId=eq instCount=eq instStatus=eq instDyn=eq stepCount=eq stepId=eq stepDyn=eq stepLinked=eq	n/a	n/a	0
+CommittedReadShapes	67.0	anonymous	True	True	OBS residue=true instId=eq instCount=eq instStatus=eq instDyn=eq stepCount=eq stepId=eq stepDyn=eq stepLinked=eq	n/a	n/a	0
+CommittedReadShapes	68.0	anonymous	True	True	OBS residue=true instId=eq instCount=eq instStatus=eq instDyn=eq stepCount=eq stepId=eq stepDyn=eq stepLinked=eq	n/a	n/a	0
+CommittedReadAdjacentApi	63.0	anonymous	True	True	OBS residue=true instId=eq instCount=eq instStatus=eq instDyn=eq stepCount=eq stepId=eq stepDyn=eq stepLinked=eq	n/a	n/a	0
+CommittedReadAdjacentApi	66.0	anonymous	True	True	OBS residue=true instId=eq instCount=eq instStatus=eq instDyn=eq stepCount=eq stepId=eq stepDyn=eq stepLinked=eq	n/a	n/a	0

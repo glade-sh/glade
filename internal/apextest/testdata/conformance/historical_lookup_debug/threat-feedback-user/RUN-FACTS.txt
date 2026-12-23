@@ -1,0 +1,14 @@
+# Saved ThreatDetectionFeedback user describe
+
+Salesforce native run, grid sweep of 2026-11-25. Source APIs 50.0 through
+68.0, one run per API. Plain Developer scratch org, default administrator,
+no namespace.
+
+The observer is an @IsTest class. It calls a without-sharing @IsTest helper
+saved at the same API. The helper is ../LookupVersionXX.cls.in with the API
+substituted. It reads UserId from the ThreatDetectionFeedback field map and
+prints the DESCRIBE, DESCRIBE-REFS, SETUP and ORDER lines.
+
+All 19 APIs printed the same trace, so org.tsv stores it once for 50.0 to
+68.0. The field points to User, has one target and is name-pointing.
+ThreatDetectionFeedback is not createable, so setup stops there.

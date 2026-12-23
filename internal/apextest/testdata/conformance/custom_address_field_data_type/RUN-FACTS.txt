@@ -1,0 +1,12 @@
+record_kind=archived_native_receipts
+native_complete=true
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
+route=metadata deploy of the bundle, then the named Apex test method (not reached)
+org_shape=default Developer scratch definition; no customAddressFieldSettings block; no CustomAddressField settings source
+bundle=testdata/conformance/address_location/project/force-app (Account.Site__c type Address, AddrLocationProbe, AddrLocationProbeTest, AddressLocationAccess)
+receipts=95 (5 methods x 19 APIs); each failed with 8 component errors; exactly one is the CustomField error recorded in org.tsv
+receipt_window=2026-11-25 to 2026-11-26 UTC
+ledger=g3fix_ledger/deployment_companions/pairs.tsv (address_native) and diagnostics.jsonl:7
+enabled_controls=address_location/org.tsv (customAddressFieldSettings.enableCustomAddressField=true; same field deploys and the methods pass at 62.0 and 67.0); testdata/conformance/custom_address_fields/RUN-FACTS.txt (CustomAddressField settings source; Account and custom object Address fields deploy at 50.0-68.0)
+line_column=positions are in the Metadata API objects/Account.object file the deploy staged; Glade reports the source field file without a position
+scrubbed=no record ids, org ids, usernames, hosts or corpus names

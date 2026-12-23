@@ -1,0 +1,25 @@
+Native Salesforce saved @IsTest results for deep copies of cleared
+loaded-default letterheads on the default-mode list insert statement.
+Route: istest. APIs: 62.0, 67.0 and 68.0.
+Capture: 2026-12-19T07:47Z, Developer edition scratch org, rename mode (each
+class ran as a per-version copy). The org was deleted after the run.
+
+The probe is the complete @IsTest class in classes/; cases.tsv maps the case
+to it. cleared() is a loaded EnhancedLetterhead (newSObject(null, true)) with
+Name and a header, emptied by clear() and given Name again. copy() is its
+shallow clone and deep() its deep SObject.clone. clearedCopy() is a shallow
+clone of the populated record, emptied the same way. Each method asserts the
+value the Glade branch was meant to return; HEAD_* strings are sentinels for
+an uncatchable fault.
+
+"Fail System.UnexpectedException: Salesforce System Error ..." is an
+uncatchable fault that keeps its exception type; "Fail Internal Salesforce
+Error ..." is one without a type. The leading incident numbers are random per
+run; the code in parentheses is stable.
+
+On the list statement a deep copy alone gives (-1845616714), as does the deep
+clone of a cleared shallow copy (deepOfClearedCopyAlone). With a cleared row
+in either order the deep copy's code wins (clearedThenDeep, deepThenCleared).
+With a shallow copy, the first copy in list order gives its code
+(copyThenDeep and clearedCopyThenDeep give (-1187295299)). Two cleared rows
+give (1709832719).

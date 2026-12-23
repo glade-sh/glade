@@ -1,0 +1,15 @@
+Salesforce saved test submissions, APIs 65.0 through 68.0
+
+The supplied istest results were received on 2026-12-17. The export does
+not specify capture time, org settings or cleanup. All 21 submissions
+failed to compile at the initial token. No assertion or helper ran.
+
+Each .apex file holds the statements before the final assertion. Append
+System.assertEquals('<reviewed>', outcome); using the reviewed column of
+cases.tsv to recover the submitted input. The relay uses VersionBridge at
+66.0 and RequestWriter at 68.0 with a 68.0 entry.
+
+The merge_base column records local outcomes for the same statements
+inside a valid test method at revision 98bc521b0a. These values are
+regression controls only. The saved runtime observations are in
+../historical_lookup_debug/request-info-parent/org.tsv.

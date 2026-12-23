@@ -40,7 +40,7 @@ func checkAnonymousProjectCompilation(machine *vm.VM, index typesys.Index, artif
 		}
 		return applyAnonymousHistoricalFieldGate(machine, index, units, references, analyze(true), sources)
 	}
-	historical := analyze(false)
+	historical := withoutUndeclaredPackageErrors(analyze(false))
 	diagnostics := historical
 	if deferDiagnostic != nil {
 		diagnostics = slices.DeleteFunc(slices.Clone(historical), deferDiagnostic)

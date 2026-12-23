@@ -1,0 +1,1562 @@
+object	label	labelPlural	keyPrefix	associateEntityType	associateParentEntity	implementsInterfaces
+acceptedeventrelation	Accepted Event Relation	Accepted Event Relations				
+account	Account	Accounts	001			
+accountchangeevent	Account Change Event	Account Change Event		ChangeEvent	Account	
+accountcleaninfo	Account Clean Info	Account Clean Info	1CA			
+accountcleaninfochangeevent	Account Clean Info Change Event	Account Clean Info Change Event		ChangeEvent	AccountCleanInfo	
+accountcontactrole	Account Contact Role	Account Contact Roles	02Z			
+accountcontactrolechangeevent	Account Contact Role Change Event	Account Contact Role Change Event		ChangeEvent	AccountContactRole	
+accountfeed	Account Feed	Account Feed		Feed	Account	
+accounthistory	Account History	Account History		History	Account	
+accountpartner	Account Partner	Account Partner	00I			
+accountshare	Account Share	Account Share	00r	Share	Account	
+actionlinkgrouptemplate	Action Link Group Template	Action Link Group Templates	07g			
+actionlinktemplate	Action Link Template	Action Link Templates	07l			
+activefeaturelicensemetric	Active Feature License Metric	Active Feature License Metrics	5H2			
+activepermsetlicensemetric	Active Permission Set License Metric	Active Permission Set License Metrics	5H1			
+activeprofilemetric	Active Profile Metric	Active Profile Metrics	5H0			
+activityfieldhistory	Activity Field History	Activity Field Histories	2fp			
+activityhistory	Activity History	Activity History				
+activityrecurrence2	ActivityRecurrence2	ActivityRecurrence2s	828			
+activityrecurrence2exception	ActivityRecurrence2Exception	ActivityRecurrence2Exceptions	82B			
+activityrecurrence2exceptionshare	ActivityRecurrence2Exception Share	ActivityRecurrence2Exception Share		Share	ActivityRecurrence2Exception	
+activityrecurrence2share	ActivityRecurrence2 Share	ActivityRecurrence2 Share		Share	ActivityRecurrence2	
+actorreactiveaskrespevent	Actor Reactive Ask Response Event	Actor Reactive Ask Response Events	1s9			
+additionalnumber	Additional Directory Number	Additional Directory Numbers	04m			
+address	Address	Addresses	130			
+addresschangeevent	Address Change Event	Address Change Event		ChangeEvent	Address	
+addresshistory	Address History	Address History		History	Address	
+agentauthlinkcompleteevent	Agent Auth Link Complete Event	Agent Auth Link Complete Events	1uA			
+agenthealthalertevent	Agent Health Alert Event	Agent Health Alert Events	4KQ			
+aggregateresult	Aggregate Result	Aggregate Result				
+aiapplication	AI Application	AI Applications	0Pp			
+aiapplicationconfig	AI Application Configuration	AI Application Configurations	6S9			
+aidatadefinition	Data Definition	Data Definitions	6BX			
+aierror	AI Error	AI Error	2mn			
+aiinsightaction	AIInsightAction	AIInsightActions	9qd			
+aiinsightfeedback	AI Insight Feedback	AI Insight Feedbacks	9bq			
+aiinsightreason	AI Insight Reason	AI Insight Reasons	0T2			
+aiinsightreasonmlmodelfactor	AIInsightReasonMLModelFactor	AIInsightReasonMLModelFactors	222			
+aiinsightvalue	AI Insight Value	AI Insight Values	9qc			
+aijobrun	AI Job Run	AI Job Runs	91b			
+aijobrunitem	AI Job Run Item	AI Job Run Items	91c			
+aijobrunitemshare	AI Job Run Item Share	AI Job Run Item Share		Share	AiJobRunItem	
+aijobrunshare	AI Job Run Share	AI Job Run Share		Share	AiJobRun	
+aijobrunstatusevent	AI Job Run Status Event	AI Job Run Status Events	91d			
+aimetric	AI Live Model Metric	AI Live Model Metrics	2ai			
+aimodel	AI Model	AI Models	0Lx			
+aimodeldefinition	AI Model Definition	AI Model Definitions	0Qm			
+aimodelgraph	AI Model Graph	AI Model Graphs	0Vv			
+aipredictiondefinition	AI Prediction Definition	AI Prediction Definitions	0Pq			
+aipredictionevent	AI Prediction Event	AI Prediction Events	0ae			
+airecordinsight	AI Record Insight	AI Record Insights	9qb			
+aistate	AI State	AI States	2mp			
+alternativepaymentmethod	Alternative Payment Method	Alternative Payment Methods	8Z7			PaymentMethod
+alternativepaymentmethodshare	Alternative Payment Method Share	Alternative Payment Method Share		Share	AlternativePaymentMethod	
+analyticstaskstatusevent	AnalyticsTaskStatusEvent	AnalyticsTaskStatusEvents	1JX			
+analyticsuserattrfunctkn	Analytics User Attribute Function Token	Analytics User Attribute Function Tokens	1P3			
+analyticsuserattrfunctknshare	Analytics User Attribute Function Token Share	Analytics User Attribute Function Token Share		Share	AnalyticsUserAttrFuncTkn	
+announcement	Announcement	Announcements	0Bt			
+apexclass	Apex Class	Apex Classes	01p			
+apexcomponent	Visualforce Component	Visualforce Components	099			
+apexemailnotification	Apex Email Notification	Apex Email Notifications	06j			
+apexlog	Apex Debug Log	Apex Debug Log	07L			
+apexpage	Visualforce Page	Visualforce Pages	066			
+apexpageinfo	Apex Page Info	Apex Pages Info	4ve			
+apextestqueueitem	Apex Test Queue Item	Apex Test Queue Items	709			
+apextestresult	Application Test Result	Application Test Results	07M			
+apextestresultlimits	Apex Test Result Limits	Apex Test Result Limits	05n			
+apextestrunresult	Apex Test Run Result	Apex Test Run Results	05m			
+apextestsuite	Apex Test Suite	Apex Test Suites	05F			
+apextrigger	Apex Trigger	Apex Triggers	01q			
+apextypeimplementor	Apex Type Implementor	Apex Type Implementors	0kt			
+apianomalyevent	API Anomaly Event	API Anomaly Events	0j5			
+apianomalyeventstore	API Anomaly Event Store	API Anomaly Event Stores	0j6			
+apianomalyeventstorefeed	API Anomaly Event Store Feed	API Anomaly Event Store Feed		Feed	ApiAnomalyEventStore	
+apievent	API Event	API Events	07t			
+apieventstream	API Event Stream	API Event Streams	0QI			
+apiprtcpolicychangeevent	API Protection Policy Change Event	API Protection Policy Change Events	1Z3			
+appanalyticsqueryrequest	App Analytics Query Request	App Analytics Query Requests	0XI			
+appdefinition	App Definition	App Definitions	06m			
+appextension	App Extension	App Extensions	0Mg			
+appextensionchangeevent	App Extension Change Event	App Extension Change Event		ChangeEvent	AppExtension	
+appledomainverification	Apple Domain Verification	Apple Domain Verifications	0eO			
+appmenuitem	AppMenuItem	AppMenuItems	0DS			
+appointmenttopictimeslot	Appointment Topic Time Slot	Appointment Topic Time Slots	0mS			
+appointmenttopictimeslotfeed	__MISSING LABEL__ PropertyFile - val AppointmentTopicTimeSlot not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val AppointmentTopicTimeSlot not found in section StandardFeedLabel		Feed	AppointmentTopicTimeSlot	
+appointmenttopictimeslothistory	Appointment Topic Time Slot History	Appointment Topic Time Slot History		History	AppointmentTopicTimeSlot	
+approvalsubmission	Approval Submission	Approval Submissions	9iP			
+approvalsubmissiondetail	Approval Submission Detail	Approval Submission Details	1XE			
+approvalsubmissiondetailfeed	__MISSING LABEL__ PropertyFile - val ApprovalSubmissionDetail not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val ApprovalSubmissionDetail not found in section StandardFeedLabel		Feed	ApprovalSubmissionDetail	
+approvalsubmissiondetailhistory	Approval Submission Detail History	Approval Submission Detail History		History	ApprovalSubmissionDetail	
+approvalsubmissionfeed	__MISSING LABEL__ PropertyFile - val ApprovalSubmission not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val ApprovalSubmission not found in section StandardFeedLabel		Feed	ApprovalSubmission	
+approvalsubmissionhistory	Approval Submission History	Approval Submission History		History	ApprovalSubmission	
+approvalsubmissionshare	Approval Submission Share	Approval Submission Share		Share	ApprovalSubmission	
+approvalworkitem	Approval Work Item	Approval Work Items	9jR			
+approvalworkitemfeed	__MISSING LABEL__ PropertyFile - val ApprovalWorkItem not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val ApprovalWorkItem not found in section StandardFeedLabel		Feed	ApprovalWorkItem	
+approvalworkitemhistory	Approval Work Item History	Approval Work Item History		History	ApprovalWorkItem	
+approvalworkitemshare	Approval Work Item Share	Approval Work Item Share		Share	ApprovalWorkItem	
+apptabmember	App Tab Member	App Tab Members	06o			
+apptbundleaggrdurdnscale	Appointment Bundle Aggregation Duration Downscale	Appointment Bundle Aggregation Duration Downscales	52D			
+apptbundleaggrdurdnscalefeed	Appointment Bundle Aggregation Duration Downscale Feed	Appointment Bundle Aggregation Duration Downscale Feed		Feed	ApptBundleAggrDurDnscale	
+apptbundleaggrpolicy	Appointment Bundle Aggregation Policy	Appointment Bundle Aggregation Policies	7yi			
+apptbundleaggrpolicyfeed	Appointment Bundle Aggregation Policy Feed	Appointment Bundle Aggregation Policy Feed		Feed	ApptBundleAggrPolicy	
+apptbundleconfig	Appointment Bundle Config	Appointment Bundle Configs	3Cv			
+apptbundleconfigfeed	Appointment Bundle Config Feed	Appointment Bundle Config Feed		Feed	ApptBundleConfig	
+apptbundleconfighistory	Appointment Bundle Config History	Appointment Bundle Config History		History	ApptBundleConfig	
+apptbundleconfigshare	Appointment Bundle Config Share	Appointment Bundle Config Share		Share	ApptBundleConfig	
+apptbundlepolicy	Appointment Bundle Policy	Appointment Bundle Policies	7sT			
+apptbundlepolicyfeed	Appointment Bundle Policy Feed	Appointment Bundle Policy Feed		Feed	ApptBundlePolicy	
+apptbundlepolicyshare	Appointment Bundle Policy Share	Appointment Bundle Policy Share		Share	ApptBundlePolicy	
+apptbundlepolicysvcterr	Appointment Bundle Policy Service Territory	Appointment Bundle Policy Service Territories	7b0			
+apptbundlepolicysvcterrfeed	Appointment Bundle Policy Service Territory Feed	Appointment Bundle Policy Service Territory Feed		Feed	ApptBundlePolicySvcTerr	
+apptbundlepropagatepolicy	Appointment Bundle Propagation Policy	Appointment Bundle Propagation Policies	8XA			
+apptbundlepropagatepolicyfeed	Appointment Bundle Propagation Policy Feed	Appointment Bundle Propagation Policy Feed		Feed	ApptBundlePropagatePolicy	
+apptbundlerestrictpolicy	Appointment Bundle Restriction Policy	Appointment Bundle Restriction Policies	6KP			
+apptbundlerestrictpolicyfeed	Appointment Bundle Restriction Policy Feed	Appointment Bundle Restriction Policy Feed		Feed	ApptBundleRestrictPolicy	
+apptbundlesortpolicy	Appointment Bundle Sort Policy	Appointment Bundle Sort Policies	0lU			
+apptbundlesortpolicyfeed	Appointment Bundle Sort Policy Feed	Appointment Bundle Sort Policy Feed		Feed	ApptBundleSortPolicy	
+appusageassignment	Application Usage Assignment	Application Usage Assignments	0j8			
+asset	Asset	Assets	02i			
+assetaccountparticipant	Asset Account Participant	Asset Account Participants	4W8			
+assetaccountparticipantchangeevent	Asset Account Participant Change Event	Asset Account Participant Change Event		ChangeEvent	AssetAccountParticipant	
+assetaccountparticipantfeed	Asset Account Participant Feed	Asset Account Participant Feed		Feed	AssetAccountParticipant	
+assetaccountparticipanthistory	Asset Account Participant History	Asset Account Participant History		History	AssetAccountParticipant	
+assetaction	Asset Action	Asset Actions	4nL			
+assetactionsource	Asset Action Source	Asset Action Sources	4nM			
+assetattribute	Asset Attribute	Asset Attributes	0oV			
+assetattributechangeevent	Asset Attribute Change Event	Asset Attribute Change Event		ChangeEvent	AssetAttribute	
+assetchangeevent	Asset Change Event	Asset Change Event		ChangeEvent	Asset	
+assetcontactparticipant	Asset Contact Participant	Asset Contact Participants	4W9			
+assetcontactparticipantchangeevent	Asset Contact Participant Change Event	Asset Contact Participant Change Event		ChangeEvent	AssetContactParticipant	
+assetcontactparticipantfeed	Asset Contact Participant Feed	Asset Contact Participant Feed		Feed	AssetContactParticipant	
+assetcontactparticipanthistory	Asset Contact Participant History	Asset Contact Participant History		History	AssetContactParticipant	
+assetdowntimeperiod	Asset Downtime Period	Asset Downtime Periods	0gP			
+assetdowntimeperiodfeed	Asset Downtime Period Feed	Asset Downtime Period Feed		Feed	AssetDowntimePeriod	
+assetdowntimeperiodhistory	Asset Downtime Period History	Asset Downtime Period History		History	AssetDowntimePeriod	
+assetfeed	Asset Feed	Asset Feed		Feed	Asset	
+assethistory	Asset History	Asset History		History	Asset	
+assetrelationship	Asset Relationship	Asset Relationships	1AR			
+assetrelationshipchangeevent	Asset Relationship Change Event	Asset Relationship Change Event		ChangeEvent	AssetRelationship	
+assetrelationshipfeed	Asset Relationship Feed	Asset Relationship Feed		Feed	AssetRelationship	
+assetrelationshiphistory	Asset Relationship History	Asset Relationship History		History	AssetRelationship	
+assetshare	Asset Share	Asset Share	70a	Share	Asset	
+assetstateperiod	Asset State Period	Asset State Periods	4nK			
+assetstateperiodattribute	Asset State Period Attribute	Asset State Period Attributes	14Z			
+assettokenevent	Asset Token Event	Asset Token Events	0Li			
+assetwarranty	Asset Warranty	Asset Warranties	4xo			
+assetwarrantychangeevent	Asset Warranty Change Event	Asset Warranty Change Event		ChangeEvent	AssetWarranty	
+assetwarrantyfeed	Asset Warranty Feed	Asset Warranty Feed		Feed	AssetWarranty	
+assetwarrantyhistory	Asset Warranty History	Asset Warranty History		History	AssetWarranty	
+assignedresource	Assigned Resource	Assigned Resources	03r			
+assignedresourcechangeevent	Assigned Resource Change Event	Assigned Resource Change Event		ChangeEvent	AssignedResource	
+assignedresourcefeed	Assigned Resource Feed	Assigned Resource Feed		Feed	AssignedResource	
+assignedresourcehistory	Assigned Resource History	Assigned Resource History		History	AssignedResource	
+assignmentrule	Assignment Rule	Assignment Rules	01Q			
+associatedlocation	Associated Location	Associated Locations	0Kt			
+associatedlocationchangeevent	Associated Location Change Event	Associated Location Change Event		ChangeEvent	AssociatedLocation	
+associatedlocationhistory	Associated Location History	Associated Location History		History	AssociatedLocation	
+asyncapexjob	Apex Job	Apex Jobs	707			
+asyncoperationevent	Async Operation Event	Async Operation Events	0Xw			
+asyncoperationlog	Async Operation Log	Async Operation Logs	1ao			
+asyncoperationstatus	Async Operation Status	Async Operation Status	0YD			
+asyncthirdpartypaymentgatewayevent	Async Third Party Payment Gateway Event	Async Third Party Payment Gateway Events	1sN			
+attachedcontentdocument	Attached Content Document	Attached Content Documents				
+attachment	Attachment	Attachments	00P			
+attributedefinition	Attribute Definition	Attribute Definitions	0tj			
+attributedefinitionchangeevent	Attribute Definition Change Event	Attribute Definition Change Event		ChangeEvent	AttributeDefinition	
+attributedefinitionfeed	Attribute Definition Feed	Attribute Definition Feed		Feed	AttributeDefinition	
+attributedefinitionhistory	Attribute Definition History	Attribute Definition History		History	AttributeDefinition	
+attributedefinitionshare	Attribute Definition Share	Attribute Definition Share		Share	AttributeDefinition	
+attributepicklist	Attribute Picklist	Attribute Picklists	0v5			
+attributepicklistchangeevent	Attribute Picklist Change Event	Attribute Picklist Change Event		ChangeEvent	AttributePicklist	
+attributepicklistfeed	Attribute Picklist Feed	Attribute Picklist Feed		Feed	AttributePicklist	
+attributepicklisthistory	Attribute Picklist History	Attribute Picklist History		History	AttributePicklist	
+attributepicklistshare	Attribute Picklist Share	Attribute Picklist Share		Share	AttributePicklist	
+attributepicklistvalue	Attribute Picklist Value	Attribute Picklist Values	0v6			
+attributepicklistvaluechangeevent	Attribute Picklist Value Change Event	Attribute Picklist Value Change Event		ChangeEvent	AttributePicklistValue	
+attributepicklistvaluefeed	Attribute Picklist Value Feed	Attribute Picklist Value Feed		Feed	AttributePicklistValue	
+attributepicklistvaluehistory	Attribute Picklist Value History	Attribute Picklist Value History		History	AttributePicklistValue	
+auradefinition	Lightning Component Definition	Lightning Component Definitions	0Ad			
+auradefinitionbundle	Aura Component Bundle	Aura Component Bundles	0Ab			
+auradefinitionbundleinfo	Aura Definition Bundle Info	Aura Definition Bundle Infos	0ab			
+auradefinitioninfo	Aura Definition Info	Aura Definition Infos	0ad			
+authconfig	Auth Config	Auth Configs	07T			
+authconfigproviders	Authentication Configuration Auth. Provider	Authentication Configuration Auth. Providers	07U			
+authorizationform	Authorization Form	Authorization Forms	0cI			
+authorizationformchangeevent	Authorization Form Change Event	Authorization Form Change Event		ChangeEvent	AuthorizationForm	
+authorizationformconsent	Authorization Form Consent	Authorization Form Consents	0cK			
+authorizationformconsentchangeevent	Authorization Form Consent Change Event	Authorization Form Consent Change Event		ChangeEvent	AuthorizationFormConsent	
+authorizationformconsenthistory	Authorization Form Consent History	Authorization Form Consent History		History	AuthorizationFormConsent	
+authorizationformconsentshare	Authorization Form Consent Share	Authorization Form Consent Share		Share	AuthorizationFormConsent	
+authorizationformdatause	Authorization Form Data Use	Authorization Form Data Uses	0cM			
+authorizationformdatausechangeevent	Authorization Form Data Use Change Event	Authorization Form Data Use Change Event		ChangeEvent	AuthorizationFormDataUse	
+authorizationformdatausehistory	Authorization Form Data Use History	Authorization Form Data Use History		History	AuthorizationFormDataUse	
+authorizationformdatauseshare	Authorization Form Data Use Share	Authorization Form Data Use Share		Share	AuthorizationFormDataUse	
+authorizationformhistory	Authorization Form History	Authorization Form History		History	AuthorizationForm	
+authorizationformshare	Authorization Form Share	Authorization Form Share		Share	AuthorizationForm	
+authorizationformtext	Authorization Form Text	Authorization Form Texts	0cN			
+authorizationformtextchangeevent	Authorization Form Text Change Event	Authorization Form Text Change Event		ChangeEvent	AuthorizationFormText	
+authorizationformtextfeed	Authorization Form Text Feed	Authorization Form Text Feed		Feed	AuthorizationFormText	
+authorizationformtexthistory	Authorization Form Text History	Authorization Form Text History		History	AuthorizationFormText	
+authprovider	Authentication Provider	Authentication Providers	0SO			
+authprovparamfwdallowlist	Auth Provider Param Forwarding Allowlist	Auth Provider Param Forwarding Allowlists	1Dg			
+authsession	Auth Session	Auth Sessions	0Ak			
+backgroundoperation	Background Operation	Background Operations	08P			
+backgroundopoutcomeevent	Background Operation Outcome Event	Background Operation Outcome Events	145			
+backgroundopstatusevent	Background Operation Status Event	Background Operation Status Events	161			
+batchapexerrorevent	Batch Apex Error Platform Event	Batch Apex Error Platform Events	1QQ			
+brandingset	Branding Set	Branding Sets	0Lw			
+brandingsetproperty	Branding Set Property	Branding Set Properties	0Ly			
+brandtemplate	Letterhead	Letterheads	016			
+briefcaseassignment	Briefcase Assignment	Briefcase Assignments	5LH			
+briefcaseassignmentchangeevent	Briefcase Assignment Change Event	Briefcase Assignment Change Event		ChangeEvent	BriefcaseAssignment	
+briefcasedefinition	Briefcase Definition	Briefcase Definitions	1rY			
+briefcasedefinitionchangeevent	Briefcase Definition Change Event	Briefcase Definition Change Event		ChangeEvent	BriefcaseDefinition	
+briefcaserule	Briefcase Rule	Briefcase Rules	1rX			
+briefcaserulefilter	Briefcase Rule Filter	Briefcase Rule Filters	1rZ			
+browserpolicyviolation	Browser Policy Violation	Browser Policy Violations	19y			
+bulkapiresultevent	Bulk API Result Event	Bulk API Result Events	0hx			
+bulkapiresulteventstore	Bulk API Result Event Store	Bulk API Result Event Stores	0hJ			
+businessbrand	Business Brand	Business Brands	1BU			
+businessbrandchangeevent	Business Brand Change Event	Business Brand Change Event		ChangeEvent	BusinessBrand	
+businessbrandshare	Business Brand Share	Business Brand Share		Share	BusinessBrand	
+businesshours	Business Hours	Business Hours	01m			
+businessprocess	Business Process	Business Process	019			
+calendar	Calendar	Calendars	023			
+calendarview	Calendar	Calendars	03A			
+calendarviewchangeevent	Calendar Change Event	Calendar Change Event		ChangeEvent	CalendarView	
+calendarviewshare	Calendar Share	Calendar Share		Share	CalendarView	
+callcenter	Call Center	Call Centers	04v			
+callcoachingmediaprovider	CallCoachingMediaProvider	CallCoachingMediaProviders	0hn			
+campaign	Campaign	Campaigns	701			
+campaignchangeevent	Campaign Change Event	Campaign Change Event		ChangeEvent	Campaign	
+campaignfeed	Campaign Feed	Campaign Feed		Feed	Campaign	
+campaignhistory	Campaign Field History	Campaign Field History		History	Campaign	
+campaignmember	Campaign Member	Campaign Members	00v			
+campaignmemberchangeevent	Campaign Member Change Event	Campaign Member Change Event		ChangeEvent	CampaignMember	
+campaignmemberstatus	Campaign Member Status	Campaign Member Statuses	01Y			
+campaignmemberstatuschangeevent	Campaign Member Status Change Event	Campaign Member Status Change Event		ChangeEvent	CampaignMemberStatus	
+campaignshare	Campaign Share	Campaign Share	08s	Share	Campaign	
+cardpaymentmethod	Card Payment Method	Card Payment Methods	03O			PaymentMethod
+case	Case	Cases	500			
+casechangeevent	Case Change Event	Case Change Event		ChangeEvent	Case	
+casecomment	Case Comment	Case Comments	00a	Comment	Case	
+casecontactrole	Case Contact Role	Case Contact Role	03j			
+casefeed	Case Feed	Case Feed		Feed	Case	
+casehistory	Case History	Case History		History	Case	
+casehistory2	Case History	Case History	02D			
+casehistory2changeevent	Case History Change Event	Case History Change Event		ChangeEvent	CaseHistory2	
+casemilestone	Case Milestone	Case Milestones	555			
+caseshare	Case Share	Case Share	01n	Share	Case	
+casesolution	Case Solution	Case Solution	010			
+casestatus	Case Status Value	Case Status Value				
+caseteammember	Case Team Member	Case Team Member		TeamMember	Case	
+caseteamrole	Case Team Member Role	Case Team Member Role		TeamRole	Case	
+caseteamtemplate	Predefined Case Team	Predefined Case Team		TeamTemplate	Case	
+caseteamtemplatemember	Predefined Case Team Member	Predefined Case Team Member		TeamTemplateMember	Case	
+caseteamtemplaterecord	Predefined Case Team Record	Predefined Case Team Record		TeamTemplateRecord	Case	
+categorydata	Category Data	Category Data	02o			
+categorynode	Category Node	Category Nodes	02n			
+chatretirementrdymetrics	Chat Retirement Readiness Metrics	Chat Retirement Readiness Metrics	8JY			
+chatteractivity	Chatter Activity	Chatter Activity	0ca			
+chatterconversation	Chatter Conversation	Chatter Conversations	03M			
+chatterconversationmember	Chatter Conversation Member	Chatter Conversation Members	03N			
+chatterextension	Extension	Extensions	0MY			
+chatterextensionconfig	Chatter Extension Configuration	Chatter Extension Configurations	0Ob			
+chattermessage	Chatter Message	Chatter Messages	03J			
+clientbrowser	Client Browser	Client Browser	713			
+collabdocumentmetric	Collaboration Document Metric	Collaboration Document Metrics	5ue			
+collabdocumentmetricrecord	Collaboration Document Metric Record	Collaboration Document Metric Records	9jf			
+collaborationgroup	Group	Groups	0F9			
+collaborationgroupfeed	Group Feed	Group Feed		Feed	CollaborationGroup	
+collaborationgroupmember	Group Member	Group Members	0FB			
+collaborationgroupmemberrequest	Group Member Request	Group Member Requests	0I5			
+collaborationgrouprecord	Group Record	Group Records	0Aa			
+collaborationgrouprecordchangeevent	Group Record Change Event	Group Record Change Event		ChangeEvent	CollaborationGroupRecord	
+collaborationinvitation	Chatter Invitation	Chatter Invitations	0H1			
+collaborationroom	Collaboration Room	Collaboration Rooms	9CR			
+collabtemplatemetric	Collaboration Template Metric	Collaboration Template Metrics	4tY			
+collabtemplatemetricchangeevent	Collaboration Template Metric Change Event	Collaboration Template Metric Change Event		ChangeEvent	CollabTemplateMetric	
+collabtemplatemetricrecord	Collaboration Template Metric Record	Collaboration Template Metric Records	3XT			
+collabuserengagementmetric	Collaboration User Engagement Metric	Collaboration User Engagement Metrics	8Ne			
+collabuserengmtrecordlink	Collaboration User Engagement Record	Collaboration User Engagement Records	2pQ			
+colordefinition	Color Definition	Color Definitions	05k			
+combinedattachment	Note, Attachment, Google Doc And File	Notes, Attachments, Google Docs And Files				
+commsubscription	Communication Subscription	Communication Subscriptions	0Xl			
+commsubscriptionchangeevent	Communication Subscription Change Event	Communication Subscription Change Event		ChangeEvent	CommSubscription	
+commsubscriptionchanneltype	Communication Subscription Channel Type	Communication Subscription Channel Types	0eB			
+commsubscriptionchanneltypechangeevent	Communication Subscription Channel Type Change Event	Communication Subscription Channel Type Change Event		ChangeEvent	CommSubscriptionChannelType	
+commsubscriptionchanneltypefeed	Communication Subscription Channel Type Feed	Communication Subscription Channel Type Feed		Feed	CommSubscriptionChannelType	
+commsubscriptionchanneltypehistory	Communication Subscription Channel Type History	Communication Subscription Channel Type History		History	CommSubscriptionChannelType	
+commsubscriptionchanneltypeshare	Communication Subscription Channel Type Share	Communication Subscription Channel Type Share		Share	CommSubscriptionChannelType	
+commsubscriptionconsent	Communication Subscription Consent	Communication Subscription Consents	0dY			
+commsubscriptionconsentchangeevent	Communication Subscription Consent Change Event	Communication Subscription Consent Change Event		ChangeEvent	CommSubscriptionConsent	
+commsubscriptionconsentfeed	Communication Subscription Consent Feed	Communication Subscription Consent Feed		Feed	CommSubscriptionConsent	
+commsubscriptionconsenthistory	Communication Subscription Consent History	Communication Subscription Consent History		History	CommSubscriptionConsent	
+commsubscriptionconsentshare	Communication Subscription Consent Share	Communication Subscription Consent Share		Share	CommSubscriptionConsent	
+commsubscriptionfeed	Communication Subscription Feed	Communication Subscription Feed		Feed	CommSubscription	
+commsubscriptionhistory	Communication Subscription History	Communication Subscription History		History	CommSubscription	
+commsubscriptionshare	Communication Subscription Share	Communication Subscription Share		Share	CommSubscription	
+commsubscriptiontiming	Communication Subscription Timing	Communication Subscription Timings	0al			
+commsubscriptiontimingchangeevent	Communication Subscription Timing Change Event	Communication Subscription Timing Change Event		ChangeEvent	CommSubscriptionTiming	
+commsubscriptiontimingfeed	Communication Subscription Timing Feed	Communication Subscription Timing Feed		Feed	CommSubscriptionTiming	
+commsubscriptiontiminghistory	Communication Subscription Timing History	Communication Subscription Timing History		History	CommSubscriptionTiming	
+community	Zone	Zones	09a			
+concurlongrunapexerrevent	Concurrent Long Running Apex Error Event	Concurrent Long Running Apex Error Events	1QR			
+conferencenumber	Conference Number	Conference Numbers	0Ah			
+conferencenumberchangeevent	Conference Number Change Event	Conference Number Change Event		ChangeEvent	ConferenceNumber	
+connectedapplication	Connected App	Connected Apps	0H4			
+consumptionrate	Consumption Rate	Consumption Rates	0Mo			
+consumptionratehistory	Consumption Rate History ID	Consumption Rate History ID		History	ConsumptionRate	
+consumptionschedule	Consumption Schedule	Consumption Schedules	0Mh			
+consumptionschedulefeed	ConsumptionSchedule	ConsumptionSchedule		Feed	ConsumptionSchedule	
+consumptionschedulehistory	Consumption Schedule History ID	Consumption Schedule History ID		History	ConsumptionSchedule	
+consumptionscheduleshare	Consumption Schedule Share	Consumption Schedule Share		Share	ConsumptionSchedule	
+contact	Contact	Contacts	003			
+contactchangeevent	Contact Change Event	Contact Change Event		ChangeEvent	Contact	
+contactcleaninfo	Contact Clean Info	Contact Clean Info	1CC			
+contactcleaninfochangeevent	Contact Clean Info Change Event	Contact Clean Info Change Event		ChangeEvent	ContactCleanInfo	
+contactfeed	Contact Feed	Contact Feed		Feed	Contact	
+contacthistory	Contact History	Contact History		History	Contact	
+contactpointaddress	Contact Point Address	Contact Point Addresses	8lW			
+contactpointaddresschangeevent	Contact Point Address Change Event	Contact Point Address Change Event		ChangeEvent	ContactPointAddress	
+contactpointaddresshistory	Contact Point Address History	Contact Point Address History		History	ContactPointAddress	
+contactpointaddressshare	Contact Point Address Share	Contact Point Address Share		Share	ContactPointAddress	
+contactpointconsent	Contact Point Consent	Contact Point Consents	0ZX			
+contactpointconsentchangeevent	Contact Point Consent Change Event	Contact Point Consent Change Event		ChangeEvent	ContactPointConsent	
+contactpointconsenthistory	Contact Point Consent History	Contact Point Consent History		History	ContactPointConsent	
+contactpointconsentshare	Contact Point Consent Share	Contact Point Consent Share		Share	ContactPointConsent	
+contactpointemail	Contact Point Email	Contact Point Emails	9Vl			
+contactpointemailchangeevent	Contact Point Email Change Event	Contact Point Email Change Event		ChangeEvent	ContactPointEmail	
+contactpointemailhistory	Contact Point Email History	Contact Point Email History		History	ContactPointEmail	
+contactpointemailshare	Contact Point Email Share	Contact Point Email Share		Share	ContactPointEmail	
+contactpointottsvc	Contact Point OTT Service	Contact Point OTT Service	9Vm			
+contactpointottsvcshare	Contact Point OTT Service Share	Contact Point OTT Service Share		Share	ContactPointOttSvc	
+contactpointphone	Contact Point Phone	Contact Point Phones	0Ow			
+contactpointphonechangeevent	Contact Point Phone Change Event	Contact Point Phone Change Event		ChangeEvent	ContactPointPhone	
+contactpointphonehistory	Contact Point Phone History	Contact Point Phone History		History	ContactPointPhone	
+contactpointphoneshare	Contact Point Phone Share	Contact Point Phone Share		Share	ContactPointPhone	
+contactpointtypeconsent	Contact Point Type Consent	Contact Point Type Consents	0ZY			
+contactpointtypeconsentchangeevent	Contact Point Type Consent Change Event	Contact Point Type Consent Change Event		ChangeEvent	ContactPointTypeConsent	
+contactpointtypeconsenthistory	Contact Point Type Consent History	Contact Point Type Consent History		History	ContactPointTypeConsent	
+contactpointtypeconsentshare	Contact Point Type Consent Share	Contact Point Type Consent Share		Share	ContactPointTypeConsent	
+contactrequest	Contact Request	Contact Requests	0Tz			
+contactrequestshare	Contact Request Share	Contact Request Share		Share	ContactRequest	
+contactshare	Contact Share	Contact Share	03s	Share	Contact	
+contentasset	Asset File	Asset Files	03S			
+contentbody	Content Body	Content Bodies	05T			
+contentdistribution	Content Delivery	Content Deliveries	05D			
+contentdistributionview	Content Delivery View	Content Delivery Views	05H			
+contentdocument	Content Document	Content Documents	069			
+contentdocumentchangeevent	Content Document Change Event	Content Document Change Event		ChangeEvent	ContentDocument	
+contentdocumentfeed	ContentDocument Feed	ContentDocument Feed		Feed	ContentDocument	
+contentdocumenthistory	Content Document History	Content Document History		History	ContentDocument	
+contentdocumentlink	Content Document Link	Content Document Link	06A			
+contentdocumentlinkchangeevent	Content Document Link Change Event	Content Document Link Change Event		ChangeEvent	ContentDocumentLink	
+contentdocumentlistviewmapping	Quip Document from List View	Quip Documents from List View	0Vi			
+contentdocumentsubscription	Content Document Subscription	Content Document Subscriptions	057			
+contentfolder	Content Folder	Content Folders	07H			
+contentfolderchangeevent	Content Folder Change Event	Content Folder Change Event		ChangeEvent	ContentFolder	
+contentfolderitem	Content Folder Item	Content Folder Items				
+contentfolderlink	Content Folder Link	Content Folder Links	07v			
+contentfoldermember	Content Folder Member	Content Folder Members	07I			
+contenthubitem	Files Connect item	Files Connect items	0CH			
+contenthubrepository	Files Connect repository	Files Connect repositories	0XC			
+contentnotification	Content Notification	Content Notifications	05V			
+contenttagsubscription	Content Tag Subscription	Content Tag Subscriptions	05Q			
+contenttaxonomy	Content Taxonomy	Content Taxonomies	15b			
+contenttaxonomyrelatedterm	Content Taxonomy Related Term	Content Taxonomy Related Terms	15j			
+contenttaxonomyterm	Content Taxonomy Term	Content Taxonomy Terms	15d			
+contenttaxonomytermrelatedterm	Content Taxonomy Term Related Term	Content Taxonomy Term Related Terms	15e			
+contenttaxonomytermrelationshiptype	Content Taxonomy Term Relationship Type	Content Taxonomy Term Relationship Types	15c			
+contentusersubscription	Content User Subscription	Content User Subscriptions	05S			
+contentversion	Content Version	Content Versions	068			
+contentversionchangeevent	Content Version Change Event	Content Version Change Event		ChangeEvent	ContentVersion	
+contentversioncomment	Content Version Comment	Content Version Comments	05C			
+contentversionhistory	Content Version History	Content Version History		History	ContentVersion	
+contentversionrating	Content Version Rating	Content Version Ratings	05J			
+contentversionrenditioncontent	Content Rendition	Content Renditions	05K			
+contentworkspace	Library	Libraries	058			
+contentworkspacedoc	Library Document	Library Documents	059			
+contentworkspacemember	Library Member	Library Members	05A			
+contentworkspacepermission	Library Permission	Library Permissions	05P			
+contentworkspacesubscription	Content Workspace Subscription	Content Workspace Subscriptions	05R			
+contextparammap	Context Param Map	Context Param Maps	15z			
+contract	Contract	Contracts	800			
+contractchangeevent	Contract Change Event	Contract Change Event		ChangeEvent	Contract	
+contractcontactrole	Contract Contact Role	Contract Contact Role	02a			
+contractfeed	Contract Feed	Contract Feed		Feed	Contract	
+contracthistory	Contract History	Contract History		History	Contract	
+contractlineitem	Contract Line Item	Contract Line Items	811			
+contractlineitemchangeevent	Contract Line Item Change Event	Contract Line Item Change Event		ChangeEvent	ContractLineItem	
+contractlineitemfeed	Contract Line Item Feed	Contract Line Item Feed		Feed	ContractLineItem	
+contractlineitemhistory	Contract Line Item History	Contract Line Item History		History	ContractLineItem	
+contractlineoutcome	Contract Line Outcome	Contract Line Outcomes	3lp			
+contractlineoutcomedata	Contract Line Outcome Data	Contract Line Outcome Data	7sD			
+contractlineoutcomedatachangeevent	Contract Line Outcome Data Change Event	Contract Line Outcome Data Change Event		ChangeEvent	ContractLineOutcomeData	
+contractlineoutcomefeed	Contract Line Outcome Feed	Contract Line Outcome Feed		Feed	ContractLineOutcome	
+contractlineoutcomehistory	Contract Line Outcome History	Contract Line Outcome History		History	ContractLineOutcome	
+contractlineoutcomeshare	Contract Line Outcome Share	Contract Line Outcome Share		Share	ContractLineOutcome	
+contractstatus	Contract Status Value	Contract Status Value				
+conventryrelatedrecordcopy	Conv Entry Related Record Copy	Conv Entry Related Record Copy	2c6			
+conventryrelatedrecordcopyshare	Conv Entry Related Record Copy Share	Conv Entry Related Record Copy Share		Share	ConvEntryRelatedRecordCopy	
+conversation	Conversation	Conversations	0dw			
+conversationapilog	Conversation Api Log	Conversation Api Logs	1Nc			
+conversationapilogobjsum	Conversation Api Log Object Summary	Conversation Api Log Object Summaries	1Nd			
+conversationapilogshare	Conversation Api Log Share	Conversation Api Log Share		Share	ConversationApiLog	
+conversationentry	Conversation Entry	Conversation Entries	0Zy			
+conversationentrycopy	Conversation Entry Copy	Conversation Entry Copy	2c5			
+conversationentrycopyshare	Conversation Entry Copy Share	Conversation Entry Copy Share		Share	ConversationEntryCopy	
+conversationparticipant	Conversation Participant	Conversation Participants	0ec			
+convintelligencesignalrule	Conversation Intelligence Signal Rule	Conversation Intelligence Signal Rules	5d3			
+convintelligencesignalsubrule	Conversation Intelligence Signal Sub-Rule	Conversation Intelligence Signal Sub-Rules	8Q2			
+convmessagesendrequest	Conversation Message Send Request	Conversation Message Send Requests	1sr			
+corswhitelistentry	CORS Allowed Origin List	CORS Allowed Origins List	074			
+credentialstuffingevent	Credential Stuffing Event	Credential Stuffing Events	0fi			
+credentialstuffingeventstore	Credential Stuffing Event Store	Credential Stuffing Event Stores	0fj			
+credentialstuffingeventstorefeed	Credential Stuffing Event Store Feed	Credential Stuffing Event Store Feed		Feed	CredentialStuffingEventStore	
+creditmemo	Credit Memo	Credit Memos	50g			
+creditmemofeed	Credit Memo Feed	Credit Memo Feed		Feed	CreditMemo	
+creditmemohistory	Credit Memo History	Credit Memo History		History	CreditMemo	
+creditmemoinvapplication	Credit Memo Invoice Application	Credit Memo Invoice Applications	4sF			
+creditmemoinvapplicationfeed	Credit Memo Invoice Application Feed	Credit Memo Invoice Application Feed		Feed	CreditMemoInvApplication	
+creditmemoline	Credit Memo Line	Credit Memo Lines	9yx			
+creditmemolinefeed	Credit Memo Line Feed	Credit Memo Line Feed		Feed	CreditMemoLine	
+creditmemolinehistory	Credit Memo Line History	Credit Memo Line History		History	CreditMemoLine	
+creditmemoshare	Credit Memo Share	Credit Memo Share		Share	CreditMemo	
+cronjobdetail	Cron Job	Cron Job	08a			
+crontrigger	Scheduled Jobs	Scheduled Jobs	08e			
+csptrustedsite	Trusted URL	Trusted URLs	08y			
+curatedexpjobevent	Curated Experience Job Event	Curated Experience Job Events	1DR			
+curatedexpplanevent	Curated Experience Plan Event	Curated Experience Plan Events	1DP			
+custombrand	Custom Brand	Custom Brand	07W			
+custombrandasset	Custom Brand Asset	Custom Brand Asset	07X			
+customer	Customer	Customers	0o6			
+customershare	Customer Share	Customer Share		Share	Customer	
+customhelpmenuitem	Custom Help Menu Item	Custom Help Menu Items	2Ca			
+customhelpmenusection	Custom Help Menu Section	Custom Help Menu Sections	2Cx			
+customhttpheader	Custom HTTP Header	Custom HTTP Headers	0XH			
+customnotificationtype	Custom Notification Type	Custom Notification Types	0ML			
+customobjectuserlicensemetrics	Custom Object Usage By User License Metric	Custom Object Usage By User License Metrics	3NA			
+custompermission	Custom Permission	Custom Permissions	0CP			
+custompermissiondependency	Custom Permission Dependency	Custom Permission Dependencies	0PD			
+customreporttype	Custom Report Type	Custom Report Type	070			
+dandbcompany	D&B Company	D&B Companies	06E			
+dashboard	Dashboard	Dashboards	01Z			
+dashboardcomponent	Dashboard Component	Dashboard Components	01a			
+dashboardcomponentfeed	Dashboard Component Feed	Dashboard Component Feed		Feed	DashboardComponent	
+dashboardfeed	Dashboard Feed	Dashboard Feed		Feed	Dashboard	
+dataassessmentfieldmetric	Data Assessment Field Metric	Data Assessment Field Metrics	03Q			
+dataassessmentmetric	Data Assessment Metric	Data Assessment Metrics	03P			
+dataassessmentvaluemetric	Data Assessment Field Value Metric	Data Assessment Field Value Metrics	03R			
+dataassetusagetrackinginfo	Data Asset Usage Tracking Info	Data Asset Usage Tracking Info	6D9			
+datacloudaddress	Data.com Address	Data.com Addresses	07m			
+datacloudcompany	Data.com Company	Data.com Companies	09K			
+datacloudcontact	Data.com Contact	Data.com Contacts	08C			
+dataclouddandbcompany	D&B Company	DandB Companies	09N			
+datacloudownedentity	Data.com Owned Entity	Data.com Owned Entity	09O			
+datacloudpurchaseusage	Data.com Usage	Data.com Usage	09F			
+dataencryptionkey	Data Encryption Key	Data Encryption Key	1Pj			
+datamaskcustomvaluelibrary	Custom Library	Custom Libraries	9dl			
+datamaskcustomvaluelibraryshare	Custom Library Share	Custom Library Share		Share	DataMaskCustomValueLibrary	
+dataobjectdatachgevent	Data Object Data Change Event	Data Object Data Change Events	1e5			
+datastatistics	Data Statistics	Data Statistics	05a			
+datatype	Data Type	Data Types	4dt			
+datauselegalbasis	Data Use Legal Basis	Data Use Legal Bases	0ZT			
+datauselegalbasischangeevent	Data Use Legal Basis Change Event	Data Use Legal Basis Change Event		ChangeEvent	DataUseLegalBasis	
+datauselegalbasishistory	Data Use Legal Basis History	Data Use Legal Basis History		History	DataUseLegalBasis	
+datauselegalbasisshare	Data Use Legal Basis Share	Data Use Legal Basis Share		Share	DataUseLegalBasis	
+datausepurpose	Data Use Purpose	Data Use Purposes	0ZW			
+datausepurposechangeevent	Data Use Purpose Change Event	Data Use Purpose Change Event		ChangeEvent	DataUsePurpose	
+datausepurposehistory	Data Use Purpose History	Data Use Purpose History		History	DataUsePurpose	
+datausepurposeshare	Data Use Purpose Share	Data Use Purpose Share		Share	DataUsePurpose	
+dataweaveresource	DataWeave Resource	DataWeave Resources	7FY			
+declinedeventrelation	Declined Event Relation	Declined Event Relations				
+deleteevent	Recycle Bin Item	Recycle Bin	00C			
+devopsactivitylog	Activity History	Activity History	9Ka			
+devopsactivitylogshare	Activity History Share	Activity History Share		Share	DevopsActivityLog	
+devopsenvdeployment	Env Deployment	Env Deployments	6Sl			
+devopsenvdeploymentfeed	__MISSING LABEL__ PropertyFile - val DevopsEnvDeployment not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val DevopsEnvDeployment not found in section StandardFeedLabel		Feed	DevopsEnvDeployment	
+devopsenvdeploymenthistory	__MISSING LABEL__ PropertyFile - val DevopsEnvDeployment not found in section StandardHistoryLabel	__MISSING LABEL__ PropertyFile - val DevopsEnvDeployment not found in section StandardHistoryLabel		History	DevopsEnvDeployment	
+devopsenvdeploymentmbr	Env Deployment Member	Env Deployment Members	1ZR			
+devopsenvdeploymentmbrfeed	__MISSING LABEL__ PropertyFile - val DevopsEnvDeploymentMbr not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val DevopsEnvDeploymentMbr not found in section StandardFeedLabel		Feed	DevopsEnvDeploymentMbr	
+devopsenvdeploymentmbrhistory	__MISSING LABEL__ PropertyFile - val DevopsEnvDeploymentMbr not found in section StandardHistoryLabel	__MISSING LABEL__ PropertyFile - val DevopsEnvDeploymentMbr not found in section StandardHistoryLabel		History	DevopsEnvDeploymentMbr	
+devopsenvironment	Environment	Environments	1Qe			
+devopsenvironmentfeed	__MISSING LABEL__ PropertyFile - val DevopsEnvironment not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val DevopsEnvironment not found in section StandardFeedLabel		Feed	DevopsEnvironment	
+devopsenvironmenthistory	__MISSING LABEL__ PropertyFile - val DevopsEnvironment not found in section StandardHistoryLabel	__MISSING LABEL__ PropertyFile - val DevopsEnvironment not found in section StandardHistoryLabel		History	DevopsEnvironment	
+devopsenvironmentshare	Environment Share	Environment Share		Share	DevopsEnvironment	
+devopsrequestinfo	Request Info	Request Infos	8Mw			
+devopsrequestinfochangeevent	Request Info Change Event	Request Info Change Event		ChangeEvent	DevopsRequestInfo	
+devopsrequestinfoevent	Devops Request Info Event	Devops Request Info Event	3fT			
+devopsrequestinfofeed	__MISSING LABEL__ PropertyFile - val DevopsRequestInfo not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val DevopsRequestInfo not found in section StandardFeedLabel		Feed	DevopsRequestInfo	
+devopsrequestinfohistory	__MISSING LABEL__ PropertyFile - val DevopsRequestInfo not found in section StandardHistoryLabel	__MISSING LABEL__ PropertyFile - val DevopsRequestInfo not found in section StandardHistoryLabel		History	DevopsRequestInfo	
+devopsrequestinfoshare	Request Info Share	Request Info Share		Share	DevopsRequestInfo	
+digitalsignature	Digital Signature	Digital Signatures	1DS			
+digitalsignaturechangeevent	Digital Signature Change Event	Digital Signature Change Event		ChangeEvent	DigitalSignature	
+digitalwallet	Digital Wallet	Digital Wallets	1DW			PaymentMethod
+directmessage	Direct Message	Direct Messages	05y			
+directmessagefeed	Direct Message Feed	Direct Message Feed		Feed	DirectMessage	
+directmessagemember	Direct Message Member	Direct Message Members	05z			
+document	Document	Documents	015			
+documentattachmentmap	Document Entity Map	Document Entity Map	05X			
+domain	Domain	Domains	0I4			
+domainsite	Custom URL	Custom URLs	0Jf			
+dominoappactivityevent	DominoAppActivityEvent	DominoAppActivityEvents	1rz			
+duplicaterecorditem	Duplicate Record Item	Duplicate Record Items	0GL			
+duplicaterecordset	Duplicate Record Set	Duplicate Record Sets	0GK			
+duplicaterule	Duplicate Rule	Duplicate Rules	0Bm			
+dynamicdatacapture	Form	Forms	1Ey			
+dynamicdatacapturechangeevent	Form Change Event	Form Change Event		ChangeEvent	DynamicDataCapture	
+dynamicdatacapturefeed	__MISSING LABEL__ PropertyFile - val DynamicDataCapture not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val DynamicDataCapture not found in section StandardFeedLabel		Feed	DynamicDataCapture	
+dynamicdatacapturehistory	Form History	Form History		History	DynamicDataCapture	
+dynamicdatacaptureshare	Form Share	Form Share		Share	DynamicDataCapture	
+emailbounceevent	Email Bounce Event	Email Bounce Events	16M			
+emailcapture	EmailCapture	Email Captures	06F			
+emailcontent	Email Content	Email Content	6RO			
+emailcontentfeed	Email Content Feed	Email Content Feed		Feed	EmailContent	
+emaildomainfilter	Email Domain Filter	Email Domain Filters	0T6			
+emaildomainkey	Email Domain Key	Email Domain Keys	09P			
+emailmessage	Email Message	Email Messages	02s			
+emailmessagechangeevent	Email Message Change Event	Email Message Change Event		ChangeEvent	EmailMessage	
+emailmessagerelation	Email Message Relation	Email Message Relations	0CZ			
+emailrelay	Email Relay	Email Relays	26Z			
+emailservicesaddress	Email Services Address	Email Services Address	093			
+emailservicesfunction	Email Service	Email Services	091			
+emailstatus	Email Status	Email Status	018			
+emailtemplate	Email Template	Email Templates	00X			
+emailtemplatechangeevent	Email Template Change Event	Email Template Change Event		ChangeEvent	EmailTemplate	
+embeddedservicedetail	Embedded Service	Embedded Services	0Lq			
+embeddedservicelabel	Embedded Service Label	Embedded Service Labels	0Uu			
+engagementchanneltype	Engagement Channel Type	Engagement Channel Types	0eF			
+engagementchanneltypechangeevent	Engagement Channel Type Change Event	Engagement Channel Type Change Event		ChangeEvent	EngagementChannelType	
+engagementchanneltypefeed	Engagement Channel Type Feed	Engagement Channel Type Feed		Feed	EngagementChannelType	
+engagementchanneltypehistory	Engagement Channel Type History	Engagement Channel Type History		History	EngagementChannelType	
+engagementchanneltypeshare	Engagement Channel Type Share	Engagement Channel Type Share		Share	EngagementChannelType	
+engagementevent	Engagement Event	Engagement Events	0Uz			
+engmtchanneltypesettings	Generic Email Setting Result	Generic Email Setting Results	19I			
+enhancedletterhead	Enhanced Letterhead	Enhanced Letterheads	0Rn			
+enhancedletterheadfeed	Enhanced Letterhead Feed	Enhanced Letterhead Feed		Feed	EnhancedLetterhead	
+entitlement	Entitlement	Entitlements	550			
+entitlementchangeevent	Entitlement Change Event	Entitlement Change Event		ChangeEvent	Entitlement	
+entitlementcontact	Entitlement Contact	Entitlement Contacts	0E7			
+entitlementfeed	Entitlement Feed	Entitlement Feed		Feed	Entitlement	
+entitlementhistory	Entitlement History	Entitlement History		History	Entitlement	
+entitlementtemplate	Entitlement Template	Entitlement Template	551			
+entitydefinition	Entity Definition	Entity Definitions	4ie			
+entitymilestone	Object Milestone	Object Milestones	1EM			
+entitymilestonefeed	Object Milestone Feed	Object Milestone Feed		Feed	EntityMilestone	
+entitymilestonehistory	Object Milestone History	Object Milestone History		History	EntityMilestone	
+entityparticle	Entity Particle	Entity Particles	0Nv			
+entitysubscription	Entity Subscription	Entity Subscriptions	0E8			
+event	Event	Events	00U			
+eventbussubscriber	Platform Event Subscription	Platform Event Subscription	0Cd			
+eventchangeevent	Event Change Event	Event Change Event		ChangeEvent	Event	
+eventfeed	Event Feed	Event Feed		Feed	Event	
+eventlogfile	Event Log File	Event Log Files	0AT			
+eventrelation	Event Relation	Event Relations	0RE			
+eventrelationchangeevent	Event Relation Change Event	Event Relation Change Event		ChangeEvent	EventRelation	
+eventrelayconfig	Event Relay Config	Event Relay Configs	7k2			
+eventrelayconfigchangeevent	Event Relay Config Change Event	Event Relay Config Change Event		ChangeEvent	EventRelayConfig	
+eventrelayfeedback	Event Relay Feedback	Event Relay Feedbacks	7k4			
+evfpipelinesubtaskdetails	Evf Pipeline Sub Task Details	Evf Pipeline Sub Tasks Details	99v			
+expense	Expense	Expenses	1V4			
+expensechangeevent	Expense Change Event	Expense Change Event		ChangeEvent	Expense	
+expensefeed	Expense Feed	Expense Feed		Feed	Expense	
+expensehistory	Expense History	Expense History		History	Expense	
+expensereport	Expense Report	Expense Reports	6g5			
+expensereportentry	Expense Report Entry	Expense Report Entries	3zl			
+expensereportentryfeed	Expense Report Entry Feed	Expense Report Entry Feed		Feed	ExpenseReportEntry	
+expensereportentryhistory	Expense Report Entry History	Expense Report Entry History		History	ExpenseReportEntry	
+expensereportfeed	Expense Report Feed	Expense Report Feed		Feed	ExpenseReport	
+expensereporthistory	Expense Report History	Expense Report History		History	ExpenseReport	
+expensereportshare	Expense Report Share	Expense Report Share		Share	ExpenseReport	
+expenseshare	Expense Share	Expense Share		Share	Expense	
+experiencediagnosticevent	Experience Diagnostic Event	Experience Diagnostic Events	7Zk			
+expressionfilter	Expression Filter	Expression Filters	1GS			
+expressionfiltercriteria	Expression Filter Criteria	Expression Filter Criteria	8BM			
+expressionsetview	Expression Set Template	Expression Set Templates	0pz			
+externalclientapplication	External Client Application	External Client Applications	0xI			
+externaldatasource	External Data Source	External Data Sources	0XC			
+externaldatasrcdescriptor	External Data Source Descriptor	External Data Source Descriptors	6Ay			
+externaldatauserauth	External Data User Authentication	External Data User Authentications	0XU			
+externalencryptionrootkey	External Encryption Root Key	External Encryption Root Key	48q			
+externalevent	External Event	External Events	0AY			
+externaleventchangeevent	External Event Change Event	External Event Change Event		ChangeEvent	ExternalEvent	
+externaleventmapping	External Event Mapping	External Event Mappings	08N			
+externaleventmappingshare	External Event Mapping Share	External Event Mapping Share		Share	ExternalEventMapping	
+extlclntappandroidpushconfig	External Client Application Android Push Config	External Client Application Android Push Configs	1Dh			
+extlclntappapplepushconfig	External Client Application Apple Push Config	External Client Application Apple Push Configs	1DJ			
+extlclntappmobilesettings	External Client Application Mobile Settings	External Client Application Mobile Settings	38z			
+extlclntappmobplcyconfig	External Client Application Mobile Policy Configuration	External Client Application Mobile Policy Configurations	8AQ			
+extlclntappnotifsettings	External Client Application Notification Settings	External Client Application Notification Settings	15x			
+extlclntappnotiftype	External Client Application Notification Type	External Client Application Notification Types	18N			
+extlclntappoauthconsumer	External Client App Global Oauth Consumer	External Client App Global Oauth Consumers	13P			
+extlclntappoauthiprange	External Client App OAuth Ip Range	External Client App OAuth Ip Ranges	6Wj			
+extlclntappoauthplcyattr	External Client App OAuth Policies Custom Attribute	External Client App OAuth Policies Custom Attributes	15g			
+extlclntappoauthplcycnfg	External Client App OAuth Policy Configuration	External Client App OAuth Policy Configurations	0yO			
+extlclntappoauthplcycustmscp	External Client App OAuth Policies Custom Scope	External Client App OAuth Policies Custom Scopes	1Cb			
+extlclntappoauthsecuritysettings	External Client App OAuth Security Settings	External Client App OAuth Security Settings	8Hb			
+extlclntappoauthsecuritytokeniprange	External Client App OAuth Security Token Ip Range	External Client App OAuth Security Token Ip Ranges	8Ti			
+extlclntappoauthsetattr	External Client App OAuth Settings Custom Attribute	External Client App OAuth Settings Custom Attributes	15h			
+extlclntappoauthsetcustmscp	External Client App OAuth Settings Custom Scope	External Client App OAuth Settings Custom Scopes	1Cf			
+extlclntappoauthsettings	External Client App Oauth Settings	External Client App Oauth Settings	3SN			
+extlclntappplcycnfg	External Client App Policy Configuration	External Client App Policy Configurations	196			
+extlclntapppushpolicyconfig	External Client Application Push Policy Config	External Client Application Push Policy Configs	1HP			
+extlclntapppushsettings	External Client Application Push Settings	External Client Application Push Settings	1Cg			
+extlrecshrstagedrecord	External Record Share Staged Record	External Record Share Staged Records	1jA			
+featureusageevent	Feature Usage Event	Feature Usage Events	1di			
+feedattachment	Feed Attachment	Feed Attachments	08M			
+feedcomment	Feed Comment	Feed Comments	0D7			
+feeditem	Feed Item	Feed Items	0D5			
+feedlike	Feed Like	Feed Likes	0I0			
+feedpollchoice	Feed Poll Choice	Feed Poll Choices	09A			
+feedpollvote	Feed Poll Vote	Feed Poll Votes	09B			
+feedrevision	Feed Revision	Feed Revisions	08U			
+feedsignal	Feed Signal	Feed Signals	0QJ			
+feedtrackedchange	Feed Tracked Change	Feed Tracked Changes	0D6			
+fielddefinition	Field Definition	Field Definitions	4fe			
+fieldmappingconfig	Field Mapping Configuration	Field Mapping Configurations	1MB			
+fieldmappingconfigitem	Field Mapping Configuration Item	Field Mapping Configuration Items	1Lu			
+fieldpermissions	Field Permissions	Field Permissions	01k			
+fieldsecurityclassification	Field Security Classification	Field Security Classifications				
+fieldservicemobileextension	Field Service Mobile Extension	Field Service Mobile Extensions	1ME			
+fieldservicemobilesettings	Field Service Mobile Settings	Field Service Mobile Settings	0Mf			
+fieldservicemobilesettingschangeevent	Field Service Mobile Settings Change Event	Field Service Mobile Settings Change Event		ChangeEvent	FieldServiceMobileSettings	
+fieldserviceorgsettings	Field Service Org Settings	Field Service Org Settings	0UJ			
+fieldsvcaddlmobsettings	Field Service Additional Mobile Settings	Field Service Additional Mobile Settings	8Gc			
+filebaseddataimport	File Based Data Import	File Based Data Import	20V			
+filebaseddataimportshare	File Based Data Import Share	File Based Data Import Share		Share	FileBasedDataImport	
+fileevent	File Event	File Events	0vI			
+fileeventstore	File Event Store	File Event Stores	0wg			
+filesearchactivity	FileSearchActivity	File Search Activity	06h			
+financebalancesnapshot	Finance Balance Snapshot	Finance Balance Snapshots	2kA			
+financebalancesnapshotchangeevent	Finance Balance Snapshot Change Event	Finance Balance Snapshot Change Event		ChangeEvent	FinanceBalanceSnapshot	
+financebalancesnapshotshare	Finance Balance Snapshot Share	Finance Balance Snapshot Share		Share	FinanceBalanceSnapshot	
+financetransaction	Finance Transaction	Finance Transactions	0n3			
+financetransactionchangeevent	Finance Transaction Change Event	Finance Transaction Change Event		ChangeEvent	FinanceTransaction	
+financetransactionshare	Finance Transaction Share	Finance Transaction Share		Share	FinanceTransaction	
+fiscalyearsettings	Fiscal Year Settings	Fiscal Year Settings	022			
+fldsvcobjchg	Field Service Object Change	Field Service Object Changes	1JF			
+fldsvcobjchgdtl	Field Service Object Change Detail	Field Service Object Change Details	1Iu			
+flexqueueitem	Flex Queue Item	Flex Queue Items	06i			
+flowappvlproccmplevent	Flow Approval Process Completed Event	Flow Approval Process Completed Events	1Tn			
+flowdebugrefreshevent	Flow Debug Refresh Event	Flow Debug Refresh Events	8ko			
+flowdefinitionview	Flow Definition	Flow Definitions	3dd			
+flowexecutionerrorevent	Flow Execution Error Event	Flow Execution Error Events	0eC			
+flowinterview	Flow Interview	Flow Interviews	0Fo			
+flowinterviewlog	Flow Interview Log	Flow Interview Logs	8gZ			
+flowinterviewlogentry	Flow Interview Log Entry	Flow Interview Log Entries	0f6			
+flowinterviewlogshare	Flow Interview Log Share	Flow Interview Log Share		Share	FlowInterviewLog	
+flowinterviewshare	Flow Interview Share	Flow Interview Share		Share	FlowInterview	
+floworchestration	Orchestration	Orchestrations	1Fe			
+floworchestrationchangeevent	Orchestration Change Event	Orchestration Change Event		ChangeEvent	FlowOrchestration	
+floworchestrationevent	Orchestration Event	Orchestration Events	0jo			
+floworchestrationinstance	Orchestration Run	Orchestration Runs	0jE			
+floworchestrationinstancelink	Orchestration Run Link	Orchestration Run Links	1pl			
+floworchestrationinstancelinkshare	Orchestration Run Link Share	Orchestration Run Link Share		Share	FlowOrchestrationInstanceLink	
+floworchestrationinstanceshare	Orchestration Run Share	Orchestration Run Share		Share	FlowOrchestrationInstance	
+floworchestrationlog	Orchestration Run Log	Orchestration Run Log	0mZ			
+floworchestrationstageinstance	Orchestration Stage Run	Orchestration Stage Runs	0jF			
+floworchestrationstageinstanceshare	Orchestration Stage Run Share	Orchestration Stage Run Share		Share	FlowOrchestrationStageInstance	
+floworchestrationstepinstance	Orchestration Step Run	Orchestration Step Runs	0jL			
+floworchestrationstepinstanceshare	Orchestration Step Run Share	Orchestration Step Run Share		Share	FlowOrchestrationStepInstance	
+floworchestrationversion	Orchestration Version	Orchestration Versions	1Ff			
+floworchestrationversionchangeevent	Orchestration Version Change Event	Orchestration Version Change Event		ChangeEvent	FlowOrchestrationVersion	
+floworchestrationworkitem	Orchestration Work Item	Orchestration Work Items	0jf			
+floworchestrationworkitemevent	Flow Orchestration Work Item Event	Flow Orchestration Work Item Events	8kp			
+floworchestrationworkitemshare	Orchestration Work Item Share	Orchestration Work Item Share		Share	FlowOrchestrationWorkItem	
+flowrecord	Flow	Flows	2aF			
+flowrecordchangeevent	Flow Change Event	Flow Change Event		ChangeEvent	FlowRecord	
+flowrecordelement	Flow Element	Flow Elements	11M			
+flowrecordelementchangeevent	Flow Element Change Event	Flow Element Change Event		ChangeEvent	FlowRecordElement	
+flowrecordelementoccurrence	Flow Record Element Occurrence	Flow Record Element Occurrences	2XP			
+flowrecordhistory	Flow Record History	Flow Record History		History	FlowRecord	
+flowrecordrelation	Flow Record Relation	Flow Record Relations	31z			
+flowrecordshare	Flow Share	Flow Share		Share	FlowRecord	
+flowrecordversion	Flow Version	Flow Versions	10v			
+flowrecordversionchangeevent	Flow Version Change Event	Flow Version Change Event		ChangeEvent	FlowRecordVersion	
+flowrecordversionoccurrence	Flow Version Occurrence	Flow Version Occurrences	10p			
+flowstagerelation	Flow Interview Stage Relation	Flow Interview Stage Relations	31y			
+flowtestresult	Flow Test Result	Flow Test Results	2hU			
+flowtestresultshare	Flow Test Result Share	Flow Test Result Share		Share	FlowTestResult	
+flowtestview	Flow Test View	Flow Test Views	4YB			
+flowvariableview	Flow Variable	Flow Variables	3ad			
+flowversionview	Flow Version	Flow Versions	3vd			
+folder	Folder	Folders	00l			
+folderedcontentdocument	Foldered Content Document	Foldered Content Documents				
+formulafunction	Formula Function	Formula Functions	0Kn			
+formulafunctionallowedtype	Formula Context Function	Formula Context Functions	0fE			
+formulafunctioncategory	Formula Function Category	Formula Function Categories	0Kh			
+geolocationbasedaction	Geolocation Based Action	Geolocation Based Actions	16Q			
+geolocationbasedactionchangeevent	Geolocation Based Action Change Event	Geolocation Based Action Change Event		ChangeEvent	GeolocationBasedAction	
+geolocationbasedactionfeed	__MISSING LABEL__ PropertyFile - val GeolocationBasedAction not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val GeolocationBasedAction not found in section StandardFeedLabel		Feed	GeolocationBasedAction	
+geolocationbasedactionhistory	Geolocation Based Action History	Geolocation Based Action History		History	GeolocationBasedAction	
+geolocationbasedactionshare	Geolocation Based Action Share	Geolocation Based Action Share		Share	GeolocationBasedAction	
+gisprvdcnctrjobobjrun	GIS Provider Connector Job Object Run	GIS Provider Connector Job Object Runs	1fT			
+grantedbylicense	Setting Granted By License	Settings Granted By Licenses	06d			
+group	Group	Group	00G			
+groupmember	Group Member	Group Member	011			
+gtwyprovpaymentmethodtype	Gateway Provider Payment Method Type	Gateway Provider Payment Method Types	1gp			
+guestuseranomalyevent	Guest User Anomaly Event	Guest User Anomaly Events	18y			
+guestuseranomalyeventstore	Guest User Anomaly Event Store	Guest User Anomaly Event Stores	18z			
+guestuseranomalyeventstorefeed	Guest User Anomaly Event Store Feed	Guest User Anomaly Event Store Feed		Feed	GuestUserAnomalyEventStore	
+holiday	Holiday	Holidays	0C0			
+icondefinition	Icon Definition	Icon Definitions	09k			
+idea	Idea	Ideas	087			
+ideacomment	Idea Comment	Idea Comments	00a	Comment	Idea	
+identityprovidereventstore	Identity Provider Event Store	Identity Provider Event Stores	0k8			
+identityverificationevent	Identity Verification Event	Identity Verification Events	0Jx			
+idpeventlog	Identity Provider Event Log	Identity Provider Event Logs	0Yu			
+iframewhitelisturl	Trusted Domain for Inline Frames	Trusted Domains for Inline Frames	6TS			
+image	Image	Images	4YL			
+imagefeed	Image Feed	Image Feed		Feed	Image	
+imagehistory	Image History	Image History		History	Image	
+imageshare	Image Share	Image Share		Share	Image	
+individual	Individual	Individuals	0PK			
+individualchangeevent	Individual Change Event	Individual Change Event		ChangeEvent	Individual	
+individualhistory	Individual History	Individual History		History	Individual	
+individualshare	Individual Share	Individual Share	0T5	Share	Individual	
+installedmobileapp	Installed Mobile App	Installed Mobile Apps	0El			
+invoice	Invoice	Invoices	3tt			
+invoicefeed	Invoice Feed	Invoice Feed		Feed	Invoice	
+invoicehistory	Invoice History	Invoice History		History	Invoice	
+invoiceline	Invoice Line	Invoice Lines	5TV			
+invoicelinefeed	Invoice Line Feed	Invoice Line Feed		Feed	InvoiceLine	
+invoicelinehistory	Invoice Line History	Invoice Line History		History	InvoiceLine	
+invoiceshare	Invoice Share	Invoice Share		Share	Invoice	
+ipaddressrange	IP Address Range	IP Address Ranges	9s4			
+jobprofile	Job Profile	Job Profiles	0jp			
+jobprofilefeed	Job Profile Feed	Job Profile Feed		Feed	JobProfile	
+jobprofilehistory	Job Profile History	Job Profile History		History	JobProfile	
+jobprofileshare	Job Profile Share	Job Profile Share		Share	JobProfile	
+knowledgeableuser	Knowledgeable User	Knowledgeable Users	0in			
+lead	Lead	Leads	00Q			
+leadchangeevent	Lead Change Event	Lead Change Event		ChangeEvent	Lead	
+leadcleaninfo	Lead Clean Info	Lead Clean Info	1CL			
+leadfeed	Lead Feed	Lead Feed		Feed	Lead	
+leadhistory	Lead History	Lead History		History	Lead	
+leadshare	Lead Share	Lead Share	01o	Share	Lead	
+leadstatus	Lead Status Value	Lead Status Value	01J			
+legalentity	Legal Entity	Legal Entities	0fw			
+legalentityfeed	Legal Entity Feed	Legal Entity Feed		Feed	LegalEntity	
+legalentityhistory	Legal Entity History	Legal Entity History		History	LegalEntity	
+legalentityshare	Legal Entity Share	Legal Entity Share		Share	LegalEntity	
+licensedefinitioncustompermission	License Definition Custom Permission	License Definition Custom Permissions	8LP			
+lightningexperiencetheme	Lightning Experience Theme	Lightning Experience Themes	0S1			
+lightningonboardingconfig	Lightning Onboarding Config	Lightning Onboarding Configs	7MM			
+lightningurievent	Lightning URI Event	Lightning URI Events	0bh			
+lightningurieventstream	Lightning URI Event Stream	Lightning URI Event Streams	0bi			
+listemail	List Email	List Emails	0XB			
+listemailchangeevent	List Email Change Event	List Email Change Event		ChangeEvent	ListEmail	
+listemailindividualrecipient	List Email Individual Recipient	List Email Individual Recipients	0XF			
+listemailrecipientsource	List Email Recipient Source	List Email Recipient Sources	0XD			
+listemailsentresult	List Email Sent Result	List Email Sent Results	0XE			
+listemailsentresultchangeevent	List Email Sent Result Change Event	List Email Sent Result Change Event		ChangeEvent	ListEmailSentResult	
+listemailshare	List Email Share	List Email Share		Share	ListEmail	
+listview	List View	List Views	00B			
+listviewchart	List View Chart	List View Charts	0Dd			
+listviewchartinstance	List View Chart Instance	List View Chart Instances	0De			
+listviewevent	List View Event	List View Events	0X8			
+listvieweventstream	List View Event Stream	List View Event Streams	0XG			
+liveagentsession	Chat Session	Chat Sessions	0HK			
+liveagentsessionchangeevent	Chat Session Change Event	Chat Session Change Event		ChangeEvent	LiveAgentSession	
+liveagentsessionhistory	Chat Session History	Chat Session History		History	LiveAgentSession	
+liveagentsessionshare	Chat Session Share	Chat Session Share		Share	LiveAgentSession	
+livechatsensitivedatarule	Sensitive Data Rule	Sensitive Data Rules	0GO			
+livechattranscript	Chat Transcript	Chat Transcripts	570			
+livechattranscriptchangeevent	Chat Transcript Change Event	Chat Transcript Change Event		ChangeEvent	LiveChatTranscript	
+livechattranscriptevent	Chat Transcript Event	Chat Transcript Events	0DZ			
+livechattranscripteventchangeevent	Chat Transcript Event Change Event	Chat Transcript Event Change Event		ChangeEvent	LiveChatTranscriptEvent	
+livechattranscriptfeed	Chat Transcript Feed	Chat Transcript Feed		Feed	LiveChatTranscript	
+livechattranscripthistory	Chat Transcript History	Chat Transcript History		History	LiveChatTranscript	
+livechattranscriptshare	Chat Transcript Share	Chat Transcript Share		Share	LiveChatTranscript	
+livechatvisitor	Chat Visitor	Chat Visitors	571			
+livechatvisitorchangeevent	Chat Visitor Change Event	Chat Visitor Change Event		ChangeEvent	LiveChatVisitor	
+location	Location	Locations	131			
+locationchangeevent	Location Change Event	Location Change Event		ChangeEvent	Location	
+locationfeed	Location Feed	Location Feed		Feed	Location	
+locationgroup	Location Group	Location Groups	0gh			
+locationgroupassignment	Location Group Assignment	Location Group Assignments	0gx			
+locationgroupassignmentchangeevent	Location Group Assignment Change Event	Location Group Assignment Change Event		ChangeEvent	LocationGroupAssignment	
+locationgroupchangeevent	Location Group Change Event	Location Group Change Event		ChangeEvent	LocationGroup	
+locationgroupfeed	Location Group Feed	Location Group Feed		Feed	LocationGroup	
+locationgrouphistory	Location Group History	Location Group History		History	LocationGroup	
+locationgroupshare	Location Group Share	Location Group Share		Share	LocationGroup	
+locationhistory	Location History	Location History		History	Location	
+locationshare	Location Share	Location Share		Share	Location	
+loginanomalyevent	Login Anomaly Event	Login Anomaly Events	1Rt			
+loginanomalyeventstore	Login Anomaly Event Store	Login Anomaly Event Stores	1S0			
+loginanomalyeventstorefeed	Login Anomaly Event Store Feed	Login Anomaly Event Store Feed		Feed	LoginAnomalyEventStore	
+loginasevent	LoginAs Event	LoginAs Events	0VX			
+loginaseventstream	LoginAs Event Stream	LoginAs Event Streams	0VY			
+loginevent	Login Event	Login Events	1HB			
+logineventstream	Login Event Stream	Login Event Streams	0Ll			
+logingeo	Login Geo Data	Login Geo Data	04F			
+loginhistory	Login History	Login History	0Ya			
+loginip	Login IP	Login IP	710			
+logoutevent	Logout Event	Logout Events	06M			
+logouteventstream	Logout Event Stream	Logout Event Streams	0PH			
+lookedupfromactivity	Lookups from Activity	Lookups from Activities				
+macro	Macro	Macros	0JZ			
+macrochangeevent	Macro Change Event	Macro Change Event		ChangeEvent	Macro	
+macrohistory	Macro History	Macro History		History	Macro	
+macroinstruction	Macro Instruction	Macro Instructions	0Ji			
+macroinstructionchangeevent	Macro Instruction Change Event	Macro Instruction Change Event		ChangeEvent	MacroInstruction	
+macroshare	Macro Share	Macro Share		Share	Macro	
+macrousage	Macro Usage	Macro Usages	5ML			
+macrousageshare	Macro Usage Share	Macro Usage Share		Share	MacroUsage	
+mailmergetemplate	Mail Merge Template	Mail Merge Template	01H			
+maintenanceasset	Maintenance Asset	Maintenance Assets	1MA			
+maintenanceassetchangeevent	Maintenance Asset Change Event	Maintenance Asset Change Event		ChangeEvent	MaintenanceAsset	
+maintenanceassetfeed	Maintenance Asset Feed	Maintenance Asset Feed		Feed	MaintenanceAsset	
+maintenanceassethistory	Maintenance Asset History	Maintenance Asset History		History	MaintenanceAsset	
+maintenanceplan	Maintenance Plan	Maintenance Plans	1MP			
+maintenanceplanchangeevent	Maintenance Plan Change Event	Maintenance Plan Change Event		ChangeEvent	MaintenancePlan	
+maintenanceplanfeed	Maintenance Plan Feed	Maintenance Plan Feed		Feed	MaintenancePlan	
+maintenanceplanhistory	Maintenance Plan History	Maintenance Plan History		History	MaintenancePlan	
+maintenanceplanshare	Maintenance Plan Share	Maintenance Plan Share		Share	MaintenancePlan	
+maintenanceworkrule	Maintenance Work Rule	Maintenance Work Rules	7fc			
+maintenanceworkrulechangeevent	Maintenance Work Rule Change Event	Maintenance Work Rule Change Event		ChangeEvent	MaintenanceWorkRule	
+maintenanceworkrulefeed	Maintenance Work Rule Feed	Maintenance Work Rule Feed		Feed	MaintenanceWorkRule	
+maintenanceworkrulehistory	Maintenance Work Rule History	Maintenance Work Rule History		History	MaintenanceWorkRule	
+maintenanceworkruleshare	Maintenance Work Rule Share	Maintenance Work Rule Share		Share	MaintenanceWorkRule	
+managedcontent	Managed Content	Managed Contents	20Y			
+managedcontentchangeevent	Managed Content Change Event	Managed Content Change Event		ChangeEvent	ManagedContent	
+managedcontentchannel	Managed Content Channel	Managed Content Channels	0ap			
+managedcontentspace	Managed Content Space	Managed Content Spaces	0Zu			
+managedcontentvariant	Managed Content Variant	Managed Content Variants	9Ps			
+managedcontentvariantchangeevent	Managed Content Variant Change Event	Managed Content Variant Change Event		ChangeEvent	ManagedContentVariant	
+matchinginformation	Matching Information	Matching Information	0Ib			
+matchingrule	Matching Rule	Matching Rules	0JD			
+matchingruleitem	Matching Rule Item	Matching Rule Items	0JE			
+mcpserverconfigurationevent	MCP Server Configuration Event	MCP Server Configuration Events	1nD			
+mcptaskprogressevent	MCP Task Progress Event	MCP Task Progress Events	1ly			
+messagingchannel	Messaging Channel	Is Unified Messaging Enabled	0Mj			
+messagingchannelusage	Messaging Channel Usage	Messaging Channel Usages	0gL			
+messagingenduser	Messaging User	Messaging Users	0PA			
+messagingenduserchangeevent	Messaging User Change Event	Messaging User Change Event		ChangeEvent	MessagingEndUser	
+messagingenduserhistory	Messaging User History	Messaging User History		History	MessagingEndUser	
+messagingendusershare	Messaging User Share	Messaging User Share		Share	MessagingEndUser	
+messagingsession	Messaging Session	Messaging Sessions	0Mw			
+messagingsessionchangeevent	Messaging Session Change Event	Messaging Session Change Event		ChangeEvent	MessagingSession	
+messagingsessionclient	Messaging Session Client	Messaging Session Client	6Mc			
+messagingsessionfeed	Messaging Session Feed	Messaging Session Feed		Feed	MessagingSession	
+messagingsessionhistory	Messaging Session History	Messaging Session History		History	MessagingSession	
+messagingsessionmetrics	Messaging Session Metrics	Messaging Session Metrics	5Mw			
+messagingsessionshare	Messaging Session Share	Messaging Session Share		Share	MessagingSession	
+milestonetype	Milestone	Milestones	557			
+mldatadefinition	ML Data Definition	ML Data Definitions	0ga			
+mlengagementevent	ML Engagement Event	ML Engagement Events	9Qb			
+mlfeaturevaluemetric	ML Feature Value Metric	ML Feature Value Metrics	48i			
+mlfilter	ML Filter	ML Filters	8gt			
+mlfiltervalue	ML Filter Value	ML Filter Values	7gt			
+mlmigration	ML Migration	ML Migrations	9zO			
+mlmodel	ML Model	ML Models	873			
+mlmodelfactor	ML Model Factor	ML Model Factors	876			
+mlmodelfactorcomponent	ML Model Factor Component	ML Model Factor Components	877			
+mlmodelmetric	ML Model Metric	ML Model Metrics	874			
+mlpipelineevent	MLPipelineEvent	MLPipelineEvents	3s1			
+mlpredictiondefinition	ML Prediction Definition	ML Prediction Definitions	6gt			
+mlrecommendationdefinition	ML Recommendation Definition	ML Recommendation Definitions	7gh			
+mobileapplicationdetail	Mobile Application Detail	Mobile Application Details	0IW			
+mobilepushservicedevice	Mobile Push Service Device	Mobile Push Service Devices	0FG			
+mobilesettingsassignment	Mobile Settings Assignment	Mobile Settings Assignments	00M			
+msgchannelavailability	Messaging Channel Availability	Messaging Channel Availabilities	1Lp			
+msgchannellanguagekeyword	Messaging Channel Language Keyword	Messaging Channel Language Keywords	3Or			
+msgchannelusageexternalorg	Messaging Channel Usage External Org	Messaging Channel Usage External Orgs	0od			
+msgsessstatuschangedevent	Messaging Session Status Changed Event	Messaging Session Status Changed Events	1JJ			
+mutingpermissionset	Muting Permission Set	Muting Permission Set	0QM			
+mydomaindiscoverablelogin	My Domain Discoverable Login	My Domain Discoverable Logins	4hy			
+name	Name	Names				
+namedcredential	Named Credential	Named Credentials	0XA			
+note	Note	Notes	002			
+noteandattachment	Note and Attachment	Notes and Attachments				
+oauthcustomscope	Oauth Custom Scope	Oauth Custom Scopes	7ud			
+oauthcustomscopeapp	OAuth Custom Scope App 	OAuth Custom Scope Apps	7ue			
+oauthtoken	OAuth Token	OAuth Tokens	0CQ			
+oauthtokenexchangehandler	Oauth Token Exchange Handler	Oauth Token Exchange Handlers	17Z			
+oauthtokenexchhandlerapp	Oauth Token Exchange Handler App	Oauth Token Exchange Handler Apps	17z			
+objectmilestonepausetime	Milestone Pause Time Item	Milestone Pause Time Item	1YR			
+objectpermissions	Object Permissions	Object Permissions	110			
+onboardingmetrics	Onboarding Metrics	Onboarding Metrics	0UG			
+openactivity	Open Activity	Open Activities				
+operatinghours	Operating Hours	Operating Hours	0OH			
+operatinghourschangeevent	Operating Hours Change Event	Operating Hours Change Event		ChangeEvent	OperatingHours	
+operatinghoursfeed	Operating Hours Feed	Operating Hours Feed		Feed	OperatingHours	
+operatinghourshistory	Operating Hours History	Operating Hours History		History	OperatingHours	
+operatinghoursholiday	Operating Hours Holiday	Operating Hours Holidays	0jG			
+operatinghoursholidaychangeevent	Operating Hours Holiday Change Event	Operating Hours Holiday Change Event		ChangeEvent	OperatingHoursHoliday	
+operatinghoursholidayfeed	Operating Hours Holiday Feed	Operating Hours Holiday Feed		Feed	OperatingHoursHoliday	
+operatinghoursholidayhistory	Operating Hours Holiday History	Operating Hours Holiday History		History	OperatingHoursHoliday	
+operatinghoursshare	Operating Hours Share	Operating Hours Share		Share	OperatingHours	
+opportunity	Opportunity	Opportunities	006			
+opportunitychangeevent	Opportunity Change Event	Opportunity Change Event		ChangeEvent	Opportunity	
+opportunitycompetitor	Opportunity: Competitor	Opportunity: Competitor	00J			
+opportunitycontactrole	Opportunity Contact Role	Opportunity Contact Role	00K			
+opportunitycontactrolechangeevent	Opportunity Contact Role Change Event	Opportunity Contact Role Change Event		ChangeEvent	OpportunityContactRole	
+opportunityfeed	Opportunity Feed	Opportunity Feed		Feed	Opportunity	
+opportunityfieldhistory	Opportunity Field History	Opportunity Field History		History	Opportunity	
+opportunityhistory	Opportunity History	Opportunity History	008			
+opportunitylineitem	Opportunity Product	Opportunity Products	00k			
+opportunitylineitemchangeevent	Opportunity Product Change Event	Opportunity Product Change Event		ChangeEvent	OpportunityLineItem	
+opportunitypartner	Opportunity Partner	Opportunity Partner	00I			
+opportunityrelateddeletelog	Opportunity Related Delete Log	Opportunity Related Delete Log	0oe			
+opportunityshare	Opportunity Share	Opportunity Share	00t	Share	Opportunity	
+opportunitystage	Opportunity Stage	Opportunity Stage	01J			
+order	Order	Orders	801			
+orderchangeevent	Order Change Event	Order Change Event		ChangeEvent	Order	
+orderfeed	Order Feed	Order Feed		Feed	Order	
+orderhistory	Order History	Order History		History	Order	
+orderitem	Order Product	Order Products	802			
+orderitemchangeevent	Order Product Change Event	Order Product Change Event		ChangeEvent	OrderItem	
+orderitemfeed	Order Product Feed	Order Product Feed		Feed	OrderItem	
+orderitemhistory	Order Product History	Order Product History		History	OrderItem	
+ordershare	Order Share	Order Share	0Fy	Share	Order	
+orderstatus	Order Status Value	Order Status Values				
+organization	Organization	Organizations	00D			
+orgdeleterequest	Org Delete Request	Org Delete Requests	0dr			
+orgdeleterequestshare	Org Delete Request Share	Org Delete Request Share		Share	OrgDeleteRequest	
+orgemailaddresssecurity	Organization Email Address Security	Organization Email Address Security	0D3			
+orglifecyclenotification	Org Lifecycle Notification	Org Lifecycle Notification	0OL			
+orgmetric	Org Metric	Org Metrics	3v1			
+orgmetricscansummary	Org Metric Scan Summary	Org Metric Scan Summaries	6mX			
+orgwideemailaddress	Organization-wide From Email Address	Organization-wide From Email Addresses	0D2			
+outboundengagementtemplate	Outbound Engagement Template	Outbound Engagement Templates	20q			
+outboundengagementtemplateshare	Outbound Engagement Template Share	Outbound Engagement Template Share		Share	OutboundEngagementTemplate	
+outboundengagementtmplview	Outbound Engagement Template View	Outbound Engagement Template View	1z9			
+outboundengmtcontentrsrc	Outbound Engagement Content Resource	Outbound Engagement Content Resources	1Pk			
+outboundengmtcontentrsrcfeed	__MISSING LABEL__ PropertyFile - val OutboundEngmtContentRsrc not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val OutboundEngmtContentRsrc not found in section StandardFeedLabel		Feed	OutboundEngmtContentRsrc	
+outboundengmtcontentrsrcshare	Outbound Engagement Content Resource Share	Outbound Engagement Content Resource Share		Share	OutboundEngmtContentRsrc	
+outgoingemail	Outgoing Email	Outgoing Emails	0Q1			
+outgoingemailrelation	Outgoing Email Relation	Outgoing Email Relations	0Q3			
+ownedcontentdocument	User Owned File	User Owned File				
+ownerchangeoptioninfo	Change Owner Option Info	Change Owner Options Info	0Cy			
+packageconversion	First to Second Generation Package Conversion	First to Second Generation Package Conversions	2pc			
+packagelicense	Package License	Package License	050			
+participant	Participant	Participants	0lH			
+partner	Partner	Partner	00I			
+partnerrole	Partner Role Value	Partner Role Value				
+partyconsent	Party Consent	Party Consents	0g8			
+partyconsentchangeevent	Party Consent Change Event	Party Consent Change Event		ChangeEvent	PartyConsent	
+partyconsentfeed	Party Consent Feed	Party Consent Feed		Feed	PartyConsent	
+partyconsenthistory	Party Consent History	Party Consent History		History	PartyConsent	
+partyconsentshare	Party Consent Share	Party Consent Share		Share	PartyConsent	
+paygroup	Pay Group	Pay Groups	2PG			
+paygroupchangeevent	Pay Group Change Event	Pay Group Change Event		ChangeEvent	PayGroup	
+paygroupfeed	Pay Group Feed	Pay Group Feed		Feed	PayGroup	
+paygrouphistory	Pay Group History	Pay Group History		History	PayGroup	
+paygroupshare	Pay Group Share	Pay Group Share		Share	PayGroup	
+payment	Payment	Payments	0aQ			
+paymentauthadjustment	Payment Authorization Adjustment	Payment Authorization Adjustments	9tv			
+paymentauthorization	Payment Authorization	Payment Authorizations	0Xc			
+paymentfeed	__MISSING LABEL__ PropertyFile - val Payment not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val Payment not found in section StandardFeedLabel		Feed	Payment	
+paymentgateway	Payment Gateway	Payment Gateways	0b0			
+paymentgatewaylog	Payment Gateway Log	Payment Gateway Logs	0Xt			
+paymentgatewayprovider	Payment Gateway Provider	Payment Gateway Providers	0cJ			
+paymentgroup	Payment Group	Payment Groups	9zx			
+paymentlineinvoice	Payment Line Invoice	Payment Line Invoices	1PL			
+paymentlineinvoicehistory	Payment Line Invoice History	Payment Line Invoice History		History	PaymentLineInvoice	
+paymentmethod	Payment Method	Payment Methods	0aa			
+paymentpagechangeevent	Payment Page Change Event	Payment Page Change Events	0CI			
+payperiod	Pay Period	Pay Periods	2PP			
+payperiodchangeevent	Pay Period Change Event	Pay Period Change Event		ChangeEvent	PayPeriod	
+payperiodfeed	Pay Period Feed	Pay Period Feed		Feed	PayPeriod	
+payperiodhistory	Pay Period History	Pay Period History		History	PayPeriod	
+payperiodshare	Pay Period Share	Pay Period Share		Share	PayPeriod	
+period	Period	Period	026			
+permissionset	Permission Set	Permission Sets	0PS			
+permissionsetassignment	Permission Set Assignment	Permission Set Assignments	0Pa			
+permissionsetevent	Permission Set Event	Permission Set Events	0f3			
+permissionseteventstore	Permission Set Event Store 	Permission Set Event Stores	0f9			
+permissionsetgroup	Permission Set Group	Permission Set Groups	0PG			
+permissionsetgroupcomponent	Permission Set Group Component	Permission Set Group Components	0PM			
+permissionsetlicense	Permission Set License	Permission Set Licenses	0PL			
+permissionsetlicenseassign	Permission Set License Assignment	Permission Set License Assignments	2LA			
+permissionsetlicensedefinition	Custom Permission Set License Definition	Custom Permission Set License Definitions	8CL			
+permissionsettabsetting	Permission Set Tab Setting	Permission Set Tab Setting	01P			
+picklistvalueinfo	Picklist Value Info	Picklist Value Info	4pv			
+platformaction	Platform Action	Platform Actions	0JV			
+platformcachepartition	Platform Cache Partition	Platform Cache Partitions	0Er			
+platformcachepartitiontype	Platform Cache Partition Type	Platform Cache Partition Types	0Ev			
+platformeventusagemetric	Platform Event Usage Metric	Platform Event Usage Metrics	8Kk			
+platformstatusalertevent	Platform Status Alert Event	Platform Status Alert Events	0V2			
+pricebook2	Price Book	Price Books	01s			
+pricebook2changeevent	Price Book Change Event	Price Book Change Event		ChangeEvent	Pricebook2	
+pricebook2history	Price Book History	Price Book History		History	Pricebook2	
+pricebookentry	Price Book Entry	Price Book Entries	01u			
+pricebookentrychangeevent	Price Book Entry Change Event	Price Book Entry Change Event		ChangeEvent	PricebookEntry	
+pricebookentryhistory	Price Book Entry History	Price Book Entry History		History	PricebookEntry	
+privacyjobsession	Privacy Job Session	Privacy Job Session	8sp			
+privacyjobsessionshare	Privacy Job Session Share	Privacy Job Session Share		Share	PrivacyJobSession	
+privacyobjectsession	Privacy Object Session	Privacy Object Session	8sq			
+privacyobjectsessionshare	Privacy Object Session Share	Privacy Object Session Share		Share	PrivacyObjectSession	
+privacypolicy	Privacy Policy	Privacy Policies	8so			
+privacypolicydefinition	Privacy Policy Definition	Privacy Policy Definition	8sk			
+privacyrtbfrequest	Privacy RTBF Request	Privacy RTBF Request	13q			
+privacyrtbfrequestfeed	Privacy RTBF Request	Privacy RTBF Request		Feed	PrivacyRTBFRequest	
+privacyrtbfrequesthistory	Privacy RTBF Request History	Privacy RTBF Request History		History	PrivacyRTBFRequest	
+privacyrtbfrequestshare	Privacy RTBF Request Share	Privacy RTBF Request Share		Share	PrivacyRTBFRequest	
+privacysessionrecordfailure	Privacy Session Record Failure	Privacy Session Record Failure	138			
+privacysessionrecordfailureshare	Privacy Session Record Failure Share	Privacy Session Record Failure Share		Share	PrivacySessionRecordFailure	
+processdefinition	Process Definition	Process Definition	04a			
+processexception	Process Exception	Process Exceptions	2Pe			
+processexceptionchangeevent	Process Exception Change Event	Process Exception Change Event		ChangeEvent	ProcessException	
+processexceptionevent	Process Exception Event	Process Exception Events	4v2			
+processexceptionshare	Process Exception Share	Process Exception Share		Share	ProcessException	
+processflowmigration	Process Flow Migration	Process Flow Migrations	11Q			
+processinstance	Process Instance	Process Instance	04g			
+processinstancechangeevent	Process Instance Change Event	Process Instance Change Event		ChangeEvent	ProcessInstance	
+processinstancehistory	Process Instance History	Process Instance History				
+processinstancenode	Process Instance Node	Process Instance Node	0OO			
+processinstancestep	Process Instance Step	Process Instance Step	04h			
+processinstancestepchangeevent	Process Instance Step Change Event	Process Instance Step Change Event		ChangeEvent	ProcessInstanceStep	
+processinstanceworkitem	Approval Request	Approval Requests	04i			
+processnode	Process Node	Process Node	04b			
+product2	Product	Products	01t			
+product2changeevent	Product Change Event	Product Change Event		ChangeEvent	Product2	
+product2feed	Product Feed	Product Feed		Feed	Product2	
+product2history	Product History	Product History		History	Product2	
+productconsumed	Product Consumed	Products Consumed	0Gv			
+productconsumedchangeevent	Product Consumed Change Event	Product Consumed Change Event		ChangeEvent	ProductConsumed	
+productconsumedfeed	Product Consumed Feed	Product Consumed Feed		Feed	ProductConsumed	
+productconsumedhistory	Product Consumed History	Product Consumed History		History	ProductConsumed	
+productconsumedstate	Product Consumed State	Product Consumed States	0pY			
+productconsumedstatechangeevent	Product Consumed State Change Event	Product Consumed State Change Event		ChangeEvent	ProductConsumedState	
+productconsumedstatehistory	Product Consumed State History	Product Consumed State History		History	ProductConsumedState	
+productconsumptionschedule	Product Consumption Schedule	Product Consumption Schedules	0Mq			
+productentitlementtemplate	Product Entitlement Template	Product Entitlement Template	0E9			
+productitem	Product Item	Product Items	0Co			
+productitemchangeevent	Product Item Change Event	Product Item Change Event		ChangeEvent	ProductItem	
+productitemfeed	Product Item Feed	Product Item Feed		Feed	ProductItem	
+productitemhistory	Product Item History	Product Item History		History	ProductItem	
+productitemshare	Product Item Share	Product Item Share		Share	ProductItem	
+productitemtransaction	Product Item Transaction	Product Item Transactions	0TR			
+productitemtransactionchangeevent	Product Item Transaction Change Event	Product Item Transaction Change Event		ChangeEvent	ProductItemTransaction	
+productitemtransactionfeed	Product Item Transaction Feed	Product Item Transaction Feed		Feed	ProductItemTransaction	
+productitemtransactionhistory	Product Item Transaction History	Product Item Transaction History		History	ProductItemTransaction	
+productrequest	Product Request	Product Requests	0TS			
+productrequestchangeevent	Product Request Change Event	Product Request Change Event		ChangeEvent	ProductRequest	
+productrequestfeed	Product Request Feed	Product Request Feed		Feed	ProductRequest	
+productrequesthistory	Product Request History 	Product Request History 		History	ProductRequest	
+productrequestlineitem	Product Request Line Item	Product Request Line Items	0Tw			
+productrequestlineitemchangeevent	Product Request Line Item Change Event	Product Request Line Item Change Event		ChangeEvent	ProductRequestLineItem	
+productrequestlineitemfeed	Product Request Line Item Feed	Product Request Line Item Feed		Feed	ProductRequestLineItem	
+productrequestlineitemhistory	Product Request Line Item History 	Product Request Line Item History 		History	ProductRequestLineItem	
+productrequestshare	Product Request Share	Product Request Share		Share	ProductRequest	
+productrequired	Product Required	Products Required	0Gn			
+productrequiredchangeevent	Product Required Change Event	Product Required Change Event		ChangeEvent	ProductRequired	
+productrequiredfeed	Product Required Feed	Product Required Feed		Feed	ProductRequired	
+productrequiredhistory	Product Required History	Product Required History		History	ProductRequired	
+productservicecampaign	Product Service Campaign	Product Service Campaigns	0iR			
+productservicecampaignfeed	Product Service Campaign Feed	Product Service Campaign Feed		Feed	ProductServiceCampaign	
+productservicecampaignhistory	Product Service Campaign History	Product Service Campaign History		History	ProductServiceCampaign	
+productservicecampaignitem	Product Service Campaign Item	Product Service Campaign Items	23N			
+productservicecampaignitemfeed	Product Service Campaign Item Feed	Product Service Campaign Item Feed		Feed	ProductServiceCampaignItem	
+productservicecampaignitemhistory	Product Service Campaign Item History	Product Service Campaign Item History		History	ProductServiceCampaignItem	
+productservicecampaignitemstatus	Product Service Campaign Item Status	Product Service Campaign Item Status				
+productservicecampaignshare	Product Service Campaign Share	Product Service Campaign Share		Share	ProductServiceCampaign	
+productservicecampaignstatus	Product Service Campaign Status	Product Service Campaign Status				
+producttransfer	Product Transfer	Product Transfers	0Lu			
+producttransferchangeevent	Product Transfer Change Event	Product Transfer Change Event		ChangeEvent	ProductTransfer	
+producttransferfeed	Product Transfer Feed	Product Transfer Feed		Feed	ProductTransfer	
+producttransferhistory	Product Transfer History	Product Transfer History		History	ProductTransfer	
+producttransfershare	Product Transfer Share	Product Transfer Share		Share	ProductTransfer	
+producttransferstate	Product Transfer State	Product Transfer States	0nw			
+producttransferstatechangeevent	Product Transfer State Change Event	Product Transfer State Change Event		ChangeEvent	ProductTransferState	
+producttransferstatehistory	Product Transfer State History	Product Transfer State History		History	ProductTransferState	
+productwarrantyterm	Product Warranty Term	Product Warranty Terms	5Uj			
+productwarrantytermchangeevent	Product Warranty Term Change Event	Product Warranty Term Change Event		ChangeEvent	ProductWarrantyTerm	
+productwarrantytermfeed	Product Warranty Term Feed	Product Warranty Term Feed		Feed	ProductWarrantyTerm	
+productwarrantytermhistory	Product Warranty Term History	Product Warranty Term History		History	ProductWarrantyTerm	
+profile	Profile	Profiles	00e			
+prompt	Prompt	Prompts	0bs			
+promptaction	Prompt Action	Prompt Actions	0bu			
+promptactionshare	Prompt Action Share	Prompt Action Share		Share	PromptAction	
+prompterror	Prompt Error	Prompt Errors	4Dr			
+prompterrorshare	Prompt Error Share	Prompt Error Share		Share	PromptError	
+promptversion	Prompt Version	Prompt Versions	0bt			
+publisher	Publisher	Publishers	4pb			
+pushtopic	Push Topic	Push Topics	0IF			
+queuesobject	Queue sObject	Queue sObjects	03g			
+quicktext	Quick Text	Quick Text	574			
+quicktextchangeevent	Quick Text Change Event	Quick Text Change Event		ChangeEvent	QuickText	
+quicktexthistory	Quick Text History	Quick Text History		History	QuickText	
+quicktextshare	Quick Text Share	Quick Text Share		Share	QuickText	
+quicktextusage	Quick Text Usage	Quick Text Usages	5QL			
+quicktextusagechangeevent	Quick Text Usage Change Event	Quick Text Usage Change Event		ChangeEvent	QuickTextUsage	
+quicktextusageshare	Quick Text Usage Share	Quick Text Usage Share		Share	QuickTextUsage	
+quotetemplaterichtextdata	Quote Template Rich Text Data	Quote Template Rich Text Data	0QR			
+recentlyviewed	Recently Viewed	Recently Viewed				
+recommendation	Recommendation	Recommendations	0pr			
+recommendationchangeevent	Recommendation Change Event	Recommendation Change Event		ChangeEvent	Recommendation	
+recommendationresponse	Recommendation Response	Recommendation Responses	0rr			
+recordaction	Record Action	Record Actions	0Rw			
+recordactionhistory	RecordActionHistory	RecordActionHistories	0Ub			
+recordsetfiltercriteria	Recordset Filter Criteria	Recordset Filter Criteria	0hr			
+recordsetfiltercriteriachangeevent	Recordset Filter Criteria Change Event	Recordset Filter Criteria Change Event		ChangeEvent	RecordsetFilterCriteria	
+recordsetfiltercriteriafeed	__MISSING LABEL__ PropertyFile - val RecordsetFilterCriteria not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val RecordsetFilterCriteria not found in section StandardFeedLabel		Feed	RecordsetFilterCriteria	
+recordsetfiltercriteriahistory	Recordset Filter Criteria History	Recordset Filter Criteria History		History	RecordsetFilterCriteria	
+recordsetfiltercriteriarule	Recordset Filter Criteria Rule	Recordset Filter Criteria Rules	0hK			
+recordsetfiltercriteriarulechangeevent	Recordset Filter Criteria Rule Change Event	Recordset Filter Criteria Rule Change Event		ChangeEvent	RecordsetFilterCriteriaRule	
+recordsetfiltercriteriashare	Recordset Filter Criteria Share	Recordset Filter Criteria Share		Share	RecordsetFilterCriteria	
+recordsetfltrcritmonitor	Recordset Filter Criteria Monitor	Recordset Filter Criteria Monitors	0yH			
+recordsetfltrcritmonitorchangeevent	Recordset Filter Criteria Monitor Change Event	Recordset Filter Criteria Monitor Change Event		ChangeEvent	RecordsetFltrCritMonitor	
+recordsetfltrcritmonitorfeed	Recordset Filter Criteria Monitor Feed	Recordset Filter Criteria Monitor Feed		Feed	RecordsetFltrCritMonitor	
+recordsetfltrcritmonitorhistory	Recordset Filter Criteria Monitor History	Recordset Filter Criteria Monitor History		History	RecordsetFltrCritMonitor	
+recordtype	Record Type	Record Types	012			
+redirectwhitelisturl	Allow URL for Redirects	Allow URLs for Redirects	9V6			
+refund	Refund	Refunds	0cb			
+refundlinepayment	Refund Line Payment	Refund Line Payments	0dR			
+refundlinepaymenthistory	Refund Line Payment History	Refund Line Payment History		History	RefundLinePayment	
+relatedlistcolumndefinition	Related List Column Definition	Related List Column Definition	0rc			
+relatedlistdefinition	Related List Definition	Related List Definition	0rl			
+relationshipdomain	Relationship Domain	Relationship Domains	0Jv			
+relationshipinfo	Relationship	Relationships	0Ju			
+remotekeycalloutevent	Remote Key Callout Event	Remote Key Callout Events	0VA			
+replyemailsettings	Generic Reply Email Setting Result	Generic Reply Email Setting Results	20l			
+report	Report	Reports	00O			
+reportanomalyevent	Report Anomaly Event	Report Anomaly Events	0Yv			
+reportanomalyeventstore	Report Anomaly Event Store	Report Anomaly Event Stores	0Z7			
+reportanomalyeventstorefeed	Report Anomaly Event Store Feed	Report Anomaly Event Store Feed		Feed	ReportAnomalyEventStore	
+reportevent	Report Event	Report Events	0Qu			
+reporteventstream	Report Event Stream	Report Event Streams	0Ol			
+reportfeed	Report Feed	Report Feed		Feed	Report	
+reporthierarchyobjectfield	Report Hierarchy Object Field	Report Hierarchy Object Fields	1jh			
+resourceabsence	Resource Absence	Resource Absences	0Hw			
+resourceabsencechangeevent	Resource Absence Change Event	Resource Absence Change Event		ChangeEvent	ResourceAbsence	
+resourceabsencefeed	Resource Absence Feed	Resource Absence Feed		Feed	ResourceAbsence	
+resourceabsencehistory	Resource Absence History	Resource Absence History		History	ResourceAbsence	
+resourcepreference	Resource Preference	Resource Preferences	0Kz			
+resourcepreferencechangeevent	Resource Preference Change Event	Resource Preference Change Event		ChangeEvent	ResourcePreference	
+resourcepreferencefeed	Resource Preference Feed	Resource Preference Feed		Feed	ResourcePreference	
+resourcepreferencehistory	Resource Preference History	Resource Preference History		History	ResourcePreference	
+retentionstoreusage	Retention Store Usage	Retention Store Usage	1FD			
+retentionstoreusageshare	Retention Store Usage Share	Retention Store Usage Share		Share	RetentionStoreUsage	
+returnorder	Return Order	Return Orders	2oN			
+returnorderchangeevent	Return Order Change Event	Return Order Change Event		ChangeEvent	ReturnOrder	
+returnorderfeed	Return Order Feed	Return Order Feed		Feed	ReturnOrder	
+returnorderhistory	Return Order History	Return Order History		History	ReturnOrder	
+returnorderlineitem	Return Order Line Item	Return Order Line Items	0Sn			
+returnorderlineitemchangeevent	Return Order Line Item Change Event	Return Order Line Item Change Event		ChangeEvent	ReturnOrderLineItem	
+returnorderlineitemfeed	Return Order Line Item Feed	Return Order Line Item Feed		Feed	ReturnOrderLineItem	
+returnorderlineitemhistory	Return Order Line Item History	Return Order Line Item History		History	ReturnOrderLineItem	
+returnordershare	Return Order Share	Return Order Share		Share	ReturnOrder	
+s2xeventmap	S2XEventMap	S2XEventMaps	0GS			
+samlssoconfig	SAML Single Sign-On Setting	SAML Single Sign-On Settings	0LE			
+schedulingconstraint	Scheduling Constraint	Scheduling Constraints	0hA			
+schedulingconstraintshare	Scheduling Constraint Share	Scheduling Constraint Share		Share	SchedulingConstraint	
+schedulingobjective	Scheduling Objective	Scheduling Objectives	0no			
+schedulingobjectiveparameter	Scheduling Objective Parameter	Scheduling Objective Parameters	0np			
+schedulingrule	Scheduling Rule	Scheduling Rules	0Md			
+schedulingruleparameter	Scheduling Rule Parameter	Scheduling Rule Parameters	0hm			
+schedulingworkspace	Scheduling Workspace	Scheduling Workspaces	19D			
+schedulingworkspacefeed	Scheduling Workspace Feed	Scheduling Workspace Feed		Feed	SchedulingWorkspace	
+schedulingworkspaceshare	Scheduling Workspace Share	Scheduling Workspace Share		Share	SchedulingWorkspace	
+schedulingworkspaceterritory	Scheduling Workspace Territory	Scheduling Workspace Territories	19E			
+schedulingworkspaceterritoryfeed	Scheduling Workspace Territory Feed	Scheduling Workspace Territory Feed		Feed	SchedulingWorkspaceTerritory	
+scontrol	Custom S-Control	Custom S-Controls	01N			
+scorecard	Scorecard	Scorecards	01f			
+scorecardassociation	Scorecard Association	Scorecard Associations	0Qn			
+scorecardmetric	Scorecard Metric	Scorecard Metrics	0Om			
+scorecardshare	Scorecard Share	Scorecard Share		Share	Scorecard	
+searchactivity	Knowledge Search Activity	Knowledge Search Activities	0JO			
+searchlayout	Search Layout	Search Layouts	4co			
+searchpromotionrule	Search Promotion Rule	Search Promotion Rules	0MD			
+securitycustombaseline	Security Custom Baseline	Security Custom Baselines	09v			
+securitydefenseactionevent	Security Defense Action Event	Security Defense Action Events	9ne			
+securitydefenseactioneventstore	Security Defense Action Event Store	Security Defense Action Event Stores	9nc			
+securityhealthcheckalertrecipient	Security Health Check Alert Recipient	Security Health Check Alert Recipients	1d2			
+securityhealthcheckresult	Security Health Check Result	Security Health Check Results	2XZ			
+seller	Seller	Sellers	0q6			
+sellerhistory	Seller History	Seller History		History	Seller	
+sellershare	Seller Share	Seller Share		Share	Seller	
+serializedproduct	Serialized Product	Serialized Products	0jR			
+serializedproductchangeevent	Serialized Product Change Event	Serialized Product Change Event		ChangeEvent	SerializedProduct	
+serializedproductfeed	Serialized Product Feed	Serialized Product Feed		Feed	SerializedProduct	
+serializedproducthistory	Serialized Product History	Serialized Product History		History	SerializedProduct	
+serializedproductshare	Serialized Product Share	Serialized Product Share		Share	SerializedProduct	
+serializedproducttransaction	Serialized Product Transaction	Serialized Product Transactions	0jM			
+serializedproducttransactionchangeevent	Serialized Product Transaction Change Event	Serialized Product Transaction Change Event		ChangeEvent	SerializedProductTransaction	
+serializedproducttransactionfeed	Serialized Product Transaction Feed	Serialized Product Transaction Feed		Feed	SerializedProductTransaction	
+serializedproducttransactionhistory	Serialized Product Transaction History	Serialized Product Transaction History		History	SerializedProductTransaction	
+serviceappointment	Service Appointment	Service Appointments	08p			
+serviceappointmentcapacityusage	Service Appointment Capacity Usage	Service Appointment Capacity Usages	0VR			
+serviceappointmentcapacityusagefeed	Service Appointment Capacity Usage Feed	Service Appointment Capacity Usage Feed		Feed	ServiceAppointmentCapacityUsage	
+serviceappointmentcapacityusagehistory	Service Appointment Capacity Usage History	Service Appointment Capacity Usage History		History	ServiceAppointmentCapacityUsage	
+serviceappointmentchangeevent	Service Appointment Change Event	Service Appointment Change Event		ChangeEvent	ServiceAppointment	
+serviceappointmentfeed	Service Appointment Feed	Service Appointment Feed		Feed	ServiceAppointment	
+serviceappointmenthistory	Service Appointment History	Service Appointment History		History	ServiceAppointment	
+serviceappointmentshare	Service Appointment Share	Service Appointment Share		Share	ServiceAppointment	
+serviceappointmentstatus	Service Appointment Status Value	Service Appointment Status Value				
+servicecontract	Service Contract	Service Contracts	810			
+servicecontractchangeevent	Service Contract Change Event	Service Contract Change Event		ChangeEvent	ServiceContract	
+servicecontractfeed	Service Contract Feed	Service Contract Feed		Feed	ServiceContract	
+servicecontracthistory	Service Contract History	Service Contract History		History	ServiceContract	
+servicecontractshare	Service Contract Share	Service Contract Share		Share	ServiceContract	
+servicecrew	Service Crew	Service Crews	1cr			
+servicecrewchangeevent	Service Crew Change Event	Service Crew Change Event		ChangeEvent	ServiceCrew	
+servicecrewfeed	Service Crew Feed	Service Crew Feed		Feed	ServiceCrew	
+servicecrewhistory	Service Crew History	Service Crew History		History	ServiceCrew	
+servicecrewmember	Service Crew Member	Service Crew Members	1cm			
+servicecrewmemberchangeevent	Service Crew Member Change Event	Service Crew Member Change Event		ChangeEvent	ServiceCrewMember	
+servicecrewmemberfeed	Service Crew Member Feed	Service Crew Member Feed		Feed	ServiceCrewMember	
+servicecrewmemberhistory	Service Crew Member History	Service Crew Member History		History	ServiceCrewMember	
+servicecrewshare	Service Crew Share	Service Crew Share		Share	ServiceCrew	
+servicereport	Service Report	Service Reports	1SR			
+servicereportchangeevent	Service Report Change Event	Service Report Change Event		ChangeEvent	ServiceReport	
+servicereporthistory	Service Report History	Service Report History		History	ServiceReport	
+servicereportlayout	Service Report Layout	Service Report Layouts	0SL			
+servicereportlayoutchangeevent	Service Report Layout Change Event	Service Report Layout Change Event		ChangeEvent	ServiceReportLayout	
+serviceresource	Service Resource	Service Resources	0Hn			
+serviceresourcecapacity	Resource Capacity	Resource Capacities	0Hy			
+serviceresourcecapacitychangeevent	Resource Capacity Change Event	Resource Capacity Change Event		ChangeEvent	ServiceResourceCapacity	
+serviceresourcecapacityfeed	Resource Capacity Feed	Resource Capacity Feed		Feed	ServiceResourceCapacity	
+serviceresourcecapacityhistory	Resource Capacity History	Resource Capacity History		History	ServiceResourceCapacity	
+serviceresourcechangeevent	Service Resource Change Event	Service Resource Change Event		ChangeEvent	ServiceResource	
+serviceresourcefeed	Service Resource Feed	Service Resource Feed		Feed	ServiceResource	
+serviceresourcehistory	Service Resource History	Service Resource History		History	ServiceResource	
+serviceresourcepreference	Service Resource Preference	Service Resource Preferences	0l6			
+serviceresourcepreferencefeed	__MISSING LABEL__ PropertyFile - val ServiceResourcePreference not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val ServiceResourcePreference not found in section StandardFeedLabel		Feed	ServiceResourcePreference	
+serviceresourcepreferencehistory	Service Resource Preference History	Service Resource Preference History		History	ServiceResourcePreference	
+serviceresourcepreferenceshare	Service Resource Preference Share	Service Resource Preference Share		Share	ServiceResourcePreference	
+serviceresourceshare	Service Resource Share	Service Resource Share		Share	ServiceResource	
+serviceresourceskill	Service Resource Skill	Service Resource Skills	0Hv			
+serviceresourceskillchangeevent	Service Resource Skill Change Event	Service Resource Skill Change Event		ChangeEvent	ServiceResourceSkill	
+serviceresourceskillfeed	Service Resource Skill Feed	Service Resource Skill Feed		Feed	ServiceResourceSkill	
+serviceresourceskillhistory	Service Resource Skill History	Service Resource Skill History		History	ServiceResourceSkill	
+servicesetupprovisioning	Service Setup Provisioning	Service Setup Provisionings	9gd			
+serviceterritory	Service Territory	Service Territories	0Hh			
+serviceterritorychangeevent	Service Territory Change Event	Service Territory Change Event		ChangeEvent	ServiceTerritory	
+serviceterritoryfeed	Service Territory Feed	Service Territory Feed		Feed	ServiceTerritory	
+serviceterritoryhistory	Service Territory History	Service Territory History		History	ServiceTerritory	
+serviceterritorylocation	Service Territory Location	Service Territory Locations	1Sl			
+serviceterritorylocationchangeevent	Service Territory Location Change Event	Service Territory Location Change Event		ChangeEvent	ServiceTerritoryLocation	
+serviceterritorylocationfeed	Service Territory Location Feed	Service Territory Location Feed		Feed	ServiceTerritoryLocation	
+serviceterritorylocationhistory	Territory Location History	Territory Location History		History	ServiceTerritoryLocation	
+serviceterritorymember	Service Territory Member	Service Territory Members	0Hu			
+serviceterritorymemberchangeevent	Service Territory Member Change Event	Service Territory Member Change Event		ChangeEvent	ServiceTerritoryMember	
+serviceterritorymemberfeed	Service Territory Member Feed	Service Territory Member Feed		Feed	ServiceTerritoryMember	
+serviceterritorymemberhistory	Service Territory Member History	Service Territory Member History		History	ServiceTerritoryMember	
+serviceterritoryshare	Service Territory Share	Service Territory Share		Share	ServiceTerritory	
+sessionhijackingevent	Session Hijacking Event	Session Hijacking Events	0Zh			
+sessionhijackingeventstore	Session Hijacking Event Store	Session Hijacking Event Stores	0Zj			
+sessionhijackingeventstorefeed	Session Hijacking Event Store Feed	Session Hijacking Event Store Feed		Feed	SessionHijackingEventStore	
+sessionpermsetactivation	Session Permission Set Activation	Session Permission Set Activations	5Pa			
+setupassistantstep	Setup Assistant Step	Setup Assistant Steps	3Ys			
+setupaudittrail	Setup Audit Trail Entry	Setup Audit Trail Entries	0Ym			
+setupentityaccess	Setup Entity Access	Setup Entity Access	0J0			
+sfdcpartnersbscroffer	Partner Subscriber Offer	Partner Offers	1ZD			
+sfdcpartnersbscrofferhistory	Partner Subscriber Offer History	Partner Subscriber Offer History		History	SfdcPartnerSbscrOffer	
+sfdcpartnersbscrofferitem	Partner Offer Item	Partner Offer Items	1ZF			
+sfdcpartnersbscrofferitemhistory	Partner Subscriber Offer Item History	Partner Subscriber Offer Item History		History	SfdcPartnerSbscrOfferItem	
+sfdcpartnersbscroffershare	Partner Subscriber Offer Share	Partner Subscriber Offer Share		Share	SfdcPartnerSbscrOffer	
+shift	Shift	Shifts	0a0			
+shiftallocationrequest	Shift Allocation Request	Shift Allocation Requests	1m0			
+shiftallocationrequestfeed	Shift Allocation Request Feed	Shift Allocation Request Feed		Feed	ShiftAllocationRequest	
+shiftallocationrequesthistory	Shift Allocation Request History	Shift Allocation Request History		History	ShiftAllocationRequest	
+shiftchangeevent	Shift Change Event	Shift Change Event		ChangeEvent	Shift	
+shiftfeed	Shift Feed	Shift Feed		Feed	Shift	
+shifthistory	Shift History	Shift History		History	Shift	
+shiftpattern	Shift Pattern	Shift Patterns	1w1			
+shiftpatternchangeevent	Shift Pattern Change Event	Shift Pattern Change Event		ChangeEvent	ShiftPattern	
+shiftpatternentry	Shift Pattern Entry	Shift Pattern Entries	1w2			
+shiftpatternentrychangeevent	Shift Pattern Entry Change Event	Shift Pattern Entry Change Event		ChangeEvent	ShiftPatternEntry	
+shiftpatternentryfeed	Shift Pattern Entry Feed	Shift Pattern Entry Feed		Feed	ShiftPatternEntry	
+shiftpatternentryhistory	Shift Pattern Entry History	Shift Pattern Entry History		History	ShiftPatternEntry	
+shiftpatternfeed	Shift Pattern Feed	Shift Pattern Feed		Feed	ShiftPattern	
+shiftpatternhistory	Shift Pattern History	Shift Pattern History		History	ShiftPattern	
+shiftpatternshare	Shift Pattern Share	Shift Pattern Share		Share	ShiftPattern	
+shiftshare	Shift Share	Shift Share		Share	Shift	
+shiftstatus	Shift Status Value	Shift Status Value				
+shifttemplate	Shift Template	Shift Templates	0iJ			
+shifttemplatechangeevent	Shift Template Change Event	Shift Template Change Event		ChangeEvent	ShiftTemplate	
+shifttemplateshare	Shift Template Share	Shift Template Share		Share	ShiftTemplate	
+shipment	Shipment	Shipments	0OB			
+shipmentchangeevent	Shipment Change Event	Shipment Change Event		ChangeEvent	Shipment	
+shipmentfeed	Shipment Feed	Shipment Feed		Feed	Shipment	
+shipmenthistory	Shipment History	Shipment History		History	Shipment	
+shipmentitem	Shipment Item	Shipment Items	0ob			
+shipmentitemfeed	__MISSING LABEL__ PropertyFile - val ShipmentItem not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val ShipmentItem not found in section StandardFeedLabel		Feed	ShipmentItem	
+shipmentitemhistory	__MISSING LABEL__ PropertyFile - val ShipmentItem not found in section StandardHistoryLabel	__MISSING LABEL__ PropertyFile - val ShipmentItem not found in section StandardHistoryLabel		History	ShipmentItem	
+shipmentshare	Shipment Share	Shipment Share		Share	Shipment	
+site	Site	Sites	0DM			
+sitedetail	Site Detail	Site Details	0GV			
+sitefeed	Site	Site		Feed	Site	
+sitehistory	Site History	Site History		History	Site	
+siteiframewhitelisturl	Trusted Domains for Inline Frames	Trusted Domains for Inline Frames	0Xs			
+siteredirectmapping	Site Redirect Mapping	Site Redirect Mapping	0H0			
+skill	Skill	Skills	0C5			
+skillchangeevent	Skill Change Event	Skill Change Event		ChangeEvent	Skill	
+skillrequirement	Skill Requirement	Skill Requirements	0Hx			
+skillrequirementchangeevent	Skill Requirement Change Event	Skill Requirement Change Event		ChangeEvent	SkillRequirement	
+skillrequirementfeed	Skill Requirement Feed	Skill Requirement Feed		Feed	SkillRequirement	
+skillrequirementhistory	Skill Requirement History	Skill Requirement History		History	SkillRequirement	
+skilltype	Skill Type	Skill Types	13B			
+slackchannelrelatedrecord	Slack Channel Related Record	Slack Channel Related Records	1NM			
+slaprocess	Entitlement Process	Entitlement Processes	552			
+solution	Solution	Solutions	501			
+solutionfeed	Solution Feed	Solution Feed		Feed	Solution	
+solutionhistory	Solution History	Solution History		History	Solution	
+solutionstatus	Solution Status Value	Solution Status Value				
+sourcechangenotification	Source Change Notification	Source Change Notification	0Xv			
+spsamlattributes	Service Provider SAML Attribute	Service Provider SAML Attributes	0J4			
+stamp	Stamp	Stamps	1ST			
+stampassignment	Stamp Assignment	Stamp Assignments	1SA			
+staticresource	Static Resource	Static Resources	081			
+streamingchannel	Streaming Channel	Streaming Channels	0M6			
+streamingchannelshare	Streaming Channel Share	Streaming Channel Share		Share	StreamingChannel	
+swarm	Swarm	Swarms	0sW			
+swarmfeed	Swarm Feed	Swarm Feed		Feed	Swarm	
+swarmhistory	Swarm History	Swarm History		History	Swarm	
+swarmmember	Swarm Member	Swarm Members	0sR			
+swarmmemberfeed	Swarm Member Feed	Swarm Member Feed		Feed	SwarmMember	
+swarmmemberhistory	Swarm Member History	Swarm Member History		History	SwarmMember	
+swarmmembershare	Swarm Member Share	Swarm Member Share		Share	SwarmMember	
+swarmshare	Swarm Share	Swarm Share		Share	Swarm	
+tabdefinition	Tab Definition	Tab Definitions	0KD			
+tableauhostmapping	Tableau Host Mapping	Tableau Host Mappings	0ZP			
+tableauhostmappingshare	Tableau Host Mapping Share	Tableau Host Mapping Share		Share	TableauHostMapping	
+task	Task	Tasks	00T			
+taskchangeevent	Task Change Event	Task Change Event		ChangeEvent	Task	
+taskfeed	Task Feed	Task Feed		Feed	Task	
+taskpriority	Task Priority Value	Task Priority Value				
+taskstatus	Task Status Value	Task Status Value				
+tenantscraiprmptinjection	Security Center AI Prompt Injection	Security Center AI Prompt Injection	2XY			
+tenantscristgncontainment	Security Center Investigation Containment Action	Security Center Investigation Containment Actions	9Xa			
+tenantscristgnrmdnplan	Security Center Investigation Remediation Plan	Security Center Investigation Remediation Plans	2fC			
+tenantscristgnrmdnplanitem	Security Center Investigation Remediation Plan Item	Security Center Investigation Remediation Plan Items	1hC			
+tenantsecret	Tenant Secret	Tenant Secret	02G			
+tenantsecurityaigtwyusage	Security Center AI Gateway Usage	Security Center AI Gateway Usage	8OG			
+tenantsecurityalertruleselectedtenant	Security Center Alert Rule Selected Tenant	Security Center Alert Rule Selected Tenants	3wq			
+tenantsecurityanomaly	Security Center Anomaly	Security Center Anomalies	2be			
+tenantsecurityapianomaly	Security Center API Anomaly	Security Center API Anomalies	8aa			
+tenantsecuritycertificate	Security Center Certificate	Security Center Certificates	40y			
+tenantsecurityclientapp	Security Center Client App	Security Center Client Apps	3CA			
+tenantsecurityconfigagent	Security Center Configured Agent	Security Center Configured Agents	8OH			
+tenantsecurityconnectedapp	Security Center Connected App	Security Center Connected Apps	4UI			
+tenantsecuritycredentialstuffing	Security Center Credential Stuffing	Security Center Credential Stuffings	8cs			
+tenantsecuritycustommetricdetail	Security Center Custom Metric Detail	Security Center Custom Metric Details	8oc			
+tenantsecuritycustommetricsetup	Security Center Custom Metric Setup	Security Center Custom Metric Setup	4B8			
+tenantsecuritycustommetricstat	Security Center Custom Metric Statistic	Security Center Custom Metric Statistics	4b8			
+tenantsecurityencryptedfield	Security Center Encrypted Field	Security Center Encrypted Fields	39y			
+tenantsecurityencryptionpolicy	Security Center Encryption Policy	Security Center Encryption Policies	84j			
+tenantsecurityfeature	Tenant Security Feature	Tenant Security Features	92r			
+tenantsecurityfieldclsfn	Security Center Field Classification	Security Center Field Classifications	1YN			
+tenantsecurityfinding	Security Center Finding	Security Center Findings	2DF			
+tenantsecurityguestuseranomaly	Security Center Guest User Anomaly	Security Center Guest User Anomalies	67A			
+tenantsecurityhealthcheckbaselinetrend	Security Center Health Check Baseline Trend	Security Center Health Check Baseline Trends	2Em			
+tenantsecurityhealthcheckdetail	Security Center Health Check Detail	Security Center Health Check Details	4T9			
+tenantsecurityhealthchecktrend	Tenant Security Health Check Trend	Tenant Security Health Check Trends	1qt			
+tenantsecurityimpactedinst	Security Center Impacted Instance	Security Center Impacted Instances	2NX			
+tenantsecurityinvestigation	Security Center Investigation	Security Center Investigations	2NW			
+tenantsecurityistgnfinding	Security Center Investigation Finding	Security Center Investigation Findings	3db			
+tenantsecurityistgntmlnentry	Security Investigation Timeline Entry	Security Investigation Timeline Entries	2IE			
+tenantsecuritylicense	Security Center License	Security Center Licenses	0VN			
+tenantsecuritylogin	Tenant Security Login	Tenant Security Logins	7Te			
+tenantsecurityloginiprangetrend	Security Center Login IP Range Trend	Security Center Login IP Range Trends	14H			
+tenantsecuritymcpserver	Security Center MCP Server	Security Center MCP Servers	9js			
+tenantsecuritymetricdetail	Tenant Security Metric Detail	Tenant Security Metric Details	8al			
+tenantsecuritymetricdetaillink	Security Center Metric Detail Link	Security Center Metric Detail Links	9oc			
+tenantsecuritymobilepolicytrend	Security Center Mobile Policy Trend	Security Center Mobile Policy Trends	8ih			
+tenantsecuritymonitormetric	Tenant Security Monitor Metric	Tenant Security Monitor Metrics	4a8			
+tenantsecuritynotification	Security Center Notification	Security Center Notifications	4ym			
+tenantsecuritynotificationrule	Security Center Notification Rule	Security Center Notification Rules	2ZA			
+tenantsecuritypackage	Tenant Security Package	Tenant Security Packages	7T2			
+tenantsecuritypolicy	Security Center Policy	Security Center Policies	7po			
+tenantsecuritypolicychange	Security Center Policy Change	Security Center Policy Changes	4UK			
+tenantsecuritypolicychangelog	Security Center Policy Change Log	Security Center Policy Change Logs	7pc			
+tenantsecuritypolicydeployment	Security Center Policy Deployment	Security Center Policy Deployments	7pd			
+tenantsecuritypolicyselectedtenant	Security Center Policy Selected Tenant	Security Center Policy Selected Tenants	7ps			
+tenantsecurityreportanomaly	Security Center Report Anomaly	Security Center Report Anomalies	8ra			
+tenantsecurityriskspec	Security Center Tenant Security Risk Specification	Security Center Tenant Security Risk Specifications	8RS			
+tenantsecuritysessionhijacking	Security Center Session Hijacking	Security Center Session Hijackings	8sh			
+tenantsecuritytenantchangelog	Security Center Tenant Change Log	Security Center Tenant Change Logs	1wF			
+tenantsecuritytenantinfo	Security Center Tenant Information	Security Center Tenant Informations	2Y8			
+tenantsecuritytmlnentry	Security Center Timeline Entry	Security Center Timeline Entries	2TL			
+tenantsecuritytransactionpolicytrend	Security Center Transaction Policy Trend	Security Center Transaction Policy Trends	2nd			
+tenantsecuritytrigtransactionsecuritypol	Security Center Triggered Transaction Security Policy	Security Center Triggered Transaction Security Policies	8OC			
+tenantsecuritytrustediprangetrend	Security Center Trusted IP Range Trend	Security Center Trusted IP Range Trends	8d6			
+tenantsecurityuseractivity	Security Center User Activity	Security Center User Activities	4TN			
+tenantsecurityuserperm	Tenant Security User Perm	Tenant Security User Perms	1Vh			
+tenantusageentitlement	Tenant Usage Entitlement	Tenant Usage Entitlements	0UT			
+tenantusagetypemultiplierdef	Tenant Usage Type Multiplier Definition	Tenant Usage Type Multiplier Definitions	1cq			
+testsuitemembership	Test Suite Membership	Test Suite Memberships	0Hd			
+thirdpartyaccountlink	Third Party Account Link	Third Party Account Links	0Jr			
+threatdetectionfeedback	Threat Detection Feedback	Threat Detection Feedback	0hY			
+threatdetectionfeedbackfeed	Threat Detection Feedback Feed	Threat Detection Feedback Feed		Feed	ThreatDetectionFeedback	
+timesheet	Time Sheet	Time Sheets	1ts			
+timesheetchangeevent	Time Sheet Change Event	Time Sheet Change Event		ChangeEvent	TimeSheet	
+timesheetentry	Time Sheet Entry	Time Sheet Entries	1te			
+timesheetentrychangeevent	Time Sheet Entry Change Event	Time Sheet Entry Change Event		ChangeEvent	TimeSheetEntry	
+timesheetentryfeed	Time Sheet Entry Feed	Time Sheet Entry Feed		Feed	TimeSheetEntry	
+timesheetentryhistory	Time Sheet Entry History	Time Sheet Entry History		History	TimeSheetEntry	
+timesheetfeed	Time Sheet Feed	Time Sheet Feed		Feed	TimeSheet	
+timesheethistory	Time Sheet History	Time Sheet History		History	TimeSheet	
+timesheetshare	Time Sheet Share	Time Sheet Share		Share	TimeSheet	
+timeslot	Time Slot	Time Slots	0Gj			
+timeslotchangeevent	Time Slot Change Event	Time Slot Change Event		ChangeEvent	TimeSlot	
+timeslothistory	Time Slot History	Time Slot History		History	TimeSlot	
+todaygoal	Goal	Goals	0Jz			
+todaygoalchangeevent	Goal Change Event	Goal Change Event		ChangeEvent	TodayGoal	
+todaygoalshare	Goal Share	Goal Share		Share	TodayGoal	
+topic	Topic	Topics	0TO			
+topicassignment	Topic Assignment	Topic Assignments	0FT			
+topicfeed	Topic Feed	Topic Feed		Feed	Topic	
+topicuserevent	Topic User Event	Topic User Events	0te			
+transactionsecuritypolicy	Transaction Security Policy	Transaction Security Policies	0NI			
+translation	Language Translation	Language Translation	01h			
+travelmode	Travel Mode	Travel Modes	5pL			
+travelmodefeed	Travel Mode Feed	Travel Mode Feed		Feed	TravelMode	
+travelmodeshare	Travel Mode Share	Travel Mode Share		Share	TravelMode	
+twofactorinfo	Two Factor Info	Two Factor Infos	0HN			
+twofactormethodsinfo	Two Factor Registration	Two Factor Registration	0Kg			
+twofactortempcode	Temporary Verification Code	Temporary Verification Codes	05g			
+uiformulacriterion	Ui Formula Criterion	Ui Formula Criteria	0Gp			
+uiformularule	Ui Formula Rule	Ui Formula Rules	09t			
+undecidedeventrelation	Undecided Event Relation	Undecided Event Relations				
+unitofmeasure	Unit of Measure	Units of Measure	0hE			
+unitofmeasurechangeevent	Unit of Measure Change Event	Unit of Measure Change Event		ChangeEvent	UnitOfMeasure	
+unitofmeasureshare	Unit of Measure Share	Unit of Measure Share		Share	UnitOfMeasure	
+universalanomalyevent	Universal Anomaly Event	Universal Anomaly Events	1f1			
+universalanomalyeventstore	Universal Anomaly Event Store	Universal Anomaly Event Stores	1f2			
+universalanomalyeventstorefeed	Universal Anomaly Event Store Feed	Universal Anomaly Event Store Feed		Feed	UniversalAnomalyEventStore	
+unstructuredstoragespace	UnstructuredStorageSpace	UnstructuredStorageSpaces	1GU			
+unstructuredstoragespaceshare	UnstructuredStorageSpace Share	UnstructuredStorageSpace Share		Share	UnstructuredStorageSpace	
+urievent	URI Event	URI Events	0Uw			
+urieventstream	URI Event Stream 	URI Event Streams	0Ux			
+user	User	Users	005			
+userappinfo	Last Used App	Last Used App	0Ds			
+userappinfochangeevent	Last Used App Change Event	Last Used App Change Event		ChangeEvent	UserAppInfo	
+userappmenucustomization	UserAppMenuCustomization	UserAppMenuCustomizations	0Nw			
+userappmenucustomizationshare	UserAppMenuCustomization Share	UserAppMenuCustomization Share		Share	UserAppMenuCustomization	
+userappmenuitem	Application	Applications	07p			
+userchangeevent	User Change Event	User Change Event		ChangeEvent	User	
+userdefinedlabel	Label	Labels	0vm			
+userdefinedlabelassignment	Label Assignment	Label Assignments	0vn			
+userdefinedlabelassignmentshare	Label Assignment Share	Label Assignment Share		Share	UserDefinedLabelAssignment	
+userdefinedlabelshare	Label Share	Label Share		Share	UserDefinedLabel	
+useremailpreferredperson	User Email Preferred Person	User Email Preferred People	0UV			
+useremailpreferredpersonchangeevent	User Email Preferred Person Change Event	User Email Preferred Person Change Event		ChangeEvent	UserEmailPreferredPerson	
+useremailpreferredpersonshare	User Email Preferred Person Share	User Email Preferred Person Share		Share	UserEmailPreferredPerson	
+userentityaccess	User Entity Access	User Entity Access	07u			
+userfeed	User Feed	User Feed		Feed	User	
+userfieldaccess	User Field Access	User Field Access	4fp			
+userhistory	User History	User History		History	User	
+userlicense	User License	User Licenses	100			
+userlistview	User List View	User List View	0Na			
+userlistviewcriterion	User List View Criteria	User List View Criteria	0JU			
+userlocalwebserveridentity	User Local Web Server Identity	User Local Web Server Identities	1I9			
+userlocalwebserveridentityshare	User Local Web Server Identity Share	User Local Web Server Identity Share		Share	UserLocalWebServerIdentity	
+userlogin	User Login	User Login	0Yw			
+userpackagelicense	User Package License	User Package License	051			
+userpermissionaccess	User Permission Access	User Permission Access	0up			
+userpreference	User Preference	User Preferences	03u			
+userprovaccount	User Provisioning Account	User Provisioning Accounts	0Ni			
+userprovaccountstaging	User Provisioning Account Staging	User Provisioning Account Stagings	0HY			
+userprovisioningconfig	User Provisioning Configuration	User Provisioning Configurations	0Je			
+userprovisioninglog	User Provisioning Log	User Provisioning Logs	0Hs			
+userprovisioningrequest	User Provisioning Request	User Provisioning Requests	0HP			
+userprovisioningrequestshare	User Provisioning Request Share	User Provisioning Request Share		Share	UserProvisioningRequest	
+userprovmocktarget	User Provisioning Mock Target	User Provisioning Mock Targets	0HX			
+userrecordaccess	User Record Access	User Record Access				
+userrole	Role	Role	00E			
+usersetupentityaccess	User Setup Entity Access	User Permission Access	0g2			
+usershare	User Share	User Share	0N2	Share	User	
+usersharedfeature	User Shared Feature	User Shared Features	2US			
+verificationhistory	Identity Verification History	Identity Verification History	0Qt			
+visualforceaccessmetrics	Visualforce Access Metric	Visualforce Access Metrics	0OP			
+vote	Vote	Votes	083			
+warrantyterm	Warranty Term	Warranty Terms	4V3			
+warrantytermchangeevent	Warranty Term Change Event	Warranty Term Change Event		ChangeEvent	WarrantyTerm	
+warrantytermfeed	Warranty Term Feed	Warranty Term Feed		Feed	WarrantyTerm	
+warrantytermhistory	Warranty Term History	Warranty Term History		History	WarrantyTerm	
+warrantytermshare	Warranty Term Share	Warranty Term Share		Share	WarrantyTerm	
+weblink	Custom Button or Link	Custom Buttons or Links	00b			
+workaccess	Access	Access	0W5			
+workaccesschangeevent	Access Change Event	Access Change Event		ChangeEvent	WorkAccess	
+workaccessshare	Access Share	Access Share		Share	WorkAccess	
+workbadge	Badge Received	Badges Received	0W2			
+workbadgechangeevent	Badge Received Change Event	Badge Received Change Event		ChangeEvent	WorkBadge	
+workbadgedefinition	Badge	Badges	0W1			
+workbadgedefinitionchangeevent	Badge Change Event	Badge Change Event		ChangeEvent	WorkBadgeDefinition	
+workbadgedefinitionfeed	Badge Feed	Badge Feed		Feed	WorkBadgeDefinition	
+workbadgedefinitionhistory	Badge History	Badge History		History	WorkBadgeDefinition	
+workbadgedefinitionshare	Badge Share	Badge Share		Share	WorkBadgeDefinition	
+workcapacityavailability	Work Capacity Availability	Work Capacity Availabilities	3kq			
+workcapacityavailabilityfeed	__MISSING LABEL__ PropertyFile - val WorkCapacityAvailability not found in section StandardFeedLabel	__MISSING LABEL__ PropertyFile - val WorkCapacityAvailability not found in section StandardFeedLabel		Feed	WorkCapacityAvailability	
+workcapacityavailabilityshare	Work Capacity Availability Share	Work Capacity Availability Share		Share	WorkCapacityAvailability	
+workcapacitylimit	Work Capacity Limit	Work Capacity Limits	0VQ			
+workcapacitylimitchangeevent	Work Capacity Limit Change Event	Work Capacity Limit Change Event		ChangeEvent	WorkCapacityLimit	
+workcapacitylimitfeed	Work Capacity Limit Feed	Work Capacity Limit Feed		Feed	WorkCapacityLimit	
+workcapacitylimithistory	Work Capacity Limit Feed	Work Capacity Limit Feed		History	WorkCapacityLimit	
+workcapacitylimitshare	Work Capacity Limit Share	Work Capacity Limit Share		Share	WorkCapacityLimit	
+workcapacityusage	Work Capacity Usage	Work Capacity Usages	0VP			
+workcapacityusagefeed	Work Capacity Usage Feed	Work Capacity Usage Feed		Feed	WorkCapacityUsage	
+workcapacityusageshare	Work Capacity Usage Share	Work Capacity Usage Share		Share	WorkCapacityUsage	
+workdemographic	Work Demographic	Work Demographics	0cL			
+workforcecapacity	Workforce Capacity	Workforce Capacities	0YF			
+workforcecapacityshare	Workforce Capacity Share	Workforce Capacity Share		Share	WorkforceCapacity	
+workforcecapacityunit	Work Capacity Unit	Work Capacity Units	0YP			
+workforecastdemogrun	Work Forecast Run Segment	Work Forecast Run Segments	0ba			
+workforecastrun	Intelligent Forecast	Intelligent Forecasts	0ZN			
+workforecastrunshare	Intelligent Forecast Share	Intelligent Forecast Share		Share	WorkForecastRun	
+workitemevent	Work Item Event	Work Item Event	1nZ			
+workload	Workload	Workloads	08S			
+workloadshare	Workload Share	Workload Share		Share	Workload	
+workloadunit	Workload Unit	Workload Units	0Y9			
+workorder	Work Order	Work Orders	0WO			
+workorderchangeevent	Work Order Change Event	Work Order Change Event		ChangeEvent	WorkOrder	
+workorderfeed	Work Order Feed	Work Order Feed		Feed	WorkOrder	
+workorderhistory	Work Order History	Work Order History		History	WorkOrder	
+workorderlineitem	Work Order Line Item	Work Order Line Items	1WL			
+workorderlineitemchangeevent	Work Order Line Item Change Event	Work Order Line Item Change Event		ChangeEvent	WorkOrderLineItem	
+workorderlineitemfeed	Work Order Line Item Feed	Work Order Line Item Feed		Feed	WorkOrderLineItem	
+workorderlineitemhistory	Work Order Line Item History	Work Order Line Item History		History	WorkOrderLineItem	
+workorderlineitemstatus	Work Order Line Item Status Value	Work Order Line Item Status Value				
+workordershare	Work Order Share	Work Order Share		Share	WorkOrder	
+workorderstatus	Work Order Status Value	Work Order Status Value				
+workplan	Work Plan	Work Plans	0gq			
+workplanchangeevent	Work Plan Change Event	Work Plan Change Event		ChangeEvent	WorkPlan	
+workplanfeed	Work Plan Feed	Work Plan Feed		Feed	WorkPlan	
+workplanhistory	Work Plan History	Work Plan History		History	WorkPlan	
+workplanselectionrule	Work Plan Selection Rule	Work Plan Selection Rules	0gr			
+workplanselectionrulechangeevent	Work Plan Selection Rule Change Event	Work Plan Selection Rule Change Event		ChangeEvent	WorkPlanSelectionRule	
+workplanselectionrulefeed	Work Plan Selection Rule Feed	Work Plan Selection Rule Feed		Feed	WorkPlanSelectionRule	
+workplanselectionrulehistory	Work Plan Selection Rule History	Work Plan Selection Rule History		History	WorkPlanSelectionRule	
+workplanselectionruleshare	Work Plan Selection Rule Share	Work Plan Selection Rule Share		Share	WorkPlanSelectionRule	
+workplanshare	Work Plan Share	Work Plan Share		Share	WorkPlan	
+workplantemplate	Work Plan Template	Work Plan Templates	7Iy			
+workplantemplatechangeevent	Work Plan Template Change Event	Work Plan Template Change Event		ChangeEvent	WorkPlanTemplate	
+workplantemplateentry	Work Plan Template Entry	Work Plan Template Entries	8xu			
+workplantemplateentrychangeevent	Work Plan Template Entry Change Event	Work Plan Template Entry Change Event		ChangeEvent	WorkPlanTemplateEntry	
+workplantemplateentryfeed	Work Plan Template Entry Feed	Work Plan Template Entry Feed		Feed	WorkPlanTemplateEntry	
+workplantemplateentryhistory	Work Plan Template Entry History	Work Plan Template Entry History		History	WorkPlanTemplateEntry	
+workplantemplatefeed	Work Plan Template Feed	Work Plan Template Feed		Feed	WorkPlanTemplate	
+workplantemplatehistory	Work Plan Template History	Work Plan Template History		History	WorkPlanTemplate	
+workplantemplateshare	Work Plan Template Share	Work Plan Template Share		Share	WorkPlanTemplate	
+workstep	Work Step	Work Steps	0hF			
+workstepchangeevent	Work Step Change Event	Work Step Change Event		ChangeEvent	WorkStep	
+workstepfeed	Work Step Feed	Work Step Feed		Feed	WorkStep	
+workstephistory	Work Step History	Work Step History		History	WorkStep	
+workstepstatus	Work Step Status Value	Work Step Status Value				
+worksteptemplate	Work Step Template	Work Step Templates	4L0			
+worksteptemplatechangeevent	Work Step Template Change Event	Work Step Template Change Event		ChangeEvent	WorkStepTemplate	
+worksteptemplatefeed	Work Step Template Feed	Work Step Template Feed		Feed	WorkStepTemplate	
+worksteptemplatehistory	Work Step Template History	Work Step Template History		History	WorkStepTemplate	
+worksteptemplateshare	Work Step Template Share	Work Step Template Share		Share	WorkStepTemplate	
+workthanks	Thanks	Thanks	0W0			
+workthankschangeevent	Thanks Change Event	Thanks Change Event		ChangeEvent	WorkThanks	
+workthanksshare	Thanks Share	Thanks Share		Share	WorkThanks	
+worktype	Work Type	Work Types	08q			
+worktypechangeevent	Work Type Change Event	Work Type Change Event		ChangeEvent	WorkType	
+worktypefeed	Work Type Feed	Work Type Feed		Feed	WorkType	
+worktypegroup	Work Type Group	Work Type Groups	0VS			
+worktypegroupfeed	Work Type Group Feed	Work Type Group Feed		Feed	WorkTypeGroup	
+worktypegrouphistory	Work Type Group History	Work Type Group History		History	WorkTypeGroup	
+worktypegroupmember	Work Type Group Member	Work Type Group Members	0Wz			
+worktypegroupmemberfeed	Work Type Group Member Feed	Work Type Group Member Feed		Feed	WorkTypeGroupMember	
+worktypegroupmemberhistory	Work Type Group Member History	Work Type Group Member History		History	WorkTypeGroupMember	
+worktypegroupshare	Work Type Group Share	Work Type Group Share		Share	WorkTypeGroup	
+worktypehistory	Work Type History	Work Type History		History	WorkType	
+worktypeshare	Work Type Share	Work Type Share		Share	WorkType	

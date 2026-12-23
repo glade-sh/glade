@@ -36,6 +36,9 @@ func fieldMapHolderDescriptor(value Value) *mapKeySetBacking {
 // currentFieldMapHolder returns value with the storage its holder detached,
 // when value is a stale alias header that still names the frozen tuple.
 func (value Value) currentFieldMapHolder() Value {
+	if pending := value.pendingFieldMap(); pending != nil {
+		return pending.build()
+	}
 	descriptor := fieldMapHolderDescriptor(value)
 	if descriptor == nil || descriptor.value.Map == nil || descriptor.value.Ref != value.Ref ||
 		!sameMapIdentity(value.Map, descriptor.frozen) {

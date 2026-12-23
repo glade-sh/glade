@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -28,7 +29,10 @@ import (
 // route runs locally against anonymous answers and counts as legacy.
 func TestSOQLSelectionOrgConformance(t *testing.T) {
 	type familyCase struct {
-		ID, Code, Expected  string
+		ID, Code, Expected string
+		// The answer of a saved class where it differs from the anonymous one.
+		// NATIVE ORDER BY in a semi-join testdata/conformance/soql_selection_saved_class/deploy.tsv deploy 50.0 62.0 67.0 68.0
+		ExpectedSavedClass  string
 		Compile, NativeNull bool
 	}
 	var data struct {
@@ -271,8 +275,8 @@ func TestSOQLSelectionOrgConformance(t *testing.T) {
 							writeFile(t, path, source)
 							writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
 							analysis := sema.Analyze(buildIndex(path))
-							if observed := compileText(analysis); observed != tc.Expected {
-								t.Fatalf("expected <%s> actual <%s>", tc.Expected, observed)
+							if observed, want := compileText(analysis), cmp.Or(tc.ExpectedSavedClass, tc.Expected); observed != want {
+								t.Fatalf("expected <%s> actual <%s>", want, observed)
 							}
 							return
 						}

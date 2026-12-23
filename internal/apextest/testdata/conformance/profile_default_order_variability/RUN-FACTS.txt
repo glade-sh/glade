@@ -1,0 +1,22 @@
+Salesforce native run
+
+Source: campaign fast grid, captured 2026-11-25 on Developer scratch orgs
+(org shape "default"), one scratch org per probe, every API in that org.
+Route: istest (each probe fails an assertion whose message carries the observation).
+Source API versions: 50.0 through 68.0 (19 versions) for every case.
+Observed outcomes: org.tsv (one row per case, entry and API).
+
+Cases:
+- unordered_standard: SELECT Id, Name, UserType FROM Profile WHERE UserType = 'Standard'
+  with no ORDER BY; observation is the returned Name sequence. Source is
+  standard_profile_account/ProfileProbe.cls.
+- name_window: the OrderV62/OrderV67 probe in profile_order_limit/project, run
+  from OrderTestV62.probe and OrderTestV67.probe.
+- runas_limited: inside System.runAs(new Standard User user), a with sharing or
+  without sharing class runs
+    SELECT Name, UserLicense.Name FROM Profile ORDER BY Name LIMIT 1   (limited)
+    SELECT Name, UserLicense.Name FROM Profile ORDER BY Name           (sortedFirst, count)
+  after the test inserted the user.
+
+Scrub: no record ids, org ids, usernames or hosts are present; values are
+standard profile and license names only.

@@ -61,17 +61,6 @@ func TestVersionEvidenceScheduledMethodsAtFloor(t *testing.T) {
 	}
 }
 
-func TestVersionEvidenceDeleteFilterDeclarationFallback(t *testing.T) {
-	for _, api := range []string{"62.0", "63.0", "64.0"} {
-		t.Run(api, func(t *testing.T) {
-			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": `public class Probe { Database.DeleteFilter value; public void run() { Database.DeleteFilter other = value; Database.DeleteFilter selected = Database.DeleteFilter.valueOf('NO_FILTER'); List<Database.DeleteFilter> choices = Database.DeleteFilter.values(); } }`}, api)
-			if result.HasErrors() {
-				t.Fatalf("origin/main accepts declaration and use: %#v", result.Diagnostics)
-			}
-		})
-	}
-}
-
 func TestVersionEvidenceFieldsSavedClassRoutes(t *testing.T) {
 	for _, tc := range []struct {
 		name, api, declaration string

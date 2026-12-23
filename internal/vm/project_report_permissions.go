@@ -143,6 +143,15 @@ func (vm *VM) projectReportProfileRowsMatchSeed(seed storage.ProfilePermissionSe
 			if permission.System.IsDeleted || !owned(permission) {
 				continue
 			}
+			if kind.object == "ObjectPermissions" {
+				// The captured reports say nothing about deployed permissions.
+				if view := storage.ObjectPermissionViewOf(vm.Org, permission); view.Earlier != nil {
+					seen++
+					continue
+				} else if view.Deployed {
+					return false
+				}
+			}
 			key, ok := permission.GetField(kind.key)
 			if !ok || key.Kind != storage.ValueString {
 				return false
@@ -152,6 +161,13 @@ func (vm *VM) projectReportProfileRowsMatchSeed(seed storage.ProfilePermissionSe
 				return false
 			}
 			seen++
+		}
+		if kind.object == "ObjectPermissions" {
+			for _, denied := range storage.DeniedProfileObjects(vm.Org) {
+				if denied.View.Earlier != nil && storage.IDsEqual(denied.Set, storage.ID(profileSet)) {
+					seen++
+				}
+			}
 		}
 		if seen != len(kind.seed) && seen != 0 {
 			return false

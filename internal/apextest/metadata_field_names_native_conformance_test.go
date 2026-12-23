@@ -73,6 +73,8 @@ func TestMetadataFieldNamesNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
+			// The capture assigned MeadowAccess: metadata_relationship_grant/org.tsv.
+			writeCapturedAssignments(t, root, "MeadowAccess")
 			index := loadTestIndex(t, root)
 			for _, route := range []string{"anonymous", "istest"} {
 				t.Run(route, func(t *testing.T) {
@@ -102,6 +104,7 @@ func TestMetadataFieldNamesNativeConformance(t *testing.T) {
 					}
 					org := orgFromIndex(index)
 					org.APIVersion = api
+					assignCapturedPermissionSets(t, &org, "MeadowAccess")
 					runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 					if _, err := runner.execute(program); err != nil {
 						t.Fatalf("native anonymous assertions: %v", err)

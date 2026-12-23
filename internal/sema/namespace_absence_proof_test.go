@@ -80,12 +80,17 @@ func TestNamespaceAbsenceProofRoutes(t *testing.T) {
 				}
 				projectWant := append([]string(nil), want...)
 				if namespace != "fooNs" {
-					projectWant = append(projectWant, "fooNs.X.Callback")
+					projectWant = append(projectWant, "fooNs.X.Callback", "fooNs.X.CustomException")
 				}
 				if namespace == "Account" {
 					projectWant = append(projectWant, "Account.Uncatalogued")
 				}
-				assertOnlyLocalNamespaceRejections(t, "project", Analyze(index).Diagnostics, projectWant)
+				// The errors that follow from these types are compared with the native
+				// rows in apextest TestAbsentTypeUsesNativeConformance.
+				rejections := slices.DeleteFunc(Analyze(index).Diagnostics, func(d diagnostic.Diagnostic) bool {
+					return !strings.HasPrefix(d.NativeMessage, "Invalid type: ")
+				})
+				assertOnlyLocalNamespaceRejections(t, "project", rejections, projectWant)
 				source, err := os.ReadFile(filepath.Join(fixture, "anonymous.apex"))
 				if err != nil {
 					t.Fatal(err)

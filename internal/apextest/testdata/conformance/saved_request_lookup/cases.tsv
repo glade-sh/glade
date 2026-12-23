@@ -1,0 +1,7 @@
+id	token	reviewed	merge_base
+request_text_insert	SObject	invalid	System.SObjectException
+request_constructor_get	SObject	System.SObjectException	null
+request_user_parent	SObject	FIELD_INTEGRITY_EXCEPTION	INVALID_FIELD_FOR_INSERT_UPDATE
+request_relay	String	assigned	System.SObjectException
+request_standard_fields	SObject	null	System.SObjectException
+request_filter	SObject	1	System.QueryException

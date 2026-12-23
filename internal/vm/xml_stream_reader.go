@@ -35,7 +35,7 @@ func newXmlStreamReader(text string) (Value, error) {
 	return reader, nil
 }
 
-func callXmlStreamReaderMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+func (vm *VM) callXmlStreamReaderMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	if receiver.Type != "XmlStreamReader" {
 		return Null, receiver, false, false, nil
 	}
@@ -50,12 +50,12 @@ func callXmlStreamReaderMember(receiver Value, method string, args []Value) (Val
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("XmlStreamReader.next expects 0 arguments")
 		}
-		return xmlStreamReaderNext(receiver)
+		return vm.xmlStreamReaderNext(receiver)
 	case "nextTag":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("XmlStreamReader.nextTag expects 0 arguments")
 		}
-		return xmlStreamReaderNextTag(receiver)
+		return vm.xmlStreamReaderNextTag(receiver)
 	case "getEventType":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("XmlStreamReader.getEventType expects 0 arguments")
@@ -184,8 +184,10 @@ func callXmlStreamReaderMember(receiver Value, method string, args []Value) (Val
 			return Null, receiver, false, true, fmt.Errorf("XmlStreamReader.%s expects Boolean", method)
 		}
 		if method == "setCoalescing" {
+			vm.heapFieldChange(receiver, "coalescing", args[0])
 			receiver.Fields["coalescing"] = args[0]
 		} else {
+			vm.heapFieldChange(receiver, "namespaceAware", args[0])
 			receiver.Fields["namespaceAware"] = args[0]
 		}
 		return Null, receiver, true, true, nil
@@ -195,7 +197,7 @@ func callXmlStreamReaderMember(receiver Value, method string, args []Value) (Val
 }
 
 func canonicalXmlStreamReaderMethod(method string) string {
-	return canonicalStdlibMemberName(method,
+	for _, name := range [...]string{
 		"hasNext", "next", "nextTag", "getEventType", "isStartElement", "isEndElement",
 		"isCharacters", "isWhitespace", "hasName", "hasText", "getLocalName", "getText",
 		"getAttributeCount", "getAttributeLocalName", "getAttributeNamespace", "getAttributePrefix",
@@ -203,7 +205,19 @@ func canonicalXmlStreamReaderMethod(method string) string {
 		"getNamespacePrefix", "getNamespaceURI", "getNamespaceURIAt", "getNamespace",
 		"getPrefix", "getPIData", "getPITarget", "getVersion", "getLocation",
 		"setCoalescing", "setNamespaceAware",
-	)
+	} {
+		if strings.EqualFold(name, method) {
+			return name
+		}
+	}
+	return ""
+}
+
+// A native reader call only changes its cursor or flags, whose writes are
+// reported to the heap account. The token graph remains intact.
+func heapObservedXmlReaderCall(receiver Value, method string) bool {
+	return receiver.Kind == ValueObject && receiver.Type == "XmlStreamReader" &&
+		!receiver.classInstance && canonicalXmlStreamReaderMethod(method) != ""
 }
 
 // Both XML surfaces retain lexical boundaries and scoped namespace bindings.
@@ -547,7 +561,7 @@ func xmlStreamReaderToken(kind, localName, namespace, text string, attrs, namesp
 	return token
 }
 
-func xmlStreamReaderNext(receiver Value) (Value, Value, bool, bool, error) {
+func (vm *VM) xmlStreamReaderNext(receiver Value) (Value, Value, bool, bool, error) {
 	index := xmlStreamReaderIndex(receiver)
 	tokens := xmlStreamReaderTokensValue(receiver)
 	index = xmlStreamReaderTextBlockEnd(receiver, tokens, index)
@@ -556,7 +570,9 @@ func xmlStreamReaderNext(receiver Value) (Value, Value, bool, bool, error) {
 		if xmlStreamReaderTokenKind(tokens[index]) == "ERROR" {
 			return Null, receiver, false, true, newExceptionError("XmlException", tokens[index].Fields["text"].Text)
 		}
-		receiver.Fields["index"] = Int(int64(index))
+		position := Int(int64(index))
+		vm.heapFieldChange(receiver, "index", position)
+		receiver.Fields["index"] = position
 	}
 	return Int(int64(xmlStreamReaderEventCode(xmlStreamReaderTokenKind(tokens[index])))), receiver, true, true, nil
 }
@@ -578,9 +594,9 @@ func xmlStreamReaderTextBlockEnd(receiver Value, tokens []Value, index int) int 
 	return index
 }
 
-func xmlStreamReaderNextTag(receiver Value) (Value, Value, bool, bool, error) {
+func (vm *VM) xmlStreamReaderNextTag(receiver Value) (Value, Value, bool, bool, error) {
 	for {
-		value, updated, _, _, err := xmlStreamReaderNext(receiver)
+		value, updated, _, _, err := vm.xmlStreamReaderNext(receiver)
 		if err != nil {
 			return Null, receiver, false, true, err
 		}

@@ -1,0 +1,7 @@
+Anonymous Apex over SOAP (sf apex run, debug level Debugonly: APEX_CODE,DEBUG;APEX_PROFILING,INFO) in plain Developer scratch orgs from campaign Dev Hubs, deleted after the run (capture-v7).
+read_*: every case ends with a reading of Limits.getCpuTime(). plain_*: readings only where the case takes one. classes/ holds the helper class of each group, the queueable class and the Account trigger.
+org: A and B are two orgs of the same request. The read_* cases of A are complete at 62.0, 67.0 and 68.0. The B runs and the plain_* runs were stopped early to save load, so those cases have fewer APIs.
+cpu_by_scope, heap_by_scope: Maximum CPU time and Maximum heap size of each CUMULATIVE_LIMIT_USAGE block in log order (a trigger scope before the outer one).
+message: the text of the final assertion, or the last debug line of a run that succeeds. CPU, read: the reading in the outer scope; out, trigger: the last reading in the trigger.
+Older runs with the same debug level, without a reading of the CPU time, at APIs 50.0-68.0: 11560 of 11752 print zero CPU time, all print zero heap.
+refresh in gaps.tsv: runs without a reading in which Salesforce refreshed the counter by itself. The condition is not known: loops of 25000 passes, 30 inserts or lists of 199, 201 and 400 rows print zero; loops of 100000 passes and some 200-row lists do not. Not in the table: loops of one to three million passes, which print their CPU time.

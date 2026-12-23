@@ -1,0 +1,25 @@
+record_kind=fresh_owned_capture
+captured=2026-12-23
+orgs=two fresh Developer scratch orgs, 420 answers each, both files byte-identical (one is kept), deleted and verified gone
+object=FieldServiceMobileExtension
+transport=saved @IsTest classes, run with Tooling runTestsSynchronous; every class was created at the endpoint of its
+          version and the stored version of the test class was read back (column stored)
+
+org.tsv  The job records its answer in an Account name; the test method reads it after Test.stopTest.
+         test_class  sharing declaration of the @IsTest class
+         job         Future, Queueable, Schedulable, Batch (execute); QueueableHelper is a Queueable that asks an
+                     undeclared helper class; QueueableVia is an undeclared Queueable that a without sharing class
+                     enqueues
+         job_class   sharing declaration of the job class
+         observed    tf = Type.forName is null, fields = size of the field map, q = rows or exception of a query
+
+RULE
+Who enqueued the job and which test class drains it never matter. The sharing walk of ../reference_only_sharing stops
+where the job starts, and there the job runs without sharing. Through API 66 the object is therefore hidden only when the
+nearest class with a declaration inside the job says with sharing. From API 67 an undeclared class is with sharing, so
+the object is hidden; a without sharing or inherited sharing job sees the type and its 15 fields, and the user-mode query
+throws QueryException.
+
+NOT CAPTURED
+API 50-57, 59-61 and 63-65 (the synchronous rows of ../reference_only_sharing/names-org.tsv are uniform at 50, 57, 58, 62
+and 66), Batchable start and finish, Queueable finalizers, asynchronous flow paths, jobs outside a test.

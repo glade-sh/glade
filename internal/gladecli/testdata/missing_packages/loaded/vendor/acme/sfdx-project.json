@@ -1,0 +1,5 @@
+{
+  "namespace": "acme",
+  "sourceApiVersion": "62.0",
+  "packageDirectories": [{"path": "src", "default": true}]
+}

@@ -39,6 +39,7 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 		"measured token spelling":    func(value *Value) { value.inventoryDisplayName = 1 },
 		"hidden flag":                func(value *Value) { value.schemaIDConstructor = true },
 		"blank schema constructor":   func(value *Value) { value.schemaBlankConstructor = true },
+		"loaded schema constructor":  func(value *Value) { value.schemaLoadedConstructor = true },
 		"clone of identified record": func(value *Value) { value.sobjectClonedFromIdentifiedRecord = true },
 		"dependency literal origin":  func(value *Value) { value.dependencyClassLiteral = true },
 		"compound Address literal":   func(value *Value) { value.jsonCompoundAddressClassLiteral = true },
@@ -72,7 +73,7 @@ func TestValueSameHeaderAndBacking(t *testing.T) {
 }
 
 func TestValueSameHeaderAndBackingGuardsValueFieldCount(t *testing.T) {
-	if got, want := reflect.TypeOf(Value{}).NumField(), 55; got != want {
+	if got, want := reflect.TypeOf(Value{}).NumField(), 56; got != want {
 		t.Fatalf("valueSameHeaderAndBacking must be updated for Value fields: got %d, want %d", got, want)
 	}
 }

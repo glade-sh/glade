@@ -1,0 +1,3 @@
+id	route	file	api
+case_ties	istest	CaseTieProbeTest	50.0 60.0 67.0 68.0
+case_ties_anon	anonymous	case_tie_anon.apex	50.0 68.0

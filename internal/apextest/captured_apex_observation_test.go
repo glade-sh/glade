@@ -190,7 +190,8 @@ func replayCapturedApexObservationRows(t *testing.T, dir string, versions apexve
 				problem := report.Suites[0].Cases[0].Problem
 				assertionType, assertion = problem.Type, problem.ResultMessage()
 			} else {
-				org := orgFromIndex(index)
+				// The VM installs catalog objects on demand, as the product runner does.
+				org := orgFromIndexLazy(index)
 				org.APIVersion = api
 				options := conformanceRunnerOptions{LinkProject: true, Org: &org}
 				if route == "triggerdml" {
@@ -240,6 +241,10 @@ func replayCapturedApexObservationRows(t *testing.T, dir string, versions apexve
 					return
 				}
 				assertionType, assertion = runtimeErr.Type, runtimeErr.ExceptionMessage()
+				// Some captures record an uncaught exception as "Type: message".
+				if !runtimeErr.PlatformFault && assertionType != "System.AssertException" && assertionType+": "+assertion == want {
+					return
+				}
 				if route == "triggerdml" {
 					wantCause := "caused by: System.AssertException: Assertion Failed: R3G1=" + want + "\n\nTrigger."
 					if assertionType != "System.DmlException" || !strings.Contains(assertion, "first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY") || !strings.Contains(assertion, wantCause) {

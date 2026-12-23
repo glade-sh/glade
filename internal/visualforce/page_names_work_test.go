@@ -92,15 +92,16 @@ func TestPageNamesFallbackWorkIsLinearInClasses(t *testing.T) {
 }
 
 // TestLoadProjectWithoutCacheRecomputes keeps the nil-cache path honest: a
-// direct LoadProject still parses the Apex sources once.
+// direct LoadProject still parses the controller of its page, once. It leaves
+// the classes no page names alone.
 func TestLoadProjectWithoutCacheRecomputes(t *testing.T) {
 	p := writePageNamesWorkProject(t, t.TempDir(), 3, 1)
 	before := apexSourceParses.Load()
 	if _, err := LoadProject(p); err == nil {
 		t.Fatal("expected the unknown-property page to fail a strict load")
 	}
-	if apexSourceParses.Load()-before != 3 {
-		t.Fatalf("LoadProject parsed Apex %d times, want 3", apexSourceParses.Load()-before)
+	if apexSourceParses.Load()-before != 1 {
+		t.Fatalf("LoadProject parsed Apex %d times, want 1", apexSourceParses.Load()-before)
 	}
 }
 

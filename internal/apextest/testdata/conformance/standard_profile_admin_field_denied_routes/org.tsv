@@ -1,0 +1,7 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+adm_anon_describe	50.0	anonymous	True	True	OBS D=absent;F=111;ROWS=1&#124;11	n/a	n/a	0
+adm_anon_describe	62.0	anonymous	True	True	OBS D=absent;F=111;ROWS=1&#124;11	n/a	n/a	0
+adm_anon_describe	68.0	anonymous	True	True	OBS D=absent;F=111;ROWS=1&#124;11	n/a	n/a	0
+adm_denied_matrix	50.0	istest	true	Passed	deniedAcrossRoutes=Pass	50.0	n/a	n/a
+adm_denied_matrix	62.0	istest	true	Passed	deniedAcrossRoutes=Pass	62.0	n/a	n/a
+adm_denied_matrix	68.0	istest	true	Passed	deniedAcrossRoutes=Pass	68.0	n/a	n/a

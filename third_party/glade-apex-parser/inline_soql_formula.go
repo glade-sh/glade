@@ -39,13 +39,16 @@ func normalizeInlineSOQLFormula(source string) string {
 	return normalizedSource(source, out)
 }
 
-func normalizeSOQLFormulaPredicates(source string, out *[]byte, start, end int) {
+// normalizeSOQLFormulaPredicates handles the query that starts at start and
+// returns the offset it stopped at: the parenthesis that closes a nested query,
+// or end. A child query or semi-join has clauses of its own.
+func normalizeSOQLFormulaPredicates(source string, out *[]byte, start, end int) int {
 	depth, opaqueDepth := 0, -1
 	fromSeen, where, operand, qualified := false, false, false, false
 	for i := start + len("SELECT"); i < end; {
 		next := nextSignificantIndex(source, i)
 		if next >= end {
-			return
+			return end
 		}
 		i = next
 		if source[i] == '\'' {
@@ -54,6 +57,11 @@ func normalizeSOQLFormulaPredicates(source string, out *[]byte, start, end int) 
 			continue
 		}
 		if source[i] == '(' {
+			if nested := nextSignificantIndex(source, i+1); nested < end && hasWordAtFold(source, nested, "SELECT") {
+				i = min(normalizeSOQLFormulaPredicates(source, out, nested, end)+1, end)
+				operand, qualified = false, false
+				continue
+			}
 			if where && !operand && opaqueDepth < 0 {
 				opaqueDepth = depth
 			}
@@ -63,6 +71,9 @@ func normalizeSOQLFormulaPredicates(source string, out *[]byte, start, end int) 
 			continue
 		}
 		if source[i] == ')' {
+			if depth == 0 {
+				return i
+			}
 			depth--
 			if depth == opaqueDepth {
 				opaqueDepth = -1
@@ -105,6 +116,7 @@ func normalizeSOQLFormulaPredicates(source string, out *[]byte, start, end int) 
 		qualified = false
 		i = wordEnd
 	}
+	return end
 }
 
 func inlineSOQLFormulaCallEnd(source string, afterName, end int) int {

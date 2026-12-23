@@ -258,7 +258,7 @@ func (vm *VM) projectReportAccess(report storage.ProjectReportMetadata) error {
 		return reportsReportBoundary("reports.ReportManager", databaseResultIDValue(report.ID))
 	}
 	if vm.unsharedProjectReportFolder(report.FolderID) && vm.currentUserProfileName(user) == "Standard User" &&
-		vm.currentUserBypassesRecordSharingWithPermissions("PermissionsViewPublicReports") {
+		vm.currentUserHasAnyPermission("PermissionsViewPublicReports") {
 		if vm.testContext == nil {
 			return newExceptionError("System.SecurityException", "Required permissions are not enabled.")
 		}

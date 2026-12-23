@@ -1,0 +1,7 @@
+Row order of direct UserRecordAccess queries, native scratch org captures, 2026-12-21.
+Route istest. APIs 50.0, 62.0, 67.0 and 68.0; N1UraOff also at 55.0 and 66.0. Each class in classes/ was deployed and run at each API; every class ends in one failing assertion that carries its observations.
+An observation is "<label> in=<hashes> out=<positions>": the String.hashCode of each requested 15-character Id in the requested order, and the requested position of each returned row. No Id is reported.
+N1UraSort: the platform cut the assertion message, so the last observation of each row is incomplete.
+N1UraRank also needs the objects and the permission set in meta/. It adds the MaxAccessLevel of each returned row.
+N1UraTieA and N1UraTieB also need the permission set and P__c. In the "other" and "admin" observations an administrator asks for a Standard User's access; "runAs" and "self" ask for the running user's own.
+Orgs deleted after the runs.

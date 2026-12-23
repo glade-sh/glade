@@ -1,0 +1,44 @@
+Salesforce native run
+
+Captured: 2026-12-19T06:12:44Z to 06:14:08Z
+Source API versions: 61.0, 62.0, 63.0, 66.0, 67.0, 68.0
+Route: saved @IsTest method in a with sharing test class, run by the
+default administrator
+Org: scratch Developer org on the campaign Dev Hub, deleted after the run
+Mode: rename. Every class ran as a per-version copy, so at each API the test
+class and MeshWriter both had that API. The meta file here says 68.0; the
+replay gives every class the row's API, as the copies had. The before-save
+flow SetMemberTerritory (API 68.0) was deployed for every row. It sets
+ServiceTerritoryId from City when City is not null.
+
+MeshWriter is a without sharing, non-test class. Every insert, in every cell,
+runs in MeshWriter.attempt. The probe inserts operating hours and a
+territory with IsActive unset. Every member omits ServiceResourceId. A typed
+row also writes TerritoryType 'Unknown', Latitude 95 and Longitude 0; a
+plain row writes no other field. Each cell is label:index=DmlType/fields.
+A non-DML exception is recorded by getTypeName() only. The probes assert the
+value Glade gave before this capture. The org disagreed, so the Actual text
+in each failure is the native result.
+
+MemberRouteAdjacent, APIs 61.0, 63.0 and 66.0 (org.tsv:2-4):
+  testtyped / testplain    called from the test method outside runAs
+  runastyped / runasplain  called inside System.runAs(new
+                           User(Id=UserInfo.getUserId()))
+  writertyped / writerplain  called through MeshWriter.direct
+  Every typed cell gives TerritoryType; every plain cell gives INVALID_FIELD
+  on ServiceTerritoryId.
+
+MemberRouteMatrix, APIs 62.0, 67.0 and 68.0 (org.tsv:5-7):
+  runastwo, runasthree     2 and 3 rows inside runAs of the running user
+  runasdynamic             a row built by Schema newSObject and put()
+  runasflow                ServiceTerritoryId set by the before-save flow
+  writertwo, writerdynamic, writerflow  the same through MeshWriter.direct
+  standardtyped / standardplain  inside runAs of a new, unsaved User with
+                           the Standard User profile, en_US
+  At 62.0 every cell applies the rule, including both Standard User cells.
+  At 67.0 and 68.0 every other cell applies the rule, and both Standard User
+  cells catch System.TypeException. The message was not recorded, and the
+  flow was deployed, so its cause is unknown.
+
+No row covers other APIs, a writer at an API other than the test's, or a
+Standard User insert in a test class or a with sharing class.

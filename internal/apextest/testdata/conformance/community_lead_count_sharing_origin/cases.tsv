@@ -1,0 +1,4 @@
+id	route	file	api
+WxShareProbe	istest	WxShareProbeTest	50.0 56.0 62.0 66.0
+WxRowsProbe	istest	WxRowsProbeTest	50.0 56.0 62.0 66.0
+WxOriginProbe	istest	WxOriginProbeTest	50.0 56.0 62.0 66.0

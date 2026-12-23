@@ -55,7 +55,7 @@ func runSourceTriggerSelector(t *testing.T, inherited bool) {
   System.assertEquals('Contact',row.TableEnumOrId);
   System.assertEquals(API_VERSION,row.ApiVersion);
   System.assert(row.Body.contains('trigger ParcelWitness'));
-  System.assertEquals('marker',MetadataSelector.Test.Database);
+  System.assertEquals('marker',SelectorOwner.Test.Database);
   System.assertEquals(1,[SELECT COUNT() FROM ApexTrigger WHERE Name='ParcelWitness']);
   System.assertEquals(0,[SELECT COUNT() FROM ApexTrigger WHERE Name='AbsentWitness']);
  }

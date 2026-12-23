@@ -1,0 +1,4 @@
+{
+  "name": "ITP_with_sharing",
+  "class": "@IsTest private with sharing class ITP_with_sharing {\n    @IsTest static void run() {\n        itpAbsentNs.ITPOuter.Pn v = new itpAbsentNs.ITPOuter.Pn(); System.assertEquals(3, v.y());\n    }\n}\n"
+}

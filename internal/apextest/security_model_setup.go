@@ -89,8 +89,39 @@ func applyProjectSetupEntityGrant(org *storage.OrgState, parent storage.ID, targ
 	insertProjectSecurityRow(org, "SetupEntityAccess", map[string]storage.Value{"ParentId": storage.IDValue(parent), "SetupEntityId": target, "SetupEntityType": storage.StringValue(kind)}, generator)
 }
 
+// applyProjectCustomEntityGrants records the custom metadata types and custom
+// settings a profile or permission set opens. Both are SetupEntityAccess rows
+// of the type CustomEntityDefinition (custom_setting_access/RUN-FACTS.txt).
+// installedName, when set, maps a package's own name to the installed one.
+func applyProjectCustomEntityGrants(org *storage.OrgState, parent storage.ID, metadata permissionSetMetadata, installedName func(string) string, generator *storage.IDGenerator) {
+	for _, access := range []struct {
+		entries []permissionSetCustomPermission
+		wanted  func(storage.ObjectDefinition) bool
+	}{
+		{metadata.MetadataTypeAccesses, storage.IsCustomMetadataDefinition},
+		{metadata.SettingAccesses, storage.IsCustomSettingDefinition},
+	} {
+		for _, entry := range access.entries {
+			if !entry.Enabled {
+				continue
+			}
+			name := strings.TrimSpace(entry.Name)
+			if installedName != nil {
+				name = installedName(name)
+			}
+			name, ok := storage.ResolveObjectName(*org, name)
+			if ok && access.wanted(org.Objects[name].Definition) {
+				// EntityDefinition uses the canonical API name as its local durable identity.
+				applyProjectSetupEntityGrant(org, parent, storage.StringValue(name), "CustomEntityDefinition", generator)
+			}
+		}
+	}
+}
+
 func applyProjectSecurityEntityGrants(org *storage.OrgState, p project.Project, parent storage.ID, metadata permissionSetMetadata, generator *storage.IDGenerator) {
 	if p.Namespace != "" {
+		// Only these grants are read in a project with a namespace.
+		applyProjectCustomEntityGrants(org, parent, metadata, nil, generator)
 		return
 	}
 	applyProjectApexClassGrants(org, parent, metadata.ClassAccesses, generator)
@@ -125,16 +156,7 @@ func applyProjectSecurityEntityGrants(org *storage.OrgState, p project.Project, 
 			applyProjectSetupEntityGrant(org, parent, storage.IDValue(id), "ApexPage", generator)
 		}
 	}
-	for _, entry := range metadata.MetadataTypeAccesses {
-		if !entry.Enabled {
-			continue
-		}
-		name, ok := storage.ResolveObjectName(*org, strings.TrimSpace(entry.Name))
-		if ok && storage.IsCustomMetadataDefinition(org.Objects[name].Definition) {
-			// EntityDefinition uses the canonical API name as its local durable identity.
-			applyProjectSetupEntityGrant(org, parent, storage.StringValue(name), "CustomEntityDefinition", generator)
-		}
-	}
+	applyProjectCustomEntityGrants(org, parent, metadata, nil, generator)
 	for _, entry := range metadata.TabSettings {
 		if entry.Visibility != "Visible" {
 			continue
@@ -159,7 +181,7 @@ func applyProjectSecurityEntityGrants(org *storage.OrgState, p project.Project, 
 
 // Source deployment gives the default administrator object CRUD and Apex/page
 // access. Optional field access remains explicit profile metadata, as on native.
-func applyProjectAdminSecurityDefaults(org *storage.OrgState, objects []schema.Object) {
+func applyProjectAdminSecurityDefaults(org *storage.OrgState, objects []schema.Object, profileFiles []string) {
 	profileID := storage.ID(storage.DefaultProfileID)
 	if _, _, ok := storage.LookupRecordByID(org.Objects["Profile"].Records, profileID); !ok {
 		return
@@ -186,8 +208,9 @@ func applyProjectAdminSecurityDefaults(org *storage.OrgState, objects []schema.O
 		}
 	}
 	insertProjectSecurityRows(org, "SetupEntityAccess", setupRows, &generator)
-	var objectRows []map[string]storage.Value
+	var objectRows, analyticsRows []map[string]storage.Value
 
+	analytics := analyticsIntegrationProfileSet(org, profileFiles)
 	keys := objectPermissionRecordKeys(org.Objects["ObjectPermissions"])
 	for _, object := range objects {
 		// A declared name field distinguishes source custom objects from standard
@@ -199,19 +222,69 @@ func applyProjectAdminSecurityDefaults(org *storage.OrgState, objects []schema.O
 		if !ok {
 			continue
 		}
-		key := objectPermissionRecordKey(string(parent), name)
-		if keys[key] {
+		if key := objectPermissionRecordKey(string(parent), name); !keys[key] {
+			fields := map[string]storage.Value{"ParentId": storage.IDValue(parent), "SobjectType": storage.StringValue(name)}
+			for _, field := range []string{"PermissionsRead", "PermissionsCreate", "PermissionsEdit", "PermissionsDelete", "PermissionsViewAllRecords", "PermissionsModifyAllRecords"} {
+				fields[field] = storage.BooleanValue(true)
+			}
+			objectRows = append(objectRows, fields)
+			keys[key] = true
+		}
+		if analytics == "" || !analyticsIntegrationReadsObject(object) {
 			continue
 		}
-		fields := map[string]storage.Value{"ParentId": storage.IDValue(parent), "SobjectType": storage.StringValue(name)}
-		for _, field := range []string{"PermissionsRead", "PermissionsCreate", "PermissionsEdit", "PermissionsDelete", "PermissionsViewAllRecords", "PermissionsModifyAllRecords"} {
-			fields[field] = storage.BooleanValue(true)
+		if key := objectPermissionRecordKey(string(analytics), name); !keys[key] {
+			fields := map[string]storage.Value{"ParentId": storage.IDValue(analytics), "SobjectType": storage.StringValue(name)}
+			for _, field := range []string{"PermissionsRead", "PermissionsCreate", "PermissionsEdit", "PermissionsDelete", "PermissionsViewAllRecords", "PermissionsModifyAllRecords"} {
+				fields[field] = storage.BooleanValue(field == "PermissionsRead" || field == "PermissionsViewAllRecords")
+			}
+			analyticsRows = append(analyticsRows, fields)
+			keys[key] = true
 		}
-		objectRows = append(objectRows, fields)
-		keys[key] = true
 	}
-	insertProjectSecurityRows(org, "ObjectPermissions", objectRows, &generator)
+	// The analytics rows follow the administrator rows, so those keep their IDs.
+	insertProjectSecurityRows(org, "ObjectPermissions", append(objectRows, analyticsRows...), &generator)
 	org.IDSequences = generator.Sequences
+}
+
+// analyticsIntegrationProfileSet returns the profile-owned set of the
+// Analytics Cloud Integration User profile. It returns "" when the org has no
+// such set, or when the project deploys that profile: no native row shows
+// what a deployed profile does to these rows.
+func analyticsIntegrationProfileSet(org *storage.OrgState, profileFiles []string) storage.ID {
+	const name = "Analytics Cloud Integration User"
+	for _, file := range profileFiles {
+		if strings.EqualFold(profileNameFromPath(file), name) {
+			return ""
+		}
+	}
+	for _, id := range sortedSecurityRecordIDs(org.Objects["Profile"]) {
+		profile := org.Objects["Profile"].Records[id]
+		if profile.System.IsDeleted || storage.ProfileName(profile) != name {
+			continue
+		}
+		for _, setID := range sortedSecurityRecordIDs(org.Objects["PermissionSet"]) {
+			set := org.Objects["PermissionSet"].Records[setID]
+			if !set.System.IsDeleted && set.Fields["IsOwnedByProfile"].Boolean && storage.IDsEqual(storage.ID(storageRecordKeyText(set.Fields["ProfileId"])), id) {
+				return setID
+			}
+		}
+		return ""
+	}
+	return ""
+}
+
+// analyticsIntegrationReadsObject reports a deployed source object with a
+// sharing model the grid captured. There the native Analytics Cloud
+// Integration User set gets Read and View All at APIs 50.0 through 68.0
+// (grid recapture-loose-07816ca8 and recapture-loose-7d49ff43, objects
+// SynthFlsParent__c and SynthFlsChild__c). Other sharing models keep no row.
+func analyticsIntegrationReadsObject(object schema.Object) bool {
+	switch strings.ToLower(strings.TrimSpace(object.SharingModel)) {
+	case "readwrite", "controlledbyparent":
+		return true
+	}
+	return false
 }
 
 func sortedSecurityRecordIDs(state storage.ObjectState) []storage.ID {

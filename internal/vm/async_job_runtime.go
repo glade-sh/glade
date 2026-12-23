@@ -61,12 +61,18 @@ func (vm *VM) testStart() (Value, error) {
 	vm.testContext.ChainEnqueued = false
 	vm.calloutPendingWork = calloutPendingWork{}
 	vm.testContext.parentCPUBudget = vm.cpuBudgetUsed
+	vm.heapBoundSettle()
 	vm.testContext.ParentLimits = vm.limits
+	describes, loop := vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed
 	vm.testContext.ParentViolations = append([]LimitViolation(nil), vm.limitViolations...)
 	vm.ResetLimits()
+	// The heap keeps these; only the governor counters start again.
+	// NATIVE heap across startTest and stopTest internal/apextest/testdata/conformance/heap_sample_values/org.tsv:715-744 isTest 50.0,62.0,66.0-68.0
+	vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed = describes, loop
 	return Null, nil
 }
 func (vm *VM) testStop(result *Result) (Value, error) {
+	describes, loop := vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed
 	vm.loadTestHeap()
 	if vm.testContext == nil {
 		return Null, &RuntimeError{Type: "System.FinalException", Message: "Method only allowed during testing", Stack: vm.stackFrames()}
@@ -96,6 +102,9 @@ func (vm *VM) testStop(result *Result) (Value, error) {
 	vm.calloutPendingWork = calloutPendingWork{}
 	vm.cpuBudgetUsed = vm.testContext.parentCPUBudget
 	vm.limits = vm.testContext.ParentLimits
+	vm.hb.pending = false
+	vm.heapBoundInvalidate("window")
+	vm.limits.heapDescribeReads, vm.limits.heapQueryLoopUsed = describes, loop
 	vm.limitViolations = append([]LimitViolation(nil), vm.testContext.ParentViolations...)
 	return Null, err
 }
@@ -130,6 +139,7 @@ func (vm *VM) DrainTestMethodAsync(result *Result) error {
 	}
 	vm.testContext.completing = true
 	defer func() { vm.testContext.completing = false }()
+	defer vm.retainFinishedTestHeap()()
 	err := vm.DrainAsync(result)
 	var thrown *apexThrowError
 	if errors.As(err, &thrown) {
@@ -2233,6 +2243,17 @@ func (roots queueableHeapRoots) visit(seen *heapVisitSet) {
 	}
 }
 
+// callbackContextRoots finds a BatchableContext or SchedulableContext and its
+// job id, which the platform holds outside the callback's own values.
+func callbackContextRoots(context Value) queueableHeapRoots {
+	for _, field := range [...]string{"JobId", "TriggerId"} {
+		if id := context.Fields[field]; id.Ref != 0 {
+			return queueableHeapRoots{context: context.Ref, jobID: id.Ref}
+		}
+	}
+	return queueableHeapRoots{}
+}
+
 // Override only the callback's caller frame; helpers retain normal dispatch.
 func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result *Result, queueable bool, entered ...*bool) (Value, error) {
 	if method.IsStatic {
@@ -2254,11 +2275,32 @@ func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result
 	}
 	entry := vm.testExecutionEntry
 	instanceQueueable := queueable && len(args) == 1 && receiver.Kind == ValueObject
-	if entry != nil && entry.heapClass != "" && (vm.currentAsyncKind == "Future" || instanceQueueable) {
+	context := 0
+	if entry != nil && entry.heapClass != "" && receiver.Kind == ValueObject {
+		switch vm.currentAsyncKind {
+		case "BatchApex":
+			context = vm.savedBatch.context
+		case "ScheduledApex":
+			context = savedSchedulableContextSize
+		}
+	}
+	if context != 0 {
+		previous := vm.heapQueueableRoots
+		vm.heapQueueableRoots = queueableHeapRoots{}
+		if len(args) != 0 {
+			vm.heapQueueableRoots = callbackContextRoots(args[0])
+		}
+		vm.heapFrameTotal += context
+		defer func() {
+			vm.heapQueueableRoots = previous
+			vm.heapFrameTotal -= context
+		}()
+	}
+	if entry != nil && entry.heapClass != "" && (vm.currentAsyncKind == "Future" || instanceQueueable || context != 0) {
 		h := &savedAsyncHeap{values: args, depth: len(vm.callStack) + 1}
-		if queueable {
+		if queueable || context != 0 {
 			h.header = heapHandleSize + heapSlotSize*len(receiver.Fields)
-			if vm.heapQueueableRoots.context == 0 {
+			if queueable && vm.heapQueueableRoots.context == 0 {
 				// Legacy callbacks without a bound context use the suspended estimate.
 				h.header += savedQueueableContextSize
 			}
@@ -2365,25 +2407,25 @@ func (vm *VM) runQueueableFinalizer(finalizer Value, job AsyncJob, result *Resul
 	return err
 }
 func (vm *VM) withAsyncKind(kind string, run func() (Value, error)) (Value, error) {
-	previous := vm.currentAsyncKind
-	vm.currentAsyncKind = kind
+	previous, previousDepth := vm.currentAsyncKind, vm.asyncEntryDepth
+	vm.currentAsyncKind, vm.asyncEntryDepth = kind, len(vm.callStack)
 	defer func() {
-		vm.currentAsyncKind = previous
+		vm.currentAsyncKind, vm.asyncEntryDepth = previous, previousDepth
 	}()
 	return run()
 }
 func (vm *VM) withQueueableJob(job AsyncJob, run func() (Value, error)) (Value, error) {
-	previousKind := vm.currentAsyncKind
+	previousKind, previousEntryDepth := vm.currentAsyncKind, vm.asyncEntryDepth
 	previousDepth := vm.currentQueueableDepth
 	previousMaxDepth := vm.currentQueueableMaxDepth
-	vm.currentAsyncKind = "Queueable"
+	vm.currentAsyncKind, vm.asyncEntryDepth = "Queueable", len(vm.callStack)
 	vm.currentQueueableDepth = job.QueueableDepth
 	if vm.currentQueueableDepth <= 0 {
 		vm.currentQueueableDepth = 1
 	}
 	vm.currentQueueableMaxDepth = job.QueueableMaxDepth
 	defer func() {
-		vm.currentAsyncKind = previousKind
+		vm.currentAsyncKind, vm.asyncEntryDepth = previousKind, previousEntryDepth
 		vm.currentQueueableDepth = previousDepth
 		vm.currentQueueableMaxDepth = previousMaxDepth
 	}()
@@ -2455,6 +2497,9 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 	stateful := vm.isStatefulBatchObject(job.Object)
 	baseObject := cloneValueDetachedPreserveRefs(job.Object)
 	statefulObject := cloneValueDetachedPreserveRefs(job.Object)
+	previousHeap := vm.savedBatch
+	vm.savedBatch = vm.savedBatchContext(job, stateful)
+	defer func() { vm.savedBatch = previousHeap }()
 	itemType := ""
 	if vm.requiresDatabaseBatchableContract(job.Object) {
 		itemType = vm.databaseBatchableItemType(job.Object)
@@ -2583,7 +2628,15 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 			_, err := vm.withAsyncLimitWindow(func() (Value, error) {
 				restoreMixedDML := vm.beginMixedDMLTransaction()
 				defer restoreMixedDML()
-				return vm.callAsyncEntry(execute, receiver, batchExecuteArgs(execute, chunk, job.ID, batchChunkType(itemType, locatorStart, execute)), result, false)
+				args := batchExecuteArgs(execute, chunk, job.ID, batchChunkType(itemType, locatorStart, execute))
+				if held := vm.savedBatch; held.context != 0 && len(args) != 0 {
+					vm.savedBatch.scope = args[len(args)-1]
+					if locatorStart {
+						vm.savedBatch.context += savedBatchCursorSize
+					}
+					defer func() { vm.savedBatch = held }()
+				}
+				return vm.callAsyncEntry(execute, receiver, args, result, false)
 			})
 			if err != nil {
 				// F06/F07/F09: named stopTest executes this callback in the test
@@ -3204,6 +3257,7 @@ func (vm *VM) withAsyncLimitWindow(run func() (Value, error)) (Value, error) {
 	parentSingleReserved, parentMassReserved := vm.singleEmailReserved, vm.massEmailReserved
 	vm.singleEmailReserved, vm.massEmailReserved = 0, 0
 	parentCPUBudget := vm.cpuBudgetUsed
+	vm.heapBoundSettle()
 	parentLimits := vm.limits
 	parentCaps := vm.limitCaps
 	parentViolations := append([]LimitViolation(nil), vm.limitViolations...)
@@ -3229,6 +3283,8 @@ func (vm *VM) withAsyncLimitWindow(run func() (Value, error)) (Value, error) {
 		vm.savepointOrder = parentSavepoints
 		vm.singleEmailReserved, vm.massEmailReserved = parentSingleReserved, parentMassReserved
 		vm.limits = parentLimits
+		vm.hb.pending = false
+		vm.heapBoundInvalidate("window")
 		vm.heapFrameTotal = parentFrameHeap
 		vm.heapQueueableRoots = parentQueueableRoots
 		vm.heapMapLiteral = parentMapLiteral
@@ -3871,7 +3927,7 @@ func (vm *VM) projectCronTrigger(record *storage.Record, exists bool, job AsyncJ
 func (vm *VM) cronClock() time.Time {
 	location := time.UTC
 	if zoneID := strings.TrimSpace(vm.currentUserTimeZoneID()); zoneID != "" {
-		if loaded, err := time.LoadLocation(zoneID); err == nil {
+		if loaded, err := storage.LoadTimeZone(zoneID); err == nil {
 			location = loaded
 		}
 	}

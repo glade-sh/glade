@@ -1,0 +1,10 @@
+id	api	class	line	column	problem
+ITS_SharingOrder	45.0	ItsSharingOrderTest	3	53	Inner types are not allowed to have inner types
+ITS_SharingOrder	45.0	ItsSharingOrderTest	3	98	Inner types are not allowed to have inner types
+ITS_SharingOrder	45.0	ItsSharingOrderTest	3	121	Inner types are not allowed to have inner types
+ITS_SharingOrder	58.0	ItsSharingOrderTest	3	53	Inner types are not allowed to have inner types
+ITS_SharingOrder	58.0	ItsSharingOrderTest	3	98	Inner types are not allowed to have inner types
+ITS_SharingOrder	58.0	ItsSharingOrderTest	3	121	Inner types are not allowed to have inner types
+ITS_SharingOrder	68.0	ItsSharingOrderTest	3	53	Inner types are not allowed to have inner types
+ITS_SharingOrder	68.0	ItsSharingOrderTest	3	98	Inner types are not allowed to have inner types
+ITS_SharingOrder	68.0	ItsSharingOrderTest	3	121	Inner types are not allowed to have inner types

@@ -3,6 +3,8 @@ package vm
 import (
 	"strings"
 	"unsafe"
+
+	"github.com/glade-sh/glade/internal/ir"
 )
 
 // A frame's retained allocations across observed writes. Reads reconcile the
@@ -18,6 +20,8 @@ type heapAccount struct {
 	epoch, search    uint64
 	staticsDirty     bool
 	entryRecords     bool
+	records          bool                 // a value only a full native walk prices was attached
+	keyTexts         map[uintptr]struct{} // texts met as map keys
 	checked, sampled int
 }
 
@@ -32,12 +36,15 @@ type heapRootPart struct {
 }
 
 // A pointer keeps a string span alive until its last edge is removed. Equal
-// text produced by different allocations has distinct backing.
+// text produced by different allocations has distinct backing. An Id handle has
+// a ref and a size but no kind, and is charged as a short string is.
 type heapPart struct {
 	kind ValueKind
 	ref  uint64
 	data *byte
 	size int
+	// id separates an Id from a String over the same text.
+	id bool
 }
 
 type heapAllocation struct {
@@ -52,7 +59,16 @@ type heapAllocation struct {
 	mark                   uint64
 }
 
+// scalar reports a part whose every slot is charged alone.
+func (p heapPart) scalar() bool { return p.kind == "" && p.data == nil && p.ref == 0 }
+
 func heapPartOf(v Value) heapPart {
+	if heapIDHandle(v) {
+		if v.Kind == ValueString {
+			return heapPart{data: unsafe.StringData(v.Text), size: heapHandleSize, id: true}
+		}
+		return heapPart{ref: v.Ref, size: heapHandleSize, id: true}
+	}
 	if heapContainerKind(v.Kind) {
 		return heapPart{kind: v.Kind, ref: v.Ref}
 	}
@@ -76,6 +92,9 @@ func (a *heapAccount) tracks(owner Value) bool {
 func heapStorage(v Value) (unsafe.Pointer, []Value) {
 	switch v.Kind {
 	case ValueObject:
+		if heapIDHandle(v) {
+			return nil, nil
+		}
 		return *(*unsafe.Pointer)(unsafe.Pointer(&v.Fields)), nil
 	case ValueMap:
 		return *(*unsafe.Pointer)(unsafe.Pointer(&v.Map)), nil
@@ -149,7 +168,7 @@ func (a *heapAccount) charge(owner *heapAllocation, n int) {
 }
 
 func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
-	if p.data == nil && p.kind == "" {
+	if p.scalar() {
 		a.charge(owner, p.size)
 		return true
 	}
@@ -185,12 +204,15 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		}
 	}
 	n.incoming++
-	if p.data != nil {
+	if p.kind == "" {
 		if p.size < heapSharedStringMin || fresh {
 			a.checked += p.size
 		}
 		if fresh {
 			a.sampled += p.size
+			if _, ok := a.keyTexts[uintptr(unsafe.Pointer(p.data))]; ok {
+				a.records = true
+			}
 		}
 		return true
 	}
@@ -209,9 +231,13 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 			}
 		}
 	case ValueMap:
+		a.records = a.records || nativeDescribeMap(v)
 		n.slots = len(v.Map)
 		for key, item := range v.Map {
 			a.charge(n, heapMapEntrySize+heapMapKeySize(key))
+			if k, ok := v.MapKeys[key]; ok && k.Kind == ValueString {
+				a.noteKeyText(k.Text)
+			}
 			if !a.attach(n, item, heapPartOf(item)) {
 				return false
 			}
@@ -220,18 +246,38 @@ func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
 		if !v.classInstance && strings.EqualFold(v.Type, "Blob") {
 			return true
 		}
+		a.records = a.records || !v.classInstance && (sObjectValueType(v.Type) || strings.HasPrefix(v.Type, "Schema."))
 		n.slots = len(v.Fields)
 		a.charge(n, heapSlotSize*n.slots)
 		for key, item := range v.Fields {
 			if !v.classInstance {
 				a.charge(n, len(key))
 			}
+			item = heapFieldValue(v, item)
 			if !a.attach(n, item, heapFieldPart(v, item)) {
 				return false
 			}
 		}
 	}
 	return true
+}
+
+// noteKeyText remembers the text of a map key. A native sample counts it once,
+// so a text another key or String holds needs the full walk. An address that
+// was used again only costs that walk.
+func (a *heapAccount) noteKeyText(text string) {
+	if a.records || text == "" {
+		return
+	}
+	ptr := unsafe.StringData(text)
+	if _, ok := a.keyTexts[uintptr(unsafe.Pointer(ptr))]; ok || a.nodes[heapPart{data: ptr, size: len(text)}] != nil {
+		a.records = true
+		return
+	}
+	if a.keyTexts == nil {
+		a.keyTexts = map[uintptr]struct{}{}
+	}
+	a.keyTexts[uintptr(unsafe.Pointer(ptr))] = struct{}{}
 }
 
 func heapFieldPart(owner, v Value) heapPart {
@@ -251,7 +297,7 @@ func heapSlots(v Value) int {
 	case ValueMap:
 		return len(v.Map)
 	case ValueObject:
-		if v.classInstance || !strings.EqualFold(v.Type, "Blob") {
+		if v.classInstance || !strings.EqualFold(v.Type, "Blob") && v.Type != "Id" {
 			return len(v.Fields)
 		}
 	}
@@ -285,7 +331,7 @@ func (n *heapAllocation) rooted(mark uint64) bool {
 }
 
 func (a *heapAccount) detach(owner *heapAllocation, part heapPart) bool {
-	if part.data == nil && part.kind == "" {
+	if part.scalar() {
 		a.charge(owner, -part.size)
 		return true
 	}
@@ -308,7 +354,7 @@ func (a *heapAccount) release(owner, n *heapAllocation, count int) {
 	}
 	n.incoming -= count
 	p := n.part
-	if p.data != nil {
+	if p.kind == "" {
 		if p.size < heapSharedStringMin {
 			a.checked -= count * p.size
 		} else if n.incoming == 0 {
@@ -415,6 +461,7 @@ func (vm *VM) heapClear(owner Value) {
 func (vm *VM) heapFieldChange(owner Value, key string, added Value) {
 	vm.noteHeapStaticWrite(owner)
 	if vm.heapAccount == nil {
+		vm.heapBoundField(owner, key, added)
 		vm.heapChanged = vm.heapWindow
 		return
 	}
@@ -438,6 +485,12 @@ func (vm *VM) heapFieldChange(owner Value, key string, added Value) {
 // Value{} denotes absence and is distinct from an Apex null in a slot.
 func (vm *VM) heapChange(owner Value, structure int, old, added Value) {
 	vm.noteHeapStaticWrite(owner)
+	if owner.Kind == ValueObject {
+		old, added = heapFieldValue(owner, old), heapFieldValue(owner, added)
+	}
+	if vm.hb.valid {
+		vm.heapBoundGrow(owner, structure, old, added)
+	}
 	vm.heapChanged = vm.heapWindow
 	a := vm.heapAccount
 	if a == nil {
@@ -504,9 +557,14 @@ func dropDepartedHeapRoots[K comparable](a *heapAccount, roots map[K]heapRootPar
 	}
 }
 
+// heapOutsideAccount reports a frame that only the visitor can price: it knows
+// which Queueable context references are already counted.
+func (vm *VM) heapOutsideAccount() bool {
+	return vm.heapQueueableRoots.context != 0 || vm.savedBatch.scope.Ref != 0
+}
+
 func (vm *VM) accountedHeap() (*heapAccount, bool) {
-	// The visitor knows which Queueable context references are already priced.
-	if !vm.heapWindow || heapStatementPlansOff || vm.heapQueueableRoots.context != 0 {
+	if !vm.heapWindow || heapStatementPlansOff || vm.heapOutsideAccount() {
 		return nil, false
 	}
 	a := vm.heapAccount
@@ -588,6 +646,14 @@ func (vm *VM) heapObservedCall(callee string, receiver Value, args []Value) bool
 		method = callee[dot+1:]
 		receiver = vm.Globals[root]
 		if receiver.Kind == "" {
+			// A read of an initialized plain static collection of the current
+			// class writes nothing.
+			if field, plain := vm.heapPlainStatic(root); plain && field.Value.Kind != ValueObject && heapContainerKind(field.Value.Kind) && field.Value.mapKeySetSource == nil {
+				switch strings.ToLower(method) {
+				case "contains", "containskey", "get", "size", "isempty":
+					return true
+				}
+			}
 			// A qualified call on a stored String field has the same heap
 			// effects as a call on a String local. Keep the observed writes
 			// live through the call so a row update can charge its own delta.
@@ -622,22 +688,86 @@ func (vm *VM) heapObservedCall(callee string, receiver Value, args []Value) bool
 	switch receiver.Kind {
 	case ValueList, ValueMap, ValueSet:
 		switch strings.ToLower(method) {
-		case "add", "addall", "put", "putall", "get", "set", "remove", "removeall", "retainall", "clear", "size", "isempty":
+		case "add", "addall", "put", "putall", "get", "set", "remove", "removeall", "retainall", "clear", "size", "isempty",
+			// Membership reads hash their argument the way get does.
+			"containskey", "contains":
 			return receiver.mapKeySetSource == nil
 		}
 	case ValueString:
 		return true
 	case ValueObject:
-		if receiver.Type == "JSONGenerator" || receiver.Type == "XmlStreamWriter" {
+		if receiver.Type == "JSONGenerator" || receiver.Type == "XmlStreamWriter" || heapObservedXmlReaderCall(receiver, method) {
 			return true
 		}
 		return !receiver.classInstance && vm.isSObjectLikeType(receiver.Type) &&
-			(strings.EqualFold(method, "get") || strings.EqualFold(method, "put") || strings.EqualFold(method, "putSObject") || strings.EqualFold(method, "clear"))
+			(strings.EqualFold(method, "get") || strings.EqualFold(method, "put") || strings.EqualFold(method, "putSObject") || strings.EqualFold(method, "clear") ||
+				// A parent read returns the stored record or null.
+				strings.EqualFold(method, "getSObject"))
 	}
 	return false
 }
 
+// heapScalarCastTargets are the cast targets whose conversion yields a scalar
+// or throws. The conversion writes no retained value.
+var heapScalarCastTargets = map[string]bool{
+	"id": true, "string": true, "integer": true, "long": true, "decimal": true,
+	"double": true, "boolean": true, "date": true, "datetime": true, "time": true,
+}
+
+// heapTransparentIntrinsic reports a lowered operator that only combines the
+// values of its operands: a ternary, or a cast to a scalar type. Each operand
+// is evaluated through evalExpression and applies its own heap guard, so the
+// operator itself need not suspend the frame's account.
+func heapTransparentIntrinsic(expr ir.Expr) bool {
+	if expr.Kind != ir.ExprCall || len(expr.NamedArgs) != 0 || expr.Left != nil {
+		return false
+	}
+	if expr.Callee == "__ternary" {
+		return len(expr.Args) == 3
+	}
+	target, cast := strings.CutPrefix(expr.Callee, "__cast:")
+	if !cast || len(expr.Args) != 1 {
+		return false
+	}
+	target = strings.ToLower(strings.TrimSpace(target))
+	target = strings.TrimPrefix(target, "system.")
+	return heapScalarCastTargets[target]
+}
+
 func (vm *VM) suspendHeapAccount() func() {
+	vm.heapMutations++
+	return vm.suspendHeapFrame()
+}
+
+// suspendHeapAccountForApexCall suspends the caller's account around a call
+// that runs Apex. The callee's writes reach the caller's graph only through
+// the observed mutation sites, and its opaque operations suspend; both count
+// in heapMutations. When the count is unchanged on return the caller's account
+// is still exact and is kept. The callee can have initialized or rebound
+// statics outside those sites, so the kept account rebinds its statics.
+func (vm *VM) suspendHeapAccountForApexCall() func() {
+	a, changed, reads := vm.heapAccount, vm.heapChanged, vm.heapAccountReads
+	if a == nil {
+		return vm.suspendHeapFrame()
+	}
+	vm.heapAccount = nil
+	resume := vm.suspendHeapFrame()
+	seq := vm.heapMutations
+	return func() {
+		resume()
+		vm.heapAccountReads = reads
+		if vm.heapMutations != seq || !vm.heapWindow || !sameScope(a.scope, vm.Globals) {
+			vm.heapAccountDiscarded()
+			return
+		}
+		a.staticsDirty = true
+		vm.heapAccount, vm.heapChanged = a, changed
+	}
+}
+
+// suspendHeapFrame ends the current frame's account for a nested frame
+// without counting a mutation: method dispatch itself writes nothing.
+func (vm *VM) suspendHeapFrame() func() {
 	previous := vm.heapWindow
 	vm.heapUntrack()
 	vm.heapWindow = false

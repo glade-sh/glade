@@ -1,0 +1,17 @@
+id	api	route	compiled	outcome
+VmSuperText	50.0	istest	false	VmSuperText: Method is not visible: void System.ApexBaseException.<init>(String)
+VmSuperText	62.0	istest	false	VmSuperText: Method is not visible: void System.ApexBaseException.<init>(String)
+VmSuperText	67.0	istest	false	VmSuperText: Method is not visible: void System.ApexBaseException.<init>(String)
+VmSuperText	68.0	istest	false	VmSuperText: Method is not visible: void System.ApexBaseException.<init>(String)
+VmSuperTextOnly	50.0	istest	false	VmSuperTextOnly: Method is not visible: void System.ApexBaseException.<init>(String)
+VmSuperTextOnly	62.0	istest	false	VmSuperTextOnly: Method is not visible: void System.ApexBaseException.<init>(String)
+VmSuperTextOnly	67.0	istest	false	VmSuperTextOnly: Method is not visible: void System.ApexBaseException.<init>(String)
+VmSuperTextOnly	68.0	istest	false	VmSuperTextOnly: Method is not visible: void System.ApexBaseException.<init>(String)
+VmParentSame	50.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par
+VmParentSame	62.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par
+VmParentSame	67.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par
+VmParentSame	68.0	istest	true	t=Fail System.AssertException: Assertion Failed: OUT:kb|kid|par; u=Fail System.AssertException: Assertion Failed: OUT:xkb|kid|par
+VmThrowOwn	50.0	istest	true	t=Fail VmThrowOwn.EException: Script-thrown exception; u=Fail System.AssertException: Assertion Failed: OUT:CAUGHT VmThrowOwn.EException:Script-thrown exception
+VmThrowOwn	62.0	istest	true	t=Fail VmThrowOwn.EException: Script-thrown exception; u=Fail System.AssertException: Assertion Failed: OUT:CAUGHT VmThrowOwn.EException:Script-thrown exception
+VmThrowOwn	67.0	istest	true	t=Fail VmThrowOwn.EException: Script-thrown exception; u=Fail System.AssertException: Assertion Failed: OUT:CAUGHT VmThrowOwn.EException:Script-thrown exception
+VmThrowOwn	68.0	istest	true	t=Fail VmThrowOwn.EException: Script-thrown exception; u=Fail System.AssertException: Assertion Failed: OUT:CAUGHT VmThrowOwn.EException:Script-thrown exception

@@ -31,7 +31,9 @@ func TestNamespaceSubscriberIsTestUnqualifiedInnerIsError(t *testing.T) {
 				if d.Severity != diagnostic.Error {
 					t.Errorf("%s %s %s is %s, want error", d.Code, nativeDiagnosticText(d), d.File, d.Severity)
 				}
-				if got := nativeDiagnosticText(d); got != "Invalid type: V035Provider.GlobalInner" {
+				// The rejected local's use follows on, as in the row PinPkg of
+				// testdata/conformance/absent_type_uses.
+				if got := nativeDiagnosticText(d); got != "Invalid type: V035Provider.GlobalInner" && got != "Variable does not exist: v" {
 					t.Errorf("message %q", got)
 				}
 			}

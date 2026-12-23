@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -12,12 +13,35 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
+// The query compiler stops at the first problem, so of two TYPEOF branches with
+// a missing column only the branch written first is reported.
+//
+// NATIVE soql_query_problem/deploy.tsv SoB21 deploy 50.0, 62.0, 68.0
 func TestTypeofDiagnosticsFollowBranchOrder(t *testing.T) {
-	const source = `public class TypeofDiagnosticOrder {
+	const (
+		opportunity = "WHEN Opportunity THEN MissingOpportunityField"
+		account     = "WHEN Account THEN MissingAccountField"
+	)
+	for _, test := range []struct {
+		name     string
+		branches []string
+		want     string
+	}{
+		{"opportunity-first", []string{opportunity, account}, soql.MissingColumnMessage("MissingOpportunityField", "Opportunity")},
+		{"account-first", []string{account, opportunity}, soql.MissingColumnMessage("MissingAccountField", "Account")},
+		{"only-second-missing", []string{"WHEN Opportunity THEN Name", account}, soql.MissingColumnMessage("MissingAccountField", "Account")},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			checkTypeofDiagnostic(t, test.branches, test.want)
+		})
+	}
+}
+
+func checkTypeofDiagnostic(t *testing.T, branches []string, want string) {
+	source := `public class TypeofDiagnosticOrder {
 	public static List<Task> load() {
 		return [SELECT TYPEOF What
-			WHEN Opportunity THEN MissingOpportunityField
-			WHEN Account THEN MissingAccountField
+			` + strings.Join(branches, "\n\t\t\t") + `
 			END FROM Task];
 	}
 }
@@ -35,10 +59,6 @@ func TestTypeofDiagnosticsFollowBranchOrder(t *testing.T) {
 	index := typesys.Build(p, s)
 	uri := uriFromPath(path)
 	params := DidOpenTextDocumentParams{TextDocument: TextDocumentItem{URI: uri, Version: 1, Text: source}}
-	want := []string{
-		soql.MissingColumnMessage("MissingOpportunityField", "Opportunity"),
-		soql.MissingColumnMessage("MissingAccountField", "Account"),
-	}
 
 	var first []Diagnostic
 	for run := range 20 {
@@ -49,13 +69,11 @@ func TestTypeofDiagnosticsFollowBranchOrder(t *testing.T) {
 			t.Fatalf("run %d: diagnostics notification = %+v", run, notifications)
 		}
 		payload, ok := notifications[0].Params.(PublishDiagnosticsParams)
-		if !ok || payload.URI != uri || len(payload.Diagnostics) != len(want) {
+		if !ok || payload.URI != uri || len(payload.Diagnostics) != 1 {
 			t.Fatalf("run %d: diagnostics payload = %+v", run, notifications[0].Params)
 		}
-		for i, item := range payload.Diagnostics {
-			if item.Code != "GLADESEMA_QUERY_FIELD" || item.Message != want[i] {
-				t.Fatalf("run %d: diagnostic %d = %+v, want %q", run, i, item, want[i])
-			}
+		if item := payload.Diagnostics[0]; item.Code != "GLADESEMA_QUERY_FIELD" || item.Message != want {
+			t.Fatalf("run %d: diagnostic = %+v, want %q", run, item, want)
 		}
 		if run == 0 {
 			first = payload.Diagnostics

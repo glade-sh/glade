@@ -1,0 +1,11 @@
+capture: capreq api68-query-proj--child-lookup-L2 (API 68 denied child lookup diagnostic and record Id bind)
+rows: 23
+apis: 50.0 55.0 61.0 62.0 67.0 68.0 (per case in cases.tsv)
+routes: istest
+cases: 11 (cl68-inline-shape, cl68-inline-consumer, cl68-inline-rowcount, cl68-standard-parent, cl68-runas-shape, cl68-sharing, cl68-origin, cl68-relay, cl-recbind-access, cl-recbind-shape, cl-recbind-value)
+hub: campaign Dev Hub (scratch org)
+mode: live
+source: project/force-app (probe classes, CLProbeUtil, CLRelayHelper60 at 60.0, CLRelayHelper68 at 68.0, trigger CLSignalProbeTrigger at 68.0, objects CLParent__c, CLChild__c, CLAcctChild__c, CLSignal__c, permission sets CLReader, CLLookupReader, CLSignalWriter); class_api is the probe class API
+probe contract: each method builds "<exception type>: <message before ' in FROM'> | <getInaccessibleFields()>" and asserts the value Glade returned at the time of the request; Pass means Salesforce returned that value; Fail records the native value after "Actual: "
+running user: a Minimum Access - Salesforce user with CLReader (object read, no field permission on the lookups), inside System.runAs; cl-recbind-access readableLookup adds CLLookupReader
+residue rows: n/a=23

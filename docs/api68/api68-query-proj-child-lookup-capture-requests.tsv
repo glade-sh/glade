@@ -1,0 +1,19 @@
+id	route	API	minimal synthetic Apex description	what it decides
+child-deleted	saved test	50-61,68	Use the denied child fixture. Delete the reader-owned parent as system before runAs and bind the saved local Id.	Does the exception identify the lookup after soft deletion?
+child-hidden	saved test	50-61,68	Transfer the private parent to the admin before runAs. Verify the reader sees zero parents and bind its Id.	Does an invisible parent produce a lookup entry?
+child-missing	saved test	50-61,68	Bind a well-formed local Id of a nonexistent custom parent.	Does the exception identify the lookup without a stored row?
+child-null	saved test	50-61,68	Bind a null local Id in the denied child query.	Does a null predicate include the lookup in inaccessible fields?
+child-count	saved test	50-61,68	Add a second visible child under the reader-owned parent alongside the hidden child.	Does the denied lookup appear with two visible children?
+child-inline	saved test	50-61,68	Assign the same explicit USER_MODE child query to a list using inline SOQL.	Compare the result or denial map with Database.query.
+child-order	saved test	50-61,68	Add ORDER BY Name only to the child SELECT.	Does an ordered child return the same denial map?
+child-first	saved test	50-61,68	Move the child subquery before the outer Id.	Does the projection position affect the denial map?
+child-reverse	saved test	50-61,68	Select Name then Id in the child.	Does reversing the child fields affect the denial map?
+child-string	saved test	50-61,68	Bind a String local containing the visible parent Id.	Does the denial map depend on the declared bind type?
+child-record	saved test	50-61,68	Bind the inserted custom parent itself to the Id predicate.	Does the SObject bind produce the lookup entry?
+child-literal	saved test	50-61,68	Substitute a quoted parent Id in the query text.	Compare literal and bound denial maps.
+child-scalar	saved test	50-61,68	Assign Database.query directly to one SObject.	Does the scalar consumer change the denial map?
+child-relationship	saved test	50-61,68	Use the child relationship without the custom relationship suffix.	Record parse or execution error and inaccessible fields.
+child-helper	saved test	50-61,68	Move the child query and Id local into an ordinary helper on the entry class or a separate test utility. Vary utility API independently over 50-68.	Which frame and version govern the lookup entry?
+cl3-dynamic-map-shape	saved test	68	Inside runAs, run Database.query over the denied child with child ORDER BY Name, child first, Name then Id, child WHERE, LIMIT, GROUP BY or FOR UPDATE, parent Id !=, and through a same-class helper and a utility class.	Which dynamic shapes list the lookup, and which raise a query error?
+cl3-forloop-shape	saved test	68	Run inline SOQL for loops with two binds, a list batch, a bind only in the child WHERE, a null bind, in a utility class and in an API 68 trigger.	Do these loops raise Variable does not exist: tmpVar1?
+cl3-nosuffix-record-route	saved test	50,61,68	Bind the parent record with the relationship written without __r through a with sharing inner class, a utility SObject parameter, nested runAs and an after-insert trigger.	Does the relationship diagnostic come before the bind check on every route?

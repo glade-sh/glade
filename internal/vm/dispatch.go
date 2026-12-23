@@ -35,6 +35,10 @@ func validateAuthTokenID(value Value) error {
 }
 
 func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, result *Result) (Value, error) {
+	return vm.callWithIterationType(callee, args, namedArgs, "", result)
+}
+
+func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[string]Value, iterationType string, result *Result) (Value, error) {
 	var heapCall *heapStaticCall
 	if vm.heapCheck.statics != nil && vm.heapCheck.staticCall == nil && vm.heapStaticCallCandidate(callee) {
 		defer vm.enterHeapStaticCall(callee, args)()
@@ -412,6 +416,7 @@ func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, resu
 	}
 platformStaticCall:
 	callee = normalizeStaticCallCasing(callee)
+	vm.loadHeapLibraryCall(callee)
 	if className, methodName, ok := vm.splitClassMember(callee); ok {
 		if value, handled, err := vm.callConnectAPICommunitiesStatic(className, methodName, args); handled || err != nil {
 			return value, err
@@ -519,6 +524,9 @@ platformStaticCall:
 		vm.dynamicSOQLBindRoute = callee
 		defer func() { vm.dynamicSOQLBindRoute = previousBindRoute }()
 	}
+	if handled, err := numericSlotStaticCall(callee, args); handled {
+		return Null, err
+	}
 	switch callee {
 	case "Datacloud.FindDuplicates.findDuplicates":
 		return vm.findDuplicates(args)
@@ -613,15 +621,18 @@ platformStaticCall:
 			}
 			return Null, fmt.Errorf("Database.query expects AccessLevel")
 		}
-		if len(args) == 2 {
-			if err := vm.validateAnonymousUserRecordAccessArgument(args[0].Text, args[1]); err != nil {
-				return Null, err
-			}
-		}
 		if err := vm.validateDynamicSOQLBindSyntaxMode(args[0].Text, false, true); err != nil {
 			return Null, err
 		}
 		if err := vm.validateDynamicSOQLBinds(args[0].Text, Null); err != nil {
+			return Null, err
+		}
+		if len(args) == 1 {
+			if err := vm.dynamicRecordBindIDColumnError(args[0].Text); err != nil {
+				return Null, err
+			}
+		}
+		if err := vm.databaseQueryChildClauseError(args[0].Text, args[1:]); err != nil {
 			return Null, err
 		}
 		// Dynamic scalar COUNT() has its own Database route.
@@ -632,12 +643,14 @@ platformStaticCall:
 			if err, handled := vm.dynamicAccessLevelClauseConflict("Database.query", args[0].Text, args[1]); handled && err != nil {
 				return Null, err
 			}
-			return vm.namedApexReferenceDynamicQueryFault(vm.executeSOQLWithAccessLevel(args[0].Text, args[1], result, soqlDynamicQuery))
+			value, err := vm.executeSOQLWithAccessLevel(args[0].Text, args[1], result, soqlDynamicQuery)
+			return vm.namedApexReferenceDynamicQueryFault(args[0].Text, databaseAccessLevelSecurityMode(args[1]), value, err)
 		}
 		if err := vm.userModeInaccessibleAnonymousSystemQuery(args[0].Text); err != nil {
 			return Null, err
 		}
-		return vm.namedApexReferenceDynamicQueryFault(vm.executeSOQLQuery(args[0].Text, result))
+		value, err := vm.executeDynamicQuery(args[0].Text, iterationType, result)
+		return vm.namedApexReferenceDynamicQueryFault(args[0].Text, "", value, err)
 	case "Database.queryWithBinds":
 		if len(args) != 3 {
 			return Null, fmt.Errorf("Database.queryWithBinds expects query String, bind Map, and AccessLevel")
@@ -660,7 +673,7 @@ platformStaticCall:
 		if err, handled := vm.dynamicAccessLevelClauseConflict("Database.queryWithBinds", args[0].Text, args[2]); handled && err != nil {
 			return Null, err
 		}
-		if err := vm.validateDynamicQueryAccessLevel(args[0].Text, args[2]); err != nil {
+		if err := vm.validateExplicitAccessLevel(args[2]); err != nil {
 			return Null, err
 		}
 		if err := vm.validateDynamicSOQLBindSyntax(args[0].Text, false); err != nil {
@@ -675,7 +688,8 @@ platformStaticCall:
 			})
 		}
 		raw := vm.capturedDuplicateFieldSetOptionsQuery(args[0].Text, args[1], args[2])
-		return vm.namedApexReferenceDynamicQueryFault(vm.executeSOQLWithBindMapAccessLevel(raw, args[1], args[2], callee, result))
+		value, err := vm.executeSOQLWithBindMapAccessLevel(raw, args[1], args[2], callee, result)
+		return vm.namedApexReferenceDynamicQueryFault(raw, databaseAccessLevelSecurityMode(args[2]), value, err)
 	case "Database.countQuery":
 		if len(args) != 1 && len(args) != 2 {
 			return Null, fmt.Errorf("Database.countQuery expects query String and optional AccessLevel")
@@ -689,11 +703,6 @@ platformStaticCall:
 				return Null, newExceptionError("NullPointerException", "Argument 2 cannot be null")
 			}
 			return Null, fmt.Errorf("Database.countQuery expects AccessLevel")
-		}
-		if len(args) == 2 {
-			if err, handled := vm.dynamicAccessLevelClauseConflict("Database.countQuery", args[0].Text, args[1]); handled && err != nil {
-				return Null, err
-			}
 		}
 		if err := vm.validateDynamicSOQLBindSyntaxMode(args[0].Text, true, true); err != nil {
 			return Null, err
@@ -710,7 +719,7 @@ platformStaticCall:
 				return Null, nativeErr
 			}
 		} else if !query.Count {
-			return Null, newExceptionError("QueryException", "Use query() for non-count queries")
+			return Null, vm.countRouteError(args[0].Text, vm.expandSOQLBinds, nonCountRouteMessage)
 		}
 		var value Value
 		var err error
@@ -720,7 +729,13 @@ platformStaticCall:
 			value, err = vm.executeSOQL(args[0].Text, result)
 		}
 		if err != nil {
-			return vm.namedApexReferenceDynamicQueryFault(Null, err)
+			accessLevel := Null
+			if len(args) == 2 {
+				accessLevel = args[1]
+			}
+			if value, err = vm.namedApexReferenceDynamicQueryFault(args[0].Text, databaseAccessLevelSecurityMode(accessLevel), Null, err); err != nil {
+				return Null, err
+			}
 		}
 		if count, ok := aggregateCount(value); ok {
 			return count, nil
@@ -739,15 +754,19 @@ platformStaticCall:
 			}
 			return Null, fmt.Errorf("Database.countQueryWithBinds expects AccessLevel")
 		}
-		if err := vm.validateDynamicQueryAccessLevel(args[0].Text, args[2]); err != nil {
+		if err := vm.validateExplicitAccessLevel(args[2]); err != nil {
 			return Null, err
 		}
 		if query, err := vm.parseSOQLAt(args[0].Text); err == nil && !query.Count {
-			return Null, newExceptionError("QueryException", "Use query() for non-count queries")
+			return Null, vm.countRouteError(args[0].Text, func(raw string) (string, error) {
+				return vm.expandSOQLBindsFromMap(raw, args[1], "")
+			}, nonCountRouteMessage)
 		}
 		value, err := vm.executeSOQLWithBindMapAccessLevel(args[0].Text, args[1], args[2], callee, result)
 		if err != nil {
-			return vm.namedApexReferenceDynamicQueryFault(Null, err)
+			if value, err = vm.namedApexReferenceDynamicQueryFault(args[0].Text, databaseAccessLevelSecurityMode(args[2]), Null, err); err != nil {
+				return Null, err
+			}
 		}
 		if count, ok := aggregateCount(value); ok {
 			return count, nil
@@ -859,11 +878,6 @@ platformStaticCall:
 		} else {
 			mode := databaseAccessLevelSecurityMode(args[2])
 			capturedMode := mode == "SYSTEM_MODE" || mode == "USER_MODE"
-			if capturedMode {
-				if query, parseErr := vm.parseSOQLAt(args[0].Text); parseErr == nil && (query.SecurityMode == "SYSTEM_MODE" || query.SecurityMode == "USER_MODE") {
-					return Null, newExceptionError("QueryException", "Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.")
-				}
-			}
 			if err := vm.scopeMinePaginationBoundary(args[0].Text, capturedMode); err != nil {
 				return Null, err
 			}
@@ -1003,6 +1017,11 @@ platformStaticCall:
 		}
 		if err := vm.incrementSavepointStatement(); err != nil {
 			return Null, err
+		}
+		if targetOrder < vm.savepointFloor {
+			// A trigger of a mixed upsert cannot roll back to its caller's savepoint
+			// (upsert_order savepointAll, 50.0-68.0).
+			return Null, newExceptionError("System.TypeException", "Savepoint does not exist in this context")
 		}
 		currentSequences := copyOrgIDSequences(vm.Org.IDSequences)
 		mark, journalRollback := vm.savepointMarks[idValue.Text]
@@ -1210,11 +1229,6 @@ platformStaticCall:
 		}
 		if args[0].Kind == ValueNull {
 			return Value{Kind: ValueNull, Type: "String"}, nil
-		}
-		// The Long overload rejects an object even when the local holding it
-		// has a Long static type (final_collection_increment result form).
-		if args[0].Kind == ValueObject && strings.EqualFold(canonicalRuntimePlatformType(args[0].Static), "Long") {
-			return Null, newExceptionError("System.UnexpectedException", "Illegal arguments")
 		}
 		if args[0].Kind == ValueMap {
 			if text, captured := vm.stubNamespaceValueOfText(args[0]); captured {
@@ -1807,7 +1821,7 @@ platformStaticCall:
 			// only before that first transition: a zone without history, such as
 			// New York, parses 3/20/1920 as it always did.
 			if zone, modeled := supportedNamedTimeZone(zoneID); modeled && zone.historicBeforeYear > 0 && zone.beforeFirstTransition(value) {
-				if location, err := time.LoadLocation(zoneID); err == nil {
+				if location, err := storage.LoadTimeZone(zoneID); err == nil {
 					civil := value.In(location)
 					if adjusted, err := datetimeFromCapturedLocalParts(civil.Year(), int(civil.Month()), civil.Day(), civil.Hour(), civil.Minute(), civil.Second(), civil.Nanosecond()/int(time.Millisecond), zoneID); err == nil {
 						value = adjusted
@@ -2491,7 +2505,11 @@ platformStaticCall:
 		if len(args) == 1 && jsonRootMapHasNullKey(args[0]) {
 			return Null, jsonDeserializeException("Unable to serialize a map with a null key.")
 		}
-		data, err := jsonMarshalNoEscape(vm.jsonFromValueForJSONSerialize(args[0], suppressNulls))
+		document := vm.jsonFromValueForJSONSerialize(args[0], suppressNulls)
+		if _, none := document.(jsonNoDocument); none {
+			return Null, nil
+		}
+		data, err := jsonMarshalNoEscape(document)
 		if err != nil {
 			return Null, apexPagesSerializationError(err)
 		}
@@ -2513,14 +2531,18 @@ platformStaticCall:
 		if isIteratorValue(args[0]) {
 			return Null, jsonDeserializeException("Apex Type unsupported in JSON: system.ListIterator")
 		}
-		data, err := jsonMarshalNoEscapeIndent(vm.jsonFromValueForJSONSerialize(args[0], suppressNulls), "", "  ")
+		document := vm.jsonFromValueForJSONSerialize(args[0], suppressNulls)
+		if _, none := document.(jsonNoDocument); none {
+			return Null, nil
+		}
+		data, err := jsonMarshalNoEscapeIndent(document, "", "  ")
 		if err != nil {
 			return Null, apexPagesSerializationError(err)
 		}
 		return String(jsonRestoreLineSeparators(formatSalesforcePrettyJSON(data))), nil
 	case "JSON.deserializeUntyped":
 		if len(args) == 1 && args[0].Kind == ValueNull {
-			return Null, jsonDeserializeException("Argument cannot be null.")
+			return Null, newExceptionError("System.NullPointerException", "null input to JSON parser")
 		}
 		if len(args) != 1 || args[0].Kind != ValueString {
 			return Null, fmt.Errorf("JSON.deserializeUntyped expects String")
@@ -2536,7 +2558,8 @@ platformStaticCall:
 		return decoded, nil
 	case "JSON.deserialize", "JSON.deserializeStrict":
 		if len(args) == 2 && args[0].Kind == ValueNull {
-			return Null, newExceptionError("System.NullPointerException", "Attempt to de-reference a null object")
+			// NATIVE JqTranC n1-n3, JmProp r_own, q_own, u_own internal/apextest/testdata/conformance/exception-own-message-json/org.tsv
+			return Null, newExceptionError("System.NullPointerException", "null input to JSON parser")
 		}
 		if len(args) != 2 || args[0].Kind != ValueString {
 			return Null, fmt.Errorf("%s expects String and Type", callee)
@@ -2573,7 +2596,7 @@ platformStaticCall:
 			if !strict {
 				decoded = vm.jsonRootSObjectPayload(identity, decoded)
 			}
-			value, err := vm.typedValueFromJSON(typeName, jsonTypedInput{value: decoded, source: args[0].Text, root: true, sObjectRecord: recordType}, strict)
+			value, err := vm.apexTypedValueFromJSON(typeName, jsonTypedInput{value: decoded, source: args[0].Text, root: true, sObjectRecord: recordType}, strict)
 			return value, jsonDeserializeScalarLocation(args[0].Text, decoded, err)
 		}
 		return valueFromJSON(decoded), nil
@@ -3634,25 +3657,19 @@ platformStaticCall:
 		"KbManagement.PublishingService.cancelScheduledArchivingOfArticle",
 		"KbManagement.PublishingService.cancelScheduledPublicationOfArticle",
 		"KbManagement.PublishingService.completeTranslation",
-		"KbManagement.PublishingService.publishArticle",
-		"KbManagement.PublishingService.scheduleForPublication",
-		"KbManagement.PublishingService.setTranslationToIncomplete":
-		return vm.kbPublishingServiceVoid(callee, args)
-	case "KbManagement.PublishingService.editArchivedArticle",
+		"KbManagement.PublishingService.deleteArchivedArticle",
+		"KbManagement.PublishingService.deleteArchivedArticleVersion",
+		"KbManagement.PublishingService.deleteDraftArticle",
+		"KbManagement.PublishingService.deleteDraftTranslation",
+		"KbManagement.PublishingService.editArchivedArticle",
 		"KbManagement.PublishingService.editOnlineArticle",
 		"KbManagement.PublishingService.editPublishedTranslation",
+		"KbManagement.PublishingService.publishArticle",
 		"KbManagement.PublishingService.restoreOldVersion",
+		"KbManagement.PublishingService.scheduleForPublication",
+		"KbManagement.PublishingService.setTranslationToIncomplete",
 		"KbManagement.PublishingService.submitForTranslation":
-		if err := vm.validateKbPublishingServiceArgs(callee, args); err != nil {
-			return Null, err
-		}
-		if callee == "KbManagement.PublishingService.editOnlineArticle" {
-			return vm.transitionKnowledgeOnline(args, true)
-		}
-		if len(args) == 0 || args[0].Kind != ValueString {
-			return Null, fmt.Errorf("%s expects article Id String", callee)
-		}
-		return String(args[0].Text), nil
+		return vm.kbPublishingService(callee, args)
 	case "RemoteObjectController.retrieve", "RemoteObjectController.create", "RemoteObjectController.updat", "RemoteObjectController.update", "RemoteObjectController.del":
 		return vm.remoteObjectControllerResult(callee, args, result)
 	case "SupportPredictiveService.findSimilarCases":

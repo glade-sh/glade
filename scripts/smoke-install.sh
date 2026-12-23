@@ -37,7 +37,10 @@ for tool in awk cat cp grep gzip install mkdir mkfifo mktemp mv python3 rm sh sl
   ln -s "$(command -v "${tool}")" "${TMP}/tools/${tool}"
 done
 checksum_tool="$(command -v shasum || command -v sha256sum)"
-ln -s "${checksum_tool}" "${TMP}/tools/${checksum_tool##*/}"
+# macOS starts shasum through perl by the name it was called with, so a link to
+# it does not run.
+printf '#!/bin/sh\nexec "%s" "$@"\n' "${checksum_tool}" >"${TMP}/tools/${checksum_tool##*/}"
+chmod +x "${TMP}/tools/${checksum_tool##*/}"
 
 env -i HOME="${TMP}/home" PATH="${TMP}/tools" GOMAXPROCS=1 \
   "$(command -v bash)" -s -- "${ROOT}" "${DIST}" "${TMP}" <<'BASH'
@@ -107,8 +110,9 @@ with subprocess.Popen(["glade", "server", "--project", ".", "--addr", "127.0.0.1
         port, capability = read_listener_credentials(server, 30)
         request(port, capability, "")
         deploy = "/v65.0/metadata/deployRequest"
-        job = request(port, capability, deploy, {"deployOptions": {"checkOnly": True}})
-        assert job["status"] == "Succeeded" and job["done"] and job["success"] and job["checkOnly"]
+        # A JSON body cannot carry deployOptions, as in Salesforce.
+        job = request(port, capability, deploy, {})
+        assert job["status"] == "Succeeded" and job["done"] and job["success"] and not job["checkOnly"], job
         assert job["numberComponentsTotal"] == job["numberComponentsDeployed"] == 3
         results = request(port, capability, f"{deploy}/{job['id']}/results")
         assert results["status"] == "Succeeded" and results["componentFailures"] == []

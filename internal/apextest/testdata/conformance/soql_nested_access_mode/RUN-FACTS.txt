@@ -1,0 +1,10 @@
+Salesforce native run
+
+Source API versions: 50.0, 55.0, 66.0, 67.0 and 68.0
+Captured at: 2026-12-21
+Observed outcomes: org.tsv (case, route, source API, line, column, problem as a JSON string) and dynamic.tsv (case, source API, exception type and message)
+
+Setup: Developer Edition scratch org, no custom metadata.
+IsTest route: one copy of each N1Sn class per source API. Line, column and problem come from the deploy result.
+Anonymous route: Tooling API execute anonymous ran each a*.apex file at each source API.
+Dynamic route: Tooling API execute anonymous ran each d*.apex file, which passes the same query to Database.query.

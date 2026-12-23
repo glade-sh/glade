@@ -1,0 +1,4 @@
+{
+  "name": "ITP_priv_inner",
+  "class": "@IsTest private class ITP_priv_inner {\n    @IsTest static void run() {\n        itpAbsentNs.ITPOuter.Pv v; System.assertEquals(null, v);\n    }\n}\n"
+}

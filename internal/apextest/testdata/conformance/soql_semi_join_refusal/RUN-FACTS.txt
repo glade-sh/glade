@@ -1,0 +1,5 @@
+capture: sf project deploy start --dry-run, 2026-12-21, one plain Developer scratch org per run (Fq*, Sj*), deleted after the run
+apis: 50.0 62.0 68.0 (source API and class API are the same); the rows of the three APIs are identical. The Fq* rows were the same at 50.0 and 68.0 in a
+  second org with communities enabled.
+org: it has no Contact.Nope__c
+gaps.txt: file and line of the rows where Glade reports another problem or an extra one. A trigger reports only its first problem.

@@ -22,7 +22,7 @@ func enrichIndexWithOrgShapeFields(index typesys.Index) typesys.Index {
 	}
 	featureObjects := storage.StandardFeatureObjectNames(index.OrgShapeFeatures)
 	for _, name := range featureObjects {
-		storage.EnsureStandardObject(&org, name)
+		storage.EnsureStandardObjectForReading(&org, name)
 	}
 	storage.ApplyProjectOrgShape(&org, index.OrgShapeFeatures)
 	objects := append([]schema.Object(nil), index.Objects...)
@@ -40,21 +40,31 @@ func enrichIndexWithOrgShapeFields(index typesys.Index) typesys.Index {
 		if !ok {
 			continue
 		}
-		// Preserve original declarations and metadata; add the shared synthetic
-		// fields only to the prepared semantic view.
-		fields := append([]schema.Field(nil), object.Fields...)
-		known := make(map[string]bool, len(fields))
-		for _, field := range fields {
-			known[normalizeName(field.Name)] = true
+		if len(object.Fields) == 0 && !semaPrivateStandardObjects.Load() && storage.SharedStandardDefinition(&org, object.Name) {
+			objects[i].Fields = semaSharedStandardFields(state.Definition)
+			continue
 		}
-		for _, field := range semaSchemaFieldsFromStandardDefinition(state.Definition) {
-			if !known[normalizeName(field.Name)] {
-				fields = append(fields, field)
-				known[normalizeName(field.Name)] = true
-			}
-		}
-		objects[i].Fields = fields
+		objects[i].Fields = semaAppendStandardFields(object.Fields, state.Definition)
 	}
 	index.Objects = objects
 	return index
+}
+
+// semaAppendStandardFields returns a new list: the declared fields, then the
+// fields of the definition that are not declared. It preserves original
+// declarations and metadata; only the prepared semantic view gets the shared
+// synthetic fields.
+func semaAppendStandardFields(declared []schema.Field, definition storage.ObjectDefinition) []schema.Field {
+	fields := append([]schema.Field(nil), declared...)
+	known := make(map[string]bool, len(fields))
+	for _, field := range fields {
+		known[normalizeName(field.Name)] = true
+	}
+	for _, field := range semaSchemaFieldsFromStandardDefinition(definition) {
+		if !known[normalizeName(field.Name)] {
+			fields = append(fields, field)
+			known[normalizeName(field.Name)] = true
+		}
+	}
+	return fields
 }
