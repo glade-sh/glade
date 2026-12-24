@@ -8,19 +8,16 @@ import { renderBrandAssets } from "../scripts/render-brand-assets.mjs";
 const baseCss = (await Promise.all(["styles/base.css", "custom.css"].map(path =>
   readFile(new URL("../.vitepress/theme/" + path, import.meta.url), "utf8")
 ))).join("\n");
-const workbenchCss = await readFile(new URL("../docs-src/public/css/workbench.css", import.meta.url), "utf8");
-const css = [baseCss, workbenchCss].join("\n");
+const css = baseCss;
+const docsCss = await readFile(new URL("../.vitepress/theme/styles/docs.css", import.meta.url), "utf8");
 const tokensCss = await readFile(new URL("../.vitepress/theme/styles/tokens.css", import.meta.url), "utf8");
 const index = await readFile(new URL("../.vitepress/theme/home/GladeHome.vue", import.meta.url), "utf8");
 const theme = await readFile(new URL("../.vitepress/theme/index.ts", import.meta.url), "utf8");
 const docsEnhancer = await readFile(new URL("../.vitepress/theme/DocsEnhancer.vue", import.meta.url), "utf8");
 const commandSearch = await readFile(new URL("../.vitepress/theme/commandSearch.ts", import.meta.url), "utf8");
-const codeMirrorWorkbench = await readFile(new URL("../.vitepress/theme/GladeEditorWorkbench.vue", import.meta.url), "utf8").catch(() => "");
 const editorSupportTs = await readFile(new URL("../.vitepress/theme/generated/editorSupport.ts", import.meta.url), "utf8").catch(() => "");
 const editorSupportJsonText = await readFile(new URL("../docs-src/public/data/editor-support.json", import.meta.url), "utf8").catch(() => "{}");
 const editorSupportTypes = await readFile(new URL("../.vitepress/theme/editor/editorSupportTypes.ts", import.meta.url), "utf8").catch(() => "");
-const apexLanguageModule = await readFile(new URL("../.vitepress/theme/editor/apexLanguage.ts", import.meta.url), "utf8").catch(() => "");
-const apexCompletionsModule = await readFile(new URL("../.vitepress/theme/editor/apexCompletions.ts", import.meta.url), "utf8").catch(() => "");
 const buildEditorSupportScript = await readFile(new URL("../scripts/build-editor-support.mjs", import.meta.url), "utf8").catch(() => "");
 const checkDocRoutesScript = await readFile(new URL("../scripts/check-doc-routes.mjs", import.meta.url), "utf8").catch(() => "");
 const config = await readFile(new URL("../.vitepress/config.ts", import.meta.url), "utf8");
@@ -57,24 +54,22 @@ const checkCommandImplementation = await readFile(new URL("../../internal/gladec
 const testCommandImplementation = await readFile(new URL("../../internal/gladecli/test_command.go", import.meta.url), "utf8");
 const storageSchema = await readFile(new URL("../../docs/STORAGE_SCHEMA.md", import.meta.url), "utf8");
 const highlight = await readFile(new URL("../docs-src/public/js/highlight.js", import.meta.url), "utf8");
-const homeScript = await readFile(new URL("../docs-src/public/js/home.js", import.meta.url), "utf8");
-const ciArtifacts = await readFile(new URL("../docs-src/guide/ci-artifacts.md", import.meta.url), "utf8");
-const automation = await readFile(new URL("../docs-src/guide/automation.md", import.meta.url), "utf8");
+const ciArtifacts = await readFile(new URL("../docs-src/guide/workflows/ci.md", import.meta.url), "utf8");
+const automation = await readFile(new URL("../docs-src/reference/output.md", import.meta.url), "utf8");
 const configuration = await readFile(new URL("../docs-src/reference/config.md", import.meta.url), "utf8");
 const guideErrors = await readFile(new URL("../docs-src/reference/errors.md", import.meta.url), "utf8");
 const installation = await readFile(new URL("../docs-src/guide/installation.md", import.meta.url), "utf8");
-const overview = await readFile(new URL("../docs-src/guide/overview.md", import.meta.url), "utf8");
 const securityTrust = await readFile(new URL("../docs-src/guide/security-trust.md", import.meta.url), "utf8").catch(() => "");
-const quickstart = await readFile(new URL("../docs-src/guide/quickstart.md", import.meta.url), "utf8");
-const examples = await readFile(new URL("../docs-src/guide/examples.md", import.meta.url), "utf8");
+const getStarted = await readFile(new URL("../docs-src/get-started.md", import.meta.url), "utf8");
+const examples = await readFile(new URL("../docs-src/guide/playground.md", import.meta.url), "utf8");
 const cliReference = await readFile(new URL("../docs-src/reference/cli.md", import.meta.url), "utf8");
-const localTesting = await readFile(new URL("../docs-src/guide/local-testing.md", import.meta.url), "utf8");
-const testStartupCache = await readFile(new URL("../docs-src/guide/test-startup-cache.md", import.meta.url), "utf8");
-const affectedTests = await readFile(new URL("../docs-src/guide/affected-tests.md", import.meta.url), "utf8");
+const localTesting = await readFile(new URL("../docs-src/guide/workflows/apex-tests.md", import.meta.url), "utf8");
+const testStartupCache = await readFile(new URL("../docs-src/guide/modules.md", import.meta.url), "utf8");
+const affectedTests = await readFile(new URL("../docs-src/guide/workflows/apex-tests.md", import.meta.url), "utf8");
 const playground = await readFile(new URL("../docs-src/guide/playground.md", import.meta.url), "utf8");
-const workflowsIndex = await readFile(new URL("../docs-src/guide/workflows.md", import.meta.url), "utf8").catch(() => "");
+const workflowsIndex = await readFile(new URL("../docs-src/guide/index.md", import.meta.url), "utf8");
 const workflowApexTests = await readFile(new URL("../docs-src/guide/workflows/apex-tests.md", import.meta.url), "utf8").catch(() => "");
-const workflowDebugApex = await readFile(new URL("../docs-src/guide/workflows/debug-apex.md", import.meta.url), "utf8").catch(() => "");
+const workflowDebugApex = await readFile(new URL("../docs-src/guide/editor.md", import.meta.url), "utf8");
 const workflowLwcPreview = await readFile(new URL("../docs-src/guide/workflows/lwc-preview.md", import.meta.url), "utf8").catch(() => "");
 const workflowVisualforcePreview = await readFile(new URL("../docs-src/guide/workflows/visualforce-preview.md", import.meta.url), "utf8").catch(() => "");
 const workflowLocalData = await readFile(new URL("../docs-src/guide/workflows/local-data.md", import.meta.url), "utf8").catch(() => "");
@@ -91,41 +86,30 @@ const modulePlugins = moduleApexRuntime;
 const referenceCli = await readFile(new URL("../docs-src/reference/cli.md", import.meta.url), "utf8").catch(() => "");
 const referenceConfig = await readFile(new URL("../docs-src/reference/config.md", import.meta.url), "utf8").catch(() => "");
 const referenceErrors = await readFile(new URL("../docs-src/reference/errors.md", import.meta.url), "utf8").catch(() => "");
-const referenceApexLanguageCompatibility = await readFile(new URL("../docs-src/reference/apex-language-compatibility.md", import.meta.url), "utf8").catch(() => "");
+const referenceApexLanguageCompatibility = await readFile(new URL("../docs-src/reference/apex-support.md", import.meta.url), "utf8");
 const referenceApexSupport = await readFile(new URL("../docs-src/reference/apex-support.md", import.meta.url), "utf8").catch(() => "");
 const referenceLwcSupport = await readFile(new URL("../docs-src/reference/lwc-support.md", import.meta.url), "utf8").catch(() => "");
 const referenceVisualforceSupport = await readFile(new URL("../docs-src/reference/visualforce-support.md", import.meta.url), "utf8").catch(() => "");
-const referenceLocalApiRoutes = await readFile(new URL("../docs-src/reference/local-api-routes.md", import.meta.url), "utf8").catch(() => "");
-const workbench = await readFile(new URL("../docs-src/guide/workbench.md", import.meta.url), "utf8").catch(() => "");
+const referenceLocalApiRoutes = await readFile(new URL("../docs-src/guide/local-api-server.md", import.meta.url), "utf8");
 const aiAssistedApex = await readFile(new URL("../docs-src/guide/ai-assisted-apex.md", import.meta.url), "utf8").catch(() => "");
 const testerFieldGuide = await readFile(new URL("../docs-src/guide/tester-field-guide.md", import.meta.url), "utf8");
 const editor = await readFile(new URL("../docs-src/guide/editor.md", import.meta.url), "utf8");
-const lspReference = await readFile(new URL("../docs-src/reference/lsp.md", import.meta.url), "utf8");
-const supportMap = await readFile(new URL("../docs-src/guide/support-map.md", import.meta.url), "utf8");
-const privateCorpusAssuranceExplorer = await readFile(new URL("../docs-src/public/private-corpus-assurance.html", import.meta.url), "utf8").catch(() => "");
+const lspReference = await readFile(new URL("../docs-src/reference/editor-protocols.md", import.meta.url), "utf8");
+const whatWorks = await readFile(new URL("../docs-src/what-works.md", import.meta.url), "utf8");
 const localApiServer = await readFile(new URL("../docs-src/guide/local-api-server.md", import.meta.url), "utf8");
 const gladeOrgs = await readFile(new URL("../docs-src/guide/glade-orgs.md", import.meta.url), "utf8");
 const lwcLocalShell = await readFile(new URL("../docs-src/guide/lwc-local-shell.md", import.meta.url), "utf8");
-const enterpriseWorkflows = await readFile(new URL("../docs-src/guide/enterprise-workflows.md", import.meta.url), "utf8");
+const enterpriseWorkflows = await readFile(new URL("../docs-src/guide/rich-local-workflows.md", import.meta.url), "utf8");
 const plugins = await readFile(new URL("../docs-src/guide/plugins.md", import.meta.url), "utf8");
-const firstPartyPlugins = await readFile(new URL("../docs-src/guide/plugins/first-party.md", import.meta.url), "utf8");
-const pluginInstallManage = await readFile(new URL("../docs-src/guide/plugins/install-manage.md", import.meta.url), "utf8");
-const pluginLockCi = await readFile(new URL("../docs-src/guide/plugins/lock-ci.md", import.meta.url), "utf8");
+const firstPartyPlugins = await readFile(new URL("../docs-src/guide/plugins.md", import.meta.url), "utf8");
+const pluginInstallManage = await readFile(new URL("../docs-src/guide/plugins.md", import.meta.url), "utf8");
+const pluginLockCi = await readFile(new URL("../docs-src/guide/workflows/ci.md", import.meta.url), "utf8");
 const maintainerIndex = await readFile(new URL("../docs-src/maintainer/index.md", import.meta.url), "utf8").catch(() => "");
 const maintainerRelease = await readFile(new URL("../docs-src/maintainer/release.md", import.meta.url), "utf8").catch(() => "");
 const extendRuntime = await readFile(new URL("../docs-src/maintainer/extend-runtime.md", import.meta.url), "utf8").catch(() => "");
 const gladeToolsMaintainer = await readFile(new URL("../docs-src/maintainer/glade-tools.md", import.meta.url), "utf8").catch(() => "");
 const pluginRuntime = await readFile(new URL("../docs-src/maintainer/plugin-runtime.md", import.meta.url), "utf8").catch(() => "");
 const helpIndex = await readFile(new URL("../docs-src/help/index.md", import.meta.url), "utf8").catch(() => "");
-const helpFirstLocalCheck = await readFile(new URL("../docs-src/help/first-local-check.md", import.meta.url), "utf8").catch(() => "");
-const helpRunOneApexTest = await readFile(new URL("../docs-src/help/run-one-apex-test.md", import.meta.url), "utf8").catch(() => "");
-const helpDebugApexVsCode = await readFile(new URL("../docs-src/help/debug-apex-vscode.md", import.meta.url), "utf8").catch(() => "");
-const helpAnonymousApexScratch = await readFile(new URL("../docs-src/help/anonymous-apex-scratch.md", import.meta.url), "utf8").catch(() => "");
-const helpLocalDataEnvironments = await readFile(new URL("../docs-src/help/local-data-environments.md", import.meta.url), "utf8").catch(() => "");
-const helpChangedTestsBeforePr = await readFile(new URL("../docs-src/help/changed-tests-before-pr.md", import.meta.url), "utf8").catch(() => "");
-const helpGladeOrgSfDataImport = await readFile(new URL("../docs-src/help/glade-org-sf-data-import.md", import.meta.url), "utf8").catch(() => "");
-const helpProfileApexDebugLog = await readFile(new URL("../docs-src/help/profile-apex-debug-log.md", import.meta.url), "utf8").catch(() => "");
-const helpCiSetup = await readFile(new URL("../docs-src/help/ci-setup.md", import.meta.url), "utf8").catch(() => "");
 const helpScreenshotReadme = await readFile(new URL("../HELP_SCREENSHOT_CAPTURE.md", import.meta.url), "utf8").catch(() => "");
 const captureHelpScreenshotsScript = await readFile(new URL("../scripts/capture-help-screenshots.sh", import.meta.url), "utf8").catch(() => "");
 const captureHelpScreenshotTargetScript = await readFile(new URL("../scripts/capture-help-screenshot-target.sh", import.meta.url), "utf8").catch(() => "");
@@ -154,15 +138,11 @@ const allPublicGuideText = siteSourceFiles
 const siteCopy = [
   index,
   config,
-  workbench,
-  codeMirrorWorkbench,
-  homeScript,
   ...siteSourceFiles.map(([, contents]) => contents)
 ].join("\n");
 
 test("home page uses the generated stable release manifest", () => {
   assert.match(index, /import releaseManifest from '(?:\.\.\/)+release-manifest\.json'/);
-  assert.match(index, /class="home-release-version"/);
   assert.match(index, /releaseManifest\.version/);
   assert.doesNotMatch(index, /releases\/tag\/v\d+\.\d+\.\d+/);
   assert.doesNotMatch(index, /v0\.0\.0-dev/);
@@ -234,9 +214,9 @@ test("launch docs use current examples and retain historical release notes", () 
   assert.doesNotMatch(releasedText, /complete distribution inventory/);
   assert.doesNotMatch(releasedText, /not a published release|owner approval .* required/i);
 
-  for (const page of [repoReadme, quickstart, examples]) {
+  for (const page of [repoReadme, getStarted]) {
     const pageText = page.replace(/\s+/g, " ");
-    assert.match(pageText, page === quickstart ? /CaseServiceTest/ : /RefinementServiceTest/);
+    assert.match(pageText, /case-status/);
     assert.doesNotMatch(pageText, /v0\.2\.14|v0\.3\.0 release/);
   }
   assert.doesNotMatch(plugins, /licensing decision pending/i);
@@ -251,25 +231,17 @@ test("launch docs use current examples and retain historical release notes", () 
     assert.doesNotMatch(securityPage, /unreleased archive builder|local candidate validation until the new release workflow/);
   }
 
-  for (const ciPage of [ciArtifacts, helpCiSetup]) {
-    assert.match(ciPage, /GLADE_VERSION=\{\{ releaseManifest\.version \}\}/);
+  for (const ciPage of [workflowCi]) {
+    assert.match(ciPage, /GLADE_VERSION=%GLADE_VERSION%/);
     assert.doesNotMatch(ciPage, /GLADE_VERSION=v0\.(?:3\.0|2\.13)/);
   }
   assert.match(helpProjectSetupScript, /GLADE_VERSION=v0\.3\.0/);
 
-  assert.match(supportMap, /v0\.2\.15 \| 475 of 475 required Salesforce checks/);
-  assert.match(supportMap, /releases\/tag\/v0\.2\.15/);
+  assert.match(securityTrust, /v0\.2\.15 \| 475 of 475 required Salesforce checks/);
+  assert.match(securityTrust, /releases\/tag\/v0\.2\.15/);
 });
 
-test("release docs publish the sealed private-corpus assurance snapshot", () => {
-  const notice = privateCorpusAssuranceExplorer.match(/<aside data-historical-notice>[\s\S]*?<\/aside>/)?.[0];
-  assert.ok(notice, "the historical explorer must identify its release scope");
-  assert.match(notice, /Historical report/);
-  assert.match(notice, /v0\.2\.11\/v0\.2\.12/);
-  assert.match(notice, /not qualification evidence for any later release/);
-  const assuranceJSON = privateCorpusAssuranceExplorer.match(/<script id="assurance-data" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
-  assert.ok(assuranceJSON, "the styled explorer must embed the redacted evidence payload");
-  const assuranceSha256 = createHash("sha256").update(assuranceJSON).digest("hex");
+test("release docs keep the sealed private-corpus record", () => {
   for (const page of [releaseNotes, repoPrivateCorpusAssurance]) {
     assert.match(page, /184 required surfaces/);
     assert.match(page, /178 compile-ready/);
@@ -279,33 +251,11 @@ test("release docs publish the sealed private-corpus assurance snapshot", () => 
     assert.match(page, /not (?:a claim of|claim) blanket Salesforce parity/i);
   }
   assert.match(repoDocsIndex, /PRIVATE_CORPUS_ASSURANCE\.md/);
-  assert.match(supportMap, /\/blob\/v0\.2\.11\/docs\/PRIVATE_CORPUS_ASSURANCE\.md/);
-  assert.match(privateCorpusAssuranceExplorer, /<title>Historical assurance snapshot \| Glade<\/title>/);
-  assert.match(privateCorpusAssuranceExplorer, /private-corpus-001/);
-  assert.match(privateCorpusAssuranceExplorer, /private-corpus-002/);
-  assert.match(privateCorpusAssuranceExplorer, /All namespaces/);
-  assert.match(privateCorpusAssuranceExplorer, /All repositories/);
-  assert.equal(assuranceSha256, "754284ac05ac8dd434b55d6ee49ba8cdeb5a568d06382e5f3b1b1ec685667aca");
-  assert.match(repoPrivateCorpusAssurance, new RegExp(`Published explorer payload SHA-256.*${assuranceSha256}`));
+  assert.match(securityTrust, /\/blob\/v0\.2\.11\/docs\/PRIVATE_CORPUS_ASSURANCE\.md/);
+  assert.match(repoPrivateCorpusAssurance, /Published explorer payload SHA-256.*754284ac05ac8dd434b55d6ee49ba8cdeb5a568d06382e5f3b1b1ec685667aca/);
   assert.match(repoPrivateCorpusAssurance, /Sealed assurance JSON SHA-256.*921bbc27c8fdc62e3e340138c26e1ea34b8137f206d251c66244bb63642aae04/);
   assert.match(repoPrivateCorpusAssurance, /Original explorer export SHA-256.*5bad30dfb04858f39d11c33a82e1290181d376ea58205a80ce47467eaff21625/);
   assert.doesNotMatch(repoPrivateCorpusAssurance, /37c2bf878133cef2879124e4f47d20ba51d5bcfd|exact assurance\s+JSON bytes/);
-  assert.doesNotMatch(privateCorpusAssuranceExplorer, /https?:\/\/|\/Users\/|@agentforce\.com|00D[A-Za-z0-9]{12,}/);
-
-  // The published payload is the redacted schema 2 projection: no org-defined
-  // API names, private reference counts, or fixture tags.
-  assert.doesNotMatch(privateCorpusAssuranceExplorer, /__|privateProdRefs|privateTestRefs|fixtureIds/i);
-  const assurance = JSON.parse(assuranceJSON);
-  assert.equal(assurance.schemaVersion, 2);
-  assert.equal(assurance.rows.length, 184);
-  for (const row of [...assurance.rows, ...assurance.repositorySurfaceRows]) {
-    for (const field of ["privateProdRefs", "privateTestRefs", "fixtureIds"]) {
-      assert.ok(!(field in row), `${row.surfaceId} must not carry ${field}`);
-    }
-    for (const usageKey of row.usageKeys) {
-      assert.doesNotMatch(usageKey, /__/, `${row.surfaceId} usage keys must not name an org-defined API name`);
-    }
-  }
 });
 
 test("release docs distinguish tagged v0.2.12 validation from the v0.2.11 snapshot", () => {
@@ -320,7 +270,7 @@ test("release docs distinguish tagged v0.2.12 validation from the v0.2.11 snapsh
     assert.match(page, /475\/475 pass/);
   }
   assert.match(repoPrivateCorpusAssurance, /published v0\.2\.11 (?:surface )?snapshot/i);
-  assert.match(supportMap, /\/blob\/v0\.2\.12\/docs\/PRIVATE_CORPUS_ASSURANCE\.md#tagged-v0212-product-validation/);
+  assert.match(securityTrust, /\/blob\/v0\.2\.12\/docs\/PRIVATE_CORPUS_ASSURANCE\.md#tagged-v0212-product-validation/);
   for (const value of [
     "ad120f94db40387cf60672f944a6b37844a300f2",
     "9bd1d8efbeb53af707ec5df649103f3f462fc800410922ce54f3b89a67c5bf83",
@@ -338,17 +288,16 @@ test("release docs distinguish tagged v0.2.12 validation from the v0.2.11 snapsh
   assert.doesNotMatch(repoPrivateCorpusAssurance, /68289fa1afe679b6593b5dfe8cba28bdf2f0ac10|1f1e64fbf02962f5e36b8d71164f6c65fd6ee03b/);
   assert.match(repoPrivateCorpusAssurance, /public\s+diagnostics are the known baseline, not passes/i);
   assert.match(repoDocsIndex, /PRIVATE_CORPUS_ASSURANCE\.md\) — historical release validation/);
-  assert.match(supportMap, /https:\/\/github\.com\/glade-sh\/glade\/blob\/v0\.2\.11\/docs\/PRIVATE_CORPUS_ASSURANCE\.md/);
+  assert.match(securityTrust, /https:\/\/github\.com\/glade-sh\/glade\/blob\/v0\.2\.11\/docs\/PRIVATE_CORPUS_ASSURANCE\.md/);
   assert.match(releaseNotes, /PRIVATE_CORPUS_ASSURANCE\.md#tagged-v0212-product-validation/);
 });
 
 test("current docs describe the live registry and release safety", () => {
-  for (const publicPage of [index, plugins, firstPartyPlugins, pluginInstallManage, pluginLockCi, testerFieldGuide]) {
+  for (const publicPage of [index, plugins, workflowCi, testerFieldGuide]) {
     assert.doesNotMatch(publicPage, /registry (?:commands (?:are )?)?is (?:still )?preview|registry is not live yet|once the registry .* serves|until the registry is published/i);
   }
   assert.match(firstPartyPlugins, /https:\/\/plugins\.glade\.sh\/index\.json/);
-  assert.match(firstPartyPlugins, /Common command roots/);
-  assert.match(firstPartyPlugins, /registry row are authoritative for[\s\S]*complete command-root list/);
+  assert.match(gladeToolsMaintainer, /registry row are authoritative for[\s\S]*complete list/);
   assert.match(pluginInstallManage, /Direct archives and local links remain available for offline, private,\s+and development use/);
   assert.match(repoPlugins, /The default public registry is `https:\/\/plugins\.glade\.sh\/index\.json`/);
   assert.match(repoPlugins, /only regular files and directories/);
@@ -358,19 +307,19 @@ test("current docs describe the live registry and release safety", () => {
   assert.match(repoDistributionWorkflow, /conditional create/i);
   assert.match(repoDistributionWorkflow, /mutable pointers last/i);
   assert.doesNotMatch(repoDistributionWorkflow, /wrangler r2 object put glade-downloads\/vX\.Y\.Z\//);
-  for (const registryDocs of [repoPlugins, plugins, firstPartyPlugins, pluginInstallManage, pluginLockCi]) {
+  for (const registryDocs of [repoPlugins, plugins]) {
     assert.match(registryDocs, /glade plugins available/);
     assert.doesNotMatch(registryDocs, /at `\d+\.\d+\.\d+`/);
   }
 });
 
 test("current docs expose local performance artifacts without weakening Salesforce validation", () => {
-  for (const testDocs of [repoLocalTesting, localTesting, cliReference]) {
+  for (const testDocs of [repoLocalTesting, modulesIndex, cliReference]) {
     assert.match(testDocs, /--cpu-profile/);
     assert.match(testDocs, /--mem-profile/);
     assert.match(testDocs, /--perf-json/);
   }
-  assert.match(localTesting, /do not replace Salesforce validation/i);
+  assert.match(modulesIndex, /do not replace Salesforce validation/i);
   assert.doesNotMatch(repoLocalTesting, /only the edited file is re-scanned, never the whole project/);
   assert.match(repoLocalTesting, /authoritative rebuild/i);
   assert.match(repoLocalTesting, /unsafe paths and symlink escapes are\s+rejected/i);
@@ -378,14 +327,14 @@ test("current docs expose local performance artifacts without weakening Salesfor
   const testPerfSummary = testCommandImplementation.match(/type runPerfSummary struct \{([\s\S]*?)\n\}/)?.[1] ?? "";
   assert.doesNotMatch(checkPerfSummary, /\bExecution\b|\bArguments\b/);
   assert.match(testPerfSummary, /\bExecution\b/);
-  for (const testDocs of [repoLocalTesting, localTesting]) {
+  for (const testDocs of [repoLocalTesting, modulesIndex]) {
     assert.match(testDocs, /Check performance JSON reports[\s\S]*project and semantic cache provenance/i);
     assert.match(testDocs, /Test performance JSON adds[\s\S]*invocation arguments[\s\S]*effective parallelism/i);
   }
 });
 
 test("semantic cache docs match the live local cache contract", () => {
-  for (const testDocs of [repoLocalTesting, localTesting, cliReference]) {
+  for (const testDocs of [repoLocalTesting, modulesIndex, cliReference]) {
     assert.match(testDocs, /\.glade\/semantic\//);
     assert.match(testDocs, /memory, disk, or build/i);
     assert.match(testDocs, /--no-cache[\s\S]*semantic cache/i);
@@ -405,12 +354,14 @@ test("test docs expose deterministic sharding and duration balancing", () => {
     assert.match(testDocs, /--shard-index/);
     assert.match(testDocs, /--duration-history/);
     assert.match(testDocs, /--write-class-shards/);
+  }
+  for (const testDocs of [repoLocalTesting, modulesIndex, cliReference]) {
     assert.match(testDocs, /--test-timeout/);
   }
 });
 
 test("LWC docs describe the current workbench and hosted service boundaries", () => {
-  for (const lwcDocs of [repoLwcSupport, lwcLocalShell, workflowLwcPreview, moduleLwcPreview, supportMap]) {
+  for (const lwcDocs of [repoLwcSupport, lwcLocalShell, referenceApexSupport]) {
     assert.match(lwcDocs, /Component Lab/);
     assert.match(lwcDocs, /Page Workbench/);
   }
@@ -467,19 +418,19 @@ test("manual archive verification selects one checksummed asset and fails closed
   for (const pointerDocs of [repoInstallDocs, repoSecurityTrust]) {
     assert.match(pointerDocs, /sh scripts\/verify-release-download\.sh/);
   }
-  assert.match(installation, /\[Security & trust\]\(\/guide\/security-trust\)[^\n]*canonical/);
+  assert.match(installation, /\[Security\]\(\/guide\/security-trust\)[^\n]*canonical/);
 });
 
 test("site readme points to the real docs landing route", () => {
-  assert.match(siteReadme, /docs at\s+`\/guide\/overview`/);
-  assert.doesNotMatch(siteReadme, /docs at `\/guide\/`/);
+  assert.match(siteReadme, /docs at `\/guide\/`/);
+  assert.doesNotMatch(siteReadme, /\/guide\/overview/);
 });
 
 test('theme defines complete light and dark color tokens', () => {
   for (const role of ['canvas','rail','surface','control','text','muted','link','action','focus','success','warning','error','code']) {
     assert.equal((tokensCss.match(new RegExp(`--glade-${role}: #`, 'g')) || []).length, 2, `${role} has both themes`);
   }
-  assert.match(tokensCss, /html.dark, \.glade-home/);
+  assert.match(tokensCss, /^html\.dark \{/m);
   assert.match(tokensCss, /--glade-code-bg: var\(--glade-code\)/);
 });
 
@@ -511,12 +462,12 @@ test("social share metadata exposes a raster preview card and route identity", a
   assert.match(config, /\['meta', \{ property: 'og:image:type', content: 'image\/png' \}\]/);
   assert.match(config, /\['meta', \{ property: 'og:image:width', content: '1200' \}\]/);
   assert.match(config, /\['meta', \{ property: 'og:image:height', content: '630' \}\]/);
-  assert.match(config, /\['meta', \{ property: 'og:image:alt', content: 'Glade\. Test Apex locally\. Open source, macOS and Linux\.' \}\]/);
+  assert.match(config, /\['meta', \{ property: 'og:image:alt', content: 'Glade\. Run Apex, LWC and Visualforce without an org\. Open source, macOS and Linux\.' \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:card', content: 'summary_large_image' \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:title', content: title \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:description', content: description \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:image', content: 'https:\/\/glade\.sh\/social-card\.png' \}\]/);
-  assert.match(config, /\['meta', \{ name: 'twitter:image:alt', content: 'Glade\. Test Apex locally\. Open source, macOS and Linux\.' \}\]/);
+  assert.match(config, /\['meta', \{ name: 'twitter:image:alt', content: 'Glade\. Run Apex, LWC and Visualforce without an org\. Open source, macOS and Linux\.' \}\]/);
   const imageTags = config.match(/\['meta', \{ (?:property|name): '(?:og|twitter):image[^']*', content: '[^']+' \}\]/g) || [];
   assert.ok(imageTags.every((tag) => !tag.includes("logo-mark.svg")));
 });
@@ -530,8 +481,7 @@ test("vite config keeps dev and preview tunnel output clean and route-scopes scr
   assert.match(config, /preview:\s*\{[\s\S]*allowedHosts: tunnelAllowedHosts/);
   assert.doesNotMatch(config, /src: '\/js\/home\.js'/);
   assert.match(docsEnhancer, /loadScript\(withBase\('\/js\/highlight\.js'\)\)/);
-  assert.match(docsEnhancer, /route\.path === withBase\('\/guide\/workbench'\)/);
-  assert.match(docsEnhancer, /loadScript\(withBase\('\/js\/home\.js'\)\)/);
+  assert.doesNotMatch(docsEnhancer, /home\.js/);
   assert.match(config, /rollupOptions:\s*\{[\s\S]*onwarn\(warning, warn\)/);
   assert.match(config, /warning\.code === 'INVALID_ANNOTATION'/);
   assert.match(config, /@vueuse\/core/);
@@ -540,21 +490,15 @@ test("vite config keeps dev and preview tunnel output clean and route-scopes scr
 
 test("home page keeps marketing icons out of the first proof", () => {
   assert.doesNotMatch(theme, /@lucide\/vue/);
-  assert.equal((index.match(/class="home-feature-icon"/g) || []).length, 0);
   assert.equal((index.match(/<Icon(?:SearchCheck|FlaskConical|SquareTerminal|ServerCog|PlayCircle)\b/g) || []).length, 0);
   const numericEntities = index.match(/&#\d+;/g) || [];
   assert.deepEqual(numericEntities.filter((entity) => entity !== "&#10;"), []);
 });
 
-test('homepage preserves approved sections and Salesforce boundary', () => {
+test('homepage states the Salesforce boundary', () => {
   assert.equal((index.match(/<h1(?: [^>]*)?>/g) || []).length, 1);
-  assert.match(index, /Test Apex/);
-  assert.match(index, /locally\./);
-  for (const section of ['features', 'workflow', 'extend', 'get-started']) assert.ok(index.includes(`id="${section}"`));
-  assert.match(index, /simulated output/);
-  assert.match(index, /Salesforce/);
-  assert.match(index, /Checksums, SBOM, and attestations/);
-  assert.match(index, /INSTALL_COMMAND/);
+  assert.match(index, /Glade is not a full copy of Salesforce\. Run your final tests in an org before you release\./);
+  assert.match(index, /Some features still need an org\./);
 });
 
 test("navigation exposes six top-level tasks and route-scoped sidebars", () => {
@@ -564,72 +508,51 @@ test("navigation exposes six top-level tasks and route-scoped sidebars", () => {
     assert.match(config, new RegExp(`\\{ text: '${escapedText}', link: '${escapedLink}'(?:, activeMatch: '[^']*')? \\}`));
   }
 
-  assertConfigLink("Docs", "/guide/");
-  assertConfigLink("Install Glade", "/guide/installation");
-  assertConfigLink("Workflows", "/guide/workflows");
-  assertConfigLink("CLI reference", "/reference/cli");
+
+  assertConfigLink("Get started", "/get-started");
+  assertConfigLink("What works", "/what-works");
+  assertConfigLink("Guides", "/guide/");
+  assertConfigLink("Reference", "/reference/");
   assertConfigLink("Help", "/help/");
-  assertConfigLink("Run Apex tests", "/guide/workflows/apex-tests");
-  assertConfigLink("Debug Apex", "/guide/workflows/debug-apex");
+  assertConfigLink("Run tests", "/guide/workflows/apex-tests");
+  assertConfigLink("Debug in VS Code", "/guide/editor");
+  assertConfigLink("Run tests in CI", "/guide/workflows/ci");
   assertConfigLink("Preview LWC", "/guide/workflows/lwc-preview");
   assertConfigLink("Preview Visualforce", "/guide/workflows/visualforce-preview");
   assertConfigLink("Work with local data", "/guide/workflows/local-data");
-  assertConfigLink("CI quickstart", "/guide/workflows/ci");
+  assertConfigLink("Try anonymous Apex", "/guide/playground");
   assertConfigLink("How Glade works", "/guide/modules");
-  assertConfigLink("Execute anonymous Apex and SOQL", "/guide/playground");
-  assertConfigLink("CLI reference", "/reference/cli");
-  assertConfigLink("Configuration", "/reference/config");
-  assertConfigLink("Error codes", "/reference/errors");
-  assertConfigLink("Apex language compatibility", "/reference/apex-language-compatibility");
-  assertConfigLink("Apex support map", "/reference/apex-support");
-  assertConfigLink("LWC support matrix", "/reference/lwc-support");
-  assertConfigLink("Visualforce support matrix", "/reference/visualforce-support");
-  assertConfigLink("Local API routes", "/reference/local-api-routes");
+  assertConfigLink("Commands", "/reference/cli");
+  assertConfigLink("Config", "/reference/config");
+  assertConfigLink("Errors", "/reference/errors");
+  assertConfigLink("Output and exit codes", "/reference/output");
+  assertConfigLink("Apex support", "/reference/apex-support");
+  assertConfigLink("LWC support", "/reference/lwc-support");
+  assertConfigLink("Visualforce support", "/reference/visualforce-support");
+  assertConfigLink("Editor protocols", "/reference/editor-protocols");
   for (const prefix of ["/guide/", "/reference/", "/help/", "/maintainer/"]) {
     assert.match(config, new RegExp(`'${prefix.replaceAll("/", "\\/")}': \\[`));
   }
   assert.doesNotMatch(config, /text: 'Product areas'/);
 });
 
-test("new docs pages use clear page roles and link to deeper references", () => {
-  assert.match(workflowsIndex, /^# Choose a Glade workflow/m);
-  assert.match(workflowsIndex, /Run Apex tests/);
-  assert.match(workflowsIndex, /Preview LWC/);
-  assert.match(workflowsIndex, /Preview Visualforce/);
-
-  assert.match(workflowApexTests, /^# Run Apex tests/m);
-  assert.match(workflowApexTests, /glade test --project \./);
-  assert.match(workflowApexTests, /\[Test runner architecture\]\(\/guide\/modules#test-runner\)/);
-  assert.match(workflowDebugApex, /^# Debug Apex/m);
-  assert.match(workflowDebugApex, /glade dap --project/);
-  assert.match(workflowDebugApex, /\[Debug and profile\]\(\/guide\/modules#debug-and-profile\)/);
-  assert.match(workflowLwcPreview, /^# Preview LWC locally/m);
-  assert.match(workflowLwcPreview, /glade dev lwc --project \. --open/);
-  assert.match(workflowLwcPreview, /\[LWC support matrix\]\(\/reference\/lwc-support\)/);
-  assert.match(workflowVisualforcePreview, /^# Preview Visualforce locally/m);
-  assert.match(workflowVisualforcePreview, /glade dev vf --project \./);
-  assert.match(workflowVisualforcePreview, /\[Visualforce support matrix\]\(\/reference\/visualforce-support\)/);
-  assert.match(workflowLocalData, /^# Work with local data/m);
-  assert.match(workflowCi, /^# Glade CI quickstart/m);
-
-  assert.match(modulesIndex, /^# How Glade works/m);
-  assert.match(moduleApexRuntime, /^## Apex runtime/m);
-  assert.match(moduleTestRunner, /^## Test runner/m);
-  assert.match(moduleLocalOrgData, /^## Local org and data/m);
-  assert.match(moduleLwcPreview, /^## LWC preview/m);
-  assert.match(moduleVisualforcePreview, /^## Visualforce preview/m);
-  assert.match(moduleDebugProfile, /^## Debug and profile/m);
-  assert.match(moduleEditor, /^## Editor and workbench/m);
-  assert.match(modulePlugins, /^## Plugins/m);
-
-  assert.match(referenceCli, /^# CLI reference/m);
-  assert.match(referenceConfig, /^# Config reference/m);
-  assert.match(referenceErrors, /^# Error codes/m);
-  assert.match(referenceApexLanguageCompatibility, /^# Apex language compatibility/m);
-  assert.match(referenceApexSupport, /^# Apex support map/m);
-  assert.match(referenceLwcSupport, /^# LWC support matrix/m);
-  assert.match(referenceVisualforceSupport, /^# Visualforce support matrix/m);
-  assert.match(referenceLocalApiRoutes, /^# Local API routes/m);
+test("guides and reference pages keep one title and their module anchors", () => {
+  assert.match(workflowsIndex, /^# Guides$/m);
+  for (const link of ["apex-tests", "ci", "lwc-preview", "visualforce-preview", "local-data"]) {
+    assert.match(workflowsIndex, new RegExp(`\\]\\(/guide/workflows/${link}\\)`));
+  }
+  for (const [page, title] of [
+    [workflowApexTests, "Run tests"], [editor, "Debug in VS Code"], [workflowCi, "Run tests in CI"],
+    [playground, "Try anonymous Apex"], [workflowLwcPreview, "Preview LWC"], [workflowVisualforcePreview, "Preview Visualforce"],
+    [workflowLocalData, "Work with local data"], [modulesIndex, "How Glade works"], [referenceCli, "Commands"],
+    [referenceConfig, "Config"], [referenceErrors, "Errors"], [referenceApexSupport, "Apex support"],
+    [referenceLwcSupport, "LWC support"], [referenceVisualforceSupport, "Visualforce support"]
+  ]) {
+    assert.equal(page.match(/^# .+$/m)?.[0], `# ${title}`);
+  }
+  for (const heading of ["Apex runtime", "Test runner", "Local org and data", "LWC preview", "Visualforce preview", "Debug and profile", "Editor and workbench", "Plugins"]) {
+    assert.match(modulesIndex, new RegExp(`^## ${heading}$`, "m"));
+  }
 });
 
 test("Apex language compatibility docs publish the checked identifier contract", () => {
@@ -649,7 +572,7 @@ test("Apex language compatibility docs publish the checked identifier contract",
     assert.match(docs, /400 checked language-rule rows/);
     assert.match(docs, /Salesforce remains the validation gate/);
 
-    const documentedMatch = docs.match(/```text\n([\s\S]*?)\n```/);
+    const documentedMatch = docs.match(/```text\n(abstract[\s\S]*?)\n```/);
     assert.ok(documentedMatch, "compatibility reference should publish the reserved word set");
     assert.deepEqual(documentedMatch[1].trim().toLowerCase().split(/\s+/), implementationWords);
   }
@@ -658,18 +581,14 @@ test("Apex language compatibility docs publish the checked identifier contract",
   assert.match(repoDocsIndex, /\[APEX_LANGUAGE_COMPATIBILITY\.md\]\(APEX_LANGUAGE_COMPATIBILITY\.md\)/);
   assert.match(repoCompatibility, /121 Salesforce reserved words/);
   assert.match(releaseNotes, /121 Salesforce reserved words/);
-  assert.match(supportMap, /\[Apex language compatibility\]\(\/reference\/apex-language-compatibility\)/);
-  assert.match(moduleApexRuntime, /\[Apex language compatibility\]\(\/reference\/apex-language-compatibility\)/);
-  assert.match(referenceApexSupport, /\[Apex language compatibility\]\(\/reference\/apex-language-compatibility\)/);
+  assert.match(moduleApexRuntime, /\]\(\/reference\/apex-support#language\)/);
+  assert.match(referenceApexSupport, /^## Language rules \{#language\}$/m);
   assert.match(guideErrors, /APEXPARSE002[\s\S]*not\s+currently accepted by `glade explain`/);
   assert.match(referenceErrors, /If it reports an unknown code, use the detailed guide/);
 });
 
 test("public copy states the local Apex outcome and its Salesforce boundary", () => {
-  assert.match(index, /Test Apex/);
-  assert.match(index, /locally\./);
-  assert.match(index, /Salesforce/);
-  assert.match(index, /supported Apex tests/);
+  assert.match(index, /not a full copy of Salesforce/);
   for (const stale of [
     /AI edit check|Proof now/i,
     new RegExp("10" + "-minute", "i"),
@@ -681,19 +600,10 @@ test("public copy states the local Apex outcome and its Salesforce boundary", ()
   ]) {
     assert.doesNotMatch(siteCopy, stale);
   }
-  assert.match(workbench, /Apex and SOQL|Apex expressions/);
-  assert.match(workbench, /Type Apex expressions and see whether the API runs locally, runs locally with limits, or requires Salesforce\./);
-  assert.match(workbench, /Use the editor as a browser capability lookup: type a dot, read the label, and see the boundary before you depend on an API\./);
-  assert.match(workbench, /Capability cards/);
-  assert.match(workbench, /Workflow gallery/);
-  assert.match(workbench, /Illustrative result/);
-  assert.match(codeMirrorWorkbench, /Try capability-backed autocomplete\./);
-  assert.match(codeMirrorWorkbench, /Type a dot after/);
-  assert.match(config, /const homeDescription = 'Check, test and debug Apex, and preview LWC and Visualforce, from your Salesforce DX project\.'/);
+  assert.match(config, /const homeDescription = 'Run Apex tests and anonymous Apex, and preview LWC and Visualforce, on your own computer\. No org login\. No deploy\. Free, for macOS and Linux\.'/);
   assert.match(config, /'index\.md': homeDescription/);
-  assert.match(config, /\{ text: 'What runs locally', link: '\/guide\/support-map' \}/);
-  assert.match(supportMap, /## Area details/);
-  assert.match(supportMap, /<GladeSupportExplorer \/>/);
+  assert.match(config, /\{ text: 'What works', link: '\/what-works' \}/);
+  assert.match(whatWorks, /<GladeSupportExplorer \/>/);
   assert.doesNotMatch(index, /View capability map/);
   assert.doesNotMatch(index, /Open the local coverage workbench/);
   assert.doesNotMatch(config, /text: 'Coverage'/);
@@ -728,8 +638,8 @@ test("security and release trust claims stay linked to repository proof", () => 
   assert.match(repoSecurityPolicy, /Glade does not require a Salesforce org login for supported local checks\./);
 
   assert.match(config, /\{ text: 'Help', link: '\/help\/', activeMatch: '[^']+' \}/);
-  assert.match(config, /\{ text: 'Security & trust', link: '\/guide\/security-trust' \}/);
-  assert.match(securityTrust, /^# Security & trust/m);
+  assert.match(config, /\{ text: 'Security', link: '\/guide\/security-trust' \}/);
+  assert.match(securityTrust, /^# Security$/m);
   assert.match(securityTrust, /OpenSSF Scorecard/);
   assert.match(securityTrust, /Published repository-posture results/);
   assert.match(securityTrust, /govulncheck/);
@@ -741,12 +651,12 @@ test("security and release trust claims stay linked to repository proof", () => 
     assert.match(trustDoc, /32–33 Go\s+modules/);
     assert.match(trustDoc, /96 .*npm/);
   }
-  assert.match(supportMap, /v0\.2\.15[^\n]+SBOMs/);
+  assert.match(securityTrust, /v0\.2\.15[^\n]+SBOMs/);
   assert.match(securityTrust, /Build provenance and CycloneDX attestations/);
   assert.match(releaseVerifier, /gh attestation verify/);
   assert.match(securityTrust, /SHA256SUMS\.txt/);
-  assert.match(securityTrust, /Laptop behavior/);
-  assert.match(securityTrust, /Network access/);
+  assert.match(securityTrust, /Does project source leave the machine\?/);
+  assert.match(securityTrust, /When is network access used\?/);
   assert.match(securityTrust, /Local storage/);
 
   assert.match(securityWorkflow, /name: Security/);
@@ -790,72 +700,35 @@ test("security and release trust claims stay linked to repository proof", () => 
   assert.match(installation, /canonical\s+manual verification path/);
 });
 
-test("guided help routes remain task-oriented and evidence-backed", () => {
-  const articles = [
-    helpFirstLocalCheck,
-    helpRunOneApexTest,
-    helpDebugApexVsCode,
-    helpAnonymousApexScratch,
-    helpLocalDataEnvironments,
-    helpChangedTestsBeforePr,
-    helpGladeOrgSfDataImport,
-    helpProfileApexDebugLog,
-    helpCiSetup
-  ];
-
+test("merged guides keep the walkthrough steps, pictures and safe examples", () => {
   assert.match(config, /'\/help\/': \[/);
-  assert.match(config, /\{ text: 'Help home', link: '\/help\/' \}/);
-  assert.match(config, /\{ text: 'Fix a problem', link: '\/help\/troubleshooting' \}/);
-  assert.match(helpIndex, /^# Glade Help/m);
-  assert.match(helpIndex, /class="docs-route-grid"/);
-  assert.equal(articles.length, 9);
-
-  for (const article of articles) {
-    assert.match(article, /class="docs-intro"/);
-    assert.match(article, /## Before you start/);
-    assert.match(article, /## Common wrong turn/);
-    assert.match(article, /## Next/);
-    assert.match(article, /!\[[^\]]+\]\(\/help\/screenshots\/[a-z0-9-]+\.png\)/);
+  assert.match(helpIndex, /^# Help$/m);
+  const guides = [editor, playground, workflowLocalData, workflowCi, workflowApexTests, gladeOrgs, helpIndex].join("\n");
+  assert.doesNotMatch(guides, /opensFile|refine-local|Walkthrough refinement|Quarterly refinement|generated help fixture/);
+  for (const page of [editor, playground, workflowLocalData]) {
+    assert.match(page, /!\[[^\]]+\]\(\/help\/screenshots\/[a-z0-9-]+\.png\)/);
   }
-  const helpArticleCopy = articles.join("\n");
-  assert.doesNotMatch(helpArticleCopy, /RefinementService|RefinementServiceTest|macrodata-apex|refine-local|insert account|opensFile/);
-  assert.doesNotMatch(helpArticleCopy, /Walkthrough refinement|Quarterly refinement|Imported refinement file|generated help fixture|fixture/);
-  assert.doesNotMatch(helpArticleCopy, /data\/insertOrder\.json|data\/accounts\.json|data\/contacts\.json|dev\.sqlite/);
-
-  assert.match(helpRunOneApexTest, /Debug from Test Explorer/);
-  assert.match(helpRunOneApexTest, /Variables/);
-  assert.match(helpLocalDataEnvironments, /Open the Glade side view/);
-  assert.doesNotMatch(helpLocalDataEnvironments, /Open the Glade Activity Bar/);
-  assert.match(helpIndex, /Profile an Apex debug log/);
-  assert.match(helpIndex, /CI walkthrough/);
-  assert.match(config, /Profile a debug log/);
-  assert.match(config, /CI walkthrough/);
-  assert.match(helpProfileApexDebugLog, /glade debug profile --log <debug-log> --format markdown/);
-  assert.match(helpProfileApexDebugLog, /glade debug profile --log <debug-log> --json/);
-  assert.match(helpProfileApexDebugLog, /glade profile analyze/);
-  assert.match(helpCiSetup, /fetch-depth: 0/);
-  assert.match(helpCiSetup, /glade check --project \. --format sarif --output reports\/glade-check\.sarif/);
-  assert.match(helpCiSetup, /glade test changed --project \. --since origin\/main --json --no-progress/);
-  assert.match(helpCiSetup, /glade test --project \. --junit reports\/glade-junit\.xml --no-progress/);
-  assert.match(helpChangedTestsBeforePr, /glade test --project \. --junit reports\/glade-junit\.xml --no-progress/);
-  assert.match(helpChangedTestsBeforePr, /\[Add Glade to CI\]\(\/help\/ci-setup\)/);
-  assert.match(helpGladeOrgSfDataImport, /glade org create <local-target> --project \./);
-  assert.match(helpCiSetup, /Expected: the report files exist and have non-zero size\./);
-  assert.match(helpCiSetup, /actions\/upload-artifact@v4/);
+  assert.match(editor, /Debugging from Test Explorer/);
+  assert.match(editor, /Variables/);
+  assert.match(editor, /glade debug profile --log <debug-log> --format markdown/);
+  assert.match(editor, /glade debug profile --log <debug-log> --json/);
+  assert.match(editor, /glade profile analyze/);
+  assert.match(workflowCi, /fetch-depth: 0/);
+  assert.match(workflowCi, /glade check --format sarif --output reports\/glade-check\.sarif/);
+  assert.match(workflowCi, /actions\/upload-artifact@v4/);
+  assert.match(gladeOrgs, /SF_USE_GENERIC_UNIX_KEYCHAIN=true/);
+  assert.match(gladeOrgs, /SF_SKIP_NEW_VERSION_CHECK=true/);
+  assert.match(gladeOrgs, /sf org list/);
+  assert.match(gladeOrgs, /sf data import tree --plan import\/rows-plan\.json --target-org refinement-local/);
+  assert.doesNotMatch(gladeOrgs, /--sf-config-dir/);
 });
 
 test("guided help screenshot capture uses terminal copy and clean VS Code profiles", () => {
   const publicHelpCopy = [
     helpIndex,
-    helpFirstLocalCheck,
-    helpRunOneApexTest,
-    helpDebugApexVsCode,
-    helpAnonymousApexScratch,
-    helpLocalDataEnvironments,
-    helpChangedTestsBeforePr,
-    helpGladeOrgSfDataImport,
-    helpProfileApexDebugLog,
-    helpCiSetup,
+    editor,
+    playground,
+    workflowLocalData,
     helpScreenshotReadme
   ].join("\n");
 
@@ -934,7 +807,7 @@ test("guided help screenshot capture uses terminal copy and clean VS Code profil
   assert.match(captureHelpScreenshotTargetScript, /printf 'touch %q\\n' "\$ready_file"/);
   assert.doesNotMatch(captureHelpScreenshotTargetScript, /sleep 600/);
   assert.match(checkHelpScreenshotsScript, /help\/screenshots/);
-  assert.match(checkHelpScreenshotsScript, /local-data-environments-02-terminal\.png/);
+  assert.match(checkHelpScreenshotsScript, /local-data-environments-01-sidebar\.png/);
   assert.doesNotMatch(checkHelpScreenshotsScript, /local-data-environments-02-ghostty/);
   assert.match(checkHelpScreenshotsScript, /minWidth/);
   assert.match(checkHelpScreenshotsScript, /minHeight/);
@@ -946,34 +819,11 @@ test("guided help screenshot capture uses terminal copy and clean VS Code profil
   assert.match(helpProjectSetupScript, /RefinementServiceTest/);
   assert.match(helpProjectSetupScript, /Walkthrough refinement file/);
 
-  assert.match(helpFirstLocalCheck, /terminal/);
-  assert.match(helpChangedTestsBeforePr, /terminal/);
-  assert.match(helpDebugApexVsCode, /existing theme and profile/);
-  assert.match(helpDebugApexVsCode, /Open an Apex class or test file/);
-  assert.match(helpAnonymousApexScratch, /no particular theme or profile is required/);
   assert.match(helpScreenshotReadme, /salesforce\.salesforcedx-vscode-apex/);
   assert.match(helpScreenshotReadme, /Salesforce Core and Services dependencies/);
   assert.match(helpScreenshotReadme, /Do not disable Salesforce Core or Services/);
-  assert.match(helpRunOneApexTest, /bundled Glade extension\]\(\/guide\/editor\) is installed/);
-  assert.match(helpRunOneApexTest, /glade test --project \. --class <TestClass> --no-progress/);
-  assert.match(helpRunOneApexTest, /Set a breakpoint on the line you want to inspect before starting the debug action/);
-  assert.doesNotMatch(helpRunOneApexTest, /RefinementService|insert account|opensFile|macrodata-apex/);
-  assert.doesNotMatch(helpRunOneApexTest, /RefinementServiceTest --json/);
   assert.match(captureHelpScreenshotTargetScript, /run-one-apex-test-01-cli\)[\s\S]*RefinementServiceTest --no-progress/);
   assert.doesNotMatch(captureHelpScreenshotTargetScript, /RefinementServiceTest --json/);
-  assert.match(helpAnonymousApexScratch, /bundled Glade extension\]\(\/guide\/editor\) is installed/);
-  assert.match(helpLocalDataEnvironments, /bundled Glade extension\]\(\/guide\/editor\) is installed/);
-  assert.match(helpGladeOrgSfDataImport, /terminal/);
-  assert.match(helpGladeOrgSfDataImport, /disposable Salesforce CLI home/);
-  assert.match(helpGladeOrgSfDataImport, /SF_USE_GENERIC_UNIX_KEYCHAIN=true/);
-  assert.match(helpGladeOrgSfDataImport, /SF_SKIP_NEW_VERSION_CHECK=true/);
-  assert.match(helpGladeOrgSfDataImport, /sf org list/);
-  assert.match(helpGladeOrgSfDataImport, /<local-target>/);
-  assert.match(helpGladeOrgSfDataImport, /sf data import tree --plan <plan-file> --target-org <local-target>/);
-  assert.match(helpGladeOrgSfDataImport, /sf data query --query "SELECT Id, Name FROM Account" --target-org <local-target>/);
-  assert.doesNotMatch(helpGladeOrgSfDataImport, /--sf-config-dir/);
-  assert.doesNotMatch(helpGladeOrgSfDataImport, / -o refine-local/);
-  assert.match(helpGladeOrgSfDataImport, /sf data import tree/);
   assert.doesNotMatch(captureHelpScreenshotTargetScript, /ls -lh reports/);
   assert.doesNotMatch(helpScreenshotReadme, /ls -lh reports/);
   assert.match(captureHelpScreenshotTargetScript, /mark_changed_apex_file\(\)/);
@@ -1022,11 +872,6 @@ test("guided help screenshot capture uses terminal copy and clean VS Code profil
   assert.doesNotMatch(vscodeActionBlock("glade-data"), /click_relative 51 450/);
   assert.match(captureHelpScreenshotTargetScript, /wc -c reports\/glade-test-changed\.json reports\/glade-junit\.xml/);
   assert.match(helpScreenshotReadme, /wc -c reports\/glade-test-changed\.json reports\/glade-junit\.xml/);
-  assert.match(helpChangedTestsBeforePr, /wc -c reports\/glade-test-changed\.json reports\/glade-junit\.xml/);
-  assert.match(helpProfileApexDebugLog, /terminal/);
-  assert.match(helpProfileApexDebugLog, /Hot events/);
-  assert.match(helpCiSetup, /terminal/);
-  assert.match(helpCiSetup, /reports\/glade-check\.sarif/);
   assert.match(captureHelpScreenshotTargetScript, /profile-apex-debug-log-01-profile\)[\s\S]*glade debug profile --log reports\/anonymous-output\.txt --format markdown/);
   assert.match(captureHelpScreenshotTargetScript, /profile-apex-debug-log-02-json\)[\s\S]*glade debug profile --log reports\/anonymous-output\.txt --json/);
   assert.match(captureHelpScreenshotTargetScript, /ci-setup-01-workflow\)[\s\S]*write_ci_workflow/);
@@ -1035,8 +880,6 @@ test("guided help screenshot capture uses terminal copy and clean VS Code profil
 
 test("guided help screenshot runner names every capture target", () => {
   const screenshotNames = [
-    "first-local-check-01-doctor.png",
-    "first-local-check-02-check.png",
     "run-one-apex-test-01-cli.png",
     "run-one-apex-test-02-codelens.png",
     "run-one-apex-test-03-test-explorer.png",
@@ -1109,64 +952,20 @@ test("editor support catalog is generated from checked Glade support data", () =
   assert.ok(describe.some((item) => item.label === "fields.getMap" && item.status === "partial"));
 });
 
-test("workbench imports generated editor support instead of owning a static catalog", () => {
-  assert.match(codeMirrorWorkbench, /editorSupportCatalog/);
-  assert.match(codeMirrorWorkbench, /createApexCompletions/);
-  assert.match(codeMirrorWorkbench, /apexLanguage/);
-  assert.match(editorSupportTypes, /export type EditorSupportStatus/);
-  assert.match(editorSupportTypes, /signature\?: string/);
-  assert.match(editorSupportTypes, /signatures\?: readonly string\[\]/);
+test("generated editor support keeps the curated statuses", () => {
   assert.match(editorSupportTs, /import type \{ EditorSupportCatalog \} from '\.\.\/editor\/editorSupportTypes'/);
-  assert.match(editorSupportTs, /satisfies EditorSupportCatalog/);
-  assert.match(apexLanguageModule, /export const apexLanguage = StreamLanguage\.define/);
-  assert.match(apexLanguageModule, /export const gladeHighlight = HighlightStyle\.define/);
-  assert.match(apexCompletionsModule, /export function createApexCompletions/);
-  assert.match(apexCompletionsModule, /export function maybeOpenReceiverCompletion/);
-  assert.doesNotMatch(codeMirrorWorkbench, /const completionCatalog: Record/);
-  assert.doesNotMatch(codeMirrorWorkbench, /const rootCompletions: Completion\[\]/);
-  assert.doesNotMatch(codeMirrorWorkbench, /const DEMO_RECEIVER_TYPES/);
-});
-
-test("workbench completion info exposes support status labels", () => {
-  assert.match(apexCompletionsModule, /function completionInfo/);
-  assert.match(apexCompletionsModule, /glade-completion-info/);
-  assert.match(apexCompletionsModule, /glade-completion-status-\$\{completion\.status\}/);
-  assert.match(css, /\.glade-completion-info\s*\{/);
-  assert.match(css, /\.glade-completion-status-supported\s*\{/);
-  assert.match(css, /\.glade-completion-status-partial,/);
-  assert.match(css, /\.glade-completion-status-unsupported\s*\{/);
-});
-
-test("workbench assets and controls are route-scoped and keyboard accessible", () => {
-  assert.doesNotMatch(index, /src: \/js\/highlight\.js/);
-  assert.doesNotMatch(index, /src: \/js\/home\.js/);
-  assert.doesNotMatch(workbench, /src: \/js\/highlight\.js/);
-  assert.doesNotMatch(workbench, /src: \/js\/home\.js/);
-  assert.match(homeScript, /initCopyControls\(\)[\s\S]*initWorkbenchDemo\(\)/);
-  assert.match(homeScript, /window\.gladeInitHomeDemos = init/);
-  assert.match(homeScript, /window\.addEventListener\("glade:content-updated", init\)/);
-  assert.match(homeScript, /copyControlsInitialized/);
-  assert.match(homeScript, /homeControlsInitialized/);
-  assert.match(homeScript, /function initCopyControls\(\)/);
-  assert.match(homeScript, /document\.addEventListener\("click"/);
-  assert.ok(homeScript.includes('target.closest("[data-copy-target]")'));
-  assert.doesNotMatch(homeScript, /initCompletionDemo/);
-  assert.doesNotMatch(homeScript, /data-apex-editor/);
-  assert.doesNotMatch(homeScript, /data-completion-menu/);
-  assert.doesNotMatch(homeScript, /completionSurfaces/);
-  assert.doesNotMatch(homeScript, /initHomeLoop|setHomeLoopState|animateHomeLoop|easeHomeLoop/);
-  assert.doesNotMatch(homeScript, /data-home-loop|homeLoopStates|homeLoopLabels|homeLoopActiveNodes/);
-  assert.doesNotMatch(homeScript, /requestAnimationFrame|manualHomeLoopUntil/);
-  assert.doesNotMatch(homeScript, /hideHomeSearch/);
-  assert.match(docsEnhancer, /route\.path === withBase\('\/guide\/workbench'\)/);
-  assert.match(homeScript, /copyLabel \+ " copied to clipboard"/);
-  assert.match(homeScript, /function initWorkbenchDemo\(\)/);
-  assert.match(homeScript, /var scenarios = \{/);
-  assert.match(homeScript, /data-scenario-id/);
-  assert.match(homeScript, /runActiveScenario/);
-  assert.match(homeScript, /data-output-tab/);
-  assert.match(homeScript, /data-workflow-count/);
-  assert.match(homeScript, /glade debug profile --log logs\/apex-debug\.log/);
+  assert.match(editorSupportTypes, /export type EditorSupportStatus/);
+  assert.match(editorSupportTs, /getRecordTypeInfosByDeveloperName[\s\S]*Runs locally/);
+  assert.match(editorSupportTs, /isSuccess[\s\S]*Runs locally/);
+  assert.match(editorSupportTs, /insert[\s\S]*Runs locally/);
+  assert.match(editorSupportTs, /setSavepoint[\s\S]*Runs locally/);
+  assert.match(editorSupportTs, /SObjectField[\s\S]*Runs locally/);
+  assert.match(editorSupportTs, /Schema\.DescribeSObjectResult\.fields/);
+  assert.match(editorSupportTs, /Map<String, Schema\.SObjectField>/);
+  assert.match(editorSupportTs, /getDescribe[\s\S]*Field metadata[\s\S]*Runs locally/);
+  assert.match(editorSupportTs, /"fieldMap": "Map<String, Schema\.SObjectField>"/);
+  assert.match(editorSupportTs, /getDmlRows[\s\S]*Runs locally/);
+  assert.match(editorSupportTs, /findSimilar[\s\S]*Runs locally/);
 });
 
 test("homepage layout uses the shared responsive design system", () => {
@@ -1189,7 +988,6 @@ test("homepage layout uses the shared responsive design system", () => {
   assert.match(css, /--radius-panel: 12px;/);
   assert.match(css, /:where\(a, button, \[tabindex\]\):focus-visible\s*\{[\s\S]*outline: 2px solid var\(--glade-focus-ring\);[\s\S]*outline-offset: 3px;/);
   assert.doesNotMatch(css, /\.home-proof-strip\s*\{/);
-  assert.match(css, /\.vp-doc \.home-h2\s*\{[\s\S]*margin: 0;[\s\S]*border-top: 0;[\s\S]*padding-top: 0;/);
   assert.doesNotMatch(css, /\.home-loop-stage|\.home-loop-trace|@keyframes home-loop-trace/);
   assert.doesNotMatch(css, /\.home-loop-tabs|\.home-loop-badge-row|\.home-loop-terminal|\.home-loop-state\s*\{/);
   assert.doesNotMatch(css, /\.home-editor-demo/);
@@ -1197,17 +995,11 @@ test("homepage layout uses the shared responsive design system", () => {
   assert.doesNotMatch(css, /\.home-static-completion/);
   assert.doesNotMatch(css, /\.home-apex-textarea/);
   assert.doesNotMatch(css, /\.home-completion-menu/);
-  assert.match(css, /\.home-completion-status-supported\s*\{/);
-  assert.match(css, /\.home-completion-status-limited\s*\{/);
-  assert.match(css, /\.home-completion-status-salesforce\s*\{/);
   assert.doesNotMatch(css, /body:has\(\.VPHome\) \.VPNavBarSearch\s*\{[\s\S]*display: none;[\s\S]*pointer-events: none;/);
   assert.match(css, /\.VPNavBarSearch\s*\{[\s\S]*opacity: 0\.92;/);
   assert.match(tokensCss, /--glade-action-bg: var\(--glade-action\);/);
   assert.doesNotMatch(css, /margin-inline: calc\(var\(--glade-page-gutter\) \* -0\.5\);/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*transition-duration: 0\.001ms !important;/);
-  assert.match(css, /\.workbench-page \.home-workbench\s*\{[\s\S]*width: 100%;[\s\S]*max-width: 100%;/);
-  assert.match(css, /\.home-workflow-tabs\s*\{/);
-  assert.match(css, /\.home-output-tabs\s*\{/);
   assert.doesNotMatch(css, /\.home-support-map table\s*\{/);
   assert.doesNotMatch(css, /\.home-next-card\s*\{/);
   assert.doesNotMatch(css, /--glade-instrument-bg/);
@@ -1237,127 +1029,6 @@ test("apex highlighter calls out platform and qualified types", () => {
   assert.match(highlight, /const PLATFORM_TYPES = new Set/);
   assert.match(tokensCss, /--glade-syntax-type: var\(--glade-accent\);/);
   assert.match(css, /\.token\.platform-type\s*\{/);
-  assert.match(apexLanguageModule, /const PLATFORM_TYPES = new Set/);
-  assert.match(apexLanguageModule, /state\.lastText === '\.' && nextChar === '\('/);
-  assert.match(apexLanguageModule, /tags\.standard\(tags\.variableName\)/);
-  assert.match(apexLanguageModule, /style = 'builtin'/);
-  assert.doesNotMatch(apexLanguageModule, /function\(variableName\)/);
-});
-
-test("capability explorer exposes supported APIs and an accessible workflow demo", () => {
-  assert.match(workbench, /^# Website capability explorer/m);
-  assert.match(workbench, /data-coverage-workbench/);
-  assert.match(workbench, /class="coverage-workbench-cards"/);
-  assert.match(workbench, /Database\.insert/);
-  assert.match(workbench, /BusinessHours\.nextStartDate/);
-  assert.match(workbench, /Answers\.findSimilar/);
-  assert.match(workbench, /Deterministic empty list/);
-  assert.match(workbench, /<GladeEditorWorkbench \/>/);
-  assert.match(workbench, /class="[^"]*\bworkbench-page\b[^"]*"/);
-  assert.match(workbench, /class="[^"]*\bhome-workbench\b[^"]*"/);
-  assert.match(workbench, /id="local-apex-workbench"/);
-  assert.match(workbench, /data-scenario-workbench/);
-  assert.match(workbench, /aria-label="Illustrative capability workflow replay"/);
-  assert.match(workbench, /<p class="home-eyebrow">Workflow gallery<\/p>/);
-  assert.match(workbench, /Replay prepared command output, JSON, trace, and results\./);
-  assert.match(workbench, /data-scenario-id="check"/);
-  assert.match(workbench, /data-scenario-id="test"/);
-  assert.match(workbench, /data-scenario-id="exec"/);
-  assert.match(workbench, /data-scenario-id="debug"/);
-  assert.match(workbench, /data-output-tab="output"/);
-  assert.match(workbench, /data-output-tab="json"/);
-  assert.match(workbench, /data-output-tab="trace"/);
-  assert.match(workbench, /data-command-output/);
-  assert.match(workbench, /data-cli-output/);
-  assert.match(workbench, /aria-label="Copy workbench JSON command"/);
-  assert.match(workbench, /Copy JSON command/);
-  assert.doesNotMatch(workbench, /Shortcuts: 1-4 switch jobs · R run · C copy/);
-  assert.match(homeScript, /function highlightCommandOutput/);
-  assert.match(homeScript, /function highlightJsonOutput/);
-  assert.match(homeScript, /function highlightTraceOutput/);
-  assert.match(homeScript, /output\.innerHTML = highlightCommandOutput/);
-  assert.match(css, /\.cli-token\.cli-command\s*\{/);
-  assert.match(css, /\.cli-token\.cli-error\s*\{/);
-  assert.match(css, /\.cli-token\.cli-json-key\s*\{/);
-  assert.match(css, /\.cli-token\.cli-trace-event\s*\{/);
-  assert.doesNotMatch(config, /text: 'Coverage', link: '\/guide\/workbench'/);
-  assert.doesNotMatch(workbench, /^# Local Apex Workbench/m);
-  assert.doesNotMatch(workbench, /Command workbench/);
-  assert.doesNotMatch(workbench, /Support showcase/i);
-  assert.doesNotMatch(workbench, /Local coverage workbench/);
-  assert.doesNotMatch(workbench, /Coverage cards/);
-});
-
-test("workbench page mounts a real CodeMirror editor", () => {
-  assert.match(theme, /defineAsyncComponent/);
-  assert.match(theme, /app\.component\('GladeEditorWorkbench', defineAsyncComponent\(\(\) => import\('\.\/GladeEditorWorkbench\.vue'\)\)\)/);
-  assert.match(codeMirrorWorkbench, /from 'codemirror'/);
-  assert.match(codeMirrorWorkbench, /@codemirror\/autocomplete/);
-  assert.match(codeMirrorWorkbench, /editorSupportCatalog/);
-  assert.match(codeMirrorWorkbench, /apexLanguage/);
-  assert.match(codeMirrorWorkbench, /gladeHighlight/);
-  assert.match(codeMirrorWorkbench, /createApexCompletions/);
-  assert.doesNotMatch(codeMirrorWorkbench, /@codemirror\/lang-java/);
-  assert.doesNotMatch(codeMirrorWorkbench, /StreamLanguage/);
-  assert.doesNotMatch(codeMirrorWorkbench, /const apexLanguage = StreamLanguage\.define/);
-  assert.doesNotMatch(codeMirrorWorkbench, /const APEX_ANNOTATIONS/);
-  assert.match(apexLanguageModule, /APEX_ANNOTATIONS/);
-  assert.match(apexCompletionsModule, /Database\.SaveResult\[\]/);
-  assert.match(apexCompletionsModule, /Schema\.DescribeSObjectResult/);
-  assert.match(apexCompletionsModule, /function inferReceiverType/);
-  assert.match(apexCompletionsModule, /function apexCompletions/);
-  assert.match(apexCompletionsModule, /function maybeOpenReceiverCompletion/);
-  assert.match(codeMirrorWorkbench, /autocompletion\(\{[\s\S]*override: \[apexCompletions\],[\s\S]*activateOnTyping: false/);
-  assert.doesNotMatch(codeMirrorWorkbench, /activateOnTyping: true/);
-  assert.match(codeMirrorWorkbench, /EditorView\.updateListener\.of\(\(update\) => \{/);
-  assert.match(codeMirrorWorkbench, /doc: startDoc/);
-  assert.match(codeMirrorWorkbench, /public static String rebuild\(Id businessHoursId\)/);
-  assert.match(codeMirrorWorkbench, /new Account\(Name = 'Acme', BillingCity = 'Twin Lakes'\)/);
-  assert.match(codeMirrorWorkbench, /Savepoint marker = Database\.setSavepoint\(\)/);
-  assert.match(codeMirrorWorkbench, /Database\.rollback\(marker\)/);
-  assert.match(codeMirrorWorkbench, /JSON\.serialize\(results\[0\]\.getErrors\(\)\)/);
-  assert.match(codeMirrorWorkbench, /BusinessHours\.nextStartDate/);
-  assert.match(codeMirrorWorkbench, /\n    describe\n  \}\n\}`/);
-  assert.doesNotMatch(codeMirrorWorkbench, /\n    describe\.\n  \}\n\}`/);
-  assert.doesNotMatch(codeMirrorWorkbench, /EditorView\.scrollIntoView/);
-  assert.doesNotMatch(codeMirrorWorkbench, /selection:\s*\{\s*anchor:\s*cursor\s*\}/);
-  assert.doesNotMatch(codeMirrorWorkbench, /const cursor = startDoc\.indexOf\('describe\.'\)/);
-  assert.match(apexCompletionsModule, /startCompletion/);
-  assert.match(apexCompletionsModule, /if \(currentView\(\) === view\) startCompletion\(view\)/);
-  assert.doesNotMatch(codeMirrorWorkbench, /window\.setTimeout\(\(\) => \{[\s\S]*startCompletion\(editorView\)/);
-  assert.match(editorSupportTs, /getRecordTypeInfosByDeveloperName[\s\S]*Runs locally/);
-  assert.match(editorSupportTs, /isSuccess[\s\S]*Runs locally/);
-  assert.match(editorSupportTs, /insert[\s\S]*Runs locally/);
-  assert.match(editorSupportTs, /setSavepoint[\s\S]*Runs locally/);
-  assert.match(editorSupportTs, /SObjectField[\s\S]*Runs locally/);
-  assert.match(editorSupportTs, /Schema\.DescribeSObjectResult\.fields/);
-  assert.match(editorSupportTs, /Map<String, Schema\.SObjectField>/);
-  assert.match(editorSupportTs, /getDescribe[\s\S]*Field metadata[\s\S]*Runs locally/);
-  assert.match(editorSupportTs, /"fieldMap": "Map<String, Schema\.SObjectField>"/);
-  assert.match(apexCompletionsModule, /function indexedReceiverType/);
-  assert.match(apexCompletionsModule, /catalog\.demoReceivers\[variableName\]/);
-  assert.match(editorSupportTs, /getDmlRows[\s\S]*Runs locally/);
-  assert.match(editorSupportTs, /findSimilar[\s\S]*Runs locally/);
-  assert.doesNotMatch(codeMirrorWorkbench, /Answers\.findSimilar/);
-  assert.match(codeMirrorWorkbench, /class="glade-cm-support"/);
-  assert.match(codeMirrorWorkbench, /Type a dot after the final describe, Account, Database, BusinessHours, Schema, describe\.fields, results\[0\], or fieldMap\./);
-  assert.match(codeMirrorWorkbench, /<code>describe\.<\/code>/);
-  assert.match(codeMirrorWorkbench, /<code>BusinessHours\.<\/code>/);
-  assert.match(codeMirrorWorkbench, /data-codemirror-workbench/);
-  assert.match(codeMirrorWorkbench, /<span><strong>Boundary labels<\/strong> Runs locally, Runs locally with limits, Requires Salesforce<\/span>/);
-  assert.match(codeMirrorWorkbench, /borderLeftColor:.*glade-focus/);
-  assert.match(codeMirrorWorkbench, /caretColor:.*glade-text/);
-  assert.match(css, /\.glade-cm-workbench\s*\{/);
-  assert.match(css, /\.glade-cm-support\s*\{/);
-  assert.match(css, /\.glade-cm-support code\s*\{/);
-  assert.match(css, /\.glade-cm-editor \.cm-editor\s*\{[\s\S]*min-height: 430px;/);
-  const deps = {
-    ...(packageJson.dependencies || {}),
-    ...(packageJson.devDependencies || {}),
-  };
-  assert.ok(deps.codemirror);
-  assert.ok(deps["@codemirror/autocomplete"]);
-  assert.equal(deps["@codemirror/lang-java"], undefined);
 });
 
 test("docs code blocks and tables fill their content lane cleanly", () => {
@@ -1379,7 +1050,7 @@ test('theme uses bundled fonts, readable type, and task-oriented navigation', ()
   assert.doesNotMatch(config, /fonts\.googleapis|fonts\.gstatic/);
   assert.match(tokensCss, /--vp-font-family-base: 'Inter Variable'/);
   assert.match(tokensCss, /--vp-font-family-mono: 'IBM Plex Mono'/);
-  for (const destination of ['Docs','Workflows','CLI reference','Support Map','Help','Contributors']) assert.ok(config.includes(`text: '${destination}'`));
+  for (const destination of ['Guides','Reference','What works','Get started','Help','Contributors']) assert.ok(config.includes(`text: '${destination}'`));
   assert.match(config, /lastUpdated: false/);
   assert.match(config, /logo-mark-topo.svg/);
   assert.match(theme, /frontmatter.value.gladeHomepage/);
@@ -1431,16 +1102,14 @@ test("docs shell uses a dedicated docs header and stronger navigation states", (
   assert.match(docsEnhancer, /setAttribute\('data-glade-active', 'true'\)/);
   assert.match(docsEnhancer, /setAttribute\('aria-current', 'page'\)/);
   assert.match(docsEnhancer, /gladeHighlightAllCodeBlocks/);
-  assert.match(docsEnhancer, /gladeInitHomeDemos/);
   assert.match(docsEnhancer, /dispatchEvent\(new CustomEvent\('glade:content-updated'\)\)/);
   assert.match(cliReference, /onMounted\(setupCommandFilter\)/);
   assert.match(cliReference, /onMounted\(setupCommandLookup\)/);
   assert.doesNotMatch(docsEnhancer, /setupCommandFilter|setupCommandLookup/);
   assert.match(commandSearch, /data-command-filter/);
   assert.match(commandSearch, /card\.hidden = query\.length > 0/);
-  assert.match(css, /\.VPSidebarItem\.is-active > \.item > \.link\s*\{[\s\S]*background: var\(--glade-active\);/);
+  assert.match(docsCss, /\.VPSidebarItem\.is-active > \.item > \.link\s*\{[^}]*background: var\(--glade-active\);/);
   assert.match(css, /\.VPSidebarItem\.is-active > \.item > \.link \.text\s*\{[\s\S]*color: var\(--glade-strong\) !important;/);
-  assert.match(css, /\.home-run-button:hover\s*\{[\s\S]*color: var\(--glade-action-text\);/);
   assert.match(css, /\.VPDocAsideOutline\.has-outline:has\(\.VPDocOutlineItem\.root > li:only-child\)\s*\{[\s\S]*display: none;/);
   assert.match(css, /\.docs-intro\s*\{[\s\S]*border: 1px solid var\(--glade-border\);/);
   assert.match(css, /\.docs-command-card\[hidden\]\s*\{[\s\S]*display: none;/);
@@ -1448,101 +1117,39 @@ test("docs shell uses a dedicated docs header and stronger navigation states", (
   assert.match(css, /\.docs-command-filter input:focus-visible\s*\{[\s\S]*outline: 2px solid var\(--glade-focus-ring\);/);
 });
 
-test("guide landing, quickstart, and support map explain the current product", () => {
-  assert.match(overview, /^# What is Glade\?/m);
-  assert.match(overview, /class="docs-intro"/);
-  assert.match(overview, /class="docs-route-grid"/);
-  assert.match(overview, /href="\/guide\/quickstart"[\s\S]*<strong>Quickstart<\/strong>/);
-  assert.match(overview, /href="\/guide\/workflows"[\s\S]*<strong>Choose a workflow<\/strong>/);
-  assert.match(overview, /href="\/guide\/support-map"[\s\S]*<strong>Check exact support<\/strong>/);
-  assert.match(overview, /## First local loop/);
-  assert.match(overview, /glade doctor --project \./);
-  assert.match(overview, /Glade models the local paths it can prove/);
-  assert.match(overview, /review a large Apex project, find cleanup work, or compare it before and after a refactor/);
-  assert.match(overview, /previews LWC and Visualforce/);
-  assert.match(overview, /want a Visualforce preview for local/);
-  assert.match(overview, /want an LWC preview through/);
-  assert.match(overview, /Use Salesforce when/);
-  assert.match(overview, /## Capability claims/);
-  assert.doesNotMatch(overview, /## Support claims/);
-  assert.doesNotMatch(overview, /full Visualforce rendering or PDF generation/);
-	assert.match(quickstart, /^# Quickstart$/m);
-	assert.match(quickstart, /class="docs-intro"/);
-	assert.match(quickstart, /<a href="\/">demo’s Case test<\/a> or your own Apex tests locally without an org login/);
-	assert.match(quickstart, /If the shell cannot\s+find Glade/);
-	assert.match(quickstart, /A clean check exits `0`/);
-	assert.match(quickstart, /glade check --project \./);
-	assert.match(quickstart, /glade test --project \. --class <YourTestClass>/);
-	assert.doesNotMatch(quickstart, /--filter/);
-	assert.match(quickstart, /## What the local result proves/);
-	assert.match(quickstart, /## Clean up or continue/);
-	assert.match(quickstart, /retain Salesforce deployment and tests for\s+final validation/);
-  assert.match(supportMap, /^# What Glade runs locally/m);
-  assert.match(supportMap, /class="docs-support-legend"/);
-  assert.match(supportMap, /class="docs-support-legend-card docs-support-legend-card-supported"/);
-  const legendStart = supportMap.indexOf('<div class="docs-support-legend"');
-  const legendEnd = supportMap.indexOf("</div>", supportMap.indexOf("</div>", supportMap.indexOf("</div>", supportMap.indexOf("</div>", legendStart) + 1) + 1) + 1);
-  assert.ok(legendStart > -1);
-  assert.ok(legendEnd > legendStart);
-  const legendBlock = supportMap.slice(legendStart, legendEnd);
-  assert.doesNotMatch(legendBlock, /<p>/);
-  assert.match(supportMap, /class="docs-status-chip docs-status-supported">Runs locally/);
-  assert.match(supportMap, /Before you adopt Glade/);
-  assert.match(supportMap, /Salesforce validation gate/);
-  assert.doesNotMatch(supportMap, /Salesforce release gate/);
-  assert.match(supportMap, /UnsupportedFeature/);
-  assert.match(supportMap, /## Runs locally/);
-  assert.match(supportMap, /## Runs locally with limits/);
-  assert.match(supportMap, /Visualforce controller and page rendering[\s\S]*Preview feature/);
-  assert.match(supportMap, /Local LWC workbench and routes[\s\S]*Preview feature/);
-  assert.match(supportMap, /Local LWC data and services[\s\S]*Preview feature with local-data limits/);
-  assert.match(supportMap, /Visualforce Lightning Out for LWCs[\s\S]*Preview feature with limits/);
-  assert.match(supportMap, /Local LWC shell/);
-  assert.match(supportMap, /docs\/LWC_SUPPORT\.md/);
-  assert.match(supportMap, /Project configuration and package contracts/);
-  assert.match(supportMap, /namespace remaps/);
-  assert.match(supportMap, /captured package artifacts/);
-  assert.match(supportMap, /package shims/);
-  assert.doesNotMatch(supportMap, /folded into this page/);
-  assert.match(supportMap, /## Requires Salesforce/);
-  assert.match(supportMap, /source report for detailed behavior notes and regression-test links/);
-  for (const family of [
-    "String, Decimal, Boolean, Math | Runs locally with limits | Decimal division gap.",
-    "ApexPages and PageReference | Runs locally with limits | Controller rows run; hosted rendering gaps.",
-    "UserInfo, URL, Label, and TrailblazerIdentity | Runs locally | Broad local capability.",
-    "Type, FeatureManagement, and Exception | Runs locally with limits | Hosted package gap.",
-    "Local test harness and request context | Runs locally with limits | Hosted and malformed-input gaps.",
-    "Hosted-service and platform boundary rows | Requires Salesforce | Stable diagnostics."
-  ]) assert.ok(supportMap.includes(`| ${family} |`));
-  assert.match(supportMap, /<GladeSupportExplorer \/>/);
-  assert.match(supportMap, /## Capability claims/);
-  assert.match(supportMap, /an unlisted API can still run locally/);
-  assert.match(supportMap, /\| Family \| Status \|/);
-  assert.doesNotMatch(supportMap, /\| (?:Capability features|Standard-library rows) marked/);
-  assert.match(supportMap, /Approval list\s+processing/);
+test("guide landing, installation, and What works explain the current product", () => {
+  assert.match(whatWorks, /^# What works/m);
+  assert.deepEqual([...whatWorks.matchAll(/^## (.+?) \{/gm)].map((match) => match[1]), ["Runs in Glade", "Runs with limits", "Needs an org", "Versions"]);
+  assert.match(whatWorks, /It is not a full copy of Salesforce\. Run your final tests in an org before you release\./);
+  assert.match(whatWorks, /No match\? That does not mean it fails\./);
+  assert.doesNotMatch(whatWorks, /unsupported[^\n]*(?:DataWeave|Slack)|(?:DataWeave|Slack)[^\n]*unsupported/i);
+  assert.match(referenceApexSupport, /## Limits by area/);
+  assert.match(referenceApexSupport, /Visualforce controller and page rendering[\s\S]*Preview feature/);
+  assert.match(referenceApexSupport, /Local LWC workbench and routes[\s\S]*Preview feature/);
+  assert.match(referenceApexSupport, /Local LWC data and services[\s\S]*Preview feature with local-data limits/);
+  assert.match(referenceApexSupport, /Visualforce Lightning Out for LWCs[\s\S]*Preview feature with limits/);
+  assert.match(referenceApexSupport, /docs\/LWC_SUPPORT\.md/);
+  assert.match(referenceApexSupport, /### Requires Salesforce/);
+  assert.doesNotMatch(referenceApexSupport, /Approval\.process is not supported/);
   assert.match(configuration, /namespaceRemaps: \[\]/);
   assert.match(configuration, /Namespace remaps/);
   assert.match(configuration, /BasePkg:stagepkg/);
-  assert.doesNotMatch(supportMap, /Approval\.process is not supported/);
   assert.match(installation, /## Install and verify/);
   assert.match(installation, /class="docs-route-grid docs-install-grid"/);
   assert.match(installation, /installs the `glade` binary,[\s\S]*to\s+`~\/\.local\/bin`/);
   assert.doesNotMatch(installation, /private repository release|GLADE_GITHUB_TOKEN/);
   assert.match(installation, /href="\/guide\/security-trust#release-proof"/);
+  assert.match(installation, /^## Build from source \{#build-from-source\}$/m);
   assert.match(css, /\.docs-install-card\s*\{[\s\S]*padding: 16px;[\s\S]*border-radius: 12px;[\s\S]*min-height: 112px;/);
-  assert.match(css, /\.docs-support-legend\s*\{[\s\S]*position: static;[\s\S]*display: flex;[\s\S]*flex-wrap: wrap;[\s\S]*gap: 4px;[\s\S]*padding: 4px 6px;/);
-  assert.doesNotMatch(css, /\.docs-support-legend\s*\{[\s\S]*position: sticky;/);
-  assert.match(css, /\.docs-support-legend-card\s*\{[\s\S]*display: inline-flex;[\s\S]*align-items: center;[\s\S]*padding: 0;/);
-	assert.match(quickstart, /glade test --project \. --class <YourTestClass>/);
   assert.match(cliReference, /id="cli-command-filter"/);
   assert.match(cliReference, /class="docs-command-card"/);
   assert.match(cliReference, /--class RefinementServiceTest --method createsAndLabelsFileRow/);
   assert.doesNotMatch(cliReference, /--filter/);
-  assert.match(playground, /Use built-in examples when you want a safe scratch workspace/);
-  assert.match(playground, /\| Group \| Example \| Command \|/);
+  assert.match(playground, /An example opens in the scratch workspace, never in your project/);
+  assert.match(playground, /\| Example id \| Shows \|/);
   assert.doesNotMatch(config, /compatibility-dashboard/);
-  assert.doesNotMatch(supportMap, /Maintainer Proof Reports/);
-  assert.match(localApiServer, /^# Run local Salesforce API routes/m);
+  assert.doesNotMatch(whatWorks, /Maintainer Proof Reports/);
+  assert.match(localApiServer, /^# Local API server$/m);
   assert.match(localApiServer, /record counts/);
   assert.match(localApiServer, /Tooling source metadata/);
   assert.match(localApiServer, /Tooling schema metadata/);
@@ -1555,9 +1162,6 @@ test("guide landing, quickstart, and support map explain the current product", (
   assert.match(localApiServer, /Metadata job status/);
   assert.match(localApiServer, /Bulk API v2 simple scalar query job create\/status\/whole-result CSV/);
   assert.match(localApiServer, /limits\/recordCount\?sObjects=Account/);
-  assert.match(supportMap, /Composite Batch, Tree, and Graph local requests/);
-  assert.match(supportMap, /Composite Graph local requests/);
-  assert.doesNotMatch(supportMap, /Composite Graph execution, Streaming\/PubSub/);
   assert.match(repoCompatibility, /Composite Graph local requests/);
   assert.doesNotMatch(repoCompatibility, /Composite Graph execution, broader Bulk API locator paging/);
   assert.match(repoCompatibilityDashboard, /Composite Graph local requests/);
@@ -1565,40 +1169,34 @@ test("guide landing, quickstart, and support map explain the current product", (
   assert.doesNotMatch(repoCompatibilityDashboard, /Composite Graph execution, and broader hosted REST namespaces/);
 });
 
-test("AI-assisted Apex guide gives agents a Glade validation contract", () => {
-  assert.match(aiAssistedApex, /^# AI-assisted Apex with Glade/m);
-  assert.match(aiAssistedApex, /Paste the long prompt into a global skill,\s+repository instruction file, or\s+agent memory/);
-  assert.match(aiAssistedApex, /Use this prompt for any Apex feature, bug fix, or refactor/);
-  assert.match(aiAssistedApex, /For a behavior change, write the smallest failing Apex test first/);
-  assert.match(aiAssistedApex, /For a behavior-preserving refactor, establish a passing baseline first/);
+test("AI agents guide gives agents a Glade validation contract", () => {
+  assert.match(aiAssistedApex, /^# Use with AI agents/m);
+  assert.match(aiAssistedApex, /AGENTS\.md/);
+  assert.match(aiAssistedApex, /For a behavior change or bug, it must fail/);
+  assert.match(aiAssistedApex, /For a refactor, it must pass first/);
   assert.match(aiAssistedApex, /mkdir -p reports/);
-  assert.match(aiAssistedApex, /glade doctor/);
-  assert.match(aiAssistedApex, /glade config validate --project \./);
-  assert.match(aiAssistedApex, /glade check --project \. --format json --output reports\/glade-check\.json --no-progress/);
-  assert.match(aiAssistedApex, /glade test --project \. --class <TestClass> --method <TestMethod> --json --no-progress/);
-  assert.match(aiAssistedApex, /glade test changed --project \. --since <base-ref> --json --no-progress/);
-  assert.match(aiAssistedApex, /Quote the exact command and result/);
-  assert.match(aiAssistedApex, /Salesforce remains the validation gate/);
-  assert.match(aiAssistedApex, /Use Glade from the Salesforce DX project root/);
+  // Both fail without glade.yml, where check and test work.
+  assert.match(aiAssistedApex, /glade check --no-progress\./);
+  assert.doesNotMatch(aiAssistedApex, /glade doctor|glade config validate/);
+  assert.match(aiAssistedApex, /glade check --json --no-progress > reports\/glade-check\.json/);
+  assert.match(aiAssistedApex, /glade test --class \[TestClass\] --method \[testMethod\] --json --no-progress/);
+  assert.match(aiAssistedApex, /glade test changed --since \[base-ref\] --json --no-progress/);
+  assert.match(aiAssistedApex, /Salesforce is the final check/);
   assert.doesNotMatch(aiAssistedApex, /deploy-first|scratch org first|project-specific exception/i);
-  assert.match(testerFieldGuide, /\[AI-assisted Apex with Glade\]\(\/guide\/ai-assisted-apex\)/);
 });
 
-test("preview labels stay in the workflows and support reference", () => {
-  assert.match(workflowLwcPreview, /preview routes/i);
-  assert.match(workflowLwcPreview, /glade dev lwc --project \. --open/);
-  assert.match(moduleLwcPreview, /The LWC shell is a local preview surface/);
-  assert.match(workflowVisualforcePreview, /\/apex\/<PageName>/);
-  assert.match(workflowVisualforcePreview, /glade dev vf --project \./);
-  assert.match(moduleVisualforcePreview, /The Visualforce server is a local preview surface/);
-  assert.match(localTesting, /\[Preview LWC locally\]\(\/guide\/workflows\/lwc-preview\)/);
-  assert.match(localTesting, /\[Preview Visualforce locally\]\(\/guide\/workflows\/visualforce-preview\)/);
+test("preview limits stay on the preview pages and support reference", () => {
+  assert.match(workflowLwcPreview, /This is a preview, not Lightning Experience/);
+  assert.match(workflowLwcPreview, /glade dev lwc --open/);
+  assert.match(workflowVisualforcePreview, /can differ from Salesforce/);
+  assert.match(workflowVisualforcePreview, /glade dev vf/);
+  assert.match(moduleLwcPreview, /Not hosted Lightning Experience/);
   assert.match(lwcLocalShell, /"baseComponents"/);
-  assert.match(supportMap, /`lightning\/refresh`/);
-  assert.match(supportMap, /packaged SLDS 2 and classic SLDS assets/);
+  assert.match(referenceApexSupport, /`lightning\/refresh`/);
+  assert.match(referenceApexSupport, /packaged SLDS 2 and classic SLDS assets/);
   assert.doesNotMatch(index, /Visualforce and LWC local shells remain preview features\./);
   assert.match(repoReadme, /LWC\/Visualforce previews/);
-  assert.match(repoReadme, /https:\/\/glade\.sh\/guide\/workflows/);
+  assert.match(repoReadme, /https:\/\/glade\.sh\/guide\/\)/);
   assert.match(repoCompatibility, /Visualforce dev rendering \| preview feature/i);
   assert.match(repoLwcSupport, /Direct component shell \| Preview feature/i);
   assert.match(repoLwcSupport, /Visualforce Lightning Out \| Preview feature/i);
@@ -1610,11 +1208,7 @@ test("LWC local shell docs describe Workbench Console workflow", () => {
   assert.match(lwcLocalShell, /Page Workbench/);
   assert.match(lwcLocalShell, /edits preview properties and page context/);
   assert.match(lwcLocalShell, /debug dock[\s\S]*Console[\s\S]*Apex[\s\S]*LDS Cache[\s\S]*Network[\s\S]*Events[\s\S]*Issues/);
-  assert.match(lwcLocalShell, /desktop,[\s\S]*tablet,[\s\S]*phone form factors/);
-  assert.match(workflowLwcPreview, /Workbench Console/);
-  assert.match(workflowLwcPreview, /Component Lab/);
-  assert.match(workflowLwcPreview, /Page Workbench/);
-  assert.match(workflowLwcPreview, /debug dock[\s\S]*LDS Cache[\s\S]*Network[\s\S]*Issues/);
+  assert.match(lwcLocalShell, /desktop,[\s\S]*tablet[\s\S]*phone sizes/);
   assert.match(repoLwcSupport, /local shell UI is the Workbench Console/);
   assert.match(repoLwcSupport, /Component Lab/);
   assert.match(repoLwcSupport, /Page Workbench/);
@@ -1622,12 +1216,13 @@ test("LWC local shell docs describe Workbench Console workflow", () => {
 });
 
 test("enterprise workflow docs expose current report commands", () => {
-  assert.match(enterpriseWorkflows, /^# Enterprise workflows/m);
+  assert.match(enterpriseWorkflows, /^# Project reports/m);
   assert.match(enterpriseWorkflows, /glade inspect graph --project \. --json/);
   assert.match(enterpriseWorkflows, /glade report assess --project \. --format html/);
   assert.match(enterpriseWorkflows, /glade report cruft --project \. --format html/);
   assert.match(enterpriseWorkflows, /glade report refactor-proof --project \. --since origin\/main/);
   assert.match(enterpriseWorkflows, /--fail-on-api-break/);
+  assert.match(enterpriseWorkflows, /none of them runs your tests/);
   assert.match(enterpriseWorkflows, /Compatibility and support-map generation remain plugin-owned/);
 });
 
@@ -1653,121 +1248,75 @@ test("detailed CLI examples remain in reference and workflow pages", () => {
   assert.match(cliReference, /glade debug replay --log apex\.log --project \. --json/);
   assert.match(cliReference, /Seed, import, query, describe, inspect, reset, and export persistent local org state/);
   assert.match(cliReference, /Seed, import, query, describe, inspect, reset, and export local org storage fixtures/);
-  assert.match(moduleDebugProfile, /glade exec --project \. --trace reports\/trace\.json/);
-  assert.match(moduleDebugProfile, /glade profile analyze reports\/trace\.json --format pprof/);
   assert.match(workflowDebugApex, /glade exec --project \. --trace reports\/trace\.json/);
   assert.match(workflowDebugApex, /glade profile analyze reports\/trace\.json --format pprof/);
   assert.doesNotMatch(moduleDebugProfile + workflowDebugApex, /glade profile analyze --log/);
   assert.match(storageSchema, /`glade db import sf`/);
   assert.match(storageSchema, /`glade db query`/);
   assert.match(storageSchema, /`glade db describe`/);
-  assert.match(lspReference, /glade inspect definition --project \. --symbol RefinementService/);
+  assert.match(lspReference, /glade inspect definition --project \. --symbol CaseService\.createCase/);
   assert.match(lspReference, /glade inspect references --project \. --symbol Account\.Name --include-declaration/);
-  assert.match(lspReference, /glade refactor rename --project \. --symbol RefinementService --to FileRefinementService --dry-run/);
+  assert.match(lspReference, /glade refactor rename --project \. --symbol CaseService --to TicketService --dry-run/);
   assert.match(cliReference, /\[Use Glade as an sf target\]\(\/guide\/glade-orgs\)/);
   assert.match(gladeOrgs, /glade org create refinement-local\n```/);
   assert(gladeOrgs.indexOf("glade org create refinement-local") < gladeOrgs.indexOf("--db .glade/orgs/refinement-local.sqlite"));
   assert.doesNotMatch(index, /glade org create refinement-local/);
-  assert.match(gladeOrgs, /sf data import tree -p \.\/data\/fileRowsImport\.json -o refinement-local/);
-  assert.match(gladeOrgs, /It is not a real scratch\s+org/);
+  assert.match(gladeOrgs, /sf data import tree --plan import\/rows-plan\.json/);
+  assert.match(gladeOrgs, /It is not a scratch\s+org/);
   assert.match(gladeOrgs, /Bulk API v1 CSV insert and upsert baseline/);
 });
 
 test("ci docs create reports directory before report outputs", () => {
-  for (const page of [automation, localTesting, affectedTests, workflowCi]) {
-    const mkdirIndex = page.indexOf("mkdir -p reports");
-    const junitIndex = page.indexOf("glade test --project . --junit reports/glade-junit.xml");
-    assert.notEqual(mkdirIndex, -1);
-    assert.notEqual(junitIndex, -1);
-    assert.ok(mkdirIndex < junitIndex);
-  }
-
   const mkdirIndex = workflowCi.indexOf("mkdir -p reports");
-  const sarifIndex = workflowCi.indexOf("glade check --project . --format sarif --output reports/glade-check.sarif");
-  assert.notEqual(sarifIndex, -1);
-  assert.ok(mkdirIndex < sarifIndex);
+  assert.notEqual(mkdirIndex, -1);
+  for (const output of ["glade test --junit reports/glade.xml", "glade check --format sarif --output reports/glade-check.sarif"]) {
+    assert.ok(workflowCi.indexOf(output) > mkdirIndex, output);
+  }
 });
 
 test("route and content checks enforce the public documentation contract", () => {
   assert.match(siteReadme, /npm run smoke:postdeploy/);
   assert.doesNotMatch(siteReadme, /https:\/\/glade\.sh\/docs\/guide\//);
-  assert.match(testerFieldGuide, /^# Pilot Glade on a real project/m);
-  assert.match(testerFieldGuide, /Compare one representative local workflow with Salesforce/);
-  assert.match(testerFieldGuide, /^## 2\. Establish project context/m);
-  assert.match(testerFieldGuide, /glade editor install vscode --force/);
-  assert.match(testerFieldGuide, /\/guide\/ci-artifacts#advisory-pilot/);
-  assert.match(testerFieldGuide, /glade report refactor-proof --project \. --since origin\/main/);
-  assert.match(testerFieldGuide, /glade dev vf --project \. --addr 127\.0\.0\.1:8080/);
-  assert.match(testerFieldGuide, /glade dev lwc --project \. --open/);
-  assert.match(testerFieldGuide, /Glade Home/);
-  assert.match(testerFieldGuide, /Apex & SOQL scratch buffer/);
+  assert.match(testerFieldGuide, /^# Try it with your team/m);
+  assert.match(testerFieldGuide, /Compare Glade with your org on a real project/);
+  assert.match(testerFieldGuide, /\/guide\/workflows\/ci#advisory-pilot/);
+  assert.match(testerFieldGuide, /glade report refactor-proof --since origin\/main/);
   assert.match(testerFieldGuide, /Exact hosted Visualforce/);
-  assert.match(testerFieldGuide, /Useful pilot feedback includes:/);
-  assert.match(testerFieldGuide, /default public plugin registry/);
-  assert.match(ciArtifacts, /fetch-depth: 0/);
   assert.match(installation, /^## Install and verify/m);
   assert.match(installation, /glade version/);
   assert.match(installation, /Stable download release/);
   assert.match(installation, /glade update --dry-run/);
-  assert.match(installation, /glade update/);
   assert.match(installation, /href="\/guide\/editor"/);
   assert.match(installation, /href="\/guide\/workflows\/ci"/);
-  assert.match(installation, /href="\/guide\/build-from-source"/);
-  assert.match(installation, /\[Quickstart\]\(\/guide\/quickstart\)/);
-  assert.match(editor, /^## VS Code extension/m);
-  assert.match(editor, /`Glade: Open Home` command/);
+  assert.match(installation, /\[Get started\]\(\/get-started\)/);
+  assert.match(editor, /^## Install and check \{#install\}$/m);
+  assert.match(editor, /`Glade: Open Home`/);
   assert.match(editor, /Data Browser/);
   assert.match(editor, /Apex & SOQL/);
-  assert.match(editor, /Cursor and Windsurf/);
-  assert.match(editor, /Start Here row \*\*Run changed tests\*\*/);
-  assert.match(editor, /^## Plugin actions and findings/m);
-  assert.match(editor, /glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME/);
-  assert.match(editor, /glade test changed --project PROJECT_ROOT --since origin\/main --json/);
-  assert.match(editor, /glade test --project PROJECT_ROOT --daemon --watch/);
-  assert.match(editor, /glade exec --project PROJECT_ROOT --db ACTIVE_DB --log-out reports\/exec\.log "insert new Account\(Name='Refine 02', AccountNumber='F-101'\);"/);
-  assert.match(editor, /glade dap --project PROJECT_ROOT --db ACTIVE_DB/);
-  assert.doesNotMatch(editor, new RegExp("<" + "root>|<" + "Class>|<" + "Method>|<" + "active-db>"));
-  assert.match(editor, /Glade Activity Bar/);
+  assert.match(editor, /Cursor or Windsurf/);
+  assert.match(editor, /glade test --project <root> --json --class <name> --method <name>/);
+  assert.match(editor, /glade test changed --project <root> --since origin\/main --json/);
+  assert.match(editor, /glade test --project <root> --daemon --watch/);
+  assert.match(editor, /glade dap --project <root> --db <database>/);
+  assert.match(editor, /Glade icon in the Activity Bar/);
   assert.doesNotMatch(editor, /Click \*\*Run local check\*\*/);
   assert.match(repoEditorDocs, /"className": "\$\{input:testClass\}"/);
   assert.match(repoEditorDocs, /"methodName": "\$\{input:testMethod\}"/);
   assert.doesNotMatch(repoEditorDocs, /debug all tests|debug one test class/i);
-  assert.match(ciArtifacts, /mkdir -p reports/);
-  assert.match(plugins, /Most Glade work does not require plugins\./);
-  assert.match(plugins, /Use plugins when you need a first-party extension that stays outside the base runtime\./);
+  assert.match(plugins, /You do not need a plugin/);
   assert.match(plugins, /@glade\/orgpackage/);
-  assert.match(plugins, /glade package capture \.\.\.[\s\S]*dispatches to\s+`glade orgpackage capture \.\.\.`/);
-  for (const pluginRoute of [
-    "/guide/plugins/first-party",
-    "/guide/plugins/install-manage",
-    "/guide/plugins/lock-ci"
-  ]) {
-    assert.match(plugins, new RegExp(`href="${pluginRoute}"`));
-    assert.match(config, new RegExp(`link: '${pluginRoute}'`));
-  }
+  assert.match(plugins, /glade package capture --target-org <alias>/);
   for (const pluginRoute of [
     "/guide/plugins/build",
     "/guide/plugins/manifest",
     "/guide/plugins/marketplace",
     "/guide/plugins/publish"
   ]) {
-    assert.doesNotMatch(plugins, new RegExp(`href="${pluginRoute}"`));
+    assert.doesNotMatch(plugins, new RegExp(pluginRoute));
     assert.doesNotMatch(config, new RegExp(`link: '${pluginRoute}'`));
   }
-  assert.match(plugins, /Maintainer support tools/);
-  assert.doesNotMatch(plugins, /glade plugins link --exec \.\/glade-plugin-quality/);
-  assert.match(firstPartyPlugins, /default public registry[\s\S]*https:\/\/plugins\.glade\.sh\/index\.json/);
-  assert.match(firstPartyPlugins, /Maintainer support tools/);
-  assert.doesNotMatch(firstPartyPlugins, /glade plugins install @glade\/compat/);
-  assert.match(firstPartyPlugins, /@glade\/orgpackage/);
-  assert.match(firstPartyPlugins, /glade package capture --target-org packaging/);
-  assert.match(pluginInstallManage, /Direct archives and local links remain available for offline, private,\s+and development use/);
-  assert.doesNotMatch(pluginInstallManage, /glade plugins install @glade\/compat/);
-  assert.match(pluginInstallManage, /glade plugins install @glade\/orgpackage/);
-  assert.match(pluginLockCi, /^# Plugin lock files and CI/m);
-  assert.match(pluginLockCi, /default public registry serves the three first-party packages/);
-  assert.doesNotMatch(pluginLockCi, /glade plugins install @glade\/compat/);
-  assert.match(pluginLockCi, /glade plugins install @glade\/orgpackage/);
+  assert.doesNotMatch(plugins, /glade plugins install @glade\/compat/);
+  assert.doesNotMatch(workflowCi, /glade plugins install @glade\/compat/);
   assert.match(maintainerIndex, /Glade stays the product front door/);
   assert.match(extendRuntime, /Write the failing fixture or product test first/);
   assert.match(extendRuntime, /go test \.\/internal\/vm \.\/internal\/apextest/);
@@ -1823,4 +1372,23 @@ test("hero contrast floor token stays pinned to the colour the browser contrast 
   const match = tokensCss.match(/--glade-hero-floor:\s*(#[0-9a-fA-F]{6});/);
   assert.ok(match, "tokens.css must define --glade-hero-floor");
   assert.equal(match[1].toLowerCase(), "#232e51", "update the contrast review before changing the hero floor");
+});
+
+test("every page states its own description and the menu is the same everywhere", async () => {
+  const root = new URL("../docs-src/", import.meta.url);
+  for (const file of await readdir(root, { recursive: true })) {
+    if (!file.endsWith(".md") || file.startsWith("public/") || file === "index.md") continue;
+    assert.match(await readFile(new URL(file, root), "utf8"), /^---\n(?:(?!---)[^\n]*\n)*?description: \S/, `${file} has no description`);
+  }
+  // A canonicalTask names the page a task lives on. It must not point at a redirect or a missing page.
+  const { routes } = JSON.parse(await readFile(new URL("../routes.json", import.meta.url), "utf8"));
+  const live = new Set(routes.filter((entry) => entry.classification !== "redirect").map((entry) => entry.route));
+  for (const file of await readdir(root, { recursive: true })) {
+    if (!file.endsWith(".md") || file.startsWith("public/")) continue;
+    const task = (await readFile(new URL(file, root), "utf8")).match(/^---\n(?:(?!---)[^\n]*\n)*?canonicalTask: *(\S+)/);
+    if (task) assert.ok(live.has(task[1].split("#")[0]), `${file}: canonicalTask ${task[1]} is not a live address`);
+  }
+  const order = ["Get started", "Guides", "What works", "Reference", "Help", "GitHub"];
+  const nav = config.match(/\n    nav: \[([\s\S]*?)\n    \],/)[1];
+  assert.deepEqual([...nav.matchAll(/text: '([^']+)'/g)].map((entry) => entry[1]), order);
 });

@@ -1,5 +1,5 @@
 ---
-title: Glade — Local Apex Runtime for Salesforce Developers
+title: "Glade: run Apex, LWC and Visualforce without an org"
 titleTemplate: false
 layout: false
 isHome: true

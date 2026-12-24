@@ -3,7 +3,7 @@
 **Historical report.** This v0.2.11/v0.2.12 snapshot is not qualification
 evidence for any later release. Every row applies only to those versions. For
 what runs locally today, see the [compatibility policy](COMPATIBILITY.md) and
-the [support map](https://glade.sh/guide/support-map).
+the [What works page](https://glade.sh/what-works).
 
 This published v0.2.11 surface snapshot records how the exact Glade candidate
 behaves against two authoritative repositories. Public artifacts identify them only as
@@ -67,11 +67,10 @@ remote attempt roots were removed, with cleanup receipts reporting no residue.
 
 ## How to use this result
 
-Use [the assurance explorer](https://glade.sh/private-corpus-assurance.html)
-to filter by namespace, repository, disposition, evidence, exclusion, or text.
-Each row states whether it has compile, local-contract, runtime, or non-parity
-evidence. Keep Salesforce in the release gate for hosted-deferred and explicit
-non-parity behavior.
+The website no longer publishes an explorer for these rows. They remain in
+this repository's history. Each row states whether it has compile,
+local-contract, runtime, or non-parity evidence. Keep Salesforce in the release
+gate for hosted-deferred and explicit non-parity behavior.
 
 The current explorer uses the shared site styling and carries a redacted
 projection of the sealed assurance JSON. Org-defined names in usage keys, such

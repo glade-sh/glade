@@ -1,35 +1,30 @@
 ---
+description: Which LWC modules, base components, API versions and hosts work in the local preview.
 pageType: reference
 canonicalTask: /guide/workflows/lwc-preview
 ---
 
-# LWC support matrix
+# LWC support
 
-Compare local host and service behavior below. Tables are included directly
-from the maintained repository LWC support source during the site build.
+Which Lightning Web Component features work in the
+[preview](/guide/workflows/lwc-preview), and where they stop.
 
-Use this page when checking whether a Lightning Web Component can run in the local shell.
-The detailed guide and checked support rows carry the route and module detail.
-
-LWC API versions answer three separate questions:
+## API versions {#api-versions}
 
 | Question | Answer |
 | --- | --- |
-| Which versions are supported? | 50.0 through 68.0. Bundles below 58.0 are compiled with 58.0 semantics. |
-| Which explicit bundle `apiVersion` values are accepted? | Whole versions from 49.0 through 68.0. 49.0 is accepted but sits outside the supported window. |
-| What does an unversioned bundle use? | The compiler default, 68.0. |
+| Which versions are supported? | 50.0 through 68.0. Bundles at 50.0 to 57.0 are compiled with 58.0 rules. A supported version does not mean a full copy of Salesforce. |
+| Which explicit bundle `apiVersion` values are accepted? | Whole versions from 49.0 through 68.0. 49.0 to 57.0 compile as 58.0. Accepted is not the same as supported. |
+| What does an unversioned bundle use? | The compiler default, 68.0, whatever the project's API version. |
 
-Module availability follows the bundle's effective version, so an unversioned
-bundle sees the 68.0 module set. To use the modules of an earlier version, set
-`apiVersion` in the bundle metadata.
+Module availability follows the version the bundle compiles as, so an
+unversioned bundle sees the 68.0 module set. To stay inside the supported
+window, set `apiVersion` in the bundle metadata between 50.0 and 68.0. Bundle,
+source and HTTP endpoint versions are independent: keep the version you intend
+for Salesforce, and do not raise it only to make a preview compile.
 
 The bundled LWC toolchain pins `@lwc/compiler` 9.4.3. That compiler's default
 is separate from each component's explicit metadata version.
-
-## Start here
-
-Start with the local LWC shell guide for how to launch and navigate previews.
-Then use the support rows when you need module-level facts.
 
 Glade models useful local LWC development paths.
 It does not promise exact Lightning Experience chrome, hosted Flow Builder behavior, or every `lightning-*` edge.
@@ -52,11 +47,6 @@ A prepared target or download release label does not establish either result.
 
 ## Detailed source
 
-- [Local LWC shell](/guide/lwc-local-shell)
+- [LWC preview options](/guide/lwc-local-shell)
+- [Preview LWC](/guide/workflows/lwc-preview)
 - [LWC support rows](https://github.com/glade-sh/glade/blob/main/docs/LWC_SUPPORT.md)
-
-## Related workflows
-
-- [LWC preview module](/guide/modules#lwc-preview)
-- [LWC preview workflow](/guide/workflows/lwc-preview)
-- [Visualforce preview module](/guide/modules#visualforce-preview)

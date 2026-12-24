@@ -53,44 +53,44 @@ async function expectRoute(page: Page, route: string, indexable: boolean, title?
 }
 
 test('route metadata follows client-side navigation without duplicates', async ({ page }) => {
-  await page.goto('/guide/plugins/install-manage')
-  const install = await expectRoute(page, '/guide/plugins/install-manage', true)
+  await page.goto('/guide/plugins')
+  const install = await expectRoute(page, '/guide/plugins', true)
 
-  await page.locator('.VPNavBarMenu a[href="/guide/support-map"]').click()
-  const support = await expectRoute(page, '/guide/support-map', true)
+  await page.locator('.VPNavBarMenu a[href="/what-works"]').click()
+  const support = await expectRoute(page, '/what-works', true)
   expect(support.ogTitle.value).not.toBe(install.ogTitle.value)
   expect(support.ogDescription.value).not.toBe(install.ogDescription.value)
 
   await page.goBack()
-  await expectRoute(page, '/guide/plugins/install-manage', true, install.ogTitle.value!)
+  await expectRoute(page, '/guide/plugins', true, install.ogTitle.value!)
   await page.goForward()
-  await expectRoute(page, '/guide/support-map', true, support.ogTitle.value!)
+  await expectRoute(page, '/what-works', true, support.ogTitle.value!)
 })
 
 test('contributor noindex policy does not leak across routes', async ({ page }) => {
-  await page.goto('/guide/build-from-source')
-  const start = await expectRoute(page, '/guide/build-from-source', true)
+  await page.goto('/guide/installation')
+  const start = await expectRoute(page, '/guide/installation', true)
   await page.locator('main a[href="/maintainer/"]').first().click()
   const maintainer = await expectRoute(page, '/maintainer/', false)
-  await page.locator('.VPNavBarMenu a[href="/guide/support-map"]').click()
-  await expectRoute(page, '/guide/support-map', true)
+  await page.locator('.VPNavBarMenu a[href="/what-works"]').click()
+  await expectRoute(page, '/what-works', true)
   await page.goBack()
   await expectRoute(page, '/maintainer/', false, maintainer.ogTitle.value!)
   await page.goBack()
-  await expectRoute(page, '/guide/build-from-source', true, start.ogTitle.value!)
+  await expectRoute(page, '/guide/installation', true, start.ogTitle.value!)
 })
 
 test('home page custom layout hands metadata to docs routes and back', async ({ page }) => {
-  const homeTitle = 'Glade — Local Apex Runtime for Salesforce Developers'
+  const homeTitle = 'Glade: run Apex, LWC and Visualforce without an org'
   await page.goto('/')
   expect((await expectRoute(page, '/', true, homeTitle)).ogType.value).toBe('website')
-  await page.locator('main a[href="/guide/quickstart#_1-install-and-verify"]').click()
-  const quick = await expectRoute(page, '/guide/quickstart', true)
+  await page.locator('main .btn').click()
+  const quick = await expectRoute(page, '/get-started', true)
   expect(quick.ogType.value).toBe('article')
-  await page.locator('.VPNavBarMenu a[href="/reference/cli"]').click()
-  await expectRoute(page, '/reference/cli', true)
+  await page.locator('.VPNavBarMenu a[href="/reference/"]').click()
+  await expectRoute(page, '/reference/', true)
   await page.goBack()
-  await expectRoute(page, '/guide/quickstart', true, quick.ogTitle.value!)
+  await expectRoute(page, '/get-started', true, quick.ogTitle.value!)
   await page.goBack()
   expect((await expectRoute(page, '/', true, homeTitle)).ogType.value).toBe('website')
 })

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Improvements
+
+- glade.sh is redesigned around three steps and one page per job, and every old
+  address redirects. Its sample, `case-status`, now has a test, a Lightning web
+  component and a Visualforce page.
+
 <a name="v050"></a>
 
 ## v0.5.0 - 2026-12-23

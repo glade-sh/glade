@@ -1,4 +1,5 @@
 ---
+description: How Glade finds and runs plugins, and the contract a plugin has to meet.
 pageType: contributor
 canonicalTask: /maintainer/plugin-runtime
 ---

@@ -1,6 +1,6 @@
 # CLI output contract
 
-This document is the shared contract for Glade command output. For the user guide, see [CLI output modes](https://glade.sh/guide/cli-output) on the site.
+This document is the shared contract for Glade command output. For the user guide, see [CLI output modes](https://glade.sh/reference/output) on the site.
 
 ## Output modes
 

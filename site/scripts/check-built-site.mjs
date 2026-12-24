@@ -1,4 +1,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
+
+// Home's description. A page that shows it has none of its own.
+const homeDescription = 'Run Apex tests and anonymous Apex, and preview LWC and Visualforce, on your own computer. No org login. No deploy. Free, for macOS and Linux.'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -109,7 +112,9 @@ for (const entry of routes) {
   const ogURL = metaContent(html, 'property', 'og:url')
   const twitterTitle = metaContent(html, 'name', 'twitter:title')
   const twitterDescription = metaContent(html, 'name', 'twitter:description')
-  if (entry.route === '/' && pageTitle !== 'Glade — Local Apex Runtime for Salesforce Developers') failures.push('/: homepage title must describe the local Apex runtime')
+  if (entry.route === '/' && pageTitle !== 'Glade: run Apex, LWC and Visualforce without an org') failures.push('/: homepage title must say what runs without an org')
+  // VitePress gives a page without its own description the site's, which is home's.
+  if (entry.route !== '/' && description === homeDescription) failures.push(`${entry.route}: page has no description of its own`)
   if (ogTitle !== pageTitle || twitterTitle !== pageTitle) failures.push(`${entry.route}: social titles must equal the page title`)
   if (ogDescription !== description || twitterDescription !== description) failures.push(`${entry.route}: social descriptions must equal the page description`)
   if (ogURL !== canonical) failures.push(`${entry.route}: social URL must equal the canonical`)
@@ -219,7 +224,7 @@ if (globalRule?.headers.get('x-frame-options') !== 'DENY' || !globalRule?.header
     globalRule?.headers.get('x-content-type-options') !== 'nosniff' || !globalRule?.headers.has('referrer-policy')) {
   failures.push('_headers: global security headers are missing')
 }
-for (const routePrefix of ['/', '/guide/*', '/reference/*', '/help/*', '/maintainer/*', '/private-corpus-assurance.html', '/install.sh']) {
+for (const routePrefix of ['/', '/get-started', '/what-works', '/guide/*', '/reference/*', '/help/*', '/maintainer/*', '/install.sh']) {
   const rule = headerRules.find((candidate) => candidate.path === routePrefix)
   if (!/max-age=0, must-revalidate/.test(rule?.headers.get('cache-control') || '')) {
     failures.push(`_headers: ${routePrefix} does not revalidate`)

@@ -1,160 +1,101 @@
 ---
+description: Run a snippet of anonymous Apex with glade exec, or try it in the browser with glade playground.
 pageType: guide
 canonicalTask: /guide/playground
 ---
 
-# Use the local Playground
+# Try anonymous Apex
 
-<div class="docs-intro">
-  <p class="docs-intro-eyebrow">Playground</p>
-  <p>Use built-in examples when you want a safe scratch workspace. Use <code>--project</code> when you want to run against a local Salesforce DX project.</p>
-  <ul>
-    <li>Start examples without touching project source.</li>
-    <li>Persist or reset local org state.</li>
-    <li>Inspect snippets, SOQL, DML, limits, traces, and diffs.</li>
-  </ul>
-</div>
+Run a snippet from your project folder:
 
-`glade playground` starts a local browser workbench for Apex snippets, SOQL, DML, logs, limits, traces, and local org diffs. It runs from your machine and can use built-in examples, a scratch workspace, or a Salesforce DX project.
+```bash
+glade exec "System.debug('Hi');"
+```
 
-This is the actual locally hosted runtime. The website's
-[capability explorer and replay](/guide/workbench) do not execute visitor Apex.
-Memory-only org state does not mean a process sandbox: local workspace files
-and explicitly chosen workflow integrations have their own boundaries.
+```text
+Glade exec
 
-## Before you start
+✓ Anonymous Apex executed
 
-Confirm `glade version` works. Built-in examples create a managed scratch
-workspace; no existing Salesforce DX project is needed. Choose `--project`
-only when you intend to use a project already on disk.
+Debug:
+  USER_DEBUG Hi
 
-## Read the surface
+Limits:
+  SOQL queries    0 / 100
+  DML statements  0 / 150
+  CPU time        1ms / 10000ms
+
+Log:
+  .glade/logs/exec-20261222T032149Z.apexlog
+```
+
+It can use your own classes, SOQL and DML. It uses local data, not your org's.
+
+- **Run a file:** `glade exec "$(cat scratch.apex)"`
+- **Keep the records:** nothing is saved unless you name a database, for example `glade exec --project . --db .glade/envs/dev.sqlite "insert new Account(Name='Local');"`. Add `--dry-run` to run against that database and discard the changes.
+- **See the debug log:** add `--debug-log -` for a Salesforce-style log.
+- **Use in a script:** add `--json`.
+
+Prefer a browser? Run `glade playground`.
+
+## In VS Code {#in-vs-code}
+
+With the [extension](/guide/editor#install) installed, run `Glade: Open Anonymous Apex Scratch` from the Command Palette, paste a snippet, and press `Cmd+Enter` (`Ctrl+Enter` on Linux).
+
+![VS Code showing an anonymous Apex scratch buffer](/help/screenshots/anonymous-apex-scratch-01-buffer.png)
+
+`Glade: Execute Local Anonymous Apex` also works on a saved `.apex` file, where the shortcut does not. Select part of the buffer to run only that. `Glade: Debug Local Anonymous Apex` steps through it. Runs in the editor write to the active [data environment](/guide/workflows/local-data).
+
+![VS Code showing an anonymous Apex debug log](/help/screenshots/anonymous-apex-scratch-02-run.png)
+
+## In a browser {#playground}
+
+```bash
+glade playground --open
+```
+
+The Playground runs on your computer; this website does not execute Apex. It edits and runs snippets and SOQL and shows the logs, variables, limits, data changes and problems of each run. It prints a **Sign-in link** that opens it already signed in; `--open` uses it for you. Browsers send a sign-in cookie to every port on 127.0.0.1, so while the Playground runs, do not open a local server that you do not trust in the same browser.
 
 ![Glade Playground showing built-in examples, Apex source, the Run action, and a passing local result](/playground-overview.png)
 
-1. **Examples or project tree** selects the source workspace.
-2. **Apex Source** shows the current class.
-3. **Execute Anonymous** holds the runnable scenario.
-4. **Run** executes the supported path against the selected local state.
-5. **Output** shows status, time, DML, rows, logs, variables, limits, org diff, and problems.
-6. The database control and reset action show whether state is memory-only or persisted.
+- `glade playground --project .` works on your own project.
+- Records are kept in `.glade/playground/org.sqlite` in the current folder, or the file you give `--db`. `--no-db` keeps them in memory. That does not stop Glade writing files: without `--project` it keeps a scratch workspace and a result cache under `.glade/playground` (change with `--data-root`). Delete that folder to remove them.
+- `--reset-on-start` clears the scratch workspace and records. It refuses `--project`, so it cannot delete your source.
+- `glade playground --wizard --project .` prints a serve command without starting it.
 
-## Two-minute first scenario
+In-memory records are not a security sandbox: files in the workspace and integrations you choose have their own limits.
 
-Start the built-in examples with memory-only state:
+## Built-in examples {#examples}
 
 ```bash
-glade playground --examples --no-db --addr 127.0.0.1:1789 --open
-```
-
-Sign in with the [owner credentials](/guide/local-api-server#owner-credentials)
-printed by the private listener. Choose **Account + Contact Query** to load and
-run it in one click. Inspect the Apex class, anonymous script, and result. Press
-**Run** again after an edit. Use `glade_curl` from the same guide to check local
-HTTP readiness.
-
-```bash
-glade_curl /healthz
-```
-
-Expected: Status shows `pass`, DML shows `2`, Rows shows `4`, and Logs contains
-`contacts: 3`. Close the server with `Ctrl-C`; memory-only state is discarded.
-
-Start directly on another built-in example when the basic loop is familiar:
-
-```bash
-glade playground --example deal-desk-discount-guard --addr 127.0.0.1:1789 --open
-```
-
-`--example` uses the managed scratch workspace. It cannot be combined with `--project` or `--project-ref`.
-
-## Start from a Salesforce DX project
-
-```bash
-glade playground --project . --db .glade/playground/org.sqlite --open
-```
-
-Print a ready command without starting the server:
-
-```bash
-glade playground --wizard --project . --examples
-```
-
-## Persist or reset local state
-
-Persist playground org state to SQLite:
-
-```bash
-glade playground --db .glade/playground/org.sqlite --addr 127.0.0.1:1789 --open
-```
-
-Clear the scratch workspace and local org state before startup:
-
-```bash
-glade playground --examples --reset-on-start --addr 127.0.0.1:1789 --open
-```
-
-`--reset-on-start` refuses `--project` so it does not delete project source.
-
-## Use memory-only state
-
-Use memory-only org state:
-
-```bash
-glade playground --no-db --addr 127.0.0.1:1789 --open
-```
-
-Without `--no-db`, org state persists to `.glade/playground/org.sqlite` in the
-current directory.
-
-## List examples
-
-Print local examples without starting a server:
-
-```bash
+glade playground --example refinement-service --open
 glade playground --list-examples
 ```
 
-## Built-in examples
+<span id="refinement-service"></span>
 
-| Group | Example | Command |
-| --- | --- | --- |
-| Data and SOQL | Account + Contact Query | `glade playground --example contact-relationship-drill` |
-| Data and SOQL | Refinement Service | `glade playground --example refinement-service` |
-| Triggers and DML | Before Insert Trigger | `glade playground --example trigger-contact-task` |
-| Triggers and DML | Bulk Trigger Rollup | `glade playground --example bulk-trigger-rollup` |
-| Data and SOQL | Collection Selector | `glade playground --example collection-selector` |
-| Business workflow | Deal Desk Discount Guard | `glade playground --example deal-desk-discount-guard` |
-| Limits | Governor Counter Drill | `glade playground --example limit-counter-drill` |
-| Limits | Governor Limits (strict) | `glade playground --example governor-limits-strict` |
-| Data and SOQL | Map Selector Drill | `glade playground --example map-selector-drill` |
-| Org diff and persistence | Org Diff Review Loop | `glade playground --example org-diff-review-loop` |
-| Org diff and persistence | Org Diff after DML | `glade playground --example org-diff-dml` |
-| Org diff and persistence | Persist Mode Ledger | `glade playground --example persist-mode-ledger` |
-| Business workflow | Renewal Health Scorecard | `glade playground --example renewal-health-scorecard` |
+| Example id | Shows |
+| --- | --- |
+| `contact-relationship-drill` | Relationships and SOQL |
+| `refinement-service` | DML, SOQL and classes |
+| `trigger-contact-task` | A before-insert trigger |
+| `bulk-trigger-rollup` | Bulk trigger rollup and limits |
+| `collection-selector` | Collections and reports |
+| `deal-desk-discount-guard` | DML, triggers and limits |
+| `limit-counter-drill` | Governor counters |
+| `governor-limits-strict` | Strict limits |
+| `map-selector-drill` | Maps and SOQL |
+| `org-diff-review-loop` | Updates and data changes |
+| `org-diff-dml` | Data changes after DML |
+| `persist-mode-ledger` | Saved records |
+| `renewal-health-scorecard` | DML, SOQL and limits |
 
-## What the playground shows
+`glade examples` lists them with tags (`--tag limits` filters), `glade examples show <id>` describes one and `glade examples run <id>` prints the command to open it. An example opens in the scratch workspace, never in your project, so `--example` cannot be combined with `--project` or `--project-ref`. If the workspace is not empty, add `--reset-on-start`.
 
-- Load built-in examples and inspect every source file.
-- Try a small Apex behavior before adding it to a project.
-- Inspect SOQL, DML, limits, traces, and org state in one place.
-- Reproduce a compatibility gap before writing a fixture.
-
-## Troubleshooting
-
-Use `--reset-on-start` with built-in examples when the scratch workspace or
-local org state gets stale. Use `--no-db` to keep org state in memory instead
-of writing `org.sqlite`. It does not stop Glade from writing files.
-
-Without `--project`, Glade writes under the data root: the managed workspace in
-`workspaces/default` and a result cache. The data root is `.glade/playground` in
-the current directory unless you pass `--data-root`. To remove what the
-Playground wrote, stop the server and delete that directory.
-
-::: tip Try it
-Start the local playground with built-in examples:
+To have an example as files, for instance `refinement-service`:
 
 ```bash
-glade playground --examples --addr 127.0.0.1:1789 --open
+glade playground --example refinement-service --once --data-root glade-sample
+cd glade-sample/workspaces/default
+glade test
 ```
-:::

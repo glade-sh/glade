@@ -84,8 +84,6 @@ Use `printf '\033c'` to reset a terminal window. Do not use `clear`.
 Each screenshot can be recaptured with one command from the worktree root:
 
 ```bash
-npm --prefix site run help:screenshot -- first-local-check-01-doctor
-npm --prefix site run help:screenshot -- first-local-check-02-check
 npm --prefix site run help:screenshot -- run-one-apex-test-01-cli
 npm --prefix site run help:screenshot -- run-one-apex-test-02-codelens
 npm --prefix site run help:screenshot -- run-one-apex-test-03-test-explorer
@@ -108,43 +106,6 @@ npm --prefix site run help:screenshot -- ci-setup-02-artifacts
 ```
 
 Use `npm --prefix site run help:screenshot -- --list` to print target names. Use `npm --prefix site run help:screenshot -- --all` to recapture the full set.
-
-### first-local-check-01-doctor.png
-
-Article: `first-local-check.md`.
-
-In a fresh terminal window:
-
-```bash
-printf '\033c'
-glade version
-glade doctor
-```
-
-Capture from a second shell:
-
-```bash
-screencapture -x -R80,80,954,472 "$SHOT/first-local-check-01-doctor.png"
-```
-
-### first-local-check-02-check.png
-
-Article: `first-local-check.md`.
-
-In a fresh terminal window:
-
-```bash
-printf '\033c'
-test -f glade.yml || glade init --project . --yes
-glade config validate --project .
-glade check --project . --no-progress
-```
-
-Capture from a second shell:
-
-```bash
-screencapture -x -R80,80,954,472 "$SHOT/first-local-check-02-check.png"
-```
 
 ### run-one-apex-test-01-cli.png
 

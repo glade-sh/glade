@@ -72,7 +72,7 @@ test('asset size and calibrated performance stay inside their stored budgets', a
   test.setTimeout(120_000)
   const policy = performancePolicy(baseline.runner, process.platform)
 
-  for (const route of ['/', '/guide/quickstart']) {
+  for (const route of ['/', '/get-started']) {
     const samples: Metrics[] = []
     for (let run = 0; run < policy.runs; run += 1) samples.push(await capture(browser, route))
     const current = {
@@ -81,7 +81,7 @@ test('asset size and calibrated performance stay inside their stored budgets', a
       cls: median(samples, 'cls'),
       tbtMs: median(samples, 'tbtMs')
     }
-    await testInfo.attach(`metrics-${route === '/' ? 'home' : 'quickstart'}`, { body: JSON.stringify({ route, current, samples, runner: process.platform }), contentType: 'application/json' })
+    await testInfo.attach(`metrics-${route === '/' ? 'home' : 'get-started'}`, { body: JSON.stringify({ route, current, samples, runner: process.platform }), contentType: 'application/json' })
     console.log(JSON.stringify({ route, current }))
     const stored = baseline.routes[route].median
 

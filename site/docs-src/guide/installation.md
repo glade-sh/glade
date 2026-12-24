@@ -1,18 +1,16 @@
 ---
+description: Choose a Glade version or folder, check a download, update Glade or build it from source.
 pageType: guide
 canonicalTask: /guide/installation
 ---
 
-# Installation
+# Install options
 
 <script setup>
 import releaseManifest from '../../release-manifest.json'
 </script>
 
-<div class="docs-intro">
-  <p class="docs-intro-eyebrow">Task guide</p>
-  <p>Install the stable Glade binary on macOS or Linux, verify its version, then continue inside a Salesforce DX project.</p>
-</div>
+[Get started](/get-started) installs Glade with one command. This page has the other ways: a chosen version or folder, release checks, a manual download, updates and source builds.
 
 Stable download release: **{{ releaseManifest.version }}**
 
@@ -30,8 +28,7 @@ Optional:
 
 - The GitHub CLI (`gh`) enables attestation verification.
 
-Installation does not require a Salesforce DX project, a Salesforce login, or
-an editor. Editor prerequisites are in [Use Glade in VS Code](/guide/editor).
+No Salesforce project, login or editor is needed to install.
 
 ## Supported release archives
 
@@ -41,7 +38,7 @@ an editor. Editor prerequisites are in [Use Glade in VS Code](/guide/editor).
 | macOS | amd64 | supported release archive |
 | Linux | amd64 | supported release archive |
 | Linux | arm64 | supported release archive |
-| Windows | amd64/arm64 | no native release archive; source builds and WSL are not verified by this walkthrough |
+| Windows | amd64/arm64 | no native release archive; source builds and WSL are not verified |
 
 ## Install and verify
 
@@ -56,15 +53,7 @@ The script installs the `glade` binary, including parser support, to
 under `~/.local/share/glade` by default. Set `GLADE_INSTALL_DIR` and
 `GLADE_HOME` to change those destinations.
 
-`glade version` prints the installed version. This site's release
-snapshot is **{{ releaseManifest.version }}**. The live download channel can
-advance before the site rebuilds. If the shell cannot find `glade`, repair the
-current shell with:
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-glade version
-```
+`glade version` prints the installed version. This site's release snapshot is **{{ releaseManifest.version }}**; the download channel can move ahead before the site rebuilds. If the shell cannot find `glade`, run the `export` line again.
 
 To keep this `PATH` in new terminals, run the line for your shell. Pick one:
 
@@ -95,8 +84,7 @@ Or pin a release instead:
 curl -fsSL https://glade.sh/install.sh | env GLADE_VERSION=vX.Y.Z sh
 ```
 
-Replace `vX.Y.Z` with the exact published release you reviewed. CI examples in
-this guide pin their tested release directly.
+Replace `vX.Y.Z` with the published release you reviewed.
 
 ### Require release attestations
 
@@ -115,7 +103,7 @@ curl -fsSL https://glade.sh/install.sh | env GLADE_REQUIRE_PROVENANCE=1 sh
 The installer prefers the per-archive Sigstore provenance bundle and can fetch
 public attestations without a GitHub login. If public lookup fails, sign in
 with `gh auth login` and retry. See [installer
-troubleshooting](/help/troubleshooting#the-installer-stops).
+troubleshooting](/help/#the-installer-stops).
 
 ## Manual download
 
@@ -146,29 +134,35 @@ glade version
 `glade update` updates the directory that contains the current `glade` binary.
 The environment guard keeps self-replacement explicit.
 
-## Continue in a project
+## Build from source {#build-from-source}
 
-`glade doctor` is project-aware. Do not use it as the binary installation
-check. Follow the [Quickstart](/guide/quickstart). It
-offers [the Case sample](/guide/quickstart#sample-project) or
-[your own project](/guide/quickstart#existing-project) and carries one test
-through a failure, a fix, VS Code, a breakpoint and CI. Enter or initialize a
-Salesforce DX project before running:
+For work on Glade itself or unreleased changes. You need the Go version in [`go.mod`](https://github.com/glade-sh/glade/blob/main/go.mod), Git, and a C compiler with CGO enabled (on a Mac, the Xcode Command Line Tools; on Debian or Ubuntu, `build-essential`).
 
 ```bash
-glade doctor --project .
+git clone https://github.com/glade-sh/glade.git
+cd glade
+CGO_ENABLED=1 go build -o bin/glade ./cmd/glade
+./bin/glade version
+./bin/glade doctor --json
 ```
 
-## Other installation paths
+Check `parserOK` in the `doctor` output: a build without CGO has no working parser, and a successful `version` does not prove one. Other findings depend on the project. A source build may report a development version and leaves out the LWC toolchain; to preview LWC, run `./bin/glade toolchain install --from .` in the checkout. For CI, check out a release tag or commit. Then use the full path to `bin/glade` from your project folder.
+
+To test a change, run the package you changed and the repository guard. [Checks for each surface](https://github.com/glade-sh/glade/blob/main/docs/AI_SETUP.md#validation-by-surface) and the [contributor docs](/maintainer/) have the rest.
+
+```bash
+CGO_ENABLED=1 go test ./internal/<package> -run '^TestName$'
+CGO_ENABLED=1 go test ./internal/repoguard
+```
+
+## Next {#continue-in-a-project}
+
+[Run your first test](/get-started). `glade doctor` checks a project, not the installation, so run it inside one, after `glade init` if it reports no `glade.yml`.
 
 <div class="docs-route-grid docs-install-grid">
-  <a class="docs-route-card docs-install-card" href="/guide/security-trust#release-proof"><strong>Verify a release</strong><span>Pin the stable manifest, select the archive, verify checksums, SBOM, and attestation.</span></a>
-  <a class="docs-route-card docs-install-card" href="/guide/editor"><strong>Install the VS Code extension</strong><span>Install the bundled extension and open Glade Home.</span></a>
-  <a class="docs-route-card docs-install-card" href="/guide/workflows/ci"><strong>Install in CI</strong><span>Pin and verify the binary before noninteractive checks.</span></a>
-  <a class="docs-route-card docs-install-card" href="/guide/build-from-source"><strong>Build from source</strong><span>Use for Glade development or unreleased repository changes.</span></a>
+  <a class="docs-route-card docs-install-card" href="/guide/security-trust#release-proof"><strong>Verify a release</strong><span>Checksums, SBOM and attestations.</span></a>
+  <a class="docs-route-card docs-install-card" href="/guide/editor"><strong>VS Code extension</strong><span>Install the bundled extension.</span></a>
+  <a class="docs-route-card docs-install-card" href="/guide/workflows/ci"><strong>Install in CI</strong><span>Pin a version in a workflow.</span></a>
 </div>
 
-[Security & trust](/guide/security-trust) is the canonical
-manual verification path. The [verification-only script](https://github.com/glade-sh/glade/blob/main/scripts/verify-release-download.sh)
-checks the archive checksum, release-workflow provenance, and CycloneDX
-attestation without extracting or running Glade.
+[Security](/guide/security-trust) is the canonical manual verification path. The [verification-only script](https://github.com/glade-sh/glade/blob/main/scripts/verify-release-download.sh) checks the checksum, provenance and CycloneDX attestation without extracting or running Glade.

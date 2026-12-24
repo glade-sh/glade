@@ -32,8 +32,8 @@ for (const entry of routes.filter((route) => ['nav', 'deep-link', 'noindex'].inc
   const response = await get(entry.route)
   assert.equal(response.status, 200, `${entry.route} should return 200`)
   const body = await response.text()
-  if (entry.route === '/guide/quickstart') {
-    assert.match(body, /id="_1-install-and-verify"/, 'Quickstart should expose the installation target')
+  if (entry.route === '/get-started') {
+    assert.match(body, /id="install"/, 'Get started should expose the installation target')
   }
   assert.match(body, new RegExp(`<link[^>]+rel="canonical"[^>]+href="https://glade\\.sh${entry.route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
   assert.doesNotMatch(body, /&lt;[a-z0-9-]+ [a-z0-9-]+&gt;/i, `${entry.route} contains a malformed copy token`)
@@ -58,8 +58,8 @@ assert.match(homeResponse.headers.get('permissions-policy') || '', /camera=\(\)/
 const home = await homeResponse.text()
 const commit = home.match(/<meta[^>]+name="glade:commit"[^>]+content="([^"]+)"/)?.[1]
 assert.equal(commit, expectedCommit, 'deployed commit marker does not match the requested commit')
-assert.match(home, /class="button button-primary[^"]*"[^>]+href="\/guide\/quickstart#sample-project"/, 'homepage primary CTA should reach the first local test')
-assert.match(home, /href="\/guide\/quickstart#_1-install-and-verify"[^>]*>\s*Verify and run a test/, 'installation should lead to the first local check')
+assert.match(home, /class="btn"[^>]+href="\/get-started"/, 'homepage primary CTA should reach the first local test')
+assert.match(home, /curl -fsSL https:\/\/glade\.sh\/install\.sh \| sh/, 'homepage should show the install command')
 
 const assetPath = home.match(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/)?.[1]
 assert.ok(assetPath, 'homepage should reference a fingerprinted asset')
@@ -120,7 +120,7 @@ await page.addInitScript(() => {
     window.recordPolicyViolation(`${event.violatedDirective}: ${event.blockedURI}`)
   })
 })
-for (const route of ['/', '/guide/', '/guide/quickstart', '/reference/cli', '/guide/workbench']) {
+for (const route of ['/', '/guide/', '/get-started', '/what-works', '/reference/cli']) {
   await page.goto(new URL(route, baseURL).toString())
 }
 await page.goto(new URL('/guide/', baseURL).toString())

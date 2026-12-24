@@ -21,12 +21,11 @@ export const markPoints = [
   [3.8, -23.8]
 ]
 
-// At each crest the shoulder and ripple vanish, so the first paint can
-// project the same four curves without generating the entire point cloud.
-export const crests = [1, 0.77, 0.54, 0.31]
-export const elevation = (s) => 190 * Math.exp((-s * s) / 0.32)
+// At each crest the shoulder and ripple vanish.
+const crests = [1, 0.77, 0.54, 0.31]
+const elevation = (s) => 190 * Math.exp((-s * s) / 0.32)
 
-// The neutral poster and the live points share a seeded sample of the mark.
+// A seeded sample of the mark, drawn on the share image.
 export function sampleRelief(points, emit) {
   const { sin, cos, PI } = Math
   let seed = 3756
@@ -58,9 +57,8 @@ export function sampleRelief(points, emit) {
       slope * (-shoulder * (10 + 5 * cos(theta * 3 + s * 7)) + 8.6 * sin(theta * 2 + s * 4) * sin(level))
     return [305 + s * (x * 10.2 - y * 3.5), 292 + s * (y * 5.9 + x * 0.96) - z]
   }
-  function dot(x, y, r, heat, a, s, t, ridge = 0) {
-    const [u, v] = at(t + 6)
-    emit(x, y, r, heat, Math.min(1, Math.max(0, a)), s, t, ridge, 305 + s * u * 8.52, 250 + s * v * 8.52)
+  function dot(x, y, r, heat, a, s, t) {
+    emit(x, y, r, heat, Math.min(1, Math.max(0, a)), s, t)
   }
   for (let i = 0; i < 159; i++) {
     const s = 0.126 + i * 0.00582,
@@ -99,9 +97,9 @@ export function sampleRelief(points, emit) {
       const [x, y] = pos(s, t)
       const col = 0.9
       const lit = 0.66 + 0.3 * sin(t * 2 + s * 3)
-      dot(x, y, 3.7, col, lit * 0.052, s, t, 1)
-      dot(x, y, 0.8 + rand() * 0.32, col, lit * 0.96, s, t, 1)
-      if (rand() < 0.18) dot(x, y, 0.5, 2, 0.56, s, t, 1)
+      dot(x, y, 3.7, col, lit * 0.052, s, t)
+      dot(x, y, 0.8 + rand() * 0.32, col, lit * 0.96, s, t)
+      if (rand() < 0.18) dot(x, y, 0.5, 2, 0.56, s, t)
     }
   }
 }

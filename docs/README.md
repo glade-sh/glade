@@ -1,6 +1,6 @@
 # Glade documentation
 
-Start with the [Quickstart](https://glade.sh/guide/quickstart) and check the
+Start with the [Get started page](https://glade.sh/get-started) and check the
 [known limitations](https://glade.sh/guide/known-limitations) for your project.
 
 The supported window is Salesforce API 50.0-68.0 for Apex, LWC and Visualforce.
@@ -32,10 +32,10 @@ an absent entry is not a support claim.
 13. Install and author plugins: [PLUGINS.md](PLUGINS.md)
 14. Built-in commands and flags: [CLI_REFERENCE.md](CLI_REFERENCE.md)
 15. Site guides:
-   - [Choose a Glade workflow](https://glade.sh/guide/workflows)
+   - [Choose a Glade workflow](https://glade.sh/guide/)
    - [How Glade works](https://glade.sh/guide/modules)
    - [CLI reference](https://glade.sh/reference/cli)
-   - [What Glade runs locally](https://glade.sh/guide/support-map)
+   - [What works](https://glade.sh/what-works)
 
 ## Checked support artifacts
 

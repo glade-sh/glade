@@ -12,7 +12,7 @@ test('automation diagnostic targets exist', async () => {
 });
 
 test('test result reference distinguishes empty and stopped', async () => {
-  const schema = await source('reference/json-schema.md');
+  const schema = await source('reference/output.md');
   assert.match(schema, /`empty` means a successful summary with zero tests/);
   assert.match(schema, /`stopped` and exits\s+1/);
 });

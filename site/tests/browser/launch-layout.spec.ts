@@ -3,20 +3,30 @@ import { expect, test } from '@playwright/test'
 test('missing pages offer a main landmark and working recovery actions', async ({ page }) => {
   await page.goto('/404.html')
   await expect(page.getByRole('main')).toHaveCount(1)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('0 rows returned')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
+  // The 404 page gets the documentation styles, so its header fits narrow windows.
+  const cut = await page.locator('.VPNavBar').evaluate((bar) => Array.from(bar.querySelectorAll('a, button'))
+    .filter((control) => control.getBoundingClientRect().right > document.documentElement.clientWidth)
+    .map((control) => control.textContent?.trim()))
+  expect(cut).toEqual([])
   const recovery = page.getByRole('navigation', { name: 'Page recovery' })
   for (const action of await recovery.getByRole('link').all()) {
     expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
-  await recovery.getByRole('link', { name: 'Browse documentation' }).click()
-  await expect(page).toHaveURL(/\/guide\/$/)
+  await expect(recovery.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/get-started')
+  await expect(recovery.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help/')
+  await recovery.getByRole('button', { name: 'Search' }).click()
+  await expect(page.locator('.VPLocalSearchBox')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await recovery.getByRole('link', { name: 'Get started' }).click()
+  await expect(page).toHaveURL(/\/get-started$/)
   await expect(page.getByRole('main')).toHaveCount(1)
 })
 
 test('documentation preserves a useful reading width on narrow screens', async ({ page }) => {
   const width = page.viewportSize()!.width
   test.skip(width > 390, 'This regression concerns narrow reading columns.')
-  for (const route of ['/guide/', '/guide/installation', '/help/first-local-check']) {
+  for (const route of ['/guide/', '/guide/installation', '/get-started']) {
     await page.goto(route)
     const heading = await page.locator('.vp-doc h1').boundingBox()
     expect(heading!.width, route).toBeGreaterThanOrEqual(width - 64)
@@ -79,11 +89,11 @@ test('documentation header destinations fit and mobile navigation remains usable
       const menu = page.getByRole('button', { name: 'Site navigation' })
       await menu.click()
       await expect(menu).toHaveAttribute('aria-expanded', 'true')
-      const install = page.locator('.VPNavScreen').getByRole('link', { name: 'Install Glade', exact: true })
+      const install = page.locator('.VPNavScreen').getByRole('link', { name: 'Get started', exact: true })
       await expect(install).toBeVisible()
       await install.click()
-      await expect(page).toHaveURL(/\/guide\/installation$/)
-      await expect(page.getByRole('heading', { name: /^Installation/, level: 1 })).toBeVisible()
+      await expect(page).toHaveURL(/\/get-started$/)
+      await expect(page.getByRole('heading', { name: /^Get started/, level: 1 })).toBeVisible()
       await expect(menu).toHaveAttribute('aria-expanded', 'false')
     }
   }
@@ -133,8 +143,8 @@ test('fenced code exposes a full copy target without covering its language or so
 
 test('capability pagination stays aligned with a separate mobile page label', async ({ page }) => {
   const width = page.viewportSize()!.width
-  await page.goto('/guide/support-map')
-  const search = page.getByRole('searchbox', { name: 'Search capability notes' })
+  await page.goto('/what-works')
+  const search = page.getByRole('searchbox', { name: 'Search', exact: true })
   expect(await search.evaluate((input) => parseFloat(getComputedStyle(input).fontSize))).toBeGreaterThanOrEqual(16)
   const pagination = page.getByRole('navigation', { name: 'Capability result pages' })
   await pagination.scrollIntoViewIfNeeded()

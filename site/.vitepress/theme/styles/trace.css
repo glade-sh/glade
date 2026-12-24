@@ -1,9 +1,7 @@
-.glade-home,
 .local-trace {
   --sans: var(--vp-font-family-base);
   --mono: var(--vp-font-family-mono);
-}
-:is(.glade-home, .local-trace) {
+
   .unit {
     font: 500 12px/1.35 var(--mono);
     letter-spacing: 0.075em;

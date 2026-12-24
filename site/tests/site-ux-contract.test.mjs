@@ -4,7 +4,6 @@ import { test } from 'node:test'
 
 const config = await readFile(new URL('../.vitepress/config.ts', import.meta.url), 'utf8')
 const routes = JSON.parse(await readFile(new URL('../routes.json', import.meta.url), 'utf8'))
-const home = await readFile(new URL('../.vitepress/theme/home/GladeHome.vue', import.meta.url), 'utf8')
 const homepageSource = await readFile(new URL('../docs-src/index.md', import.meta.url), 'utf8')
 const guide = await readFile(new URL('../docs-src/guide/index.md', import.meta.url), 'utf8')
 const redirects = await readFile(new URL('../docs-src/public/_redirects', import.meta.url), 'utf8')
@@ -12,28 +11,25 @@ const ciWorkflow = await readFile(new URL('../../.github/workflows/ci.yml', impo
 const browserTests = await readFile(new URL('./browser/site.spec.ts', import.meta.url), 'utf8')
 const performanceTests = await readFile(new URL('./browser/performance.spec.ts', import.meta.url), 'utf8')
 const builtSiteCheck = await readFile(new URL('../scripts/check-built-site.mjs', import.meta.url), 'utf8')
+const reference = await readFile(new URL('../docs-src/reference/index.md', import.meta.url), 'utf8')
 const performanceBaseline = JSON.parse(await readFile(new URL('./performance-baseline.json', import.meta.url), 'utf8'))
 
 test('public IA has a guide landing, consistent navigation, and scoped sidebars', () => {
-  assert.match(guide, /^# Glade documentation/m)
-  for (const label of ['Docs', 'Install Glade', 'Workflows', 'CLI reference', 'Support Map', 'Help']) assert.match(config, new RegExp(`text: '${label}'`))
+  assert.match(guide, /^# Guides$/m)
+  for (const label of ['Guides', 'Get started', 'Reference', 'What works', 'Help']) assert.match(config, new RegExp(`text: '${label}'`))
   assert.match(config, /\{ text: 'Help', link: '\/help\/', activeMatch: '[^']+' \}/)
-  assert.match(config, /\{ text: 'Documentation home', link: '\/guide\/' \}/)
+  assert.match(config, /\{ text: 'Guides', link: '\/guide\/' \}/)
   for (const prefix of ['/guide/', '/reference/', '/help/', '/maintainer/']) assert.match(config, new RegExp(`'${prefix}': \\[`))
   assert.doesNotMatch(config, /text: 'Product areas'/)
   assert.match(redirects, /\/guide\/cli-reference \/reference\/cli 301/)
 })
 
-test('homepage preserves approved composition and honest release trust links', () => {
-  for (const section of ['features', 'workflow', 'extend', 'get-started']) assert.ok(home.includes(`id="${section}"`));
-  assert.match(home, /Test Apex/);
-  assert.match(home, /locally\./);
-  assert.match(home, /simulated output/);
-  assert.match(home, /Checksums, SBOM, and attestations/);
-});
+test('the Reference page groups its links under headings, like Guides', () => {
+  for (const group of ['Look up', 'Connect other tools', 'More']) assert.match(reference, new RegExp(`^## ${group} \\{#[a-z-]+\\}$`, 'm'))
+  assert.doesNotMatch(reference, /^\*\*[^*]+\*\*$/m)
+})
 
-test('homepage trust links target a checked built fragment', () => {
-  assert.match(home, /\/guide\/security-trust#release-proof/)
+test('broken fragments fail the built-site check', () => {
   assert.match(builtSiteCheck, /missing local fragment/)
   assert.match(builtSiteCheck, /decodeURIComponent/)
 })
@@ -51,9 +47,9 @@ test('routes classify every published page and metadata is generated per route',
   assert.match(config, /property: 'og:url'/)
 })
 
-test('homepage metadata names the local Apex runtime without losing its social card', () => {
-  assert.match(homepageSource, /^title: Glade — Local Apex Runtime for Salesforce Developers$/m)
-  assert.match(config, /route === '\/' \? 'Glade — Local Apex Runtime for Salesforce Developers'/)
+test('homepage metadata names what runs without an org without losing its social card', () => {
+  assert.match(homepageSource, /^title: "Glade: run Apex, LWC and Visualforce without an org"$/m)
+  assert.match(config, /const homeTitle = 'Glade: run Apex, LWC and Visualforce without an org'/)
   assert.match(config, /property: 'og:image'/)
   assert.match(config, /social-card\.png/)
 })
@@ -95,4 +91,12 @@ test('performance policy gates timing only when the runner is calibrated', () =>
   assert.match(performanceTests, /if \(policy\.enforceTimingBudgets\)/)
   assert.doesNotMatch(performanceTests, /stored\.tbtMs \* 1\.15/)
   assert.match(performanceTests, /TBT budget/)
+})
+
+test('every old address reaches its final page in one step', () => {
+  const published = new Set(routes.routes.filter((entry) => entry.classification !== 'redirect').map((entry) => entry.route))
+  for (const entry of routes.routes.filter((entry) => entry.classification === 'redirect')) {
+    assert.ok(published.has(entry.destination.split('#')[0]), `${entry.route} must not redirect to another redirect`)
+    assert.ok(redirects.split('\n').includes(`${entry.route} ${entry.destination} 301`), `${entry.route} needs its redirect rule`)
+  }
 })

@@ -95,8 +95,8 @@ export function setupCommandLookup() {
         reference.href = command ? '#' + command.id : '#common-flags'
         reference.textContent = command ? 'see ' + command.title : 'browse flags'
         const workflows = document.createElement('a')
-        workflows.href = withBase('/guide/workflows')
-        workflows.textContent = 'choose a workflow'
+        workflows.href = withBase('/guide/')
+        workflows.textContent = 'browse the guides'
         status.append(' Try a command name or a shorter flag, ', reference, ', or ', workflows, '.')
       }
       for (const match of matches) {

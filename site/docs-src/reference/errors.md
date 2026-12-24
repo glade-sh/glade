@@ -1,11 +1,12 @@
 ---
+description: What each Glade error code means and what to do about it.
 pageType: reference
-canonicalTask: /help/troubleshooting
+canonicalTask: /help/
 ---
 
-# Error codes
+# Errors
 
-Actionable diagnostics include stable codes. `glade explain <code>` knows four
+Many Glade problems have a code. `glade explain <code>` knows four
 of them: `GLADESEMA002`, `GLADESCHEMA001`, `GLADEPARSE000`, and
 `GLADECLI001`. The other codes below are documented on this page only.
 `glade explain` exits 1 with `unknown error code` for a code it does not
@@ -70,7 +71,7 @@ glade check --project .
 ```
 
 Salesforce permits most reserved words as method names. See
-[Apex language compatibility](/reference/apex-language-compatibility) before
+[Apex language compatibility](/reference/apex-support#language) before
 renaming a method.
 
 ## APEXPARSE003
@@ -146,7 +147,7 @@ An unreadable or malformed automation file is skipped (warning); other files sti
 ### GLADEAUTO004 {#gladeauto004}
 
 Invalid supported Flow definition (error), including invalid references within
-its record-triggered subset. See [local Flow execution](/guide/automation#local-flow-execution).
+its record-triggered subset. See [local Flow execution](/reference/apex-support#local-flow-execution).
 
 ## Recursive collection display
 

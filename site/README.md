@@ -2,6 +2,14 @@
 
 The Glade site is a VitePress app. The landing page and docs are a single build.
 
+It says one thing: Run Apex, LWC and Visualforce without an org. The first run
+is three steps: install Glade, open your project, run a test class
+(`glade test --class MyTest`). The one sample is `examples/case-status`. The menu
+is [Get started](https://glade.sh/get-started), [Guides](https://glade.sh/guide/),
+[What works](https://glade.sh/what-works),
+[Reference](https://glade.sh/reference/), [Help](https://glade.sh/help/) and
+GitHub. The repository README uses the same words, sample, steps and links.
+
 ## Local Preview
 
 ```bash
@@ -10,8 +18,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by VitePress. The landing page is at `/` and the docs at
-`/guide/overview`.
+Open the URL printed by VitePress. The landing page is at `/` and the docs at `/guide/`.
 
 For a production build preview:
 
@@ -20,17 +27,20 @@ npm run build
 npm run preview
 ```
 
-## The local trace
+## The sample
 
-Home reads the Apex classes in `examples/case-status` directly. Run the
-sample in a separate directory. Quickstart links to the same project as a ZIP.
+The CI guide shows the failing run of `examples/case-status`. Run the sample in
+a separate directory. Get started links to the same project as a ZIP.
+The sample also has one Lightning web component and one Visualforce page that
+call the same service. LWC previews need Node.js 22 or 24. Tests and
+Visualforce previews do not.
 The CI guide links to reports in `docs-src/public/reports/` from changing the
 expectation on line 7 to Closed. Its reproduction command exits 100.
 
 Before dev and build, `scripts/render-brand-assets.mjs` packages the sample,
-renders the still image from the same points as the animation, and compiles
-separate stylesheets for Home, docs and the three guide figures. Restart the
-dev server after editing the page styles or the sample to refresh those assets.
+renders the share image and icons, and compiles separate stylesheets for Home,
+docs and the CI report figure. Restart the dev server after editing the page
+styles or the sample to refresh those assets.
 
 ## Checks and release proof
 
@@ -153,8 +163,8 @@ checksums, release assets, the plugin registry, and the sitemap.
 
 ## Brand and reading system
 
-The approved dark homepage lives in `.vitepress/theme/home/GladeHome.vue`.
-Its fixed examples are illustrative; the website never executes visitor Apex.
+The home page is `.vitepress/theme/home/GladeHome.vue`. Its terminal output is
+fixed text; the website never executes visitor Apex.
 The normal VitePress layout owns documentation, guides, reference, compatibility,
 Help, and contributor pages. Article `pageType` and `canonicalTask` frontmatter
 record the reading role and primary task without moving public URLs.
@@ -162,8 +172,9 @@ record the reading role and primary task without moving public URLs.
 Shared light/dark colors and font roles live in
 `.vitepress/theme/styles/tokens.css`; `styles/docs.css` styles everything under
 the docs layout: reading density, VitePress components, header, sidebar and footer. Inter and IBM Plex Mono are self-hosted dependencies.
-The home uses its own dark tokens and does not write the docs appearance
-preference. Large catalogs and demo modules load on demand; automatic link
+The home has its own colors in `home/home.css` for light and dark, and follows
+the same appearance setting as the docs.
+Large catalogs load on demand; automatic link
 prefetch is disabled so ordinary articles do not fetch them.
 
 After source changes, rebuild before preview/browser checks and restart any

@@ -1,9 +1,10 @@
 ---
+description: Build, test and package the Glade VS Code extension from the repository.
 pageType: contributor
 canonicalTask: /maintainer/editor-extension
 ---
 
-# Develop and package the VS Code extension
+# Develop the VS Code extension
 
 <div class="docs-intro">
   <p class="docs-intro-eyebrow">Maintainer</p>
@@ -26,7 +27,7 @@ release.
 The packaged release installs the VSIX at
 `share/glade/editor/vscode-glade.vsix`. Keep end-user setup and workflows in
 [Use Glade in VS Code](/guide/editor); keep protocol behavior in the [LSP
-reference](/reference/lsp) and [DAP reference](/reference/dap).
+reference](/reference/editor-protocols#language-server) and [DAP reference](/reference/editor-protocols#debug-adapter).
 
 Before publishing, run the extension checks defined in
 `contrib/vscode-glade/package.json` and the product release check. Do not check a

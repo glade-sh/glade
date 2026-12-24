@@ -43,12 +43,15 @@ html.dark .glade-docs .VPNavBarMenuLink[href='/guide/installation']:hover { filt
 .glade-docs .vp-doc pre code { background: transparent; line-height: 1.75; font-size: 13px; }
 .glade-docs .vp-doc div[class*='language-'] { border: 1px solid var(--glade-border); border-radius: 12px; box-shadow: var(--gd-edge); }
 .glade-docs .vp-doc table { display: block; width: 100%; overflow: auto; font-size: 14px; border: 1px solid var(--glade-border); border-radius: 12px; border-collapse: separate; border-spacing: 0; }
+/* The table is a block so that a wide one scrolls in its own box. Its rows then sit in an inner table only
+   as wide as its content; an empty caption as wide as the column stretches them to the border. */
+.glade-docs .vp-doc > div { container-type: inline-size; }
+.glade-docs .vp-doc table:not(.glade-limits-table)::after { content: ''; display: table-caption; caption-side: bottom; min-width: calc(100cqw - 2px); }
 .glade-docs .vp-doc th { background: var(--glade-rail); font-weight: 550; }
 .glade-docs .vp-doc tr { background: var(--glade-canvas); border: 0; transition: background-color .18s; }
 .glade-docs .vp-doc tr:nth-child(2n) { background: var(--glade-surface); }
 .glade-docs .VPSidebarItem.is-active > .item > .link { background: var(--glade-active); border-color: var(--glade-link); font-weight: 550; }
 .glade-docs .VPSidebarItem.is-active > .item > .link .text { font-weight: 550; }
-.glade-docs :is(.docs-command-card, .docs-proof-card, .docs-workflow-card) { background: var(--glade-surface); box-shadow: none; border-radius: 12px; transition: border-color .2s, box-shadow .25s, transform .25s cubic-bezier(.2,.7,.2,1); }
 .glade-docs :is(input, select) { border-color: var(--glade-control); }
 /* One short context line. The article title follows immediately below it. */
 .glade-article-context { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
@@ -56,7 +59,6 @@ html.dark .glade-docs .VPNavBarMenuLink[href='/guide/installation']:hover { filt
 .glade-article-context nav a { display: inline-block; min-width: 24px; padding-block: 4px; position: relative; color: var(--glade-muted); }
 .glade-article-context nav a:hover { color: var(--glade-link); text-decoration: underline; text-underline-offset: 3px; }
 .glade-article-context nav a::after { content: ''; position: absolute; inset: -9px -6px; }
-.glade-page-type { border-left: 1px solid var(--glade-control); padding-left: 14px; color: var(--glade-accent); font-size: 12px; font-weight: 500; letter-spacing: 1px; line-height: 1.25; text-transform: uppercase; }
 .glade-docs .VPDocFooter { margin-top: 48px; }
 .glade-docs .VPFooter { display: block !important; background: var(--glade-rail); position: relative; border-top: 0; }
 @media (min-width: 960px) { .glade-docs .VPFooter.has-sidebar { padding-left: calc(var(--vp-sidebar-width) + 32px); } }
@@ -146,29 +148,6 @@ html:not(.dark) .glade-docs .VPContent::after { filter: saturate(1.5) brightness
 
 /* A direct link to either tutorial route can pass through the shared installer. */
 .glade-docs .vp-doc :is(#sample-project, #existing-project) { margin-top: 92px; }
-.glade-docs .quickstart-install-targets { position: relative; }
-.glade-docs .quickstart-install-targets span { position: absolute; scroll-margin-top: 125px; }
-.glade-docs .quickstart-install-return { display: none; }
-.glade-docs .vp-doc:has(#install-for-sample:target) .quickstart-install-return:not([data-route]),
-.glade-docs .vp-doc:has(#install-for-project:target) .quickstart-install-return:not([data-route]),
-.glade-docs .quickstart-install-return:is([data-route="sample"], [data-route="project"]) {
-  display: flex;
-  margin: 16px 0;
-}
-.glade-docs .vp-doc:has(#install-for-sample:target) .quickstart-install-return:not([data-route]) .quickstart-return-project,
-.glade-docs .vp-doc:has(#install-for-project:target) .quickstart-install-return:not([data-route]) .quickstart-return-sample,
-.glade-docs .quickstart-install-return[data-route="sample"] .quickstart-return-project,
-.glade-docs .quickstart-install-return[data-route="project"] .quickstart-return-sample {
-  display: none;
-}
-.glade-docs .quickstart-install-return a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 550;
-}
-.glade-docs .quickstart-install-return a::after { content: '→'; }
 
 /* Reading surface: code, tables and callouts share one frame. */
 .glade-docs .vp-doc a { text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color .18s, text-decoration-color .18s; }
@@ -297,9 +276,6 @@ html:not(.dark) .glade-docs .VPContent::after { filter: saturate(1.5) brightness
 .glade-docs .vp-doc .custom-block { border-radius: 12px; box-shadow: var(--gd-edge); }
 .glade-docs .vp-doc hr { height: 1px; border: 0; background: var(--gd-hairline); }
 .glade-docs .vp-doc .header-anchor { width: 24px; margin-left: -24px; text-align: center; transition: opacity .18s; }
-
-/* Cards and pager lift a little toward the pointer, as on the home page. */
-.glade-docs :is(a.docs-command-card, a.docs-workflow-card):hover { border-color: color-mix(in srgb, var(--glade-action) 60%, var(--glade-border)); box-shadow: var(--gd-lift); transform: translateY(-2px); }
 .glade-docs .VPDocFooter .pager-link { border-radius: 12px; transition: border-color .2s, box-shadow .25s, transform .25s cubic-bezier(.2,.7,.2,1); }
 .glade-docs .VPDocFooter .pager-link:hover { border-color: color-mix(in srgb, var(--glade-action) 60%, var(--glade-border)); box-shadow: var(--gd-lift); transform: translateY(-2px); }
 .glade-docs .VPButton { border-radius: 9px; transition: background-color .18s, border-color .18s, box-shadow .25s; }
@@ -313,8 +289,6 @@ html:not(.dark) .glade-docs .VPContent::after { filter: saturate(1.5) brightness
 @media (min-width: 1440px) { .glade-docs .VPFooter.has-sidebar { padding-left: calc((100% - (var(--vp-layout-max-width) - 64px)) / 2 + var(--vp-sidebar-width)); } }
 .glade-docs .VPFooter .message { max-width: 78ch; margin-inline: auto; text-wrap: balance; }
 .glade-docs .VPFooter::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--gd-hairline); }
-
-@media (prefers-reduced-motion: reduce) { .glade-docs :is(a.docs-command-card, a.docs-workflow-card, .pager-link):hover { transform: none; } }
 @media (forced-colors: active) { .glade-docs .VPContent::before, .glade-docs .VPContent::after { display: none; } }
 
 /* Header search: a field-shaped button. The 44px target stays; the drawn field is 36px. */

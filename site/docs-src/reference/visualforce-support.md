@@ -1,30 +1,22 @@
 ---
+description: Which Visualforce components, API versions and controller features work in the local preview.
 pageType: reference
 canonicalTask: /guide/workflows/visualforce-preview
 ---
 
-# Visualforce support matrix
+# Visualforce support
 
-Inspect the running local renderer's support rows and its preview boundary.
-The endpoint reports the binary you started, so it stays bound to that local
-implementation.
+Which Visualforce components and controller features work in the
+[preview](/guide/workflows/visualforce-preview), and where they stop.
 
-Use this page when checking the local Visualforce preview boundary.
-The support map carries the current local contract and hosted gaps.
-
-Glade supports Visualforce API 50.0-68.0. Preserved historical page versions
-outside that window are unsupported.
-
-## Start here
-
-Start with controller logic, page routes, standard components, static resources, uploads, remoting, and AJAX refresh paths.
-Then check the detailed source for current limits.
+Glade supports Visualforce API 50.0-68.0. Page versions outside that window
+are unsupported. A supported version does not mean a full copy of Salesforce.
 
 Glade serves Visualforce previews for local development.
 It does not promise Salesforce chrome, exact lifecycle timing, or byte-for-byte PDF output.
 Use Salesforce for hosted rendering proof.
 
-## Inspect the running implementation
+## See what your version supports {#inspect-the-running-implementation}
 
 <!--@include: ../../../docs/LOCAL_TESTING.md#run-visualforce-pages-locally-->
 
@@ -61,12 +53,24 @@ The local support JSON is an implementation inventory. It is not a Salesforce
 rendering comparison. Record the binary version and the tested page when
 reporting a mismatch.
 
+## Run a preview as another user {#execution-user}
+
+Pages render as the built-in local user. To use another local user, set
+`GLADE_VISUALFORCE_HTML_USER_ID` to its ID before `glade dev vf`. A public
+demo and `glade server` do not get the built-in user: without the variable,
+`/apex` routes there return `Visualforce HTML execution user is not configured`.
+
+```bash
+glade db query --json "SELECT Id, Username FROM User"
+```
+
+## Open a preview from a script or another device {#scripts}
+
+`glade dev vf --addr 127.0.0.1:0 --ready-file <path>` picks a free port and
+writes where it is listening. The listener's
+[owner credentials](/guide/local-api-server#owner-credentials) sign in scripts
+and browsers that do not use the one-time link.
+
 ## Detailed source
 
-[What Glade runs locally](/guide/support-map)
-
-## Related workflows
-
-- [Visualforce preview module](/guide/modules#visualforce-preview)
-- [Visualforce preview workflow](/guide/workflows/visualforce-preview)
-- [LWC preview module](/guide/modules#lwc-preview)
+[What works](/what-works) · [Preview Visualforce](/guide/workflows/visualforce-preview)

@@ -5,12 +5,12 @@ import { expect, test } from '@playwright/test'
 // appear. The ranking lives in the searchRanking plugin in .vitepress/config.ts.
 const queries: [string, string[], number][] = [
   ['install', ['/guide/installation'], 1],
-  ['first test', ['/guide/quickstart', '/guide/workflows/apex-tests'], 3],
-  ['debug', ['/guide/workflows/debug-apex'], 1],
-  ['unsupported', ['/guide/known-limitations', '/guide/support-map'], 3],
-  ['JSON', ['/reference/json-schema', '/guide/automation'], 1],
-  ['Flow', ['/guide/automation'], 1],
-  ['plugin', ['/guide/plugins', '/guide/plugins/install-manage', '/guide/plugins/first-party'], 1]
+  ['first test', ['/get-started', '/guide/workflows/apex-tests'], 3],
+  ['debug', ['/guide/editor'], 1],
+  ['unsupported', ['/guide/known-limitations', '/what-works'], 3],
+  ['JSON', ['/reference/output'], 1],
+  ['Flow', ['/reference/apex-support'], 3],
+  ['plugin', ['/guide/plugins'], 1]
 ]
 
 test('local search puts direct task pages ahead of passing mentions', async ({ page }) => {

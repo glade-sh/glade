@@ -1,4 +1,5 @@
 ---
+description: What lives in the glade-tools repository and when a change belongs there.
 pageType: contributor
 canonicalTask: /maintainer/glade-tools
 ---
@@ -105,3 +106,7 @@ The first-party packages are `@glade/compat`, `@glade/performance`, and
 `@glade/orgpackage`. GitHub plugin release metadata and assets are immutable
 on rerun. A corrected archive or release note requires a new version, not an
 overwrite of the published release or its versioned registry object.
+
+## Command roots {#command-roots}
+
+`@glade/compat` adds `glade compat`, `surface`, `local-tests`, `post-parity`, `dashboard`, `gaps` and `stdlib`. Its packaged manifest and registry row are authoritative for the complete list.

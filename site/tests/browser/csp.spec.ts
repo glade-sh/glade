@@ -10,13 +10,11 @@ const policy = readFileSync(headersFile, 'utf8').match(/^\s+Content-Security-Pol
 
 const routes = [
   '/',
-  '/guide/quickstart',
-  '/guide/support-map',
-  '/guide/workbench',
+  '/get-started',
+  '/what-works',
   '/guide/editor',
   '/reference/cli',
   '/help/',
-  '/private-corpus-assurance.html',
   '/404.html'
 ]
 
@@ -62,15 +60,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       })
     }
 
-    test('home demo tabs and local search run under the policy', async ({ page }) => {
+    test('home copy buttons and local search run under the policy', async ({ page }) => {
       const seen = await enforcePolicy(page)
       await page.goto('/')
       await page.waitForLoadState('networkidle')
-      for (const scenario of ['tests', 'debug', 'check']) {
-        await page.locator(`[data-demo="${scenario}"]`).click()
-        await expect(page.locator(`[data-demo="${scenario}"]`)).toHaveAttribute('aria-selected', 'true')
-      }
-      await page.goto('/guide/quickstart')
+      await page.getByRole('button', { name: 'Copy test command' }).click()
+      await expect(page.getByRole('status')).not.toBeEmpty()
+      await page.goto('/get-started')
       await page.locator('.VPNavBarSearch button').first().click()
       const input = page.locator('#localsearch-input')
       await input.fill('shard-count')
@@ -84,7 +80,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('the policy is active: an injected inline script is blocked', async ({ page }) => {
   const seen = await enforcePolicy(page)
-  await page.goto('/guide/quickstart')
+  await page.goto('/get-started')
   const ran = await page.evaluate(() => {
     const script = document.createElement('script')
     script.textContent = 'window.__injected = true'

@@ -1,6 +1,6 @@
 # Test startup cache
 
-This page is the repository companion to [Test startup cache](https://glade.sh/guide/test-startup-cache) on the site.
+This page is the repository companion to [Test startup cache](https://glade.sh/guide/modules#test-startup-cache) on the site.
 
 `glade test` can reuse warmed project state between runs. That saves time on
 large projects, but a stale cache can make tests pass or fail against the wrong

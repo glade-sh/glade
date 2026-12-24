@@ -1,16 +1,16 @@
 ---
+description: The settings in glade.yml, what each one does and its default.
 pageType: reference
-canonicalTask: /guide/quickstart
+canonicalTask: /get-started
 ---
 
-# Config reference
+# Config
 
 Glade reads `glade.yml` from the project tree and layers it with
 `sfdx-project.json` when present. The Glade file carries local runtime choices
 that Salesforce project files do not.
 
-The expanded source API support window needs no new setting. The keys below
-are accepted by this release.
+Most projects need no `glade.yml`.
 
 ## Configuration precedence
 
@@ -382,6 +382,13 @@ the project. A false setting does not remove a feature enabled by another input.
 the running test user before tests execute. Use metadata API names, without the
 file suffix, rather than labels or Salesforce record IDs.
 
+In tests, a custom field needs a grant from a profile or an assigned permission
+set, also for the System Administrator. Required and master-detail fields need
+none. These two settings apply to `glade test` only; for `glade exec` and the
+local server, grant the field in the profile. Do not list a set that the tests
+assign themselves: a second assignment fails with `DUPLICATE_VALUE`. See
+[test user permissions](https://github.com/glade-sh/glade/blob/main/docs/CONFIG.md#test-user-permissions).
+
 ### Setup suggestions
 
 ```bash
@@ -392,7 +399,7 @@ glade doctor --project . --json
 Doctor scans source for explicit identifiers associated with undeclared
 `PersonAccounts`, `Communities`, `Sites`, `MultiCurrency`, and project
 permission-set assignments. It prints suggested `glade.yml` lines and returns
-them as [`orgSetup`](/reference/json-schema#doctor-json) in JSON. It also scans
+them as [`orgSetup`](/reference/output#doctor-json) in JSON. It also scans
 projects without `glade.yml`. Advice preserves existing configured entries and
 does not enable features, assign permissions, or change the doctor exit code.
 When a test run fails and setup suggestions exist, `glade test` prints the same
@@ -502,5 +509,5 @@ configuration. Declaring a feature without a local implementation does not add
 hosted behavior.
 
 ::: tip Next step
-Run local tests without an org: [Run Apex tests locally](/guide/local-testing).
+Run local tests without an org: [Run tests](/guide/workflows/apex-tests).
 :::

@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs'
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 test('every capability row is reachable and pagination survives reload and history', async ({ page }) => {
-  await page.goto('/guide/support-map')
+  await page.goto('/what-works')
   const results = page.locator('.support-explorer-result')
   const rows = page.locator('.support-explorer-list > li')
   const next = page.getByRole('button', { name: 'Next', exact: true })
@@ -32,13 +31,15 @@ test('every capability row is reachable and pagination survives reload and histo
 })
 
 test('capability raw statuses, query restoration, empty recovery, and model limits stay distinct', async ({ page }) => {
-  await page.goto('/guide/support-map?q=Answers.findSimilar&status=supported&page=999')
+  await page.goto('/what-works?q=Answers.findSimilar&status=supported&page=999')
   const results = page.locator('.support-explorer-result')
-  await expect(page.getByRole('searchbox', { name: 'Search capability notes' })).toHaveValue('Answers.findSimilar')
+  await expect(page.getByRole('searchbox', { name: 'Search', exact: true })).toHaveValue('Answers.findSimilar')
   await expect(results).toContainText('1 matching note')
   await expect(page.locator('.support-explorer-list')).toContainText(/deterministic empty.*List<Id>/)
-  await expect(page.locator('.support-explorer-list')).toContainText('Execution classification')
-  await expect(page.locator('.support-explorer-list')).toContainText('does not attach a live Salesforce parity receipt')
+  await expect(page.locator('.support-explorer-list > li')).toHaveAttribute('data-status', 'supported')
+  await expect(page.locator('.support-explorer-list').getByRole('link', { name: 'Source' })).toHaveAttribute('href', /STDLIB_COVERAGE\.md$/)
+  // The limit is said once, above the results.
+  await expect(page.getByText('do not promise the same result as Salesforce', { exact: false })).toBeVisible()
   const status = page.getByRole('combobox', { name: 'Status', exact: true })
   for (const value of ['partial', 'stub', 'unknown', 'unsupported']) {
     await status.selectOption(value)
@@ -48,7 +49,7 @@ test('capability raw statuses, query restoration, empty recovery, and model limi
   await page.reload()
   await expect(status).toHaveValue('unsupported')
   await page.getByRole('button', { name: 'Clear filters' }).click()
-  await expect(page.getByRole('searchbox', { name: 'Search capability notes' })).toHaveValue('')
+  await expect(page.getByRole('searchbox', { name: 'Search', exact: true })).toHaveValue('')
   await expect(status).toHaveValue('all')
   await expect(page.locator('.support-explorer-list > li')).toHaveCount(25)
 })
@@ -83,67 +84,19 @@ test('command lookup searches actual flags and preserves complete reference anch
   await expect(matches.locator('li')).toHaveCount(0)
 })
 
-test('workbench replay is disclosed, keyboard-operable, and cleans up on navigation', async ({ page }) => {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto('/guide/workbench')
-  await expect(page.getByText('Edits stay in this browser.', { exact: false })).toBeVisible()
-  await expect(page.getByText('This is a scripted illustration:', { exact: false })).toBeVisible()
-  await expect(page.locator('a[href="/reference/cli#glade-playground"]')).toBeVisible()
-  const tabs = page.getByRole('tablist', { name: 'Demo workflows' }).getByRole('tab')
-  await tabs.first().focus()
-  await page.keyboard.press('End')
-  await expect(tabs.last()).toBeFocused()
-  await expect(tabs.last()).toHaveAttribute('aria-selected', 'true')
-  await page.getByRole('button', { name: 'Replay scenario', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Replay again', exact: true })).toBeVisible()
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  const command = await page.locator('#workbench-command').innerText()
-  await page.getByRole('button', { name: 'Copy workbench command', exact: true }).click()
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(command)
-  await page.locator('[data-scenario-id="check"]').click()
-  await page.getByRole('button', { name: 'Replay scenario', exact: true }).click()
-  await page.locator('.glade-cm-head a[href="/guide/support-map"]').click()
-  await expect(page.locator('.support-explorer')).toBeVisible()
-  await page.goBack()
-  await expect(page.getByRole('button', { name: 'Replay scenario', exact: true })).toBeVisible()
-  expect(errors).toEqual([])
+test('the three answers about what works are on the first screens, before the search', async ({ page }) => {
+  await page.goto('/what-works')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What works')
+  const top = async (selector: string) => (await page.locator(selector).boundingBox())!.y
+  expect(await top('#runs')).toBeLessThan(page.viewportSize()!.height)
+  expect(await top('#needs-an-org')).toBeLessThan(await top('.support-explorer'))
 })
 
-
-test('capability controls are near the top and editor jump links reach their tools', async ({ page }) => {
-  await page.goto('/guide/support-map')
-  await expect(page.getByRole('searchbox', { name: 'Search capability notes' })).toBeInViewport()
-  await page.goto('/guide/workbench')
-  const editorLink = page.getByRole('link', { name: 'Try the capability editor', exact: true })
-  await expect(editorLink).toBeInViewport()
-  await editorLink.click()
-  await expect(page.locator('#apex-editor-heading')).toBeInViewport()
-  await page.getByRole('link', { name: 'Replay a workflow', exact: true }).click()
-  await expect(page).toHaveURL(/#local-apex-workbench$/)
-  await expect(page.getByRole('heading', { name: 'Replay an illustrative workflow.' })).toBeInViewport()
-})
-
-test('workflow replay stays readable in light mode and selected labels fit their tabs', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' })
-  await page.goto('/guide/workbench')
-  await expect(page.locator('html')).not.toHaveClass(/dark/)
-  await page.evaluate(() => document.fonts.ready)
-  const replay = page.locator('[data-scenario-workbench]')
-  // A flat reading surface also lets axe resolve the actual text contrast.
-  await expect(replay).toHaveCSS('background-image', 'none')
-  const result = await new AxeBuilder({ page }).include('[data-scenario-workbench]').withRules(['color-contrast']).analyze()
-  expect(result.violations).toEqual([])
-  const tabs = replay.getByRole('tablist', { name: 'Demo workflows' }).getByRole('tab')
-  for (const tab of await tabs.all()) {
-    await tab.click()
-    const clippedLabels = await tab.evaluate((element) => {
-      const bounds = element.getBoundingClientRect()
-      return [...element.querySelectorAll('.home-scenario-kicker > *')].filter((label) => {
-        const rect = label.getBoundingClientRect()
-        return rect.width > 0 && (rect.left < bounds.left || rect.right > bounds.right)
-      }).map((label) => label.textContent)
-    })
-    expect(clippedLabels).toEqual([])
-  }
+test('the capability list scrolls with the page and shows its page number once', async ({ page }) => {
+  await page.goto('/what-works')
+  const list = page.locator('.support-explorer-list')
+  expect(await list.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+  await expect(page.locator('.support-explorer').getByText(/^Page 1 of \d+$/)).toHaveCount(1)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByRole('status')).toHaveText(/Page 2 of \d+\./)
 })

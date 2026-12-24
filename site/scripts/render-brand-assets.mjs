@@ -1,6 +1,6 @@
 import { transform } from 'esbuild'
 import { renderLocalTrace, renderPoster } from './render-local-trace.mjs'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { Resvg, initWasm } from '@resvg/resvg-wasm'
 import { decompress } from 'wawoff2'
@@ -73,10 +73,12 @@ function wrapICO(png, size) {
 // Keep the full theme available on first paint, including without JavaScript.
 async function renderPageStyles() {
   const groups = {
-    'home-page': ['home/home.css', 'home/relief.css'],
+    'home-page': ['home/home.css'],
     documentation: ['custom.css', 'styles/docs.css'],
     'trace-guides': ['styles/guides.css']
   }
+  // Git tracks no file in this folder, so a fresh checkout does not have it.
+  await mkdir(new URL('css/', publicDir), { recursive: true })
   for (const [name, files] of Object.entries(groups)) {
     const css = await Promise.all(files.map(file =>
       readFile(new URL('../.vitepress/theme/' + file, import.meta.url), 'utf8')

@@ -19,8 +19,6 @@ TERMINAL_SETTLE_SECONDS="${TERMINAL_SETTLE_SECONDS:-2}"
 VSCODE_RECT="${VSCODE_RECT:-80,80,1100,750}"
 
 targets=(
-  first-local-check-01-doctor
-  first-local-check-02-check
   run-one-apex-test-01-cli
   run-one-apex-test-02-codelens
   run-one-apex-test-03-test-explorer
@@ -799,12 +797,6 @@ run_target() {
   local since_ref="${HELP_SCREENSHOT_SINCE:-HEAD}"
 
   case "$target" in
-    first-local-check-01-doctor)
-      run_terminal "$target" "$TERMINAL_RECT" $'printf "%sglade version\\n" "$PROMPT"\nglade version\nprintf "%sglade doctor\\n" "$PROMPT"\nglade doctor'
-      ;;
-    first-local-check-02-check)
-      run_terminal "$target" "$TERMINAL_RECT" $'printf "%stest -f glade.yml || glade init --project . --yes\\n" "$PROMPT"\ntest -f glade.yml || glade init --project . --yes\nprintf "%sglade config validate --project .\\n" "$PROMPT"\nglade config validate --project .\nprintf "%sglade check --project . --no-progress\\n" "$PROMPT"\nglade check --project . --no-progress'
-      ;;
     run-one-apex-test-01-cli)
       run_terminal "$target" "$TERMINAL_RECT" $'printf "%sglade test --project . --class RefinementServiceTest --no-progress\\n" "$PROMPT"\nglade test --project . --class RefinementServiceTest --no-progress'
       ;;

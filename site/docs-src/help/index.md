@@ -1,62 +1,90 @@
 ---
-pageType: hub
+pageType: recovery
 canonicalTask: /help/
-title: Glade Help
-description: Diagnose a Glade project, test, editor, data, or CI problem and follow a safe recovery path.
+title: Glade help
+titleTemplate: false
+description: Fix a missing command, an empty test run or a result that differs from Salesforce.
 ---
 
-# Glade Help {#task-guides-and-troubleshooting}
+# Help
 
-## Fix a problem
+## `glade: command not found` {#command-not-found}
 
-Check the project and local environment where the problem occurred before editing source or resetting data.
+Run `export PATH="$HOME/.local/bin:$PATH"`, and add that line to your shell profile. If it still fails, check that `~/.local/bin/glade` exists (or your `GLADE_INSTALL_DIR`); if not, run the [installer](/get-started#install) again.
 
-<div class="glade-step-table">
+## `no Salesforce project found` {#no-project}
 
-| What happened | First safe check | Continue with |
-| --- | --- | --- |
-| `glade: command not found` | Run `test -x ~/.local/bin/glade` or check your custom `GLADE_INSTALL_DIR`. If the executable exists, add its directory to `PATH`. Otherwise, run the installer. | [Installation](/guide/installation#install-and-verify) |
-| Project or doctor failure | `test -f sfdx-project.json`, then read the first failed doctor row | [Project recovery](/help/troubleshooting) |
-| No test result or zero tests | Check the JSON total and actual class/method names | [Test discovery](/help/troubleshooting#a-test-is-not-discovered) |
-| A breakpoint never stops | Run the selected test without the debugger | [Breakpoint recovery](/help/troubleshooting#a-breakpoint-is-not-hit) |
-| A local target is missing | Check the same project, alias, and isolated sf configuration | [Local target setup](/help/glade-org-sf-data-import) |
-| CI loses results | Preserve nonzero exits and upload existing artifacts after failures | [CI walkthrough](/help/ci-setup) |
-| Local results differ from Salesforce | Name the capability, local result, and hosted boundary | [What Glade runs locally](/guide/support-map) |
+Open your project folder. `sfdx-project.json` must be in it or above it, or pass `--project <path>`.
 
-</div>
+## 0 selected, or no tests run {#a-test-is-not-discovered}
 
-[Open all troubleshooting paths](/help/troubleshooting)
+A run can exit `0` with no tests. For `glade test changed`, nothing changed that reaches a test: run the class by name or the whole suite. Otherwise check that the test class is in a package directory listed in `sfdx-project.json` and that its methods are tests.
 
-## Complete a task
+## `missing test class` {#missing-test-class}
 
-Use [Guides](/guide/workflows) for the main task paths. These illustrated
-walkthroughs retain interface-specific steps and recovery details.
+Check the class name. `--class` and `--method` take exact names; a wrong method says `missing test method`.
 
-<div class="docs-route-grid">
-  <a class="docs-route-card" href="/help/first-local-check"><strong>Illustrated first check</strong><span>Outcome: a configured project and a checked source tree.<br>Interface: terminal.</span></a>
-  <a class="docs-route-card" href="/help/run-one-apex-test"><strong>Run one Apex test</strong><span>Outcome: focus a local test loop on one class or method.<br>Interface: terminal and VS Code.</span></a>
-  <a class="docs-route-card" href="/help/debug-apex-vscode"><strong>Debug Apex with breakpoints</strong><span>Outcome: stop in a local Apex test and inspect state.<br>Interface: VS Code.</span></a>
-  <a class="docs-route-card" href="/help/anonymous-apex-scratch"><strong>Use anonymous Apex scratch</strong><span>Outcome: execute a local snippet and inspect output.<br>Interface: VS Code.</span></a>
-  <a class="docs-route-card" href="/help/local-data-environments"><strong>Work with local data</strong><span>Outcome: seed and query a local environment.<br>Interface: terminal.</span></a>
-  <a class="docs-route-card" href="/help/changed-tests-before-pr"><strong>Run changed tests before a PR</strong><span>Outcome: select only tests affected by your changes.<br>Interface: terminal and CI.</span></a>
-  <a class="docs-route-card" href="/help/profile-apex-debug-log"><strong>Profile an Apex debug log</strong><span>Outcome: analyze saved debug-log events locally.<br>Interface: terminal.</span></a>
-  <a class="docs-route-card" href="/help/ci-setup"><strong>CI walkthrough</strong><span>Outcome: emit a reliable local check, test, and report gate.<br>Interface: CI.</span></a>
-</div>
+## `Visualforce digest cache is off ... group-writable` {#digest-cache}
 
-## Check support and trust
+It is harmless, but starts are slower. Run `chmod g-w .` in the project folder. Many Linux systems create folders this way.
 
-[Report a bug or share workflow feedback](https://github.com/glade-sh/glade/issues/new/choose).
-Include the command, version, OS, expected/actual result, and a minimal public
-reproduction. Do not upload proprietary source, private package names,
-credentials, or customer records. Report vulnerabilities through the
-[private security route](/guide/security-trust), not public issues.
+## A test cannot see or save a custom field {#custom-field-access}
 
-Confirm what Glade runs locally and review the release and plugin trust boundaries.
+No profile or assigned permission set grants the field. See [custom fields need a grant](/guide/workflows/apex-tests#field-grants).
 
-<div class="docs-route-grid">
-  <a class="docs-route-card" href="/guide/support-map"><strong>What Glade runs locally</strong><span>Search supported APIs, named limits, and paths that still require Salesforce.</span></a>
-  <a class="docs-route-card" href="/guide/security-trust"><strong>Security & trust</strong><span>Verify releases, checksums, SBOMs, attestations, and plugin execution boundaries.</span></a>
-</div>
+## Passes in Glade, fails in Salesforce, or the reverse {#differs}
 
-Use the [error reference](/reference/errors) when output includes a stable Glade
-error code.
+Check [What works](/what-works) and [Known limits](/guide/known-limitations). Tests here run as a local user in `America/Los_Angeles` with broad object permissions when the project has no profiles; custom fields still need a grant. See [running user](/guide/modules#running-user). Then report it with the smallest example that shows it.
+
+## A breakpoint never stops {#a-breakpoint-is-not-hit}
+
+Run the test without the debugger first, then follow [the breakpoint checks](/guide/editor#a-breakpoint-is-not-hit).
+
+## Something else {#doctor}
+
+Run `glade doctor` and read the first line that fails, with its `Fix:` section.
+
+| Line | Fix |
+| --- | --- |
+| Project | Run it in the folder with `sfdx-project.json` or `glade.yml`, or pass `--project`. |
+| Config | Run the printed `glade init` or `glade config validate` command. `glade test` does not need `glade.yml`; `doctor` reports it as missing. Check the file that `init` creates before you commit it. |
+| Parser | Reinstall a release, or rebuild with `CGO_ENABLED=1` and a C compiler. |
+| Local data | Tests still run. Run `glade db inspect` before you use the database. |
+| LWC tools | Tests still run. Previews need them: reinstall the release. |
+
+`Ready.` means the project can be checked and tested. It does not mean a test ran or that Salesforce was contacted. An error code such as `GLADESEMA002` is explained by `glade explain <code>` and in the [error reference](/reference/errors#common-codes).
+
+## The installer stops {#the-installer-stops}
+
+- **Missing `curl`, `mkfifo` or a checksum tool:** install it. Either `shasum` or `sha256sum` will do.
+- **Python 3 missing or broken:** put a working `python3` on your path. On a Mac, `xcode-select --install`.
+- **It asks for `gh`:** `GLADE_REQUIRE_PROVENANCE=1` needs a current GitHub CLI. Without that setting, an install without `gh` checks only the SHA-256.
+- **Could not fetch public attestations:** GitHub may be rate limiting. Run `gh auth login` and retry. A failed signature check stops the install.
+- **Checksum missing or wrong:** if it repeats, [download by hand](/guide/installation#manual-download).
+- **Download timed out:** the installer falls back to GitHub Releases and reports the curl exit code. Check your network or proxy.
+
+## Other problems {#other}
+
+| Symptom | Do this |
+| --- | --- |
+| VS Code cannot find `glade` | Run `glade editor doctor vscode` where `glade version` works; restart VS Code after changing `PATH`. |
+| The `sf` CLI cannot find your local org | [Start and authorize it again](/guide/glade-orgs#register), in the same terminal and `sf` config. |
+| CI loses reports, or a plugin is not restored | [CI failures](/guide/workflows/ci#diagnose-a-failed-run) and [plugin lock files](/guide/workflows/ci#plugin-lock-files). |
+| Time values differ after inserting users | Set `TimeZoneSidKey`, or use the GMT methods. |
+| A test server refuses to connect after an upgrade | Stop it with the old binary or Ctrl-C and start it again: [upgrading a test server](/guide/modules#upgrading-a-test-server). |
+
+## Report a bug {#report}
+
+[Report it on GitHub](https://github.com/glade-sh/glade/issues/new/choose). Leave out private code, credentials and customer data. Report vulnerabilities [privately](/guide/security-trust#report-a-vulnerability), not in an issue.
+
+```text
+glade version:
+OS and CPU:
+Command (copied from your terminal):
+Exit code (echo $? right after it):
+Error code, if one printed:
+Expected:
+Actual (first 20 lines of output):
+First failed line of glade doctor:
+Smallest public example (class, test, data):
+```

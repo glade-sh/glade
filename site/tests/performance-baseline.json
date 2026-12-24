@@ -14,32 +14,32 @@
   "routes": {
     "/": {
       "median": {
-        "jsCssBytes": 116439,
+        "jsCssBytes": 96981,
         "lcpMs": 928,
         "cls": 1.7e-05,
         "tbtMs": 26
       },
       "samples": [
-        { "jsCssBytes": 116439, "lcpMs": 928, "cls": 1.6748046875e-05, "tbtMs": 64 },
-        { "jsCssBytes": 116439, "lcpMs": 920, "cls": 1.6748046875e-05, "tbtMs": 26 },
-        { "jsCssBytes": 116439, "lcpMs": 924, "cls": 1.6748046875e-05, "tbtMs": 21 },
-        { "jsCssBytes": 116439, "lcpMs": 928, "cls": 1.6748046875e-05, "tbtMs": 22 },
-        { "jsCssBytes": 116439, "lcpMs": 944, "cls": 1.6748046875e-05, "tbtMs": 41 }
+        { "jsCssBytes": 96981, "lcpMs": 928, "cls": 1.6748046875e-05, "tbtMs": 64 },
+        { "jsCssBytes": 96981, "lcpMs": 920, "cls": 1.6748046875e-05, "tbtMs": 26 },
+        { "jsCssBytes": 96981, "lcpMs": 924, "cls": 1.6748046875e-05, "tbtMs": 21 },
+        { "jsCssBytes": 96981, "lcpMs": 928, "cls": 1.6748046875e-05, "tbtMs": 22 },
+        { "jsCssBytes": 96981, "lcpMs": 944, "cls": 1.6748046875e-05, "tbtMs": 41 }
       ]
     },
-    "/guide/quickstart": {
+    "/get-started": {
       "median": {
-        "jsCssBytes": 107952,
+        "jsCssBytes": 101551,
         "lcpMs": 848,
         "cls": 0.017087,
         "tbtMs": 29
       },
       "samples": [
-        { "jsCssBytes": 107952, "lcpMs": 848, "cls": 0.017087100014601554, "tbtMs": 25 },
-        { "jsCssBytes": 107952, "lcpMs": 856, "cls": 0.017087100014601554, "tbtMs": 29 },
-        { "jsCssBytes": 107952, "lcpMs": 852, "cls": 0.017087100014601554, "tbtMs": 28 },
-        { "jsCssBytes": 107952, "lcpMs": 844, "cls": 0.017087100014601554, "tbtMs": 30 },
-        { "jsCssBytes": 107952, "lcpMs": 848, "cls": 0.017087100014601554, "tbtMs": 36 }
+        { "jsCssBytes": 101551, "lcpMs": 848, "cls": 0.017087100014601554, "tbtMs": 25 },
+        { "jsCssBytes": 101551, "lcpMs": 856, "cls": 0.017087100014601554, "tbtMs": 29 },
+        { "jsCssBytes": 101551, "lcpMs": 852, "cls": 0.017087100014601554, "tbtMs": 28 },
+        { "jsCssBytes": 101551, "lcpMs": 844, "cls": 0.017087100014601554, "tbtMs": 30 },
+        { "jsCssBytes": 101551, "lcpMs": 848, "cls": 0.017087100014601554, "tbtMs": 36 }
       ]
     }
   }

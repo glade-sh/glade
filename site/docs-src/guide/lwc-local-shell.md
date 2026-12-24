@@ -1,211 +1,34 @@
 ---
+description: Preview record pages, app pages, Flow screens and actions, with saved contexts, data and service shims.
 pageType: reference
-canonicalTask: /guide/workflows/lwc-preview
+canonicalTask: /guide/lwc-local-shell
 ---
 
-# Local LWC shell
+# LWC preview options
 
-<div class="docs-intro">
-  <p class="docs-intro-eyebrow">Local Lightning</p>
-  <p>Serve Lightning Web Components from a Salesforce DX project with the Workbench Console, route discovery, page context, local data, diagnostics, and a Glade-owned Lightning preview canvas.</p>
-  <ul>
-    <li>Start <code>glade dev lwc --open</code>.</li>
-    <li>Select contexts from <code>glade.lwc.json</code>.</li>
-    <li>Open tabs from home or compose test pages at <code>/lwc/builder</code>.</li>
-    <li>Keep Salesforce for hosted Lightning Experience behavior.</li>
-  </ul>
-</div>
+For pages, contexts, routes and services. To open a component, [Preview LWC](/guide/workflows/lwc-preview) is enough. The shell renders supported local models from your project: bundle metadata, FlexiPages, custom apps and tabs, quick actions, community contexts, Apex, labels, resources and fixtures. It does not contact Salesforce or replace hosted Lightning Experience.
 
-Use [Preview LWC locally](/guide/workflows/lwc-preview) for the task path. This page is the deeper route, context, service, fixture, and diagnostic reference.
-
-Glade renders LWCs from local source without a deploy. It does not replace
-hosted Lightning Experience.
-It reads LWC bundle metadata, FlexiPages, custom apps, custom tabs, quick
-actions, community contexts, Apex classes, labels, resources, and local
-fixtures from the project on disk.
-
-## Minimal example
-
-One component, one context, one record. It extends the
-[Refinement Service example](/guide/examples#refinement-service) and reuses the seeded
-database file from [Run local Salesforce API routes](/guide/local-api-server#seed-serve-request).
-Run from `glade-sample/workspaces/default`. The component and context file are
-yours to copy; the sample does not ship them.
-
-Check the toolchain, then add the component under
-`force-app/main/default/lwc/refinementCard/`:
+## Start options {#setup}
 
 ```bash
-glade toolchain status
+glade dev lwc --open
+glade dev lwc --context accountRecord --open
+glade dev lwc --target record-page --object Account --record 001000000000001 --page Account_Record_Page --open
+glade dev lwc --context-file config/lwc-contexts.json --context accountRecord --open
+glade dev lwc --db .glade/local.sqlite --open
+glade dev lwc --port 8080
+glade dev lwc --addr 127.0.0.1:0 --ready-file /tmp/glade-lwc-ready.json
 ```
 
-`refinementCard.html`:
+The names are yours: use contexts, objects, records and pages that exist in your project. The printed base URL opens the Workbench Console at `/`; `/lwc` is the stable home link. **Component Lab** filters exposed components, reads target metadata and `@api` properties, edits preview properties and page context, and switches desktop, tablet and phone sizes. **Page Workbench** groups discovered routes. `/lwc/builder` composes a page: drag components into regions, switch layouts and search local records. The debug dock shows Console, Apex, LDS Cache, Network, Events and Issues, including recent saves and rebuilds. The server watches LWC, Apex and static resource files.
 
-```html
-<template>
-  <lightning-card title="File row">
-    <p class="slds-p-horizontal_small">{name}</p>
-  </lightning-card>
-</template>
-```
+The ready file has `url`, `selectedUrl`, `selectedContext` and every route. Startup prints at most eight. The VS Code extension does not manage this server yet.
 
-`refinementCard.js`:
-
-```js
-import { LightningElement, api, wire } from 'lwc';
-import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
-import NAME_FIELD from '@salesforce/schema/Account.Name';
-
-export default class RefinementCard extends LightningElement {
-  @api recordId;
-
-  @wire(getRecord, { recordId: '$recordId', fields: [NAME_FIELD] })
-  account;
-
-  get name() {
-    return getFieldValue(this.account.data, NAME_FIELD);
-  }
-}
-```
-
-`refinementCard.js-meta.xml`:
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
-  <apiVersion>65.0</apiVersion>
-  <isExposed>true</isExposed>
-  <targets>
-    <target>lightning__RecordPage</target>
-  </targets>
-</LightningComponentBundle>
-```
-
-`glade.lwc.json` at the project root, with the seeded record ID:
-
-```json
-{
-  "defaultContext": "fileRow",
-  "contexts": {
-    "fileRow": {
-      "target": "component",
-      "component": "c:refinementCard",
-      "objectApiName": "Account",
-      "recordId": "001000000000001"
-    }
-  }
-}
-```
-
-Start the shell on the seeded database:
-
-```bash
-glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json
-glade dev lwc --project . --db .glade/refinement-local.sqlite --open
-```
-
-Glade prints:
-
-```text
-LWC dev shell: http://127.0.0.1:8080
-Default context fileRow: http://127.0.0.1:8080/lwc/preview/component/c/refinementCard?objectApiName=Account&recordId=001000000000001
-Routes: 1 available
-  /lwc/preview/component/c/refinementCard
-```
-
-Sign in with the [owner credentials](/guide/local-api-server#owner-credentials)
-printed by the listener. The preview mounts `c:refinementCard` for that record.
-The component reads `Name` through `getRecord`, which the shell answers from
-the seeded database. Use `glade_curl` with the same credentials to list the
-seeded rows.
-
-```bash
-glade_curl '/lightning/local/records.json?object=Account&q=Refine'
-```
-
-The sections below are the reference: setup details, the full context
-catalog, routes, services and diagnostics.
-
-## Setup
-
-Release installs include the LWC toolchain. Verify it before starting a preview:
-
-```bash
-glade toolchain status
-```
-
-When developing Glade from a source checkout, install that checkout's toolchain
-with `glade toolchain install --from path/to/glade`. Do not run `--from .` in a
-Salesforce project; it is not a Glade source tree.
-
-Explicit LWC bundle versions must be whole versions from 49.0 through 68.0.
-Unversioned bundles use compiler default 68.0. The supported window is LWC
-50.0-68.0, and bundles below 58.0 are compiled with 58.0 semantics. The bundle version is independent of the Apex project default and
-local HTTP endpoint version. Keep the version intended for Salesforce. Do not
-raise it merely to make local preview compile.
-
-Start the Workbench Console:
-
-```bash
-glade dev lwc --project . --open
-```
-
-Use a database-backed local org when record-page LWCs, LDS, Apex, or the builder's
-record picker should use persisted data:
-
-```bash
-glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json
-glade dev lwc --project . --db .glade/refinement-local.sqlite --open
-```
-
-The printed base URL opens the Workbench Console at `/`; `/lwc` is the stable
-home link. Component Lab filters exposed LWCs, reads target metadata and `@api`
-properties, edits preview properties and page context, and switches desktop,
-tablet, and phone form factors. Page Workbench groups discovered tab, app,
-home, record, Flow, action, utility, and community routes. The debug dock
-records Console, Apex, LDS Cache, Network, Events, and Issues, including recent
-save and rebuild runs. Use **Open builder** or `/lwc/builder` to compose a local
-page, drag LWCs into canvas regions, switch layouts, and search active local database
-objects and records for record pages.
-
-Open a named context:
-
-```bash
-glade dev lwc --project . --context accountRecord --open
-```
-
-Open one route with flags:
-
-```bash
-glade dev lwc --project . --target record-page --object Account --record 001000000000001 --page Account_Record_Page --open
-```
-
-For scripts:
-
-```bash
-glade dev lwc --project . --addr 127.0.0.1:0 --ready-file /tmp/glade-lwc-ready.json
-```
-
-Use a fixed local port when browser bookmarks or local tools expect one:
-
-```bash
-glade dev lwc --project . --port 8080 --open
-```
-
-The ready file includes `url`, `selectedUrl`, `selectedContext`, and the
-complete route list. Startup prints the route count and at most eight routes,
-then reports the omitted count. Use `--ready-file` or
-`/lightning/local/context.json` for the complete list. The VS Code extension
-does not manage this server yet.
-
-The shell renders supported local models. It does not contact Salesforce or
-prove hosted Lightning Experience, org permission, UI API, base-component, or
-production behavior. Keep an authorized Salesforce browser or deployment check
-for those boundaries.
+A release includes the LWC toolchain (`glade toolchain status`). In a Glade source checkout, install it with `glade toolchain install --from <checkout>`; never point `--from` at a Salesforce project. Bundle `apiVersion` rules are in [LWC support](/reference/lwc-support#api-versions).
 
 ## Context presets
 
-Put reusable contexts in `glade.lwc.json` at the project root:
+Put reusable contexts in `glade.lwc.json` at the project root. Record pages read the database you pass with `--db` (see [Work with local data](/guide/workflows/local-data)):
 
 ```json
 {
@@ -337,25 +160,6 @@ bookmarks:
 /lwc/preview/action/global/<ActionName>
 /lwc/preview/community/<site>/<page>
 /lwc/preview/community/<site>/cmp/<namespace>/<component>
-```
-
-Examples:
-
-```text
-http://127.0.0.1:8080/
-http://127.0.0.1:8080/lwc
-http://127.0.0.1:8080/lwc/preview/component/c/contextProbe
-http://127.0.0.1:8080/lwc/preview/cmp/c/actionProbe?c__name=value
-http://127.0.0.1:8080/lwc/preview/record/Account/001000000000001?page=Account_Record_Page
-http://127.0.0.1:8080/lwc/preview/app/Sales_Dashboard
-http://127.0.0.1:8080/lwc/preview/home/Custom_Home
-http://127.0.0.1:8080/lwc/preview/tab/Lwc_Probe
-http://127.0.0.1:8080/lwc/preview/utility/Support_Utility
-http://127.0.0.1:8080/lwc/preview/flow/Membership_Flow
-http://127.0.0.1:8080/lwc/preview/action/Account/001000000000001/Update_Status
-http://127.0.0.1:8080/lwc/preview/action/global/Global_Status
-http://127.0.0.1:8080/lwc/preview/community/Partner_Portal/Account
-http://127.0.0.1:8080/lwc/preview/community/Partner_Portal/cmp/c/communityProbe
 ```
 
 The shell uses `*.js-meta.xml` exposure and targets, FlexiPage regions and
@@ -534,8 +338,22 @@ apex-project/
   sfdx-project.json
 ```
 
-For persistent local data loops, seed a database with `glade db seed` and use
-commands that target that database.
+To keep records across restarts, seed a database with `glade db seed` and pass it with `--db`.
+
+## Example: an Account feed {#account-feed}
+
+From a Glade source checkout:
+
+```bash
+glade dev lwc --project testdata/local-tests/chatter-record-feed --context chatterRecord --port 8080 --open
+```
+
+Open `/lwc/preview/record/Account/001000000000001AAA?page=Account_Chatter`, type a plain-text message and choose **Post**. Refresh to see the saved item; Apex `ConnectApi.ChatterFeeds` handles both calls. To keep it across restarts:
+
+```bash
+glade db seed --project testdata/local-tests/chatter-record-feed --db .glade/chatter-demo.sqlite testdata/local-tests/chatter-record-feed/data/accounts.json
+glade dev lwc --project testdata/local-tests/chatter-record-feed --db .glade/chatter-demo.sqlite --context chatterRecord --port 8080 --open
+```
 
 ## Diagnostics
 

@@ -1,6 +1,6 @@
 # Enterprise workflows
 
-This page is the repository companion to [Enterprise workflows](https://glade.sh/guide/enterprise-workflows) on the site.
+This page is the repository companion to [Enterprise workflows](https://glade.sh/guide/rich-local-workflows) on the site.
 
 Glade can inspect a large Apex project, report architecture risk, find
 conservative cruft candidates, and collect proof for branch changes without

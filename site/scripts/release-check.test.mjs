@@ -137,7 +137,7 @@ for (const scenario of [
     await writeFile(output, `${await readFile(output, "utf8")}stale\n`);
   }, "verify"],
   ["a missing help screenshot", async ({ siteRoot }) => {
-    const screenshot = join(siteRoot, "docs-src", "public", "help", "screenshots", "first-local-check-01-doctor.png");
+    const screenshot = join(siteRoot, "docs-src", "public", "help", "screenshots", "run-one-apex-test-01-cli.png");
     await rename(screenshot, `${screenshot}.removed`);
   }, "verify"],
   ["a unit-test failure", async ({ siteRoot }) => {

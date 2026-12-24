@@ -1,163 +1,53 @@
 ---
+description: Preview a Lightning Web Component in your browser with glade dev lwc. Needs Node.js.
 pageType: guide
 canonicalTask: /guide/workflows/lwc-preview
 ---
 
-# Preview LWC locally
+# Preview LWC
 
-Use the local shell for LWC routes, page targets, named contexts, and record
-data. The local shell gives useful local preview routes. It does not replace
-hosted Lightning Experience.
-
-## Before you start
-
-Packaged releases include the local toolchain. Run from the project root so Glade can find
-source, `glade.lwc.json`, schema, labels, static resources, and local data.
-
-Verify the bundled LWC toolchain:
+You need Node.js 22 or 24. From your project folder:
 
 ```bash
-glade toolchain status
+glade dev lwc --open
 ```
 
-Expected: the installed toolchain is available. A release user does not need
-a Glade source checkout. If it is missing, repair the packaged installation;
-source-copy installation belongs to the source-development workflow.
+Pick a component. Click through it, change its properties, and edit the code. Saved changes show up as you work.
 
-## Preview one component
+Do not see your component? Set `isExposed` to `true` in its `.js-meta.xml` file.
 
-The sample project from the [Examples guide](/guide/examples#refinement-service) has
-no LWC. Add one. Create `force-app/main/default/lwc/fileRowCard/fileRowCard.html`:
+This is a preview, not Lightning Experience. Check the final result in an org.
 
-```html
-<template>
-  <p class="label">File row: {label}</p>
-</template>
-```
+## Try the sample {#sample}
 
-Create `fileRowCard.js` in the same folder:
-
-```js
-import { LightningElement, api } from 'lwc';
-
-export default class FileRowCard extends LightningElement {
-  @api label = 'Refine 01';
-}
-```
-
-Create `fileRowCard.js-meta.xml` in the same folder:
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
-  <apiVersion>67.0</apiVersion>
-  <isExposed>true</isExposed>
-  <targets>
-    <target>lightning__AppPage</target>
-  </targets>
-</LightningComponentBundle>
-```
-
-Start the Workbench Console from the project root:
-
-```bash
-glade dev lwc --project . --open
-```
-
-Expected output, with your own port:
+The [sample](/get-started#no-project-handy) has a `caseStatus` component. In the `case-status` folder, `glade dev lwc` prints (link shortened):
 
 ```text
-LWC dev shell: http://127.0.0.1:<port>
+LWC dev shell: http://127.0.0.1:8080
 Routes: 1 available
-  /lwc/preview/component/c/fileRowCard
+  /lwc/preview/component/c/caseStatus
+Watching .../case-status for lwc, flexipage, tab, Visualforce, Apex, and static resource changes.
+Sign-in link       http://127.0.0.1:8080/glade/open/.../lwc
+Owner credentials  .../.glade-listener-auth/listener-1152054755.json
 ```
 
-Sign in with the [owner credentials](/guide/local-api-server#owner-credentials).
-Without `--open`, open the printed URL yourself. Go to
-`/lwc/preview/component/c/fileRowCard`. The preview shows `File row: Refine 01`.
-Stop the server with `Ctrl-C`.
+The **Sign-in link** opens the preview already signed in; it works once. `--open` does that for you. Select `caseStatus`, click **Create case**, and it shows `Saved with status New.` Press Ctrl-C to stop.
 
-The component needs no local data. The server also watches LWC, Apex, and
-static resource files for changes.
+Browsers send a sign-in cookie to every port on 127.0.0.1, so while a preview runs, do not open a local server that you do not trust in the same browser.
 
-## Use your own project
+## Components that need records {#records}
 
-Everything below names things in your project, not in the sample. Replace the
-context name, object, record ID, and page with values that exist in your project.
-
-Use a seeded local database when record-page LWCs, LDS, Apex, or builder record
-search need persisted rows. The database file and fixture path are yours; this page uses
-`.glade/refinement-local.sqlite` and `data/file-rows.json`. See
-[Work with local data](/guide/workflows/local-data) for the format:
+Record pages, `getRecord` and the record picker read your local data. `data/records.json` below is your own file, not part of the sample; see [the file format](/guide/workflows/local-data#seed):
 
 ```bash
-glade db seed --db .glade/refinement-local.sqlite --project . data/file-rows.json
-glade dev lwc --project . --db .glade/refinement-local.sqlite --open
+glade db seed --db .glade/local.sqlite data/records.json
+glade dev lwc --db .glade/local.sqlite --open
 ```
 
-Open a context you defined in `glade.lwc.json`:
+## If it does not start {#toolchain}
 
-```bash
-glade dev lwc --project . --context accountRecord --open
-```
+Without Node.js, `glade dev lwc` starts but shows no previews. The terminal says `LWC previews cannot compile: Node.js not found`, and the browser says `LWC preview needs Node.js`. Check that `node --version` shows 22 or 24. Set `GLADE_NODE` to the full path of `node` if Glade cannot find it.
 
-Open an explicit record page target:
+`glade toolchain status` should report the LWC toolchain as `ok`. A release install includes it; if it is missing, reinstall. It says `ok` even when Node.js is missing.
 
-```bash
-glade dev lwc --project . --target record-page --object Account --record 001000000000001 --page Account_Record_Page --open
-```
-
-## Try a local Account feed
-
-From a Glade source checkout, start the sample record page with its seeded Account:
-
-```bash
-glade dev lwc --project testdata/local-tests/chatter-record-feed --context chatterRecord --port 8080 --open
-```
-
-After the local preview confirmation, open
-`/lwc/preview/record/Account/001000000000001AAA?page=Account_Chatter`.
-Enter a plain-text message and choose **Post**. Refresh the page to see the
-same saved feed item. The sample uses Apex `ConnectApi.ChatterFeeds` for
-both calls.
-
-To keep demo data across server restarts, seed a local SQLite database and
-start the shell with that database:
-
-```bash
-glade db seed --project testdata/local-tests/chatter-record-feed --db .glade/chatter-demo.sqlite testdata/local-tests/chatter-record-feed/data/accounts.json
-glade dev lwc --project testdata/local-tests/chatter-record-feed --db .glade/chatter-demo.sqlite --context chatterRecord --port 8080 --open
-```
-
-## API versions
-
-Explicit LWC bundle API versions must be whole versions from 49.0 through 68.0.
-Unversioned bundles use compiler default 68.0; module availability follows the
-effective bundle version. The supported window is Salesforce API 50.0-68.0 for Apex, LWC and Visualforce.
-Bundles below 58.0 are compiled with 58.0 semantics.
-Source, bundle, and HTTP endpoint versions are independent; do not
-upgrade metadata merely to hide an unsupported-version result.
-
-## What the console shows
-
-Glade prints a local URL and opens the Workbench Console when `--open` is set.
-Component Lab filters exposed LWCs, reads target metadata and `@api`
-properties, edits page context and preview properties, and switches form
-factors. Page Workbench groups discovered routes. The debug dock records
-Console, Apex, LDS Cache, Network, Events, Issues, and recent save or rebuild
-runs. Builder record pages search the active local database, while app and home page
-contexts stay record-free. Startup prints at most eight routes; use a ready file
-or `/lightning/local/context.json` for the complete list.
-
-## Common wrong turn
-
-Do not use the local shell as final proof for Lightning Experience chrome,
-hosted permission behavior, every base component edge, Flow Builder behavior, or
-live streaming. Salesforce remains the gate for hosted behavior.
-
-## Deeper reference
-
-- [LWC preview](/guide/modules#lwc-preview)
-- [LWC support matrix](/reference/lwc-support)
-- [Local org and data](/guide/modules#local-org-and-data)
-- [Local LWC shell details](/guide/lwc-local-shell), with the full context and route catalog
+Record pages, app pages, Flow screens, actions and saved contexts are in [LWC preview options](/guide/lwc-local-shell). [LWC support](/reference/lwc-support) lists API versions and modules.

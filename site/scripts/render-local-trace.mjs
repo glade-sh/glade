@@ -31,9 +31,13 @@ export async function sampleArchive() {
   const root = new URL('../examples/case-status/', import.meta.url)
   const classes = 'force-app/main/default/classes/'
   const files = ['glade.yml', 'sfdx-project.json']
-  for (const name of ['CaseService.cls', 'CaseServiceTest.cls']) {
+  for (const name of ['CaseService.cls', 'CaseServiceTest.cls', 'CaseStatusController.cls']) {
     files.push(classes + name, classes + name + '-meta.xml')
   }
+  const component = 'force-app/main/default/lwc/caseStatus/caseStatus'
+  files.push(component + '.html', component + '.js', component + '.js-meta.xml')
+  const page = 'force-app/main/default/pages/CaseStatus.page'
+  files.push(page, page + '-meta.xml')
   const entries = {}
   for (const file of files) entries['case-status/' + file] = await readFile(new URL(file, root))
   return zipSync(entries, { mtime: new Date(2000, 0, 1) })

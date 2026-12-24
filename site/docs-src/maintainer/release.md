@@ -1,4 +1,5 @@
 ---
+description: The steps and checks for cutting and publishing a Glade release.
 pageType: contributor
 canonicalTask: /maintainer/release
 ---

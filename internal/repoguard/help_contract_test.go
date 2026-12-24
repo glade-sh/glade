@@ -60,7 +60,7 @@ func TestStartupCacheDocsNameLiveFormatVersion(t *testing.T) {
 	want := startupcache.Version
 	for _, rel := range []string{
 		"docs/TEST_STARTUP_CACHE.md",
-		"site/docs-src/guide/test-startup-cache.md",
+		"site/docs-src/guide/modules.md",
 	} {
 		got := parseClaimedCacheVersion(t, rel, readRepoFile(t, root, rel))
 		if got != want {
@@ -98,7 +98,7 @@ func TestAffectedTestDocsDescribeLiveTransitiveSelection(t *testing.T) {
 	repoRoot := repoRoot(t)
 	for _, rel := range []string{
 		"docs/LOCAL_TESTING.md",
-		"site/docs-src/guide/affected-tests.md",
+		"site/docs-src/guide/workflows/apex-tests.md",
 	} {
 		section := affectedSelectionSection(t, rel, readRepoFile(t, repoRoot, rel))
 		if !describesTransitiveSelection(section) {
@@ -347,8 +347,8 @@ func builtHelpRootCommand(output string) string {
 func parseClaimedCacheVersion(t *testing.T, rel, text string) int {
 	t.Helper()
 	headings := map[string]string{
-		"docs/TEST_STARTUP_CACHE.md":                "Freshness: how the cache stays up to date",
-		"site/docs-src/guide/test-startup-cache.md": "When it is reused",
+		"docs/TEST_STARTUP_CACHE.md":     "Freshness: how the cache stays up to date",
+		"site/docs-src/guide/modules.md": "When it is reused",
 	}
 	heading, ok := headings[rel]
 	if !ok {
@@ -376,8 +376,8 @@ func parseClaimedCacheVersion(t *testing.T, rel, text string) int {
 func affectedSelectionSection(t *testing.T, rel, text string) string {
 	t.Helper()
 	headings := map[string]string{
-		"docs/LOCAL_TESTING.md":                 "Run Tests Affected By Local Changes",
-		"site/docs-src/guide/affected-tests.md": "Run Only Affected Tests",
+		"docs/LOCAL_TESTING.md":                       "Run Tests Affected By Local Changes",
+		"site/docs-src/guide/workflows/apex-tests.md": "Changed tests {#changed-tests}",
 	}
 	heading, ok := headings[rel]
 	if !ok {
