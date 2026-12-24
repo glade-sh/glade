@@ -54,7 +54,7 @@ With the [extension](/guide/editor#install) installed, run `Glade: Open Anonymou
 glade playground --open
 ```
 
-The Playground runs on your computer; this website does not execute Apex. It edits and runs snippets and SOQL and shows the logs, variables, limits, data changes and problems of each run. It prints a **Sign-in link** that opens it already signed in; `--open` uses it for you.
+The Playground runs on your computer; this website does not execute Apex. It edits and runs snippets and SOQL and shows the logs, variables, limits, data changes and problems of each run. It prints a **Sign-in link** that opens it already signed in; `--open` uses it for you. Browsers send a sign-in cookie to every port on 127.0.0.1, so while a preview runs, do not open a local server that you do not trust in the same browser.
 
 ![Glade Playground showing built-in examples, Apex source, the Run action, and a passing local result](/playground-overview.png)
 

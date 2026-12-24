@@ -66,6 +66,19 @@ With the expected status in `CaseServiceTest.cls` changed from `New` to `Closed`
 
 A compile error blocks only the classes and triggers it reaches. Their tests report `compile_error`, the rest run, and the run exits `1`. [Which classes are excluded](/reference/output#test-exclusions).
 
+## Custom fields need a grant {#field-grants}
+
+`glade test` treats custom fields as a newly deployed org does. A field that no profile or assigned permission set grants is not accessible, createable or updateable, also for the System Administrator. Required and master-detail fields need no grant.
+
+If your org gives that access through a permission set, name it in `glade.yml`:
+
+```yaml
+test:
+  permissionSets: [Your_Admin_Permission_Set]
+```
+
+Use `permissionSetGroups` for a permission set group. This setting applies to `glade test` only. For `glade exec` and the local server, grant the field in the profile, for example `profiles/Admin.profile-meta.xml`. See [test user permissions](https://github.com/glade-sh/glade/blob/main/docs/CONFIG.md#test-user-permissions).
+
 ## One class or method {#one-test}
 
 ```bash

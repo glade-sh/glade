@@ -31,7 +31,7 @@ Sign-in link       http://127.0.0.1:8080/glade/open/.../lwc
 Owner credentials  .../.glade-listener-auth/listener-1152054755.json
 ```
 
-The **Sign-in link** opens the preview already signed in; it works once. `--open` does that for you. Select `caseStatus`, click **Create case**, and it shows `Saved with status New.` Press Ctrl-C to stop.
+The **Sign-in link** opens the preview already signed in; it works once. `--open` does that for you. Browsers send a sign-in cookie to every port on 127.0.0.1, so while a preview runs, do not open a local server that you do not trust in the same browser. Select `caseStatus`, click **Create case**, and it shows `Saved with status New.` Press Ctrl-C to stop.
 
 ## Components that need records {#records}
 

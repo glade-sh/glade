@@ -14,6 +14,8 @@ glade dev vf --open
 
 It opens your first page in the browser, already signed in. Open other pages at `/apex/YourPage` in the same browser. Each page's Apex controller runs on your computer.
 
+Browsers send a sign-in cookie to every port on 127.0.0.1, so while a preview runs, do not open a local server that you do not trust in the same browser.
+
 In the [sample](/get-started#no-project-handy) it prints (link shortened):
 
 ```text

@@ -28,9 +28,13 @@ Check the class name. `--class` and `--method` take exact names; a wrong method 
 
 It is harmless, but starts are slower. Run `chmod g-w .` in the project folder. Many Linux systems create folders this way.
 
+## A test cannot see or save a custom field {#custom-field-access}
+
+No profile or assigned permission set grants the field. See [custom fields need a grant](/guide/workflows/apex-tests#field-grants).
+
 ## Passes in Glade, fails in Salesforce, or the reverse {#differs}
 
-Check [What works](/what-works) and [Known limits](/guide/known-limitations). Tests here run as a local user in `America/Los_Angeles` with broad permissions when the project has no profiles; see [running user](/guide/modules#running-user). Then report it with the smallest example that shows it.
+Check [What works](/what-works) and [Known limits](/guide/known-limitations). Tests here run as a local user in `America/Los_Angeles` with broad object permissions when the project has no profiles; custom fields still need a grant. See [running user](/guide/modules#running-user). Then report it with the smallest example that shows it.
 
 ## A breakpoint never stops {#a-breakpoint-is-not-hit}
 

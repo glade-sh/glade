@@ -27,7 +27,7 @@ What to check in Salesforce. [What works](/what-works) has the short list of wha
       <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>Keep an org run for those tests.</td>
     </tr>
     <tr role="row">
-      <th scope="row" role="rowheader">Without profile metadata, custom-object and field permissions are more permissive than a Standard User's</th>
+      <th scope="row" role="rowheader">Without profile metadata, custom-object permissions are more permissive than a Standard User's</th>
       <td role="cell"><span aria-hidden="true" class="limit-label">Impact</span>A test that expects a permission error can pass locally when it should fail, or the reverse.</td>
       <td role="cell"><span aria-hidden="true" class="limit-label">How to check</span>Run the test as the same user and profile in Salesforce.</td>
       <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>Set explicit <a href="/reference/config#org-features-and-test-permissions">test-user permissions</a> and <code>test.permissionSets</code>.</td>
@@ -159,4 +159,5 @@ cannot lower. `glade check` can compile it. A local test run reports
   Chromium.
 
 For more detail, see the [catalog gap report](https://github.com/glade-sh/glade/blob/main/docs/KNOWN_GAPS.md)
+the [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
 and the [release notes](https://github.com/glade-sh/glade/blob/main/docs/RELEASE_NOTES.md).

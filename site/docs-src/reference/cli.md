@@ -618,7 +618,9 @@ Unfiltered, unsharded runs maintain the default duration history. Test
 `--no-cache` bypasses startup and semantic cache disk operations plus semantic
 memory reuse. With a finite memory limit, `--gc-aggressive` sets `GOGC=off`
 so Go's soft memory limit drives collection instead of a heap-growth percentage.
-`glade test` defaults to a 4 GiB soft limit and honors an explicit `GOMEMLIMIT`.
+Without that flag, the default soft limit for `glade test` is half the memory of
+the machine or container, at least 4 GiB and at most 16 GiB. With the flag it is
+4 GiB. An explicit `GOMEMLIMIT` always wins.
 If the effective limit is unlimited (`GOMEMLIMIT=off` or Go's maximum `int64`
 limit), the flag falls back to `GOGC=50`. This soft limit is not a hard process
 RSS cap. Use `--no-serve` to apply the settings to the process executing the

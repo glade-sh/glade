@@ -49,12 +49,12 @@ Glade checks the clock every 64 Apex statements, so one long native operation, s
 
 `--limit-mode strict` enforces the supported governor limits. `permissive` lets a run continue past them, which helps while you work through unsupported areas. Use `strict` for gates.
 
-`glade test` uses a 4 GiB soft memory limit, or your `GOMEMLIMIT`. It is not a hard cap on process memory. `--gc-aggressive` makes garbage collection follow that limit instead of heap growth. Add `--no-serve` so these settings apply to the process that runs the tests, not to an already running test server.
+By default `glade test` sets a soft memory limit of half the memory of the machine or container, at least 4 GiB and at most 16 GiB. With `--gc-aggressive` it is 4 GiB. An explicit `GOMEMLIMIT` always wins. The limit is not a hard cap on process memory. `--gc-aggressive` makes garbage collection follow that limit instead of heap growth. Add `--no-serve` so these settings apply to the process that runs the tests, not to an already running test server.
 
 ### Running user {#running-user}
 
 - Tests run as a local user in `America/Los_Angeles`. Set `TimeZoneSidKey` on users you insert for `System.runAs`.
-- Without profile metadata, that user may read and write every custom object and field. Salesforce's Standard User may have no access at all. To test restricted access, use a restricted profile under `System.runAs`. `test.permissionSets: [Access_Set]` in `glade.yml` assigns permission sets to the running user.
+- Without profile metadata, that user may read and write every custom object. Custom fields [need a grant](/guide/workflows/apex-tests#field-grants). Salesforce's Standard User may have no access at all. To test restricted access, use a restricted profile under `System.runAs`. `test.permissionSets: [Access_Set]` in `glade.yml` assigns permission sets to the running user.
 - Three checked differences: the permissive default above; `Security.stripInaccessible(CREATABLE)` keeps `Name` where Salesforce removes it; and at API 67 a denied `COUNT()` raises `System.QueryException` here and `System.SecurityException` in Salesforce.
 - `Limits.getLimitHeapSize()` returns 10,000,000 for synchronous Apex and 25,000,000 for Queueable, future and Batch Apex. Local heap use is an estimate.
 - During `Test.stopTest()`, an Apex exception in a platform event subscriber does not fail the test, and its earlier writes stay.
@@ -170,6 +170,9 @@ only when the manifest is fresh.
 Creation is skipped when `--no-cache` is set or when a one-shot run uses
 parallel methods with more than one effective worker. That parallel mode
 deliberately bypasses restored-runtime disk caching to protect test isolation.
+A run of one method or up to eight classes is the exception: from the third run
+without a source change it starts from the compiled project of an earlier run.
+Set `GLADE_TEST_RESTORED_RUNTIME=0` to turn that off.
 `glade test --wizard` prints the effective policy.
 
 ### When it is reused
@@ -178,7 +181,7 @@ On each run whose effective policy allows restored-runtime disk reuse (unless
 `--no-cache` or a running test server handles the request), Glade reads
 `startup.meta.json` and checks **freshness**:
 
-- Cache format version matches (currently **24**), along with manifest schema,
+- Cache format version matches (currently **26**), along with manifest schema,
   platform ABI, and test-runtime ABI.
 - Project root and the canonical project digest match. The digest covers API
   version, namespace and remaps, package directories, managed dependencies,

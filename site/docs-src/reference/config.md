@@ -382,6 +382,13 @@ the project. A false setting does not remove a feature enabled by another input.
 the running test user before tests execute. Use metadata API names, without the
 file suffix, rather than labels or Salesforce record IDs.
 
+In tests, a custom field needs a grant from a profile or an assigned permission
+set, also for the System Administrator. Required and master-detail fields need
+none. These two settings apply to `glade test` only; for `glade exec` and the
+local server, grant the field in the profile. Do not list a set that the tests
+assign themselves: a second assignment fails with `DUPLICATE_VALUE`. See
+[test user permissions](https://github.com/glade-sh/glade/blob/main/docs/CONFIG.md#test-user-permissions).
+
 ### Setup suggestions
 
 ```bash
