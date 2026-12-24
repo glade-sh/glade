@@ -179,6 +179,12 @@ type Engine struct {
 	summaryTakeScope     map[string]bool
 	summaryRendered      map[string]storage.Record
 	summaryRenderedOrder []string
+	summaryLanded        map[string]storage.Value
+	summaryLandedFields  map[string][]string
+	summaryChanged       map[string][]string
+	summaryLandedAbove   map[string]bool
+	summaryTouched       map[string]bool
+	summaryObjects       map[string]int
 	automationRoll       map[string]bool
 	uniqueBatch          *uniqueBatchContext
 	assignmentBatch      map[string]int
@@ -300,6 +306,9 @@ type Options struct {
 	// statement, rows and CPU for the submitted list, and the row pipeline
 	// fails the refused rows in place.
 	ApexSetupInsertRowsRefused bool
+	// ApexLoadData marks the insert of Test.loadData, whose triggers run once
+	// with every record.
+	ApexLoadData bool
 	// ValidateSparseObjectPermissions applies the saved-test permission-set insert checks.
 	ValidateSparseObjectPermissions bool
 	// Version of the Apex code issuing the DML operation.
@@ -469,6 +478,8 @@ type Result struct {
 	// TriggerException identifies a row failed by an exception its trigger
 	// left unhandled.
 	TriggerException bool `json:"-"`
+	// RefusedByParent identifies a row whose parent could not take its roll-up.
+	RefusedByParent bool `json:"-"`
 	// A late validation failure can require replaying a partial Apex trigger batch.
 	RetryPartialTriggers bool `json:"-"`
 }
@@ -1039,9 +1050,11 @@ func (e *Engine) Undelete(records []storage.Record) []Result {
 		object.PutRecord(storedID, stored)
 		e.Org.Objects[objectName] = object
 		e.addUniqueIndexRecord(objectName, object.Definition, stored)
+		e.emptySummaries(objectName, storedID)
 		e.restoreCascadeDeletedChildren(objectName, storedID)
 		e.restoreDeletedParentReferences(objectName, storedID)
 		e.recalculateSummaryFieldsForChildren(objectName, stored)
+		e.orderSummaryObjectsLast(objectName)
 		if e.ChangeObserver != nil {
 			e.ChangeObserver("UNDELETE", storage.Record{}, stored)
 		}
@@ -1378,6 +1391,7 @@ func (e *Engine) TakeSummaryUpdates() []SummaryUpdate {
 	if len(kept) == 0 {
 		e.summaryUpdates = nil
 	}
+	sortSummaryParents(updates, e.summaryObjects)
 	return updates
 }
 

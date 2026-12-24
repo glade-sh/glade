@@ -109,10 +109,6 @@ func TestOutboundTemplateStockViewNativeConformance(t *testing.T) {
 
 const outboundStockDir = "testdata/conformance/outbound_template_stock_view"
 
-// outboundStockNotModeled names captured probe methods whose native value
-// the model does not cover yet. Type.forName of the view stays null.
-var outboundStockNotModeled = map[string]bool{"OtvRowProbe.typeForName": true}
-
 // The captured probe classes and the Account trigger replay at each captured
 // API in the captured org shape. Each method must pass where Salesforce
 // passed, and otherwise fail with the native value after "Actual:".
@@ -222,9 +218,6 @@ func replayOutboundStockProbes(t *testing.T, dir string, rowCount int, apis []st
 				}
 				for _, part := range strings.Split(row["outcome"], "; ") {
 					method, outcome, _ := strings.Cut(part, "=")
-					if outboundStockNotModeled[row["id"]+"."+method] {
-						continue
-					}
 					c, ok := got[method]
 					if !ok {
 						t.Errorf("%s %s.%s: not run", api, class, method)
@@ -420,7 +413,6 @@ func TestOutboundTemplateStockViewAxisMatrix(t *testing.T) {
 		classes               map[string]string
 		files                 map[string]string
 		want                  string
-		gap                   string // Glade's answer where it is known to differ from want
 	}{
 		// Condition: API 63.0 through 68.0.
 		{name: "api63", api: "63.0", classes: plain(outboundStockQuery), want: stock},
@@ -466,19 +458,16 @@ func TestOutboundTemplateStockViewAxisMatrix(t *testing.T) {
 		{name: "for-update", api: "68.0", classes: plain(query("SELECT Id FROM OutboundEngagementTmplView LIMIT 1 FOR UPDATE")), want: notSupported},
 		{name: "security-enforced", api: "68.0", classes: plain(query("SELECT Id FROM OutboundEngagementTmplView WITH SECURITY_ENFORCED LIMIT 1")), want: notSupported},
 		// The type exists to the compiler from API 63.0 and an inline query
-		// returns the same rows. Glade rejects the type, a declared gap until the
-		// static routes know the view.
+		// returns the same rows; outbound_template_static_native_test.go replays
+		// the captured forms.
 		// NATIVE outbound_template_stock_view_inline/org.tsv t_inline_true istest 63.0,67.0,68.0
-		{name: "inline-soql", api: "68.0", classes: plain("[SELECT Id FROM OutboundEngagementTmplView LIMIT 1]"), want: stock, gap: "GLADESEMA006: Invalid type: Schema.OutboundEngagementTmplView"},
+		{name: "inline-soql", api: "68.0", classes: plain("[SELECT Id FROM OutboundEngagementTmplView LIMIT 1]"), want: stock},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			message := runOutboundStockProbe(t, tc.api, tc.scratchDef, tc.classes, tc.files, "StockViewProbe")
-			switch matches := strings.HasSuffix(message, tc.want); {
-			case matches && tc.gap != "":
-				t.Fatalf("matches %q: remove the gap here and in docs/KNOWN-ISSUES.md", tc.want)
-			case !matches && (tc.gap == "" || !strings.HasSuffix(message, tc.gap)):
-				t.Fatalf("got %q, want suffix %q, declared gap %q", message, tc.want, tc.gap)
+			if !strings.HasSuffix(message, tc.want) {
+				t.Fatalf("got %q, want suffix %q", message, tc.want)
 			}
 		})
 	}

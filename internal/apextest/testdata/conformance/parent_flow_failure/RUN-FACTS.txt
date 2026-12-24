@@ -1,0 +1,10 @@
+capture: l2-pflow, l2-pflowb
+run: 2026-12-24
+apis: 62.0 67.0
+routes: istest
+sf: @salesforce/cli/2.162.7
+orgs: two scratch orgs (1 day, Developer edition) of different campaign Dev Hubs, deleted after the run. Both returned the same.
+script: capture-v7, phase mode: the class deployed at each API in turn, its version read back from the org. Metadata deployed at 68.0 (sfdx-project.json), the two flows are version 62.0.
+org.tsv: one row per test method, with the APIs that returned it.
+earlier captures: l2-pflow, l2-pflowb with a direct case in createFails and another way to set up the direct cases. The insert and update rows were the same.
+reading a case: "<all or part, for allOrNone true or false> <statement>= <result of every row> | <parent, roll-up, mark> : <rows> logs <records that the flow created>". insert and update save one child row under A and one under B, direct updates A and B themselves. The flows run for B only.

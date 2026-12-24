@@ -174,27 +174,8 @@ func accessOrderWant(t *testing.T, class, label string, hashes []string, returne
 	return want, true
 }
 
-// readAccessOrderGaps returns the positions Glade gives for each
-// "api class observation" of gaps.tsv, the rows that Glade orders differently.
-func readAccessOrderGaps(t *testing.T, root string) map[string]string {
-	t.Helper()
-	gaps := map[string]string{}
-	for i, row := range readNativeTSV(t, filepath.Join(root, "gaps.tsv")) {
-		for _, api := range strings.Split(row["apis"], ",") {
-			key := api + " " + row["class"] + " " + row["observation"]
-			if gaps[key] != "" || row["glade"] == "" || row["reason"] == "" {
-				t.Fatalf("gaps.tsv:%d: repeated gap, no answer or no reason", i+2)
-			}
-			gaps[key] = row["glade"]
-		}
-	}
-	return gaps
-}
-
-// checkAccessOrder checks one outcome and returns its labels. gaps holds the
-// declared differences of the class by label; a gap that no longer differs is
-// an error.
-func checkAccessOrder(t *testing.T, who, class, outcome string, gaps map[string]string) map[string]bool {
+// checkAccessOrder checks one outcome and returns its labels.
+func checkAccessOrder(t *testing.T, who, class, outcome string) map[string]bool {
 	t.Helper()
 	_, observed, found := strings.Cut(outcome, "OBS|")
 	if !found {
@@ -234,16 +215,6 @@ func checkAccessOrder(t *testing.T, who, class, outcome string, gaps map[string]
 		for _, i := range want {
 			positions = append(positions, strconv.Itoa(i))
 		}
-		if listed, declared := gaps[m[1]]; declared {
-			delete(gaps, m[1])
-			switch m[3] {
-			case strings.Join(positions, ","):
-				t.Errorf("%s %s %s matches: remove it from gaps.tsv and docs/KNOWN-ISSUES.md", who, class, m[1])
-				continue
-			case listed:
-				continue
-			}
-		}
 		if m[3] != strings.Join(positions, ",") {
 			t.Errorf("%s %s %s\n got  %s %s\n want %s", who, class, m[1], m[3], m[4], strings.Join(positions, ","))
 		}
@@ -255,7 +226,6 @@ func checkAccessOrder(t *testing.T, who, class, outcome string, gaps map[string]
 // every observation, native and Glade, against the order of its own Ids:
 // lists, reversed and repeated lists and Sets of 2 to 200 Ids, two objects in
 // one query, deleted records, another user's access, LIMIT, OFFSET and ORDER BY.
-// gaps.tsv lists the observations Glade orders differently; it must stay exact.
 //
 // NATIVE user-record-access-order user_record_access_order/org.tsv:2 istest 50.0
 // NATIVE user-record-access-order user_record_access_order/org.tsv:67 istest 68.0
@@ -267,12 +237,6 @@ func TestUserRecordAccessOrderMatchesNative(t *testing.T) {
 			native[row[1]] = map[string]string{}
 		}
 		native[row[1]][row[0]] = row[5]
-	}
-	gaps := readAccessOrderGaps(t, root)
-	for key := range gaps {
-		if part := strings.Fields(key); native[part[0]][part[1]] == "" {
-			t.Fatalf("gaps.tsv lists %s without a native row", key)
-		}
 	}
 	for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
@@ -325,18 +289,8 @@ func TestUserRecordAccessOrderMatchesNative(t *testing.T) {
 				}
 			}
 			for _, class := range selected {
-				declared := map[string]string{}
-				for key, positions := range gaps {
-					if label, ok := strings.CutPrefix(key, api+" "+class+" "); ok {
-						declared[label] = positions
-						delete(gaps, key)
-					}
-				}
-				captured := checkAccessOrder(t, "native", class, native[api][class], nil)
-				ran := checkAccessOrder(t, "Glade", class, glade[class], declared)
-				for label := range declared {
-					t.Errorf("gaps.tsv lists %s %s, which was not compared", class, label)
-				}
+				captured := checkAccessOrder(t, "native", class, native[api][class])
+				ran := checkAccessOrder(t, "Glade", class, glade[class])
 				for label := range captured {
 					if !ran[label] {
 						t.Errorf("Glade %s has no observation %s", class, label)

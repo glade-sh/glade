@@ -168,10 +168,11 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 				if folded {
 					field.Value = value
 					field.InitialValue = value
-					if !field.Static {
+					if !field.Static || len(class.StaticInitializers) != 0 && !staticConstant(field) {
 						// Preserve folded field metadata and the executable-body
 						// layout. The VM assigns instance literals at their source
-						// position, after child initialization.
+						// position, after child initialization. A static literal
+						// needs its position only behind code that can read it.
 						field.InitializerLine = member.Range.Start.Line
 						field.InitializerColumn = member.Range.Start.Column
 					}
@@ -179,6 +180,9 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 					initializer.SavedAPIVersion = savedAPIVersion
 					if field.Static {
 						class.StaticInitializers = append(class.StaticInitializers, initializer)
+						if constant, ok := staticConstantValue(field, member.Range, source); ok {
+							field.Value, field.InitialValue = constant, constant
+						}
 					} else {
 						class.InstanceInitializers = append(class.InstanceInitializers, initializer)
 					}

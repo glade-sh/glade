@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Issum</fullName><active>true</active><errorConditionFormula>AND(Mode__c = "sum", OR(Sum__c &gt; Limit__c, Sum__c &lt; Low__c))</errorConditionFormula><errorMessage>sum high</errorMessage></ValidationRule>

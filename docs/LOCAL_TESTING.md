@@ -451,6 +451,12 @@ subscribers do not fail the enclosing test. Writes made before the exception
 remain visible. Retry/checkpoint handling and internal VM errors have separate
 paths; this rule does not suppress every asynchronous failure.
 
+When a test method returns, Glade runs the jobs it left pending, as Salesforce
+does: jobs submitted after `Test.startTest()` without `Test.stopTest()`, after
+`Test.stopTest()`, and scheduled Apex in both cases. A job that throws, fails an
+assertion or exceeds a limit there fails the test with its own exception. A
+test that failed runs none of them, and platform events are not delivered.
+
 ## Capture local run telemetry
 
 `glade check` and local `glade test` runs can write CPU and heap profiles. A

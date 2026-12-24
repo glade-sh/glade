@@ -1,0 +1,27 @@
+id	glade
+Super	Assertion Failed: Expected: sub,sa, Actual: parent,pw,sub,sa
+SuperAfter	Assertion Failed: Expected: sub,parent,pw, Actual: parent,pw,sub
+SuperInst	Assertion Failed: Expected: sub,before,si,parent,pi,pc,sc, Actual: parent,sub,before,si,pi,pc,sc
+SuperNone	Assertion Failed: Expected: before,parent,pw, Actual: parent,pw,before
+SuperPlain	Assertion Failed: Expected: sub,before,parent,pw,ctor, Actual: parent,pw,sub,before,ctor
+ThrSuper	Assertion Failed: Expected: kid,System.IllegalArgumentException:boom,lc,lalpnull, Actual: System.IllegalArgumentException:boom,kid,lc,lalpnull
+WoBlock	Assertion Failed: Expected: sup, Actual: blk
+WoExpr	Assertion Failed: Expected: sup, Actual: lit
+WoIntCalc	Attempt to de-reference a null object
+WoList	Attempt to de-reference a null object
+WrBlock	Assertion Failed: Expected: blk,sup, Actual: blk,blk
+WrCall	Assertion Failed: Expected: lit,sup, Actual: sup,sup
+WrExpr	Assertion Failed: Expected: lit,sup, Actual: lit,lit
+WrFlag	Assertion Failed: Expected: false,true, Actual: true,true
+WrGrand	Assertion Failed: Expected: top, Actual: toppar
+WrIdle	Assertion Failed: Expected: 0,2, Actual: 1,2
+WrInt	Assertion Failed: Expected: 1,2, Actual: 2,2
+WrIntCalc	Attempt to de-reference a null object
+WrLate	Assertion Failed: Expected: null,sup, Actual: sup,sup
+WrList	Attempt to de-reference a null object
+WrNull	Assertion Failed: Expected: lit,null, Actual: null,null
+WrProp	Assertion Failed: Expected: null,sup, Actual: sup,sup
+WrRead	Assertion Failed: Expected: ,kid,sees lit, Actual: ,sees lit,kid
+WrTouch	Assertion Failed: Expected: lit, Actual: sup
+WrWord	Assertion Failed: Expected: lit,sup, Actual: sup,sup
+WrWordPlain	Assertion Failed: Expected: lit,sup, Actual: sup,sup

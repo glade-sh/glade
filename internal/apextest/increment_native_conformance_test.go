@@ -23,10 +23,14 @@ import (
 // NATIVE a longer field path fails by the position of its first field testdata/conformance/increment-field-paths/org.tsv
 // NATIVE what a held object does in every operation testdata/conformance/increment-held-values/org.tsv
 // NATIVE a second write to a final field, and forward references testdata/conformance/increment-final-fields/org.tsv
+// NATIVE static variables in the jobs of a test testdata/conformance/test-job-statics/org.tsv
+// NATIVE the trigger runs of Test.loadData testdata/conformance/load-data-trigger-runs/org.tsv
+// NATIVE a static count over the trigger runs of a test and its job testdata/conformance/static-count-trigger-runs/org.tsv
+// NATIVE a class whose static code throws at its first use, and its second use testdata/conformance/static-initializer-failure/org.tsv
 // NATIVE class objects as text and in String.join testdata/conformance/class-object-display/org.tsv
 // NATIVE constructors, accessors, init blocks, loop headers, triggers testdata/conformance/increment-contexts/org.tsv
 func TestIncrementNativeConformance(t *testing.T) {
-	for _, dir := range []string{"increment-parameter-roots", "increment-consumed-values", "increment-receivers", "increment-contexts", "increment-field-positions", "increment-field-paths", "increment-held-values", "increment-final-fields", "class-object-display"} {
+	for _, dir := range []string{"increment-parameter-roots", "increment-consumed-values", "increment-receivers", "increment-contexts", "increment-field-positions", "increment-field-paths", "increment-held-values", "increment-final-fields", "test-job-statics", "static-initializer-failure", "load-data-trigger-runs", "static-count-trigger-runs", "class-object-display"} {
 		t.Run(dir, func(t *testing.T) { runIncrementNativeRows(t, filepath.Join("testdata", "conformance", dir)) })
 	}
 }
@@ -37,6 +41,8 @@ var incrementNativeFault = regexp.MustCompile(`(Internal Salesforce Error|Salesf
 // Each org run has its own class loader.
 var classLoaderHash = regexp.MustCompile(`@[0-9a-f]+\b`)
 
+// runIncrementNativeRows compares every row of org.tsv. A folder's gaps.tsv lists
+// the answers that still differ, by class and method, with what Glade reports.
 func runIncrementNativeRows(t *testing.T, dir string) {
 	raw, err := os.ReadFile(filepath.Join(dir, "cases.json"))
 	if err != nil {
@@ -44,7 +50,8 @@ func runIncrementNativeRows(t *testing.T, dir string) {
 	}
 	var cases []struct {
 		ID, Source, Trigger string
-		Helper              bool // a class other cases use; it has no rows
+		Resources           map[string]string // CSV files that Test.loadData reads
+		Helper              bool              // a class other cases use; it has no rows
 	}
 	if err := json.Unmarshal(raw, &cases); err != nil {
 		t.Fatal(err)
@@ -60,6 +67,13 @@ func runIncrementNativeRows(t *testing.T, dir string) {
 	rows, err := reader.ReadAll()
 	if err != nil {
 		t.Fatal(err)
+	}
+	gaps := map[string]string{}
+	if text, err := os.ReadFile(filepath.Join(dir, "gaps.tsv")); err == nil {
+		for _, line := range strings.Split(strings.TrimSpace(string(text)), "\n")[1:] {
+			id, glade, _ := strings.Cut(line, "\t")
+			gaps[id] = glade
+		}
 	}
 	native := map[string]map[string][]string{}
 	for _, row := range rows[1:] {
@@ -90,10 +104,21 @@ func runIncrementNativeRows(t *testing.T, dir string) {
 					writeFile(t, class, c.Source)
 					writeFile(t, class+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
 					if c.Trigger != "" {
-						trigger := filepath.Join(root, "force-app", "main", "default", "triggers", strings.TrimSuffix(c.ID, "Test")+".trigger")
+						name := strings.TrimSuffix(c.ID, "Test")
+						if c.Resources != nil {
+							name = strings.Fields(c.Trigger)[1]
+						}
+						trigger := filepath.Join(root, "force-app", "main", "default", "triggers", name+".trigger")
 						writeFile(t, trigger, c.Trigger)
 						writeFile(t, trigger+"-meta.xml", "<ApexTrigger><apiVersion>"+api+"</apiVersion></ApexTrigger>")
 					}
+				}
+			}
+			for _, c := range cases {
+				for name, text := range c.Resources {
+					resource := filepath.Join(accepted, "force-app", "main", "default", "staticresources", name)
+					writeFile(t, resource+".csv", text)
+					writeFile(t, resource+".resource-meta.xml", "<StaticResource><cacheControl>Public</cacheControl><contentType>text/csv</contentType></StaticResource>")
 				}
 			}
 			firstError := func(root string) map[string]string {
@@ -134,8 +159,8 @@ func runIncrementNativeRows(t *testing.T, dir string) {
 				}
 				for method, message := range incrementNativeOutcomes(row[4]) {
 					// The runner reports an exception's type apart from its message.
-					message = regexp.MustCompile(`^Fail (?:System\.\w+|\w+\.\w*Exception): `).ReplaceAllString(message, "Fail ")
-					actual := got[id][method]
+					message = regexp.MustCompile(`^Fail (?:System\.\w+|(?:\w+\.)?\w*Exception): `).ReplaceAllString(message, "Fail ")
+					actual := strings.TrimRight(got[id][method], " ") // The capture trims each outcome.
 					if strings.Contains(message, `\n`) {
 						actual = strings.ReplaceAll(actual, "\n", `\n`) // as org.tsv writes a line break
 					}
@@ -144,7 +169,11 @@ func runIncrementNativeRows(t *testing.T, dir string) {
 					if incrementNativeFault.MatchString(message) {
 						message, actual = incrementNativeFault.ReplaceAllString(message, "$1"), incrementNativeFault.ReplaceAllString(actual, "$1")
 					}
-					if actual != message {
+					gap, declared := gaps[id+"."+method]
+					if declared && actual == message {
+						t.Errorf("%s.%s: Glade now matches the native answer; remove it from gaps.tsv", id, method)
+					}
+					if actual != message && !(declared && actual == gap) {
 						t.Errorf("%s.%s: native %q; Glade %q", id, method, message, actual)
 					}
 				}

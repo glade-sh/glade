@@ -1709,12 +1709,15 @@ public class UsesBroadSystemShapes {
 	}
 }
 
+// A parameter named account would hide the object token here.
+//
+// NATIVE ParTok ../apextest/testdata/conformance/variable-over-type/org.tsv saved 50.0, 62.0, 67.0, 68.0
 func TestAnalyzeGeneratedSystemStubsAreCaseInsensitive(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeSemaFile(t, filepath.Join(root, "UsesGeneratedStubCase.cls"), `
 public class UsesGeneratedStubCase {
-  public static void run(Account account) {
+  public static void run(Account record) {
     httprequest request = new HTTPRequest();
     request.SETendpoint('callout:example');
     request.setMETHOD('GET');
@@ -2263,6 +2266,9 @@ func TestSecurityRowCauseGuardRequiresSObjectBinding(t *testing.T) {
 	}
 }
 
+// A parameter named accessLevel or accessType would hide the type here.
+//
+// NATIVE ParAccess ParAccessType ../apextest/testdata/conformance/variable-over-type/org.tsv saved 50.0, 62.0, 67.0, 68.0
 func TestAnalyzeCoreSystemTypeAliases(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
@@ -2272,7 +2278,7 @@ public class UsesCoreSystemTypes implements System.Finalizer {
     Id jobId = context.getAsyncApexJobId();
     String requestId = context.getRequestId();
   }
-  public static void run(FieldSet shortFieldSet, Schema.FieldSet schemaFieldSet, System.AccessLevel accessLevel, System.AccessType accessType) {
+  public static void run(FieldSet shortFieldSet, Schema.FieldSet schemaFieldSet, System.AccessLevel level, System.AccessType access) {
     List<Schema.FieldSetMember> shortMembers = shortFieldSet.getFields();
     List<Schema.FieldSetMember> schemaMembers = schemaFieldSet.getFields();
     Schema.DisplayType shortType = shortMembers[0].getType();
@@ -4447,7 +4453,11 @@ public class UsesTest {
 	}
 }
 
-func TestAnalyzeTestIsRunningTestPrefersPlatformClassOverInheritedField(t *testing.T) {
+// A static variable of a superclass hides the platform type for a call in an
+// instance method. Static code names the type.
+//
+// NATIVE BenTest BenTestS ../apextest/testdata/conformance/variable-over-type/org.tsv saved 50.0, 62.0, 67.0, 68.0
+func TestAnalyzeInheritedStaticHidesPlatformClassInInstanceCall(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeSemaFile(t, filepath.Join(root, "Base.cls"), `
@@ -4463,6 +4473,9 @@ public class UsesTest extends Base {
   public Boolean run() {
     return Test.isRunningTest();
   }
+  public static Boolean runStatic() {
+    return Test.isRunningTest();
+  }
 }
 `)
 	index := typesys.Build(project.Project{
@@ -4474,10 +4487,9 @@ public class UsesTest extends Base {
 	}, schema.Schema{})
 
 	result := Analyze(index)
-	for _, diag := range result.Diagnostics {
-		if diag.Code == "GLADESEMA008" {
-			t.Fatalf("platform Test.isRunningTest should not be resolved through inherited field: %#v", result.Diagnostics)
-		}
+	want := "Method does not exist or incorrect signature: void isRunningTest() from the type Base.TestFactory"
+	if len(result.Diagnostics) != 1 || result.Diagnostics[0].NativeMessage != want || result.Diagnostics[0].Range.Start.Line != 4 {
+		t.Fatalf("want only %q on line 4: %#v", want, result.Diagnostics)
 	}
 }
 

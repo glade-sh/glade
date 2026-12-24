@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>IsSet</fullName><active>true</active><errorConditionFormula>AND(OR(Mode__c = "set", Mode__c = "setOn"), NOT($Setup.L2PrSet__c.Off__c), OR(Sum__c &gt; Limit__c, Sum__c &lt; Low__c))</errorConditionFormula><errorMessage>set high</errorMessage></ValidationRule>

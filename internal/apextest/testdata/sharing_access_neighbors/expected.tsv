@@ -48,7 +48,7 @@ api	method	observation
 61.0	n_strip_outside_runas	rm= recs=Id,Name,Sam_Nones__r; mod={}
 61.0	n_suggest_fixed	n=1
 61.0	n_undelete_readonly_outside	ok
-67.0	n_batch_stop_outside	b sys=2 def=2 usr=2 ;;
+67.0	n_batch_stop_outside	b sys=2 def=1 usr=1 ;;
 67.0	n_conflict_outside	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
 67.0	n_conflict_sys_sys	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.
 67.0	n_count_conflict_sys_arg	EX System.SecurityException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.

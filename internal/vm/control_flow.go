@@ -69,6 +69,11 @@ func (vm *VM) executeProgram(program ir.Program, result *Result) (outcome execOu
 			vm.heapUntrack()
 		}()
 	}
+	defer func() {
+		if err != nil && len(vm.staticFailures) != 0 {
+			vm.seeStaticFailures(err)
+		}
+	}()
 	// Recover at the block boundary so executeTry can catch raw JSON failures
 	// from expressions, coercion and overload scoring in its protected body.
 	defer recoverJSONConversionError(&err)

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>IsPerm</fullName><active>true</active><errorConditionFormula>AND(OR(Mode__c = "perm", Mode__c = "permOn"), NOT($Permission.L2PrBypass), OR(Sum__c &gt; Limit__c, Sum__c &lt; Low__c))</errorConditionFormula><errorMessage>perm high</errorMessage></ValidationRule>

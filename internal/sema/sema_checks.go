@@ -1959,6 +1959,11 @@ func (c querySemanticsChecker) checkSOQLQuery(query soql.Query, objectName strin
 		}
 		return append(diagnostics, item)
 	}
+	if query.ForUpdate && c.outboundTemplateView(object.Name) {
+		item := ctx.openingBracketDiagnostic("GLADESEMA_QUERY_CONTRACT", "SObject type does not allow locking rows")
+		item.NativeMessage = item.Message
+		return append(diagnostics, item)
+	}
 	// In API 62 the absent field yields one compile error even when it is
 	// repeated in SELECT, GROUP BY and HAVING. Native distinguishes the
 	// selected grouping key from a grouping-only reference.
@@ -2211,7 +2216,8 @@ func (c querySemanticsChecker) childProjectionDiagnostic(query soql.Query, ctx q
 
 func (c querySemanticsChecker) checkSOQLAggregateFieldType(objectName string, aggregate soql.Aggregate, ctx queryTextContext, cursor int) []diagnostic.Diagnostic {
 	function := strings.ToUpper(strings.TrimSpace(aggregate.Func))
-	if function != "SUM" && function != "AVG" {
+	view := function == "COUNT" && c.outboundTemplateView(objectName)
+	if function != "SUM" && function != "AVG" && !view {
 		return nil
 	}
 	field, ok := c.field(objectName, aggregate.Field)
@@ -2219,6 +2225,10 @@ func (c querySemanticsChecker) checkSOQLAggregateFieldType(objectName string, ag
 		return nil
 	}
 	message := fmt.Sprintf("field %s does not support aggregate operator %s", aggregate.Field, function)
+	if view {
+		offset := findQueryIdentifier(ctx.queryText, aggregate.Field, cursor)
+		return []diagnostic.Diagnostic{ctx.nativeMissingColumnDiagnostic(message, aggregate.Field, offset, c.anonymousRoute)}
+	}
 	return []diagnostic.Diagnostic{ctx.nativeAggregateDiagnostic("GLADESEMA_QUERY_CONTRACT", message, aggregate.Field, findQueryIdentifier(ctx.queryText, aggregate.Field, cursor)-1)}
 }
 
@@ -2979,7 +2989,7 @@ func (c querySemanticsChecker) checkSOSLQuery(query sosl.Query, ctx queryTextCon
 			continue
 		}
 		cursor = maxInt(objectCursor+len(returning.Object), cursor)
-		if c.customSchemaClosed && !c.anonymousRoute && !object.EnableSearch && semaHasAPISuffixFold(object.Name, "__c") {
+		if c.customSchemaClosed && !c.anonymousRoute && !object.EnableSearch && semaHasAPISuffixFold(object.Name, "__c") || c.outboundTemplateView(object.Name) {
 			item := ctx.diagnostic("GLADESEMA_QUERY_OBJECT", "entity type "+object.Name+" does not support search", returning.Object, objectCursor)
 			item.NativeMessage = item.Message
 			item.NativePosition = new(ctx.locator.position(ctx.openingBracket))

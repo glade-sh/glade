@@ -49,9 +49,9 @@ func (vm *VM) lookup(name string) (Value, error) {
 		}
 		return value, nil
 	}
-	if actual, ok := vm.anonymousOuterName(name); ok {
-		value := vm.anonymousLocal.frame[actual]
-		if declaredType := vm.anonymousLocal.types[actual]; declaredType != "" {
+	if frame, types, actual, ok := vm.outerLocal(name); ok {
+		value := frame[actual]
+		if declaredType := types[actual]; declaredType != "" {
 			value.Static = declaredType
 		}
 		return value, nil
@@ -180,6 +180,9 @@ func (vm *VM) lookup(name string) (Value, error) {
 		}
 		if actual, ok := vm.lookupGlobalName(parts[0]); ok {
 			return vm.lookupPath(vm.Globals[actual], parts[1:])
+		}
+		if frame, _, actual, ok := vm.outerLocal(parts[0]); ok {
+			return vm.lookupPath(frame[actual], parts[1:])
 		}
 		if className, memberName, ok := vm.splitStaticFieldMember(name); ok {
 			if class, ok := vm.lookupClass(className); ok && len(class.EnumValues) > 0 {
@@ -1413,7 +1416,12 @@ func (vm *VM) lookupGlobalName(name string) (string, bool) {
 	return "", false
 }
 
+// lookupTriggerGlobal reads a Trigger context property. The same frame holds
+// the variables of the trigger, which no called class sees.
 func (vm *VM) lookupTriggerGlobal(name string) (Value, bool) {
+	if !hasPrefixFold(name, "trigger.") {
+		return Null, false
+	}
 	if value, ok := vm.triggerGlobals[name]; ok {
 		return value, true
 	}
@@ -1674,6 +1682,9 @@ func (vm *VM) lookupSObjectTypeToken(parts []string) (Value, bool) {
 	if canonical, ok := storage.ResolveKnownStandardObjectName(objectName); ok {
 		return sObjectTypeToken(canonical), true
 	}
+	if vm.outboundTemplateStockRowType(objectName) {
+		return sObjectTypeToken(storage.OutboundTemplateViewName), true
+	}
 	if canonical, ok := vm.namedApexReferenceObjectName(objectName); ok {
 		if strings.EqualFold(parts[0], "Schema") && vm.namedApexReferenceClassShadow("Schema."+objectName) {
 			return Null, false
@@ -1742,6 +1753,9 @@ func (vm *VM) sObjectTypeTokenForName(objectName string) (Value, bool) {
 	}
 	if canonical, ok := storage.ResolveKnownStandardObjectName(objectName); ok {
 		return sObjectTypeToken(canonical), true
+	}
+	if vm.outboundTemplateStockRowType(objectName) {
+		return sObjectTypeToken(storage.OutboundTemplateViewName), true
 	}
 	if canonical, ok := vm.namedApexReferenceObjectName(objectName); ok {
 		return sObjectTypeToken(canonical), true
@@ -2231,6 +2245,9 @@ func (vm *VM) callDottedReceiverMember(callee string, args []Value, result *Resu
 		}
 	}
 	receiver, err := vm.lookup(receiverName)
+	if vm.staticFailed(err) {
+		return Null, true, err
+	}
 	if err != nil {
 		if !strings.Contains(receiverName, ".") {
 			if value, ok, fieldErr := vm.lookupThisSimpleField(receiverName); ok || fieldErr != nil {
@@ -2382,6 +2399,9 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				return Null, vm.emptySObjectQueryError(current)
 			}
 			if len(current.List) > 1 {
+				if element, ok := collectionElementType(current.Type); ok && vm.isSObjectLikeType(element) {
+					return Null, newExceptionError("QueryException", "List has more than 1 row for assignment to SObject")
+				}
 				return Null, fmt.Errorf("cannot access %s on list", part)
 			}
 			current = current.List[0]
@@ -2982,8 +3002,8 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 		}
 		return nil
 	}
-	if actual, ok := vm.anonymousOuterName(name); ok {
-		if typeName := vm.anonymousLocal.types[actual]; typeName != "" {
+	if frame, types, actual, ok := vm.outerLocal(name); ok {
+		if typeName := types[actual]; typeName != "" {
 			coerced, err := vm.coerceAssignable(typeName, value)
 			if err != nil {
 				return fmt.Errorf("%s: %w", name, err)
@@ -2991,7 +3011,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 			value = coerced
 			value.Static = typeName
 		}
-		vm.anonymousLocal.frame[actual] = value
+		frame[actual] = value
 		return nil
 	}
 	if ok, err := vm.assignRestContextField(name, value); ok || err != nil {
@@ -3040,6 +3060,9 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 				return vm.assignPathWithWriteback(vm.Globals[rootName], parts[1:], value, nil, insertion)
 			}
 			return vm.assignPath(vm.Globals[rootName], parts[1:], value)
+		}
+		if frame, _, actual, ok := vm.outerLocal(parts[0]); ok {
+			return vm.assignPath(frame[actual], parts[1:], value)
 		}
 		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
 			if root, field, owner, ok := vm.lookupThisFieldRoot(this, parts[0]); ok {

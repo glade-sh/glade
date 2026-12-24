@@ -43,6 +43,10 @@ func newSemaSObjectFieldProvider(namespace string, object schema.Object) semaSOb
 }
 
 func buildSemaSObjectFieldProvider(namespace string, object schema.Object) semaSObjectFieldProvider {
+	if isOutboundTemplateView(object.Name) && !object.Partial {
+		// The describe of the view is complete: it has no Name and no audit field.
+		return &semaLayeredSObjectFieldProvider{declaredLayers: 1, layers: []semaSObjectFieldProvider{newSemaSObjectFieldMapProvider(namespace, object.Name, object.Fields)}}
+	}
 	definitionName := object.Name
 	isChangeEvent := false
 	if baseName, ok := semaChangeEventBaseObjectName(object.Name); ok {

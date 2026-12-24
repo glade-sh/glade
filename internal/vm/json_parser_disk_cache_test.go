@@ -55,10 +55,11 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 	// FlowRule.ProcessRegistrationOrder (version 24),
 	// MetadataRegistry.OrdersOutsideProject (version 25), and Param.Final,
 	// the source positions of compiled programs, the removal of
-	// Record.ReadOnlyChildLookup and SystemFields.KnowledgeSchedule (version 26;
-	// the last release wrote version 24).
+	// Record.ReadOnlyChildLookup and SystemFields.KnowledgeSchedule (version 26),
+	// and MetadataRegistry.SharingSets and SharingRules (version 27). The type
+	// of OrgState.SummaryHolds is described too, although no hold is stored.
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "b9dc2fe6f01015cee8c8f4df79a7eabcf1fa6d60acb055133356940674bf98c2" {
+	if got != "7957e115762a840b280244a7ecd14b59f4951dfc309464ba3339a53110f96d7f" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

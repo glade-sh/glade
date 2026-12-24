@@ -66,7 +66,17 @@ func (a *Analyzer) checkFieldInitializerTypes(index typesys.Index, model *semaTy
 				diagnostics = append(diagnostics, rows...)
 				continue
 			}
+			if expr.Kind == ir.ExprVariable {
+				if d, rejected := a.variableOverTypeBeforeUse(typ, member, expr.Name, scope, initializerStart-len(returnPrefix)+int(expr.NamePos), source, fieldModel); rejected {
+					diagnostics = append(diagnostics, d)
+					continue
+				}
+			}
 			if d, rejected := semaForwardReferenceInExpr(typ, member, expr, scope, fieldModel, offset+equals+1, source); rejected {
+				diagnostics = append(diagnostics, d)
+				continue
+			}
+			if d, rejected := a.variableOverTypeInExpr(typ, member, expr, scope, initializerStart-len(returnPrefix), source, fieldModel); rejected {
 				diagnostics = append(diagnostics, d)
 				continue
 			}

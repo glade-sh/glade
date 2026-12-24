@@ -249,8 +249,10 @@ func (vm *VM) eventBusPublishRoute(args []Value, result *Result, namedSource boo
 		// Native event_publish_entity_access rows cover one custom event in
 		// scalar, concrete-list and erased-list form in a Standard User runAs;
 		// event_publish_list_profiles rows add lists of two and the Standard
-		// Platform User and Minimum Access profiles (each result fails alike).
-		if route == eventBusPublishDefault && namedSource && len(args) == 1 && vm.runAsSecureDefaults() && hasSuffixFold(stored.Object, "__e") && vm.eventPublishStandardUser() {
+		// Platform User and Minimum Access profiles (each result fails alike);
+		// platform_event_profile_access rows add the profiles whose access is
+		// their grants.
+		if route == eventBusPublishDefault && namedSource && len(args) == 1 && vm.runAsSecureDefaults() && hasSuffixFold(stored.Object, "__e") && vm.eventPublishNeedsGrant(stored.Object) {
 			readable := vm.eventPublishObjectPermission(stored.Object, "isAccessible")
 			creatable := vm.eventPublishObjectPermission(stored.Object, "isCreateable")
 			if !readable || !creatable {
@@ -380,13 +382,22 @@ func (vm *VM) platformEventCanEnqueue(record Value, standardCanEnqueue bool) boo
 }
 
 // Platform event publication uses the captured SaveResult shape.
-// These permission defaults are scoped to the captured Standard User event
-// publish route; they do not change describes or other object operations.
-func (vm *VM) eventPublishStandardUser() bool {
+// These permission defaults are scoped to the captured event publish route of a
+// user in System.runAs; they do not change describes or other object operations.
+// A profile whose access is its grants needs one for the event, with a namespace
+// too (namespaced_event_access/org.tsv), but not for a package's event.
+func (vm *VM) eventPublishNeedsGrant(objectName string) bool {
 	if vm.testContext == nil {
 		return false
 	}
-	switch vm.currentUserProfileName(vm.testContext.CurrentUser) {
+	user := vm.testContext.CurrentUser
+	profileName := vm.currentUserProfileName(user)
+	return eventPublishDefaultProfile(profileName) ||
+		vm.grantRuleCaptured(objectName) && vm.grantBasedProfile(profileName, stringField(user, "ProfileId"))
+}
+
+func eventPublishDefaultProfile(profileName string) bool {
+	switch profileName {
 	case "Standard User", "Standard Platform User", "Minimum Access - Salesforce":
 		return true
 	}
@@ -398,6 +409,10 @@ func (vm *VM) eventPublishObjectPermission(objectName, method string) bool {
 		return false
 	}
 	user := vm.testContext.CurrentUser
+	if !eventPublishDefaultProfile(vm.currentUserProfileName(user)) {
+		// Modify All Data opens the event without a row for it.
+		return true
+	}
 	profileID := stringField(user, "ProfileId")
 	parents := append([]string{profileID, vm.profileOwnedPermissionSetID(profileID)}, vm.assignedPermissionSetIDs(stringField(user, "Id"))...)
 	for _, parent := range parents {
@@ -874,6 +889,7 @@ func (vm *VM) discardMetadataCaches() {
 	vm.describeShareDefinitions = nil
 	vm.fieldPermissions, vm.fieldPermissionShare = nil, nil
 	vm.grants = grantIndexes{}
+	vm.permissionSources = nil
 	vm.globalDescribeCache = nil
 	vm.globalDescribeVersionCaches = nil
 	vm.globalDescribeOmission = nil

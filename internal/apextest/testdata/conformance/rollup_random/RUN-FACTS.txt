@@ -1,0 +1,18 @@
+capture: l2-rollrand
+started: 2026-12-24T04:48:32Z
+finished: 2026-12-24T05:10:53Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 6
+sf: @salesforce/cli/2.162.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 75261d0eea712303
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 16; deferred from rename: 0
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): L2RgA__c, L2RgB__c, L2RgQ__c, L2RgR__c, L2RgS__c, L2RgT__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+org.tsv: one row per case, with the APIs that returned it. Class and trigger versions read back from the org per API. The cases are chosen from two random sets of 300 each, l2-rollrand (names c, 62.0 and 68.0, the first 100 also at 50.0 and 67.0) and l2-rollmore (names m, 62.0 and 68.0), each run in two scratch orgs of two Dev Hubs. All orgs deleted after the run. In the orgs the cases were spread over six test classes; here they are in one. Only cases with the same answer in both orgs and at all their APIs are used.
+not stable: 14 of the 600 cases returned different answers in two orgs or at two APIs. In 13 of them only a MIN or MAX differs, in a statement nested in another one or in the enclosing statement after it: it sometimes counts the pending rows of the enclosing statement and sometimes not. In c49 one of eight runs ran the triggers of a parent whose row was moved to where it was. None is used. 6 count as right in gaps.tsv because Glade has one of the answers, 8 are the form "unstable".
+gaps.tsv: what still differs, by form: cases, lines that differ, lines of these cases, and the cases kept here for the test.
+reading a case: L2Rg.go(rows before, modes of the parents, statements). A row is name, amount, first parent, second parent, kind and mode; "-" puts it in the bin. " / AA:plain:..." nests a statement in that trigger run. The log has a line for each trigger run: parents with the roll-ups that change (old>new), "q" with what a query reads if it is not the value of that moment, old or new formulas that do not fit their roll-up. "0" lines are the stored roll-ups.

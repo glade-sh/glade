@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Tot__c</fullName><label>Tot</label><summarizedField>L2RgA__c.RS__c</summarizedField><summaryForeignKey>L2RgA__c.T__c</summaryForeignKey><summaryOperation>sum</summaryOperation><type>Summary</type></CustomField>

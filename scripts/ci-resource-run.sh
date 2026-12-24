@@ -62,6 +62,11 @@ try:
         if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number) or number < 0:
             raise ValueError(f"invalid {field}")
     value["exit_status"] = expected_status
+    # Several test processes share the 16 GB of a hosted runner. One that runs
+    # out of memory is lost with its log and artifacts, so warn well before.
+    if value["max_rss_kb"] > 6_000_000:
+        print(f"::warning title={expected_lane} memory::one process used {value['max_rss_kb'] / 1e6:.1f} GB; "
+              "run the longer tests of the lane one by one to find the test", file=sys.stderr)
     validated_path = path + ".validated"
     with open(validated_path, "w", encoding="utf-8") as target:
         json.dump(value, target, sort_keys=True, indent=2)

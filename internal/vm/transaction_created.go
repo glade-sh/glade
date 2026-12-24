@@ -10,6 +10,8 @@ type recordCreationCheckpoint struct {
 	mark    int
 	vm      *VM
 	async   asyncMark
+	// holds gives the held roll-ups of the enclosing statements their values back.
+	holds func()
 }
 
 func (vm *VM) recordCreationState() *dml.RecordCreations {
@@ -28,7 +30,11 @@ func (vm *VM) lookupHistoryState() *storage.LookupHistoryScope {
 
 func (vm *VM) creationCheckpoint() recordCreationCheckpoint {
 	records := vm.recordCreationState()
-	return recordCreationCheckpoint{records: records, mark: records.Mark(), vm: vm, async: vm.asyncMark()}
+	checkpoint := recordCreationCheckpoint{records: records, mark: records.Mark(), vm: vm, async: vm.asyncMark()}
+	if vm.Org != nil && len(vm.Org.SummaryHolds) > 0 {
+		checkpoint.holds = vm.Org.SaveSummaryHolds()
+	}
+	return checkpoint
 }
 
 // restore follows an org restore. Async runtime state rolls back at the same
@@ -41,6 +47,9 @@ func (checkpoint recordCreationCheckpoint) restoreAfterOrgRollback(journalRollba
 	checkpoint.records.Rollback(checkpoint.mark)
 	if checkpoint.vm != nil {
 		checkpoint.vm.rollbackAsyncTo(checkpoint.async, journalRollback)
+	}
+	if checkpoint.holds != nil {
+		checkpoint.holds()
 	}
 }
 

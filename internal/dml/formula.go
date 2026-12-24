@@ -91,7 +91,14 @@ func evaluateRecordFormulaInOrgWithNamespace(formula, namespace string, org *sto
 }
 
 func evaluateCustomValidationFormulaInOrgWithNamespace(formula, namespace string, org *storage.OrgState, definition storage.ObjectDefinition, record storage.Record, prior *storage.Record, isNew bool, userID storage.ID, permissionFields ...map[string]storage.Value) (bool, bool) {
+	return evaluateValidationRule(formula, namespace, org, definition, record, prior, isNew, false, userID, firstPermissionFields(permissionFields))
+}
+
+// evaluateValidationRule evaluates the formula of a validation rule. With
+// ownRollups the record and its prior read their roll-ups from themselves.
+func evaluateValidationRule(formula, namespace string, org *storage.OrgState, definition storage.ObjectDefinition, record storage.Record, prior *storage.Record, isNew, ownRollups bool, userID storage.ID, permissionFields map[string]storage.Value) (bool, bool) {
 	parser := formulaParser{
+		triggerRecord:        ownRollups,
 		tokens:               tokenizeFormula(html.UnescapeString(formula)),
 		record:               record,
 		org:                  org,
@@ -100,7 +107,7 @@ func evaluateCustomValidationFormulaInOrgWithNamespace(formula, namespace string
 		prior:                prior,
 		isNew:                isNew,
 		userID:               userID,
-		permissionUserFields: firstPermissionFields(permissionFields),
+		permissionUserFields: permissionFields,
 		validationRule:       true,
 	}
 	value, ok := parser.parseExpression()
@@ -174,7 +181,9 @@ type FormulaEvaluationOptions struct {
 	// 67): a text result keeps its whitespace, so a single space stays one
 	// space, only an empty result is null, and BR() reads as the text
 	// _BR_ENCODED_ (SOQL and the stored value trim the result and render
-	// <br>). It changes only how the text result is finished.
+	// <br>). The record's own roll-ups are read from the record, which holds
+	// the old or the new ones, not from the stored children
+	// (two_parent_rollup, API 50, 62, 67 and 68).
 	TriggerRecord bool
 	// LineFeedBR finishes BR() as a line feed instead of <br> (org capture
 	// flow_br_surfaces, API 62 and 67): a flow formula, a workflow field
@@ -255,6 +264,7 @@ func parseRecordFormulaValue(formula string, field storage.Field, org *storage.O
 		assignmentActive:              options.AssignmentActive,
 		setupUserID:                   options.SetupUserID,
 		defaultValueFormula:           options.DefaultValueFormula,
+		triggerRecord:                 options.TriggerRecord,
 	}
 	if options.FormulaSurface {
 		parser.blankNumericAsZero = !options.PreserveNumericNull
@@ -348,12 +358,13 @@ type FormulaSurfaces struct {
 // EvaluateRecordFormulaSurfacesInOrg evaluates a formula once and finishes the
 // result on both read surfaces.
 func EvaluateRecordFormulaSurfacesInOrg(formula string, field storage.Field, org *storage.OrgState, definition storage.ObjectDefinition, record storage.Record, options FormulaEvaluationOptions) (FormulaSurfaces, bool) {
-	options.TriggerRecord = false
+	options.TriggerRecord = true
 	value, ok := parseRecordFormulaValue(formula, field, org, definition, record, options)
 	if !ok {
 		return FormulaSurfaces{}, false
 	}
 	var out FormulaSurfaces
+	options.TriggerRecord = false
 	out.Stored, out.StoredNull, ok = finishRecordFormulaValue(formula, field, value, options)
 	if !ok {
 		return FormulaSurfaces{}, false
@@ -680,6 +691,8 @@ type formulaParser struct {
 	assignmentActive              func(storage.Record) bool
 	setupUserID                   storage.ID
 	defaultValueFormula           bool
+	// triggerRecord reads the record's own roll-ups from the record.
+	triggerRecord bool
 	// globals names the FormulaEval globals the caller enabled at build
 	// validation (upper-cased enum names, e.g. "USER"). It is nil on every
 	// other formula surface.
@@ -1240,6 +1253,14 @@ func (p *formulaParser) valueForRecordField(record storage.Record, field string)
 	if p.definition.APIName != "" {
 		if fieldDef, ok := p.definition.Fields[field]; ok {
 			if fieldDef.Type == storage.FieldSummary {
+				if value, ok := record.GetField(field); ok && p.triggerRecord && value.Kind != storage.ValueNull {
+					return formulaStorageValue(value)
+				}
+				// A MIN or MAX that a trigger row does not hold is empty
+				// (summary_first_child, API 50, 62, 67 and 68).
+				if op := strings.ToLower(strings.TrimSpace(fieldDef.SummaryOperation)); p.triggerRecord && (op == "min" || op == "max") {
+					return formulaStorageValue(storage.NullValue())
+				}
 				engine := Engine{Org: p.org}
 				if value, ok := engine.evaluateSummaryField(p.record, fieldDef); ok {
 					return formulaStorageValue(value)
@@ -1267,6 +1288,7 @@ func (p *formulaParser) valueForRecordField(record storage.Record, field string)
 					blankNumericAsZero:   currencyFormulaBlankAsZero(fieldDef),
 					setupUserID:          p.setupUserID,
 					flowFinishFields:     p.flowFinishFields,
+					triggerRecord:        p.triggerRecord,
 				}
 				value, ok := nested.parseExpression()
 				delete(p.evaluating, field)

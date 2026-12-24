@@ -17,7 +17,7 @@ func RuntimeSourceBodyDiagnostics(index typesys.Index, artifacts *typesys.BuildA
 		if analyzer == nil {
 			analyzer = NewAnalyzer()
 			analyzer.prepareAnalysisContext(index, AnalyzeOptions{BuildArtifacts: artifacts})
-			index = prepareAnalysisIndexWithSources(index, analyzer.sources)
+			index = prepareProjectIndex(index, analyzer.sources)
 			analyzer.prepareAnalysisModel(index)
 			model = buildSemaTypeMemberState(index, nil, analyzer.sources).view()
 			constructability = buildConstructability(index)

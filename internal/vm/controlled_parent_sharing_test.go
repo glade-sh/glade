@@ -27,9 +27,13 @@ func TestControlledParentPublicReadSharing(t *testing.T) {
 	}
 }
 
-// These controls preserve the boundary of the direct, single-master public
-// read case; they do not assert broader parent-sharing or write semantics.
+// These controls preserve the boundary of the public read case; they do not
+// assert write semantics.
 func TestControlledParentPublicReadSharingBoundaries(t *testing.T) {
+	// The last two shapes have rows: a detail with two readable masters and a
+	// detail of a detail are readable
+	// (user_record_access_detail/org.tsv, oaJunEE and oaGrand).
+	readable := map[string]bool{"multiple masters": true, "controlled parent chain": true}
 	tests := []struct {
 		name   string
 		mutate func(*VM, *storage.Record)
@@ -98,8 +102,8 @@ func TestControlledParentPublicReadSharingBoundaries(t *testing.T) {
 			machine, detail := controlledParentReadFixture(t, "ReadWrite")
 			tc.mutate(machine, &detail)
 			machine.Org.Objects[detail.Object].Records[detail.ID] = detail
-			if machine.userModeRecordVisible(detail.Object, detail, machine.currentUserID()) {
-				t.Fatal("uncaptured parent shape widened another user's read access")
+			if got := machine.userModeRecordVisible(detail.Object, detail, machine.currentUserID()); got != readable[tc.name] {
+				t.Fatalf("another user's read access = %v, want %v", got, readable[tc.name])
 			}
 			if !machine.userModeRecordVisible(detail.Object, detail, string(detail.System.OwnerID)) {
 				t.Fatal("existing detail-owner visibility changed")

@@ -119,10 +119,14 @@ func semaAddObjectFieldMembers(members *typeMembers, created bool, namespace str
 		}
 	}
 	semaAddSObjectProviderMembers(members, newSemaSObjectFieldProvider(namespace, object), namespace, objects)
-	// A feed type's fields are all read-only to Apex.
-	if object.GeneratedFeedParent != "" {
+	// A feed type's fields are all read-only to Apex. So are the fields of the
+	// stock template view, except the Id.
+	if view := isOutboundTemplateView(object.Name) && !object.Partial; view || object.GeneratedFeedParent != "" {
 		for _, field := range object.Fields {
 			key := normalizeName(field.Name)
+			if view && key == "id" {
+				continue
+			}
 			if member, ok := members.fields[key]; ok {
 				member.Modifiers = append(slices.Clip(member.Modifiers), semaCalculatedFieldModifier)
 				members.fields[key] = member

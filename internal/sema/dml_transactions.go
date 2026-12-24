@@ -194,6 +194,12 @@ func (a *Analyzer) semaDMLCallMessage(receiverType, method string, args []ir.Exp
 	switch normalizeName(receiverType) {
 	case "database":
 		methodName := normalizeName(method)
+		if len(argTypes) > 0 && semaOutboundTemplateViewOperand(argTypes[0], model) {
+			switch methodName {
+			case "insert", "update", "upsert", "delete", "undelete", "merge":
+				return semaOutboundTemplateViewDMLMessage(methodName)
+			}
+		}
 		if len(argTypes) > 0 && semaBusinessHoursOperand(argTypes[0], model) {
 			switch methodName {
 			case "insert", "update", "upsert", "undelete":

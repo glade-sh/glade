@@ -3,6 +3,10 @@ import json
 import os
 import subprocess
 import sys
+import time
+
+# Seconds to wait before each further try of a read that broke off.
+RETRY_WAITS = (2, 8, 20)
 
 
 def artifact_identity(directory):
@@ -13,12 +17,24 @@ def artifact_identity(directory):
     return shard, attempt
 
 
+def read_api(endpoint):
+    """Read all pages of an endpoint. A broken off read is repeated, the last failure is raised."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            return json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", endpoint]))
+        except (subprocess.CalledProcessError, ValueError) as error:
+            if wait is None:
+                raise
+            print(f"[ci] {endpoint}: {error}; next try in {wait} s", file=sys.stderr)
+            time.sleep(wait)
+
+
 def fetch_job_pages():
     run = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     for attempt in range(1, current_attempt + 1):
         endpoint = f"{run}/attempts/{attempt}/jobs?per_page=100"
-        pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", endpoint]))
+        pages = read_api(endpoint)
         if not isinstance(pages, list) or not pages:
             raise ValueError(f"missing Actions job pages for attempt {attempt}")
         for page in pages:

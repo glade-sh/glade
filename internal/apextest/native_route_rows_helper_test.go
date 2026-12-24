@@ -93,7 +93,18 @@ func (f *routeRowsFixture) projectErrors() []diagnostic.Diagnostic {
 	return out
 }
 
+// machine gives the caller a machine until its test ends.
 func (f *routeRowsFixture) machine() *vm.VM {
+	f.t.Helper()
+	machine, release := f.rowMachine()
+	f.t.Cleanup(release)
+	return machine
+}
+
+// rowMachine gives one row a machine, to be released with the row. Each holds
+// an org of its own: kept until the test ends, those of a long capture took
+// over ten gigabytes and ended the CI runner.
+func (f *routeRowsFixture) rowMachine() (machine *vm.VM, release func()) {
 	f.t.Helper()
 	if f.runner == nil {
 		org := orgFromIndex(f.index)
@@ -112,18 +123,19 @@ func (f *routeRowsFixture) machine() *vm.VM {
 		}
 		f.runner = newConformanceRunner(f.t, f.index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
 	}
-	machine := f.runner.newMachine()
+	machine = f.runner.newMachine()
 	// PageReference.getContent renders the project's own pages.
 	visualforce.SetVMRenderEnvironment(machine, loadProjectForTest(f.t, f.root))
-	f.t.Cleanup(func() { visualforce.ClearVMRenderEnvironment(machine) })
-	return machine
+	return machine, func() { visualforce.ClearVMRenderEnvironment(machine) }
 }
 
 // anonymousDiagnostics returns the compile errors of one anonymous case, on
 // the glade exec compile route: fields the running user has no grant on are
 // absent from the analysis.
 func (f *routeRowsFixture) anonymousDiagnostics(source string) []diagnostic.Diagnostic {
-	visible := sema.WithoutAnonymousHiddenFields(f.index, f.machine().AnonymousPolicyHiddenFields(f.api, source))
+	machine, release := f.rowMachine()
+	visible := sema.WithoutAnonymousHiddenFields(f.index, machine.AnonymousPolicyHiddenFields(f.api, source))
+	release()
 	var out []diagnostic.Diagnostic
 	for _, d := range sema.AnalyzeAnonymous(visible, source, f.api).Diagnostics {
 		if d.Severity == diagnostic.Error {
@@ -182,7 +194,8 @@ func (f *routeRowsFixture) anonymous(file string) (compiled bool, outcome string
 	if err != nil {
 		return false, err.Error()
 	}
-	machine := f.machine()
+	machine, release := f.rowMachine()
+	defer release()
 	machine.SetSOAPExecuteAnonymous(true)
 	result, err := machine.Execute(program)
 	if err != nil {

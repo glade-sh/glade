@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingSet xmlns="http://soap.sforce.com/2006/04/metadata"><accessMappings><accessLevel>Edit</accessLevel><object>XhW__c</object><objectField>A__c</objectField><userField>Account</userField></accessMappings><description>x</description><name>XhCc</name><profiles>Customer Community User</profiles></SharingSet>

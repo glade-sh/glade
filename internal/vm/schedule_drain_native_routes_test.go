@@ -80,10 +80,10 @@ func TestScheduleDrainAdmissionAndDueNativeRoutes(t *testing.T) {
 	}
 }
 
-// The native schedule_drain rows 7/15 exercise a first-level queueable body.
-// Preserve the existing boundaries for other origins without claiming native
-// coverage of finalizer scheduling or deeper queueable chains.
-func TestScheduleDrainOtherQueueableOriginsPreserveAdmission(t *testing.T) {
+// A finalizer and a deeper Queueable add schedules that stopTest runs, like a
+// first-level Queueable.
+// NATIVE ../apextest/testdata/conformance/test-late-jobs/org.tsv LjeAfterTest.finToS*, deepToS* isTest 50.0, 62.0, 67.0, 68.0
+func TestScheduleDrainOtherQueueableOriginsAdmitSchedules(t *testing.T) {
 	for _, route := range []struct {
 		name  string
 		depth int
@@ -99,8 +99,8 @@ func TestScheduleDrainOtherQueueableOriginsPreserveAdmission(t *testing.T) {
 			machine.currentAsyncKind = "Queueable"
 			machine.currentQueueableDepth = route.depth
 			machine.enqueueAsyncJob(AsyncJob{Kind: "ScheduledApex", Object: Object("ScheduleDrainTop")})
-			if len(machine.testContext.AsyncJobs) != 0 {
-				t.Fatal("schedule admission changed outside the first-level queueable body")
+			if machine.nextDrainableAsyncJobIndex(machine.testContext.AsyncJobs, 0, false) != 0 {
+				t.Fatal("the schedule does not run")
 			}
 		})
 	}

@@ -1,0 +1,12 @@
+id	source
+trigger.before	trigger TsgMbefore on Asset (before insert) { String lone = 'L'; private String rd() { return lone; } for (Asset a : Trigger.new) { a.Description = rd(); } }
+trigger.after	trigger TsgMafter on Asset (before insert) { private String rd() { return lone; } String lone = 'L'; for (Asset a : Trigger.new) { a.Description = rd(); } }
+trigger.staticVar	trigger TsgMstaticVar on Asset (before insert) { static String lone = 'L'; static String rd() { return lone; } for (Asset a : Trigger.new) { a.Description = rd(); } }
+trigger.staticMethod	trigger TsgMstaticMethod on Asset (before insert) { String lone = 'L'; static String rd() { return lone; } for (Asset a : Trigger.new) { a.Description = rd(); } }
+trigger.write	trigger TsgMwrite on Asset (before insert) { String lone = 'L'; private void wr() { lone = 'W'; } wr(); for (Asset a : Trigger.new) { a.Description = lone; } }
+trigger.loopVar	trigger TsgMloopVar on Asset (before insert) { private String rd() { return a.Name; } for (Asset a : Trigger.new) { a.Description = rd(); } }
+trigger.context	trigger TsgMcontext on Asset (before insert) { private String rd() { return Trigger.new[0].Name; } for (Asset a : Trigger.new) { a.Description = rd(); } }
+trigger.param	trigger TsgMparam on Asset (before insert) { String lone = 'L'; private String rd(String lone) { return lone; } for (Asset a : Trigger.new) { a.Description = rd('p') + lone; } }
+trigger.none	trigger TsgMnone on Asset (before insert) { private String rd() { return missing; } for (Asset a : Trigger.new) { a.Description = rd(); } }
+cls.onlyCaller	public class TsgOnly { public static String go() { return 'x' + onlyCaller; } }
+cls.onlyCallerWrite	public class TsgOnlyW { public static void go() { onlyCaller = 'x'; } }

@@ -319,6 +319,8 @@ func sharingAccessResult(t *testing.T, index typesys.Index, class, method string
 // The insert and delete observations overlap sharing_access_version_grid.
 // The neighbor methods format the exception before the native probe appends
 // its separate post-write query result.
+// n_batch_stop_outside is a native answer (two orgs, 2026-12-24): from API 59 a
+// batch runs as the user of the runAs block (test-late-jobs LjeUserTest.batchStop).
 func TestSharingAccessUncapturedNeighborsKeepBase(t *testing.T) {
 	neighbors := "testdata/sharing_access_neighbors"
 	raw, err := os.Open(filepath.Join(neighbors, "expected.tsv"))

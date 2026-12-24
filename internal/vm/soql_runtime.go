@@ -551,14 +551,15 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 	// The stock template view exists before access checks; see
 	// outboundTemplateStockView for its conditions.
 	var stockView *storage.OrgState
-	if ordinaryQuery && (savedSelect && options.queryRoute == soqlDynamicQuery || vm.dynamicSOQLBindRoute == "Database.countQuery" && query.Count) &&
-		(options.iterationType == "" || strings.EqualFold(options.iterationType, "SObject")) {
+	if inline := options.queryRoute == soqlInlineQuery; ordinaryQuery &&
+		(inline || savedSelect && options.queryRoute == soqlDynamicQuery || vm.dynamicSOQLBindRoute == "Database.countQuery" && query.Count) &&
+		(options.iterationType == "" || strings.EqualFold(options.iterationType, "SObject") || vm.outboundTemplateStockRowType(options.iterationType)) {
 		accessArgument := ""
 		if options.directAccessLevel || options.explicitBindAccessLevel {
 			accessArgument = strings.ToUpper(strings.TrimSpace(accessLevelMode))
 		}
 		var stockErr error
-		if stockView, stockErr = vm.outboundTemplateStockView(query, accessArgument); stockErr != nil {
+		if stockView, stockErr = vm.outboundTemplateStockView(query, accessArgument, inline); stockErr != nil {
 			return nil, stockErr
 		}
 	}
@@ -773,7 +774,11 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 	if templateView == nil && stockView != nil {
 		// The stock view returns every matching row despite LIMIT and OFFSET.
 		templateView = stockView
+		// It is in Id order whatever other field the query sorts by.
 		query.HasLimit, query.Limit, query.HasOffset, query.Offset = false, 0, false, 0
+		if slices.ContainsFunc(query.Order, func(order soql.OrderSpec) bool { return !strings.EqualFold(order.Field, "Id") }) {
+			query.Order, query.OrderBy = nil, ""
+		}
 	}
 
 	if err := vm.enforceSOQLObjectAvailability(query, !licensedLeadCount, templateView != nil); err != nil {
@@ -811,6 +816,12 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 	}
 	vm.normalizeSOQLRelationshipGroupBy(&executeQuery)
 	executeOrg, sharingCountOrg := vm.Org, vm.Org
+	if options.queryRoute == soqlInlineQuery && soqlSubqueryNames(query.Where, storage.OutboundTemplateViewName) {
+		if visible, ok := vm.outboundTemplateContext(true); ok {
+			executeOrg = vm.outboundTemplateStockOrg(visible)
+			sharingCountOrg = executeOrg
+		}
+	}
 	if templateView != nil {
 		executeOrg, sharingCountOrg = templateView, templateView
 		executeQuery.Object = "OutboundEngagementTmplView"
@@ -853,6 +864,7 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 		executeOrg = vm.orgWithTestBaselineVisibility(executeQuery.Object, vm.testStandardPricebookBaseline)
 	}
 	defer vm.beginCaseShareLookup()()
+	defer vm.beginRecordAccessPass()()
 	if strings.EqualFold(executeQuery.Object, "UserRecordAccess") {
 		directUserMode := strings.EqualFold(query.SecurityMode, "USER_MODE") || strings.TrimSpace(query.SecurityMode) == "" && strings.EqualFold(accessLevelMode, "USER_MODE")
 		// A bound user Id names the queried user as a literal does (native
@@ -975,7 +987,7 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 	}
 	var childVisible, windowVisible func(string, storage.Record) bool
 	var childFieldReadable func(string, string) bool
-	var additionalChildLookup func(string, string, bool, bool) bool
+	var additionalChildLookup func(string, string, bool) bool
 	var endLeadReadScan, endChildFieldChecks func()
 	startLeadReadScan := func(objectName string) {
 		if endLeadReadScan == nil && strings.EqualFold(objectName, "Lead") {
@@ -1028,12 +1040,12 @@ func (vm *VM) executeSOQLRowsChecked(raw string, execResult *Result, expand func
 	}
 	if ordinaryQuery && len(query.ChildQueries) != 0 {
 		// Every child row holds its parent lookup in every access mode, whatever
-		// the child SELECT, LIMIT or ORDER BY (c11_child_row_lookup/org.tsv).
+		// the child SELECT, LIMIT or ORDER BY (c11_child_row_lookup/org.tsv;
+		// Tasks, Events and Notes: child_row_activity_lookup/org.tsv).
 		// It is an ordinary populated field: a stale update checks it and
 		// writes it back (c11_child_row_update/org.tsv).
-		additionalChildLookup = func(objectName, field string, hasCasingVariant, windowed bool) bool {
-			if hasCasingVariant && !childParents.mixedAlias ||
-				accountActivityLookup(query.Object, objectName, field) && (windowed || !childParents.activityLookup) {
+		additionalChildLookup = func(objectName, field string, hasCasingVariant bool) bool {
+			if hasCasingVariant && !childParents.mixedAlias {
 				return false
 			}
 			// Native refuses a subquery over a lookup the user cannot read
@@ -2775,6 +2787,26 @@ type namedTransferGrant struct {
 	transfer bool
 }
 
+// sharedRecordAccess is the access to a record that has an owner and shares of
+// its own.
+func (vm *VM) sharedRecordAccess(objectName string, record storage.Record, userID string, direct, live, accessible bool, grant namedTransferGrant) (read, edit, remove bool) {
+	read = accessible && vm.userModeRecordVisible(objectName, record, userID)
+	// The captured direct projection names another user. Relationship and
+	// runAs self projections retain their earlier public-model result.
+	if accessible && !read && (!direct || vm.testContext != nil && vm.testContext.RunAsDepth > 0) && vm.partnerLeadPrivateExternalDefault(objectName) {
+		read = true
+	}
+	edit = live && (read && grant.edit || vm.currentUserCanWriteRecord(objectName, record, userID, "update")) &&
+		vm.currentUserObjectPermission(objectName, "isUpdateable")
+	if edit && direct && vm.testContext != nil && vm.testContext.RunAsDepth == 0 && vm.partnerLeadPrivateExternalDefault(objectName) && vm.recordCreatedAndOwnedByAdministrator(record) &&
+		!storage.IDsEqual(record.System.CreatedByID, storage.ID(userID)) && !storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) && !vm.currentUserBypassesRecordSharingForWrite() &&
+		!vm.currentUserObjectRecordGrant(objectName, "PermissionsModifyAllRecords") {
+		edit = false
+	}
+	remove = live && vm.currentUserCanWriteRecord(objectName, record, userID, "delete") && vm.currentUserObjectPermission(objectName, "isDeletable")
+	return read, edit, remove
+}
+
 func (vm *VM) userRecordAccess(objectName string, record storage.Record, direct, directUserMode bool, grant namedTransferGrant) storage.Record {
 	userID := vm.currentUserInfoField("Id", "005-local-user")
 	live := !record.System.IsDeleted
@@ -2787,20 +2819,15 @@ func (vm *VM) userRecordAccess(objectName string, record storage.Record, direct,
 		record.System.OwnerID = ""
 	}
 	accessible := live && vm.currentUserObjectPermission(objectName, "isAccessible")
-	read := accessible && vm.userModeRecordVisible(objectName, record, userID)
-	// The captured direct projection names another user. Relationship and
-	// runAs self projections retain their earlier public-model result.
-	if accessible && !read && (!direct || vm.testContext != nil && vm.testContext.RunAsDepth > 0) && vm.partnerLeadPrivateExternalDefault(objectName) {
-		read = true
+	var read, edit, remove bool
+	if detailRead, detailWrite, controlled := vm.controlledDetailAccess(objectName, record, userID); controlled {
+		read = accessible && (detailRead || vm.userModeUnrestrictedObject(objectName, userID))
+		detailWrite = live && (detailWrite || vm.currentUserWritesEveryRecord(objectName))
+		edit = detailWrite && vm.currentUserObjectPermission(objectName, "isUpdateable")
+		remove = detailWrite && vm.currentUserObjectPermission(objectName, "isDeletable")
+	} else {
+		read, edit, remove = vm.sharedRecordAccess(objectName, record, userID, direct, live, accessible, grant)
 	}
-	edit := live && (read && grant.edit || vm.currentUserCanWriteRecord(objectName, record, userID, "update")) &&
-		vm.currentUserObjectPermission(objectName, "isUpdateable")
-	if edit && direct && vm.testContext != nil && vm.testContext.RunAsDepth == 0 && vm.partnerLeadPrivateExternalDefault(objectName) && vm.recordCreatedAndOwnedByAdministrator(record) &&
-		!storage.IDsEqual(record.System.CreatedByID, storage.ID(userID)) && !storage.IDsEqual(record.System.OwnerID, storage.ID(userID)) && !vm.currentUserBypassesRecordSharingForWrite() &&
-		!vm.currentUserObjectRecordGrant(objectName, "PermissionsModifyAllRecords") {
-		edit = false
-	}
-	remove := live && vm.currentUserCanWriteRecord(objectName, record, userID, "delete") && vm.currentUserObjectPermission(objectName, "isDeletable")
 	// Direct UserRecordAccess on a crew resource observes record rights
 	// separately from the Apex describe ceiling.
 	if direct && live && vm.Org.HasCapturedB2BCommerceShape() && objectName == "ServiceResource" &&
@@ -3019,6 +3046,7 @@ func (vm *VM) userRecordAccessForRelationship(objectName string, record storage.
 	if scoped {
 		return access
 	}
+	vm.systemModeDetailAccess(objectName, record, mode, access)
 	readOnly := access.Fields["MaxAccessLevel"].String == "Read"
 	// The relationship projection reports Transfer on an inherited Contact Read
 	// before API 67. Direct access and the secure-default projection report Read.
@@ -3191,6 +3219,7 @@ func (vm *VM) orgWithSyntheticUserRecordAccess(userMode bool, queryText string, 
 
 func (vm *VM) buildSyntheticUserRecordAccess(userMode bool, queryText string, fields []string, parents syntheticGrantParents, targets recordAccessTargets) storage.OrgState {
 	defer vm.beginPartnerLeadReadPass()()
+	defer vm.beginRecordAccessPass()()
 	org := cloneRuntimeOrgState(*vm.Org)
 	storage.EnsureStandardObject(&org, "UserRecordAccess")
 	accessObject := org.Objects["UserRecordAccess"]
@@ -3880,14 +3909,17 @@ func (vm *VM) outboundTemplateStockPrefixID(idText string) bool {
 
 // outboundTemplateStockView serves OutboundEngagementTmplView as a query-local
 // view of the org's stock engagement templates when every condition holds:
-//   - outboundTemplateStockContext holds (org shape, API, route);
-//   - Database.query or Database.countQuery runs the query (checked by caller);
-//   - the query selects only Id, or is a plain COUNT(), and every WHERE and
-//     ORDER BY field is Id;
+//   - outboundTemplateContext holds (org shape, API, route);
+//   - an inline query, Database.query or Database.countQuery runs the query
+//     (checked by caller);
+//   - the query selects fields of the view, or is a plain COUNT(), and every
+//     WHERE and ORDER BY field is one of them;
 //   - the query has no relationship, child, aggregate, grouping, lock, view,
-//     ALL ROWS, scope, bind limit or SECURITY_ENFORCED clause.
+//     ALL ROWS, scope or bind limit clause, and a dynamic one no
+//     SECURITY_ENFORCED.
 //
-// LIMIT and OFFSET do not cut the result. WHERE and ORDER BY apply. Sharing,
+// LIMIT and OFFSET do not cut the result and an ORDER BY on another field than
+// Id does not sort it (the caller drops them). WHERE applies. Sharing,
 // runAs, trigger origin and the access level do not change the result. A
 // SeeAllData test and Execute Anonymous see the stock rows; an isolated test
 // sees none. A COUNT() counts none in an isolated test and throws
@@ -3901,7 +3933,7 @@ func (vm *VM) outboundTemplateStockPrefixID(idText string) bool {
 // with an extra clause or an argument together with a WITH clause, keep
 // ordinary availability. accessArgument is the mode of the call's
 // AccessLevel argument, or empty.
-func (vm *VM) outboundTemplateStockView(q soql.Query, accessArgument string) (*storage.OrgState, error) {
+func (vm *VM) outboundTemplateStockView(q soql.Query, accessArgument string, inline bool) (*storage.OrgState, error) {
 	const name = "OutboundEngagementTmplView"
 	// WITH SYSTEM_MODE has rows only for an anonymous COUNT().
 	bareCount := q.Count && q.Where == nil && q.OrderBy == "" && len(q.Order) == 0 && !q.HasLimit && !q.HasOffset
@@ -3910,32 +3942,40 @@ func (vm *VM) outboundTemplateStockView(q soql.Query, accessArgument string) (*s
 		len(q.Aggregates) != 0 && !q.Count || len(q.GroupBy) != 0 || len(q.ChildQueries) != 0 || len(q.Typeofs) != 0 ||
 		q.ForUpdate || q.ForView || q.ForReference || q.AllRows || q.UsingScope != "" ||
 		q.OptionsBind != "" || q.DataCategoryGroup != "" || q.HasFromRelationships() ||
-		!(q.SecurityMode == "" || strings.EqualFold(q.SecurityMode, "USER_MODE") || anonymousSystemCount) {
+		!(q.SecurityMode == "" || strings.EqualFold(q.SecurityMode, "USER_MODE") || anonymousSystemCount || inline) {
 		return nil, nil
+	}
+	fields := storage.OutboundTemplateViewDefinition().Fields
+	known := func(name string) bool {
+		for field := range fields {
+			if strings.EqualFold(field, name) {
+				return true
+			}
+		}
+		return false
 	}
 	if q.Count {
 		if len(q.Fields) != 0 && !(len(q.Fields) == 1 && strings.EqualFold(q.Fields[0], "COUNT()")) {
 			return nil, nil
 		}
-	} else if len(q.Fields) != 1 || !strings.EqualFold(q.Fields[0], "Id") {
+	} else if len(q.Fields) == 0 || slices.ContainsFunc(q.Fields, func(field string) bool { return !known(field) }) {
 		return nil, nil
 	}
-	for _, field := range soqlConditionFields(q.Where) {
-		if !strings.EqualFold(field, "Id") {
-			return nil, nil
-		}
-	}
-	for _, order := range q.Order {
-		if !strings.EqualFold(order.Field, "Id") {
-			return nil, nil
-		}
+	if slices.ContainsFunc(soqlConditionFields(q.Where), func(field string) bool { return !known(field) }) ||
+		slices.ContainsFunc(q.Order, func(order soql.OrderSpec) bool { return !known(order.Field) }) {
+		return nil, nil
 	}
 	if q.OrderBy != "" && len(q.Order) == 0 {
 		return nil, nil
 	}
-	visible, ok := vm.outboundTemplateStockContext()
+	visible, ok := vm.outboundTemplateContext(inline)
 	if !ok {
 		return nil, nil
+	}
+	// The filter Id = null matches no row, and a count of it does not ask the
+	// data source.
+	if w := q.Where; q.Count && w != nil && !w.Not && strings.EqualFold(w.Field, "Id") && w.Op == "=" && w.Value.Kind == storage.ValueNull && w.Subquery == nil {
+		visible = false
 	}
 	if q.Count && visible {
 		clause := strings.ToUpper(q.SecurityMode)
@@ -3943,7 +3983,7 @@ func (vm *VM) outboundTemplateStockView(q soql.Query, accessArgument string) (*s
 		case vm.testContext != nil,
 			accessArgument == "" && clause == "",
 			bareCount && (accessArgument == "" && clause == "USER_MODE" || accessArgument == "USER_MODE" && clause == ""):
-			return nil, newExceptionError("ExternalObjectException", "This query is not supported on the "+name+" object.")
+			return nil, newExceptionError("ExternalObjectException", `The "Id" field is of type number, but the value from the external system is "false". Contact your administrator for help.`)
 		case accessArgument == "SYSTEM_MODE" && clause == "",
 			bareCount && accessArgument == "" && clause == "SYSTEM_MODE":
 			return nil, newExceptionError("System.SecurityException", "Access to entity '"+name+"' denied")
@@ -3954,22 +3994,31 @@ func (vm *VM) outboundTemplateStockView(q soql.Query, accessArgument string) (*s
 	return vm.outboundTemplateStockOrg(visible), nil
 }
 
+// soqlSubqueryNames reports a semi-join or anti-join on object.
+func soqlSubqueryNames(condition *soql.Condition, object string) bool {
+	if condition == nil {
+		return false
+	}
+	named := func(items []soql.Condition) bool {
+		return slices.ContainsFunc(items, func(item soql.Condition) bool { return soqlSubqueryNames(&item, object) })
+	}
+	return condition.Subquery != nil && strings.EqualFold(condition.Subquery.Object, object) || named(condition.And) || named(condition.Or)
+}
+
 // outboundTemplateStockOrg builds the query-local view, with the stock rows
 // when visible. Callers check outboundTemplateStockContext first.
 func (vm *VM) outboundTemplateStockOrg(visible bool) *storage.OrgState {
-	const name = "OutboundEngagementTmplView"
+	const name = storage.OutboundTemplateViewName
 	view := vm.Org.CloneObjectsShallow(1)
-	storage.EnsureStandardObject(&view, name)
-	object := view.Objects[name]
-	object.Definition.Fields = map[string]storage.Field{"Id": {APIName: "Id", Type: storage.FieldID}}
-	object.Definition.KeyPrefix = outboundTemplateStockKeyPrefix
+	object := storage.ObjectState{Definition: storage.OutboundTemplateViewDefinition()}
 	records := make(map[storage.ID]storage.Record, outboundTemplateStockTemplates)
-	for i := 1; visible && i <= outboundTemplateStockTemplates; i++ {
-		id := outboundTemplateStockID(i)
-		records[id] = storage.Record{ID: id, Object: name}
+	if visible {
+		for i, fields := range storage.OutboundTemplateViewRecords() {
+			id := outboundTemplateStockID(i + 1)
+			records[id] = storage.Record{ID: id, Object: name, Fields: fields}
+		}
 	}
 	object.SetRecords(records)
-	object.Indexes = nil
 	view.Objects[name] = object
 	return &view
 }
@@ -3996,10 +4045,18 @@ func (vm *VM) outboundTemplateStockInsertReferences(options *dml.Options) {
 //     the project does not define the view;
 //   - every frame on the call stack has one source API, from 63.0 to 68.0;
 //   - the code runs in a saved test (any sharing keyword, runAs, relay or
-//     trigger frame) outside async work, or in top-level Execute Anonymous.
+//     trigger frame) outside async work, or in a transaction that Execute
+//     Anonymous started.
 //
 // The rows are visible to SeeAllData tests and to Execute Anonymous.
 func (vm *VM) outboundTemplateStockContext() (visible, ok bool) {
+	return vm.outboundTemplateContext(false)
+}
+
+// outboundTemplateContext is outboundTemplateStockContext. The compiler has
+// resolved the object of an inline query, so there the API of the class that
+// holds the query counts alone.
+func (vm *VM) outboundTemplateContext(inline bool) (visible, ok bool) {
 	if vm.Org == nil || vm.currentAsyncKind != "" || !vm.outboundTemplateStockShape() {
 		return false, false
 	}
@@ -4009,14 +4066,14 @@ func (vm *VM) outboundTemplateStockContext() (visible, ok bool) {
 			return false, false
 		}
 		visible = vm.testContext.SeeAllData
-	case vm.inTopLevelAnonymousSource():
+	case vm.anonymousEntry:
 		visible = true
 	default:
 		return false, false
 	}
 	api := vm.currentMethod.APIVersion
 	for i := range vm.callStack {
-		if vm.callStack[i].APIVersion != api {
+		if !inline && vm.callStack[i].APIVersion != api {
 			return false, false
 		}
 	}
@@ -4037,17 +4094,17 @@ func (vm *VM) outboundTemplateStockRowType(typeName string) bool {
 // outboundTemplateStockShape holds the org conditions of
 // outboundTemplateStockContext. Rows of the view act as SObjects here.
 func (vm *VM) outboundTemplateStockShape() bool {
-	if vm.Org == nil || !capturedTemplateViewOrg(vm.Org.Features) {
+	if vm.Org == nil || !CapturedTemplateViewOrg(vm.Org.Features) {
 		return false
 	}
 	_, installed := storage.ResolveObjectName(*vm.Org, "OutboundEngagementTmplView")
 	return !installed
 }
 
-// capturedTemplateViewOrg accepts the org shapes of the stock template rows:
+// CapturedTemplateViewOrg accepts the org shapes of the stock template rows:
 // an undeclared (default) shape, plain Developer, and Developer with LiveAgent
 // and LiveMessage. Any other feature keeps ordinary availability.
-func capturedTemplateViewOrg(features []string) bool {
+func CapturedTemplateViewOrg(features []string) bool {
 	for _, feature := range features {
 		switch feature {
 		case project.UnspecifiedStandardFieldShape, project.StandardFieldEditionDeveloper,
@@ -4450,6 +4507,9 @@ func (vm *VM) parseSOSLQuerySource(raw string, inline bool) (string, sosl.Query,
 		}
 	}
 	queryText, err := vm.expandSOSLBinds(raw)
+	if vm.staticFailed(err) {
+		return "", sosl.Query{}, err
+	}
 	if err != nil {
 		return "", sosl.Query{}, newExceptionError("QueryException", fmt.Sprintf("%s in query %q", err.Error(), raw))
 	}
@@ -6316,7 +6376,7 @@ func (vm *VM) enforceSOQLSecurityScanned(query soql.Query, permissionSetID strin
 	if !vm.currentUserObjectPermissionWithScope(objectName, "isAccessible", permissionSetID) {
 		if mode == "SECURITY_ENFORCED" && permissionSetID == "" {
 			if enforced {
-				if err := vm.securityEnforcedPolymorphicQuery(objectName, query); err != nil {
+				if err := vm.securityEnforcedPolymorphicQuery(objectName, query, false); err != nil {
 					return err
 				}
 			}
@@ -6341,6 +6401,11 @@ func (vm *VM) enforceSOQLSecurityScanned(query soql.Query, permissionSetID strin
 		}
 		return newExceptionError("QueryException", fmt.Sprintf("sObject type '%s' is not supported by %s", objectName, mode))
 	}
+	if child && mode == "SECURITY_ENFORCED" && permissionSetID == "" {
+		if err := vm.securityEnforcedPolymorphicQuery(objectName, query, true); err != nil {
+			return err
+		}
+	}
 	childrenScanned := scanned
 	if scanUserMode {
 		var err error
@@ -6363,7 +6428,7 @@ func (vm *VM) enforceSOQLSecurityScanned(query soql.Query, permissionSetID strin
 		if enforced {
 			name, argument, function := userModeSelectExpression(field)
 			if function && userModeValueFunction(name) {
-				if err := vm.securityEnforcedPolymorphic(objectName, argument, securityEnforcedInAggregate); err != nil {
+				if err := vm.securityEnforcedPolymorphic(objectName, argument, securityEnforcedInAggregate, false); err != nil {
 					return err
 				}
 				if done, err := vm.securityEnforcedSelected(objectName, argument); err != nil {
@@ -6375,7 +6440,7 @@ func (vm *VM) enforceSOQLSecurityScanned(query soql.Query, permissionSetID strin
 					field = argument
 				}
 			} else if !function {
-				if err := vm.securityEnforcedPolymorphic(objectName, name, securityEnforcedInSelect); err != nil {
+				if err := vm.securityEnforcedPolymorphic(objectName, name, securityEnforcedInSelect, false); err != nil {
 					return err
 				}
 				if done, err := vm.securityEnforcedSelected(objectName, name); err != nil {
@@ -6481,6 +6546,14 @@ func (vm *VM) enforceSOQLSecurityScanned(query soql.Query, permissionSetID strin
 				return newExceptionError("QueryException", soql.MissingRelationshipMessage(child.Relationship, "FROM part of query call"))
 			}
 			childQuery.Object = childObject
+		} else if mode == "SECURITY_ENFORCED" && permissionSetID == "" {
+			// The feed of an object is no loaded relationship; its rows are those
+			// of security_enforced_child_polymorphic feeds_parent.
+			if feed, _, ok := storage.LookupPlatformChildRelationshipAtVersion(vm.Org.Objects[objectName].Definition, child.Relationship, vm.currentSourceAPIVersion()); ok {
+				if err := vm.securityEnforcedPolymorphicQuery(feed, childQuery, true); err != nil {
+					return err
+				}
+			}
 		}
 		if err := vm.enforceSOQLSecurityScanned(childQuery, permissionSetID, childrenScanned, true); err != nil {
 			return err
@@ -7302,6 +7375,7 @@ func (vm *VM) applySOQLSharingWithFileLinks(countOrg *storage.OrgState, query so
 		return result
 	}
 	defer vm.beginCaseShareLookup()()
+	defer vm.beginRecordAccessPass()()
 	userMode := strings.EqualFold(strings.TrimSpace(query.SecurityMode), "USER_MODE")
 	if soqlSharingCountQuery(query) {
 		visibleQuery := query
@@ -8310,12 +8384,15 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 				i = callEnd
 				continue
 			}
+			if vm.staticFailed(err) {
+				return "", err
+			}
 		}
 		value, err := lookup(nameString)
-		if err != nil && isCall && call != nil {
+		if err != nil && isCall && call != nil && !vm.staticFailed(err) {
 			value, err = call(nameString)
 		}
-		if err != nil && call != nil {
+		if err != nil && call != nil && !vm.staticFailed(err) {
 			value, end, evalErr := vm.evalSOQLBindExpression(raw[valueStart:], resultForLookup())
 			if evalErr == nil {
 				if value.Kind == ValueList || value.Kind == ValueSet {
@@ -8327,6 +8404,9 @@ func (vm *VM) expandSOQLBindsWithContextLiteral(raw string, lookup func(string) 
 				writeSOQLBindExpansion(&out, value, raw[valueStart:valueStart+end], bindLiteral)
 				i = valueStart + end
 				continue
+			}
+			if vm.staticFailed(evalErr) {
+				return "", evalErr
 			}
 		}
 		if err != nil {

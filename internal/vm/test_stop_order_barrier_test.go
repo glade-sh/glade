@@ -6,11 +6,12 @@ import (
 	"testing"
 )
 
-// Order relative to a barrier equals origin/main. Jobs between barriers
-// follow the rank rule the async_stop_order, async_stop_mix,
-// async_stop_boundary and async_stop_shape rows establish. Only the two
-// captured controls are native rows; the other expected strings are local
-// consequences of that rule, not captures.
+// Jobs between barriers follow the rank rule the async_stop_order,
+// async_stop_mix, async_stop_boundary and async_stop_shape rows establish. A
+// delayed Queueable and a schedule before startTest follow it too. The other
+// expected strings are local consequences of that rule, not captures.
+//
+// NATIVE a delay and a schedule before startTest ../apextest/testdata/conformance/test-late-jobs/org.tsv LjeStopOrderTest isTest 50.0, 62.0, 67.0, 68.0
 func TestStopOrderBarriersPreserveSubmissionOrder(t *testing.T) {
 	const s, e = "Test.startTest(); ", " Test.stopTest();"
 	const q, f, b, fault = "System.enqueueJob(new BarrierQ());", "BarrierFuture.go();", "Database.executeBatch(new BarrierBatch());", "Database.executeBatch(new BarrierBatch(), 1);"
@@ -18,12 +19,12 @@ func TestStopOrderBarriersPreserveSubmissionOrder(t *testing.T) {
 	for _, tc := range []struct{ name, source, want string }{
 		// Barriers: work no row covers. A Future or a batch phase does not pass one.
 		{"fault batch", s + q + fault + f + e, "q,bs,bx,bf,f"},
-		{"delayed queueable", s + "System.enqueueJob(new BarrierQ(), 1);" + f + e, "q,f"},
+		{"delayed queueable", s + "System.enqueueJob(new BarrierQ(), 1);" + f + e, "f,q"},
 		{"scheduled batch between", s + q + "System.scheduleBatch(new BarrierBatch(), 'batch', 1);" + f + e, "q,f"},
-		{"pre schedulable between", q + sched + s + f + e, "q,s,f"},
-		{"pre schedulable same side", sched + s + q + f + e, "s,f,q"},
+		{"pre schedulable between", q + sched + s + f + e, "f,q,s"},
+		{"pre schedulable same side", sched + s + q + f + e, "f,q,s"},
 		{"scheduled batch same side", s + "System.scheduleBatch(new BarrierBatch(), 'batch', 1);" + q + f + e, "f,q"},
-		{"batch then delayed queueable", s + b + "System.enqueueJob(new BarrierQ(), 1);" + e, "bs,bx,bf,q"},
+		{"batch then delayed queueable", s + b + "System.enqueueJob(new BarrierQ(), 1);" + e, "bs,q,bx,bf"},
 		// Rule applied beyond the captured job counts (qqf, qfqf, bqf, bboom, qfs, sb, bsch, pre).
 		{"three queueables then future", s + q + q + q + f + e, "f,q,q,q"},
 		{"queueable future queueable queueable", s + q + f + q + q + e, "f,q,q,q"},

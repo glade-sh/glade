@@ -12,3 +12,5 @@ external_user_async: the classes of probe remaining-63fb97fd (remaining-a323e9da
   two orgs (three captures), all rows identical at the four versions; every class with the API version of the row
 error_sets.tsv is no capture: the errors Glade gives for the sources of error_sets_test.go before the positions moved (efe7280cfe) and now, without line and column; proof names
   the native rows (org.tsv, or a line of deployed_components/deploy.tsv) with the changed texts. GLADE_ERROR_SETS=i/n prints the errors of all Apex sources in the test data
+variables.tsv: 20 classes of error_sets_test.go whose variable is named like the namespace of a hidden type, each saved alone at 50.0 62.0 67.0 68.0 on 2026-12-24, in two plain Developer
+  scratch orgs with the classes of errorSetShadow (shadow) and in two without (plain); the same answers in both; orgs deleted; the first problem of the save

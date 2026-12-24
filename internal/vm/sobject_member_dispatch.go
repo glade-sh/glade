@@ -819,6 +819,11 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			storage.AccountShareContactFieldReadOnly(field, vm.objectSharingModel("Contact")) {
 			return Null, true, newExceptionError("SObjectException", "Field ContactAccessLevel is not editable")
 		}
+		if !receiver.classInstance && !strings.EqualFold(field, "Id") && vm.outboundTemplateStockRowType(receiver.Type) {
+			if _, _, known := vm.sObjectFieldDefinition(receiver.Type, field); known {
+				return Null, true, newExceptionError("SObjectException", "Field "+field+" is not editable")
+			}
+		}
 		// Both captured overloads reject writes to this calculated field.
 		_, _, featureReadOnly := storage.StandardFeatureReadOnlyField(receiver.Type, field)
 		newDocumentTitle := strings.EqualFold(receiver.Type, "ContentDocument") && strings.EqualFold(field, "Title") &&

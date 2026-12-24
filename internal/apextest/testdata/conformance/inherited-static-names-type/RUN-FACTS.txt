@@ -5,4 +5,4 @@ route: saved, one class per case; a class that compiled ran System.debug(<class>
 org: six disposable scratch orgs; every case ran in two of them with the same answers; all deleted after the run
 org.tsv: outcomes as returned, once per case and API; the class of case X is FwnX
 helpers: the Inh and Roo cases ran with a FwConfig without the variable data, which only the cases UpData use
-gaps.tsv: classes that Salesforce refuses and Glade accepts, all a method call in instance code
+gaps.tsv: classes that Salesforce refuses and Glade accepts; none now

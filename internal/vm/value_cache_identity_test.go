@@ -55,10 +55,11 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	// FlowRule.ProcessRegistrationOrder (version 24),
 	// MetadataRegistry.OrdersOutsideProject (version 25), and Param.Final,
 	// the source positions of compiled programs, the removal of
-	// Record.ReadOnlyChildLookup and SystemFields.KnowledgeSchedule (version 26;
-	// the last release wrote version 24).
+	// Record.ReadOnlyChildLookup and SystemFields.KnowledgeSchedule (version 26),
+	// and MetadataRegistry.SharingSets and SharingRules (version 27). The type
+	// of OrgState.SummaryHolds is described too, although no hold is stored.
 	valueHash, cacheHash := fmt.Sprintf("%x", sha256.Sum256(buffer.Bytes())), fmt.Sprintf("%x", sha256.Sum256(data))
-	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "014bdf534da81a5dbd883ca78ea619ec564710144330fc0f66da716347241817" {
+	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "58153d8fd3b9566e7222f368de9a5d4c6f4b1509885566682f7067a746a4a427" {
 		t.Fatalf("parent byte digests: gob=%s cache=%s", valueHash, cacheHash)
 	}
 }

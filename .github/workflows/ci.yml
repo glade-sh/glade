@@ -2013,7 +2013,7 @@ jobs:
   early-guards:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       CGO_ENABLED: "1"
       GOMAXPROCS: "2"
@@ -2030,6 +2030,7 @@ jobs:
           CI_TEST_RUN_REGEX='^(TestCIApexSkipSitesMatchResultPolicy|TestCIRaceNightlySelectionRegexesSelectGoConcurrencyOnly|TestCIRaceSampleSelectionRule)$' bash scripts/ci-pr-packages.sh "$RUNNER_TEMP/early-guards/scripts" ./scripts
           CI_TEST_RUN_REGEX='^TestCIPackageManifestConcurrencyCounts$' bash scripts/ci-pr-packages.sh "$RUNNER_TEMP/early-guards/cishard" ./scripts/internal/cishard
           CI_TEST_RUN_REGEX='^TestObjectStateRecordsWritesUseFunnel$' bash scripts/ci-pr-packages.sh "$RUNNER_TEMP/early-guards/repoguard" ./internal/repoguard
+          CI_TEST_RUN_REGEX='^TestDocumentedApexExamples$' bash scripts/ci-pr-packages.sh "$RUNNER_TEMP/early-guards/examples" ./internal/gladecli
 
       - name: Upload early guard evidence
         if: ${{ always() }}

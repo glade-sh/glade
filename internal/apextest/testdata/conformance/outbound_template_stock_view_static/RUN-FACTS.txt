@@ -1,0 +1,8 @@
+Static uses of OutboundEngagementTmplView, native plain Developer scratch orgs (no features) from campaign Dev Hubs, deleted after the runs (capture-v7), 2026-12-23.
+org.tsv: first org at 62.0, 63.0, 65.0, 67.0 and 68.0, second org at 64.0 and 68.0, third org at 50.0 and 62.0. Rows more than one org has are the same in both, and stand once.
+probes.tsv holds the statements of each probe. a_<id>: anonymous, "String out;try{<statements>}catch(Exception e){out=e.getTypeName()+'|'+e.getMessage();}System.assert(false,'OB|'+out);". t_<id>_true, t_<id>_false: the same statements in the method of a test class with SeeAllData true and false.
+t_surface_*: classes/ and the trigger in triggers/; at 50.0 and 62.0 without the trigger and its test method.
+The rows of the first org at 62.0 also carried the compile error of that trigger; the third org has them without it.
+describe/: a fourth org, anonymous, 63.0 and 68.0: the describe of every field, the values of the 15 rows and a query of each field.
+Class versions were set in the deployment and read back.
+The type has the fields of describe/org.tsv and no other: no Name, no audit fields. LIMIT, OFFSET and an ORDER BY on another field than Id do not change the rows; WHERE filters.

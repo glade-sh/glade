@@ -24,12 +24,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v110"
+const SemanticABI = "sema-v111"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v86"
+const PlatformABI = "salesforce-platform-v87"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -285,7 +285,7 @@ func (a *Analyzer) analyzeInContext(index typesys.Index, opts AnalyzeOptions, re
 		a.sources.previousFacts = incr.prev.sourceFacts
 	}
 	enrichmentStarted := recorder.beginPhase()
-	index = prepareAnalysisIndexWithSources(index, a.sources)
+	index = prepareProjectIndex(index, a.sources)
 	if recorder != nil {
 		recorder.endPhase(&recorder.counters.SourceSchemaEnrichment, enrichmentStarted)
 	}

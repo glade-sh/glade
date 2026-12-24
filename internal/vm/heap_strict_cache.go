@@ -439,7 +439,7 @@ func (vm *VM) heapPlainStatic(name string) (Field, bool) {
 	if _, ok := vm.lookupGlobalName(name); ok {
 		return Field{}, false
 	}
-	if _, ok := vm.anonymousOuterName(name); ok {
+	if _, _, _, ok := vm.outerLocal(name); ok {
 		return Field{}, false
 	}
 	if _, ok := vm.lookupTriggerGlobal(name); ok {

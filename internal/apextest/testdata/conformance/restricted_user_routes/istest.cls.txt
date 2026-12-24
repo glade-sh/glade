@@ -1,0 +1,15 @@
+@IsTest private class RtTest62 {
+ static void run(String prof,String state,String kind) {
+  User u=new User(Username='rt'+Crypto.getRandomLong()+'@example.invalid',Alias='rt',Email='rt@example.invalid',LastName='Rt',ProfileId=[SELECT Id FROM Profile WHERE Name=:prof].Id,TimeZoneSidKey='America/Los_Angeles',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US');
+  System.runAs(new User(Id=UserInfo.getUserId())) {
+   insert u;
+   Set<String> sets=new Set<String>{'RtHelp'}; if(state=='off') sets.add('RtOff'); if(state=='on') sets.add('RtOn'); if(state=='std') sets.add('CommerceUser');
+   List<PermissionSetAssignment> l=new List<PermissionSetAssignment>(); for(PermissionSet s:[SELECT Id FROM PermissionSet WHERE Name IN :sets AND IsOwnedByProfile=false]) l.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=s.Id));
+   System.assertEquals(sets.size(),l.size(),'sets'); insert l;
+  }
+  String out; System.runAs(u) { out=RtProbe62.look(kind); }
+  System.assert(false,'RT|'+out);
+ }
+ // One method for each profile, state and object, for example:
+ @IsTest static void p0_off_Account() { run('Minimum Access - Salesforce','off','Account'); }
+}

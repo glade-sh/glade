@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>IsLeft</fullName><active>true</active><errorConditionFormula>AND(Mode__c = "left", OR(Left__c &lt; 0, Limit__c - Left__c &lt; Low__c))</errorConditionFormula><errorMessage>left high</errorMessage></ValidationRule>

@@ -1,0 +1,6 @@
+capture: a class whose static code throws: what the first use of the class gives in 69 forms, and what the next use reads
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0; class and trigger versions read back
+route: istest, one method and one class per form; nextMethodA and nextMethodB use one class. A method reports: error of the first use | second use, name, lim, items | notes of the form | runs of the static code
+org: two disposable scratch orgs with the same answers; both deleted after the run
+org.tsv: outcomes as returned

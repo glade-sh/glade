@@ -434,6 +434,7 @@ type VM struct {
 	hasStatement            bool
 	toolingExecuteAnonymous bool
 	soapExecuteAnonymous    bool
+	requestAccess           bool
 	triggerDepth            int
 	triggerActivations      []triggerActivation
 	// flowActionOrigin names the route of the running invocable Apex action:
@@ -450,8 +451,8 @@ type VM struct {
 	// depthFailureSurfaced marks a depth failure that reached the outermost
 	// trigger's DML statement, so only that failure restores the counters.
 	depthFailureSurfaced bool
-	// inFinalizer is set while a Queueable finalizer runs: it keeps the
-	// synchronous query, CPU and relationship-subquery caps.
+	// inFinalizer is set while a Queueable finalizer runs. Under the native
+	// limits it keeps the synchronous query, CPU and relationship-subquery caps.
 	inFinalizer             bool
 	activeTriggerNamespaces []string
 	installContextDepth     int
@@ -463,10 +464,11 @@ type VM struct {
 	savepointOrder     map[string]int
 	// dmlDepth counts the DML statements in progress, from Apex or automation.
 	dmlDepth int
-	// savepointFloor is the first savepoint of a mixed upsert's current group.
-	// Its triggers cannot roll back to an earlier one. 0 outside such a statement.
+	// savepointFloor is the first savepoint of the current trigger run. The run
+	// cannot roll back to an older one.
 	savepointFloor int
-	// boundaryReleasedSavepoints records savepoints ended at startTest or stopTest.
+	// boundaryReleasedSavepoints records savepoints ended at startTest, at
+	// stopTest or with the trigger run that set them.
 	boundaryReleasedSavepoints map[string]bool
 	nextSavepoint              int
 	recordCreations            *dml.RecordCreations
@@ -540,10 +542,12 @@ type VM struct {
 	// typed value; not for the parameters of Aura, LWC and Visualforce remoting.
 	apexJSONRead    bool
 	triggerGlobals  map[string]Value
+	triggerTypes    map[string]string // declared types of the variables in triggerGlobals
 	cryptoRandomSeq uint64
 	// uuidRandomReader is a per-VM test seam; nil selects crypto/rand.Reader.
 	uuidRandomReader io.Reader
 	staticInitState  map[string]staticInitState
+	staticFailures   map[string]*staticFailure
 	// rerunFinalStatics names final static properties whose stored value is
 	// from an earlier run of the static code.
 	rerunFinalStatics  map[string]bool
@@ -558,6 +562,8 @@ type VM struct {
 	// partnerLeadShares is present only during a read-only record pass.
 	partnerLeadShares *partnerLeadShareIndex
 	caseShares        *caseShareLookup
+	// recordAccess is present only during a read-only record pass.
+	recordAccess *recordAccessPass
 	// The first User.LocaleSidKey describe in a transaction fixes its source API.
 	userLocaleDescribePinned    bool
 	userLocaleDescribePinnedAPI int
@@ -629,6 +635,9 @@ type VM struct {
 	fieldPermissions     *fieldPermissionIndex
 	fieldPermissionShare *fieldPermissionShare
 	grants               grantIndexes
+	// permissionSources answers permissionSourcesKey, see resolvePermissionSources.
+	permissionSources    []permissionGrantSource
+	permissionSourcesKey permissionSourcesKey
 	// describeTokenShares lists the shares whose global describe tokens this VM holds.
 	describeTokenShares     []*describeShareCache
 	sharedDescribeFieldMaps map[uintptr]*describeShareFieldMap
@@ -1305,7 +1314,17 @@ type TestContext struct {
 	NonSetupDML              bool
 	JobSeq                   int
 	ChainEnqueued            bool
-	PreserveAsyncStatics     bool
+
+	// jobRunAsUser is the runAs user of the job that runs now.
+	jobRunAsUser Value
+	// asyncCallbacks counts the callbacks of jobs that the test has run.
+	asyncCallbacks int
+	// settingUp marks the end of @TestSetup, which runs its jobs.
+	settingUp bool
+	// stopSchedules holds the schedules the current stopTest fired, and
+	// stopScheduleMark the last job submitted before the first of them.
+	stopSchedules    []AsyncJob
+	stopScheduleMark uint64
 
 	// StopTimeEventDelivery is set while Test.stopTest() delivers queued
 	// platform and change events, and cleared by an explicit deliver().
@@ -1336,6 +1355,9 @@ type AsyncJob struct {
 
 	platformEventSubscriberRoute platformEventSubscriberRoute
 
+	// requestAccess is requestAccessCovered of the code that queued the job.
+	requestAccess bool
+
 	// Shared by a pending Queueable and savepoints that captured its payload.
 	replayWritesOnRollback *bool
 
@@ -1364,13 +1386,18 @@ type AsyncJob struct {
 	EventPublishImmediately   bool
 	// Finish-created schedules remain eligible between stopTest drain passes.
 	RunAtTestStop bool
-	// Direct subscriber jobs from explicit delivery after stopTest run at method completion.
-	postStopSubscriberJob bool
+	// afterStopDrain marks a job that Test.stopTest leaves for the end of the test.
+	afterStopDrain bool
+	// legacyRunAs marks a Queueable of a runAs block below API 59.
+	legacyRunAs bool
+	// keepsRunAs marks a RunAsUser that the jobs this job submits keep as well.
+	keepsRunAs bool
 
 	// Direct submissions retain the observed phase state at a batch fault.
 	DirectBatchSubmission bool
-	// QueueableBatchSubmission marks a batch submitted by a Queueable body that
-	// a test runs (native async-ordering ao01 at 62.0 and 67.0).
+	// QueueableBatchSubmission marks a batch submitted by a Queueable body or a
+	// batch finish that a test runs (native async-ordering ao01 at 62.0 and 67.0,
+	// test-late-jobs queueToMany*, finishToMany*).
 	QueueableBatchSubmission bool
 
 	// Scheduled test payloads outlive cancellation but require an active replacement to run.
@@ -1684,10 +1711,12 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	clone.traceOutputLimit = vm.traceOutputLimit
 	clone.toolingExecuteAnonymous = vm.toolingExecuteAnonymous
 	clone.soapExecuteAnonymous = vm.soapExecuteAnonymous
+	clone.requestAccess = vm.requestAccess
 	clone.rejectAsyncActions = vm.rejectAsyncActions
 	clone.isolateAsyncJobFailures = vm.isolateAsyncJobFailures
 	clone.asyncActionViolation = vm.asyncActionViolation
 	clone.staticInitState = nil
+	clone.staticFailures = nil
 	clone.rerunFinalStatics = nil
 	clone.pageReferences = copyStringMap(vm.pageReferences)
 	clone.platformCache = copyCacheMap(vm.platformCache)
@@ -4671,77 +4700,12 @@ func (vm *VM) ResetStatics() error {
 	}
 	vm.invalidateStaticValueRefs()
 	vm.staticInitState = nil
+	vm.staticFailures = nil
 	vm.rerunFinalStatics = nil
 	vm.ResetApexPageState()
 	// Each drained callback is a new transaction with its own first describe.
 	vm.userLocaleDescribePinned = false
 	return nil
-}
-
-func (vm *VM) ResetTestAsyncStaticCollections() error {
-	resetClasses := make(map[string]Class)
-	for className, class := range vm.classEntriesNoLazy() {
-		if len(class.StaticFields) == 0 {
-			continue
-		}
-		resetAny := classHasStaticCollectionField(class)
-		if resetAny {
-			class, _ = vm.ensureMutableClass(className)
-			for fieldName, field := range class.StaticFields {
-				if !resetTestAsyncStaticField(field) && !resetTestAsyncStaticFieldForReinitialization(class, field) {
-					continue
-				}
-				field.Value = defaultStaticCollectionFieldValue(className, fieldName, field)
-				class.StaticFields[fieldName] = field
-			}
-		}
-		vm.storeMutableClassAtAlias(className, class)
-		if resetAny {
-			resetClasses[runtimeClassName(class)] = class
-		}
-	}
-	for _, class := range resetClasses {
-		vm.markStaticInitializationUninitialized(class)
-	}
-	vm.invalidateStaticValueRefs()
-	return nil
-}
-
-func classHasStaticCollectionField(class Class) bool {
-	for _, field := range class.StaticFields {
-		if isStaticCollectionField(field) {
-			return true
-		}
-	}
-	return false
-}
-
-func resetTestAsyncStaticField(field Field) bool {
-	return isStaticCollectionField(field)
-}
-
-func resetTestAsyncStaticFieldForReinitialization(class Class, field Field) bool {
-	return classHasStaticCollectionField(class) &&
-		field.Getter == nil &&
-		staticFieldHasDefaultNullInitialValue(field) &&
-		staticFieldIsBoolean(field)
-}
-
-func staticFieldHasDefaultNullInitialValue(field Field) bool {
-	if field.InitialValue.Kind == "" {
-		return true
-	}
-	if field.InitialValue.Kind != ValueNull {
-		return false
-	}
-	if field.InitialValue.Type == "" {
-		return true
-	}
-	return strings.EqualFold(field.InitialValue.Type, field.Type)
-}
-
-func staticFieldIsBoolean(field Field) bool {
-	return strings.EqualFold(strings.TrimSpace(field.Type), "Boolean")
 }
 
 func (vm *VM) markStaticInitializationUninitialized(class Class) {
@@ -4756,37 +4720,6 @@ func (vm *VM) markStaticInitializationUninitialized(class Class) {
 
 func defaultStaticCollectionFieldValue(className, fieldName string, field Field) Value {
 	return defaultStaticFieldValue(className, fieldName, field.Type, field.InitialValue)
-}
-
-func isStaticCollectionField(field Field) bool {
-	if field.Value.Kind == ValueSet {
-		return true
-	}
-	return staticCollectionBase(field.Type) == "Set"
-}
-
-func staticCollectionBase(typeName string) string {
-	base := collectionBase(typeName)
-	if base != "" && base != "Iterator" && base != "Iterable" {
-		return base
-	}
-	genericBase, ok := genericBaseName(typeName)
-	if !ok {
-		return ""
-	}
-	if i := strings.LastIndex(genericBase, "."); i >= 0 {
-		genericBase = genericBase[i+1:]
-	}
-	switch {
-	case strings.EqualFold(genericBase, "List"):
-		return "List"
-	case strings.EqualFold(genericBase, "Set"):
-		return "Set"
-	case strings.EqualFold(genericBase, "Map"):
-		return "Map"
-	default:
-		return ""
-	}
 }
 
 func Execute(program ir.Program, stdout io.Writer) (Result, error) {

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Marked</fullName><active>true</active><errorConditionFormula>AND(Mode__c = &quot;rule&quot;, Mark__c = &quot;done&quot;)</errorConditionFormula><errorMessage>marked no</errorMessage></ValidationRule>

@@ -35,6 +35,56 @@ type duplicateRuleRecordXML struct {
 	Active  *bool    `xml:"isActive"`
 }
 
+type sharingSetXML struct {
+	XMLName  xml.Name `xml:"SharingSet"`
+	Profiles []string `xml:"profiles"`
+	Mappings []struct {
+		AccessLevel string `xml:"accessLevel"`
+		Object      string `xml:"object"`
+		ObjectField string `xml:"objectField"`
+		UserField   string `xml:"userField"`
+	} `xml:"accessMappings"`
+}
+
+// withoutNamespaceToken drops the placeholder that package build tools replace.
+func withoutNamespaceToken(name string) string {
+	name = strings.TrimSpace(name)
+	for _, token := range []string{"%%%NAMESPACE%%%", "%%%NAMESPACED_ORG%%%", "___NAMESPACE___"} {
+		name = strings.ReplaceAll(name, token, "")
+	}
+	return name
+}
+
+// sharingRuleTargets lists whom the rules of one object share with. A rule or
+// a file that cannot be read has an empty Kind.
+func sharingRuleTargets(object string, body []byte) []storage.SharingRuleTarget {
+	var file struct {
+		Rules []struct {
+			XMLName  xml.Name
+			SharedTo struct {
+				Targets []struct {
+					XMLName xml.Name
+					Value   string `xml:",chardata"`
+				} `xml:",any"`
+			} `xml:"sharedTo"`
+		} `xml:",any"`
+	}
+	if err := xml.Unmarshal(body, &file); err != nil {
+		return []storage.SharingRuleTarget{{Object: object}}
+	}
+	var out []storage.SharingRuleTarget
+	for _, rule := range file.Rules {
+		owner := rule.XMLName.Local == "sharingOwnerRules"
+		if len(rule.SharedTo.Targets) == 0 {
+			out = append(out, storage.SharingRuleTarget{Object: object, Owner: owner})
+		}
+		for _, target := range rule.SharedTo.Targets {
+			out = append(out, storage.SharingRuleTarget{Object: object, Owner: owner, Kind: target.XMLName.Local, Name: strings.TrimSpace(target.Value)})
+		}
+	}
+	return out
+}
+
 // SetupRecordMetadataFiles includes only declared package views. The same paths
 // feed runtime snapshots, so later disk changes cannot replace captured bodies.
 func SetupRecordMetadataFiles(p project.Project) []string {
@@ -58,7 +108,7 @@ func setupRecordMetadataOwners(p project.Project) map[string]string {
 			return
 		}
 		seen[current] = true
-		lists := [][]string{current.BusinessHoursSettingsFiles, current.SharingSettingsFiles, current.AutoResponseRuleFiles, current.ApprovalProcessFiles, current.AssignmentRuleFiles, current.MatchingRuleFiles, current.PlatformEventChannelMemberFiles, current.DuplicateRuleFiles}
+		lists := [][]string{current.BusinessHoursSettingsFiles, current.SharingSettingsFiles, current.SharingSetFiles, current.OwnerSharingRuleFiles, current.AutoResponseRuleFiles, current.ApprovalProcessFiles, current.AssignmentRuleFiles, current.MatchingRuleFiles, current.PlatformEventChannelMemberFiles, current.DuplicateRuleFiles}
 		if len(current.AutoResponseRuleFiles) > 0 {
 			lists = append(lists, current.EmailTemplateFiles)
 		}
@@ -103,6 +153,7 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 	}
 	staged := *org
 	staged.Metadata.ChangeEventEntities = append([]string(nil), org.Metadata.ChangeEventEntities...)
+	staged.Metadata.SharingSets, staged.Metadata.SharingRules = nil, nil
 	staged.Objects = maps.Clone(org.Objects)
 	if staged.Objects == nil {
 		staged.Objects = make(map[string]storage.ObjectState)
@@ -263,6 +314,29 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 			}
 			continue
 		}
+		if strings.HasSuffix(lower, ".sharingset-meta.xml") || strings.HasSuffix(lower, ".sharingset") {
+			if owners[path] != "" {
+				continue // As the sharing settings, sharing sets belong to the org.
+			}
+			var set sharingSetXML
+			if err := xml.Unmarshal(body, &set); err != nil {
+				// Some object is shared, and it is not known which.
+				staged.Metadata.SharingSets = append(staged.Metadata.SharingSets, storage.SharingSetMapping{})
+				continue
+			}
+			for _, mapping := range set.Mappings {
+				staged.Metadata.SharingSets = append(staged.Metadata.SharingSets, storage.SharingSetMapping{
+					Profiles: set.Profiles, Object: withoutNamespaceToken(mapping.Object), ObjectField: withoutNamespaceToken(mapping.ObjectField),
+					UserField: strings.TrimSpace(mapping.UserField), AccessLevel: strings.TrimSpace(mapping.AccessLevel),
+				})
+			}
+			continue
+		}
+		if strings.HasSuffix(lower, ".sharingrules-meta.xml") || strings.HasSuffix(lower, ".sharingrules") {
+			object := trimKnownSuffix(trimKnownSuffix(filepath.Base(path), ".sharingRules-meta.xml"), ".sharingRules")
+			staged.Metadata.SharingRules = append(staged.Metadata.SharingRules, sharingRuleTargets(withoutNamespaceToken(object), body)...)
+			continue
+		}
 		if strings.HasSuffix(lower, ".duplicaterule-meta.xml") || strings.HasSuffix(lower, ".duplicaterule") {
 			var rule duplicateRuleRecordXML
 			if err := xml.Unmarshal(body, &rule); err != nil {
@@ -336,6 +410,8 @@ func applySetupRecordMetadata(org *storage.OrgState, p project.Project, readMeta
 	}
 	org.Metadata.ChangeEventEntities = staged.Metadata.ChangeEventEntities
 	org.Metadata.KeepManualSharesOnTransfer = staged.Metadata.KeepManualSharesOnTransfer
+	org.Metadata.SharingSets = staged.Metadata.SharingSets
+	org.Metadata.SharingRules = staged.Metadata.SharingRules
 	org.IDSequences = generator.Sequences
 	org.ClearRuntimeSchemaStamp()
 	return nil

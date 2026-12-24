@@ -80,6 +80,9 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 		}
 		args, haveArgs := callArgumentsAt(body, match[3])
 		scope := scopes.flatAtCopy(match[0])
+		if a.memberBehindVariableReported(typ, callee, bodyOffset+match[2], source, scope, model, diagnostics) {
+			continue
+		}
 		if receiver, _, ok := splitSemaMethodPath(callee); ok && scope[normalizeName(receiver)] == "" && !semaProjectTypeShadowsPlatform(model, receiver) {
 			if d, hidden := a.hiddenPlatformReference(typ, receiver, match[2], bodyOffset, source, model); hidden {
 				root, _, _ := strings.Cut(receiver, ".")

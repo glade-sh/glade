@@ -1,0 +1,71 @@
+id	api	glade
+LjeAfterTest.batchSaved	50.0,62.0,67.0,68.0	Fail end:q2:caught/accounts=jobs=LjeBatch.BatchApex.Failed+LjeBatch.BatchApexWorker.Failed crons=/accounts=/jobs=LjeBatch.BatchApex.Failed+LjeBatch.BatchApexWorker.Failed+LjeQueue.Queueable.Processing crons=
+LjeAfterTest.futureSaved	50.0,62.0,67.0,68.0	Fail end:q2:caught/accounts=f1jobs=LjeFuture.Future.Failed crons=/accounts=f1/jobs=LjeFuture.Future.Failed+LjeQueue.Queueable.Processing crons=
+LjeAfterTest.schedSaved	50.0,62.0,67.0,68.0	Fail end:s1:caught/accounts=s1/accounts=s1
+LjeGrantTest.batchLeft	50.0	Fail left:b1:read 0 describe false
+LjeGrantTest.batchNone	50.0	Fail body:b1:read 0 describe false
+LjeGrantTest.batchStart	50.0	Fail body:b1:read 0 describe false
+LjeGrantTest.batchStopOutside	50.0	Fail body:b1:read 0 describe false
+LjeGrantTest.futureLeft	50.0	Fail left:f1:read 0 describe false
+LjeGrantTest.futureNone	50.0	Fail body:f1:read 0 describe false
+LjeGrantTest.futureStart	50.0	Fail body:f1:read 0 describe false
+LjeGrantTest.futureStopOutside	50.0	Fail body:f1:read 0 describe false
+LjeGrantTest.queueLeft	50.0	Fail left:q1:read 0 describe false
+LjeGrantTest.queueNone	50.0	Fail body:q1:read 0 describe false
+LjeGrantTest.queueStart	50.0	Fail body:q1:read 0 describe false
+LjeGrantTest.queueStopOutside	50.0	Fail body:q1:read 0 describe false
+LjeGrantTest.schedLeft	50.0	Fail left:s1:read 0 describe false
+LjeGrantTest.schedNone	50.0	Fail body:s1:read 0 describe false
+LjeGrantTest.schedStart	50.0	Fail body:s1:read 0 describe false
+LjeGrantTest.schedStopOutside	50.0	Fail body:s1:read 0 describe false
+LjeGrantTest.schedToBatchStop	50.0	Fail end:b2:read 0 describe false
+LjeGrantTest.schedToFutureStop	50.0	Fail end:f2:read 0 describe false
+LjeGrantTest.schedToQueueStop	50.0	Fail end:q2:read 0 describe false
+LjeSetupLeftTest.look	50.0,62.0,67.0,68.0	Fail Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupNoneTest.lateQueue	50.0,62.0,67.0,68.0	Fail body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupNoneTest.lateSched	50.0,62.0,67.0,68.0	Fail body:s9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s9.WAITING
+LjeSetupNoneTest.lateStart	50.0,62.0,67.0,68.0	Fail body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupNoneTest.look	50.0,62.0,67.0,68.0	Fail Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupPreTest.look	50.0,62.0,67.0,68.0	Fail Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupStartTest.lateQueue	50.0,62.0,67.0,68.0	Fail body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupStartTest.lateSched	50.0,62.0,67.0,68.0	Fail body:s9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s9.WAITING
+LjeSetupStartTest.lateStart	50.0,62.0,67.0,68.0	Fail body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupStartTest.look	50.0,62.0,67.0,68.0	Fail Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupStopTest.look	50.0,62.0,67.0,68.0	Fail Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed+LjeFuture.Future.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeViewTest.batchPairLeft	50.0,62.0,67.0,68.0	Fail left:b1.finish:mails 1/jobs=LjeBatch.BatchApex.Processing crons=/accounts=b1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed crons=
+LjeViewTest.batchPairNone	50.0,62.0,67.0,68.0	Fail body:b1.finish:mails 1/jobs=LjeBatch.BatchApex.Processing crons=/accounts=b1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed crons=
+LjeViewTest.batchPairStart	50.0,62.0,67.0,68.0	Fail body:b1.finish:mails 1/jobs=LjeBatch.BatchApex.Processing crons=/accounts=b1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeBatch.BatchApex.Completed+LjeBatch.BatchApexWorker.Completed crons=
+LjeViewTest.futureJobsLeft	50.0,62.0,67.0,68.0	Fail left:f1:jobs=LjeFuture.Future.Processing crons=
+LjeViewTest.futureJobsNone	50.0,62.0,67.0,68.0	Fail body:f1:jobs=LjeFuture.Future.Processing crons=
+LjeViewTest.futureJobsStart	50.0,62.0,67.0,68.0	Fail body:f1:jobs=LjeFuture.Future.Processing crons=
+LjeAutoTest.deliverBatchLeft	59.0,62.0	Fail left:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.deliverBatchLeft	50.0,58.0	Fail left:b1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.deliverFutureLeft	59.0,62.0	Fail left:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.deliverFutureLeft	50.0,58.0	Fail left:f1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.deliverQueueLeft	59.0,62.0	Fail left:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.deliverQueueLeft	50.0,58.0	Fail left:q1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.deliverSchedLeft	59.0,62.0	Fail left:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.deliverSchedLeft	50.0,58.0	Fail left:s1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.eventBatchStop	59.0,62.0	Fail end:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventBatchStop	50.0,58.0	Fail end:b1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.eventFutureStop	59.0,62.0	Fail end:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventFutureStop	50.0,58.0	Fail end:f1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.eventQueueJob	59.0,62.0	Fail end:q2:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventQueueJob	50.0,58.0	Fail end:q2:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.eventQueueStop	59.0,62.0	Fail end:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventQueueStop	50.0,58.0	Fail end:q1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.eventSchedStop	59.0,62.0	Fail end:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventSchedStop	50.0,58.0	Fail end:s1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.eventTrigger	50.0,58.0,59.0,62.0	Fail Assertion Failed: AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedBatch	59.0,62.0	Fail end:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedBatch	50.0,58.0	Fail end:b1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.grantedFuture	59.0,62.0	Fail end:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedFuture	50.0,58.0	Fail end:f1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.grantedQueue	59.0,62.0	Fail end:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedQueue	50.0,58.0	Fail end:q1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.grantedSched	59.0,62.0	Fail end:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedSched	50.0,58.0	Fail end:s1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.plainBatch	50.0,58.0,59.0	Fail body:b1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.plainFuture	50.0,58.0,59.0	Fail body:f1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.plainQueue	50.0,58.0,59.0	Fail body:q1:Standard System User account true true field false own true true true field true user query 1 system query 1
+LjeAutoTest.plainSched	50.0,58.0,59.0	Fail body:s1:Standard System User account true true field false own true true true field true user query 1 system query 1

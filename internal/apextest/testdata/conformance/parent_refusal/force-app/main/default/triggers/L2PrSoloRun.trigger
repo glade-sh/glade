@@ -1,0 +1,1 @@
+trigger L2PrSoloRun on L2PrSolo__c (before update, after update) { L2PrLog.parent('V'); }

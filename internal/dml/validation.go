@@ -2536,32 +2536,39 @@ func (e *Engine) validateValidationRules(objectName string, definition storage.O
 		return nil
 	}
 	for _, rule := range activeRules {
-		matches, ok := evaluateValidationFormulaInOrgWithNamespace(rule.ErrorConditionFormula, rule.Namespace, e.Org, definition, record, prior, isNew, e.systemUserID(), e.PermissionUserFields)
-		if !ok || !matches {
-			continue
+		if err := e.validationRuleError(rule, definition, record, prior, isNew, false); err != nil {
+			return err
 		}
-		message := rule.ErrorMessage
-		if message == "" {
-			message = fmt.Sprintf("dml: validation rule %s failed", rule.Name)
-		}
-		message = validationRuleErrorMessage(message)
-		fields := []string(nil)
-		if rule.ErrorDisplayField != "" {
-			field := rule.ErrorDisplayField
-			// Main-project metadata may retain a local display field while
-			// dependency imports qualify it. Resolve using the rule's owner
-			// only when that exact qualified field is declared.
-			if rule.Namespace != "" {
-				qualified := storage.NamespaceTokenName(rule.Namespace, field)
-				if _, ok := definition.Fields[qualified]; ok {
-					field = qualified
-				}
-			}
-			fields = []string{field}
-		}
-		return dmlErrorf("FIELD_CUSTOM_VALIDATION_EXCEPTION", fields, "%s", message)
 	}
 	return nil
+}
+
+// validationRuleError is the error with which a rule refuses a record, or nil.
+func (e *Engine) validationRuleError(rule storage.ValidationRule, definition storage.ObjectDefinition, record storage.Record, prior *storage.Record, isNew, ownRollups bool) error {
+	matches, ok := evaluateValidationRule(rule.ErrorConditionFormula, rule.Namespace, e.Org, definition, record, prior, isNew, ownRollups, e.systemUserID(), e.PermissionUserFields)
+	if !ok || !matches {
+		return nil
+	}
+	message := rule.ErrorMessage
+	if message == "" {
+		message = fmt.Sprintf("dml: validation rule %s failed", rule.Name)
+	}
+	message = validationRuleErrorMessage(message)
+	fields := []string(nil)
+	if rule.ErrorDisplayField != "" {
+		field := rule.ErrorDisplayField
+		// Main-project metadata may retain a local display field while
+		// dependency imports qualify it. Resolve using the rule's owner
+		// only when that exact qualified field is declared.
+		if rule.Namespace != "" {
+			qualified := storage.NamespaceTokenName(rule.Namespace, field)
+			if _, ok := definition.Fields[qualified]; ok {
+				field = qualified
+			}
+		}
+		fields = []string{field}
+	}
+	return dmlErrorf("FIELD_CUSTOM_VALIDATION_EXCEPTION", fields, "%s", message)
 }
 
 func validationRuleErrorMessage(message string) string {

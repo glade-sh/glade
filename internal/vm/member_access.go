@@ -9,6 +9,25 @@ import (
 // execute-anonymous's implicit enclosing type. It is never a source modifier.
 const AnonymousClassModifier = "__glade_anonymous"
 
+// The names that hold the iterator of a loop the platform runs itself.
+const (
+	forEachIteratorName = "__glade_for_each_iterator"
+	batchIteratorName   = "__glade_batch_iterator"
+	addAllIteratorName  = "__glade_add_all_iterator"
+)
+
+// checkReceiverMethodAccess checks a call of method on the value of
+// receiverName. The platform calls hasNext and next of its own loops through
+// the interface, so the namespace of the code around the loop does not matter,
+// and a batch that no Apex code started has none.
+func (vm *VM) checkReceiverMethodAccess(receiverName string, method Method) error {
+	switch receiverName {
+	case forEachIteratorName, batchIteratorName, addAllIteratorName:
+		return nil
+	}
+	return vm.checkMemberAccess(method.ClassName, method.Access, method.Name, method.Modifiers)
+}
+
 func (vm *VM) checkMemberAccess(ownerClass, access, member string, modifierSets ...[]string) error {
 	if err := vm.checkClassAccess(ownerClass, member, modifierSets...); err != nil {
 		return err

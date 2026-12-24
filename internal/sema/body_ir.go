@@ -2334,6 +2334,12 @@ func (a *Analyzer) checkIRDMLContract(typ typesys.TypeSymbol, member typesys.Mem
 				return []diagnostic.Diagnostic{d}
 			}
 		}
+		if semaOutboundTemplateViewOperand(operandTypes[i], model) {
+			message := semaOutboundTemplateViewDMLMessage(inst.Name)
+			d := irDMLContractDiagnostic(typ, member, inst, bodyOffset, source, message)
+			d.NativeMessage = message
+			return []diagnostic.Diagnostic{d}
+		}
 		if !strings.EqualFold(inst.Name, "merge") && semaBusinessHoursOperand(operandTypes[i], model) {
 			operation := strings.ToUpper(inst.Name[:1]) + strings.ToLower(inst.Name[1:])
 			message := "DML operation " + operation + " not allowed on " + operandTypes[i]
@@ -2687,6 +2693,9 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		if semaExprAtSwitchWhenLabel(source, bodyOffset+pos, expr.Name) {
 			return nil
 		}
+		if d, rejected := a.variableOverTypeBeforeUse(typ, member, expr.Name, *scope, bodyOffset+max(pos, int(expr.NamePos)), source, model); rejected {
+			return []diagnostic.Diagnostic{d}
+		}
 		if d, rejected := semaForwardReference(typ, member, expr.Name, *scope, model, bodyOffset+max(pos, int(expr.NamePos)), source); rejected {
 			return []diagnostic.Diagnostic{d}
 		}
@@ -2826,6 +2835,8 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 				}
 			}
 			diagnostics = append(diagnostics, diag)
+		} else if d, rejected := a.variableOverType(typ, member, expr.Name, "", nil, *scope, bodyOffset+max(pos, int(expr.NamePos)), source, model); rejected {
+			diagnostics = append(diagnostics, d)
 		} else if receiver, missing := a.qualifiedStaticFieldReceiverMiss(expr.Name, *scope, model, typ.Name); missing {
 			message := "Variable does not exist: " + receiver
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA013", Message: message, NativeMessage: message, File: typ.File, Range: semaRange(source, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Name)))})
@@ -2871,6 +2882,9 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 			if d, rejected := semaForwardReference(typ, member, expr.Left.Name, *scope, model, bodyOffset+max(pos, int(expr.Left.NamePos)), source); rejected {
 				return []diagnostic.Diagnostic{d}
 			}
+			if d, rejected := a.variableOverType(typ, member, expr.Left.Name, "", nil, *scope, bodyOffset+max(pos, int(expr.Left.NamePos)), source, model); rejected {
+				return []diagnostic.Diagnostic{d}
+			}
 		}
 		if semaIRIncrementCall(expr) && expr.Left != nil {
 			if increment, covered := a.checkIRNestedIncrement(typ, member, expr, scope, pos, bodyOffset, source, model); covered {
@@ -2883,6 +2897,9 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		if expr.Left == nil && expr.Callee != "" && !strings.HasPrefix(expr.Callee, "new:") {
 			if dot := strings.LastIndexByte(expr.Callee, '.'); dot > 0 {
 				method := expr.Callee[dot+1:]
+				if d, rejected := a.variableOverType(typ, member, expr.Callee[:dot], method, expr.Args, *scope, bodyOffset+max(pos, int(expr.NamePos)), source, model); rejected {
+					return []diagnostic.Diagnostic{d}
+				}
 				if len(expr.Args) == 0 && (strings.EqualFold(method, "getDescribe") || strings.EqualFold(method, "newSObject")) {
 					if item, rejected := savedSObjectTokenDiagnostic(typ, member, expr.Callee[:dot], *scope, model, bodyOffset+int(expr.NamePos), source, true); rejected {
 						return []diagnostic.Diagnostic{item}
@@ -3070,7 +3087,12 @@ func (a *Analyzer) checkIRExprVariables(typ typesys.TypeSymbol, member typesys.M
 		if d, rejected := semaForwardReferenceInQuery(typ, member, expr.Value, *scope, model, bodyOffset+pos, source); rejected {
 			return []diagnostic.Diagnostic{d}
 		}
-		return a.hiddenQueryBindReferences(typ, member, expr, scope, pos, bodyOffset, source, model)
+		diagnostics = a.hiddenQueryBindReferences(typ, member, expr, scope, pos, bodyOffset, source, model)
+		if len(diagnostics) == 0 {
+			if d, rejected := a.variableOverTypeInQuery(typ, member, expr, *scope, bodyOffset+max(pos, int(expr.TokenPos)), source, model); rejected {
+				return []diagnostic.Diagnostic{d}
+			}
+		}
 	}
 	return diagnostics
 }
@@ -3323,6 +3345,9 @@ func (a *Analyzer) checkIRAssignmentTarget(typ typesys.TypeSymbol, member typesy
 			}
 		}
 		return []diagnostic.Diagnostic{diag}
+	}
+	if d, rejected := a.variableOverType(typ, member, name, "", nil, scope, bodyOffset+pos, source, model); rejected {
+		return []diagnostic.Diagnostic{d}
 	}
 	return nil
 }
@@ -3614,21 +3639,13 @@ func (a *Analyzer) checkIRCall(typ typesys.TypeSymbol, member typesys.MemberSymb
 							return nil
 						}
 						d := staticAccessDiagnostic(typ, member, expr.Callee, "static method called through an instance", start, end, source)
-						owner := target.owner
-						if declaringType, ok := model.lookupName(owner); ok && declaringType.namespace != "" && !strings.HasPrefix(strings.ToLower(owner), strings.ToLower(declaringType.namespace)+".") {
-							owner = declaringType.namespace + "." + owner
-						}
-						d.NativeMessage = "Static method cannot be referenced from a non static context: " + nativeLifecycleSignature(owner, target.member)
+						d.NativeMessage = "Static method cannot be referenced from a non static context: " + nativeLifecycleSignature(namespacedTypeText(model, target.owner), target.member)
 						return []diagnostic.Diagnostic{d}
 					}
 				}
 				if fieldReceiver && len(methods) == 0 {
 					d := unknownCallDiagnostic(typ, member, expr.Callee, bodyOffset+pos, bodyOffset+pos+max(1, len(expr.Callee)), source)
-					owner := interfaceType.name
-					if interfaceType.namespace != "" && !strings.HasPrefix(strings.ToLower(owner), strings.ToLower(interfaceType.namespace)+".") {
-						owner = interfaceType.namespace + "." + owner
-					}
-					d.NativeMessage = missingMethodText(model, method, argTypes, owner)
+					d.NativeMessage = missingMethodText(model, method, argTypes, namespacedTypeText(model, interfaceType.name))
 					return []diagnostic.Diagnostic{d}
 				}
 			}
@@ -7232,6 +7249,10 @@ func (a *Analyzer) irVariableDiagnostic(typ typesys.TypeSymbol, member typesys.M
 		}
 	}
 	if semaIRExprLooksLikeStaticSObjectToken(name, scope, model) {
+		if missing, ok := semaOutboundTemplateViewTokenMiss(root, field, model); ok {
+			message := "Variable does not exist: " + missing
+			return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA021", Message: message, NativeMessage: message, File: typ.File, Range: semaRange(source, start, start+max(1, len(name)))}, true
+		}
 		// The PermissionSet field token is absent at every captured source API,
 		// unlike ObjectPermissions.PermissionsViewAllFields (case376_permissionset
 		// org.tsv probe rows at 62.0, 63.0 and 67.0).

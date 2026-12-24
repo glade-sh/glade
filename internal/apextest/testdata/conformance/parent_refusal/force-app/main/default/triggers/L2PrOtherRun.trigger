@@ -1,0 +1,1 @@
+trigger L2PrOtherRun on L2PrOther__c (before update, after update) { L2PrLog.parent('O'); }

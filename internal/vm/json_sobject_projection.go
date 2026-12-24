@@ -2,6 +2,7 @@ package vm
 
 import (
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/soql"
@@ -137,28 +138,38 @@ func (vm *VM) markJSONSubqueryProjection(value *Value, parentObject, relationshi
 	if !known || parentID == "" {
 		return
 	}
-	for _, relation := range definition.Relations {
+	// Task.AccountId and Event.AccountId have no child relationship name, and the
+	// derived one is that of WhatId. A named relationship comes first.
+	matches := func(relation storage.Relationship, named bool) bool {
 		name := relation.ChildRelationship
-		if name == "" {
+		if (name != "") != named {
+			return false
+		}
+		if !named {
 			name = derivedVMChildRelationshipName(definition, relation.Field)
 		}
-		if relation.Field == "" || !relationshipTargetsObject(relation, parentObject) || !vmRelationshipNameMatches(vm.Org.Namespace, name, relationship) {
-			continue
-		}
-		// A user-mode row without its lookup is one whose user cannot read it.
-		if _, _, held := objectFieldValue(*value, relation.Field); userMode && !held && !vm.currentUserFieldPermission(value.Type, relation.Field, "isAccessible") {
-			return
-		}
-		projection := value.Fields[jsonSObjectQueryProjectionField]
-		ordered := []string{relation.Field, "Id"}
-		for _, field := range strings.Split(projection.Text, "\x00") {
-			if field != "" && !strings.EqualFold(field, relation.Field) && !strings.EqualFold(field, "Id") {
-				ordered = append(ordered, field)
-			}
-		}
-		projection.Text = strings.Join(ordered, "\x00")
-		projection.Fields = map[string]Value{relation.Field: platformScalar("Id", string(parentID))}
-		value.Fields[jsonSObjectQueryProjectionField] = projection
+		return relation.Field != "" && relationshipTargetsObject(relation, parentObject) && vmRelationshipNameMatches(vm.Org.Namespace, name, relationship)
+	}
+	at := slices.IndexFunc(definition.Relations, func(relation storage.Relationship) bool { return matches(relation, true) })
+	if at < 0 {
+		at = slices.IndexFunc(definition.Relations, func(relation storage.Relationship) bool { return matches(relation, false) })
+	}
+	if at < 0 {
 		return
 	}
+	relation := definition.Relations[at]
+	// A user-mode row without its lookup is one whose user cannot read it.
+	if _, _, held := objectFieldValue(*value, relation.Field); userMode && !held && !vm.currentUserFieldPermission(value.Type, relation.Field, "isAccessible") {
+		return
+	}
+	projection := value.Fields[jsonSObjectQueryProjectionField]
+	ordered := []string{relation.Field, "Id"}
+	for _, field := range strings.Split(projection.Text, "\x00") {
+		if field != "" && !strings.EqualFold(field, relation.Field) && !strings.EqualFold(field, "Id") {
+			ordered = append(ordered, field)
+		}
+	}
+	projection.Text = strings.Join(ordered, "\x00")
+	projection.Fields = map[string]Value{relation.Field: platformScalar("Id", string(parentID))}
+	value.Fields[jsonSObjectQueryProjectionField] = projection
 }

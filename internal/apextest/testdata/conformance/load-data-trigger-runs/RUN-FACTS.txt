@@ -1,0 +1,7 @@
+capture: how many trigger runs Test.loadData makes for 201 to 2300 records, with nested DML, in @TestSetup, in runAs, after startTest and with a refused record
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0; class versions read back
+route: istest; a method reports through the exception that fails it
+org: two disposable scratch orgs with the same answers; both deleted after the run
+org.tsv: outcomes as returned. B and A are before and after, then the operation and Trigger.size
+gaps.tsv: a before trigger refuses one record of 500; Salesforce still runs the after trigger for the other 499 before it raises, Glade raises at once

@@ -370,6 +370,7 @@ var standardSpreadCoreObjects = []string{
 	"ServiceContract",
 	"ServiceCrewMember",
 	"ServiceResource",
+	"SessionPermSetActivation",
 	"SetupEntityAccess",
 	"Shift",
 	"Site",
@@ -470,7 +471,7 @@ var standardSpreadCoreObjects = []string{
 	"feedSignal",
 }
 
-var standardSpreadPreloadObjects = standardSpreadCoreObjects[:417:417]
+var standardSpreadPreloadObjects = standardSpreadCoreObjects[:418:418]
 
 // standardSpreadFeatureCoreObjects provide schema to DML without installing inventory rows.
 var standardSpreadFeatureCoreObjects = map[string]string{

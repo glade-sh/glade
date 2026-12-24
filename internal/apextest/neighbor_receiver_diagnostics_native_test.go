@@ -104,6 +104,10 @@ func receiverClassIndex(t *testing.T, row testutil.ReceiverDiagnosticRow, body s
 	return index
 }
 
+// Stamp is also a standard object, which the variable stamp hides.
+//
+// NATIVE a missing method of an Object value testdata/conformance/g2p_object_diagnostics/org.tsv void addDays(Integer) from the type Object
+// NATIVE a missing method of an Integer value testdata/conformance/source_syntax_boundary.json C071
 func TestSavedObjectCallKeepsAdjacentUnknownMethod(t *testing.T) {
 	const body = `Integer i = 1;
 Date valid = Date.today();
@@ -114,7 +118,8 @@ List<Object> parts = new List<Object>{valid.addDays(2),
 	got := sema.Analyze(index).Diagnostics
 	if len(got) != 2 || got[0].Range == nil || got[1].Range == nil ||
 		got[0].Range.Start.Line != 7 || got[0].Range.Start.Column != 19 || got[1].Range.Start.Line != 7 || got[1].Range.Start.Column != 32 ||
-		!strings.Contains(got[0].Message, "Object.addDays") || !strings.Contains(got[1].Message, "Integer.noSuchSyntaxMethod") {
+		got[0].NativeMessage != "Method does not exist or incorrect signature: void addDays(Integer) from the type Object" ||
+		got[1].NativeMessage != "Method does not exist or incorrect signature: void noSuchSyntaxMethod() from the type Integer" {
 		t.Fatalf("want Object.addDays at 7:19 and the separate Integer.noSuchSyntaxMethod error, got %+v", got)
 	}
 }

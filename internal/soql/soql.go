@@ -3163,7 +3163,7 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 			_, selected := projected.Fields[relation.Field]
 			if !selected && !projected.ExplicitNulls[relation.Field] {
 				_, hasCasingVariant := projected.GetField(relation.Field)
-				readable = context.AdditionalChildLookup(childObjectName, relation.Field, hasCasingVariant, query.HasLimit || query.HasOffset)
+				readable = context.AdditionalChildLookup(childObjectName, relation.Field, hasCasingVariant)
 			}
 		}
 		if readable {

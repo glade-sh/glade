@@ -1,0 +1,9 @@
+capture: polymorphic lookups WITH SECURITY_ENFORCED, 20261223T181226Z and 20261223T181309Z
+orgs: two; second org gave identical rows (org.tsv)
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, deleted after each run and verified gone
+script: capture-v7 rename mode; class_api = ApexClass.ApiVersion read back from the org; no namespace
+scrubbing: record ids replaced by ID or UUID; the per-version class suffix removed
+admin: the running administrator; std: a Standard User in runAs (same = equal to admin); noClause: without the clause.
+APIs 50, 58, 62, 66.
+NxSe.cls: 20261223T183120Z, two orgs, equal rows, same hub, script and scrubbing.
+NxSe.cls: more lookups and places of a child query. steps_plain, tasks_whoid and case_owner answer.

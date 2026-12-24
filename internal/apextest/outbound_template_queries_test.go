@@ -123,9 +123,13 @@ catch (QueryException e) { System.debug(e.getTypeName()); }
 System.debug('seen ' + seen);`); !strings.Contains(got, "seen 15") {
 		t.Fatalf("anonymous iteration: %q", got)
 	}
-	inline := "for (OutboundEngagementTmplView row : [" + query + "]) {}"
-	if analysis := sema.AnalyzeAnonymous(index, inline, "68.0"); !analysis.HasErrors() {
-		t.Fatal("typed inline query unexpectedly compiled")
+	// NATIVE stock template view static uses outbound_template_stock_view_static/org.tsv a_loop anonymous 62.0,68.0
+	inline := "Integer seen = 0; for (OutboundEngagementTmplView row : [" + query + "]) { seen++; } System.debug('seen ' + seen);"
+	if analysis := sema.AnalyzeAnonymous(index, inline, "62.0"); !analysis.HasErrors() {
+		t.Fatal("typed inline query compiled at 62.0")
+	}
+	if got := runAnonymousRouteProbe(t, index, "68.0", inline); !strings.Contains(got, "seen 15") {
+		t.Fatalf("anonymous typed iteration: %q", got)
 	}
 }
 

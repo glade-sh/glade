@@ -1,0 +1,10 @@
+capture: the exceptions of the platform in JSON, 20261223T180351Z and 20261223T181513Z
+orgs: two; second org gave identical rows (org.tsv)
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, deleted after each run and verified gone
+script: capture-v7 rename mode; class_api = ApexClass.ApiVersion read back from the org; no namespace
+scrubbing: record ids replaced by ID or UUID; the per-version class suffix removed
+_new: constructed with new; _caught: thrown by the platform and caught. APIs 62 (control), 63, 66, 67, 68.
+NxEx.cls: 20261223T183120Z, two orgs, equal rows, same hub, script and scrubbing.
+NxEx.cls: APIs 50, 58, 61, 62, 63, 66, 67, 68. typesA, typesB: every exception of System that Type.newInstance can create,
+through JSON.serialize, writeObject and writeObjectField. nested: MathException, new (false) and caught (true), in maps, lists and
+a class. qcaught: a caught QueryException and NullPointerException.

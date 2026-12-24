@@ -1,0 +1,7 @@
+capture: child rows of Account and Contact, 20261223T180057Z and 20261223T181223Z
+orgs: two; second org gave identical rows (org.tsv)
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, deleted after each run and verified gone
+script: capture-v7 rename mode; class_api = ApexClass.ApiVersion read back from the org; no namespace
+scrubbing: record ids replaced by ID or UUID; the per-version class suffix removed
+json: keys of the first child row in JSON.serialize (attributes removed); populated: getPopulatedFieldsAsMap keys.
+.limit: the subquery ends in LIMIT 5. root: queries of the object itself (control).

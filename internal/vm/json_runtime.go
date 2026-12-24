@@ -506,13 +506,18 @@ func (vm *VM) jsonFromValueForSerializeWithState(value Value, suppressObjectNull
 			// Native PgRef (surf_collections_strings dth_r2_pgref, API 62.0 and 67.0).
 			panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Apex Type unsupported in JSON: System.PageReference")})
 		}
-		isException := (state.rejectUnsupportedTypes || state.generator && !isBuiltinExceptionType(value.Type)) && vm.jsonExceptionValue(value)
+		// NATIVE json_builtin_exception/org.tsv: JSON.serialize and JSONGenerator
+		// refuse the exceptions of the platform at every API.
+		isException := (state.rejectUnsupportedTypes || state.generator) && vm.jsonExceptionValue(value)
 		if isException {
 			if apexversion.AtLeast(vm.jsonCallerAPIVersion(), 63) {
 				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Type unsupported in JSON: "+shortTypeName(exceptionTypeName(value.Type))+state.referenceChain())})
 			}
+			if emptyJSONExceptionType(value.Type) {
+				return orderedJSONObject{}
+			}
 			if isBuiltinExceptionType(value.Type) {
-				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Apex Type unsupported in JSON: "+vm.exceptionQualifiedTypeName(value.Type))})
+				panic(jsonConversionFailure{err: newExceptionError("System.JSONException", "Apex Type unsupported in JSON: "+vm.exceptionQualifiedTypeName(value.Type)+state.referenceChain())})
 			}
 			if vm.exceptionHasAutomaticProperty(value.Type) {
 				if state.generator {
@@ -5232,6 +5237,17 @@ func (vm *VM) fillDuplicateFieldSlots(obj Value, owner string, field Field, fiel
 // jsonExceptionValue reports an Exception instance, built in or declared.
 func (vm *VM) jsonExceptionValue(value Value) bool {
 	return value.Kind == ValueObject && isExceptionType(value.Type) && vm.typeMatches(value.Type, "Exception", make(map[string]bool))
+}
+
+// emptyJSONExceptionType reports the two platform exceptions that Salesforce
+// writes as {} below API 63.
+// NATIVE typesA, typesB json_builtin_exception/org.tsv istest 50.0, 58.0, 61.0, 62.0
+func emptyJSONExceptionType(typeName string) bool {
+	switch strings.ToLower(exceptionTypeName(typeName)) {
+	case "illegalargumentexception", "unsupportedoperationexception":
+		return true
+	}
+	return false
 }
 
 // jsonCallerAPIVersion is the API version of the code that called into JSON.

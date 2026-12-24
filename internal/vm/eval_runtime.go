@@ -717,6 +717,9 @@ func (vm *VM) hasRuntimeReceiver(name string) bool {
 	if _, ok := vm.VarTypes[name]; ok {
 		return true
 	}
+	if _, _, _, ok := vm.outerLocal(name); ok {
+		return true
+	}
 	if !strings.Contains(name, ".") {
 		if this, ok := vm.Globals["this"]; ok && this.Kind == ValueObject {
 			if _, _, ok := objectFieldValue(this, name); ok {

@@ -1,0 +1,90 @@
+profile	state	kinds	routes	apis	answers_as
+Marketing User	base	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest base
+Marketing User	base	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous base
+Marketing User	base	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous base
+Marketing User	std	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest std
+Marketing User	std	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous std
+Marketing User	std	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous std
+Marketing User	off	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest off
+Marketing User	off	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous off
+Marketing User	off	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous off
+Marketing User	on	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest on
+Marketing User	on	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on
+Marketing User	on	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous on
+Marketing User	on-activated	Account Contact Case Task RtPlain__c	post put patch delete postback ajax	50.0 62.0 67.0 68.0	apexrest on-activated
+Marketing User	on-activated	Account Contact Case Task RtPlain__c	queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest on
+Marketing User	on-activated	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on-activated
+Marketing User	on-activated	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous on-activated
+Standard User	base	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest base
+Standard User	base	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous base
+Standard User	base	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous base
+Standard User	std	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest std
+Standard User	std	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous std
+Standard User	std	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous std
+Standard User	off	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest off
+Standard User	off	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous off
+Standard User	off	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous off
+Standard User	on	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest on
+Standard User	on	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on
+Standard User	on	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous on
+Standard User	on-activated	Account Contact Case Task RtPlain__c	post put patch delete postback ajax	50.0 62.0 67.0 68.0	apexrest on-activated
+Standard User	on-activated	Account Contact Case Task RtPlain__c	queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest on
+Standard User	on-activated	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on-activated
+Standard User	on-activated	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous on-activated
+Minimum Access - Salesforce	base	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest base
+Minimum Access - Salesforce	base	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous base
+Minimum Access - Salesforce	base	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous base
+Minimum Access - Salesforce	std	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future	50.0 62.0 67.0 68.0	apexrest std
+Minimum Access - Salesforce	std	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous std
+Minimum Access - Salesforce	off	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest off
+Minimum Access - Salesforce	off	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous off
+Minimum Access - Salesforce	off	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous off
+Minimum Access - Salesforce	on	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future	50.0 62.0 67.0 68.0	apexrest on
+Minimum Access - Salesforce	on	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on
+Minimum Access - Salesforce	on-activated	Account Contact Case Task RtPlain__c	post put patch delete postback ajax	50.0 62.0 67.0 68.0	apexrest on-activated
+Minimum Access - Salesforce	on-activated	Account Contact Case Task RtPlain__c	queueable future	50.0 62.0 67.0 68.0	apexrest on
+Minimum Access - Salesforce	on-activated	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on-activated
+Standard Platform User	base	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest base
+Standard Platform User	base	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous base
+Standard Platform User	base	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous base
+Standard Platform User	std	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future	50.0 62.0 67.0 68.0	apexrest std
+Standard Platform User	std	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous std
+Standard Platform User	off	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest off
+Standard Platform User	off	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous off
+Standard Platform User	off	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous off
+Standard Platform User	on	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future	50.0 62.0 67.0 68.0	apexrest on
+Standard Platform User	on	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on
+Standard Platform User	on-activated	Account Contact Case Task RtPlain__c	post put patch delete postback ajax	50.0 62.0 67.0 68.0	apexrest on-activated
+Standard Platform User	on-activated	Account Contact Case Task RtPlain__c	queueable future	50.0 62.0 67.0 68.0	apexrest on
+Standard Platform User	on-activated	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on-activated
+RtCus	base	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest base
+RtCus	base	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous base
+RtCus	base	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous base
+RtCus	std	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future	50.0 62.0 67.0 68.0	apexrest std
+RtCus	std	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous std
+RtCus	off	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future queueable-chained batch page-queueable page-future postback-queueable postback-future	50.0 62.0 67.0 68.0	apexrest off
+RtCus	off	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous off
+RtCus	off	RtPlain__c	soap-debug	50.0 62.0 67.0 68.0	anonymous off
+RtCus	on	Account Contact Case Task RtPlain__c	post put patch delete postback ajax queueable future	50.0 62.0 67.0 68.0	apexrest on
+RtCus	on	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on
+RtCus	on-activated	Account Contact Case Task RtPlain__c	post put patch delete postback ajax	50.0 62.0 67.0 68.0	apexrest on-activated
+RtCus	on-activated	Account Contact Case Task RtPlain__c	queueable future	50.0 62.0 67.0 68.0	apexrest on
+RtCus	on-activated	Account Contact Case Task RtPlain__c	soap	50.0 62.0 67.0 68.0	anonymous on-activated
+Marketing User	base	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest base
+Marketing User	base	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable base
+Marketing User	off	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest off
+Marketing User	off	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable off
+Marketing User	on	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest on
+Marketing User	on	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable on
+Marketing User	on-activated	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest on
+Marketing User	on-activated	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable on-activated
+Contract Manager	base	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest base
+Contract Manager	base	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable base
+RtCus	base	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest base
+RtCus	base	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable base
+Standard Platform User	base	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest base
+Standard Platform User	base	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable base
+Minimum Access - Salesforce	base	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest base
+Minimum Access - Salesforce	base	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable base
+Standard User	base	Account Contact Case Task RtPlain__c	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	apexrest base
+Standard User	base	more	job:start job:finalizer job:schedule job:future,queueable job:start,queueable job:batch,queueable job:finish,queueable job:finalizer,queueable job:schedule,queueable job:queueable,future job:finalizer,future job:schedule,future job:queueable,batch job:finish,batch job:finalizer,batch job:schedule,batch job:queueable,queueable,queueable job:queueable,schedule	50.0 62.0 67.0 68.0	queueable base

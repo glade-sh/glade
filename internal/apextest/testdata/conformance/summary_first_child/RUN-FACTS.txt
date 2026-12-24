@@ -1,0 +1,17 @@
+capture: l2-firstchild
+started: 2026-12-24T04:39:44Z
+finished: 2026-12-24T04:43:05Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 2
+sf: @salesforce/cli/2.162.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 3a91076371aabde2
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 8; deferred from rename: 0
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): L2FcA__c, L2FcB__c, L2FcQ__c, L2FcV__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+org.tsv: one row per test method and result, with the APIs that returned it. Class and trigger versions read back from the org per API.
+second capture: the same project in a scratch org of another Dev Hub at the same four APIs. In both orgs the class ran twice at each API: all 16 runs returned the same. Both orgs deleted after the run.
+reading a case: "<statement> =<log>". AB, AA, BB and BA are the before and after update triggers of the two parents, a D or N at the end their delete and undelete triggers, with Trigger.old > Trigger.new: sum/count/max/min, then the formulas 20 - sum, max * 2 (blank as blank), max * 2 (blank as zero) and BLANKVALUE(min, -1). Methods ending in Q use a child object without a trigger, those in V one with a trigger. BI to AN are the child's triggers with its formulas over the parent: number, name, name with own fields, creator's last name, the parent's sum.

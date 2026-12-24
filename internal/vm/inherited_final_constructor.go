@@ -82,7 +82,7 @@ func (vm *VM) storedOwnField(object Value, owner string, field Field, name strin
 }
 
 // unsetFinalStatics clears the final static fields that static code fills
-// before that code runs. A test transaction can initialize a class again, and
+// before that code runs. A class registered again is initialized again, and
 // the values of the earlier run are not a first write of the new one. A
 // property with a getter body keeps its value, which the getter may have
 // filled; its next write counts as the first. One with a setter body is not

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>IsChg</fullName><active>true</active><errorConditionFormula>AND(Mode__c = "chg", Limit__c &lt; 9000, Sum__c &lt;&gt; PRIORVALUE(Sum__c))</errorConditionFormula><errorMessage>chg high</errorMessage></ValidationRule>

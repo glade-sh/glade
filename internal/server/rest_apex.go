@@ -138,6 +138,7 @@ func (s *Server) handleApexRest(w http.ResponseWriter, r *http.Request) {
 		machine.SetLimitCaps(s.LimitCaps)
 	}
 	machine.SetCurrentUser(s.currentUser(r, ""))
+	machine.SetRequestAccess(true)
 	machine.SetServerBaseURL(requestBaseURL(r))
 	if s.runtime == nil {
 		if err := apextest.RegisterProjectRuntimeForRequest(machine, *s.Index); err != nil {

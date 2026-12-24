@@ -1,0 +1,7 @@
+capture: which static variables a job of a test sees: @future, Queueable, batch and scheduled, without and with Test.stopTest
+captured: 2026-12-23 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0; class versions read back
+route: istest, one test class with one method per form. A job without stopTest reports through its exception, which fails the test
+org: two disposable scratch orgs with the same answers; both deleted after the run
+org.tsv: outcomes as returned
+gaps.tsv: none left. Glade runs the jobs at the end of the test since test-late-jobs

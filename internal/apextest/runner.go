@@ -9247,8 +9247,6 @@ func sourceBytePosition(source string, pos diagnostic.Position) (int, bool) {
 }
 
 func compileFieldInitializer(typeName, fieldName string, r diagnostic.Range, source string) (vm.Value, bool) {
-	const resultName = "gladeFieldInitializerValue"
-
 	expr, ok := fieldInitializerExpr(fieldName, r, source)
 	if !ok {
 		return vm.Value{}, false
@@ -9259,6 +9257,11 @@ func compileFieldInitializer(typeName, fieldName string, r diagnostic.Range, sou
 	if !canEvaluateFieldInitializerEagerly(expr) {
 		return vm.Value{}, false
 	}
+	return evaluateFieldLiteral(typeName, expr)
+}
+
+func evaluateFieldLiteral(typeName, expr string) (vm.Value, bool) {
+	const resultName = "gladeFieldInitializerValue"
 	program, err := vm.CompileAnonymous(typeName + " " + resultName + " = " + expr + ";")
 	if err != nil {
 		return vm.Value{}, false
@@ -9270,6 +9273,48 @@ func compileFieldInitializer(typeName, fieldName string, r diagnostic.Range, sou
 	}
 	value, ok := result.Vars[resultName]
 	return value, ok
+}
+
+// staticConstant tells whether a literal initializer of field makes it a
+// constant. Salesforce fills a static final String with a string literal before
+// any static code of the class runs. Every other static variable, final or not,
+// is null until its own declaration is reached.
+//
+// NATIVE FinalLate FinParen FinObject FinConst TypeIntF testdata/conformance/static-initializer-order/org.tsv saved 50.0, 62.0, 67.0, 68.0
+func staticConstant(field vm.Field) bool {
+	return field.Static && !field.Property && hasModifier(field.Modifiers, "final") && strings.EqualFold(field.Type, "String")
+}
+
+// staticConstantValue gives the value of a constant whose literal is not folded
+// because it holds punctuation or stands in parentheses.
+func staticConstantValue(field vm.Field, r diagnostic.Range, source string) (vm.Value, bool) {
+	if !staticConstant(field) {
+		return vm.Null, false
+	}
+	expr, _ := fieldInitializerExpr(field.Name, r, source)
+	for strings.HasPrefix(expr, "(") && strings.HasSuffix(expr, ")") {
+		expr = strings.TrimSpace(expr[1 : len(expr)-1])
+	}
+	if !isStringLiteral(expr) {
+		return vm.Null, false
+	}
+	return evaluateFieldLiteral(field.Type, expr)
+}
+
+// isStringLiteral tells whether expr is one string literal and nothing else.
+func isStringLiteral(expr string) bool {
+	if len(expr) < 2 || expr[0] != '\'' {
+		return false
+	}
+	for i := 1; i < len(expr); i++ {
+		switch expr[i] {
+		case '\\':
+			i++
+		case '\'':
+			return i == len(expr)-1
+		}
+	}
+	return false
 }
 
 func canEvaluateFieldInitializerEagerly(expr string) bool {

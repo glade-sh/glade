@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Both__c</fullName><label>Both</label><formula>A__r.Name &amp; "/" &amp; Name &amp; "/" &amp; TEXT(Amount__c)</formula><type>Text</type></CustomField>
