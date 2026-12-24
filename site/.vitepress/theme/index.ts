@@ -42,7 +42,6 @@ export default {
         return request === latest
       }
     }
-    app.component('GladeEditorWorkbench', defineAsyncComponent(() => import('./GladeEditorWorkbench.vue')))
     app.component('GladeSupportExplorer', defineAsyncComponent(() => import('./GladeSupportExplorer.vue')))
   },
   Layout() {

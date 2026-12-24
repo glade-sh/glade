@@ -18,8 +18,7 @@ func TestEmptyFailedRerunStdoutContract(t *testing.T) {
 	want := "`glade test failed --json` with no saved failures writes a JSON result with status `empty`, exit code `0`, and zero tests."
 	for _, path := range []string{
 		"../../docs/CLI_OUTPUT_CONTRACT.md",
-		"../../site/docs-src/guide/cli-output.md",
-		"../../site/docs-src/guide/automation.md",
+		"../../site/docs-src/reference/output.md",
 	} {
 		doc, err := os.ReadFile(path)
 		if err != nil {

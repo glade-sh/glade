@@ -37,7 +37,7 @@ through plugins.
 Use the public support map first when deciding whether Glade can run a project
 or test path:
 
-- [What Glade runs locally](https://glade.sh/guide/support-map)
+- [What works](https://glade.sh/what-works)
 
 The checked repository artifacts are the lower layer:
 

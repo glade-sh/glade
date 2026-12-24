@@ -1,98 +1,66 @@
 ---
+description: Point the Salesforce sf CLI at a local Glade org to import data and call its REST routes.
 pageType: guide
 canonicalTask: /guide/glade-orgs
 ---
 
-# Use Glade as an sf target
+# Use with the `sf` CLI
 
-`glade org` creates a local Salesforce-style target for tools that speak to
-`sf`. It is a local Glade server and SQLite database. It is not a real scratch
-org, and Salesforce remains the validation gate.
+`glade org` makes a local Salesforce-style target for tools that talk to `sf`: a local Glade server and a SQLite database. It is not a scratch org and contacts no Salesforce org. You need the Salesforce CLI for the `sf` steps.
 
-## Before you start
+## Create, seed and start {#create}
 
-Use a Salesforce DX project for source and schema. The examples use the
-bundled sample from the [Examples guide](/guide/examples#refinement-service); run them
-from `glade-sample/workspaces/default`. Install the Salesforce CLI only for the
-sf integration steps. Choose a new local org name. Creating a local org does not
-provision a Salesforce org.
-
-## Create a local org
-
-Create a local org from the project root:
+From your project folder (or add `--project <path>`):
 
 ```bash
 glade org create refinement-local
 ```
 
-The database holds local SObject rows. The project supplies Apex, schema, and
-metadata shape. By default, Glade writes the database to
-`.glade/orgs/refinement-local.sqlite` and picks the next loopback address starting
-at `127.0.0.1:17911`.
-
-Pass `--project` when creating the target from outside the project root:
-
-```bash
-glade org create refinement-local --project /path/to/apex-project
+```text
+created org refinement-local
+Config    .glade/orgs/refinement-local/org.json
+Database  .glade/orgs/refinement-local.sqlite
+Address   http://127.0.0.1:17911
 ```
 
-Use `--db` or `--addr` only when you want to pin the database path or local
-server address:
+The address is the next free loopback port from `17911`. `--db` and `--addr` pin the database path or address. To start with data, save `data/cases.json` from [Work with local data](/guide/workflows/local-data#seed) and seed the org's own database. Then start the server, which stays in the foreground:
 
 ```bash
-glade org create refinement-local --db .glade/orgs/refinement-local.sqlite --addr 127.0.0.1:17911
+glade db seed --db .glade/orgs/refinement-local.sqlite data/cases.json
+glade org start refinement-local
 ```
 
-## Seed and start the local org
+In another terminal, `glade org status refinement-local` prints `refinement-local  running`. Keep the org on loopback unless an authenticating reverse proxy is in front of it.
 
-Seed the local org's own database with the `data/file-rows.json` fixture from
-[Run local Salesforce API routes](/guide/local-api-server#seed-serve-request):
+## Register it with `sf` {#register}
 
-```bash
-glade db seed --db .glade/orgs/refinement-local.sqlite --project . data/file-rows.json
-```
-
-Start the local server from the saved local org. It runs in the foreground, so keep
-it in its own terminal:
-
-```bash
-glade org start refinement-local --project .
-```
-
-In another terminal, check it and read the seeded row without `sf`:
-
-```bash
-glade org status refinement-local --project .
-glade db query --db .glade/orgs/refinement-local.sqlite --project . --json "SELECT Name FROM Account"
-```
-
-The first command prints `refinement-local  running`. The local org uses Glade's
-local Salesforce API routes. Keep it on loopback unless an authenticating
-reverse proxy stands in front of it.
-
-## Register it with sf
-
-Write the local org into an `sf` config directory:
-
-```bash
-glade org auth refinement-local --project .
-```
-
-Use a temporary config when testing scripts. The local org must already exist and
-be running. Run auth and the `sf` commands that need the alias in one subshell:
+The local org must be running. To keep your real `sf` setup untouched, use a throwaway configuration and run everything that needs the alias in one subshell:
 
 ```bash
 (
   export SF_CONFIG_DIR="$(mktemp -d)"
-  glade org auth refinement-local --project .
-  sf data query -o refinement-local -q "SELECT Id, Name, AccountNumber FROM Account"
+  glade org auth refinement-local
+  sf data query -o refinement-local -q "SELECT Id, Status FROM Case"
 )
 ```
 
-A prefix such as `SF_CONFIG_DIR=... glade org auth` applies to that one command
-only, so a later `sf` command would not see the alias. The subshell restores
-your shell's configuration when it exits. The temporary directory stays on disk
-until you delete it.
+A prefix such as `SF_CONFIG_DIR=... glade org auth` covers only that one command. The temporary directory stays until you delete it.
+
+To keep the throwaway `sf` home for a whole terminal session (this also keeps the macOS Keychain out of it):
+
+```bash
+export GLADE_SF_HOME="$PWD/.glade/sf-home"
+mkdir -p "$GLADE_SF_HOME"
+export HOME="$GLADE_SF_HOME"
+export SF_USE_GENERIC_UNIX_KEYCHAIN=true
+export SFDX_USE_GENERIC_UNIX_KEYCHAIN=true
+export SF_DISABLE_TELEMETRY=true
+export SF_SKIP_NEW_VERSION_CHECK=true
+glade org auth refinement-local
+sf org list
+```
+
+`sf` reports `Successfully authorized`, and `sf org list` shows only the local target. If `sf` cannot find it, check that this same terminal still has `HOME` and the keychain setting.
 
 `glade org list`, `status`, `start`, and `auth` read the saved local org from the
 project's `.glade/orgs` directory. Run them from the project root or pass
@@ -120,39 +88,57 @@ still matches.
 When `GLADE_SERVER_CAPABILITY` is set, org commands require enrollment with
 `glade org start` before contacting the listener.
 
-## Run sf data commands
-
-Point `sf data` at the Glade alias:
+## Run `sf` commands {#run}
 
 ```bash
-sf data create record -o refinement-local -s Account -v "Name='Refine 02' AccountNumber='F-101'"
-sf data query -o refinement-local -q "SELECT Id, Name FROM Account WHERE AccountNumber = 'F-101'"
+sf data create record -o refinement-local -s Case -v "Status='New'"
+sf data query -o refinement-local -q "SELECT Id, Status FROM Case"
 ```
 
-Some installed `sf` versions use `-o`; some plugin commands still document
-`-u`. Follow the target-org flag used by the installed command.
-
-## Run sf apex
-
-Run anonymous Apex against the local runtime. The sample ships `anonymous.apex`,
-which calls `RefinementService.createFileRow`:
+Some `sf` versions and plugins use `-u` in place of `-o`. To run anonymous Apex, put it in a file, here `anonymous.apex` with `CaseService.createCase('New');`:
 
 ```bash
 sf apex run -o refinement-local -f anonymous.apex
 ```
 
-## Run manifest-based data imports
+## Import data {#import}
 
-Manifest-based imports can target the same alias when their route needs stay
-inside Glade's supported local API set. The sample has no import plan. Point
-`-p` at your own `sf data import tree` plan file:
+Save a plan and its data file under `import/`. The plan lists the data files; `saveRefs` and `resolveRefs` let later files point at earlier records:
 
-```bash
-sf data import tree -p ./data/fileRowsImport.json -o refinement-local
+```json
+[
+  { "sobject": "Account", "saveRefs": true, "resolveRefs": true, "files": ["rows.json"] }
+]
 ```
 
-The checked import fixture under `testdata/local-tests/glade-org-data-import`
-covers ordered records, external-id references, and an ApexScript cleaner.
+```json
+{
+  "records": [
+    { "attributes": { "type": "Account", "referenceId": "Row1" }, "Name": "Refine 01", "AccountNumber": "F-100" },
+    { "attributes": { "type": "Account", "referenceId": "Row2" }, "Name": "Refine 02", "AccountNumber": "F-101" }
+  ]
+}
+```
+
+Name them `import/rows-plan.json` and `import/rows.json`, then run:
+
+```bash
+sf data import tree --plan import/rows-plan.json --target-org refinement-local
+sf data query --query "SELECT Id, Name FROM Account" --target-org refinement-local
+```
+
+Manifest imports work when their routes are in the supported set below. The repository fixture `testdata/local-tests/glade-org-data-import` covers ordered records, external id references and an ApexScript cleaner.
+
+## Stop and clean up {#stop-and-clean-up}
+
+When you finish:
+
+1. In the second terminal, run `exit` or close the window. That shell changed `HOME` and the `sf` settings, and `exit` discards them.
+2. In the first terminal, press Ctrl-C to stop `glade org start`.
+3. Remove the disposable `sf` home with `rm -rf .glade/sf-home`. It holds the local authorization.
+4. To discard the local org and its data, delete `.glade/orgs/refinement-local.sqlite` and the `.glade/orgs/refinement-local` folder. Keep them if you want the rows next time.
+
+Your normal Salesforce CLI home was never changed, so nothing else needs undoing.
 
 ## Supported locally
 

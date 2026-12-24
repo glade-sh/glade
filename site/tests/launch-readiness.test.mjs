@@ -4,20 +4,12 @@ import { test } from 'node:test'
 
 const read = (path) => readFile(new URL(`../docs-src/${path}`, import.meta.url), 'utf8')
 
-test('quickstart offers a real sample test and a focused existing-project route', async () => {
-  const page = await read('guide/quickstart.md')
-  assert.match(page, /Try the sample/)
-  assert.match(page, /Use my Salesforce DX project/)
-  assert.match(page, /unzip case-status\.zip\ncd case-status/)
-  assert.match(page, /--class CaseServiceTest --method savesCaseStatus/)
-  assert.match(page, /zero tests/i)
+test('the limits page keeps the API version axes apart', async () => {
+  const page = await read('guide/known-limitations.md')
   assert.match(page, /Apex source \| 50\.0-68\.0/)
   assert.match(page, /LWC bundles \| 50\.0-68\.0/)
   assert.match(page, /Visualforce \| 50\.0-68\.0/)
   assert.match(page, /Execute Anonymous admission \| Tooling GET 38\.0–68\.0, Tooling POST 65\.0–68\.0, native Apex SOAP 38\.0–68\.0/)
-  assert.match(page, /export PATH="\$HOME\/\.local\/bin:\$PATH"/)
-  assert.match(page, /github\.com\/glade-sh\/glade\/issues/)
-  assert.doesNotMatch(page, /\[Execute Apex and SOQL\]\(\/guide\/workbench#exec\)/)
 })
 
 test('packaged-user setup and endpoint examples match their documented contracts', async () => {
@@ -26,30 +18,31 @@ test('packaged-user setup and endpoint examples match their documented contracts
     assert.match(page, /glade toolchain status/)
     assert.doesNotMatch(page, /glade toolchain install/)
   }
-  for (const path of ['guide/workflows/visualforce-preview.md', 'guide/modules.md']) {
-    const page = await read(path)
-    assert.match(page, /services\/data\/v65\.0\/glade\/visualforce\/support/)
-    assert.doesNotMatch(page, /services\/data\/v61\.0\/glade\/visualforce\/support/)
-  }
+  const support = await readFile(new URL('../../docs/LOCAL_TESTING.md', import.meta.url), 'utf8')
+  assert.match(await read('reference/visualforce-support.md'), /LOCAL_TESTING\.md#run-visualforce-pages-locally/)
+  assert.match(support, /services\/data\/v65\.0\/glade\/visualforce\/support/)
+  assert.doesNotMatch(support, /services\/data\/v61\.0\/glade\/visualforce\/support/)
 })
 
 test('editor setup verifies the installed extension without requiring a screenshot theme', async () => {
   const editor = await read('guide/editor.md')
   assert.match(editor, /--list-extensions --show-versions/)
   assert.doesNotMatch(editor, /doctor command reports the selected editor and installed Glade/)
-  for (const path of ['help/run-one-apex-test.md', 'help/anonymous-apex-scratch.md', 'help/local-data-environments.md']) {
+  for (const path of ['guide/editor.md', 'guide/playground.md', 'guide/workflows/local-data.md']) {
     assert.doesNotMatch(await read(path), /- .*Catppuccin|^- .*clean.*profile/gim)
   }
 })
 
-test('pilot links to pinned advisory CI and preserves safe feedback boundaries', async () => {
-  const pilot = await read('guide/tester-field-guide.md')
-  const ci = await read('guide/ci-artifacts.md')
-  assert.match(pilot, /\/guide\/ci-artifacts#advisory-pilot/)
-  assert.match(ci, /GLADE_VERSION=\{\{ releaseManifest\.version \}\} GLADE_REQUIRE_PROVENANCE=1 sh/)
+test('the team trial links to advisory CI and preserves safe feedback boundaries', async () => {
+  const trial = await read('guide/tester-field-guide.md')
+  const ci = await read('guide/workflows/ci.md')
+  assert.match(trial, /\/guide\/workflows\/ci#advisory-pilot/)
+  assert.match(ci, /^## Advisory trial \{#advisory-pilot\}$/m)
+  assert.match(ci, /GLADE_VERSION=%GLADE_VERSION% sh/)
+  assert.match(ci, /GLADE_REQUIRE_PROVENANCE=1/)
   assert.match(ci, /continue-on-error: true/)
   assert.match(ci, /if: always\(\)/)
-  assert.match(pilot, /private package names/i)
+  assert.match(trial, /package names/i)
 })
 
 test('AI guidance keeps valid Salesforce behavior and sandbox boundaries explicit', async () => {

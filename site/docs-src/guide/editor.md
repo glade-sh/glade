@@ -1,167 +1,85 @@
 ---
+description: Install the VS Code extension, set a breakpoint and step through an Apex test on your own computer.
 pageType: guide
 canonicalTask: /guide/editor
 ---
 
-# Use Glade in VS Code
+# Debug in VS Code
 
-<div class="docs-intro">
-  <p class="docs-intro-eyebrow">Task guide</p>
-  <p>Install the bundled extension, confirm project discovery, run one local Apex test, navigate a diagnostic, and start a debug session.</p>
-</div>
+1. Install the extension: `glade editor install vscode --force`. It comes with Glade and needs the `code` command on your path.
+2. Open your project in VS Code and click beside a line number to set a breakpoint.
+3. Open the test class and click **Debug Local Test** above the test.
 
-Glade uses the same parser, semantic checks, VM, storage, test runner, LSP, and
-DAP as the CLI. Glade actions stay local; Salesforce actions stay org-backed.
+The test stops at your breakpoint. Look at your variables, then step or continue. Glade buttons say "Local", so you can tell them from Salesforce's own. Using Cursor or Windsurf? Add `--editor cursor` or `--editor windsurf`.
 
-The git examples assume `origin/main` is your intended base ref and is available
-locally. Substitute the correct existing ref for your repository before running
-changed-test or refactor commands.
+## Install and check {#install}
 
-## Before you start
-
-CLI prerequisites:
-
-- Install Glade and confirm `glade version`.
-- Open a Salesforce DX project with `sfdx-project.json`.
-- Run `glade doctor --project .` successfully.
-
-Extension prerequisites:
-
-- An editor command on your `PATH`: `code` for VS Code, `cursor` for Cursor, or
-  `windsurf` for Windsurf. The check below reports a missing command.
-- A Glade release install. The extension ships inside it; there is no
-  Marketplace step.
-
-The steps below use the Case sample from the
-[Quickstart](/guide/quickstart#sample-project): open
-`case-status` in VS Code. Any Salesforce DX project works
-the same way.
-
-## VS Code extension
-
-Pick your editor. Cursor and Windsurf use the same bundled VSIX as VS Code.
-Install, then check:
-
-::: code-group
-
-```bash [VS Code]
+```bash
 glade editor install vscode --force
 glade editor doctor vscode
 code --list-extensions --show-versions
 ```
 
-```bash [Cursor]
-glade editor install vscode --editor cursor --force
-glade editor doctor vscode --editor cursor
-cursor --list-extensions --show-versions
-```
+The first command prints `installed vscode extension:` and the file it installed. `doctor` checks that the editor command and the extension file exist; it does not ask the editor what is installed, so look for `glade.vscode-glade@` in the list. Then reload the window and run `Glade: Open Home`. It should show your project folder.
 
-```bash [Windsurf]
-glade editor install vscode --editor windsurf --force
-glade editor doctor vscode --editor windsurf
-windsurf --list-extensions --show-versions
-```
+The extension ships inside a Glade release (`share/glade/editor/vscode-glade.vsix`). It is not on the Marketplace or Open VSX.
 
-:::
+## Run tests from the editor {#run-tests}
 
-Expected: installation prints `installed vscode extension`. The doctor command
-checks the selected editor command and the bundled VSIX; it does not query the
-editor's installed-extension list. Confirm that
-`code --list-extensions --show-versions` includes `glade.vscode-glade@` followed
-by its installed version. For Cursor or Windsurf, use that editor's CLI.
+Tests appear under **Glade Apex** in the Testing view. Click **Run Local Test** above a class or method, or use Test Explorer. `Glade: Run Changed Local Tests` runs what your branch affects.
 
-The extension is distributed in the release archive at
-`share/glade/editor/vscode-glade.vsix`, not through a promised Marketplace or
-Open VSX listing. Installing the VSIX does not require a particular theme or
-a clean profile. Reload the editor after installation and confirm that
-`Glade: Open Home` works.
+![VS Code showing Glade local test CodeLens](/help/screenshots/run-one-apex-test-02-codelens.png)
 
-## 1. Confirm the workspace
+*The screenshots show an example project; yours will differ.*
 
-Open the Glade Activity Bar and run the `Glade: Open Home` command. Start Here
-should show the Salesforce DX project root, active local data environment, test
-state, and recent command status.
+## What the buttons run {#commands}
 
-If the wrong root appears, open the folder that contains `sfdx-project.json`
-and rerun `glade doctor --project .` in the integrated terminal.
+| Action | Command |
+| --- | --- |
+| Run one test | `glade test --project <root> --json --class <name> --method <name>` |
+| Run changed tests (also a Start Here row, **Run changed tests**) | `glade test changed --project <root> --since origin/main --json` |
+| Warm watch | `glade test --project <root> --daemon --watch` |
+| Debug | `glade dap --project <root> --db <database>` |
+| Anonymous Apex | `glade exec --project <root> --db <database>` |
+| Find plugin actions | `glade plugins list --json` |
 
-## 2. Run one local test
+## Breakpoints {#breakpoints}
 
-Local Apex tests appear under `Glade Apex` in the native VS Code Testing view.
-Use Test Explorer or a `Local` CodeLens action. In the sample, open
-`CaseServiceTest.cls` and select `Run Local Test
-CaseServiceTest.savesCaseStatus`. Focused runs call:
+In the [sample](/get-started#no-project-handy), set a breakpoint on line 4 of `CaseService.cls`, `insert ticket;`, and debug `CaseServiceTest.savesCaseStatus`. It stops there with `status` and `ticket.Status` both `New`.
 
-```bash
-glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME
-```
+![VS Code showing an Apex gutter breakpoint](/help/screenshots/debug-apex-vscode-01-breakpoint.png)
 
-![VS Code Apex editor showing Glade Run Local Test CodeLens actions](/help/screenshots/run-one-apex-test-02-codelens.png)
+![VS Code showing the Glade debug toolbar](/help/screenshots/debug-apex-vscode-02-debug-toolbar.png)
 
-*Screenshot from a separate example project; your sample shows `CaseServiceTest` instead.*
+Step Over, Variables, Watch and Call Stack work as usual. Debug Console and the Glade output channel hold the logs.
 
-Expected: the test node shows pass or fail status and Glade Output includes the
-selected class, method, and local result. Changed and warm-watch runs use:
+![VS Code showing Run and Debug during local Apex debug](/help/screenshots/debug-apex-vscode-03-variables.png)
 
-```bash
-glade test changed --project PROJECT_ROOT --since origin/main --json
-glade test --project PROJECT_ROOT --daemon --watch
-```
+Debugging from Test Explorer works the same way: set the breakpoint, then start the debug action on the test.
 
-To run changed tests from the editor, use the
-Start Here row **Run changed tests** or the command `Glade: Run Changed Local Tests`.
+![VS Code Run and Debug showing variables from a local Apex test](/help/screenshots/run-one-apex-test-03-test-explorer.png)
 
-## 3. Navigate a diagnostic
+## A breakpoint is not hit {#a-breakpoint-is-not-hit}
 
-Diagnostics reach the Problems view through the optional Glade language
-server. Set `glade.enableLsp` to `true` in workspace settings, reload the
-window, and open an Apex file. Select a Glade entry in Problems to open its
-file and source location. Without the language server, run
-`glade check --project .` in the integrated terminal.
+Stop at the first fix:
 
-## 4. Start a debug session
+1. Run the test without the debugger: `glade test --class MyTest`. If no test runs, fix that first.
+2. Read any failure. Code after a failed assertion never runs.
+3. Move the breakpoint to a line that executes, not a blank line, comment, declaration or a branch the test skips.
+4. Check that the file is a `.cls` or `.trigger` inside a package directory in `sfdx-project.json`.
+5. Check that the active data environment is the one the test expects.
 
-Set a breakpoint in the normal editor gutter, then choose a local debug action
-from Test Explorer, CodeLens, or Apex & SOQL. In the sample, click the gutter
-beside line 4 of `CaseService.cls` (`insert ticket;`), then select
-`Debug Local Test CaseServiceTest.savesCaseStatus` in
-`CaseServiceTest.cls`. Anonymous and test debugging use
-the active local data environment:
+A breakpoint inside a hosted-only path needs Salesforce.
 
-```bash
-glade dap --project PROJECT_ROOT --db ACTIVE_DB
-```
+## Problems view {#diagnostics}
 
-Expected: VS Code Run and Debug stops at a supported breakpoint and exposes
-stack, variables, and debug-console state. See [Debug Apex](/guide/workflows/debug-apex)
-for the task path and [DAP reference](/reference/dap) for protocol details.
+Set `glade.enableLsp` to `true` in workspace settings and reload to see Glade diagnostics in Problems. It is off by default so it does not compete with Salesforce's language server. Without it, run `glade check` in the terminal.
 
-![VS Code Run and Debug showing local variables at an Apex breakpoint](/help/screenshots/run-one-apex-test-03-test-explorer.png)
+## Data, plugins and other views {#views}
 
-## Run beside Salesforce extensions
+The Glade icon in the Activity Bar opens Start Here, Data Environments, Data Browser and Apex & SOQL. Start Here shows the project root, data environment, test state and recent commands. The status bar shows the active data environment and the last command; click it to switch data, run changed tests, manage plugins or open the output. Anonymous Apex and debugging use the active environment; see [local data](/guide/workflows/local-data#select-environment) and [anonymous Apex](/guide/playground#in-vs-code).
 
-Glade does not replace Salesforce extensions, org-backed CodeLens, or
-language-server ownership. Glade CodeLens labels include `Local`, such as
-`Run Local Test`, so they stay distinct from org-backed entries. The Glade
-language server is off by default.
-
-## Native VS Code surfaces
-
-The extension uses one Glade Activity Bar item and native VS Code surfaces:
-
-- **Start Here / Glade Home** for run, data, debug, Salesforce, and ship actions.
-- **Tests** and native Test Explorer for focused, changed, failed, and watch runs.
-- **Data Environments** and **Data Browser** for named SQLite-backed state.
-- **Apex & SOQL** for supported local snippets and queries.
-- **Problems**, the normal editor gutter, and Run and Debug for diagnostics and breakpoints.
-
-The Status Bar summarizes the active data environment and last local command.
-Click it to switch data, run changed tests, manage plugins, or open output.
-
-## Local data
-
-The default environment is `dev` at `.glade/envs/dev.sqlite`. Add named
-environments in workspace settings:
+The default environment is `dev`, in `.glade/envs/dev.sqlite`. Add named ones in workspace settings:
 
 ```json
 {
@@ -173,37 +91,76 @@ environments in workspace settings:
 }
 ```
 
-Anonymous Apex persists successful DML to the active environment:
+[Plugins](/guide/plugins) can add actions to these views. Findings in the `glade.findings.v1` format show up in Problems.
+
+## Profile a debug log {#profile-a-debug-log}
+
+`glade debug profile` reads a Salesforce debug log, or a local one. Logs can hold data you should not keep, so check them first.
 
 ```bash
-glade exec --project PROJECT_ROOT --db ACTIVE_DB --log-out reports/exec.log "insert new Account(Name='Refine 02', AccountNumber='F-101');"
+glade debug profile --log <debug-log> --format markdown
+glade debug profile --log <debug-log> --json > reports/apex-debug-profile.json
 ```
 
-## Plugin actions and findings
+To try it, save this as `sample.log`:
 
-The extension reads installed and linked plugins through:
+```text
+64.0 APEX_CODE,DEBUG;APEX_PROFILING,INFO;DB,INFO;SYSTEM,DEBUG
+12:00:00.0 (1000000)|EXECUTION_STARTED
+12:00:00.0 (2000000)|CODE_UNIT_STARTED|[EXTERNAL]|BatchRun.run()
+12:00:00.0 (3000000)|SOQL_EXECUTE_BEGIN|[12]|Aggregations:0|SELECT Id, Name FROM Account
+12:00:00.0 (9000000)|SOQL_EXECUTE_END|[12]|Rows:200
+12:00:00.0 (10000000)|DML_BEGIN|[20]|Op:Update|Type:Account|Rows:200
+12:00:00.0 (310000000)|DML_END|[20]
+12:00:00.0 (311000000)|USER_DEBUG|[22]|DEBUG|done
+12:00:00.0 (312000000)|CUMULATIVE_LIMIT_USAGE
+12:00:00.0 (312000001)|LIMIT_USAGE_FOR_NS|(default)|
+  Number of SOQL queries: 1 out of 100
+  Number of query rows: 200 out of 50000
+  Number of DML statements: 1 out of 150
+  Number of DML rows: 200 out of 10000
+  Maximum CPU time: 12 out of 10000
+
+12:00:00.0 (313000000)|CODE_UNIT_FINISHED|BatchRun.run()
+12:00:00.0 (314000000)|EXECUTION_FINISHED
+```
+
+`glade debug profile --log sample.log --format markdown` prints, in part:
+
+```text
+SOQL: 1 queries / 200 rows
+
+DML: 1 statements / 200 rows
+
+CPU: 12 ms
+
+## Hot events
+
+| Rank | Event | Category | Count | Rows | Duration ms | Source offsets |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 1 | `SELECT Id, Name FROM Account` | `apex.soql` | 1 | 200 | 0 | [] |
+| 2 | `apex.debug` | `apex.debug` | 1 | 0 | 0 | [] |
+| 3 | `apex.dml.update` | `apex.dml` | 1 | 200 | 0 | [] |
+```
+
+A high `Count` on one query usually means a query in a loop: fix that first.
+
+For a local run, record a trace and convert it (this is a different command from `debug profile`):
 
 ```bash
-glade plugins list --json
+glade exec --project . --trace reports/trace.json "System.debug(1);"
+glade profile analyze reports/trace.json --format pprof
 ```
 
-Installed plugins may add actions to Start Here, Tests, Data Browser, Debug, or
-Plugins. `glade.findings.v1` output appears in VS Code Problems with severity,
-message, source location, rule id, and source.
+A local trace shows only what ran locally. Profile hosted failures from a Salesforce log.
 
-## Common setup failures
+## When something is missing {#common-setup-failures}
 
-- **No project:** open the folder containing `sfdx-project.json`, then run `glade doctor --project .`.
-- **Extension missing or stale:** run `glade editor install vscode --force`, then reload the window.
-- **No tests:** confirm Apex test classes are inside a configured package directory.
-- **No breakpoint hit:** use a supported local test or anonymous Apex path and check the active data environment.
-- **No local diagnostics:** set `glade.enableLsp=true` only when you want the optional Glade language server.
+- **No project:** open the folder that has `sfdx-project.json`, then run `glade doctor`.
+- **Extension missing or old:** run the install command again with `--force` and reload.
+- **No tests:** check that your test classes are inside a package directory, then run `Glade: Refresh`.
+- **VS Code cannot find `glade`:** run `glade editor doctor vscode` in a terminal where `glade version` works, and restart VS Code after changing `PATH`.
 
-See [Troubleshoot Glade](/help/troubleshooting) for symptom-first recovery.
+## Other editors {#other-editors}
 
-## Reference and development
-
-- [LSP reference](/reference/lsp) covers invocation, capabilities, configuration, and logs.
-- [DAP reference](/reference/dap) covers launch behavior, breakpoints, and limits.
-- [Develop and package the VS Code extension](/maintainer/editor-extension) is contributor-only.
-- [Preview LWC locally](/guide/workflows/lwc-preview) and [Preview Visualforce locally](/guide/workflows/visualforce-preview) remain separate browser workflows.
+`glade dap` is the debug adapter and `glade lsp` the language server: see [Editor protocols](/reference/editor-protocols). To work on the extension itself, see the [contributor notes](/maintainer/editor-extension).

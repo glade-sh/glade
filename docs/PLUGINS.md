@@ -259,7 +259,7 @@ verifies the archive SHA-256, then installs the archive.
       "trust": "first-party",
       "summary": "Compatibility fixtures, support ledgers, and maintenance scanners.",
       "commands": ["<all command roots derived from the packaged plugin.json>"],
-      "docsURL": "https://glade.sh/guide/plugins/first-party",
+      "docsURL": "https://glade.sh/guide/plugins",
       "sourceURL": "https://github.com/glade-sh/glade-tools",
       "minimumGladeVersion": "0.1.0",
       "assets": [

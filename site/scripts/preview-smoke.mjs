@@ -44,7 +44,7 @@ assert.equal(redirectRules.size, routes.filter((route) => route.classification =
 
 const home = await get('/')
 const headline = home.body.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1]
-assert.equal(headline?.replace(/<[^>]+>/g, '').trim(), 'Test Apex locally.')
+assert.equal(headline?.replace(/<[^>]+>/g, '').trim(), 'Run Apex, LWC and Visualforce without an org.')
 assert.match(home.body, new RegExp(`https://github\\.com/glade-sh/glade/releases/tag/${releaseManifest.version}`))
 
 const install = await get('/install.sh')
@@ -73,7 +73,7 @@ await page.addInitScript(() => {
     window.recordPolicyViolation(`${event.violatedDirective}: ${event.blockedURI}`)
   })
 })
-for (const route of ['/', '/guide/quickstart', '/reference/cli', '/guide/workbench']) {
+for (const route of ['/', '/get-started', '/what-works', '/reference/cli']) {
   await page.goto(new URL(route, baseURL).toString())
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   assert.ok(overflow <= 1, `${route} has ${overflow}px horizontal overflow`)

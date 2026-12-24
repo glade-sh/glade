@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 
 const siteRoot = resolve(new URL("..", import.meta.url).pathname);
 const screenshotRoot = resolve(siteRoot, "docs-src/public/help/screenshots");
-const helpRoot = resolve(siteRoot, "docs-src/help");
+const docsRoot = resolve(siteRoot, "docs-src");
 const captureReadmePath = resolve(siteRoot, "HELP_SCREENSHOT_CAPTURE.md");
 const minWidth = 900;
 const minHeight = 500;
@@ -12,9 +12,6 @@ const maxWidth = 2200;
 const maxHeight = 1500;
 
 const required = [
-  "first-local-check-01-doctor.png",
-  "first-local-check-02-check.png",
-  "run-one-apex-test-01-cli.png",
   "run-one-apex-test-02-codelens.png",
   "run-one-apex-test-03-test-explorer.png",
   "debug-apex-vscode-01-breakpoint.png",
@@ -22,34 +19,17 @@ const required = [
   "debug-apex-vscode-03-variables.png",
   "anonymous-apex-scratch-01-buffer.png",
   "anonymous-apex-scratch-02-run.png",
-  "local-data-environments-01-sidebar.png",
-  "local-data-environments-02-terminal.png",
-  "changed-tests-before-pr-01-changed-tests.png",
-  "changed-tests-before-pr-02-reports.png",
-  "glade-org-sf-data-import-01-create-start.png",
-  "glade-org-sf-data-import-02-auth-list.png",
-  "glade-org-sf-data-import-03-import-query.png",
-  "profile-apex-debug-log-01-profile.png",
-  "profile-apex-debug-log-02-json.png",
-  "ci-setup-01-workflow.png",
-  "ci-setup-02-artifacts.png"
+  "local-data-environments-01-sidebar.png"
 ];
 
 const articleNames = [
-  "index.md",
-  "first-local-check.md",
-  "run-one-apex-test.md",
-  "debug-apex-vscode.md",
-  "anonymous-apex-scratch.md",
-  "local-data-environments.md",
-  "changed-tests-before-pr.md",
-  "glade-org-sf-data-import.md",
-  "profile-apex-debug-log.md",
-  "ci-setup.md"
+  "guide/editor.md",
+  "guide/playground.md",
+  "guide/workflows/local-data.md"
 ];
 
 const articleText = (await Promise.all(articleNames.map(async (name) => {
-  return readFile(resolve(helpRoot, name), "utf8");
+  return readFile(resolve(docsRoot, name), "utf8");
 }))).join("\n");
 const captureReadme = await readFile(captureReadmePath, "utf8");
 

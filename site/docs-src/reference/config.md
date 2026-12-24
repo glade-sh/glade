@@ -1,16 +1,16 @@
 ---
+description: The settings in glade.yml, what each one does and its default.
 pageType: reference
-canonicalTask: /guide/quickstart
+canonicalTask: /get-started
 ---
 
-# Config reference
+# Config
 
 Glade reads `glade.yml` from the project tree and layers it with
 `sfdx-project.json` when present. The Glade file carries local runtime choices
 that Salesforce project files do not.
 
-The expanded source API support window needs no new setting. The keys below
-are accepted by this release.
+Most projects need no `glade.yml`.
 
 ## Configuration precedence
 
@@ -392,7 +392,7 @@ glade doctor --project . --json
 Doctor scans source for explicit identifiers associated with undeclared
 `PersonAccounts`, `Communities`, `Sites`, `MultiCurrency`, and project
 permission-set assignments. It prints suggested `glade.yml` lines and returns
-them as [`orgSetup`](/reference/json-schema#doctor-json) in JSON. It also scans
+them as [`orgSetup`](/reference/output#doctor-json) in JSON. It also scans
 projects without `glade.yml`. Advice preserves existing configured entries and
 does not enable features, assign permissions, or change the doctor exit code.
 When a test run fails and setup suggestions exist, `glade test` prints the same
@@ -502,5 +502,5 @@ configuration. Declaring a feature without a local implementation does not add
 hosted behavior.
 
 ::: tip Next step
-Run local tests without an org: [Run Apex tests locally](/guide/local-testing).
+Run local tests without an org: [Run tests](/guide/workflows/apex-tests).
 :::

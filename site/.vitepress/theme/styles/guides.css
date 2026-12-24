@@ -18,8 +18,6 @@
     color: var(--navy);
   }
   .plothead,
-  .detail,
-  .zonename,
   .signals li div,
   .resultline {
     display: flex;
@@ -27,7 +25,6 @@
     gap: 12px;
   }
   .plothead,
-  .zonename,
   .signals li div {
     justify-content: space-between;
   }
@@ -53,8 +50,7 @@
     color: var(--mid);
     white-space: nowrap;
   }
-  .plotbody,
-  .zones {
+  .plotbody {
     display: grid;
     grid-template-columns: 39% minmax(0, 1fr);
     gap: 3%;
@@ -62,14 +58,12 @@
   .plotbody {
     margin: 12px 0;
   }
-  .paperplot,
-  .map {
+  .paperplot {
     position: relative;
     align-self: center;
     container-type: inline-size;
   }
-  img,
-  .org-figure svg {
+  img {
     width: 100%;
     height: auto;
     display: block;
@@ -81,7 +75,6 @@
       transparent
     );
   }
-  ol,
   ul {
     display: grid;
     grid-template-rows: repeat(3, 1fr);
@@ -101,8 +94,6 @@
   li + li {
     border-top: 1px solid var(--hair);
   }
-  .notes .flag { white-space: nowrap; }
-  .notes { grid-template-rows: repeat(3, auto); }
   .diagram-term {
     font-weight: 550;
     line-height: 1.22;
@@ -116,8 +107,7 @@
   }
   .change strong,
   .artifact code,
-  .resultline code,
-  .localzone .zonename .diagram-term {
+  .resultline code {
     color: var(--blue);
   }
   code {
@@ -141,7 +131,6 @@
     color: var(--navy);
   }
   .failure,
-  .maplabel.bad b,
   .e-fail strong {
     color: var(--red);
   }
@@ -164,110 +153,12 @@
     width: 17px;
     border-inline-width: 1.4px;
   }
-  .micro,
   .nodeid {
     display: none;
   }
-  .copy-source {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
-    align-items: center;
-    column-gap: 8px;
-  }
-  .copy-row {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    color: var(--mid);
-  }
-  .copy-row:is(:hover, :focus-visible) {
-    background: var(--tint);
-    color: var(--blue);
-  }
-  .copy-row svg {
-    width: 17px;
-    height: 17px;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    fill: none;
-  }
-  .copy-row[data-copied] {
-    color: var(--glade-success);
-  }
-  .copy-feedback {
-    grid-column: 1 / -1;
-    font: 500 13px/1.4 var(--sans);
-    color: var(--mid);
-  }
-  .copy-row[data-copied] + .copy-feedback {
-    color: var(--glade-success);
-  }
-
-  .zones {
-    grid-template-columns: 55% 45%;
-    gap: 0;
-  }
-  .zonename .diagram-term {
-    font-size: 21px;
-  }
-  .localzone,
-  .orgzone {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: 18px;
-    padding: 25px 4cqw 25px 0;
-  }
-  .orgzone {
-    position: relative;
-    padding: 25px 0 25px 5cqw;
-  }
-  .orgzone::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 8px;
-    background: repeating-linear-gradient(-48deg, transparent 0 5px, var(--hatch) 5px 6px);
-  }
-  .org-figure {
-    width: 67%;
-    margin: auto;
-  }
-  .caption .diagram-term {
-    margin-bottom: 7px;
-  }
-  .editline,
-  .localrun,
-  .maplabel,
   .e-edit {
     position: absolute;
     font: 500 clamp(12px, 3.4cqw, 16px) / 1.35 var(--mono);
-  }
-  .editline {
-    top: 1%;
-    left: 1.8%;
-    transform: translateY(-50%);
-  }
-  .localrun {
-    bottom: 0;
-    color: var(--blue);
-  }
-  .maplabel {
-    top: 41.4%;
-    left: 75%;
-    transform: translateY(-50%);
-    color: var(--mid);
-  }
-  .maplabel b {
-    display: block;
-    font-size: clamp(16px, 5cqw, 25px);
-    color: var(--navy);
-    letter-spacing: -0.05em;
-  }
-  .maplabel.got {
-    top: 75%;
   }
   .proof .plotbody {
     grid-template-columns: 50% minmax(0, 1fr);
@@ -285,7 +176,6 @@
     left: 2.4%;
   }
   .e-edit .change,
-  .editline .change,
   .resultline code {
     font-size: inherit;
   }
@@ -310,15 +200,9 @@
     .plothead .unit {
       display: none;
     }
-    .zonename {
-      align-items: start;
-      flex-direction: column;
-      gap: 4px;
-    }
     .diagram-term {
       font-size: 17px;
     }
-    .notes code,
     .change {
       font-size: 12px;
     }
@@ -342,21 +226,10 @@
       gap: 6px;
     }
     .plotbody,
-    ol,
-    ul,
-    .zones,
-    .localzone {
+    ul {
       display: block;
       margin: 0;
     }
-    .annotated .paperplot {
-      max-width: 410px;
-      margin: 10px auto;
-    }
-    .annotated img {
-      width: 59%;
-    }
-    .micro,
     .nodeid {
       display: block;
       position: absolute;
@@ -365,21 +238,6 @@
       left: 63%;
       color: var(--mid);
     }
-    .micro b {
-      display: block;
-      font: 500 clamp(11px, 3.6cqw, 15px) / 1.55 var(--mono);
-      color: var(--navy);
-    }
-    .m1 {
-      top: 15%;
-    }
-    .m2 {
-      top: 48%;
-    }
-    .m3 {
-      top: 87%;
-    }
-    .m3 b:first-child,
     .nodeid.a {
       color: var(--red);
     }
@@ -387,49 +245,6 @@
       padding: 12px 0;
       gap: 5px;
       border-top: 1px solid var(--hair);
-    }
-    .notes code,
-    .notes .change {
-      font-size: 13px;
-    }
-    .notes p,
-    .caption p {
-      font-size: 14px;
-    }
-    .localzone {
-      padding: 17px 0;
-    }
-    .map {
-      max-width: 405px;
-      margin: 20px auto 12px;
-    }
-    .zonename {
-      flex-direction: row;
-      align-items: center;
-    }
-    .zonename .diagram-term {
-      font-size: 19px;
-    }
-    .orgzone {
-      grid-template-columns: 1fr 26%;
-      grid-template-rows: auto auto;
-      gap: 8px 4%;
-      padding: 20px 0;
-    }
-    .orgzone::before {
-      width: 100%;
-      height: 6px;
-    }
-    .orgzone .zonename {
-      grid-column: 1/-1;
-    }
-    .org-figure {
-      grid-column: 2;
-      grid-row: 2;
-      width: 100%;
-    }
-    .orgzone .caption {
-      grid-column: 1;
     }
     .proof-run {
       margin: 12px 0 16px;
@@ -472,22 +287,8 @@
       gap: 6px;
       font-size: 12px;
     }
-    .detail {
-      gap: 6px;
-    }
-    .notes .change {
-      font-size: 12px;
-    }
-    .notes code {
-      font-size: 12px;
-    }
     .e-edit {
       top: 4%;
     }
-  }
-}
-@media print {
-  .local-trace .copy-row {
-    display: none;
   }
 }

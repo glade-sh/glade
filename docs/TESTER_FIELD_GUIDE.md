@@ -35,7 +35,7 @@ glade test --project . --class RefinementServiceTest --method createsAndLabelsFi
 
 Expected: doctor ends with `Ready.` and the test run ends with
 `1 selected, 1 passed, 0 failed`. See the
-[Quickstart sample](https://glade.sh/guide/quickstart#sample-project).
+[sample project](https://glade.sh/get-started#no-project-handy).
 
 Then open the Salesforce DX project you are authorized to evaluate:
 
@@ -171,7 +171,7 @@ when it cannot speak the old protocol; that does not prove the old process exite
 
 ## CI pattern
 
-Start with the canonical [advisory pilot](https://glade.sh/guide/ci-artifacts#advisory-pilot).
+Start with the canonical [advisory pilot](https://glade.sh/guide/workflows/ci#advisory-pilot).
 It pins the release, preserves assessment failures and artifacts, and uses a
 full git fetch for affected-test selection. Its test step writes JSON and JUnit
 from one `glade test --changed-since origin/main --json --junit ...` command.
@@ -232,10 +232,10 @@ Useful pilot feedback includes:
 ## Next docs
 
 - Install: [INSTALL.md](INSTALL.md)
-- Quickstart: <https://glade.sh/guide/quickstart>
+- Get started: <https://glade.sh/get-started>
 - Local testing: [LOCAL_TESTING.md](LOCAL_TESTING.md)
 - VS Code: [EDITOR.md](EDITOR.md)
 - CI artifacts: [CI_ARTIFACTS.md](CI_ARTIFACTS.md)
 - Enterprise reports: [ENTERPRISE_WORKFLOWS.md](ENTERPRISE_WORKFLOWS.md)
 - Plugins: [PLUGINS.md](PLUGINS.md)
-- Support map: <https://glade.sh/guide/support-map>
+- Support map: <https://glade.sh/what-works>

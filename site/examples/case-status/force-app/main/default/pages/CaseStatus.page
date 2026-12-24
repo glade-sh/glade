@@ -1,0 +1,10 @@
+<apex:page controller="CaseStatusController">
+  <apex:form>
+    <apex:pageBlock title="Case status">
+      <apex:commandButton value="Create case" action="{!create}"/>
+      <apex:outputPanel rendered="{!savedStatus != null}">
+        <p>Saved with status {!savedStatus}.</p>
+      </apex:outputPanel>
+    </apex:pageBlock>
+  </apex:form>
+</apex:page>

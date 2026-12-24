@@ -42,7 +42,7 @@
   --glade-string: #286339;
   --glade-number: #89581a;
 }
-html.dark, .glade-home {
+html.dark {
   color-scheme: dark;
   --glade-canvas: #0a1120;
   --glade-rail: #0d1628;
@@ -76,7 +76,8 @@ html.dark, .glade-home {
   --vp-nav-height: 68px;
   --vp-sidebar-width: 248px;
   --vp-layout-max-width: 1440px;
-  --glade-reading-width: 72ch;
+  /* 72 characters of Inter, in em: a ch width changes when the font arrives and moves the page. */
+  --glade-reading-width: 45em;
   --vp-font-family-base: 'Inter Variable', Inter, 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --vp-font-family-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
   --glade-font-sans: var(--vp-font-family-base);

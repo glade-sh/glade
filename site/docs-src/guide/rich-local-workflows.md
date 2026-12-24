@@ -1,105 +1,113 @@
 ---
+description: Build change, dependency and cleanup reports from your project, and package them for review.
 pageType: reference
 canonicalTask: /guide/rich-local-workflows
 ---
 
-# Reports and package artifacts
+# Project reports
 
-These commands keep local work visible while it runs and easy to repeat after it
-finishes.
+Map a large project before you change it, and keep evidence of a change. The reports use local information, do not claim Salesforce behavior, and **none of them runs your tests**. Run `glade test` for that. Run these from your project; create `reports/` first, and replace `origin/main` with your base ref, which must exist locally.
 
-The git examples assume `origin/main` is your intended base ref and is available
-locally. Substitute the correct existing ref for your repository before running
-changed-test or refactor commands.
+## Assessment
 
-## Find your task
-
-| Task | Where it lives |
-| --- | --- |
-| Progress output for scripts and editors | [Progress](#progress), and [CLI output modes](/guide/cli-output) |
-| Terminal UI boards | [Terminal UI](#terminal-ui), and the [`glade tui` reference](/reference/cli#glade-tui) |
-| Seed or import local data | [Work with local data](/guide/workflows/local-data); this page has the [seed wizard](#db-seed-wizard) and [import from Salesforce](#db-import-from-salesforce) |
-| Playground | [Use the local Playground](/guide/playground); this page has the [wizard](#playground-wizard) |
-| Package build, capture and diff | [Package artifacts](#package-artifacts), and the [`glade package` reference](/reference/cli#glade-package) |
-| Assessment, cruft and refactor-proof reports | [Enterprise workflows](/guide/enterprise-workflows), and a [short summary](#enterprise-workflows) below |
-
-## Progress
-
-Longer local commands write progress to stderr. Machine-readable command output
-stays on stdout.
+Generate a codebase assessment:
 
 ```bash
-glade parse force-app --progress
-glade package build --project . --namespace pkg --output .glade/pkg.json --progress
-glade db seed --db .glade/refinement-local.sqlite --project . --progress data/file-rows.json
+mkdir -p reports
+glade report assess --project . --format html --out reports/glade-assessment.html --include-metadata --include-tests
 ```
 
-Use `--progress-json` when an editor or wrapper wants NDJSON progress events.
-Use `--no-progress` for silent scripts. Commands that already had `--quiet`
-keep it as an alias.
+The report includes inventory, top risk signals, trigger map, SOQL and DML
+counts, async and callout indicators, fflib-style inventory, test health,
+findings, and known limitations.
 
-## Terminal UI
+## Cruft and dead code
 
-Use `glade tui` when you want one terminal surface for common local work. It
-opens boards for project checks, local tests, persistent data, and plugins.
+Scan for conservative delete, deprecate, review, and do-not-delete candidates:
 
 ```bash
-glade tui --project .
-glade tui --project . --view tests
-glade tui --project . --db .glade/refinement-local.sqlite --view data
-glade tui --project . --db .glade/refinement-local.sqlite --view data --target-org devhub --object Account
+mkdir -p reports
+glade report cruft --project . --format html --out reports/glade-cruft.html
 ```
 
-The test and data commands can open the same boards:
+Global and public symbols are protected by default. A global package API is
+not a safe-delete candidate. Dynamic Apex, string dispatch, custom metadata
+routing, Aura, LWC, and invocable exposure lower confidence.
+
+## Refactor proof
+
+Collect proof for a branch change:
 
 ```bash
-glade test --ui --project .
-glade db --ui --db .glade/refinement-local.sqlite --project .
+mkdir -p reports
+glade report refactor-proof --project . --since origin/main --format html --out reports/glade-refactor-proof.html
 ```
 
-## DB seed wizard
+The proof report records git diff, parse and semantic status, graph impact,
+affected-test selection, optional trace summary, and public or global API
+warnings.
 
-Use the wizard when you know the fixture and database path, but want the full
-repeatable command before mutating local data.
+Use `--fail-on-api-break` when CI should fail on public or global API
+changes:
 
 ```bash
-glade db seed --wizard --db .glade/refinement-local.sqlite --project . data/file-rows.json
+glade report refactor-proof --project . --since origin/main --fail-on-api-break --format json
 ```
 
-It prints a seed command with progress enabled and an inspect command for the
-same database.
+## What the sample shows {#sample}
 
-## DB import from Salesforce
+On the three classes of the [sample](/get-started#no-project-handy), `glade report assess --format json` has `status` `pass`, 3 Apex classes, 0 triggers and 1 test, and ranks `CaseService` low risk (score 25) and `CaseStatusController` low (score 20). The ranking comes from the call graph and the source text; it is not a measured cost, and its SOQL, DML, async and callout counts are source scans that miss dynamic dispatch. "Tests per class" is a count, not coverage. Read each report's limitations before you act on a score.
 
-Use `glade db import sf` when you want a small, repeatable slice of data from an
-org already connected through the Salesforce CLI. The command queries `sf`,
-converts rows into a Glade fixture, applies it to the SQLite database, and then
-prints the normal inspect output.
+`glade report cruft` reports `warn`: the test class is an unreferenced test-only symbol (nothing calls a test class, so this is a prompt to look, not a delete list) and `CaseStatusController` needs review because metadata refers to it. After an edit to `CaseService.cls`, `glade report refactor-proof --since HEAD` also reports `warn`: parse, semantic, diff, graph and API checks pass, but `affected_tests` is `not_run`, and `runtime_trace` is `not_run` until you pass `--trace`. The `warn` means no test ran.
+
+## Graph, references, and traces
+
+Build the project graph directly:
 
 ```bash
-glade db import sf --target-org devhub --db .glade/refinement-local.sqlite --project . --object Account --fields Id,Name --limit 25 --json
-glade db import sf --target-org devhub --list-objects --category custom --json
+glade inspect graph --project . --json
+glade inspect definition --project . --symbol CaseService.createCase
+glade inspect references --project . --symbol CaseService.createCase --json
+glade refactor rename --project . --symbol CaseService --to TicketService --dry-run --json
 ```
 
-Always confirm the intended org before import. Omitting `--target-org` uses
-the Salesforce CLI default target org; use an explicit authorized alias for
-repeatable workflows. Generated
-object imports default to 25 rows. Use `--query` instead of `--object` when you
-need a hand-written SOQL cut.
+Definition, reference, and rename commands use the same code-intelligence graph
+as the language server. On the sample, the rename dry run reports three edits
+(the class, the test and the controller) and writes nothing.
 
-## Playground wizard
-
-Use the playground wizard when you want a ready serve command without starting
-the server yet.
+Write a local test trace, then summarize it in a proof report. With the trace,
+`runtime_trace` becomes `pass` and the `runtime_trace` finding goes away.
+`affected_tests` stays `not_run`, so `status` stays `warn`:
 
 ```bash
-glade playground --wizard --project . --examples
+mkdir -p reports
+glade test --project . --class CaseServiceTest --trace reports/glade-trace.json --json
+glade report refactor-proof --project . --since origin/main --trace reports/glade-trace.json --format html --out reports/glade-refactor-proof.html
 ```
 
-When the private playground opens, sign in with the
-[owner credentials](/guide/local-api-server#owner-credentials) printed by that listener.
+## Known limits {#enterprise-workflows}
 
-## Package artifacts
+- Static graph references are conservative and may over-select.
+- Dynamic Apex and metadata-driven dispatch reduce confidence.
+- Global and public managed-package APIs are never safe-delete candidates.
+- Service config validation exists before full runtime fixture injection.
+- Compatibility and support-map generation remain plugin-owned.
+
+## Saved test runs {#saved-runs}
+
+`glade dev test` saves a run under `.glade/runs`, with `run.json`, `results.json`, `summary.md`, `junit.xml` and `events.ndjson`. `glade dev watch` saves there too, when you stop it.
+
+```bash
+glade dev test
+glade report show latest --json
+glade report github latest
+glade report export latest --format html --output glade-report.html
+glade report export latest --output glade-report.zip
+```
+
+`github` prints annotations for the latest failing tests. A default export is a zip. In CI, upload `.glade/runs` with `reports/` using `if: always()`.
+
+## Package artifacts {#package-artifacts}
 
 ```bash
 glade package build --project . --namespace pkg --version 1.2.3 --output .glade/pkg-1.2.3.json --progress
@@ -138,25 +146,40 @@ project:
 The artifact remains the contract. `packageShims` supplies local source bodies
 under the package namespace.
 
-## Enterprise workflows
+## Progress
 
-Map and prove larger Apex changes with local evidence:
+Longer local commands write progress to stderr. Machine-readable command output
+stays on stdout.
 
 ```bash
-glade inspect graph --project . --json
-glade inspect definition --project . --symbol Account.Name
-glade inspect references --project . --symbol FileRow.label --json
-glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json
-mkdir -p reports
-glade report assess --project . --format html --out reports/glade-assessment.html
-glade report cruft --project . --format html --out reports/glade-cruft.html
-glade report refactor-proof --project . --since origin/main --format html --out reports/glade-refactor-proof.html
+glade parse force-app --progress
+glade package build --project . --namespace pkg --output .glade/pkg.json --progress
+glade db seed --db .glade/refinement-local.sqlite --project . --progress data/file-rows.json
 ```
 
-Definition, reference, and rename commands use the same code-intelligence graph
-as editor-facing LSP features. The reports show severity, confidence, evidence,
-recommendations, and known limitations. Public and global package APIs are
-review or deprecate candidates, not safe-delete candidates.
+Use `--progress-json` when an editor or wrapper wants NDJSON progress events.
+Use `--no-progress` for silent scripts. Commands that already had `--quiet`
+keep it as an alias.
 
-See [Enterprise workflows](/guide/enterprise-workflows) for the report contract,
-known limits, and CI proof commands.
+## Terminal UI
+
+Use `glade tui` when you want one terminal surface for common local work. It
+opens boards for project checks, local tests, persistent data, and plugins.
+
+```bash
+glade tui --project .
+glade tui --project . --view tests
+glade tui --project . --db .glade/refinement-local.sqlite --view data
+glade tui --project . --db .glade/refinement-local.sqlite --view data --target-org devhub --object Account
+```
+
+The test and data commands can open the same boards:
+
+```bash
+glade test --ui --project .
+glade db --ui --db .glade/refinement-local.sqlite --project .
+```
+
+## Data tools {#data}
+
+Seeding, the seed wizard and Salesforce imports are in [Work with local data](/guide/workflows/local-data). For the Playground wizard see [the Playground](/guide/playground#playground).

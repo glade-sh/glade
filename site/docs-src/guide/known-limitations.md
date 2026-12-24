@@ -1,14 +1,12 @@
 ---
+description: What differs from Salesforce in Apex, automation, local data, permissions, LWC and Visualforce, and which API versions count.
 pageType: compatibility
 canonicalTask: /guide/known-limitations
 ---
 
-# Known limitations
+# Known limits
 
-Use this list to identify unsupported local workflows and decide which checks
-to run in Salesforce.
-The [support map](/guide/support-map) describes what runs locally and links to
-the checks for each release.
+What to check in Salesforce. [What works](/what-works) has the short list of what runs.
 
 ## Highest-impact limits
 
@@ -65,10 +63,6 @@ The sections below list the rest.
 
 ## API versions and hosted services
 
-- The supported window is Salesforce API 50.0-68.0 for Apex, LWC and Visualforce.
-  LWC bundles below 58.0 are compiled with 58.0 semantics. The native Apex SOAP and Tooling Execute Anonymous GET routes admit API 38.0-68.0, and Tooling POST admits 65.0-68.0. Legacy SOAP has its own routing rules.
-  See the [Quickstart version table](/guide/quickstart#api-versions-are-separate-contracts)
-  for the HTTP endpoint versions and the LWC compiler's separate version rules.
 - Salesforce handles live OAuth, deployment and retrieval, hosted Tooling
   objects, approval routing, Experience Cloud configuration, and email,
   notification, and event delivery. Local event tests exercise the journal
@@ -81,15 +75,38 @@ The sections below list the rest.
   runs project slash commands, shortcuts, and App Home. Hosted Slack setup and
   delivery require Salesforce and Slack.
 
+### API versions are separate contracts {#api-versions-are-separate-contracts}
+
+| Version axis | Current local contract |
+| --- | --- |
+| Apex source | 50.0-68.0 |
+| Apex source below 50.0 | Unsupported. It runs as 50.0, with a notice |
+| HTTP Execute Anonymous admission | Tooling GET 38.0–68.0, Tooling POST 65.0–68.0, native Apex SOAP 38.0–68.0 (legacy SOAP has its own rules) |
+| CLI `glade exec` | Preserves the project source version without applying the HTTP gate |
+| LWC bundles | 50.0-68.0. Bundles at 50.0-57.0 compile with 58.0 rules; 49.0 is accepted, not supported. See [LWC versions](/reference/lwc-support#api-versions) |
+| Visualforce | 50.0-68.0 |
+| Local HTTP endpoints | 60.0, 65.0, 66.0, 67.0, 68.0; default 65.0 |
+
+A supported version does not mean a full copy of Salesforce.
+
+A clean check or test on an older project does not make HTTP Execute Anonymous
+eligible at that version. An HTTP endpoint version does not change source
+semantics. Do not change project metadata merely to obtain a green result.
+Keep Salesforce validation before you release.
+
+## Unsupported diagnostics
+
+`UnsupportedFeature` names a call Glade does not run, for example
+`UnsupportedFeature: unsupported call "Search.unavailable local search/SOSL surface"`.
+`GLADERUNTIME001` marks a body that the Apex parser accepts but the local VM
+cannot lower. `glade check` can compile it. A local test run reports
+`UnsupportedFeature`.
+
 ## Apex and test data
 
-- Glade estimates Apex CPU time from work performed. Use Salesforce to check
-  exact governor accounting. A bare anonymous `@future` call runs inline.
+- A bare anonymous `@future` call runs inline.
 - Asynchronous SOAP mocks cover string responses. Other response schemas and
   hosted SOAP transport are outside that path.
-- Local tests isolate the standard price book for the documented cases. Check
-  other pre-existing price books and org records used through `SeeAllData=true`
-  in Salesforce.
 - Managed-package nested class lookup, reference-only object metadata, and
   commerce contract-resolution types have version- and context-specific coverage.
 - Some hash codes, locale rules, and JSON edge cases follow specific captured
@@ -98,11 +115,7 @@ The sections below list the rest.
 
 ## Permissions and sharing
 
-- Without profile metadata, local custom-object and field permissions can be
-  more permissive than a Salesforce Standard User's. Use explicit
-  [test-user permissions](/reference/config#org-features-and-test-permissions) and validate
-  default-deny behavior in Salesforce. Some field-stripping and query errors
-  also differ.
+- Some field-stripping and query errors differ from Salesforce. See [running user](/guide/modules#running-user).
 - `glade exec` treats deployed permission sets that grant a field as assigned
   to the running administrator. Use `glade test` with `test.permissionSets`
   when a local test needs to control assignment.
@@ -112,21 +125,17 @@ The sections below list the rest.
 
 ## Automation and queries
 
-- Assignment rules cover selected Lead and Case metadata. Local Flow omits
-  screen and wait nodes in the Apex runtime, after-delete flows, and hosted
-  scheduling. Check before-delete and action paths with currency variables
-  in Salesforce. Formula precedence and action outputs also have limited
-  coverage. Anonymous Flow errors can omit Salesforce's per-run error ID.
+- Assignment rules cover selected Lead and Case metadata. Check before-delete Flows
+  and action paths with currency variables in Salesforce. Formula precedence and
+  action outputs have limited coverage. Anonymous Flow errors can omit Salesforce's per-run error ID.
 - Duplicate rules cover selected same-object fuzzy methods and a limited
   cross-object mapping. Person Account rules, several mapped fields,
   fuzzy items under OR, and some standard fuzzy rules remain outside local
   coverage. See the [duplicate matching guide](https://github.com/glade-sh/glade/blob/main/docs/DUPLICATE_FUZZY_MATCHING.md)
   for the exact limits.
-- Glade follows captured null ordering on specific standard lookup fields.
-  An unlisted standard lookup can still honor `NULLS FIRST` or `NULLS LAST`
-  where Salesforce ignores it. Use `ORDER BY` when results need a stable
-  order. Only specific Account and Contacts query shapes reproduce Salesforce
-  index order without it.
+- An unlisted standard lookup can still honor `NULLS FIRST` or `NULLS LAST`
+  where Salesforce ignores it. Only specific Account and Contacts query shapes
+  reproduce Salesforce index order without `ORDER BY`.
 - Plain text writes trim spaces and tabs for the covered fields. Check other
   control characters in Salesforce if your application relies on them. Project
   Address fields can read null when their component fields are unlinked.

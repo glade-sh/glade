@@ -1,55 +1,30 @@
 ---
 pageType: hub
 canonicalTask: /guide/
-title: Glade documentation
-description: Install Glade, run a small local Apex test, or choose a workflow for your Salesforce DX project. Find support boundaries and recovery steps.
+title: Glade guides
+titleTemplate: false
+description: Run tests and anonymous Apex, preview LWC and Visualforce, debug in VS Code and add Glade to CI.
 ---
 
-# Glade documentation
+# Guides
 
-Test Apex locally, check what Glade supports, and keep Salesforce validation separate.
+New to Glade? [Get started](/get-started) runs one of your own tests in three steps.
 
-## Run your first test
+## Test {#test}
 
-Install Glade, then run one named Apex test. Both routes run without a
-Salesforce login.
+- [Run tests](/guide/workflows/apex-tests): all of them, one, or just what you changed.
+- [Debug in VS Code](/guide/editor): breakpoints, test buttons and debug-log profiles.
+- [Run tests in CI](/guide/workflows/ci): one workflow file, no org credentials.
 
-<div class="docs-route-grid">
-  <a class="docs-route-card" href="/guide/quickstart#sample-project">
-    <strong>Run the sample locally</strong>
-    <span>Run the Case test from the demo. Change one assertion, debug it, and take it to CI.</span>
-  </a>
-  <a class="docs-route-card" href="/guide/quickstart#existing-project">
-    <strong>Use my project</strong>
-    <span>Initialize your Salesforce DX project and run one of its tests.</span>
-  </a>
-</div>
+## Build {#build}
 
-## Choose your interface
+- [Try anonymous Apex](/guide/playground): from a terminal, VS Code or a browser.
+- [Preview LWC](/guide/workflows/lwc-preview): use a component in your browser.
+- [Preview Visualforce](/guide/workflows/visualforce-preview): open a page with its controller running.
+- [Work with local data](/guide/workflows/local-data): seed, query and reset records.
 
-- [Terminal installation](/guide/installation) verifies the local binary.
-- [VS Code setup](/guide/editor) installs the bundled extension and connects local tests and debugging.
-- [Local Playground](/guide/playground) runs Apex in a browser served by your own machine.
-- [Support Map](/guide/support-map) looks up local behavior and Salesforce limits.
+## With your team {#team}
 
-## Choose a workflow
-
-Run tests, debug Apex, work with local data, preview UI, or add a reliable local gate to CI.
-
-[Browse workflows](/guide/workflows)
-
-## Look up exact behavior
-
-Use the command, configuration, error, compatibility, and local API references when you already know what you need to do.
-
-[Open the reference](/reference/cli)
-
-## Recover or contribute
-
-Use [Help](/help/) for project, test, editor, data, and CI symptoms.
-[Security and trust](/guide/security-trust) owns private reporting and release
-verification. [Contributors](/maintainer/) covers changes to Glade itself.
-
-::: tip Salesforce boundary
-Glade runs supported paths locally. Use Salesforce for hosted services, deployment, and final production validation.
-:::
+- [Use with AI agents](/guide/ai-assisted-apex): a test loop to paste into your agent's instructions.
+- [Try it with your team](/guide/tester-field-guide): compare with your org before you rely on it.
+- [Plugins](/guide/plugins): optional add-ons.

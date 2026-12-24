@@ -1,4 +1,5 @@
 ---
+description: Every glade command and flag, with examples.
 pageType: reference
 canonicalTask: /reference/cli
 ---
@@ -12,7 +13,7 @@ onMounted(setupCommandFilter)
 onMounted(setupCommandLookup)
 </script>
 
-# CLI reference
+# Commands
 
 <div class="docs-intro">
   <p class="docs-intro-eyebrow">Reference</p>
@@ -49,7 +50,7 @@ reject `--json` with a JSON usage error. Use `--progress-json` for live
 progress on stderr. For `check --json --output <path>` and JSON enterprise
 reports with `--out <path>`, Glade writes the report to the file and to stdout.
 
-See [CLI output modes](/guide/cli-output), [Automation and JSON](/guide/automation), and [Exit codes](/guide/exit-codes).
+See [Output and exit codes](/reference/output).
 
 **Download release: {{ releaseManifest.version }}.** This reference describes the checked source. A release label is not a verification result; use `glade help <command>` for the installed binary.
 
@@ -113,7 +114,7 @@ Run `glade --help` for global flags and `glade help <command>` for command-speci
 | Flag | Commands | Default | Effect |
 | --- | --- | --- | --- |
 | `--project <root>` | most project commands | current directory | Project root. |
-| `--json` | `check`, `test`, `doctor` | off | Write the command’s JSON result to stdout. See [JSON envelope](/reference/json-schema). |
+| `--json` | `check`, `test`, `doctor` | off | Write the command’s JSON result to stdout. See [JSON envelope](/reference/output#envelope). |
 | `--format <mode>` | `check` | text | `text`, `json`, `sarif`, or `github`. |
 | `--output <path>` | `check` | stdout | Write the selected format to a file. |
 | `--no-cache` | `check`, `test` | caches on | Bypass semantic and startup caches for one run. |
@@ -168,7 +169,7 @@ services, or parity were validated.
 
 Doctor also suggests `glade.yml` entries for undeclared org features and project
 permission-set assignments detected in source. JSON exposes this optional advice
-as [`orgSetup`](/reference/json-schema#doctor-json). Suggestions do not change
+as [`orgSetup`](/reference/output#doctor-json). Suggestions do not change
 runtime setup or the command's exit code; review and apply them explicitly.
 See [setup suggestions](/reference/config#setup-suggestions).
 
@@ -476,7 +477,7 @@ only this standard socket, even when the server uses a custom socket.
 
 Discover and run local Apex tests. The
 `RefinementServiceTest.createsAndLabelsFileRow` examples match the bundled
-[Refinement Service example](/guide/examples#refinement-service); substitute a class and
+[Refinement Service example](/guide/playground#refinement-service); substitute a class and
 method that exist in your project. Read
 JSON counts: an empty selection can exit `0`, and an unsupported test outcome
 exits `1` as a test error.
@@ -546,7 +547,7 @@ Eligible modes cache warmed harness state on disk at
 One-shot parallel-method runs with more than one effective worker bypass this
 restored-runtime payload. Semantic results are independent and live under
 `.glade/semantic/`. See
-[Test startup cache](/guide/test-startup-cache) for freshness rules.
+[Test startup cache](/guide/modules#test-startup-cache) for freshness rules.
 
 ```bash
 glade test serve --project .
@@ -568,7 +569,7 @@ glade test daemon stop --project .
 
 Use `--changed-since <ref>` with `glade test` to generate JUnit for the
 tests selected by a Git diff. The `glade test changed` shorthand accepts
-`--since` but does not accept `--junit`. See [the CI commands](/guide/ci-artifacts).
+`--since` but does not accept `--junit`. See [the CI commands](/guide/workflows/ci).
 
 The persistent test server requires daemon protocol **5**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:

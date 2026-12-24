@@ -7,7 +7,11 @@ import { sampleArchive } from '../scripts/render-local-trace.mjs'
 test('Quickstart ships the exact Home source and line 7 matches both example reports', async () => {
   const zip = unzipSync(await sampleArchive())
   const classes = 'case-status/force-app/main/default/classes/'
-  assert.equal(Object.keys(zip).length, 6)
+  assert.equal(Object.keys(zip).length, 13)
+  const main = 'case-status/force-app/main/default/'
+  for (const file of ['classes/CaseStatusController.cls', 'lwc/caseStatus/caseStatus.js', 'pages/CaseStatus.page']) {
+    assert.ok(zip[main + file], file)
+  }
   for (const [name, data] of Object.entries(zip)) {
     assert.deepEqual(Buffer.from(data), await readFile(new URL('../examples/' + name, import.meta.url)))
   }

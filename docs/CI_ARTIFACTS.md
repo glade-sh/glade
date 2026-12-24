@@ -1,12 +1,12 @@
 # CI reports and artifacts
 
-This page is the repository companion to [CI reports and artifacts](https://glade.sh/guide/ci-artifacts) on the site.
+This page is the repository companion to [CI reports and artifacts](https://glade.sh/guide/workflows/ci) on the site.
 
 Glade writes machine-readable check results and saved test reports for CI.
 
-Use the canonical [advisory pilot and enforcing gate](https://glade.sh/guide/ci-artifacts)
+Use the canonical [advisory pilot and enforcing gate](https://glade.sh/guide/workflows/ci)
 for complete workflows. The pinned installer is recommended for CI. You can
-also [build from a pinned source checkout](https://glade.sh/guide/build-from-source).
+also [build from a pinned source checkout](https://glade.sh/guide/installation).
 Start advisory: retain failed assessment and test outcomes and artifacts
 without making local compatibility an unexpected merge requirement. Install
 and doctor failures remain setup failures. Move to an enforcing gate only after

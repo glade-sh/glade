@@ -1,6 +1,6 @@
 # Run Apex tests locally
 
-This page is the repository companion to [Run Apex tests locally](https://glade.sh/guide/local-testing) on the site.
+This page is the repository companion to [Run Apex tests locally](https://glade.sh/guide/workflows/apex-tests) on the site.
 
 Glade runs Apex tests from local Salesforce source without a Salesforce org.
 There is no org login, scratch org, source push, or metadata deploy in the
@@ -43,7 +43,7 @@ salesforce-dx-project/
   force-app/main/default/objects/
 ```
 
-The bundled sample from the [Quickstart](https://glade.sh/guide/quickstart#sample-project)
+The bundled sample from the [Get started page](https://glade.sh/get-started#no-project-handy)
 has this shape: run `glade playground --example refinement-service --once --data-root glade-sample`,
 then `cd glade-sample/workspaces/default`. Run from the project root:
 

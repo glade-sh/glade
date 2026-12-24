@@ -8,7 +8,6 @@ const loadedScripts = new Map<string, Promise<void>>()
 declare global {
   interface Window {
     gladeHighlightAllCodeBlocks?: () => void
-    gladeInitHomeDemos?: () => void
   }
 }
 
@@ -64,9 +63,6 @@ function closeMobileNavigationOnEscape(event: KeyboardEvent) {
 
 async function loadRouteAssets() {
   await loadScript(withBase('/js/highlight.js'))
-  if (route.path === withBase('/guide/workbench') || route.path === withBase('/guide/workbench.html')) {
-    await loadScript(withBase('/js/home.js'))
-  }
 }
 
 function loadScript(src: string) {
@@ -74,7 +70,7 @@ function loadScript(src: string) {
   if (existing) return existing
 
   // This component is recreated when the custom home swaps with VitePress's
-  // default layout. Keep route assets process-wide so revisiting Workbench
+  // default layout. Keep route assets process-wide so revisiting a page
   // cannot evaluate their global event handlers again.
   const assetURL = new URL(src, document.baseURI).href
   const prior = Array.from(document.querySelectorAll<HTMLScriptElement>('script[data-glade-route-asset]'))
@@ -156,12 +152,6 @@ function observeTables() {
   tables.forEach(table => observer.observe(table))
 }
 
-// VitePress uses pushState for same-page navigation, so :target alone is not enough.
-function updateInstallReturn() {
-  const links = document.querySelector<HTMLElement>('.quickstart-install-return')
-  if (links) links.dataset.route = location.hash.replace('#install-for-', '')
-}
-
 let enhancementRevision = 0
 async function enhanceDocs() {
   if (typeof document === 'undefined') return
@@ -173,12 +163,10 @@ async function enhanceDocs() {
     if (revision !== enhancementRevision) return
     document.querySelector('.VPNavBarHamburger')?.setAttribute('aria-label', 'Site navigation')
     repairSidebarDisclosureControls()
-    updateInstallReturn()
     observeTables()
     demoteArticleFooter()
     updateSidebarCurrent()
     window.gladeHighlightAllCodeBlocks?.()
-    window.gladeInitHomeDemos?.()
     window.dispatchEvent(new CustomEvent('glade:content-updated'))
   })
 }
@@ -187,13 +175,11 @@ onMounted(() => {
   document.addEventListener('keydown', closeMobileNavigationOnEscape)
   document.addEventListener('click', rememberSearchOpener, true)
   document.addEventListener('keydown', rememberSearchOpener, true)
-  window.addEventListener('hashchange', updateInstallReturn)
   observeSearchDismissal()
   enhanceDocs()
 })
 onUnmounted(() => {
   enhancementRevision++
-  window.removeEventListener('hashchange', updateInstallReturn)
   tableObserver?.disconnect()
   tableObserver = undefined
   document.removeEventListener('keydown', closeMobileNavigationOnEscape)

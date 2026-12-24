@@ -1,42 +1,33 @@
 ---
+description: What Glade reads and runs on your computer, how to report a vulnerability and how to verify a download.
 pageType: guide
 canonicalTask: /guide/security-trust
 ---
 
-# Security & trust
+<script setup>
+import releaseManifest from '../../release-manifest.json'
 
-<div class="docs-intro">
-  <p class="docs-intro-eyebrow">Security</p>
-  <p>Glade is a local binary. The proof trail is checks, checksums, SBOMs, and verified release provenance.</p>
-  <ul>
-    <li>Security scans run in GitHub Actions.</li>
-    <li>Release archives publish checksums, SBOMs, and blocking attestations.</li>
-    <li>Supported local checks do not require a Salesforce org login.</li>
-  </ul>
-</div>
+const stable = releaseManifest.version
+const verifiedVersion = 'v0.3.16'
+const authorityUrl = `https://github.com/glade-sh/glade/releases/download/${stable}/salesforce-release-authority.json`
+const releaseUrl = `https://github.com/glade-sh/glade/releases/tag/${stable}`
+</script>
+
+# Security
+
+Glade is a local program. No Salesforce login is needed to check, test, parse or run Apex locally.
 
 ## At a glance
 
 | Question | Answer |
 | --- | --- |
 | Does project source leave the machine? | Not through the base local commands: `check`, `test`, `parse`, `exec`, SOQL, DML, and the local API paths send no project source to a hosted Glade service. Source can leave through things you add or run: a plugin, `sf` org access, or an AI assistant with its own provider settings. |
-| When is network access used? | When you ask for it. `glade update` prints the install command. It runs its built-in installer, which downloads the release from `downloads.glade.sh`, only when `GLADE_UPDATE_ALLOW_SHELL=1` is set. `glade plugins install` fetches the plugin registry index over HTTPS (`plugins.glade.sh` by default, or the `--registry` URL), or downloads an archive from a URL you give it. `glade db import sf` talks to your org through `sf`. The release verifier below downloads from `downloads.glade.sh` and GitHub. |
+| When is network access used? | When you ask for it. `glade update` prints the install command. It runs its built-in installer, which downloads the release from `downloads.glade.sh`, only when `GLADE_UPDATE_ALLOW_SHELL=1` is set. `glade plugins install` fetches the plugin registry index over HTTPS (`plugins.glade.sh` by default, or the `--registry` URL), or downloads an archive from a URL you give it. Installing the LWC toolchain also uses the network. `glade db import sf` talks to your org through `sf`. The release verifier below downloads from `downloads.glade.sh` and GitHub. |
 | What files are written? | Project state under `.glade/`, including caches under `.glade/test/` and `.glade/semantic/`. Also `glade.yml`, SQLite databases named by `--db`, plugin files, editor integration files, and LWC toolchain data under the OS user data directory. `glade playground` writes its managed workspace and a result cache under its data root (`.glade/playground` by default). `glade update` installs into the directory of the running binary. See [Local storage](#local-storage). |
 | What changes when a plugin is installed? | Glade stores an executable and adds its commands. When you run one, it runs as the current OS user. It receives only `HOME`, `PATH`, temp-directory and Windows system variables, and `GLADE_*` variables. Glade does not sandbox it. In CI, installing a community or unlisted plugin needs `--yes` or a lock file. The registry index is not separately signed. See [Plugins](#plugins). |
 | Which workflows connect to an org? | `glade db import sf` runs the `sf` CLI against the org you pick with `--target-org`. `glade package capture` needs the separately installed `@glade/orgpackage` plugin and a target org. `glade org` commands manage a local org on `127.0.0.1` by default. They do not connect to Salesforce. Check, test, parse, and exec need no org login. |
 
-AI assistants are separate from Glade. Their provider and source-sharing
-settings apply, not this page's.
-
-Security review works best when the facts are close to the installer. Glade
-keeps its security proof in the repository, the release workflow, and the
-release assets.
-
-## Before you start
-
-You can report a vulnerability or inspect release provenance without creating a
-project. Release verification needs a POSIX shell, `curl`, `jq`, `gh`, `awk`,
-`mktemp`, `uname`, and either `shasum` or `sha256sum`.
+AI assistants are separate from Glade; their own provider and sharing settings apply. Local test isolation is not an operating-system sandbox.
 
 <span id="report-a-vulnerability"></span>
 
@@ -63,16 +54,7 @@ for reporting details.
 | npm audit | High-severity production dependency findings in packaged JavaScript. |
 | Dependency Review | Pull requests that add vulnerable dependencies. |
 
-A completed scan upload is not an absence-of-findings result. An SBOM is a
-dependency inventory; an attestation binds provenance, not runtime correctness.
-
-`gosec` reports are uploaded while the existing baseline is triaged. New
-high-severity findings should be fixed or documented before release.
-
-The gosec upload uses `-no-fail`: green means the upload completed, not that no
-findings exist. A repository-posture score or dependency inventory finding is
-not proof of an exploitable runtime vulnerability. Review production scope,
-reachability, and the exact candidate before accepting or dismissing a finding.
+A green upload is not an absence of findings. `gosec` results are uploaded with `-no-fail` while the existing baseline is triaged; new high-severity findings should be fixed or documented before release. A posture score or a dependency inventory is not proof that something is exploitable.
 
 ## Release proof
 
@@ -288,23 +270,40 @@ to its bundle hash.
 The archive also includes notices for the Go distribution, linked Go modules,
 and the vendored Apex parser.
 
-## Laptop behavior
+## What releases were checked with {#release-checks}
 
-Glade runs on the developer machine. Supported local checks read Salesforce DX
-project files, parse Apex, run supported tests, execute supported snippets, and
-write optional local run artifacts.
+Each result applies only to the release named in it. Keep a Salesforce
+validation gate for your project.
 
-No Salesforce org login is required for supported local checks.
+### Current stable release
 
-## Network access
+**Stable download: Glade {{ releaseManifest.version }}.** See the
+<a :href="authorityUrl">release authority</a> for the tagged commit and
+its checks, or read the <a :href="releaseUrl">release notes</a>.
 
-Glade uses the network when installing or updating release archives, installing
-the local LWC toolchain, or installing plugins from a registry or archive URL.
-Org-backed imports and package captures use Salesforce through explicitly
-selected workflows. AI assistants have their own provider and source-sharing
-settings. Local test isolation is not an OS sandbox.
-The local check, test, parse, exec, SOQL, DML, and local API paths do not send
-project source to a hosted Glade service.
+### Historical Salesforce validation {#verified-example}
+
+**{{ verifiedVersion }}** passed 477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle checks.
+The [Salesforce Correctness run](https://github.com/glade-sh/glade-tools/actions/runs/45769809160/attempts/1)
+records those totals in `salesforce-correctness-evidence`.
+These are Salesforce-run release checks for that version.
+
+The full CodeQL scan for v0.3.16 did not finish, so its results were not
+uploaded. Required CI, the Security workflow, and the Salesforce Correctness
+check passed on the release commit.
+
+### Earlier releases
+
+Historical evidence.
+
+| Release | What was checked | Published evidence |
+| --- | --- | --- |
+| v0.3.15 | 477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle checks | [Release authority](https://github.com/glade-sh/glade/releases/download/v0.3.15/salesforce-release-authority.json) and [Salesforce Correctness run](https://github.com/glade-sh/glade-tools/actions/runs/45454112936/attempts/1) |
+| v0.2.15 | 475 of 475 required Salesforce checks (410 compiler, 53 runtime, 12 lifecycle). The release also published checksums, SBOMs, and attestations. | [Salesforce authority](https://downloads.glade.sh/v0.2.15/salesforce-release-authority.json) and [release assets](https://github.com/glade-sh/glade/releases/tag/v0.2.15) |
+| v0.2.14 | Release checks for the tagged Glade and Glade Tools commits. | [Release assets](https://github.com/glade-sh/glade/releases/tag/v0.2.14) |
+| v0.2.13 | Checksums and attestations for the published archives. | [Release assets](https://github.com/glade-sh/glade/releases/tag/v0.2.13) |
+| v0.2.12 | 475 of 475 Salesforce checks passed for the tag. | [Tagged validation](https://github.com/glade-sh/glade/blob/v0.2.12/docs/PRIVATE_CORPUS_ASSURANCE.md#tagged-v0212-product-validation) |
+| v0.2.11 | Published support snapshot for 184 required surfaces. | [Historical report](https://github.com/glade-sh/glade/blob/v0.2.11/docs/PRIVATE_CORPUS_ASSURANCE.md) |
 
 ## Plugins
 
@@ -315,14 +314,11 @@ that executable. The registry index is fetched over HTTPS but is not separately 
 
 ## Local storage
 
-Glade can write project state under `.glade/`, including private local caches
-under `.glade/test/` and `.glade/semantic/`, plus `glade.yml`, SQLite databases
-named by `--db`, plugin files, editor integration files, and LWC toolchain data
-under the OS user data directory.
+Glade writes project state under `.glade/`, including private caches under `.glade/test/` and `.glade/semantic/`, plus `glade.yml`, the SQLite databases you name with `--db`, plugin files, editor integration files, and LWC toolchain data under your user data directory.
 
 ## Review links
 
 - [Security policy](https://github.com/glade-sh/glade/blob/main/SECURITY.md)
 - [Security & trust repo note](https://github.com/glade-sh/glade/blob/main/docs/SECURITY_TRUST.md)
-- [Installation](/guide/installation)
+- [Install options](/guide/installation)
 - [Release runbook](/maintainer/release)

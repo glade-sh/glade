@@ -73,7 +73,7 @@ function wrapICO(png, size) {
 // Keep the full theme available on first paint, including without JavaScript.
 async function renderPageStyles() {
   const groups = {
-    'home-page': ['home/home.css', 'home/relief.css'],
+    'home-page': ['home/home.css'],
     documentation: ['custom.css', 'styles/docs.css'],
     'trace-guides': ['styles/guides.css']
   }

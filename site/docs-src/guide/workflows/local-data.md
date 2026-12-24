@@ -1,155 +1,89 @@
 ---
+description: Create a local org database, load records and use it in tests and previews.
 pageType: guide
 canonicalTask: /guide/workflows/local-data
 ---
 
 # Work with local data
 
-Use a local org when tests, previews, or scripts need records without a
-scratch org. Keep Salesforce as the validation gate for live org services.
+Tests, previews and scripts can use records on your computer, with no scratch org. The data is a SQLite file in your project. Records here never reach Salesforce, and Salesforce records arrive only when you [import them](#import-from-salesforce). It does not show how live auth, sharing, external services or production data behave.
 
-This recipe seeds one record into one database. It then reads that record from
-the command line, from the local REST API, and from the browser record manager.
+## Seed and query {#seed}
 
-## Before you start
-
-Run from the root of the sample project from the
-[Examples guide](/guide/examples#refinement-service), `glade-sample/workspaces/default`.
-Any Salesforce DX project works the same way.
-
-Three things take part. Keep them apart:
-
-| Concept | What it is | In this recipe |
-| --- | --- | --- |
-| Project files | Source, `glade.yml`, and fixtures you commit | `data/file-rows.json` |
-| Named local org | A saved alias with a database path and port | `refinement-local` |
-| Database file | The SQLite file that holds the records | `.glade/orgs/refinement-local.sqlite` |
-
-`glade org create` picks the database path. Every command below passes that
-same path with `--db`, so nothing reads or writes another database.
-
-## 1. Write the fixture
-
-Create `data/file-rows.json` with one Account:
+The examples use the [sample](/get-started#no-project-handy). Save this as `data/cases.json`:
 
 ```json
 {
   "version": "glade.storage.v1",
   "objects": [
     {
-      "name": "Account",
+      "name": "Case",
       "records": [
-        {
-          "id": "001000000000001",
-          "fields": {
-            "Name": { "kind": "string", "string": "Refine 01" },
-            "AccountNumber": { "kind": "string", "string": "F-100" }
-          }
-        }
+        { "id": "500000000000001", "fields": { "Status": { "kind": "string", "string": "New" } } }
       ]
     }
   ]
 }
 ```
 
-To build a fixture from existing data, run `glade db export --db <path>`.
-
-## 2. Create the local org
-
 ```bash
-glade org create refinement-local --project .
+glade db seed data/cases.json
+glade db query --json "SELECT Id, Status FROM Case"
 ```
 
-Expected: the command prints `created org refinement-local`, the config
-`.glade/orgs/refinement-local/org.json`, the database
-`.glade/orgs/refinement-local.sqlite`, and the address
-`http://127.0.0.1:17911`.
-
-## 3. Seed and query
-
-```bash
-glade db seed --project . --db .glade/orgs/refinement-local.sqlite data/file-rows.json
-glade db query --project . --db .glade/orgs/refinement-local.sqlite --json "SELECT Id, Name, AccountNumber FROM Account"
-```
-
-Expected: the seed prints the database counts. The query returns one record:
+`db seed` prints the object counts, including `Case: 1`. The query returns:
 
 ```json
 "records": [
-  { "AccountNumber": "F-100", "Id": "001000000000001", "Name": "Refine 01" }
+  {
+    "Id": "500000000000001",
+    "Status": "New"
+  }
 ]
 ```
 
-## 4. Query through the local org
+## Change, reset and export {#environments}
 
-Start the org. It keeps running in this terminal:
+Without flags, commands use the `dev` environment, `.glade/envs/dev.sqlite`. `--env <name>` uses a separate database, created on first use.
 
-```bash
-glade org start refinement-local --project .
-```
+| To | Run |
+| --- | --- |
+| Count records | `glade db inspect` |
+| Use another data set | add `--env review` |
+| Clear it (the file stays) | `glade db reset` |
+| Save it as a seed file | `glade db export > data/cases.json` |
+| Load that file again | `glade db seed data/cases.json` |
+| Print the seed command before you run it | `glade db seed --wizard data/cases.json` |
 
-In a second terminal, set up `glade_curl` from the org's
-[owner credentials](/guide/local-api-server#owner-credentials).
+`--db <path>` names a database file directly. Do not point a project at another project's database: Glade records the project's schema in it and stops when the shapes do not match. `glade db --ui` opens a terminal board for inspect, query, seed, reset and export.
 
-```bash
-glade_curl '/services/data/v65.0/query?q=SELECT+Id,Name,AccountNumber+FROM+Account'
-```
+`glade exec` keeps its changes only with `--project . --db <path>`; see [anonymous Apex](/guide/playground).
 
-Expected: `"totalSize":1` and the record `Refine 01`. Stop the org with `Ctrl-C`
-in its terminal when you finish.
-
-To query with the `sf` CLI, see [Use Glade as an sf target](/guide/glade-orgs).
-
-## 5. Open the record
+## Edit records in a browser {#browser}
 
 ```bash
-glade db ui --project . --db .glade/orgs/refinement-local.sqlite
+glade db ui
 ```
 
-Sign in with the database UI listener's
-[owner credentials](/guide/local-api-server#owner-credentials). Choose
-**Account** in the object list. It shows one record,
-`Refine 01`, with account number `F-100`. The page can browse, create, edit,
-delete, and undelete rows. Stop the server with `Ctrl-C`.
+It opens `/db`, already signed in (it also prints a one-time **Sign-in link**). Pick an object, then create, edit, delete or undelete rows. Press Ctrl-C to stop. For scripts, use `--no-open` with `--ready-file <path>`.
 
-## Other recipes
+## In VS Code {#select-environment}
 
-**Project environment.** Without `--db`, project commands use the `dev`
-environment at `.glade/envs/dev.sqlite`. Use `--env <name>` for another
-project-local database. This is a separate file from the org database above.
+The Glade view has Data Environments and Data Browser. The Command Palette commands `Glade: Create`, `Switch`, `Clone`, `Reset`, `Export` and `Delete Local Data Environment` manage them; cloning copies the local file and never contacts Salesforce. `Glade: Open Data TUI` opens the board.
+
+![VS Code showing Glade local data environments](/help/screenshots/local-data-environments-01-sidebar.png)
+
+## A local org for other tools {#local-org}
+
+A *local org* is a named database with a fixed local address, so that the `sf` CLI and REST clients can talk to it: see [Use with the `sf` CLI](/guide/glade-orgs) and the [local API server](/guide/local-api-server).
+
+## Import from Salesforce {#import-from-salesforce}
+
+This contacts the org you name, through `sf`. Use one you are allowed to read, and take a small slice:
 
 ```bash
-glade db seed --project . --env refinement-review data/file-rows.json
-glade db inspect --project . --env refinement-review
+glade db import sf --target-org devhub --object Account --fields Id,Name --limit 25 --json
+glade db import sf --target-org devhub --list-objects --category custom --json
 ```
 
-**Data board.** Open inspect, query, seed, reset, and export in one terminal
-surface. In VS Code, use `Glade: Open Data TUI`.
-
-```bash
-glade db --ui --project .
-```
-
-**Org import.** The local org and your Salesforce org share no memory. Rows in
-`refinement-local` never reach Salesforce. Rows in Salesforce reach it only when
-you run `glade db import sf`. That command contacts the Salesforce org you name
-through `sf`. Use an explicitly authorized org and a small data slice:
-
-```bash
-glade db import sf --target-org devhub --project . --object Account --fields Id,Name --limit 25 --json
-```
-
-## Common wrong turn
-
-Do not use local data as proof of live auth, hosted sharing, external services,
-or production data behavior. It is a deterministic local model.
-
-Do not point a project at another project's SQLite file. Glade stores project
-schema metadata in the database and rejects mismatches before local runtime
-commands load the wrong object or field shape.
-
-## Deeper reference
-
-- [Local org and data](/guide/modules#local-org-and-data)
-- [Use Glade as an sf target](/guide/glade-orgs)
-- [Local API routes](/reference/local-api-routes)
+Without `--target-org`, the `sf` default org is used. Imports by `--object` default to 25 rows; use `--query` for your own SOQL.

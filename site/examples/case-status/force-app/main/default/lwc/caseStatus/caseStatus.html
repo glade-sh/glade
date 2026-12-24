@@ -1,0 +1,8 @@
+<template>
+  <lightning-card title="Case status">
+    <div class="slds-p-around_medium">
+      <lightning-button label="Create case" onclick={handleClick}></lightning-button>
+      <p lwc:if={savedStatus}>Saved with status {savedStatus}.</p>
+    </div>
+  </lightning-card>
+</template>

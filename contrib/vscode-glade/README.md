@@ -33,7 +33,7 @@ glade editor install vscode --force
 
 The extension requires a global `glade` command on `PATH`. To try it without a
 project, create the bundled sample as in the
-[Quickstart](https://glade.sh/guide/quickstart#sample-project) and open
+[sample project](https://glade.sh/get-started#no-project-handy) and open
 `glade-sample/workspaces/default`.
 
 ## Sidebar

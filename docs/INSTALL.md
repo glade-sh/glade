@@ -253,7 +253,7 @@ glade test --project . --class RefinementServiceTest --method createsAndLabelsFi
 ```
 
 Expected: doctor ends with `Ready.` and the test run ends with
-`1 selected, 1 passed, 0 failed`. The [Quickstart](https://glade.sh/guide/quickstart#sample-project)
+`1 selected, 1 passed, 0 failed`. The [Get started page](https://glade.sh/get-started#no-project-handy)
 explains each step and carries the same test through a failure, a fix, VS Code,
 a breakpoint and CI.
 

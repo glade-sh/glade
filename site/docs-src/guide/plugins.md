@@ -1,101 +1,50 @@
 ---
-pageType: hub
+description: Find, install, lock and remove Glade plugins, and check what each one may call.
+pageType: guide
 canonicalTask: /guide/plugins
 ---
 
 # Plugins
 
-Most Glade work does not require plugins. The base runtime covers local Apex
-checks, focused tests, anonymous Apex, SOQL, DML, local data, VS Code, and CI
-output.
+You do not need a plugin to check, test, run or preview code. Plugins add a few extra jobs as separate programs, installed and run through `glade plugins`. Glade Tools and the current first-party plugin archives use the Apache License 2.0 and carry project and linked-component notices. Plugin versions are independent of Glade's.
 
-Use plugins when you need a first-party extension that stays outside the base runtime.
-Glade plugins are standalone executables installed and run through
-`glade plugins`.
-
-::: info First-party licensing
-Glade Tools source and current first-party plugin archives use the
-Apache License 2.0 and carry project and linked-component notices. Product and
-plugin versions are independent. The [Quickstart](/guide/quickstart) needs no
-plugin.
-:::
-
-::: tip Default registry
-The default public registry at `https://plugins.glade.sh/index.json` serves
-`@glade/compat`, `@glade/orgpackage`, and `@glade/performance`.
-`glade plugins available` shows the current published versions. Base Glade
-install and local Apex workflows do not require plugins. Direct archives and
-local links remain available for offline, private, and development use.
-:::
-
-## Choose by task
-
-| I want to | Plugin | Command |
+| Job | Plugin | Command |
 | --- | --- | --- |
-| Check, test, query, or run Apex locally | None. The base runtime covers it. | [Quickstart](/guide/quickstart) |
-| Scan a project for advisory performance findings | `@glade/performance` | `glade performance scan --project .` |
-| Capture an installed package's contract from an authorized Salesforce org | `@glade/orgpackage` | `glade orgpackage capture ...` |
-| Run compatibility fixtures and support scanners for Glade itself | `@glade/compat` (maintainers) | [glade-tools maintainer guide](/maintainer/glade-tools) |
+| Advisory performance scan of a project | `@glade/performance` | `glade performance scan --project .` |
+| Capture an installed package's API from an org you are authorized to use | `@glade/orgpackage` | `glade package capture --target-org <alias> --namespace <ns> --output <file> --config-snippet` |
+| Fixtures and support scanners for Glade itself (maintainers) | `@glade/compat` | [glade-tools notes](/maintainer/glade-tools) |
 
-Install the first two from the default registry:
+The performance scan is advice, not measurement: use a [trace](/guide/editor#profile-a-debug-log) to rank runtime cost. Captured packages are covered in [Project reports](/guide/rich-local-workflows#package-artifacts).
+
+## Trust {#trust}
+
+A plugin runs as your user with a reduced environment; Glade does not sandbox it. Review it before you install or link it. See [plugin security](/guide/security-trust#plugins).
+
+## Install and manage {#install-manage}
 
 ```bash
 glade plugins available
 glade plugins install @glade/performance
-glade plugins install @glade/orgpackage
+glade plugins list
+glade plugins which performance
+glade plugins doctor
+glade plugins remove @glade/performance
 ```
 
-The short aliases `performance` and `orgpackage` resolve to
-`@glade/performance` and `@glade/orgpackage`. After `@glade/orgpackage` is
-installed or linked, `glade package capture ...` dispatches to
-`glade orgpackage capture ...`.
+Direct archives and local links remain available for offline, private, and development use.
 
-## Maintainer support tools
+`performance` and `orgpackage` are short names for the two plugins. The default registry is `https://plugins.glade.sh/index.json`; `available` (or `search <words>`) lists it, and `info <name>` shows one. `which` names the plugin that owns a command.
 
-`@glade/compat` is a first-party maintainer plugin. It carries compatibility
-fixtures, runtime capability reports, compatibility dashboards, and support
-scanners used to extend and check Glade itself. Keep that work out of the
-base runtime. Use the maintainer lane when you need it.
+For team and CI setups, record the set with `glade plugins lock` and `restore`; see [plugins in CI](/guide/workflows/ci#plugin-lock-files).
 
-## Registry and third-party plugins
+## Other sources {#third-party}
+
+These names are made up; use a plugin you have reviewed.
 
 ```bash
-glade plugins available
-glade plugins search
-glade plugins search quality
-glade plugins info @acme/quality
-glade plugins install @acme/quality
+glade plugins install @acme/quality@1.2.0
+glade plugins install https://example.com/quality_1.2.0_darwin_arm64.tar.gz --sha256 <hash>
+glade plugins link --exec ./glade-plugin-quality
 ```
 
-`@acme/quality` and its archive URL are illustrative examples. Substitute a
-real reviewed plugin and digest; those examples do not advertise an available
-package.
-
-Registry catalogs are configured. Third-party publishers can also use a custom
-registry or a direct archive URL. `available` and bare `search` list the
-installable catalog before you know a plugin name.
-
-Install a remote archive only with a pinned digest:
-
-```bash
-glade plugins install https://github.com/acme/glade-plugin-quality/releases/download/v1.2.0/glade-plugin-quality_1.2.0_darwin_arm64.tar.gz --sha256 <hash>
-```
-
-Team and CI lock files should restore registry or archive installs.
-
-## Plugin docs
-
-<div class="docs-route-grid">
-  <a class="docs-route-card" href="/guide/plugins/first-party">
-    <strong>First-party plugins</strong>
-    <span>Choose first-party workflows when the base runtime is not enough.</span>
-  </a>
-  <a class="docs-route-card" href="/guide/plugins/install-manage">
-    <strong>Install and manage</strong>
-    <span>Install registry, archive, and linked plugins.</span>
-  </a>
-  <a class="docs-route-card" href="/guide/plugins/lock-ci">
-    <strong>Lock files and CI</strong>
-    <span>Restore the same plugin set on another machine.</span>
-  </a>
-</div>
+A custom registry is set with `--registry`. A remote archive needs a pinned `--sha256`. A linked local program is trusted at once, is not copied or deleted by Glade, and does not travel to CI.

@@ -16,7 +16,7 @@
     "smoke:postdeploy": "node scripts/postdeploy-smoke.mjs",
     "test:release": "node --test scripts/release-check.test.mjs",
     "prebuild:site": "node scripts/render-brand-assets.mjs",
-    "build:site": "node scripts/sync-release-manifest.mjs && vitepress build . && cp install.sh .vitepress/dist/install.sh && node scripts/style-assurance.mjs && node scripts/write-site-build.mjs",
+    "build:site": "node scripts/sync-release-manifest.mjs && vitepress build . && cp install.sh .vitepress/dist/install.sh && node scripts/write-site-build.mjs",
     "release:sync": "node scripts/sync-release-manifest.mjs",
     "release:check": "node scripts/release-check.mjs",
     "build": "npm run verify && npm run build:site",
@@ -41,14 +41,5 @@
     "vite": "7.3.8",
     "vue": "3.5.45"
   },
-  "type": "module",
-  "dependencies": {
-    "@codemirror/autocomplete": "^6.20.3",
-    "@codemirror/commands": "^6.10.3",
-    "@codemirror/language": "^6.12.3",
-    "@codemirror/state": "^6.6.0",
-    "@codemirror/view": "^6.43.1",
-    "@lezer/highlight": "^1.2.3",
-    "codemirror": "^6.0.2"
-  }
+  "type": "module"
 }

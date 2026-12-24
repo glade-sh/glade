@@ -75,7 +75,7 @@
   line-height: var(--lh-ui);
 }
 
-.VPNavBarMenuLink[href="/guide/installation"] {
+.VPNavBarMenuLink[href="/get-started"] {
   align-self: center;
   height: 38px;
   min-height: 38px;
@@ -84,7 +84,7 @@
   font-weight: 700;
 }
 
-.VPNavBarMenuLink[href="/guide/installation"]:hover {
+.VPNavBarMenuLink[href="/get-started"]:hover {
   color: var(--text-inverse);
 }
 
@@ -200,7 +200,7 @@ body:not(:has(.VPHome)) .VPNavBarTitle .title {
   max-width: var(--glade-reading-width);
 }
 
-.vp-doc :where(table, .coverage-workbench, .glade-cm-workbench) {
+.vp-doc :where(table) {
   max-width: none;
 }
 
@@ -347,10 +347,6 @@ body:not(:has(.VPHome)) .VPNavBarTitle .title {
 
 .docs-command-grid {
   grid-template-columns: 1fr;
-}
-
-.docs-workflow-grid > .docs-route-card:only-child {
-  grid-column: 1 / -1;
 }
 
 .docs-route-card,
@@ -548,15 +544,11 @@ body:not(:has(.VPHome)) .VPNavBarTitle .title {
 }
 
 .vp-doc .support-explorer-list {
-  max-height: 34rem;
   margin: 10px 0 0;
-  padding: 0 12px 0 0;
-  overflow: auto;
+  padding: 0;
   border-top: 1px solid var(--glade-border);
   border-bottom: 1px solid var(--glade-border);
   list-style: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--glade-border) transparent;
 }
 
 .vp-doc .support-explorer-list li {
@@ -595,26 +587,6 @@ body:not(:has(.VPHome)) .VPNavBarTitle .title {
   .support-explorer-controls {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.docs-support-legend {
-  position: static;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  margin: 0.7rem 0 1.1rem;
-  padding: 4px 6px;
-  border: 1px solid var(--glade-border);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-soft) 72%, transparent);
-}
-
-.docs-support-legend-card {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  padding: 0;
 }
 
 @media (min-width: 1280px) {
