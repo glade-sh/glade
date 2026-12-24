@@ -632,10 +632,6 @@
    "durationMillis": 0
   },
   {
-   "name": "TestAsyncStaticResetOnlyRemovesAffectedSparseStates",
-   "durationMillis": 0
-  },
-  {
    "name": "TestAsyncWebserviceUncapturedResponseSchemasRemainUnsupported",
    "durationMillis": 0
   },
@@ -13892,18 +13888,6 @@
    "durationMillis": 0
   },
   {
-   "name": "TestResetTestAsyncStaticCollectionsLeavesUninitializedStaticMapNull",
-   "durationMillis": 0
-  },
-  {
-   "name": "TestResetTestAsyncStaticCollectionsPreservesDefaultNullObjectMocks",
-   "durationMillis": 0
-  },
-  {
-   "name": "TestResetTestAsyncStaticCollectionsResetsPlainStaticCacheFlags",
-   "durationMillis": 0
-  },
-  {
    "name": "TestResolveClassNamePrefersLexicalNestedType",
    "durationMillis": 0
   },
@@ -14788,7 +14772,7 @@
    "durationMillis": 0
   },
   {
-   "name": "TestScheduleDrainOtherQueueableOriginsPreserveAdmission",
+   "name": "TestScheduleDrainOtherQueueableOriginsAdmitSchedules",
    "durationMillis": 0
   },
   {
@@ -15273,10 +15257,6 @@
   },
   {
    "name": "TestStaticInitializationStateUsesOneCanonicalAliasKey",
-   "durationMillis": 0
-  },
-  {
-   "name": "TestStaticInitializerFailureRemovesSparseState",
    "durationMillis": 0
   },
   {
@@ -15785,10 +15765,6 @@
   },
   {
    "name": "TestTemporaryDMLJournalRollsBackBulkTriggerFailure",
-   "durationMillis": 0
-  },
-  {
-   "name": "TestTestAsyncStaticSnapshotRestoresInitializerBackedScalars",
    "durationMillis": 0
   },
   {

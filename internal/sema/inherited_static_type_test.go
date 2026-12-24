@@ -9,7 +9,7 @@ import (
 )
 
 // A static variable of a superclass does not hide a type of its name from the
-// subclass, except for a method call in instance code. gaps.tsv lists the calls
+// subclass, except for a method call in instance code. gaps.tsv would list calls
 // that Salesforce refuses and Glade accepts. Whether Glade gives the right value
 // at run time is not checked here.
 //

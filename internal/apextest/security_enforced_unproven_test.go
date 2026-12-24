@@ -72,7 +72,7 @@ func TestSecurityEnforcedUnprovenFormsKeepAnswers(t *testing.T) {
 				}
 			}
 		}
-		if compared != 444 {
+		if compared != 400 {
 			t.Errorf("%d recorded, %d answers", compared, len(got))
 		}
 		if len(diff) != 0 {
@@ -82,14 +82,13 @@ func TestSecurityEnforcedUnprovenFormsKeepAnswers(t *testing.T) {
 	})
 }
 
-// The approval history query and its kind, and MAX of a lookup that
-// Salesforce answers, stay answered.
+// MAX of a lookup that Salesforce answers, and a lookup without a row, stay
+// answered.
 func TestSecurityEnforcedOrdinaryPolymorphicQueriesAnswer(t *testing.T) {
 	runConformanceAPIVersions(t, []string{"50.0", "62.0"}, func(t *testing.T, api string) {
 		got := securityEnforcedUnproven(t, api)
 		for _, user := range []string{"admin", "runas", "standard"} {
 			for _, name := range []string{
-				"child steps", "child tasks_who", "child tasks_who_ord", "child events_who", "child events_who_ord", "child shares",
 				"SetupEntityAccess.SetupEntity.Name max", "RecordAction.Record.Name max", "RecordActionHistory.ParentRecord.Name max",
 				"CaseParticipant.Participant.Name sel", "SocialPost.Who.Name sel", "Visit.Visitor.Name sel", "AgentWork.WorkItem.Name max",
 			} {

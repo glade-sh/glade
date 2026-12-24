@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>M1__c</fullName><label>M1</label><type>MasterDetail</type><referenceTo>XeWP__c</referenceTo><relationshipLabel>XeWPdEM1</relationshipLabel><relationshipName>XeWPdEM1</relationshipName><relationshipOrder>0</relationshipOrder><reparentableMasterDetail>false</reparentableMasterDetail><writeRequiresMasterRead>false</writeRequiresMasterRead></CustomField>

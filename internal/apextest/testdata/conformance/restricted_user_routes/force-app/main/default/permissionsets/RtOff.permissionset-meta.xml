@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+<customPermissions><enabled>true</enabled><name>RtCustom</name></customPermissions>
+<fieldPermissions><editable>false</editable><field>Account.Phone</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>RtPlain__c.Note__c</field><readable>true</readable></fieldPermissions>
+<hasActivationRequired>false</hasActivationRequired><label>RtOff</label>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Account</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+<objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>RtPlain__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

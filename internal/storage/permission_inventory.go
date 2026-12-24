@@ -1399,19 +1399,49 @@ func PermissionableStandardObject(objectName string) bool {
 // PermissionAssignmentNeedsActivation reports an assignment of a permission set
 // or group whose grants apply only in a session that activated it. A test
 // cannot activate one. A set that needs activation still grants through a group
-// that does not.
+// that does not. Outside tests a SessionPermSetActivation of the user and the set
+// is such a session; the local server does not tell the sessions of a user apart.
+// A job runs in no session: ask PermissionAssignmentRequiresActivation there.
 //
+// NATIVE on-activated restricted_user_routes/org.tsv apexrest visualforce anonymous 50.0 62.0 67.0 68.0
 // NATIVE L2Ses.setOn L2Ses.dmlSet L2Ses.groupOn L2Ses.groupAct permission_session_activation/org.tsv istest 50.0-68.0
 func PermissionAssignmentNeedsActivation(org *OrgState, assignment Record) bool {
-	object := "PermissionSet"
+	object, set, required := assignmentActivation(org, assignment)
+	if !required {
+		return false
+	}
+	assignee, _ := assignment.GetField("AssigneeId")
+	for _, activation := range org.Objects["SessionPermSetActivation"].Records {
+		user, _ := activation.GetField("UserId")
+		activated, _ := activation.GetField(object + "Id")
+		if !activation.System.IsDeleted && IDsEqual(permissionID(user), permissionID(assignee)) && IDsEqual(permissionID(activated), set) {
+			return false
+		}
+	}
+	return true
+}
+
+// PermissionAssignmentRequiresActivation reports an assignment that grants
+// nothing outside a session, activated or not.
+//
+// NATIVE on-activated queueable future restricted_user_routes/more.tsv 50.0 62.0 67.0 68.0
+func PermissionAssignmentRequiresActivation(org *OrgState, assignment Record) bool {
+	_, _, required := assignmentActivation(org, assignment)
+	return required
+}
+
+// assignmentActivation returns the object and Id a session activates for an
+// assignment, and whether its grants need that.
+func assignmentActivation(org *OrgState, assignment Record) (object string, set ID, required bool) {
+	object = "PermissionSet"
 	value, _ := assignment.GetField("PermissionSetId")
 	if group, ok := assignment.GetField("PermissionSetGroupId"); ok && permissionID(group) != "" {
 		object, value = "PermissionSetGroup", group
 	}
 	_, record, ok := LookupRecordByID(org.Objects[object].Records, permissionID(value))
 	if !ok {
-		return false
+		return object, "", false
 	}
-	required, ok := record.GetField("HasActivationRequired")
-	return ok && required.Kind == ValueBoolean && required.Boolean
+	flag, ok := record.GetField("HasActivationRequired")
+	return object, record.ID, ok && flag.Kind == ValueBoolean && flag.Boolean
 }

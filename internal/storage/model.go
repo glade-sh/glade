@@ -99,6 +99,59 @@ type SummaryHold struct {
 	Dropped map[string]bool
 	// Upsert marks a hold that spans both groups of an upsert.
 	Upsert bool
+	// Landing marks the hold of a statement whose parents run their triggers.
+	Landing bool
+	// Busy names the rows whose after triggers the landing runs, by the start of
+	// their keys in Values.
+	Busy map[string]bool
+	// Fields names the held roll-up fields of each parent object, in lower case.
+	Fields map[string][]string
+	// Others are roll-ups that nested statements changed and this hold does not
+	// keep, for the roll-ups over them.
+	Others map[string]SummaryChange
+	// Recounted keys took in the pending rows too when a nested statement counted
+	// the stored rows anew.
+	Recounted map[string]bool
+}
+
+// SummaryChange is a roll-up of one parent before and after a statement.
+type SummaryChange struct {
+	Object        string
+	ID            ID
+	Field         string
+	Before, After Value
+}
+
+// AddField names a roll-up field that the hold keeps.
+func (h *SummaryHold) AddField(object, field string) {
+	object = strings.ToLower(object)
+	if slices.Contains(h.Fields[object], field) {
+		return
+	}
+	if h.Fields == nil {
+		h.Fields = make(map[string][]string)
+	}
+	h.Fields[object] = append(h.Fields[object], field)
+}
+
+// SaveSummaryHolds returns a function that gives the current holds the values
+// they have now, for a nested statement that is undone after it has added its
+// rows to them.
+func (o *OrgState) SaveSummaryHolds() (restore func()) {
+	if len(o.SummaryHolds) == 0 {
+		return func() {}
+	}
+	holds := slices.Clone(o.SummaryHolds)
+	saved := make([]SummaryHold, len(holds))
+	for i, hold := range holds {
+		saved[i] = SummaryHold{Values: maps.Clone(hold.Values), Dropped: maps.Clone(hold.Dropped), Others: maps.Clone(hold.Others), Recounted: maps.Clone(hold.Recounted)}
+	}
+	return func() {
+		for i, hold := range holds {
+			hold.Values, hold.Dropped = maps.Clone(saved[i].Values), maps.Clone(saved[i].Dropped)
+			hold.Others, hold.Recounted = maps.Clone(saved[i].Others), maps.Clone(saved[i].Recounted)
+		}
+	}
 }
 
 func (h *SummaryHold) Drop(key string) {
@@ -407,6 +460,30 @@ type MetadataRegistry struct {
 	// enableKeepManualSharesOnTransfer value (apextest api68_native
 	// sharing-off and sharing-on).
 	KeepManualSharesOnTransfer bool `json:"keepManualSharesOnTransfer,omitempty"`
+	// SharingSets are the access mappings of the project's sharing sets.
+	SharingSets []SharingSetMapping `json:"sharingSets,omitempty"`
+	// SharingRules names the target of every sharing rule of the project,
+	// also of the rules that no loader follows.
+	SharingRules []SharingRuleTarget `json:"sharingRules,omitempty"`
+}
+
+// SharingRuleTarget is whom a sharing rule of Object shares with: the element
+// in its sharedTo (group, role, allCustomerPortalUsers, ...) and its value.
+type SharingRuleTarget struct {
+	Object string `json:"object"`
+	Owner  bool   `json:"owner,omitempty"` // an owner rule
+	Kind   string `json:"kind,omitempty"`
+	Name   string `json:"name,omitempty"`
+}
+
+// SharingSetMapping gives the external users of the named profiles access to
+// the records of Object whose ObjectField is the user's Account or Contact.
+type SharingSetMapping struct {
+	Profiles    []string `json:"profiles"`
+	Object      string   `json:"object"`
+	ObjectField string   `json:"objectField"`
+	UserField   string   `json:"userField"`
+	AccessLevel string   `json:"accessLevel"`
 }
 
 // SavedToolingRecord retains the bytes and identity of a local Tooling or Metadata write.

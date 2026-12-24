@@ -1,3 +1,0 @@
-class	observation	apis	glade	reason
-N1UraRank	admin_ORDER_BY_MaxAccessLevel_OFFSET_0	50.0,62.0,67.0,68.0	1,2,5,3,0	the detail record of a ControlledByParent object has MaxAccessLevel Read, natively Delete, so it ties with the Read row
-N1UraRank	self_ORDER_BY_MaxAccessLevel_OFFSET_0	50.0,62.0,67.0,68.0	1,2,5,3,4,0	the detail record of a ControlledByParent object has MaxAccessLevel Read, natively Delete, so it ties with the Read row

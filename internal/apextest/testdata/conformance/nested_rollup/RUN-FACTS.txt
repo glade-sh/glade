@@ -1,0 +1,17 @@
+capture: l2-nested52
+started: 2026-12-23T21:54:26Z
+finished: 2026-12-23T22:03:07Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 1
+sf: @salesforce/cli/2.162.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: b3df01c3a3559a4d
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 4; deferred from rename: 0
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): L2NrParent__c, L2NrRow__c, L2NrTop__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+org.tsv: one row per test method and result, with the APIs that returned it. Class and trigger versions read back from the org per API.
+second capture: the same project in a scratch org of another Dev Hub at the same four APIs. Two earlier captures, also in scratch orgs of two Dev Hubs, hold the first 83 methods. All four orgs and all four APIs returned the same for every method. All orgs deleted after the run.
+reading a case: "<outer statement> <trigger run>:<nested statement>=<log> = <roll-ups and rows at the end>". PB and PA are the before and after update triggers of the parent with Trigger.old>Trigger.new (sum/count, with max/min in some methods), then what a query reads there and the number of rows. TB and TA are the same for the parent of the parent.

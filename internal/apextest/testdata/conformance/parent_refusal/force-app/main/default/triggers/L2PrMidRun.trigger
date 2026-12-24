@@ -1,0 +1,1 @@
+trigger L2PrMidRun on L2PrMid__c (before update, after update) { L2PrLog.parent('M'); }

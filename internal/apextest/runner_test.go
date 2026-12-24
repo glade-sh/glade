@@ -5085,7 +5085,7 @@ public class StaticIntervalServiceImpl implements IStaticIntervalService {
     return intervals('self');
   }
   public static List<String> shadowedStatic() {
-    StaticIntervalServiceImpl staticIntervalServiceImpl = new StaticIntervalServiceImpl();
+    StaticIntervalServiceImpl other = new StaticIntervalServiceImpl();
     return StaticIntervalServiceImpl.intervals('shadow');
   }
 }
@@ -8677,7 +8677,7 @@ private class AsyncSemanticsTest {
     FutureWorker.mark(7);
     String batchId = Database.executeBatch(new CountingBatch(), 3);
     String scheduleId = System.schedule('nightly', '0 0 0 * * ?', new ScheduledWorker());
-    String scheduledBatchId = System.scheduleBatch(new CountingBatch(), 'batch later', 1, 2);
+    String scheduledBatchId = System.scheduleBatch(new CountingBatch(), 'batch later', 1, 3);
     String queueId = System.enqueueJob(new FirstQueue());
     System.assertNotEquals('', batchId);
     System.assertNotEquals('', scheduleId);
@@ -8693,6 +8693,8 @@ private class AsyncSemanticsTest {
     Integer afterRows = [SELECT COUNT() FROM Account];
     // One test-method executeBatch chunk (async_lifecycle_c14 Y4), and the
     // scheduled batch stays pending at stopTest (Y8): only the direct batch ran.
+    // It runs at the end of the test, so its scope is one chunk as well
+    // (test-late-jobs scheduleBatchStop, scheduleManyStop).
     System.assertEquals(6, afterRows);
     List<AsyncApexJob> jobs = [SELECT Id, Status, JobType FROM AsyncApexJob];
     System.assertEquals(6, jobs.size());
@@ -8713,7 +8715,7 @@ private class AsyncSemanticsTest {
     Database.Batchable<Object> batch = new ObjectCountingBatch();
     Test.startTest();
     String batchId = Database.executeBatch(batch, 3);
-    String scheduledBatchId = System.scheduleBatch(batch, 'typed batch later', 1, 2);
+    String scheduledBatchId = System.scheduleBatch(batch, 'typed batch later', 1, 3);
     System.assertNotEquals('', batchId);
     System.assertNotEquals('', scheduledBatchId);
     Test.stopTest();
@@ -8725,7 +8727,7 @@ private class AsyncSemanticsTest {
   @isTest static void acceptsBatchableInheritedFromSuperclass() {
     Test.startTest();
     String batchId = Database.executeBatch(new ChildObjectCountingBatch(), 3);
-    String scheduledBatchId = System.scheduleBatch(new ChildObjectCountingBatch(), 'child batch later', 1, 2);
+    String scheduledBatchId = System.scheduleBatch(new ChildObjectCountingBatch(), 'child batch later', 1, 3);
     System.assertNotEquals('', batchId);
     System.assertNotEquals('', scheduledBatchId);
     Test.stopTest();

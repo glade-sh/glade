@@ -1,0 +1,951 @@
+id	api	route	outcome
+LjeAfterTest.batchChildrenLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/q5/b1/q2/b1.finish/b3/s1
+LjeAfterTest.batchChildrenNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/q5/b1/q2/b1.finish/b3/s1
+LjeAfterTest.batchChildrenStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/q5/b1/q2/b1.finish/b3/s1
+LjeAfterTest.batchSaved	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2:caught/accounts=b1jobs=LjeBatch.BatchApex.Processing crons=/accounts=b1/jobs=LjeBatch.BatchApex.Processing+LjeQueue.Queueable.Processing crons=
+LjeAfterTest.batchStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeAfterTest.deepToBNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b3 ran
+LjeAfterTest.deepToBStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b3 ran
+LjeAfterTest.deepToFNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeAfterTest.deepToFStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f3 ran
+LjeAfterTest.deepToSNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s3 ran
+LjeAfterTest.deepToSStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s3 ran
+LjeAfterTest.eventSurvives	50.0,62.0,67.0,68.0	istest	Pass
+LjeAfterTest.finToBNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeAfterTest.finToBStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeAfterTest.finToFNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeAfterTest.finToFStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2 ran
+LjeAfterTest.finToSNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeAfterTest.finToSStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeAfterTest.finalizerOrderLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/SUCCESS/x/q3/q2/s1
+LjeAfterTest.finalizerOrderNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/SUCCESS/x/q3/q2/s1
+LjeAfterTest.finalizerOrderStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/SUCCESS/x/q3/q2/s1
+LjeAfterTest.finishQueueSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1/b1.finish/q2/s1
+LjeAfterTest.finishQueueSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1.finish/q2/s1
+LjeAfterTest.finishQueueSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1.finish/q2/s1
+LjeAfterTest.futureQueueSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/q3/q2/s1
+LjeAfterTest.futureQueueSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q3/q2/s1
+LjeAfterTest.futureQueueSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q3/q2/s1
+LjeAfterTest.futureSaved	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2:caught/accounts=jobs= crons=/accounts=/jobs=LjeQueue.Queueable.Processing crons=
+LjeAfterTest.futuresQueuesLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/f2/q1/q3/q4
+LjeAfterTest.futuresQueuesNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/f2/q1/q3/q4
+LjeAfterTest.futuresQueuesStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/f2/q1/q3/q4
+LjeAfterTest.maxOrderLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/q3/q2/b1/b1.finish/s1
+LjeAfterTest.maxOrderNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/q3/q2/b1/b1.finish/s1
+LjeAfterTest.maxOrderStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/q3/q2/b1/b1.finish/s1
+LjeAfterTest.queueBatchSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/b2/b2.finish/s1
+LjeAfterTest.queueBatchSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/b2/b2.finish/s1
+LjeAfterTest.queueBatchSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/b2/b2.finish/s1
+LjeAfterTest.queueSaved	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2:caught/accounts=q1jobs=LjeQueue.Queueable.Processing crons=/accounts=q1/jobs=LjeQueue.Queueable.Processing+LjeQueue.Queueable.Processing crons=
+LjeAfterTest.queueSchedSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/s1/s2
+LjeAfterTest.queueSchedSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/s1/s2
+LjeAfterTest.queueSchedSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/s1/s2
+LjeAfterTest.schedAgain	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s1:caught
+LjeAfterTest.schedChild	50.0,62.0,67.0,68.0	istest	Pass
+LjeAfterTest.schedDone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s1:s1/caught
+LjeAfterTest.schedSaved	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s1:caught/accounts=/accounts=
+LjeAfterTest.scheduleBatchLost	50.0,62.0,67.0,68.0	istest	Pass
+LjeAutoTest.deliverBatchLeft	50.0,58.0	istest	Fail LjeSeenException: left:b1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.deliverBatchLeft	59.0,62.0	istest	Fail LjeSeenException: left:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.deliverBatchLeft	67.0,68.0	istest	Fail LjeSeenException: left:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.deliverFutureLeft	50.0,58.0	istest	Fail LjeSeenException: left:f1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.deliverFutureLeft	59.0,62.0	istest	Fail LjeSeenException: left:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.deliverFutureLeft	67.0,68.0	istest	Fail LjeSeenException: left:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.deliverQueueLeft	50.0,58.0	istest	Fail LjeSeenException: left:q1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.deliverQueueLeft	59.0,62.0	istest	Fail LjeSeenException: left:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.deliverQueueLeft	67.0,68.0	istest	Fail LjeSeenException: left:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.deliverSchedLeft	50.0,58.0	istest	Fail LjeSeenException: left:s1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.deliverSchedLeft	59.0,62.0	istest	Fail LjeSeenException: left:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.deliverSchedLeft	67.0,68.0	istest	Fail LjeSeenException: left:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventBatchStop	50.0,58.0	istest	Fail LjeSeenException: end:b1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.eventBatchStop	59.0,62.0	istest	Fail LjeSeenException: end:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.eventBatchStop	67.0,68.0	istest	Fail LjeSeenException: end:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventFutureStop	50.0,58.0	istest	Fail LjeSeenException: end:f1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.eventFutureStop	59.0,62.0	istest	Fail LjeSeenException: end:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.eventFutureStop	67.0,68.0	istest	Fail LjeSeenException: end:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventQueueJob	50.0,58.0	istest	Fail LjeSeenException: end:q2:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.eventQueueJob	59.0,62.0	istest	Fail LjeSeenException: end:q2:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.eventQueueJob	67.0,68.0	istest	Fail LjeSeenException: end:q2:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventQueueStop	50.0,58.0	istest	Fail LjeSeenException: end:q1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.eventQueueStop	59.0,62.0	istest	Fail LjeSeenException: end:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.eventQueueStop	67.0,68.0	istest	Fail LjeSeenException: end:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventSchedStop	50.0,58.0	istest	Fail LjeSeenException: end:s1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.eventSchedStop	59.0,62.0	istest	Fail LjeSeenException: end:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.eventSchedStop	67.0,68.0	istest	Fail LjeSeenException: end:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.eventTrigger	50.0,58.0,59.0,62.0	istest	Fail System.AssertException: Assertion Failed: AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.eventTrigger	67.0,68.0	istest	Fail System.AssertException: Assertion Failed: AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedBatch	50.0,58.0	istest	Fail LjeSeenException: end:b1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.grantedBatch	59.0,62.0	istest	Fail LjeSeenException: end:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.grantedBatch	67.0,68.0	istest	Fail LjeSeenException: end:b1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedFuture	50.0,58.0	istest	Fail LjeSeenException: end:f1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.grantedFuture	59.0,62.0	istest	Fail LjeSeenException: end:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.grantedFuture	67.0,68.0	istest	Fail LjeSeenException: end:f1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedQueue	50.0,58.0	istest	Fail LjeSeenException: end:q1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.grantedQueue	59.0,62.0	istest	Fail LjeSeenException: end:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.grantedQueue	67.0,68.0	istest	Fail LjeSeenException: end:q1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.grantedSched	50.0,58.0	istest	Fail LjeSeenException: end:s1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.grantedSched	59.0,62.0	istest	Fail LjeSeenException: end:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query refused system query 1
+LjeAutoTest.grantedSched	67.0,68.0	istest	Fail LjeSeenException: end:s1:AutomatedProcess Automated Process account true true field true own true true true field true user query 1 system query 1
+LjeAutoTest.plainBatch	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.plainFuture	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.plainQueue	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeAutoTest.plainSched	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:Standard User User account true true field false own true true true field false user query refused system query 1
+LjeChainATest.futureToBatchLeft	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.futureToBatchNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.futureToBatchStart	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.futureToBatchStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.futureToFutureLeft	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainATest.futureToFutureNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainATest.futureToFutureStart	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainATest.futureToFutureStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainATest.futureToQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2 ran
+LjeChainATest.futureToQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainATest.futureToQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainATest.futureToQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainATest.futureToSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2 ran
+LjeChainATest.futureToSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainATest.futureToSchedStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainATest.futureToSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainATest.futureToScheduleBatchLeft	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.futureToScheduleBatchNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.futureToScheduleBatchStart	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.futureToScheduleBatchStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainATest.queueToBatchLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b2 ran
+LjeChainATest.queueToBatchNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeChainATest.queueToBatchStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeChainATest.queueToBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeChainATest.queueToFutureLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainATest.queueToFutureNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainATest.queueToFutureStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainATest.queueToFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2 ran
+LjeChainATest.queueToQueueLeft	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Maximum stack depth has been reached.
+LjeChainATest.queueToQueueNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Maximum stack depth has been reached.
+LjeChainATest.queueToQueueStart	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Maximum stack depth has been reached.
+LjeChainATest.queueToQueueStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Maximum stack depth has been reached.
+LjeChainATest.queueToSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2 ran
+LjeChainATest.queueToSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainATest.queueToSchedStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainATest.queueToSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainATest.queueToScheduleBatchLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainATest.queueToScheduleBatchNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainATest.queueToScheduleBatchStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainATest.queueToScheduleBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:t2 ran
+LjeChainBTest.batchToBatchLeft	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.batchToBatchNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.batchToBatchStart	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.batchToBatchStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.batchToFutureLeft	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainBTest.batchToFutureNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainBTest.batchToFutureStart	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainBTest.batchToFutureStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainBTest.batchToQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2 ran
+LjeChainBTest.batchToQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainBTest.batchToQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainBTest.batchToQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainBTest.batchToSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2 ran
+LjeChainBTest.batchToSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainBTest.batchToSchedStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainBTest.batchToSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainBTest.batchToScheduleBatchLeft	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.batchToScheduleBatchNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.batchToScheduleBatchStart	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.batchToScheduleBatchStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: System.scheduleBatch cannot be called from a batch start, batch execute, or future method.
+LjeChainBTest.finishToBatchLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b2 ran
+LjeChainBTest.finishToBatchNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeChainBTest.finishToBatchStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeChainBTest.finishToBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2 ran
+LjeChainBTest.finishToFutureLeft	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many future calls: 1
+LjeChainBTest.finishToFutureNone	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many future calls: 1
+LjeChainBTest.finishToFutureStart	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many future calls: 1
+LjeChainBTest.finishToFutureStop	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many future calls: 1
+LjeChainBTest.finishToQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2 ran
+LjeChainBTest.finishToQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainBTest.finishToQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainBTest.finishToQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainBTest.finishToSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2 ran
+LjeChainBTest.finishToSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainBTest.finishToSchedStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainBTest.finishToSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2 ran
+LjeChainBTest.finishToScheduleBatchLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.finishToScheduleBatchNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.finishToScheduleBatchStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.finishToScheduleBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:t2 ran
+LjeChainBTest.schedToBatchLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToBatchNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToBatchStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b2 ran
+LjeChainBTest.schedToFutureLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToFutureNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToFutureStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2 ran
+LjeChainBTest.schedToQueueLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToQueueNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToQueueStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2 ran
+LjeChainBTest.schedToSchedLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToSchedNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToSchedStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToSchedStop	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToScheduleBatchLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToScheduleBatchNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToScheduleBatchStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainBTest.schedToScheduleBatchStop	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainCTest.batchTryFutureLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.batchTryFutureNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.batchTryFutureStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.batchTryFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.finQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2 ran
+LjeChainCTest.finQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainCTest.finQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainCTest.finQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2 ran
+LjeChainCTest.finRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:x ran
+LjeChainCTest.finRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:x ran
+LjeChainCTest.finRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:x ran
+LjeChainCTest.finRaiseStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:x ran
+LjeChainCTest.finRetryLeft	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeChainCTest.finRetryNone	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeChainCTest.finRetryStart	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeChainCTest.finRetryStop	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeChainCTest.finTellLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:x:UNHANDLED_EXCEPTION
+LjeChainCTest.finTellNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:x:UNHANDLED_EXCEPTION
+LjeChainCTest.finTellStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:x:UNHANDLED_EXCEPTION
+LjeChainCTest.finTellStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:x:UNHANDLED_EXCEPTION
+LjeChainCTest.finishFinishQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q3 ran
+LjeChainCTest.finishFinishQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q3 ran
+LjeChainCTest.finishFinishQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q3 ran
+LjeChainCTest.finishFinishQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q3 ran
+LjeChainCTest.futureTryFutureLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.futureTryFutureNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.futureTryFutureStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.futureTryFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:System.AsyncException:Future method cannot be called from a future or batch method: LjeFuture.go(String)
+LjeChainCTest.queueBatchQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q3 ran
+LjeChainCTest.queueBatchQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q3 ran
+LjeChainCTest.queueBatchQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q3 ran
+LjeChainCTest.queueBatchQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q3 ran
+LjeChainCTest.queueMaxLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/q2
+LjeChainCTest.queueMaxNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/q2
+LjeChainCTest.queueMaxStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/q2
+LjeChainCTest.queueMaxStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/q2
+LjeChainCTest.queueTwoChildrenLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:System.AsyncException:Maximum stack depth has been reached./System.AsyncException:Maximum stack depth has been reached.
+LjeChainCTest.queueTwoChildrenNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:System.AsyncException:Maximum stack depth has been reached./System.AsyncException:Maximum stack depth has been reached.
+LjeChainCTest.queueTwoChildrenStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:System.AsyncException:Maximum stack depth has been reached./System.AsyncException:Maximum stack depth has been reached.
+LjeChainCTest.queueTwoChildrenStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:System.AsyncException:Maximum stack depth has been reached./System.AsyncException:Maximum stack depth has been reached.
+LjeChainCTest.schedBatchQueueLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainCTest.schedBatchQueueNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainCTest.schedBatchQueueStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainCTest.schedBatchQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q3 ran
+LjeChainCTest.schedTwoQueuesLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainCTest.schedTwoQueuesNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainCTest.schedTwoQueuesStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeChainCTest.schedTwoQueuesStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q3:q2/q3
+LjeChildUserTest.batchQueueLeft	50.0,58.0	istest	Fail LjeSeenException: left:q2:other user
+LjeChildUserTest.batchQueueLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2:same user
+LjeChildUserTest.batchQueueNone	50.0,58.0	istest	Fail LjeSeenException: body:q2:other user
+LjeChildUserTest.batchQueueNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:same user
+LjeChildUserTest.batchQueueStop	50.0,58.0	istest	Fail LjeSeenException: body:q2:other user
+LjeChildUserTest.batchQueueStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:same user
+LjeChildUserTest.batchSchedLeft	50.0,58.0	istest	Fail LjeSeenException: left:s2:other user
+LjeChildUserTest.batchSchedLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2:same user
+LjeChildUserTest.batchSchedNone	50.0,58.0	istest	Fail LjeSeenException: body:s2:other user
+LjeChildUserTest.batchSchedNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:same user
+LjeChildUserTest.batchSchedStop	50.0,58.0	istest	Fail LjeSeenException: body:s2:other user
+LjeChildUserTest.batchSchedStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:same user
+LjeChildUserTest.finishBatchLeft	50.0,58.0	istest	Fail LjeSeenException: left:b2:b1/other user
+LjeChildUserTest.finishBatchLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b2:b1/same user
+LjeChildUserTest.finishBatchNone	50.0,58.0	istest	Fail LjeSeenException: body:b2:b1/other user
+LjeChildUserTest.finishBatchNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2:b1/same user
+LjeChildUserTest.finishBatchStop	50.0,58.0	istest	Fail LjeSeenException: body:b2:b1/other user
+LjeChildUserTest.finishBatchStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2:b1/same user
+LjeChildUserTest.finishQueueLeft	50.0,58.0	istest	Fail LjeSeenException: left:q2:b1/other user
+LjeChildUserTest.finishQueueLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2:b1/same user
+LjeChildUserTest.finishQueueNone	50.0,58.0	istest	Fail LjeSeenException: body:q2:b1/other user
+LjeChildUserTest.finishQueueNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:b1/same user
+LjeChildUserTest.finishQueueStop	50.0,58.0	istest	Fail LjeSeenException: body:q2:b1/other user
+LjeChildUserTest.finishQueueStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:b1/same user
+LjeChildUserTest.finishSchedLeft	50.0,58.0	istest	Fail LjeSeenException: left:s2:b1/other user
+LjeChildUserTest.finishSchedLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2:b1/same user
+LjeChildUserTest.finishSchedNone	50.0,58.0	istest	Fail LjeSeenException: body:s2:b1/other user
+LjeChildUserTest.finishSchedNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:b1/same user
+LjeChildUserTest.finishSchedStop	50.0,58.0	istest	Fail LjeSeenException: body:s2:b1/other user
+LjeChildUserTest.finishSchedStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:b1/same user
+LjeChildUserTest.futureQueueLeft	50.0,58.0	istest	Fail LjeSeenException: left:q2:other user
+LjeChildUserTest.futureQueueLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2:same user
+LjeChildUserTest.futureQueueNone	50.0,58.0	istest	Fail LjeSeenException: body:q2:other user
+LjeChildUserTest.futureQueueNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:same user
+LjeChildUserTest.futureQueueStop	50.0,58.0	istest	Fail LjeSeenException: body:q2:other user
+LjeChildUserTest.futureQueueStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:same user
+LjeChildUserTest.futureSchedLeft	50.0,58.0	istest	Fail LjeSeenException: left:s2:other user
+LjeChildUserTest.futureSchedLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2:same user
+LjeChildUserTest.futureSchedNone	50.0,58.0	istest	Fail LjeSeenException: body:s2:other user
+LjeChildUserTest.futureSchedNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:same user
+LjeChildUserTest.futureSchedStop	50.0,58.0	istest	Fail LjeSeenException: body:s2:other user
+LjeChildUserTest.futureSchedStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:same user
+LjeChildUserTest.queueBatchLeft	50.0,58.0	istest	Fail LjeSeenException: left:b2:other user
+LjeChildUserTest.queueBatchLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b2:same user
+LjeChildUserTest.queueBatchNone	50.0,58.0	istest	Fail LjeSeenException: body:b2:other user
+LjeChildUserTest.queueBatchNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2:same user
+LjeChildUserTest.queueBatchStop	50.0,58.0	istest	Fail LjeSeenException: body:b2:other user
+LjeChildUserTest.queueBatchStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b2:same user
+LjeChildUserTest.queueFutureStop	50.0,58.0	istest	Fail LjeSeenException: end:f2:other user
+LjeChildUserTest.queueFutureStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2:same user
+LjeChildUserTest.queueSchedLeft	50.0,58.0	istest	Fail LjeSeenException: left:s2:other user
+LjeChildUserTest.queueSchedLeft	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2:same user
+LjeChildUserTest.queueSchedNone	50.0,58.0	istest	Fail LjeSeenException: body:s2:other user
+LjeChildUserTest.queueSchedNone	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:same user
+LjeChildUserTest.queueSchedStop	50.0,58.0	istest	Fail LjeSeenException: body:s2:other user
+LjeChildUserTest.queueSchedStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:same user
+LjeChildUserTest.schedBatchStop	50.0,58.0	istest	Fail LjeSeenException: end:b2:other user
+LjeChildUserTest.schedBatchStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b2:same user
+LjeChildUserTest.schedFutureStop	50.0,58.0	istest	Fail LjeSeenException: end:f2:other user
+LjeChildUserTest.schedFutureStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2:same user
+LjeChildUserTest.schedQueueStop	50.0,58.0	istest	Fail LjeSeenException: end:q2:other user
+LjeChildUserTest.schedQueueStop	59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2:same user
+LjeCountATest.chain133	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeCountATest.chain134	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many async jobs enqueued for this apex test context
+LjeCountATest.chain135	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many async jobs enqueued for this apex test context
+LjeCountBTest.mixed100	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeCountBTest.mixed101	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many async jobs enqueued for this apex test context
+LjeCountCTest.queues120	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeCountCTest.queues121	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Too many async jobs enqueued for this apex test context
+LjeCountDTest.futures120	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeCountDTest.futures121	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeCountETest.across120	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeCountETest.across121	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Too many async jobs enqueued for this apex test context
+LjeCountFTest.alone50	50.0,62.0,67.0,68.0	istest	Pass
+LjeErrorTest.batchAssertLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:b1 ran
+LjeErrorTest.batchAssertNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:b1 ran
+LjeErrorTest.batchAssertStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:b1 ran
+LjeErrorTest.batchBaddmlLeft	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.batchBaddmlNone	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.batchBaddmlStart	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.batchEqualsLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:b1 ran: Expected: 1, Actual: 2
+LjeErrorTest.batchEqualsNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:b1 ran: Expected: 1, Actual: 2
+LjeErrorTest.batchEqualsStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:b1 ran: Expected: 1, Actual: 2
+LjeErrorTest.batchFinishRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1.finish ran
+LjeErrorTest.batchFinishRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.finish ran
+LjeErrorTest.batchFinishRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.finish ran
+LjeErrorTest.batchNullLeft	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.batchNullNone	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.batchNullStart	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.batchRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1 ran
+LjeErrorTest.batchRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeErrorTest.batchRaisePre	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeErrorTest.batchRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeErrorTest.batchSoqlLeft	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.batchSoqlNone	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.batchSoqlStart	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.batchStartRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1.start ran
+LjeErrorTest.batchStartRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.start ran
+LjeErrorTest.batchStartRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.start ran
+LjeErrorTest.bodyTooLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body
+LjeErrorTest.bodyTooNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body
+LjeErrorTest.bodyTooSchedLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body
+LjeErrorTest.bodyTooSchedNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body
+LjeErrorTest.bodyTooSchedStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body
+LjeErrorTest.bodyTooStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body
+LjeErrorTest.caughtLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeErrorTest.caughtNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeErrorTest.caughtStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeErrorTest.futureAssertLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:f1 ran
+LjeErrorTest.futureAssertNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:f1 ran
+LjeErrorTest.futureAssertStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:f1 ran
+LjeErrorTest.futureBaddmlLeft	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.futureBaddmlNone	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.futureBaddmlStart	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.futureEqualsLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:f1 ran: Expected: 1, Actual: 2
+LjeErrorTest.futureEqualsNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:f1 ran: Expected: 1, Actual: 2
+LjeErrorTest.futureEqualsStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:f1 ran: Expected: 1, Actual: 2
+LjeErrorTest.futureNullLeft	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.futureNullNone	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.futureNullStart	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.futureRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1 ran
+LjeErrorTest.futureRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeErrorTest.futureRaisePre	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeErrorTest.futureRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeErrorTest.futureSoqlLeft	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.futureSoqlNone	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.futureSoqlStart	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.queueAssertLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:q1 ran
+LjeErrorTest.queueAssertNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:q1 ran
+LjeErrorTest.queueAssertStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:q1 ran
+LjeErrorTest.queueBaddmlLeft	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.queueBaddmlNone	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.queueBaddmlStart	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.queueEqualsLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:q1 ran: Expected: 1, Actual: 2
+LjeErrorTest.queueEqualsNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:q1 ran: Expected: 1, Actual: 2
+LjeErrorTest.queueEqualsStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:q1 ran: Expected: 1, Actual: 2
+LjeErrorTest.queueNullLeft	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.queueNullNone	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.queueNullStart	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.queueRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1 ran
+LjeErrorTest.queueRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeErrorTest.queueRaisePre	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeErrorTest.queueRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeErrorTest.queueSoqlLeft	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.queueSoqlNone	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.queueSoqlStart	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 201
+LjeErrorTest.schedAssertLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:s1 ran
+LjeErrorTest.schedAssertNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:s1 ran
+LjeErrorTest.schedAssertStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:s1 ran
+LjeErrorTest.schedBaddmlLeft	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.schedBaddmlNone	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.schedBaddmlStart	50.0,62.0,67.0,68.0	istest	Fail System.DmlException: Insert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+LjeErrorTest.schedEqualsLeft	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: left:s1 ran: Expected: 1, Actual: 2
+LjeErrorTest.schedEqualsNone	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:s1 ran: Expected: 1, Actual: 2
+LjeErrorTest.schedEqualsStart	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: body:s1 ran: Expected: 1, Actual: 2
+LjeErrorTest.schedNullLeft	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.schedNullNone	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.schedNullStart	50.0,62.0,67.0,68.0	istest	Fail System.NullPointerException: Attempt to de-reference a null object
+LjeErrorTest.schedRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1 ran
+LjeErrorTest.schedRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeErrorTest.schedRaisePre	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeErrorTest.schedRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeErrorTest.schedSoqlLeft	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 101
+LjeErrorTest.schedSoqlNone	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 101
+LjeErrorTest.schedSoqlStart	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many SOQL queries: 101
+LjeErrorTest.twoBatchFutureLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1 ran
+LjeErrorTest.twoBatchFutureNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeErrorTest.twoBatchFutureStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeErrorTest.twoQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1 ran
+LjeErrorTest.twoQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeErrorTest.twoQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeErrorTest.twoSchedQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1 ran
+LjeErrorTest.twoSchedQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeErrorTest.twoSchedQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeEventTest.batchPublishesLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.batchPublishesNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.batchPublishesStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.batchPublishesStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2 ran
+LjeEventTest.changeQueueLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.changeQueueNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.changeQueueStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.changeQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q1 ran
+LjeEventTest.changeThenQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:
+LjeEventTest.changeThenQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:
+LjeEventTest.changeThenQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:
+LjeEventTest.changeThenQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:
+LjeEventTest.eventBatchLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventBatchNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventBatchStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b1 ran
+LjeEventTest.eventFutureLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventFutureNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventFutureStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f1 ran
+LjeEventTest.eventQueueLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventQueueNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventQueueStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q1 ran
+LjeEventTest.eventRaiseLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventRaiseNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventRaiseStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventRaiseStop	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.eventThenQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:
+LjeEventTest.eventThenQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:
+LjeEventTest.eventThenQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:
+LjeEventTest.eventThenQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:
+LjeEventTest.futurePublishesLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.futurePublishesNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.futurePublishesStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.futurePublishesStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2 ran
+LjeEventTest.jobChangeLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.jobChangeNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.jobChangeStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.jobChangeStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2 ran
+LjeEventTest.publishThenReadLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2:
+LjeEventTest.publishThenReadNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:
+LjeEventTest.publishThenReadStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:
+LjeEventTest.publishThenReadStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:
+LjeEventTest.queuePublishesLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.queuePublishesNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.queuePublishesStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.queuePublishesStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2 ran
+LjeEventTest.queueThenEventLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.queueThenEventNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.queueThenEventStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.queueThenEventStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2:q1/e1
+LjeEventTest.schedPublishesLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.schedPublishesNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.schedPublishesStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeEventTest.schedPublishesStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2 ran
+LjeFaultTest.faultQueueCaught	50.0,62.0,67.0,68.0	istest	Pass
+LjeFaultTest.faultQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:r1 ran
+LjeFaultTest.faultQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:r1 ran
+LjeFaultTest.faultQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:r1 ran
+LjeFaultTest.faultQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:r1 ran
+LjeFaultTest.faultRaiseCaught	50.0,62.0,67.0,68.0	istest	Pass
+LjeFaultTest.faultRaiseLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:r1 ran
+LjeFaultTest.faultRaiseNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:r1 ran
+LjeFaultTest.faultRaiseStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:r1 ran
+LjeFaultTest.faultRaiseStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:r1 ran
+LjeFaultTest.faultSeen	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: caught
+LjeGrantTest.batchLeft	50.0	istest	Fail LjeSeenException: left:b1:refused describe false
+LjeGrantTest.batchLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:read 0 describe true
+LjeGrantTest.batchNone	50.0	istest	Fail LjeSeenException: body:b1:refused describe false
+LjeGrantTest.batchNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:read 0 describe true
+LjeGrantTest.batchStart	50.0	istest	Fail LjeSeenException: body:b1:refused describe false
+LjeGrantTest.batchStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:read 0 describe true
+LjeGrantTest.batchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:read 0 describe true
+LjeGrantTest.batchStopOutside	50.0	istest	Fail LjeSeenException: body:b1:refused describe false
+LjeGrantTest.batchStopOutside	62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:read 0 describe true
+LjeGrantTest.body	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:x:read 0 describe true
+LjeGrantTest.futureLeft	50.0	istest	Fail LjeSeenException: left:f1:refused describe false
+LjeGrantTest.futureLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:read 0 describe true
+LjeGrantTest.futureNone	50.0	istest	Fail LjeSeenException: body:f1:refused describe false
+LjeGrantTest.futureNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:read 0 describe true
+LjeGrantTest.futureStart	50.0	istest	Fail LjeSeenException: body:f1:refused describe false
+LjeGrantTest.futureStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:read 0 describe true
+LjeGrantTest.futureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:read 0 describe true
+LjeGrantTest.futureStopOutside	50.0	istest	Fail LjeSeenException: body:f1:refused describe false
+LjeGrantTest.futureStopOutside	62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:read 0 describe true
+LjeGrantTest.queueLeft	50.0	istest	Fail LjeSeenException: left:q1:refused describe false
+LjeGrantTest.queueLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:read 0 describe true
+LjeGrantTest.queueNone	50.0	istest	Fail LjeSeenException: body:q1:refused describe false
+LjeGrantTest.queueNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:read 0 describe true
+LjeGrantTest.queueStart	50.0	istest	Fail LjeSeenException: body:q1:refused describe false
+LjeGrantTest.queueStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:read 0 describe true
+LjeGrantTest.queueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:read 0 describe true
+LjeGrantTest.queueStopOutside	50.0	istest	Fail LjeSeenException: body:q1:refused describe false
+LjeGrantTest.queueStopOutside	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:read 0 describe true
+LjeGrantTest.schedLeft	50.0	istest	Fail LjeSeenException: left:s1:refused describe false
+LjeGrantTest.schedLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:read 0 describe true
+LjeGrantTest.schedNone	50.0	istest	Fail LjeSeenException: body:s1:refused describe false
+LjeGrantTest.schedNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:read 0 describe true
+LjeGrantTest.schedStart	50.0	istest	Fail LjeSeenException: body:s1:refused describe false
+LjeGrantTest.schedStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:read 0 describe true
+LjeGrantTest.schedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:read 0 describe true
+LjeGrantTest.schedStopOutside	50.0	istest	Fail LjeSeenException: body:s1:refused describe false
+LjeGrantTest.schedStopOutside	62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:read 0 describe true
+LjeGrantTest.schedToBatchStop	50.0	istest	Fail LjeSeenException: end:b2:refused describe false
+LjeGrantTest.schedToBatchStop	62.0,67.0,68.0	istest	Fail LjeSeenException: end:b2:read 0 describe true
+LjeGrantTest.schedToFutureStop	50.0	istest	Fail LjeSeenException: end:f2:refused describe false
+LjeGrantTest.schedToFutureStop	62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2:read 0 describe true
+LjeGrantTest.schedToQueueStop	50.0	istest	Fail LjeSeenException: end:q2:refused describe false
+LjeGrantTest.schedToQueueStop	62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2:read 0 describe true
+LjeLeakTest.run0	50.0,62.0,67.0,68.0	istest	Pass
+LjeLeakTest.run1	50.0,62.0,67.0,68.0	istest	Pass
+LjeLeakTest.run2	50.0,62.0,67.0,68.0	istest	Pass
+LjeManyTest.finishToManyLeft	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeManyTest.finishToManyNone	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeManyTest.finishToManyStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeManyTest.queueToManyLeft	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeManyTest.queueToManyNone	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeManyTest.queueToManyStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeManyTest.schedToEmptyStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:z2.finish ran
+LjeManyTest.schedToManyStop	50.0,58.0,59.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeMoreTest.b1B2Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b2:caught
+LjeMoreTest.b1Q1Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b1 ran
+LjeMoreTest.batchBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeMoreTest.batchFinishCaught	50.0,62.0,67.0,68.0	istest	Pass
+LjeMoreTest.delayedBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1 ran
+LjeMoreTest.deliverBatchLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1 ran
+LjeMoreTest.deliverBatchNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeMoreTest.deliverBatchStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeMoreTest.deliverBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeMoreTest.deliverFutureLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1 ran
+LjeMoreTest.deliverFutureNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeMoreTest.deliverFutureStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeMoreTest.deliverFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeMoreTest.deliverQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1 ran
+LjeMoreTest.deliverQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeMoreTest.deliverQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeMoreTest.deliverQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeMoreTest.deliverQueueUserLeft	50.0	istest	Fail LjeSeenException: left:q1:same user
+LjeMoreTest.deliverQueueUserLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:other user
+LjeMoreTest.deliverQueueUserNone	50.0	istest	Fail LjeSeenException: body:q1:same user
+LjeMoreTest.deliverQueueUserNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:other user
+LjeMoreTest.deliverQueueUserStart	50.0	istest	Fail LjeSeenException: body:q1:same user
+LjeMoreTest.deliverQueueUserStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:other user
+LjeMoreTest.deliverSchedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1 ran
+LjeMoreTest.deliverSchedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeMoreTest.deliverSchedStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeMoreTest.deliverSchedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeMoreTest.deliverThenQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:e1
+LjeMoreTest.deliverThenQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:e1
+LjeMoreTest.deliverThenQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:e1
+LjeMoreTest.f1F2Caught	50.0,62.0,67.0,68.0	istest	Pass
+LjeMoreTest.f1Q1Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q1:caught
+LjeMoreTest.f1S1Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s1:caught
+LjeMoreTest.futureBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeMoreTest.mixLeftover	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f2/f3/q2/q3/b3/s3
+LjeMoreTest.mixScheduleBatch	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f3/q3/t1/b3
+LjeMoreTest.mixScheduleBatchLast	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q3/t1/b2
+LjeMoreTest.nestedBoth	50.0,62.0,67.0,68.0	istest	Pass
+LjeMoreTest.q1B1Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b1:caught
+LjeMoreTest.q1Q2Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2:caught
+LjeMoreTest.q1S1Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s1:caught
+LjeMoreTest.queueBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeMoreTest.queueEventCaught	50.0,62.0,67.0,68.0	istest	Pass
+LjeMoreTest.queueFutureCaught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2:caught
+LjeMoreTest.queueThenEventLostCaught	50.0,62.0,67.0,68.0	istest	Pass
+LjeMoreTest.queueToFutureBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:f2 ran
+LjeMoreTest.runAsStopB1Stop	50.0	istest	Fail LjeSeenException: body:b1:other user
+LjeMoreTest.runAsStopB1Stop	62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeMoreTest.runAsStopF1Stop	50.0	istest	Fail LjeSeenException: body:f1:other user
+LjeMoreTest.runAsStopF1Stop	62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeMoreTest.runAsStopQ1Stop	50.0	istest	Fail LjeSeenException: body:q1:other user
+LjeMoreTest.runAsStopQ1Stop	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeMoreTest.runAsStopS1Stop	50.0	istest	Fail LjeSeenException: body:s1:other user
+LjeMoreTest.runAsStopS1Stop	62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeMoreTest.runAsWindow	50.0	istest	Fail LjeSeenException: body:q1:other user
+LjeMoreTest.runAsWindow	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeMoreTest.runAsWindowSched	50.0	istest	Fail LjeSeenException: body:s1:other user
+LjeMoreTest.runAsWindowSched	62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeMoreTest.s1S2Caught	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s1 ran
+LjeMoreTest.schedBatchB3Stop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b3 ran
+LjeMoreTest.schedBatchQ3Stop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q3 ran
+LjeMoreTest.schedBatchS3Stop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s3 ran
+LjeMoreTest.schedBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeMoreTest.schedFutureQ3Stop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q3 ran
+LjeMoreTest.schedFutureS3Stop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s3 ran
+LjeMoreTest.schedQueueB3Stop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:b3 ran
+LjeMoreTest.schedQueueF3Stop	50.0,62.0,67.0,68.0	istest	Pass
+LjeMoreTest.schedQueueQ3Stop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Maximum stack depth has been reached.
+LjeMoreTest.schedQueueS3Stop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:s3 ran
+LjeMoreTest.schedToQueueBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:q2 ran
+LjeMoreTest.scheduleBatchBoth	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:t1 ran
+LjeOrderTest.batchPhasesLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/b1.start/q1/b1/b1.finish/s1
+LjeOrderTest.batchPhasesNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/b1.start/q1/b1/b1.finish/s1
+LjeOrderTest.batchPhasesStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/b1.start/q1/b1/b1.finish/s1
+LjeOrderTest.batchQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/b1.start/q2/b1/b1.finish
+LjeOrderTest.batchQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/b1.start/q2/b1/b1.finish
+LjeOrderTest.batchQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/b1.start/q2/b1/b1.finish
+LjeOrderTest.batchesLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1.start/b2.start/b1/b2/b1.finish/b2.finish
+LjeOrderTest.batchesNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.start/b2.start/b1/b2/b1.finish/b2.finish
+LjeOrderTest.batchesStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.start/b2.start/b1/b2/b1.finish/b2.finish
+LjeOrderTest.delayFutureLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/d1
+LjeOrderTest.delayFutureNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/d1
+LjeOrderTest.delayFutureStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/d1
+LjeOrderTest.delayLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:d1/q1
+LjeOrderTest.delayNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1/q1
+LjeOrderTest.delayStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1/q1
+LjeOrderTest.fqbsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/q1/b1/s1
+LjeOrderTest.fqbsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q1/b1/s1
+LjeOrderTest.fqbsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q1/b1/s1
+LjeOrderTest.qfqfLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/f2/q1/q2
+LjeOrderTest.qfqfNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/f2/q1/q2
+LjeOrderTest.qfqfStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/f2/q1/q2
+LjeOrderTest.sbqfLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/q1/b1/s1
+LjeOrderTest.sbqfNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q1/b1/s1
+LjeOrderTest.sbqfStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q1/b1/s1
+LjeOrderTest.schedsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1/s2/s1
+LjeOrderTest.schedsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/s2/s1
+LjeOrderTest.schedsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/s2/s1
+LjeOrderTest.straddleAll	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/q1/q2/s1/q3/s3
+LjeOrderTest.straddleSmall	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q1
+LjeOrderTest.straddleStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/f2/q1/q2/b1/b2/s1/s2
+LjeOrderTest.straddleStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1/q1/b1/s1/f2/q2/b2/s2
+LjeOtherTest.abortedLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.abortedNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.abortedStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.abortedStop	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.callBatchDmlLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:k1:207
+LjeOtherTest.callBatchDmlNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:k1:207
+LjeOtherTest.callBatchDmlStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:k1:207
+LjeOtherTest.callBatchLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:k1:207
+LjeOtherTest.callBatchNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:k1:207
+LjeOtherTest.callBatchStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:k1:207
+LjeOtherTest.callBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:k1:207
+LjeOtherTest.callFutureDmlLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:g1:207
+LjeOtherTest.callFutureDmlNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:g1:207
+LjeOtherTest.callFutureDmlStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:g1:207
+LjeOtherTest.callFutureLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:g1:207
+LjeOtherTest.callFutureNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:g1:207
+LjeOtherTest.callFutureStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:g1:207
+LjeOtherTest.callFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:g1:207
+LjeOtherTest.callNoMockLeft	50.0,62.0,67.0,68.0	istest	Fail Methods defined as TestMethod do not support Web service callouts
+LjeOtherTest.callNoMockNone	50.0,62.0,67.0,68.0	istest	Fail Methods defined as TestMethod do not support Web service callouts
+LjeOtherTest.callNoMockStart	50.0,62.0,67.0,68.0	istest	Fail Methods defined as TestMethod do not support Web service callouts
+LjeOtherTest.callPlainDmlLeft	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)
+LjeOtherTest.callPlainDmlNone	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)
+LjeOtherTest.callPlainDmlStart	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)
+LjeOtherTest.callPlainLeft	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)
+LjeOtherTest.callPlainNone	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)
+LjeOtherTest.callPlainStart	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)
+LjeOtherTest.callPlainStop	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)
+LjeOtherTest.callQueueDmlLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:c1:207
+LjeOtherTest.callQueueDmlNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:c1:207
+LjeOtherTest.callQueueDmlStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:c1:207
+LjeOtherTest.callQueueLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:c1:207
+LjeOtherTest.callQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:c1:207
+LjeOtherTest.callQueueStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:c1:207
+LjeOtherTest.callQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:c1:207
+LjeOtherTest.callSchedDmlLeft	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout from scheduled Apex not supported.
+LjeOtherTest.callSchedDmlNone	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout from scheduled Apex not supported.
+LjeOtherTest.callSchedDmlStart	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout from scheduled Apex not supported.
+LjeOtherTest.callSchedLeft	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout from scheduled Apex not supported.
+LjeOtherTest.callSchedNone	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout from scheduled Apex not supported.
+LjeOtherTest.callSchedStart	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout from scheduled Apex not supported.
+LjeOtherTest.callSchedStop	50.0,62.0,67.0,68.0	istest	Fail System.CalloutException: Callout from scheduled Apex not supported.
+LjeOtherTest.delayedLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:d1 ran
+LjeOtherTest.delayedNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1 ran
+LjeOtherTest.delayedPre	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1 ran
+LjeOtherTest.delayedStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1 ran
+LjeOtherTest.delayedStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1 ran
+LjeOtherTest.emptyFinishLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:z1.finish:
+LjeOtherTest.emptyFinishNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:z1.finish:
+LjeOtherTest.emptyFinishStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:z1.finish:
+LjeOtherTest.emptyFinishStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:z1.finish:
+LjeOtherTest.emptyLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:z1.finish:
+LjeOtherTest.emptyNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:z1.finish:
+LjeOtherTest.emptyPre	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:z1.finish:
+LjeOtherTest.emptyStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:z1.finish:
+LjeOtherTest.emptyStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:z1.finish:
+LjeOtherTest.everyHourLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:s1
+LjeOtherTest.everyHourNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:s1
+LjeOtherTest.everyHourStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:s1
+LjeOtherTest.everyHourStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:s1
+LjeOtherTest.locatorFinishLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:l1.finish:l1
+LjeOtherTest.locatorFinishNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:l1.finish:l1
+LjeOtherTest.locatorFinishStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:l1.finish:l1
+LjeOtherTest.locatorFinishStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:l1.finish:l1
+LjeOtherTest.locatorLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:l1 ran
+LjeOtherTest.locatorNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:l1 ran
+LjeOtherTest.locatorPre	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:l1 ran
+LjeOtherTest.locatorStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:l1 ran
+LjeOtherTest.locatorStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:l1 ran
+LjeOtherTest.manyFinishLeft	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyFinishNone	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyFinishStart	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyFinishStop	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyLeft	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyNone	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyPre	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyStart	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.manyStop	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeOtherTest.nestedLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.nestedNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.nestedPre	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.nestedStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.nestedStop	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchFinishLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchFinishNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchFinishStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchFinishStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:t1.finish:t1
+LjeOtherTest.scheduleBatchLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchPre	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchStart	50.0,62.0,67.0,68.0	istest	Pass
+LjeOtherTest.scheduleBatchStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: end:t1 ran
+LjeOtherTest.secondsAheadLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1 ran
+LjeOtherTest.secondsAheadNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeOtherTest.secondsAheadStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeOtherTest.secondsAheadStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeScheduledManyTest.finishScheduleManyStop	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeScheduledManyTest.scheduleManyLeft	50.0,62.0,67.0,68.0	istest	Pass
+LjeScheduledManyTest.scheduleManyNone	50.0,62.0,67.0,68.0	istest	Pass
+LjeScheduledManyTest.scheduleManyStop	50.0,62.0,67.0,68.0	istest	Fail System.UnexpectedException: No more than one executeBatch can be called from within a test method.  Please make sure the iterable returned from your start method matches the batch size, resulting in one executeBatch invocation.
+LjeSelfTest.batchSelfHundredNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.batchSelfHundredStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.batchSelfNone	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many async jobs enqueued for this apex test context
+LjeSelfTest.batchSelfStop	50.0,62.0,67.0,68.0	istest	Fail System.LimitException: Too many async jobs enqueued for this apex test context
+LjeSelfTest.batchSelfTenLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.batchSelfTenNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.batchSelfTenStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.batchSelfTenStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.queueBatchSelfTenNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.queueBatchSelfTenStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1/b1/b1/b1/b1/b1/b1/b1/b1/b1
+LjeSelfTest.queueMaxSelfNone	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Cannot reset Maximum Queueable Stack Depth in a queueable
+LjeSelfTest.queueMaxSelfStop	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: Cannot reset Maximum Queueable Stack Depth in a queueable
+LjeSetupAsBatchTest.look	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 0 of 1
+LjeSetupAsBatchTest.look	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 1 of 1
+LjeSetupAsFutureTest.look	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 0 of 1
+LjeSetupAsFutureTest.look	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 1 of 1
+LjeSetupAsQueueTest.look	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 0 of 1
+LjeSetupAsQueueTest.look	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 1 of 1
+LjeSetupAsSchedTest.look	50.0,58.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 0 of 1
+LjeSetupAsSchedTest.look	59.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: created by the user: 1 of 1
+LjeSetupLeftTest.look	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupNoneTest.lateQueue	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupNoneTest.lateSame	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: The Apex job named "lje s1" is already scheduled for execution.
+LjeSetupNoneTest.lateSched	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s9.WAITING
+LjeSetupNoneTest.lateStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupNoneTest.look	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupPreTest.look	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupRaiseBatchTest.look	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1 ran
+LjeSetupRaiseFutureTest.look	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1 ran
+LjeSetupRaiseQueueTest.look	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1 ran
+LjeSetupRaiseSchedTest.look	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1 ran
+LjeSetupStartTest.lateQueue	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupStartTest.lateSame	50.0,62.0,67.0,68.0	istest	Fail System.AsyncException: The Apex job named "lje s1" is already scheduled for execution.
+LjeSetupStartTest.lateSched	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s9.WAITING
+LjeSetupStartTest.lateStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q9:accounts=b1+f1+q1+s1/jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeSetupStartTest.look	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeSetupStopTest.look	50.0,62.0,67.0,68.0	istest	Fail System.AssertException: Assertion Failed: accounts=b1+f1+q1+s1 jobs=LjeBatch.BatchApex.Completed+LjeQueue.Queueable.Completed+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING seen=
+LjeStopOrderTest.batchDelayNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.start/d1/b1/b1.finish
+LjeStopOrderTest.batchDelayStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.start/d1/b1/b1.finish
+LjeStopOrderTest.delayFutureStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/d1
+LjeStopOrderTest.delayStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:d1/q1
+LjeStopOrderTest.queueDelayQueueNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/d1/q2
+LjeStopOrderTest.queueDelayQueueStop	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1/d1/q2
+LjeStopOrderTest.schedBefore	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q1/s1
+LjeStopOrderTest.schedBetween	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1/q1/s1
+LjeUserTest.batchLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:b1:other user
+LjeUserTest.batchLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:same user
+LjeUserTest.batchNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:b1:other user
+LjeUserTest.batchNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeUserTest.batchStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:b1:other user
+LjeUserTest.batchStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeUserTest.batchStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:b1:other user
+LjeUserTest.batchStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeUserTest.deliverBatchLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:b1:same user
+LjeUserTest.deliverBatchLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:other user
+LjeUserTest.deliverBatchNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:b1:same user
+LjeUserTest.deliverBatchNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:other user
+LjeUserTest.deliverBatchStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:b1:same user
+LjeUserTest.deliverBatchStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:other user
+LjeUserTest.deliverBatchStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:b1:same user
+LjeUserTest.deliverBatchStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:other user
+LjeUserTest.deliverFutureLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:f1:same user
+LjeUserTest.deliverFutureLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:other user
+LjeUserTest.deliverFutureNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:f1:same user
+LjeUserTest.deliverFutureNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:other user
+LjeUserTest.deliverFutureStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:f1:same user
+LjeUserTest.deliverFutureStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:other user
+LjeUserTest.deliverFutureStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:f1:same user
+LjeUserTest.deliverFutureStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:other user
+LjeUserTest.deliverQueueLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:q1:same user
+LjeUserTest.deliverQueueLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:other user
+LjeUserTest.deliverQueueNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:q1:same user
+LjeUserTest.deliverQueueNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:other user
+LjeUserTest.deliverQueueStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:q1:same user
+LjeUserTest.deliverQueueStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:other user
+LjeUserTest.deliverQueueStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:q1:same user
+LjeUserTest.deliverQueueStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:other user
+LjeUserTest.deliverSchedLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:s1:same user
+LjeUserTest.deliverSchedLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:other user
+LjeUserTest.deliverSchedNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:s1:same user
+LjeUserTest.deliverSchedNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:other user
+LjeUserTest.deliverSchedStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:s1:same user
+LjeUserTest.deliverSchedStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:other user
+LjeUserTest.deliverSchedStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:s1:same user
+LjeUserTest.deliverSchedStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:other user
+LjeUserTest.futureLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:f1:other user
+LjeUserTest.futureLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:same user
+LjeUserTest.futureNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:f1:other user
+LjeUserTest.futureNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeUserTest.futureStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:f1:other user
+LjeUserTest.futureStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeUserTest.futureStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:f1:other user
+LjeUserTest.futureStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeUserTest.queueLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:q1:other user
+LjeUserTest.queueLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:same user
+LjeUserTest.queueNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:q1:other user
+LjeUserTest.queueNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeUserTest.queueStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:q1:other user
+LjeUserTest.queueStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeUserTest.queueStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:q1:other user
+LjeUserTest.queueStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeUserTest.schedLeft	50.0,57.0,58.0	istest	Fail LjeSeenException: left:s1:other user
+LjeUserTest.schedLeft	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:same user
+LjeUserTest.schedNone	50.0,57.0,58.0	istest	Fail LjeSeenException: body:s1:other user
+LjeUserTest.schedNone	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeUserTest.schedStart	50.0,57.0,58.0	istest	Fail LjeSeenException: body:s1:other user
+LjeUserTest.schedStart	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeUserTest.schedStop	50.0,57.0,58.0	istest	Fail LjeSeenException: body:s1:other user
+LjeUserTest.schedStop	59.0,60.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeViewTest.batchContextLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:batch=true,future=false,queue=false,sched=false,test=true
+LjeViewTest.batchContextNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:batch=true,future=false,queue=false,sched=false,test=true
+LjeViewTest.batchContextStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:batch=true,future=false,queue=false,sched=false,test=true
+LjeViewTest.batchDataLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:accounts=b1+body
+LjeViewTest.batchDataNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:accounts=b1+body
+LjeViewTest.batchDataStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:accounts=b1+body
+LjeViewTest.batchFreshLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:90/90
+LjeViewTest.batchFreshNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:90/90
+LjeViewTest.batchFreshStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:90/90
+LjeViewTest.batchJobsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:jobs=LjeBatch.BatchApex.Processing crons=
+LjeViewTest.batchJobsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:jobs=LjeBatch.BatchApex.Processing crons=
+LjeViewTest.batchJobsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:jobs=LjeBatch.BatchApex.Processing crons=
+LjeViewTest.batchLimitsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:queries=0/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0
+LjeViewTest.batchLimitsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:queries=0/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0
+LjeViewTest.batchLimitsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:queries=0/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0
+LjeViewTest.batchPairLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1.finish:mails 1/jobs=LjeBatch.BatchApex.Processing crons=/accounts=b1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeBatch.BatchApex.Completed crons=
+LjeViewTest.batchPairNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.finish:mails 1/jobs=LjeBatch.BatchApex.Processing crons=/accounts=b1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeBatch.BatchApex.Completed crons=
+LjeViewTest.batchPairStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1.finish:mails 1/jobs=LjeBatch.BatchApex.Processing crons=/accounts=b1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/0,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeBatch.BatchApex.Completed crons=
+LjeViewTest.batchRunAsLeft	50.0	istest	Fail LjeSeenException: left:b1:other user
+LjeViewTest.batchRunAsLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:same user
+LjeViewTest.batchRunAsNone	50.0	istest	Fail LjeSeenException: body:b1:other user
+LjeViewTest.batchRunAsNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeViewTest.batchRunAsStart	50.0	istest	Fail LjeSeenException: body:b1:other user
+LjeViewTest.batchRunAsStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeViewTest.batchUserLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:b1:same user
+LjeViewTest.batchUserNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeViewTest.batchUserStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:b1:same user
+LjeViewTest.futureContextLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:batch=false,future=true,queue=false,sched=false,test=true
+LjeViewTest.futureContextNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:batch=false,future=true,queue=false,sched=false,test=true
+LjeViewTest.futureContextStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:batch=false,future=true,queue=false,sched=false,test=true
+LjeViewTest.futureDataLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:accounts=body+f1
+LjeViewTest.futureDataNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:accounts=body+f1
+LjeViewTest.futureDataStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:accounts=body+f1
+LjeViewTest.futureFreshLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:90/90
+LjeViewTest.futureFreshNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:90/90
+LjeViewTest.futureFreshStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:90/90
+LjeViewTest.futureJobsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:jobs= crons=
+LjeViewTest.futureJobsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:jobs= crons=
+LjeViewTest.futureJobsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:jobs= crons=
+LjeViewTest.futureLimitsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:queries=0/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/100
+LjeViewTest.futureLimitsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:queries=0/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/100
+LjeViewTest.futureLimitsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:queries=0/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/100
+LjeViewTest.futureRunAsLeft	50.0	istest	Fail LjeSeenException: left:f1:other user
+LjeViewTest.futureRunAsLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:same user
+LjeViewTest.futureRunAsNone	50.0	istest	Fail LjeSeenException: body:f1:other user
+LjeViewTest.futureRunAsNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeViewTest.futureRunAsStart	50.0	istest	Fail LjeSeenException: body:f1:other user
+LjeViewTest.futureRunAsStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeViewTest.futureUserLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:f1:same user
+LjeViewTest.futureUserNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeViewTest.futureUserStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:f1:same user
+LjeViewTest.queueContextLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:batch=false,future=false,queue=true,sched=false,test=true
+LjeViewTest.queueContextNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:batch=false,future=false,queue=true,sched=false,test=true
+LjeViewTest.queueContextStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:batch=false,future=false,queue=true,sched=false,test=true
+LjeViewTest.queueDataLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:accounts=body+q1
+LjeViewTest.queueDataNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:accounts=body+q1
+LjeViewTest.queueDataStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:accounts=body+q1
+LjeViewTest.queueFreshLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:90/90
+LjeViewTest.queueFreshNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:90/90
+LjeViewTest.queueFreshStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:90/90
+LjeViewTest.queueJobsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:jobs=LjeQueue.Queueable.Processing crons=
+LjeViewTest.queueJobsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:jobs=LjeQueue.Queueable.Processing crons=
+LjeViewTest.queueJobsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:jobs=LjeQueue.Queueable.Processing crons=
+LjeViewTest.queueLimitsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:queries=0/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/0
+LjeViewTest.queueLimitsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:queries=0/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/0
+LjeViewTest.queueLimitsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:queries=0/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/0
+LjeViewTest.queueRunAsLeft	50.0	istest	Fail LjeSeenException: left:q1:other user
+LjeViewTest.queueRunAsLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:same user
+LjeViewTest.queueRunAsNone	50.0	istest	Fail LjeSeenException: body:q1:other user
+LjeViewTest.queueRunAsNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeViewTest.queueRunAsStart	50.0	istest	Fail LjeSeenException: body:q1:other user
+LjeViewTest.queueRunAsStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeViewTest.queueUserLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q1:same user
+LjeViewTest.queueUserNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeViewTest.queueUserStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q1:same user
+LjeViewTest.schedContextLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:batch=false,future=false,queue=false,sched=true,test=true
+LjeViewTest.schedContextNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:batch=false,future=false,queue=false,sched=true,test=true
+LjeViewTest.schedContextStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:batch=false,future=false,queue=false,sched=true,test=true
+LjeViewTest.schedDataLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:accounts=body+s1
+LjeViewTest.schedDataNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:accounts=body+s1
+LjeViewTest.schedDataStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:accounts=body+s1
+LjeViewTest.schedFreshLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:90/90
+LjeViewTest.schedFreshNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:90/90
+LjeViewTest.schedFreshStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:90/90
+LjeViewTest.schedJobsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:jobs=LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeViewTest.schedJobsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:jobs=LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeViewTest.schedJobsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:jobs=LjeSched.ScheduledApex.Queued crons=lje s1.WAITING
+LjeViewTest.schedLimitsLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:queries=0/100,dml=0/150,queue=0/50,future=0/50,cpu=10000,heap=10000000,mail=0/10,callouts=0/100
+LjeViewTest.schedLimitsNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:queries=0/100,dml=0/150,queue=0/50,future=0/50,cpu=10000,heap=10000000,mail=0/10,callouts=0/100
+LjeViewTest.schedLimitsStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:queries=0/100,dml=0/150,queue=0/50,future=0/50,cpu=10000,heap=10000000,mail=0/10,callouts=0/100
+LjeViewTest.schedPairLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s2:mails 1/jobs=LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s2.WAITING/accounts=s1/mails 0/queries=1/100,dml=0/150,queue=0/50,future=0/50,cpu=10000,heap=10000000,mail=0/10,callouts=0/100/jobs=LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s2.WAITING
+LjeViewTest.schedPairNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:mails 1/jobs=LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s2.WAITING/accounts=s1/mails 0/queries=1/100,dml=0/150,queue=0/50,future=0/50,cpu=10000,heap=10000000,mail=0/10,callouts=0/100/jobs=LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s2.WAITING
+LjeViewTest.schedPairStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s2:mails 1/jobs=LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s2.WAITING/accounts=s1/mails 0/queries=1/100,dml=0/150,queue=0/50,future=0/50,cpu=10000,heap=10000000,mail=0/10,callouts=0/100/jobs=LjeSched.ScheduledApex.Queued+LjeSched.ScheduledApex.Queued crons=lje s1.WAITING+lje s2.WAITING
+LjeViewTest.schedRunAsLeft	50.0	istest	Fail LjeSeenException: left:s1:other user
+LjeViewTest.schedRunAsLeft	62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:same user
+LjeViewTest.schedRunAsNone	50.0	istest	Fail LjeSeenException: body:s1:other user
+LjeViewTest.schedRunAsNone	62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeViewTest.schedRunAsStart	50.0	istest	Fail LjeSeenException: body:s1:other user
+LjeViewTest.schedRunAsStart	62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeViewTest.schedUserLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:s1:same user
+LjeViewTest.schedUserNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeViewTest.schedUserStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:s1:same user
+LjeViewTest.twoDataLeft	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: left:q2:mails 1/jobs=LjeQueue.Queueable.Processing+LjeQueue.Queueable.Queued crons=/accounts=q1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing crons=
+LjeViewTest.twoDataNone	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:mails 1/jobs=LjeQueue.Queueable.Processing+LjeQueue.Queueable.Queued crons=/accounts=q1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing crons=
+LjeViewTest.twoDataStart	50.0,62.0,67.0,68.0	istest	Fail LjeSeenException: body:q2:mails 1/jobs=LjeQueue.Queueable.Processing+LjeQueue.Queueable.Queued crons=/accounts=q1/mails 0/queries=1/200,dml=0/150,queue=0/1,future=0/50,cpu=60000,heap=25000000,mail=0/10,callouts=0/0/jobs=LjeQueue.Queueable.Completed+LjeQueue.Queueable.Processing crons=

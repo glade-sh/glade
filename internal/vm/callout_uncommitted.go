@@ -31,6 +31,10 @@ func (vm *VM) checkCalloutAllowedForRoute(mockedHTTP bool) error {
 		// callout=true rejects the callout.
 		return newExceptionError("System.CalloutException", "Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)")
 	}
+	if mockedHTTP && vm.testContext != nil && vm.currentAsyncKind == "ScheduledApex" {
+		// NATIVE apextest/testdata/conformance/test-late-jobs/org.tsv callSched* isTest 50.0, 62.0, 67.0, 68.0
+		return newExceptionError("System.CalloutException", "Callout from scheduled Apex not supported.")
+	}
 	work := &vm.calloutPendingWork
 	pending := work.pending
 	// A saved test's mocked send determines whether its transaction still

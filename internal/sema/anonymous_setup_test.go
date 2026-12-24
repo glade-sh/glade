@@ -115,7 +115,7 @@ func TestAnalyzeAnonymousCachedSetupMatchesFreshSetup(t *testing.T) {
 			if cached[2].HasErrors() || !cached[3].HasErrors() || !cached[1].HasErrors() {
 				t.Fatalf("%s API %s: local class or SOQL rows lost their expected outcome: %#v / %#v / %#v", tc.name, api, cached[2].Diagnostics, cached[3].Diagnostics, cached[1].Diagnostics)
 			}
-			freshSetup, _ := buildAnonymousSetup(tc.index)
+			freshSetup, _ := buildAnonymousSetup(tc.index, false)
 			cachedChecker, freshChecker := shared.queryChecker, freshSetup.queryChecker
 			if len(cachedChecker.objects) != len(freshChecker.objects) || len(cachedChecker.providers) != len(freshChecker.providers) || len(cachedChecker.declaredFields) != len(freshChecker.declaredFields) {
 				t.Fatalf("%s API %s: rows wrote into the cached query checker: objects %d/%d providers %d/%d declared %d/%d", tc.name, api, len(cachedChecker.objects), len(freshChecker.objects), len(cachedChecker.providers), len(freshChecker.providers), len(cachedChecker.declaredFields), len(freshChecker.declaredFields))

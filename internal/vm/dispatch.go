@@ -40,6 +40,7 @@ func (vm *VM) call(callee string, args []Value, namedArgs map[string]Value, resu
 
 func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[string]Value, iterationType string, result *Result) (Value, error) {
 	var heapCall *heapStaticCall
+	var receiverFault error
 	if vm.heapCheck.statics != nil && vm.heapCheck.staticCall == nil && vm.heapStaticCallCandidate(callee) {
 		defer vm.enterHeapStaticCall(callee, args)()
 		heapCall = vm.heapCheck.staticCall
@@ -151,7 +152,7 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 		}
 	}
 	if vm.calleeStartsWithRuntimeReceiver(callee, args) {
-		if value, ok, err := vm.callMember(callee, args, result); ok || err != nil {
+		if value, ok, err := vm.callMember(callee, args, result, &receiverFault); ok || err != nil {
 			return value, err
 		}
 	}
@@ -205,8 +206,11 @@ func (vm *VM) callWithIterationType(callee string, args []Value, namedArgs map[s
 			return value, err
 		}
 	}
-	if value, ok, err := vm.callMember(callee, args, result); ok || err != nil {
+	if value, ok, err := vm.callMember(callee, args, result, &receiverFault); ok || err != nil {
 		return value, err
+	}
+	if receiverFault != nil && !vm.startsWithTypeName(callee) {
+		return Null, receiverFault
 	}
 	if callContextClass != "" && !strings.Contains(callee, ".") {
 		staticContexts := []string{callContextClass}
@@ -1019,8 +1023,8 @@ platformStaticCall:
 			return Null, err
 		}
 		if targetOrder < vm.savepointFloor {
-			// A trigger of a mixed upsert cannot roll back to its caller's savepoint
-			// (upsert_order savepointAll, 50.0-68.0).
+			// A trigger cannot roll back to a savepoint of its caller (upsert_order
+			// savepointAll, savepointPart and savepointThen rows, 50.0-68.0).
 			return Null, newExceptionError("System.TypeException", "Savepoint does not exist in this context")
 		}
 		currentSequences := copyOrgIDSequences(vm.Org.IDSequences)
@@ -4280,6 +4284,9 @@ platformStaticCall:
 				return value, nil
 			}
 			return Null, newExceptionError("UnsupportedOperationException", callee+" local stub surface")
+		}
+		if receiverFault != nil {
+			return Null, receiverFault
 		}
 		return Null, unsupportedCallError(callee)
 	}

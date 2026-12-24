@@ -1,8 +1,8 @@
-# Glade v0.5.0 known issues
+# Glade v0.5.1 known issues
 
 ## DataWeave
 
-v0.5.0 runs DataWeave scripts locally. Execution requires the
+v0.5.1 runs DataWeave scripts locally. Execution requires the
 [native Go helper](INSTALL.md), installed with
 `glade toolchain install dataweave`; no JDK is required. The local engine
 supports a subset of DataWeave modules and formats. Confirm scripts that rely
@@ -34,60 +34,84 @@ does not count, for example, the `Pattern` and `Matcher` objects, the block of a
 `finally` clause or the size of a child query on a query row. Verify
 heap-sensitive callbacks on Salesforce with the same job order and call depth.
 
-## Upsert with new and stored rows
+## Jobs at the end of a test
 
-When one `upsert` list holds new and stored rows, Glade runs the triggers in
-the order of Salesforce for all-or-none upserts outside triggers that match by
-`Id` or a unique field. In these cases it still runs the before triggers of
-both groups, saves, and then runs the after triggers of both, as v0.4.3 did:
+Glade runs the jobs that a test leaves pending, as Salesforce does. A job that
+needs a service Glade does not have, such as Reports, can then fail a test that
+passes in Salesforce. Do not submit that job in the test, or check the test on
+Salesforce.
 
-- partial upserts, with `allOrNone` set to `false`
-- upserts inside a trigger
-- upserts that match by a field that is not unique
+If a test catches the exception of `Test.stopTest()`, Salesforce rolls back what
+a failed future or scheduled job wrote and keeps what a failed batch wrote. Glade
+does the opposite.
 
-A test that depends on this order can give a different result. Use separate
-`insert` and `update` statements, or check it on Salesforce. A list with only
-new or only stored rows is not affected.
+A job that a `System.runAs` block submits runs as that user, but its queries
+return records that the sharing of the user hides, also in a `with sharing`
+class. A test that counts records in such a job can pass in Glade and fail in
+Salesforce. Call the code directly in the `System.runAs` block to test sharing.
 
-## Upsert errors
+## Triggers that `glade test` skips
 
-- If an upserted row conflicts with stored rows on two unique fields, the field
-  that the error message names can change from run to run. Do not compare the
-  whole message in a test.
-- Glade can stop with an internal error, `slice bounds out of range`, when a
-  before-update trigger rolls back to a savepoint that was set before the
-  records were upserted. v0.4.3 had the same fault.
+`glade test` refuses a trigger if one of its methods returns a value or declares
+a variable with the name of a trigger variable. It then runs the tests without
+the trigger and shows no message. Salesforce accepts both. Move the method to a
+class, or rename the variable.
 
-## Order of static fields
+## Roll-up summary fields
 
-A static initializer that calls a method can read a static field that is
-declared after it. Salesforce returns `null` for the later field. Glade can
-return the value of its initializer:
+- When a parent with two kinds of children is deleted or undeleted, Salesforce
+  runs the triggers of the affected parents once for each child object. Glade runs
+  them once.
+- When a trigger of the child refuses a row in a partial insert or update,
+  Salesforce runs the parent's triggers once more before it tries the other rows
+  again. Glade does not.
+- `MIN` and `MAX` can differ in DML inside a trigger. There, Salesforce itself does
+  not always count the rows of the outer statement.
 
-```text
-static String first = make();
-static String second = 's';
-static String make() { return second; }
-```
+## Upserts
 
-Declare a field before the code that reads it.
+- A list with records of several object types, and a partial upsert that also
+  maintains contact relations, still run the before triggers of the new and the
+  stored rows, save, and then run the after triggers of both. Use separate
+  `insert` and `update` statements where the order matters.
+- If a row conflicts with stored rows on two unique fields, Glade names one of the
+  fields in the error message. Salesforce did not name the field in tests. Do not
+  compare the whole message.
 
-## Fields with the name of their type
+## Order of rows in triggers
 
-Glade does not find every field that Salesforce refuses with `Illegal forward
-reference`. It still accepts, for example,
-`Config config = Config.getInstance();`. Such a class passes `glade check` and
-fails to deploy. Rename the field.
+Salesforce passes the rows of a plain `update` or `delete` to triggers in the
+order of their Ids, for each 200 rows. Glade keeps the order of the list. Do not
+rely on the order of `Trigger.new` or `Trigger.old` in a test.
 
-## Access of restricted users outside Apex tests
+## Static fields of a superclass
 
-The access rules of this release come from captures of Apex tests. Some of them
-also apply in requests to the local server, in anonymous Apex and on Visualforce
-pages, where they are not confirmed. There, access can differ from v0.4.3 for
-users with the `Minimum Access - Salesforce` profile, for `Account` and
-`Contact` fields of the `Marketing User`, `Contract Manager`, `Solution Manager`
-and `Standard Platform User` profiles, and for permission sets that require
-activation. Administrators are not affected.
+Salesforce runs the static code of a superclass at its own first use. Glade runs
+it before the static code of the subclass. A static initializer that reads or
+changes static fields of the other class can give a different result.
+
+## Variables with the name of a type
+
+- If a superclass has a static field with the name of a type, Salesforce usually
+  means the type when a subclass uses that name. `glade check` accepts such code,
+  but a test can fail with `Attempt to de-reference a null object`. Rename the
+  field.
+- Salesforce refuses a static method or field that is read through a variable, such
+  as `other.getInstance()`. Glade refuses it only when the variable has the name of
+  a type. Use the name of the class.
+
+## Records of external users
+
+In `System.runAs`, a Customer Community, Customer Community Plus, Partner
+Community or guest user can see records that Salesforce hides. Salesforce uses
+the external sharing model of the object, which is Private when the object file
+has no `externalSharingModel`. Glade uses the internal one. Check on Salesforce
+which records such a user sees.
+
+Glade accepts Customer Community users as members of groups and queues.
+Salesforce refuses them. For a record whose sharing is controlled by its parent,
+Glade does not follow every way to share the parent, for example some sharing
+rules and account teams.
 
 ## Labels of package artifacts
 
@@ -125,8 +149,23 @@ documents.
 - A query without `ALL ROWS` still returns a revoked or expired
   `PermissionSetAssignment`; Salesforce hides it. Both still block a second
   assignment of the same user and set, as on Salesforce.
+- The REST describe and query resources of the local server answer every user
+  as an administrator; Salesforce leaves out what the user cannot read. So does
+  anonymous Apex there, and a block that names such an object or field does not
+  compile. Glade reports the right describe flags instead.
+- Requests to the local server and the jobs they queue refuse what the user has
+  no grant for. No capture covers a project with a namespace, remoting,
+  Lightning controllers, flows, event subscribers or the jobs of anonymous
+  Apex, so Glade leaves such objects and fields open there. A page in the local
+  server does not run the queueable and scheduled jobs it submits. Under a custom
+  profile, some standard objects without a grant, such as `Asset`, also stay
+  open, and `EventBus.publish` does not check the grant at API 67 and 68.
 
 ## API response gaps
+
+The local server answers REST describe and query requests at `v50.0` with
+`unsupported API version`. Use one of the versions that `/services/data` lists.
+Apex classes at API 50.0 are not affected.
 
 At API 67, a REST custom lookup insert with reserved characters in a missing
 parent ID reports `MALFORMED_ID`. Salesforce reports
@@ -144,28 +183,11 @@ fields, and SOQL error codes and messages. Tooling differences include
 ApexClass, User, custom object and metadata queries. The
 [case list](../scripts/ci-server-native-gaps.json) identifies each skipped request.
 
-## Outbound email templates in inline SOQL
-
-From API 63, Salesforce compiles code that names the type
-`OutboundEngagementTmplView` and runs inline queries on it, such as
-`[SELECT Id FROM OutboundEngagementTmplView]`. Glade rejects such code with
-`Invalid type: Schema.OutboundEngagementTmplView`. A dynamic query of the
-view's `Id` through `Database.query` works. A fix is planned for the release
-after 0.5.
-
-## Row order of `UserRecordAccess`
-
-For a record of a custom object whose sharing is controlled by its parent,
-`UserRecordAccess.MaxAccessLevel` can be `Read` in Glade where Salesforce
-reports `Delete`. A query that sorts by `MaxAccessLevel` can therefore return
-that record at a different position. This is confirmed at APIs 50, 62, 67
-and 68. A fix is planned for the release after 0.5.
-
 ## Windows
 
-v0.5.0 ships native archives for macOS and Linux on amd64 and arm64. There is
+v0.5.1 ships native archives for macOS and Linux on amd64 and arm64. There is
 no native Windows archive or Windows installer. A source checkout can also
 fail on a Windows filesystem because an Apex test fixture has a directory
 named `aux`, a reserved Windows device name. For a source trial under WSL,
-keep the checkout on the Linux filesystem. The v0.5.0 walkthrough has not
+keep the checkout on the Linux filesystem. The v0.5.1 walkthrough has not
 been verified on Windows or WSL.

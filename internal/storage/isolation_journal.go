@@ -180,10 +180,21 @@ func (j *IsolationJournal) HasRecordChangesSince(mark IsolationMark, objects ...
 	return false
 }
 
+// clamp limits a mark to the entries left. A rollback to an older mark has
+// already undone every write after it, so a newer mark has nothing to undo.
+func (j *IsolationJournal) clamp(mark IsolationMark) IsolationMark {
+	return IsolationMark{
+		inserted:  min(mark.inserted, len(j.inserted)),
+		updated:   min(mark.updated, len(j.updated)),
+		sequences: min(mark.sequences, len(j.sequences)),
+	}
+}
+
 func (j *IsolationJournal) Rollback(mark IsolationMark) error {
 	if j == nil || j.org == nil {
 		return nil
 	}
+	mark = j.clamp(mark)
 	touchedObjects := make(map[string]bool)
 	for i := len(j.updated) - 1; i >= mark.updated; i-- {
 		before := j.updated[i]
@@ -237,6 +248,7 @@ func (j *IsolationJournal) Rollback(mark IsolationMark) error {
 // DiscardSince releases a journal span after a complete snapshot has already
 // restored its changes. Earlier marks retain their original before-images.
 func (j *IsolationJournal) DiscardSince(mark IsolationMark) {
+	mark = j.clamp(mark)
 	// Journals can outlive a method through the worker pool. Release truncated
 	// before-images and keys while preserving any outer rollback point.
 	clear(j.inserted[mark.inserted:])

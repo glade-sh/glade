@@ -795,6 +795,7 @@ func (s *Server) renderVisualforceResult(ctx context.Context, w http.ResponseWri
 		return visualforce.PageRenderResult{}, setupErr
 	}
 	machine.SetCurrentUser(executionUser)
+	machine.SetRequestAccess(true)
 	vfIndex, err := visualforce.LoadProjectForPageRender(s.Source.Project, pageName, true)
 	if err != nil {
 		return visualforce.PageRenderResult{}, err

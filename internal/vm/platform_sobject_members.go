@@ -1966,6 +1966,9 @@ func (vm *VM) sObjectDefinitionForRead(typeName string) (string, storage.ObjectD
 	}
 	name, ok := storage.ResolveKnownStandardObjectName(typeName)
 	if !ok {
+		if vm.outboundTemplateStockRowType(typeName) {
+			return storage.OutboundTemplateViewName, storage.OutboundTemplateViewDefinition(), true
+		}
 		return "", storage.ObjectDefinition{}, false
 	}
 	if definition, ok := vm.describeDefCache[strings.ToLower(name)]; ok {
@@ -3114,6 +3117,9 @@ func (vm *VM) formulaRecordFromSObject(value Value) (storage.Record, bool) {
 	// so a formula is computed from the snapshot alone. Filling its null
 	// fields from the current stored row read the wrong values after a flip
 	// (blank_text_formula).
+	if triggerRecord && vm.Org != nil {
+		vm.addTriggerSnapshotFields(&record, value)
+	}
 	if vm.Org == nil || record.ID == "" || triggerRecord {
 		return record, true
 	}
@@ -3129,6 +3135,29 @@ func (vm *VM) formulaRecordFromSObject(value Value) (storage.Record, bool) {
 		}
 	}
 	return record, true
+}
+
+// addTriggerSnapshotFields adds the fields of a trigger record that a save
+// leaves out but a formula reads: its roll-ups, and a master-detail field that
+// cannot change.
+//
+// NATIVE two_parent_rollup/org.tsv, @IsTest at 50.0, 62.0, 67.0 and 68.0
+func (vm *VM) addTriggerSnapshotFields(record *storage.Record, value Value) {
+	for name, field := range vm.Org.Objects[record.Object].Definition.Fields {
+		if field.Type != storage.FieldSummary && field.Type != storage.FieldReference {
+			continue
+		}
+		if _, exists := record.GetField(name); exists || record.HasExplicitNull(name) {
+			continue
+		}
+		snapshot, ok := value.Fields[name]
+		if !ok || snapshot.Kind == ValueNull || snapshot.Kind == ValueObject && !strings.EqualFold(snapshot.Type, "Id") {
+			continue
+		}
+		if converted, err := storageValueFromVMForField(snapshot, field); err == nil {
+			record.Fields[name] = converted
+		}
+	}
 }
 
 func (vm *VM) evaluateSummaryField(receiver Value, fieldDef storage.Field) (storage.Value, bool) {

@@ -326,8 +326,9 @@ func (vm *VM) shouldEnqueueFuture(method Method) bool {
 	if vm.testContext.Draining {
 		// async_stack_depth mixed_four (istest and project runner, API 62/67):
 		// a future submitted by a Queueable body drained at stopTest is
-		// accepted and never runs.
-		return vm.currentAsyncKind == "Queueable" && vm.futureBodyDepth == 0 && methodHasModifier(method.Modifiers, "future")
+		// accepted and runs at the end of the test, like one of a scheduled
+		// callback (test-late-jobs queueToFuture*, schedToFuture*).
+		return (vm.currentAsyncKind == "Queueable" || vm.currentAsyncKind == "ScheduledApex") && vm.futureBodyDepth == 0 && methodHasModifier(method.Modifiers, "future")
 	}
 	return methodHasModifier(method.Modifiers, "future")
 }
@@ -376,10 +377,12 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 		vm.markCalloutPendingWork()
 		return Null, nil
 	}
+	vm.setEventSubscriberJobContext(&job)
+	vm.bindTestRunAsUser(&job)
 	if vm.testContext.Draining || vm.inEventSubscriberTrigger() {
+		vm.submitAfterStopDrain(job)
 		return Null, nil
 	}
-	vm.setEventSubscriberJobContext(&job)
 	vm.submitAsyncJob(&vm.testContext.AsyncJobs, job)
 	// The saved-test UW10 and UW10Qualified native rows show that submitting
 	// a callout-enabled future leaves pending work through source API 59.
@@ -744,7 +747,7 @@ func (vm *VM) executeObjectForEach(source string, inst ir.Instruction, result *R
 	_, existed := vm.Globals[inst.Name]
 	previous := vm.Globals[inst.Name]
 	previousType, hadType := vm.VarTypes[inst.Name]
-	const iteratorName = "__glade_for_each_iterator"
+	const iteratorName = forEachIteratorName
 	previousIterator, hadIterator := vm.Globals[iteratorName]
 	previousIteratorType, hadIteratorType := vm.VarTypes[iteratorName]
 	defer func() {

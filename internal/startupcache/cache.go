@@ -31,8 +31,10 @@ import (
 // project overrides Orders. Version 26 adds Param.Final, without which a
 // restored method would accept a write to a final parameter, and
 // the source positions compiled programs gained (TokenPos, OperatorPos and
-// TrimmedLines). It drops Record.ReadOnlyChildLookup.
-const Version = 26
+// TrimmedLines). It drops Record.ReadOnlyChildLookup. Version 27 adds
+// MetadataRegistry.SharingSets and SharingRules: a snapshot without them would
+// read as a project that has neither.
+const Version = 27
 
 const manifestSchemaVersion = 1
 
@@ -45,6 +47,8 @@ const manifestSchemaVersion = 1
 // source lines.
 // Generation 45 rebuilds snapshots with the profile access rows and record
 // fields that the seeded org gained.
+// Generation 46 rebuilds snapshots with the sharing sets and sharing rules of
+// the project.
 const DAPCacheVersion = Version + 19
 
 // SubdirTest is the on-disk cache directory used by glade test.

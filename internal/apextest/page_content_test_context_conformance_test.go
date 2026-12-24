@@ -395,9 +395,10 @@ func TestPageReferenceContentCaughtExceptionJSON(t *testing.T) {
 				System.assertEquals('System.VisualforceException', e.getTypeName());
 				System.assertEquals('Methods defined as TestMethod do not support getContent call', e.getMessage());
 				JSONGenerator generator = JSON.createGenerator(false);
-				generator.writeObject(e);
-				String serialized = generator.getAsString();
-				System.assert(!serialized.contains('"__testResultMessageOnly"'), serialized);
+				// NATIVE json_page_content_exception/org.tsv:5 probe istest 64.0
+				String refused;
+				try { generator.writeObject(e); } catch (JSONException x) { refused = x.getMessage(); }
+				System.assertEquals('Type unsupported in JSON: VisualforceException', refused);
 			}
 		}
 	}`)
@@ -409,6 +410,6 @@ func TestPageReferenceContentCaughtExceptionJSON(t *testing.T) {
 	}
 	result := run.Suites[0].Cases[0]
 	if result.Status != "pass" {
-		t.Fatalf("expected caught exception serialization to pass, got status %q and problem %+v", result.Status, result.Problem)
+		t.Fatalf("expected the refusal of the caught exception to pass, got status %q and problem %+v", result.Status, result.Problem)
 	}
 }

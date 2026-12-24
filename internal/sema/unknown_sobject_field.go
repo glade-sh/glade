@@ -169,6 +169,9 @@ func (a *Analyzer) semaStandardSObjectLacksField(model *semaTypeMemberView, memb
 	if strings.Contains(members.name, "__") {
 		return false
 	}
+	if isOutboundTemplateView(members.name) {
+		return members.completeSchemaSObject && strings.TrimSpace(field) != ""
+	}
 	object, standard := storage.ResolveKnownStandardObjectName(members.name)
 	if !standard {
 		return false

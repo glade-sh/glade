@@ -1,0 +1,1 @@
+trigger L2PrLoneRun on L2PrLone__c (before update, after update) { L2PrLog.parent('U'); }

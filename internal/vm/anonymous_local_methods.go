@@ -89,19 +89,31 @@ func (vm *VM) anonymousLocalCallee(callee string) (string, bool) {
 	return anonymousLocalClass + "." + callee, true
 }
 
-// anonymousOuterName finds a top-level variable of the block from inside one
-// of its local methods.
-func (vm *VM) anonymousOuterName(name string) (string, bool) {
-	if vm.anonymousLocal == nil || !strings.EqualFold(vm.currentClass, anonymousLocalClass) || strings.Contains(name, ".") {
-		return "", false
+// outerLocal finds a variable of the enclosing block from inside a method
+// declared in it: a local method of an anonymous block or a method declared
+// in a trigger. A class method never sees a variable of its caller.
+// NATIVE caller scope internal/apextest/testdata/conformance/caller-scope/org.tsv istest, anonymous 50.0,62.0,67.0,68.0
+func (vm *VM) outerLocal(name string) (map[string]Value, map[string]string, string, bool) {
+	var frame map[string]Value
+	var types map[string]string
+	switch {
+	case len(vm.currentMethod.triggerLocalMethods) != 0 && !vm.currentMethod.isTrigger:
+		frame, types = vm.triggerGlobals, vm.triggerTypes
+	case vm.anonymousLocal != nil && strings.EqualFold(vm.currentClass, anonymousLocalClass):
+		frame, types = vm.anonymousLocal.frame, vm.anonymousLocal.types
+	default:
+		return nil, nil, "", false
 	}
-	if _, ok := vm.anonymousLocal.frame[name]; ok {
-		return name, true
+	if strings.Contains(name, ".") {
+		return nil, nil, "", false
 	}
-	for candidate := range vm.anonymousLocal.frame {
+	if _, ok := frame[name]; ok {
+		return frame, types, name, true
+	}
+	for candidate := range frame {
 		if strings.EqualFold(candidate, name) {
-			return candidate, true
+			return frame, types, candidate, true
 		}
 	}
-	return "", false
+	return nil, nil, "", false
 }

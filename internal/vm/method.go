@@ -177,9 +177,10 @@ type Field struct {
 	Dependency   bool
 	StorageName  string
 
-	// InitializerLine/Column mark a folded instance initializer's source position.
-	// Its value is assigned among the executable initializer bodies, rather than
-	// when the receiver's fields are first allocated. Zero retains eager defaults.
+	// InitializerLine/Column mark a folded initializer's source position. Its
+	// value is assigned among the executable initializer bodies, rather than when
+	// the receiver's fields are first allocated or the class is registered. Zero
+	// retains eager defaults.
 	InitializerLine   int
 	InitializerColumn int
 }
@@ -687,9 +688,15 @@ func orderedFieldNames(fields map[string]Field, order []string) []string {
 	return out
 }
 
+// runStaticInitializers fills the static variables of a class in the order of
+// their declarations. A variable is null for the code before its declaration.
+//
+// NATIVE Plain TypeInt BlockReads AssignLate Trace internal/apextest/testdata/conformance/static-initializer-order/org.tsv saved 50.0, 62.0, 67.0, 68.0
 func (vm *VM) runStaticInitializers(class Class) error {
 	owner := runtimeClassName(class)
-	for _, initializer := range class.StaticInitializers {
+	literals := vm.unsetStaticLiterals(class)
+	for i, initializer := range class.StaticInitializers {
+		vm.writeStaticLiterals(owner, literals[i], true)
 		if initializer.Name == "" {
 			initializer.Name = class.Name + ".<static_init>"
 		}
@@ -701,7 +708,87 @@ func (vm *VM) runStaticInitializers(class Class) error {
 			return err
 		}
 	}
+	vm.writeStaticLiterals(owner, literals[len(class.StaticInitializers)], true)
 	return nil
+}
+
+// unsetStaticLiterals clears the static variables whose literal stands behind
+// executable static code. It returns their names by the index of the code they
+// stand before. Glade runs the static code of the superclass first and
+// Salesforce runs it later, so a value that this code has stored stays.
+//
+// NATIVE WrMade WoWord WoInt WoFlag internal/apextest/testdata/conformance/static-initializer-order/org.tsv saved 50.0, 62.0, 67.0, 68.0
+func (vm *VM) unsetStaticLiterals(class Class) map[int][]string {
+	owner := runtimeClassName(class)
+	current, ok := vm.classEntry(owner)
+	if !ok || len(class.StaticInitializers) == 0 {
+		return nil
+	}
+	var literals map[int][]string
+	var unset []string
+	for _, name := range orderedFieldNames(class.StaticFields, class.StaticFieldOrder) {
+		field := class.StaticFields[name]
+		if field.InitializerLine == 0 {
+			continue
+		}
+		index := literalInitializerIndex(class.StaticInitializers, field)
+		if index == 0 || !sameLiteral(current.StaticFields[name].Value, defaultValue(field.Type, field.InitialValue)) {
+			continue
+		}
+		if literals == nil {
+			literals = make(map[int][]string)
+		}
+		literals[index] = append(literals[index], name)
+		unset = append(unset, name)
+	}
+	vm.writeStaticLiterals(owner, unset, false)
+	return literals
+}
+
+// sameLiteral compares two values of a literal initializer: null, a Boolean, a
+// number or a text.
+func sameLiteral(a, b Value) bool {
+	return a.Kind == b.Kind && a.Text == b.Text && a.Bool == b.Bool && a.Int == b.Int && a.Decimal == b.Decimal
+}
+
+// writeStaticLiterals gives the named static variables of a class their
+// literals, or null, and stores the class once.
+func (vm *VM) writeStaticLiterals(owner string, names []string, fill bool) {
+	if len(names) == 0 {
+		return
+	}
+	class, ok := vm.ensureMutableClass(owner)
+	if !ok {
+		return
+	}
+	flatHeap, listed := vm.heapStaticFlatOK, vm.staticHeapListed()
+	previous := make([]Value, len(names))
+	for i, name := range names {
+		field := class.StaticFields[name]
+		previous[i] = field.Value
+		literal := Value{}
+		if fill {
+			literal = field.InitialValue
+		}
+		field.Value = defaultValue(field.Type, literal)
+		class.StaticFields[name] = field
+	}
+	vm.storeStaticClassValue(class)
+	// Enter each write in the static heap as writeStaticFieldValue does.
+	for i, name := range names {
+		if i > 0 {
+			flatHeap, listed = vm.heapStaticFlatOK, vm.staticHeapListed()
+			vm.staleStaticHeap()
+		}
+		value := class.StaticFields[name].Value
+		if flatHeap {
+			vm.repriceStaticScalar(class.StaticFields, previous[i], value)
+		}
+		if listed && !vm.heapStaticFlatOK {
+			vm.heapStaticListKept = vm.relistStaticHeapField(class.StaticFields, name, previous[i], value)
+		}
+		vm.replaceStaticValueRefsInField(previous[i], value, canonicalStaticFieldLocationForClass(class, owner, name))
+	}
 }
 
 func (vm *VM) ensureClassInitialized(className string) error {
@@ -714,9 +801,15 @@ func (vm *VM) ensureClassInitialized(className string) error {
 		vm.staticInitState = make(map[string]staticInitState)
 	}
 	switch vm.staticInitState[canonical] {
-	case staticInitDone, staticInitRunning:
+	case staticInitDone:
+		if len(vm.staticFailures) != 0 {
+			return vm.unseenStaticFailure(canonical)
+		}
+		return nil
+	case staticInitRunning:
 		return nil
 	}
+	delete(vm.staticFailures, canonical)
 	vm.staticInitState[canonical] = staticInitRunning
 	if vm.coverage != nil {
 		vm.coverage.CoverClassInit(canonical, true)
@@ -729,7 +822,10 @@ func (vm *VM) ensureClassInitialized(className string) error {
 	}
 	vm.unsetFinalStatics(class)
 	if err := vm.runStaticInitializers(class); err != nil {
-		delete(vm.staticInitState, canonical)
+		// The code does not run again. What stands behind the failure stays null.
+		// NATIVE ThrTwice ThrFirst ThrNew ThrField internal/apextest/testdata/conformance/static-initializer-order/org.tsv saved 50.0, 62.0, 67.0, 68.0
+		vm.staticInitState[canonical] = staticInitDone
+		vm.recordStaticFailure(canonical, err)
 		return err
 	}
 	vm.staticInitState[canonical] = staticInitDone

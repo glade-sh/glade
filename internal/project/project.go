@@ -160,6 +160,7 @@ type Project struct {
 	MutingPermissionSetFiles    []string                   `json:"mutingPermissionSetFiles,omitempty"`
 	BusinessHoursSettingsFiles  []string                   `json:"businessHoursSettingsFiles,omitempty"`
 	SharingSettingsFiles        []string                   `json:"sharingSettingsFiles,omitempty"`
+	SharingSetFiles             []string                   `json:"sharingSetFiles,omitempty"`
 	MatchingRuleFiles           []string                   `json:"matchingRuleFiles,omitempty"`
 	DuplicateRuleFiles          []string                   `json:"duplicateRuleFiles,omitempty"`
 	PermissionAssignmentFiles   []string                   `json:"permissionAssignmentFiles"`
@@ -1115,6 +1116,7 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	sort.Strings(p.MutingPermissionSetFiles)
 	sort.Strings(p.BusinessHoursSettingsFiles)
 	sort.Strings(p.SharingSettingsFiles)
+	sort.Strings(p.SharingSetFiles)
 	sort.Strings(p.DuplicateRuleFiles)
 	sort.Strings(p.MatchingRuleFiles)
 	sort.Strings(p.PermissionAssignmentFiles)
@@ -1200,6 +1202,7 @@ func dedupeProjectFiles(p *Project) {
 	p.MutingPermissionSetFiles = dedupeFilePaths(keys, p.MutingPermissionSetFiles)
 	p.BusinessHoursSettingsFiles = dedupeFilePaths(keys, p.BusinessHoursSettingsFiles)
 	p.SharingSettingsFiles = dedupeFilePaths(keys, p.SharingSettingsFiles)
+	p.SharingSetFiles = dedupeFilePaths(keys, p.SharingSetFiles)
 	p.DuplicateRuleFiles = dedupeFilePaths(keys, p.DuplicateRuleFiles)
 	p.MatchingRuleFiles = dedupeFilePaths(keys, p.MatchingRuleFiles)
 	p.PermissionAssignmentFiles = dedupeFilePaths(keys, p.PermissionAssignmentFiles)
@@ -2787,6 +2790,8 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, checkTime
 			p.BusinessHoursSettingsFiles = append(p.BusinessHoursSettingsFiles, path)
 		case strings.EqualFold(filepath.Base(path), "Sharing.settings-meta.xml"), strings.EqualFold(filepath.Base(path), "Sharing.settings"):
 			p.SharingSettingsFiles = append(p.SharingSettingsFiles, path)
+		case strings.HasSuffix(lower, ".sharingset"), strings.HasSuffix(lower, ".sharingset-meta.xml"):
+			p.SharingSetFiles = append(p.SharingSetFiles, path)
 		case strings.HasSuffix(lower, ".matchingrule"), strings.HasSuffix(lower, ".matchingrule-meta.xml"):
 			p.MatchingRuleFiles = append(p.MatchingRuleFiles, path)
 		case strings.HasSuffix(lower, ".duplicaterule"), strings.HasSuffix(lower, ".duplicaterule-meta.xml"):

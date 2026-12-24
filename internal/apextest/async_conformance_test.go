@@ -406,7 +406,17 @@ func checkAsyncOrgConformance(t *testing.T, selectedAPI string) {
 						}
 						counts.TrackKind(t, "@IsTest", kind, 1)
 						prepareNamed(t)
-						if result := runNamed("AsyncProbe", "observed"+tc.ID); result.Status != testreport.StatusPass {
+						result := runNamed("AsyncProbe", "observed"+tc.ID)
+						if tc.ID == "T046" || tc.ID == "T047" {
+							// The observation holds, then the scheduled batch
+							// runs at the end of the test, in two chunks.
+							// NATIVE the end of the test testdata/conformance/test-late-jobs/org.tsv LjeScheduledManyTest.scheduleManyStop isTest 50.0, 62.0, 67.0, 68.0
+							if result.Problem == nil || !strings.HasPrefix(result.Problem.Message, "No more than one executeBatch can be called") {
+								t.Fatalf("native control: status %s problem %v", result.Status, result.Problem)
+							}
+							return
+						}
+						if result.Status != testreport.StatusPass {
 							t.Fatalf("native control: status %s problem %v", result.Status, result.Problem)
 						}
 					})

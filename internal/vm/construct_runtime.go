@@ -1831,7 +1831,7 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result,
 		if literals == nil {
 			literals = make(map[int][]literalInitializer)
 		}
-		index := instanceLiteralInitializerIndex(class, field)
+		index := literalInitializerIndex(class.InstanceInitializers, field)
 		literals[index] = append(literals[index], literalInitializer{name: name, field: field})
 	}
 	for i := 0; i <= len(class.InstanceInitializers); i++ {
@@ -1891,10 +1891,10 @@ func (vm *VM) runInstanceInitializers(class Class, object Value, result *Result,
 // Folded literals do not add executable bodies. Match their source provenance
 // and position against the existing bodies, whose order and API stamps stay
 // unchanged. This also preserves dependency-before-project ordering on merges.
-func instanceLiteralInitializerIndex(class Class, field Field) int {
-	index := len(class.InstanceInitializers)
+func literalInitializerIndex(initializers []Method, field Field) int {
+	index := len(initializers)
 	sameSource := false
-	for i, initializer := range class.InstanceInitializers {
+	for i, initializer := range initializers {
 		if initializer.Dependency != field.Dependency || !sameMethodFile(initializer.File, field.File) {
 			continue
 		}
@@ -1906,7 +1906,7 @@ func instanceLiteralInitializerIndex(class Class, field Field) int {
 		index = i + 1
 	}
 	if !sameSource && field.Dependency {
-		for i, initializer := range class.InstanceInitializers {
+		for i, initializer := range initializers {
 			if !initializer.Dependency {
 				return i
 			}

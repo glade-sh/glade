@@ -313,6 +313,9 @@ run_json_with_heartbeat() {
 	local renderer_rc
 
 	mkdir -p "$(dirname "${artifact}")"
+	# A shard of several selections appends to one file. Report each failure once.
+	local events_before=0
+	if [[ -n "${testlog_append:-}" && -f "${artifact}" ]]; then events_before="$(wc -c <"${artifact}")"; fi
 	prepare_testlog_renderer || true
 	status_file="$(mktemp "${TMPDIR:-/tmp}/glade-ci-testlog.XXXXXX")"
 	testlog_status_files+=("${status_file}")
@@ -370,6 +373,7 @@ run_json_with_heartbeat() {
 		printf '[ci] testlog renderer failed with status %s; raw events: %s\n' "${renderer_rc}" "${artifact}" >&2
 	fi
 	if [[ "${native_rc}" -ne 0 ]]; then
+		python3 "${script_dir}/ci-annotate-failures.py" "${label}" "${artifact}" "${events_before}" || true
 		return "${native_rc}"
 	fi
 	return "${tee_rc}"
@@ -1173,6 +1177,8 @@ for deferred in summary["deferred"]:
 if not summary["valid"]:
     for error in summary["errors"]:
         print(f"[ci] {label} package summary rejected: {error}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::error title={label} result check::" + str(error)[:1500].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
     raise SystemExit(1)
 PY
 }
@@ -1682,6 +1688,7 @@ validate_shard_results() {
 	local package_summary_path="${6:-}"
 	python3 - "${selected_path}" "${events_path}" "${summary_path}" "${package_name}" "${label}" "${package_summary_path}" <<'PY'
 import json
+import os
 import sys
 
 selected_path, events_path, summary_path, package_name, label, package_summary_path = sys.argv[1:]
@@ -1742,6 +1749,8 @@ with open(summary_path, "w", encoding="utf-8") as target:
 if not summary["valid"]:
     for error in summary["errors"]:
         print(f"{label} result validation: {error}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::error title={label} result check::" + str(error)[:1500].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
     raise SystemExit(1)
 PY
 }

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>L2PrHigh</fullName><active>true</active><errorConditionFormula>AND(L2PrMode__c = "rule", L2PrSum__c &gt; L2PrLimit__c)</errorConditionFormula><errorMessage>account high</errorMessage></ValidationRule>

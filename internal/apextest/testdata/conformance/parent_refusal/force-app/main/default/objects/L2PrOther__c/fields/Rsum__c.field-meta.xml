@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Rsum__c</fullName><label>Rsum</label><summarizedField>L2PrRow__c.Amount__c</summarizedField><summaryForeignKey>L2PrRow__c.Other__c</summaryForeignKey><summaryOperation>sum</summaryOperation><type>Summary</type></CustomField>

@@ -232,6 +232,12 @@ func (vm *VM) userModeRestrictedRecordVisible(objectName string, record storage.
 	if allowed, applicable := vm.contentRecordReadPolicy(objectName, record, userID, allowRecordFileLinks, links); applicable {
 		return allowed
 	}
+	// The masters alone decide who reads a detail: the query returns it when
+	// UserRecordAccess has Read, and its creator has no right of his own
+	// (user_record_access_detail/org.tsv, portal_detail_access/declared/org.tsv "made").
+	if read, _, controlled := vm.controlledDetailAccess(objectName, record, userID); controlled {
+		return read
+	}
 	if allowed, applicable := vm.junctionParentsReadable(objectName, record, userID); applicable {
 		return allowed
 	}
@@ -452,6 +458,9 @@ func (vm *VM) junctionParentsReadable(objectName string, record storage.Record, 
 		_, parent, ok := storage.LookupRecordByID(vm.Org.Objects[m.object].Records, storage.ID(storageValueIDText(foreignKey)))
 		if !ok || parent.System.IsDeleted {
 			return false, true
+		}
+		if vm.userModeUnrestrictedObject(m.object, userID) && userID != "" {
+			continue // View All on the master, user_record_access_detail/org.tsv OaParentViewTest oaJunRR
 		}
 		if userID == "" || !(storage.IDsEqual(parent.System.OwnerID, storage.ID(userID)) || vm.currentUserHasHierarchyOwnerRead(m.object, parent, userID) || vm.currentUserHasOwnerRuleRead(m.object, parent, userID) || vm.currentUserHasDirectCustomShare(m.object, parent.ID, userID, false)) {
 			return false, true
@@ -704,13 +713,20 @@ func standardObjectDefaultsToPublicRead(objectName string) bool {
 }
 
 // Object record grants are additive and distinct from object CRUD permissions.
-func (vm *VM) currentUserObjectRecordGrant(objectName string, fields ...string) bool {
+func (vm *VM) currentUserObjectRecordGrant(objectName string, fields ...string) (granted bool) {
 	if vm == nil || vm.Org == nil {
 		return false
 	}
 	user := vm.executionUser
 	if vm.testContext != nil && vm.testContext.CurrentUser.Kind != "" {
 		user = vm.testContext.CurrentUser
+	}
+	if pass := vm.recordAccess; pass != nil {
+		key := recordGrantKey{recordAccessActor{stringField(user, "Id"), vm.permAssignAll}, stringField(user, "ProfileId"), objectName, strings.Join(fields, ",")}
+		if known, found := pass.grants[key]; found {
+			return known
+		}
+		defer func() { pass.grants[key] = granted }()
 	}
 	parents := vm.assignedPermissionSetIDs(stringField(user, "Id"))
 	profileID := stringField(user, "ProfileId")

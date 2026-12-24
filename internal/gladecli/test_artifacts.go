@@ -224,7 +224,7 @@ func validateReadOnlyTestArtifactIdentities(root string, p *project.Project, out
 		p.FeatureParameterFiles, p.AutoResponseRuleFiles, p.ApprovalProcessFiles, p.AssignmentRuleFiles,
 		p.WorkflowFiles, p.FlowFiles, p.OwnerSharingRuleFiles, p.GroupFiles, p.QueueFiles, p.RoleFiles,
 		p.ProfileFiles, p.NetworkFiles, p.SiteFiles, p.ExperienceBundleMetaFiles, p.PermissionSetFiles, p.PermissionSetGroupFiles,
-		p.MutingPermissionSetFiles, p.BusinessHoursSettingsFiles, p.SharingSettingsFiles,
+		p.MutingPermissionSetFiles, p.BusinessHoursSettingsFiles, p.SharingSettingsFiles, p.SharingSetFiles,
 		p.MatchingRuleFiles, p.DuplicateRuleFiles, p.PermissionAssignmentFiles, p.ListViewFiles,
 		p.LayoutFiles, p.CompactLayoutFiles, p.TabFiles, p.WebLinkFiles, p.QuickActionFiles,
 		p.GlobalValueSetFiles, p.StandardValueSetFiles, p.ValueSetTranslationFiles,

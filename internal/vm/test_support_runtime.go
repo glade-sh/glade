@@ -506,18 +506,27 @@ func (vm *VM) testLoadData(args []Value, result *Result) (Value, error) {
 	if len(out.List) == 0 {
 		return Null, newExceptionError("System.StringException", "Static Resource has no content: "+args[1].Text)
 	}
-	// Triggers run in chunks of 200 records. Insert each chunk from a window of
-	// the returned list so the Ids land on the records the caller receives, and
-	// roll back the earlier chunks when a later one fails (org capture
-	// load_data_trigger_chunks).
-	const loadDataChunkSize = 200
+	// Apex triggers run once with every record of the file, and the insert is one
+	// DML statement; only DML of a trigger is cut into chunks of 200.
+	// NATIVE apextest/testdata/conformance/load-data-trigger-runs/org.tsv isTest 50.0, 62.0, 67.0, 68.0
+	//
+	// Without a trigger the insert goes in windows of 200, the size that batched
+	// flow actions and roll-up checks take. A window of the returned list lets the
+	// Ids land on the records the caller receives. A window that fails rolls back
+	// the earlier ones (org capture load_data_trigger_chunks).
+	loadDataChunkSize := 200
+	options := dml.Options{}
+	if vm.hasTriggersForDML("insert", []storage.Record{{Object: objectName}}) {
+		loadDataChunkSize = len(out.List)
+		options.ApexLoadData = true
+	}
 	rollback := vm.beginDMLRollbackPoint(len(out.List) > loadDataChunkSize, false)
 	defer vm.finishDMLRollbackPoint(rollback)
 	for start := 0; start < len(out.List); start += loadDataChunkSize {
 		chunk := out
 		chunk.Ref = 0
 		chunk.List = out.List[start:min(start+loadDataChunkSize, len(out.List))]
-		inserted, err := vm.applyDML("insert", chunk, true, "", dml.Options{}, result)
+		inserted, err := vm.applyDML("insert", chunk, true, "", options, result)
 		if err == nil {
 			for _, row := range inserted {
 				if row.Success || row.Error == "" {

@@ -625,7 +625,7 @@ func (vm *VM) iterableCollectionMembers(value Value, result *Result, context str
 				return nil, fmt.Errorf("%s expects List, Set, or Iterable: %w", context, err)
 			}
 		}
-		const iteratorName = "__glade_add_all_iterator"
+		const iteratorName = addAllIteratorName
 		previousIterator, hadIterator := vm.Globals[iteratorName]
 		previousIteratorType, hadIteratorType := vm.VarTypes[iteratorName]
 		defer func() {

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Ismax</fullName><active>true</active><errorConditionFormula>AND(Mode__c = "max", OR(Max__c &gt; Limit__c, Max__c &lt; Low__c))</errorConditionFormula><errorMessage>max high</errorMessage></ValidationRule>

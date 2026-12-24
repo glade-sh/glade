@@ -1,0 +1,13 @@
+id	glade
+InhStatConst	Attempt to de-reference a null object
+InhStatStatic	Attempt to de-reference a null object
+LowCallOther	accepted
+LowVarOther	accepted
+RooCallS	Attempt to de-reference a null object
+RooConst	Attempt to de-reference a null object
+RooConstS	Attempt to de-reference a null object
+RooGrandConst	Attempt to de-reference a null object
+RooInitConst	Attempt to de-reference a null object
+RooMakeS	Attempt to de-reference a null object
+RooNestCall	Attempt to de-reference a null object
+RooValuesS	Attempt to de-reference a null object

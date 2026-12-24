@@ -1,0 +1,6 @@
+capture: a count in a static Map over nested updates of 500 records, for Test.loadData and for insert, and what a Queueable of the test goes on counting
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0; class versions read back
+route: istest; a method reports through the exception that fails it
+org: two disposable scratch orgs with the same answers; both deleted after the run
+org.tsv: outcomes as returned. B and A are before and after, then the operation and Trigger.size

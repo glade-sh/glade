@@ -97,7 +97,7 @@ func (vm *VM) currentUserHasDirectPermission(permission string) bool {
 // (r6flow_expiry); group and uncaptured states keep the existing lookup.
 func (vm *VM) currentUserHasPermission(permission string) bool {
 	return storage.CustomPermissionGrantedWhere(vm.Org, storage.ID(vm.currentUserID()), vm.currentUserPermissionFields(), permission, func(assignment storage.Record) bool {
-		if vm.permissionAssignmentNotYetApplied(assignment, vm.currentUserID()) {
+		if vm.permissionAssignmentNotYetApplied(assignment, vm.currentUserID()) || vm.sessionlessAssignment(assignment) {
 			return false
 		}
 		if group, ok := assignment.GetField("PermissionSetGroupId"); ok && storageValueIDText(group) != "" {
@@ -220,6 +220,11 @@ func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
 		// Native describes of these reference objects deny create, update,
 		// delete and read access to every user.
 		return false
+	}
+	if vm != nil && vm.outboundTemplateStockRowType(objectName) {
+		// The describe of the stock template view allows every user to read and
+		// query it and nothing else.
+		return method == "isAccessible" || method == "isQueryable"
 	}
 	if vm.objectWritePermissionDenied(objectName, method) {
 		return false
@@ -358,7 +363,7 @@ func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
 	if vm.profileHasExternalCollaborationLicense(profileID) && !isSetupObject(objectName) {
 		return false
 	}
-	if vm.currentProfileHasUserType(profileID, "Guest") {
+	if vm.currentProfileHasUserType(profileID, "Guest") && !automatedProcessPrincipal(user) {
 		// A Guest-type profile reads, creates and updates User natively and
 		// holds no other object access (guest_user_contract, API 62.0 and 67.0).
 		return strings.EqualFold(objectName, "User")
@@ -614,6 +619,14 @@ func (vm *VM) currentUserFieldPermission(objectName, fieldName, method string) b
 	return vm.currentUserFieldPermissionForRoute(objectName, fieldName, method, false)
 }
 
+// automatedProcessPrincipal reports the Automated Process user. It has no
+// profile natively. The local org stores it with the guest profile where Sites
+// is on, and that profile does not limit it.
+// NATIVE apextest/testdata/conformance/test-late-jobs/org.tsv LjeAutoTest isTest 50.0, 58.0, 59.0, 62.0, 67.0, 68.0, without and with Sites
+func automatedProcessPrincipal(user Value) bool {
+	return strings.EqualFold(stringField(user, "UserType"), "AutomatedProcess")
+}
+
 func (vm *VM) currentUserDescribeFieldPermission(objectName, fieldName, method string) bool {
 	return vm.currentUserFieldPermissionForRoute(objectName, fieldName, method, true)
 }
@@ -838,7 +851,7 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 	if nonPermissionable {
 		return vm.stripInaccessibleIntrinsicFieldPermission(objectName, nonPermissionableField, method)
 	}
-	if vm.currentProfileHasUserType(profileID, "Guest") {
+	if vm.currentProfileHasUserType(profileID, "Guest") && !automatedProcessPrincipal(user) {
 		return method == "isAccessible"
 	}
 	if method == "isAccessible" && vm.isBaselineReadableField(objectName, fieldName) {
@@ -3464,7 +3477,11 @@ func (vm *VM) permissionMetadataNameMatches(canonical, candidate string) bool {
 	if strings.EqualFold(canonical, candidate) {
 		return true
 	}
-	if !strings.HasSuffix(strings.ToLower(canonical), "__c") || !strings.HasSuffix(strings.ToLower(candidate), "__c") {
+	// NATIVE GpnEvPsA__e, GpnEvPrA__e namespaced_event_access/org.tsv istest: a
+	// grant may write a platform event without the project's namespace too. The
+	// other callers have no row for that name.
+	if !(hasSuffixFold(canonical, "__c") && hasSuffixFold(candidate, "__c")) &&
+		!(vm.testContext != nil && hasSuffixFold(canonical, "__e") && hasSuffixFold(candidate, "__e")) {
 		return false
 	}
 	namespace := ""
@@ -3606,6 +3623,52 @@ func (vm *VM) resolvePermissionSources(userID string, activeOnly, liveGroupsOnly
 	if userID == "" || vm.Org == nil {
 		return nil
 	}
+	if activeOnly || vm.testContext != nil || !vm.requestAccess {
+		return vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)
+	}
+	// A describe in a request asks once for every flag of every field, and the
+	// answer holds until a row it reads is written.
+	key := permissionSourcesKey{user: userID, liveGroupsOnly: liveGroupsOnly, job: vm.outsideSession()}
+	for i, name := range permissionSourceObjects {
+		state, exists := vm.Org.Objects[name]
+		token, ok := state.RecordsToken()
+		if exists && !ok {
+			return vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)
+		}
+		key.tokens[i] = token
+	}
+	if vm.permissionSources == nil || vm.permissionSourcesKey != key {
+		vm.permissionSources = append([]permissionGrantSource{}, vm.scanPermissionSources(userID, activeOnly, liveGroupsOnly)...)
+		vm.permissionSourcesKey = key
+	}
+	return slices.Clip(vm.permissionSources)
+}
+
+// permissionSourceObjects lists the objects scanPermissionSources reads.
+var permissionSourceObjects = [...]string{
+	"PermissionSetAssignment", "PermissionSet", "PermissionSetGroup",
+	"PermissionSetGroupComponent", "MutingPermissionSet", "SessionPermSetActivation",
+}
+
+type permissionSourcesKey struct {
+	user                string
+	liveGroupsOnly, job bool
+	tokens              [len(permissionSourceObjects)]storage.RecordsToken
+}
+
+// outsideSession reports a job, which runs in no session. The future of a page
+// runs inline here, in the body of its caller.
+func (vm *VM) outsideSession() bool {
+	return vm.currentAsyncKind != "" || vm.futureBodyDepth > 0
+}
+
+// sessionlessAssignment reports an assignment that waits for a session, asked
+// from a job.
+func (vm *VM) sessionlessAssignment(assignment storage.Record) bool {
+	return vm.outsideSession() && storage.PermissionAssignmentRequiresActivation(vm.Org, assignment)
+}
+
+func (vm *VM) scanPermissionSources(userID string, activeOnly, liveGroupsOnly bool) []permissionGrantSource {
 	state, ok := vm.Org.Objects["PermissionSetAssignment"]
 	if !ok {
 		return nil
@@ -3627,7 +3690,7 @@ func (vm *VM) resolvePermissionSources(userID string, activeOnly, liveGroupsOnly
 			}
 		}
 		if assigneeValue, ok := record.GetField("AssigneeId"); ok && storage.IDsEqual(storage.ID(storageValueIDText(assigneeValue)), storage.ID(userID)) {
-			if storage.PermissionAssignmentNeedsActivation(vm.Org, record) {
+			if storage.PermissionAssignmentNeedsActivation(vm.Org, record) || vm.sessionlessAssignment(record) {
 				continue
 			}
 			if permissionSetValue, ok := record.GetField("PermissionSetId"); ok && (!liveGroupsOnly || groupID == "") {

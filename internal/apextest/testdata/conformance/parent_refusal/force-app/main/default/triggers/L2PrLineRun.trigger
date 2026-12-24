@@ -1,0 +1,1 @@
+trigger L2PrLineRun on L2PrLine__c (before insert, after insert, before update, after update, before delete, after delete, after undelete) { L2PrLog.rows(); }

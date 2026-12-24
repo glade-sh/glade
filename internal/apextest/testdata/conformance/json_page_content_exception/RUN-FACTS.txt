@@ -1,0 +1,6 @@
+capture: JSON of a VisualforceException that getContent threw and a test caught, 20261224T0911Z, second org right after
+orgs: two; the second org gave identical rows (org.tsv)
+hub: campaign Dev Hubs, disposable 1-day scratch orgs, deleted after each run and verified gone
+script: capture-v7 rename mode; class_api = ApexClass.ApiVersion read back from the org; no namespace
+scrubbing: the per-version class suffix removed
+JSON.serialize, writeObject and writeObjectField refuse it at every API; json_builtin_exception has it constructed with new.

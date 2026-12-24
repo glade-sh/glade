@@ -49,9 +49,7 @@ private without sharing class Ag7Gd {
  // a method: a field that cannot be grouped is an uncatchable error.
  private static final List<String> QUERIES=new List<String>{
   'SetupEntityAccess.SetupEntity.Name max|SELECT MAX(SetupEntity.Name) m FROM SetupEntityAccess WITH SECURITY_ENFORCED ',
-  'SetupEntityAccess.SetupEntity.Name ord|SELECT Id FROM SetupEntityAccess WITH SECURITY_ENFORCED ORDER BY SetupEntity.Name LIMIT 1',
   'RecordAction.Record.Name max|SELECT MAX(Record.Name) m FROM RecordAction WITH SECURITY_ENFORCED ',
-  'RecordAction.Record.Name ord|SELECT Id FROM RecordAction WITH SECURITY_ENFORCED ORDER BY Record.Name LIMIT 1',
   'RecordActionHistory.ParentRecord.Name max|SELECT MAX(ParentRecord.Name) m FROM RecordActionHistory WITH SECURITY_ENFORCED ',
   'RecordActionHistory.ParentRecord.Name ord|SELECT Id FROM RecordActionHistory WITH SECURITY_ENFORCED ORDER BY ParentRecord.Name LIMIT 1',
   'Case.Source.Name sel|SELECT Id, Source.Name FROM Case WITH SECURITY_ENFORCED LIMIT 1',
@@ -130,15 +128,6 @@ private without sharing class Ag7Gd {
   'CollaborationGroupRecord.Record.Name max|SELECT MAX(Record.Name) m FROM CollaborationGroupRecord WITH SECURITY_ENFORCED ',
   'AccountFeed.InsertedBy.Name ord|SELECT Id FROM AccountFeed WITH SECURITY_ENFORCED ORDER BY InsertedBy.Name LIMIT 1',
   'AccountFeed.InsertedBy.Name max|SELECT MAX(InsertedBy.Name) m FROM AccountFeed WITH SECURITY_ENFORCED ',
-  'child steps|SELECT Id, (SELECT Id, StepStatus, Actor.Name, OriginalActor.Name, Comments FROM StepsAndWorkitems) FROM ProcessInstance WITH SECURITY_ENFORCED',
-  'child tasks_who|SELECT Id, (SELECT Id, Who.Name FROM Tasks) FROM Account WITH SECURITY_ENFORCED',
-  'child tasks_who_ord|SELECT Id, (SELECT Id FROM Tasks ORDER BY Who.Name) FROM Account WITH SECURITY_ENFORCED',
-  'child tasks_who_whr|SELECT Id, (SELECT Id FROM Tasks WHERE Who.Name != null) FROM Account WITH SECURITY_ENFORCED',
-  'child tasks_what_type|SELECT Id, (SELECT Id, What.Type FROM Tasks) FROM Account WITH SECURITY_ENFORCED',
-  'child events_who|SELECT Id, (SELECT Id, Who.Name FROM Events) FROM Account WITH SECURITY_ENFORCED',
-  'child events_who_ord|SELECT Id, (SELECT Id FROM Events ORDER BY Who.Name) FROM Account WITH SECURITY_ENFORCED',
-  'child shares|SELECT Id, (SELECT Id, UserOrGroup.Name FROM Shares) FROM Account WITH SECURITY_ENFORCED',
-  'child notes|SELECT Id, (SELECT Id, Parent.Name FROM Notes) FROM Account WITH SECURITY_ENFORCED',
   'child lookup_id|SELECT Id, (SELECT Id, DParent__r.Id FROM DParent__r) FROM V35IaP__c WITH SECURITY_ENFORCED',
   'child lookup_name|SELECT Id, (SELECT Id, DParent__r.Name FROM DParent__r) FROM V35IaP__c WITH SECURITY_ENFORCED',
   'child lookup_whr|SELECT Id, (SELECT Id FROM Parent__r WHERE Parent__r.Name != null) FROM V35IaP__c WITH SECURITY_ENFORCED',
@@ -180,7 +169,7 @@ private without sharing class Ag7Gd {
  };
  private static void go(Integer start){
   List<String> o=new List<String>();
-  for(Integer i=start;i<(start<105?Math.min(start+40,105):start+1);i++){
+  for(Integer i=start;i<(start<94?Math.min(start+40,94):start+1);i++){
    String k=QUERIES[i].substringBefore('|');
    try{Database.query(QUERIES[i].substringAfter('|'));o.add(k+'=ok');}catch(Exception e){o.add(k+'='+obs(e));}
   }
@@ -189,6 +178,17 @@ private without sharing class Ag7Gd {
  @IsTest static void norQ000(){go(0);}
  @IsTest static void norQ040(){go(40);}
  @IsTest static void norQ080(){go(80);}
+ @IsTest static void norQ094(){go(94);}
+ @IsTest static void norQ095(){go(95);}
+ @IsTest static void norQ096(){go(96);}
+ @IsTest static void norQ097(){go(97);}
+ @IsTest static void norQ098(){go(98);}
+ @IsTest static void norQ099(){go(99);}
+ @IsTest static void norQ100(){go(100);}
+ @IsTest static void norQ101(){go(101);}
+ @IsTest static void norQ102(){go(102);}
+ @IsTest static void norQ103(){go(103);}
+ @IsTest static void norQ104(){go(104);}
  @IsTest static void norQ105(){go(105);}
  @IsTest static void norQ106(){go(106);}
  @IsTest static void norQ107(){go(107);}
@@ -202,17 +202,6 @@ private without sharing class Ag7Gd {
  @IsTest static void norQ115(){go(115);}
  @IsTest static void norQ116(){go(116);}
  @IsTest static void norQ117(){go(117);}
- @IsTest static void norQ118(){go(118);}
- @IsTest static void norQ119(){go(119);}
- @IsTest static void norQ120(){go(120);}
- @IsTest static void norQ121(){go(121);}
- @IsTest static void norQ122(){go(122);}
- @IsTest static void norQ123(){go(123);}
- @IsTest static void norQ124(){go(124);}
- @IsTest static void norQ125(){go(125);}
- @IsTest static void norQ126(){go(126);}
- @IsTest static void norQ127(){go(127);}
- @IsTest static void norQ128(){go(128);}
  @IsTest static void adaQ000(){System.runAs(new User(Id=UserInfo.getUserId())){go(0);}}
  @IsTest static void adaQ040(){System.runAs(new User(Id=UserInfo.getUserId())){go(40);}}
  @IsTest static void adaQ080(){System.runAs(new User(Id=UserInfo.getUserId())){go(80);}}

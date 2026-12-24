@@ -1,0 +1,18 @@
+capture: l2-twopar3
+started: 2026-12-24T01:20:56Z
+finished: 2026-12-24T01:38:26Z
+apis: 50.0 62.0 67.0 68.0
+routes: istest 
+cases: 3
+sf: @salesforce/cli/2.162.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 721daad973d01614
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 62.0 67.0 68.0; case runs in phase mode: 12; deferred from rename: 0
+residue: after each anonymous run the records created in these objects were found, deleted and verified (baseline diff; CreatedDate window from the first anonymous run minus 15 minutes): L2TwA__c, L2TwB__c, L2TwRev__c, L2TwRow__c, L2TwTop__c
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+org.tsv: one row per test method and result, with the APIs that returned it. Class and trigger versions read back from the org per API.
+second capture: the same project in a scratch org of another Dev Hub at the same four APIs. In both orgs the class ran three times in a row at each API: all 24 runs returned the same. l2-twopar2, in two more orgs and also three times in a row, holds all methods but rowsBlankFirst and returned the same 24 times. All orgs deleted after the run.
+earlier captures: l2-twopar, 2026-12-24, scratch orgs of two more Dev Hubs, 71 of the methods. Seven of the eight runs returned what org.tsv has. The first run in one new org (50.0) differed in 21 methods: when a statement in the child's or the first parent's trigger changed the second parent, the second parent's new total also held the outer row (childInsertInsert: B 15 > 23 instead of 15 > 16). It did not come back at 62.0, 67.0 and 68.0 in that org or in any other run, so org.tsv has the settled answer.
+reading a case: "<outer statement> <trigger run>:<nested statement>=<log> = <what a query reads at the end> stamps <Left__c of A and B in their before trigger>". AB, AA, BB, BA, TB and TA are the before and after update triggers of the first parent, the second parent and the parent of the first, with Trigger.old > Trigger.new (total/count/total of the other child object, formula left, for A also the formula up over its parent), then what a query reads there. RI, RU, RD and RN are the after triggers of the child with a formula over its parent.

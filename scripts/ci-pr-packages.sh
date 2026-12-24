@@ -11,6 +11,8 @@ rc=0
 test_selection=()
 if [[ -n "${CI_TEST_RUN_REGEX:-}" ]]; then test_selection=(-run "$CI_TEST_RUN_REGEX"); fi
 bash scripts/ci-pr-browser-go-test.sh "$dir/events.json" "${test_selection[@]}" "$@" || rc=$?
+# Before the summary: GitHub keeps only the first ten errors of a step.
+if (( rc != 0 )); then python3 scripts/ci-annotate-failures.py 'PR packages' "$dir/events.json" || true; fi
 validation=0
 python3 scripts/ci-pr-package-discovery.py validate "$dir" "$@" || validation=$?
 canonical_packages=()

@@ -1,0 +1,6 @@
+capture: the classes and the trigger of static_initializer_once_test.go: a static initializer that throws, first used in an insert trigger, a delete trigger or the test, then again in the test, a trigger, after Test.startTest and in a job
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 50.0, 62.0, 67.0, 68.0; class and trigger versions read back
+route: istest. Every method asserts its answers
+org: one disposable scratch org without a namespace, deleted after the run
+org.tsv: outcomes as returned

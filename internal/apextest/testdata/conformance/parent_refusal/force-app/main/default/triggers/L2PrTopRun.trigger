@@ -1,0 +1,1 @@
+trigger L2PrTopRun on L2PrTop__c (before update, after update) { L2PrLog.parent('T'); }

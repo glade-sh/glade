@@ -93,19 +93,17 @@ func (vm *VM) currentUserHasDirectCustomShare(objectName string, recordID storag
 	if !ok {
 		return false
 	}
-	for _, share := range vm.Org.Objects[shareName].Records {
-		if share.System.IsDeleted {
+	records := vm.Org.Objects[shareName].Records
+	if vm.recordAccess != nil {
+		editable, shared := vm.recordAccess.customShares(shareName, vm.Org.Objects[shareName])[customShareKey{storedRecordIDKey(recordID), storedRecordIDKey(storage.ID(userID))}]
+		return shared && (editable || !edit)
+	}
+	for _, share := range records {
+		parent, recipient, access, ok := customShareRow(share)
+		if !ok || !storage.IDsEqual(parent, recordID) || !storage.IDsEqual(recipient, storage.ID(userID)) {
 			continue
 		}
-		parent, parentOK := share.GetField("ParentId")
-		recipient, recipientOK := share.GetField("UserOrGroupId")
-		access, accessOK := share.GetField("AccessLevel")
-		if !parentOK || !recipientOK || !accessOK ||
-			!storage.IDsEqual(storage.ID(storageValueIDText(parent)), recordID) ||
-			!storage.IDsEqual(storage.ID(storageValueIDText(recipient)), storage.ID(userID)) {
-			continue
-		}
-		if strings.EqualFold(access.String, "Edit") || !edit && strings.EqualFold(access.String, "Read") {
+		if strings.EqualFold(access, "Edit") || !edit && strings.EqualFold(access, "Read") {
 			return true
 		}
 	}

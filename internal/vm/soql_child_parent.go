@@ -16,30 +16,11 @@ type childParentProjection struct {
 	mixedAlias        bool
 	// The R5G3-32 captures deny anonymous SYSTEM_MODE on the dynamic route.
 	denySystemMode bool
-	// activityLookup keeps WhatId on the Tasks and Events of an Account in the
-	// default-mode static queries of a test.
-	activityLookup bool
 }
 
 // The native matrix covers ordinary Account subqueries. The existing
 // user-mode child visibility and lookup policies also serve other queries.
 func (vm *VM) childParentProjection(query soql.Query, ordinary bool) childParentProjection {
-	projection := vm.savedChildParentProjection(query, ordinary)
-	projection.activityLookup = ordinary && !vm.currentTrigger && vm.testContext != nil && vm.staticSOQLQuery && vm.dynamicSOQLBindRoute == "" &&
-		query.SecurityMode == "" && (apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentSourceExecutionPolicy().APIVersion)
-	return projection
-}
-
-// accountActivityLookup reports the polymorphic lookup from a Task or an Event
-// to its Account. The captured child rows that hold an unselected parent lookup
-// (c11_child_row_lookup, c11_child_row_access) cover plain lookups only, so
-// these rows keep the answers of Glade 0.4.3.
-func accountActivityLookup(parent, child, field string) bool {
-	return strings.EqualFold(parent, "Account") && strings.EqualFold(field, "WhatId") &&
-		(strings.EqualFold(child, "Task") || strings.EqualFold(child, "Event"))
-}
-
-func (vm *VM) savedChildParentProjection(query soql.Query, ordinary bool) childParentProjection {
 	if !ordinary || !strings.EqualFold(query.Object, "Account") || len(query.ChildQueries) == 0 || vm.currentTrigger {
 		return childParentProjection{}
 	}
@@ -148,7 +129,7 @@ func (vm *VM) orderChildRowLookup(row *Value, parent, relationship string) {
 		}
 		lookup, value, ok := objectFieldValue(*row, target.LookupField)
 		if !ok || value.Kind == ValueNull {
-			return
+			continue
 		}
 		selected := row.Fields[sobjectQueriedFieldsField]
 		order := []string{mapKey(String(lookup)), mapKey(String("id"))}

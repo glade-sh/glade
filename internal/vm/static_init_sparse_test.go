@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -61,7 +62,9 @@ func TestStaticInitializationStateUsesOneCanonicalAliasKey(t *testing.T) {
 	}
 }
 
-func TestStaticInitializerFailureRemovesSparseState(t *testing.T) {
+// NATIVE static code that threw does not run again
+// apextest/testdata/conformance/static-initializer-order/org.tsv ThrTwice, ThrFirst
+func TestStaticInitializerRunsOnceWhenItFails(t *testing.T) {
 	fail, err := CompileAnonymous("Date.valueOf();")
 	if err != nil {
 		t.Fatal(err)
@@ -81,8 +84,25 @@ func TestStaticInitializerFailureRemovesSparseState(t *testing.T) {
 	if err := machine.ensureClassInitialized("Broken"); err == nil {
 		t.Fatal("initializer succeeded, want failure")
 	}
-	if got := len(machine.staticInitState); got != 0 {
-		t.Fatalf("failed initializer retained %d state entries, want 0", got)
+	first := machine.staticFailures["Broken"]
+	// No statement of Apex has ended with the error: the next lookup gets it too.
+	err = machine.ensureClassInitialized("Broken")
+	if err == nil || machine.staticFailures["Broken"] != first {
+		t.Fatalf("second lookup: error %v, want the first one without another run", err)
+	}
+	if machine.seeStaticFailures(errors.New("another error")); machine.ensureClassInitialized("Broken") == nil {
+		t.Fatal("another error counts as the error of the static code")
+	}
+	machine.seeStaticFailures(fmt.Errorf("wrapped: %w", err))
+	if err := machine.ensureClassInitialized("Broken"); err != nil {
+		t.Fatalf("a statement ended with the error, the class still raises %v", err)
+	}
+	// A new transaction and a new test method start anew.
+	if clone := machine.CloneRuntime(nil); len(clone.staticFailures) != 0 || clone.ensureClassInitialized("Broken") == nil {
+		t.Fatal("the clone kept the state of the class")
+	}
+	if err := machine.ResetStatics(); err != nil || len(machine.staticFailures) != 0 || machine.ensureClassInitialized("Broken") == nil {
+		t.Fatalf("the reset kept the state of the class: %v", err)
 	}
 }
 
@@ -102,41 +122,6 @@ func TestNamespacedRegistrationDoesNotResetLocalCanonicalStaticState(t *testing.
 	}
 	if _, ok := machine.staticInitState["pkg.Shared"]; ok {
 		t.Fatal("new dependency class allocated an initialization-state entry")
-	}
-}
-
-func TestAsyncStaticResetOnlyRemovesAffectedSparseStates(t *testing.T) {
-	machine := New(nil)
-	if err := machine.RegisterClass(Class{
-		Name: "CollectionState",
-		StaticFields: map[string]Field{
-			"Values": {Name: "Values", Type: "Set<String>", Static: true},
-		},
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if err := machine.RegisterClass(Class{
-		Name: "ScalarState",
-		StaticFields: map[string]Field{
-			"Value": {Name: "Value", Type: "Integer", Static: true},
-		},
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if err := machine.ensureClassInitialized("CollectionState"); err != nil {
-		t.Fatal(err)
-	}
-	if err := machine.ensureClassInitialized("ScalarState"); err != nil {
-		t.Fatal(err)
-	}
-	if err := machine.ResetTestAsyncStaticCollections(); err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := machine.staticInitState["CollectionState"]; ok {
-		t.Fatal("collection-backed class remained initialized after async reset")
-	}
-	if got := machine.staticInitState["ScalarState"]; got != staticInitDone {
-		t.Fatalf("unaffected scalar class state = %v, want done", got)
 	}
 }
 
@@ -162,7 +147,7 @@ func BenchmarkSparseStaticInitClone(b *testing.B) {
 	}
 }
 
-// A test transaction can initialize a class again while it keeps the values of
+// A class registered again is initialized again while it keeps the values of
 // the earlier run. The second run is not a second write to the final fields;
 // a second write inside one run still is.
 // NATIVE final statics keep their value through a queueable and a future call
@@ -191,12 +176,7 @@ func TestStaticInitializersRunAgainOverFinalFields(t *testing.T) {
 		}
 		err = machine.ensureClassInitialized("Constants")
 		if err == nil && wantErr == "" {
-			if err := machine.ResetTestAsyncStaticCollections(); err != nil {
-				t.Fatal(err)
-			}
-			if machine.staticInitState["Constants"] == staticInitDone {
-				t.Fatal("the reset kept the class initialized")
-			}
+			machine.markStaticInitializationUninitialized(machine.Classes["Constants"])
 			err = machine.ensureClassInitialized("Constants")
 		}
 		if got := fmt.Sprint(err); wantErr == "" && err != nil || wantErr != "" && !strings.Contains(got, wantErr) {

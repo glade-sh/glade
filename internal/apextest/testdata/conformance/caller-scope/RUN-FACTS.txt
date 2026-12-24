@@ -1,0 +1,8 @@
+capture: which variables of its caller a class method, constructor, initializer or property sees, and which variables of a trigger a method declared in that trigger sees
+captured: 2026-12-23 and 2026-12-24 UTC
+apis: 50.0, 62.0, 67.0, 68.0; class and trigger versions read back
+routes: istest (trg: called from a trigger, top: from the top level of a trigger, stat and inst: from a static and an instance method, mhelper and methods: methods declared in triggers), anonymous (anon), Tooling API create (cls, trigger: compiled or not)
+org: two disposable scratch orgs per request with the same answers; all deleted after the run
+org.tsv: outcomes as returned; the id of a created record is replaced by "created"
+gaps.tsv: rows that Glade does not match yet, with the reason
+callers, trigger-methods, trigger-methods-more, compile-sources.tsv: the sources of the rows. The rows "methods" (trigger-methods-more) use shapes of trigger methods that Glade refuses as unsupported; they have no test yet.

@@ -55,7 +55,7 @@ func AnalyzeDeployment(index typesys.Index, opts AnalyzeOptions) (deployed, plai
 	}
 	deployed = plain
 	pass := &missingTypePass{
-		a: a, index: prepareAnalysisIndexWithSources(index, a.sources), model: a.typeMemberState.view(), seeds: seeds,
+		a: a, index: prepareProjectIndex(index, a.sources), model: a.typeMemberState.view(), seeds: seeds,
 		declared: declared.Diagnostics,
 		prior:    make(map[string][]diagnostic.Diagnostic), bodies: make(map[string][]missingTypeBody),
 	}

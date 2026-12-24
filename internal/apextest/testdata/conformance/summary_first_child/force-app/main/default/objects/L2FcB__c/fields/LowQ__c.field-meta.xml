@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>LowQ__c</fullName><label>LowQ</label><summarizedField>L2FcQ__c.Amount__c</summarizedField><summaryForeignKey>L2FcQ__c.B__c</summaryForeignKey><summaryOperation>min</summaryOperation><type>Summary</type></CustomField>

@@ -1,0 +1,533 @@
+id	api	route	outcome
+anon.autoProp	50.0	anonymous	auto=null|null|auto=P|L
+anon.autoProp	62.0	anonymous	auto=null|null|auto=P|L
+anon.autoProp	67.0	anonymous	auto=null|null|auto=P|L
+anon.autoProp	68.0	anonymous	auto=null|null|auto=P|L
+anon.bind	50.0	anonymous	n=0|false
+anon.bind	62.0	anonymous	n=0|false
+anon.bind	67.0	anonymous	n=0|false
+anon.bind	68.0	anonymous	n=0|false
+anon.bindDyn	50.0	anonymous	n=0|false
+anon.bindDyn	62.0	anonymous	n=0|false
+anon.bindDyn	67.0	anonymous	n=0|false
+anon.bindDyn	68.0	anonymous	n=0|false
+anon.bindOnly	50.0	anonymous	System.QueryException:Variable does not exist: onlyCaller|false
+anon.bindOnly	62.0	anonymous	System.QueryException:Variable does not exist: onlyCaller|false
+anon.bindOnly	67.0	anonymous	System.QueryException:Variable does not exist: onlyCaller|false
+anon.bindOnly	68.0	anonymous	System.QueryException:Variable does not exist: onlyCaller|false
+anon.calcProp	50.0	anonymous	g:null|g:P/S|P/S|LM
+anon.calcProp	62.0	anonymous	g:null|g:P/S|P/S|LM
+anon.calcProp	67.0	anonymous	g:null|g:P/S|P/S|LM
+anon.calcProp	68.0	anonymous	g:null|g:P/S|P/S|LM
+anon.callback	50.0	anonymous	2|sub:nullI20|str:nullI|LM9
+anon.callback	62.0	anonymous	2|sub:nullI20|str:nullI|LM9
+anon.callback	67.0	anonymous	2|sub:nullI20|str:nullI|LM9
+anon.callback	68.0	anonymous	2|sub:nullI20|str:nullI|LM9
+anon.deep	50.0	anonymous	deep=nullD|lone=null|LM
+anon.deep	62.0	anonymous	deep=nullD|lone=null|LM
+anon.deep	67.0	anonymous	deep=nullD|lone=null|LM
+anon.deep	68.0	anonymous	deep=nullD|lone=null|LM
+anon.forCount	50.0	anonymous	cnt=10|1;cnt=10|2;
+anon.forCount	62.0	anonymous	cnt=10|1;cnt=10|2;
+anon.forCount	67.0	anonymous	cnt=10|1;cnt=10|2;
+anon.forCount	68.0	anonymous	cnt=10|1;cnt=10|2;
+anon.forEach	50.0	anonymous	lone=null|L
+anon.forEach	62.0	anonymous	lone=null|L
+anon.forEach	67.0	anonymous	lone=null|L
+anon.forEach	68.0	anonymous	lone=null|L
+anon.inner	50.0	anonymous	o=null10|m=J|LM1
+anon.inner	62.0	anonymous	o=null10|m=J|LM1
+anon.inner	67.0	anonymous	o=null10|m=J|LM1
+anon.inner	68.0	anonymous	o=null10|m=J|LM1
+anon.instProp	50.0	anonymous	auto=null|g:nullI|auto=A|g:C/II|LMN
+anon.instProp	62.0	anonymous	auto=null|g:nullI|auto=A|g:C/II|LMN
+anon.instProp	67.0	anonymous	auto=null|g:nullI|auto=A|g:C/II|LMN
+anon.instProp	68.0	anonymous	auto=null|g:nullI|auto=A|g:C/II|LMN
+anon.instWrite	50.0	anonymous	WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+anon.instWrite	62.0	anonymous	WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+anon.instWrite	67.0	anonymous	WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+anon.instWrite	68.0	anonymous	WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+anon.instance	50.0	anonymous	f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+anon.instance	62.0	anonymous	f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+anon.instance	67.0	anonymous	f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+anon.instance	68.0	anonymous	f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+anon.listVar	50.0	anonymous	1SS(S)|(S, A)|(L, M)
+anon.listVar	62.0	anonymous	1SS(S)|(S, A)|(L, M)
+anon.listVar	67.0	anonymous	1SS(S)|(S, A)|(L, M)
+anon.listVar	68.0	anonymous	1SS(S)|(S, A)|(L, M)
+anon.mapVar	50.0	anonymous	1S{k=S}|2
+anon.mapVar	62.0	anonymous	1S{k=S}|2
+anon.mapVar	67.0	anonymous	1S{k=S}|2
+anon.mapVar	68.0	anonymous	1S{k=S}|2
+anon.otherCase	50.0	anonymous	lone=null|lit=S|L
+anon.otherCase	62.0	anonymous	lone=null|lit=S|L
+anon.otherCase	67.0	anonymous	lone=null|lit=S|L
+anon.otherCase	68.0	anonymous	lone=null|lit=S|L
+anon.ownLocal	50.0	anonymous	t=cdcd|L
+anon.ownLocal	62.0	anonymous	t=cdcd|L
+anon.ownLocal	67.0	anonymous	t=cdcd|L
+anon.ownLocal	68.0	anonymous	t=cdcd|L
+anon.param	50.0	anonymous	p=aa|L
+anon.param	62.0	anonymous	p=aa|L
+anon.param	67.0	anonymous	p=aa|L
+anon.param	68.0	anonymous	p=aa|L
+anon.record	50.0	anonymous	norec|NPE|callers
+anon.record	62.0	anonymous	norec|NPE|callers
+anon.record	67.0	anonymous	norec|NPE|callers
+anon.record	68.0	anonymous	norec|NPE|callers
+anon.staticInit	50.0	anonymous	c:null|b:null|B|LMN
+anon.staticInit	62.0	anonymous	c:null|b:null|B|LMN
+anon.staticInit	67.0	anonymous	c:null|b:null|B|LMN
+anon.staticInit	68.0	anonymous	c:null|b:null|B|LMN
+anon.staticLit	50.0	anonymous	lit=S|lit=S|L
+anon.staticLit	62.0	anonymous	lit=S|lit=S|L
+anon.staticLit	67.0	anonymous	lit=S|lit=S|L
+anon.staticLit	68.0	anonymous	lit=S|lit=S|L
+anon.staticNull	50.0	anonymous	lone=null|null|null|L
+anon.staticNull	62.0	anonymous	lone=null|null|null|L
+anon.staticNull	67.0	anonymous	lone=null|null|null|L
+anon.staticNull	68.0	anonymous	lone=null|null|null|L
+anon.typeName	50.0	anonymous	hiVtrue|L
+anon.typeName	62.0	anonymous	hiVtrue|L
+anon.typeName	67.0	anonymous	hiVtrue|L
+anon.typeName	68.0	anonymous	hiVtrue|L
+anon.write	50.0	anonymous	WSw16|WSw16|LM1
+anon.write	62.0	anonymous	WSw16|WSw16|LM1
+anon.write	67.0	anonymous	WSw16|WSw16|LM1
+anon.write	68.0	anonymous	WSw16|WSw16|LM1
+inst.autoProp	50.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+inst.autoProp	62.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+inst.autoProp	67.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+inst.autoProp	68.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+inst.bind	50.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bind	62.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bind	67.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bind	68.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bindDyn	50.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bindDyn	62.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bindDyn	67.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bindDyn	68.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+inst.bindOnly	50.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+inst.bindOnly	62.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+inst.bindOnly	67.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+inst.bindOnly	68.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+inst.calcProp	50.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+inst.calcProp	62.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+inst.calcProp	67.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+inst.calcProp	68.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+inst.callback	50.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+inst.callback	62.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+inst.callback	67.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+inst.callback	68.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+inst.deep	50.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+inst.deep	62.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+inst.deep	67.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+inst.deep	68.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+inst.forCount	50.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+inst.forCount	62.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+inst.forCount	67.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+inst.forCount	68.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+inst.forEach	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+inst.forEach	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+inst.forEach	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+inst.forEach	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+inst.inner	50.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+inst.inner	62.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+inst.inner	67.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+inst.inner	68.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+inst.instProp	50.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+inst.instProp	62.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+inst.instProp	67.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+inst.instProp	68.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+inst.instWrite	50.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+inst.instWrite	62.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+inst.instWrite	67.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+inst.instWrite	68.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+inst.instance	50.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+inst.instance	62.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+inst.instance	67.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+inst.instance	68.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+inst.listVar	50.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+inst.listVar	62.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+inst.listVar	67.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+inst.listVar	68.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+inst.mapVar	50.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+inst.mapVar	62.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+inst.mapVar	67.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+inst.mapVar	68.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+inst.otherCase	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+inst.otherCase	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+inst.otherCase	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+inst.otherCase	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+inst.ownLocal	50.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+inst.ownLocal	62.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+inst.ownLocal	67.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+inst.ownLocal	68.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+inst.param	50.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+inst.param	62.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+inst.param	67.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+inst.param	68.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+inst.record	50.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+inst.record	62.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+inst.record	67.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+inst.record	68.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+inst.staticInit	50.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+inst.staticInit	62.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+inst.staticInit	67.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+inst.staticInit	68.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+inst.staticLit	50.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+inst.staticLit	62.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+inst.staticLit	67.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+inst.staticLit	68.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+inst.staticNull	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+inst.staticNull	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+inst.staticNull	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+inst.staticNull	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+inst.typeName	50.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+inst.typeName	62.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+inst.typeName	67.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+inst.typeName	68.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+inst.write	50.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+inst.write	62.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+inst.write	67.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+inst.write	68.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+stat.autoProp	50.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+stat.autoProp	62.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+stat.autoProp	67.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+stat.autoProp	68.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+stat.bind	50.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bind	62.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bind	67.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bind	68.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bindDyn	50.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bindDyn	62.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bindDyn	67.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bindDyn	68.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+stat.bindOnly	50.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+stat.bindOnly	62.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+stat.bindOnly	67.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+stat.bindOnly	68.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+stat.calcProp	50.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+stat.calcProp	62.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+stat.calcProp	67.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+stat.calcProp	68.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+stat.callback	50.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+stat.callback	62.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+stat.callback	67.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+stat.callback	68.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+stat.deep	50.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+stat.deep	62.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+stat.deep	67.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+stat.deep	68.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+stat.forCount	50.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+stat.forCount	62.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+stat.forCount	67.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+stat.forCount	68.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+stat.forEach	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+stat.forEach	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+stat.forEach	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+stat.forEach	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+stat.inner	50.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+stat.inner	62.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+stat.inner	67.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+stat.inner	68.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+stat.instProp	50.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+stat.instProp	62.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+stat.instProp	67.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+stat.instProp	68.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+stat.instWrite	50.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+stat.instWrite	62.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+stat.instWrite	67.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+stat.instWrite	68.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+stat.instance	50.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+stat.instance	62.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+stat.instance	67.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+stat.instance	68.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+stat.listVar	50.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+stat.listVar	62.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+stat.listVar	67.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+stat.listVar	68.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+stat.mapVar	50.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+stat.mapVar	62.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+stat.mapVar	67.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+stat.mapVar	68.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+stat.otherCase	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+stat.otherCase	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+stat.otherCase	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+stat.otherCase	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+stat.ownLocal	50.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+stat.ownLocal	62.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+stat.ownLocal	67.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+stat.ownLocal	68.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+stat.param	50.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+stat.param	62.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+stat.param	67.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+stat.param	68.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+stat.record	50.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+stat.record	62.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+stat.record	67.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+stat.record	68.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+stat.staticInit	50.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+stat.staticInit	62.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+stat.staticInit	67.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+stat.staticInit	68.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+stat.staticLit	50.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+stat.staticLit	62.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+stat.staticLit	67.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+stat.staticLit	68.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+stat.staticNull	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+stat.staticNull	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+stat.staticNull	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+stat.staticNull	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+stat.typeName	50.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+stat.typeName	62.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+stat.typeName	67.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+stat.typeName	68.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+stat.write	50.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+stat.write	62.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+stat.write	67.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+stat.write	68.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+top.top	50.0	istest	System.DmlException: Insert failed. First exception on row 0; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, TsgContact: execution of AfterInsert\n\ncaused by: System.IllegalArgumentException: OBS|lone=null|lit=S|WSw16|LM1|WSw16|deep=nullD\n\nTrigger.TsgContact: line 10, column 1: []
+top.top	62.0	istest	System.DmlException: Insert failed. First exception on row 0; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, TsgContact: execution of AfterInsert\n\ncaused by: System.IllegalArgumentException: OBS|lone=null|lit=S|WSw16|LM1|WSw16|deep=nullD\n\nTrigger.TsgContact: line 10, column 1: []
+top.top	67.0	istest	System.DmlException: Insert failed. First exception on row 0; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, TsgContact: execution of AfterInsert\n\ncaused by: System.IllegalArgumentException: OBS|lone=null|lit=S|WSw16|LM1|WSw16|deep=nullD\n\nTrigger.TsgContact: line 10, column 1: []
+top.top	68.0	istest	System.DmlException: Insert failed. First exception on row 0; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, TsgContact: execution of AfterInsert\n\ncaused by: System.IllegalArgumentException: OBS|lone=null|lit=S|WSw16|LM1|WSw16|deep=nullD\n\nTrigger.TsgContact: line 10, column 1: []
+trg.autoProp	50.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+trg.autoProp	62.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+trg.autoProp	67.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+trg.autoProp	68.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|null|auto=P|L
+trg.bind	50.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bind	62.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bind	67.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bind	68.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bindDyn	50.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bindDyn	62.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bindDyn	67.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bindDyn	68.0	istest	System.AssertException: Assertion Failed: OBS|n=0|false
+trg.bindOnly	50.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+trg.bindOnly	62.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+trg.bindOnly	67.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+trg.bindOnly	68.0	istest	System.AssertException: Assertion Failed: OBS|System.QueryException:Variable does not exist: onlyCaller|false
+trg.calcProp	50.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+trg.calcProp	62.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+trg.calcProp	67.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+trg.calcProp	68.0	istest	System.AssertException: Assertion Failed: OBS|g:null|g:P/S|P/S|LM
+trg.callback	50.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+trg.callback	62.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+trg.callback	67.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+trg.callback	68.0	istest	System.AssertException: Assertion Failed: OBS|2|sub:nullI20|str:nullI|LM9
+trg.context	50.0	istest	System.AssertException: Assertion Failed: OBS|1truetruecontexttrueBEFORE_INSERT|site|sic
+trg.context	62.0	istest	System.AssertException: Assertion Failed: OBS|1truetruecontexttrueBEFORE_INSERT|site|sic
+trg.context	67.0	istest	System.AssertException: Assertion Failed: OBS|1truetruecontexttrueBEFORE_INSERT|site|sic
+trg.context	68.0	istest	System.AssertException: Assertion Failed: OBS|1truetruecontexttrueBEFORE_INSERT|site|sic
+trg.deep	50.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+trg.deep	62.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+trg.deep	67.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+trg.deep	68.0	istest	System.AssertException: Assertion Failed: OBS|deep=nullD|lone=null|LM
+trg.forCount	50.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+trg.forCount	62.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+trg.forCount	67.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+trg.forCount	68.0	istest	System.AssertException: Assertion Failed: OBS|cnt=10|1;cnt=10|2;
+trg.forEach	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+trg.forEach	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+trg.forEach	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+trg.forEach	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|L
+trg.inner	50.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+trg.inner	62.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+trg.inner	67.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+trg.inner	68.0	istest	System.AssertException: Assertion Failed: OBS|o=null10|m=J|LM1
+trg.instProp	50.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+trg.instProp	62.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+trg.instProp	67.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+trg.instProp	68.0	istest	System.AssertException: Assertion Failed: OBS|auto=null|g:nullI|auto=A|g:C/II|LMN
+trg.instWrite	50.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+trg.instWrite	62.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+trg.instWrite	67.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+trg.instWrite	68.0	istest	System.AssertException: Assertion Failed: OBS|WIw21|f:null|b:nullI|k:nullI|WIw21|LM1
+trg.instance	50.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+trg.instance	62.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+trg.instance	67.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+trg.instance	68.0	istest	System.AssertException: Assertion Failed: OBS|f:null|b:nullI|k:nullI|nullI20|f:null|b:nullI|q:nullaI|nullI20|LM1NOP
+trg.listVar	50.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+trg.listVar	62.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+trg.listVar	67.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+trg.listVar	68.0	istest	System.AssertException: Assertion Failed: OBS|1SS(S)|(S, A)|(L, M)
+trg.mapVar	50.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+trg.mapVar	62.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+trg.mapVar	67.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+trg.mapVar	68.0	istest	System.AssertException: Assertion Failed: OBS|1S{k=S}|2
+trg.nested	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|LM
+trg.nested	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|LM
+trg.nested	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|LM
+trg.nested	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|LM
+trg.otherCase	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+trg.otherCase	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+trg.otherCase	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+trg.otherCase	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|lit=S|L
+trg.ownLocal	50.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+trg.ownLocal	62.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+trg.ownLocal	67.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+trg.ownLocal	68.0	istest	System.AssertException: Assertion Failed: OBS|t=cdcd|L
+trg.param	50.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+trg.param	62.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+trg.param	67.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+trg.param	68.0	istest	System.AssertException: Assertion Failed: OBS|p=aa|L
+trg.record	50.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+trg.record	62.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+trg.record	67.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+trg.record	68.0	istest	System.AssertException: Assertion Failed: OBS|norec|NPE|callers
+trg.staticInit	50.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+trg.staticInit	62.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+trg.staticInit	67.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+trg.staticInit	68.0	istest	System.AssertException: Assertion Failed: OBS|c:null|b:null|B|LMN
+trg.staticLit	50.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+trg.staticLit	62.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+trg.staticLit	67.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+trg.staticLit	68.0	istest	System.AssertException: Assertion Failed: OBS|lit=S|lit=S|L
+trg.staticNull	50.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+trg.staticNull	62.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+trg.staticNull	67.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+trg.staticNull	68.0	istest	System.AssertException: Assertion Failed: OBS|lone=null|null|null|L
+trg.typeName	50.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+trg.typeName	62.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+trg.typeName	67.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+trg.typeName	68.0	istest	System.AssertException: Assertion Failed: OBS|hiVtrue|L
+trg.write	50.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+trg.write	62.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+trg.write	67.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+trg.write	68.0	istest	System.AssertException: Assertion Failed: OBS|WSw16|WSw16|LM1
+mhelper.mAssign	50.0	istest	System.AssertException: Assertion Failed: OBS|WMww|W1
+mhelper.mAssign	62.0	istest	System.AssertException: Assertion Failed: OBS|WMww|W1
+mhelper.mAssign	67.0	istest	System.AssertException: Assertion Failed: OBS|WMww|W1
+mhelper.mAssign	68.0	istest	System.AssertException: Assertion Failed: OBS|WMww|W1
+mhelper.mBind	50.0	istest	System.AssertException: Assertion Failed: OBS|q10|q1
+mhelper.mBind	62.0	istest	System.AssertException: Assertion Failed: OBS|q10|q1
+mhelper.mBind	67.0	istest	System.AssertException: Assertion Failed: OBS|q10|q1
+mhelper.mBind	68.0	istest	System.AssertException: Assertion Failed: OBS|q10|q1
+mhelper.mClass	50.0	istest	System.AssertException: Assertion Failed: OBS|L[wSw11][wSww12]LM1|L1
+mhelper.mClass	62.0	istest	System.AssertException: Assertion Failed: OBS|L[wSw11][wSww12]LM1|L1
+mhelper.mClass	67.0	istest	System.AssertException: Assertion Failed: OBS|L[wSw11][wSww12]LM1|L1
+mhelper.mClass	68.0	istest	System.AssertException: Assertion Failed: OBS|L[wSw11][wSww12]LM1|L1
+mhelper.mCollect	50.0	istest	System.AssertException: Assertion Failed: OBS|(z, b, b)2|L1
+mhelper.mCollect	62.0	istest	System.AssertException: Assertion Failed: OBS|(z, b, b)2|L1
+mhelper.mCollect	67.0	istest	System.AssertException: Assertion Failed: OBS|(z, b, b)2|L1
+mhelper.mCollect	68.0	istest	System.AssertException: Assertion Failed: OBS|(z, b, b)2|L1
+mhelper.mCount	50.0	istest	System.AssertException: Assertion Failed: OBS|c14true14|L13
+mhelper.mCount	62.0	istest	System.AssertException: Assertion Failed: OBS|c14true14|L13
+mhelper.mCount	67.0	istest	System.AssertException: Assertion Failed: OBS|c14true14|L13
+mhelper.mCount	68.0	istest	System.AssertException: Assertion Failed: OBS|c14true14|L13
+mhelper.mField	50.0	istest	System.AssertException: Assertion Failed: OBS|tFgg|L1
+mhelper.mField	62.0	istest	System.AssertException: Assertion Failed: OBS|tFgg|L1
+mhelper.mField	67.0	istest	System.AssertException: Assertion Failed: OBS|tFgg|L1
+mhelper.mField	68.0	istest	System.AssertException: Assertion Failed: OBS|tFgg|L1
+mhelper.mLoop	50.0	istest	System.AssertException: Assertion Failed: OBS|L01a01a4|L01a01a4
+mhelper.mLoop	62.0	istest	System.AssertException: Assertion Failed: OBS|L01a01a4|L01a01a4
+mhelper.mLoop	67.0	istest	System.AssertException: Assertion Failed: OBS|L01a01a4|L01a01a4
+mhelper.mLoop	68.0	istest	System.AssertException: Assertion Failed: OBS|L01a01a4|L01a01a4
+mhelper.mParam	50.0	istest	System.AssertException: Assertion Failed: OBS|OoM41|L1
+mhelper.mParam	62.0	istest	System.AssertException: Assertion Failed: OBS|OoM41|L1
+mhelper.mParam	67.0	istest	System.AssertException: Assertion Failed: OBS|OoM41|L1
+mhelper.mParam	68.0	istest	System.AssertException: Assertion Failed: OBS|OoM41|L1
+mhelper.mRead	50.0	istest	System.AssertException: Assertion Failed: OBS|LM1a1avF|L1
+mhelper.mRead	62.0	istest	System.AssertException: Assertion Failed: OBS|LM1a1avF|L1
+mhelper.mRead	67.0	istest	System.AssertException: Assertion Failed: OBS|LM1a1avF|L1
+mhelper.mRead	68.0	istest	System.AssertException: Assertion Failed: OBS|LM1a1avF|L1
+mhelper.mReplace	50.0	istest	System.AssertException: Assertion Failed: OBS|r0Ntrue|L1
+mhelper.mReplace	62.0	istest	System.AssertException: Assertion Failed: OBS|r0Ntrue|L1
+mhelper.mReplace	67.0	istest	System.AssertException: Assertion Failed: OBS|r0Ntrue|L1
+mhelper.mReplace	68.0	istest	System.AssertException: Assertion Failed: OBS|r0Ntrue|L1
+mhelper.mSeen	50.0	istest	System.AssertException: Assertion Failed: OBS|truetrue|L5
+mhelper.mSeen	62.0	istest	System.AssertException: Assertion Failed: OBS|truetrue|L5
+mhelper.mSeen	67.0	istest	System.AssertException: Assertion Failed: OBS|truetrue|L5
+mhelper.mSeen	68.0	istest	System.AssertException: Assertion Failed: OBS|truetrue|L5
+mhelper.mStatic	50.0	istest	System.AssertException: Assertion Failed: OBS|Lxx|Lxx1
+mhelper.mStatic	62.0	istest	System.AssertException: Assertion Failed: OBS|Lxx|Lxx1
+mhelper.mStatic	67.0	istest	System.AssertException: Assertion Failed: OBS|Lxx|Lxx1
+mhelper.mStatic	68.0	istest	System.AssertException: Assertion Failed: OBS|Lxx|Lxx1
+methods.after	50.0	istest	System.AssertException: Assertion Failed: OBS|xL
+methods.after	62.0	istest	System.AssertException: Assertion Failed: OBS|xL
+methods.after	67.0	istest	System.AssertException: Assertion Failed: OBS|xL
+methods.after	68.0	istest	System.AssertException: Assertion Failed: OBS|xL
+methods.chain	50.0	istest	System.AssertException: Assertion Failed: OBS|L[nullS]P|LM
+methods.chain	62.0	istest	System.AssertException: Assertion Failed: OBS|L[nullS]P|LM
+methods.chain	67.0	istest	System.AssertException: Assertion Failed: OBS|L[nullS]P|LM
+methods.chain	68.0	istest	System.AssertException: Assertion Failed: OBS|L[nullS]P|LM
+methods.early	50.0	istest	System.AssertException: Assertion Failed: OBS|xnull|xL
+methods.early	62.0	istest	System.AssertException: Assertion Failed: OBS|xnull|xL
+methods.early	67.0	istest	System.AssertException: Assertion Failed: OBS|xnull|xL
+methods.early	68.0	istest	System.AssertException: Assertion Failed: OBS|xnull|xL
+methods.local	50.0	istest	System.AssertException: Assertion Failed: OBS|Oo|L
+methods.local	62.0	istest	System.AssertException: Assertion Failed: OBS|Oo|L
+methods.local	67.0	istest	System.AssertException: Assertion Failed: OBS|Oo|L
+methods.local	68.0	istest	System.AssertException: Assertion Failed: OBS|Oo|L
+methods.loop	50.0	istest	System.AssertException: Assertion Failed: OBS|012|3
+methods.loop	62.0	istest	System.AssertException: Assertion Failed: OBS|012|3
+methods.loop	67.0	istest	System.AssertException: Assertion Failed: OBS|012|3
+methods.loop	68.0	istest	System.AssertException: Assertion Failed: OBS|012|3
+methods.param	50.0	istest	System.AssertException: Assertion Failed: OBS|PpM|L
+methods.param	62.0	istest	System.AssertException: Assertion Failed: OBS|PpM|L
+methods.param	67.0	istest	System.AssertException: Assertion Failed: OBS|PpM|L
+methods.param	68.0	istest	System.AssertException: Assertion Failed: OBS|PpM|L
+methods.read	50.0	istest	System.AssertException: Assertion Failed: OBS|L1L|L
+methods.read	62.0	istest	System.AssertException: Assertion Failed: OBS|L1L|L
+methods.read	67.0	istest	System.AssertException: Assertion Failed: OBS|L1L|L
+methods.read	68.0	istest	System.AssertException: Assertion Failed: OBS|L1L|L
+methods.record	50.0	istest	System.AssertException: Assertion Failed: OBS|xv11
+methods.record	62.0	istest	System.AssertException: Assertion Failed: OBS|xv11
+methods.record	67.0	istest	System.AssertException: Assertion Failed: OBS|xv11
+methods.record	68.0	istest	System.AssertException: Assertion Failed: OBS|xv11
+methods.staticMethod	50.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.staticMethod	62.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.staticMethod	67.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.staticMethod	68.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.staticVar	50.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.staticVar	62.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.staticVar	67.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.staticVar	68.0	istest	System.AssertException: Assertion Failed: OBS|L
+methods.writes	50.0	istest	System.AssertException: Assertion Failed: OBS|W7(A)W13(A, A)
+methods.writes	62.0	istest	System.AssertException: Assertion Failed: OBS|W7(A)W13(A, A)
+methods.writes	67.0	istest	System.AssertException: Assertion Failed: OBS|W7(A)W13(A, A)
+methods.writes	68.0	istest	System.AssertException: Assertion Failed: OBS|W7(A)W13(A, A)
+cls.onlyCaller	50.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+cls.onlyCaller	62.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+cls.onlyCaller	67.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+cls.onlyCaller	68.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+cls.onlyCallerWrite	50.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+cls.onlyCallerWrite	62.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+cls.onlyCallerWrite	67.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+cls.onlyCallerWrite	68.0	tooling	HTTP 400\n[{"message":"Variable does not exist: onlyCaller","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.after	50.0	tooling	HTTP 201\ncreated
+trigger.after	62.0	tooling	HTTP 201\ncreated
+trigger.after	67.0	tooling	HTTP 201\ncreated
+trigger.after	68.0	tooling	HTTP 201\ncreated
+trigger.before	50.0	tooling	HTTP 201\ncreated
+trigger.before	62.0	tooling	HTTP 201\ncreated
+trigger.before	67.0	tooling	HTTP 201\ncreated
+trigger.before	68.0	tooling	HTTP 201\ncreated
+trigger.context	50.0	tooling	HTTP 201\ncreated
+trigger.context	62.0	tooling	HTTP 201\ncreated
+trigger.context	67.0	tooling	HTTP 201\ncreated
+trigger.context	68.0	tooling	HTTP 201\ncreated
+trigger.loopVar	50.0	tooling	HTTP 400\n[{"message":"Variable does not exist: a","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.loopVar	62.0	tooling	HTTP 400\n[{"message":"Variable does not exist: a","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.loopVar	67.0	tooling	HTTP 400\n[{"message":"Variable does not exist: a","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.loopVar	68.0	tooling	HTTP 400\n[{"message":"Variable does not exist: a","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.none	50.0	tooling	HTTP 400\n[{"message":"Variable does not exist: missing","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.none	62.0	tooling	HTTP 400\n[{"message":"Variable does not exist: missing","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.none	67.0	tooling	HTTP 400\n[{"message":"Variable does not exist: missing","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.none	68.0	tooling	HTTP 400\n[{"message":"Variable does not exist: missing","errorCode":"INVALID_FIELD_FOR_INSERT_UPDATE","fields":[]}]
+trigger.param	50.0	tooling	HTTP 201\ncreated
+trigger.param	62.0	tooling	HTTP 201\ncreated
+trigger.param	67.0	tooling	HTTP 201\ncreated
+trigger.param	68.0	tooling	HTTP 201\ncreated
+trigger.staticMethod	50.0	tooling	HTTP 201\ncreated
+trigger.staticMethod	62.0	tooling	HTTP 201\ncreated
+trigger.staticMethod	67.0	tooling	HTTP 201\ncreated
+trigger.staticMethod	68.0	tooling	HTTP 201\ncreated
+trigger.staticVar	50.0	tooling	HTTP 201\ncreated
+trigger.staticVar	62.0	tooling	HTTP 201\ncreated
+trigger.staticVar	67.0	tooling	HTTP 201\ncreated
+trigger.staticVar	68.0	tooling	HTTP 201\ncreated
+trigger.write	50.0	tooling	HTTP 201\ncreated
+trigger.write	62.0	tooling	HTTP 201\ncreated
+trigger.write	67.0	tooling	HTTP 201\ncreated
+trigger.write	68.0	tooling	HTTP 201\ncreated

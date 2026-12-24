@@ -1,0 +1,1 @@
+<apex:page controller="RtMore50" action="{!start}" showHeader="false" sidebar="false"><apex:form id="f"><apex:outputPanel id="o"><apex:outputText value="@@{!got}@@" escape="false"/></apex:outputPanel><apex:commandButton id="go" action="{!act}" value="Go"/><apex:commandButton id="ajax" action="{!act}" value="Ajax" reRender="o"/></apex:form></apex:page>

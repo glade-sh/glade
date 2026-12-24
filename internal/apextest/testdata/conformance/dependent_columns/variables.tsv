@@ -1,0 +1,43 @@
+project	class	apis	compiled	problem
+plain	EsVArcNone	50.0,62.0,67.0,68.0	false	Type is not visible: SF_Archive.ArchiverAccessorResponse
+plain	EsVArcParam	50.0,62.0,67.0,68.0	true	
+plain	EsVArcVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVArcVarMissing.H
+plain	EsVArcVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: ArchiverAccessorResponse
+plain	EsVFnNone	50.0,62.0,67.0,68.0	false	Type is not visible: functions.Function
+plain	EsVFnParam	50.0,62.0,67.0,68.0	true	
+plain	EsVFnVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVFnVarMissing.H
+plain	EsVFnVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: Function
+plain	EsVSaleNone	67.0,68.0	false	Method does not exist or incorrect signature: void get(String) from the type commercepayments.SaleNotification
+plain	EsVSaleNone	50.0,62.0	false	Type is not visible: commercepayments.SaleNotification
+plain	EsVSaleParam	50.0,62.0,67.0,68.0	true	
+plain	EsVSaleVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVSaleVarMissing.H
+plain	EsVSaleVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: SaleNotification
+plain	EsVTaxNone	50.0,62.0,67.0,68.0	false	Type is not visible: commercetax.TaxEngineContext
+plain	EsVTaxParam	50.0,62.0,67.0,68.0	true	
+plain	EsVTaxVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVTaxVarMissing.H
+plain	EsVTaxVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: TaxEngineContext
+plain	EsVTokNone	67.0,68.0	false	Method does not exist or incorrect signature: void get(String) from the type commercepayments.TokenizeNotification
+plain	EsVTokNone	50.0,62.0	false	Type is not visible: commercepayments.TokenizeNotification
+plain	EsVTokParam	50.0,62.0,67.0,68.0	true	
+plain	EsVTokVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVTokVarMissing.H
+plain	EsVTokVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: TokenizeNotification
+shadow	EsVArcNone	50.0,62.0,67.0,68.0	false	Type is not visible: SF_Archive.ArchiverAccessorResponse
+shadow	EsVArcParam	50.0,62.0,67.0,68.0	true	
+shadow	EsVArcVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVArcVarMissing.H
+shadow	EsVArcVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: ArchiverAccessorResponse
+shadow	EsVFnNone	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void get(String) from the type Functions.Function
+shadow	EsVFnParam	50.0,62.0,67.0,68.0	true	
+shadow	EsVFnVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVFnVarMissing.H
+shadow	EsVFnVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: Function
+shadow	EsVSaleNone	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void get(String) from the type CommercePayments.SaleNotification
+shadow	EsVSaleParam	50.0,62.0,67.0,68.0	true	
+shadow	EsVSaleVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVSaleVarMissing.H
+shadow	EsVSaleVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: SaleNotification
+shadow	EsVTaxNone	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void get(String) from the type CommerceTax.TaxEngineContext
+shadow	EsVTaxParam	50.0,62.0,67.0,68.0	true	
+shadow	EsVTaxVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVTaxVarMissing.H
+shadow	EsVTaxVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: TaxEngineContext
+shadow	EsVTokNone	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void get(String) from the type CommercePayments.TokenizeNotification
+shadow	EsVTokParam	50.0,62.0,67.0,68.0	true	
+shadow	EsVTokVarMissing	50.0,62.0,67.0,68.0	false	Method does not exist or incorrect signature: void nope() from the type EsVTokVarMissing.H
+shadow	EsVTokVarNoMember	50.0,62.0,67.0,68.0	false	Variable does not exist: TokenizeNotification

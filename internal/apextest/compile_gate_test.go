@@ -397,6 +397,10 @@ func TestCompileGatePrivateInstanceHelperInStaticTest(t *testing.T) {
 	}
 }
 
+// The compiler writes the platform enum with its namespace, also for a call on
+// a class of the project.
+//
+// NATIVE a missing getPaginationCursor of a project class testdata/conformance/g2p_saved_pagination/org.tsv GatePB
 func TestPaginationSourceCallDiagnostics(t *testing.T) {
 	for _, api := range []string{"50.0", "61.0", "62.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
@@ -410,7 +414,7 @@ func TestPaginationSourceCallDiagnostics(t *testing.T) {
 			if len(problems) != 2 || runErr == nil {
 				t.Fatalf("compile report %v, runner %v", problems, runErr)
 			}
-			for _, args := range []string{"NULL", "String, AccessLevel, Boolean"} {
+			for _, args := range []string{"NULL", "String, System.AccessLevel, Boolean"} {
 				want := "Method does not exist or incorrect signature: void getPaginationCursor(" + args + ") from the type JSON"
 				if (problems[0].Message != want && problems[1].Message != want) || !strings.Contains(runErr.Error(), want) {
 					t.Errorf("missing %q in compile report %v or runner %v", want, problems, runErr)

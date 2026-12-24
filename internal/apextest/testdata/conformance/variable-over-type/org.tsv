@@ -1,0 +1,917 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+ArgCall	50.0	saved	false	false	FwnArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+ArgCall	62.0	saved	false	false	FwnArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+ArgCall	67.0	saved	false	false	FwnArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+ArgCall	68.0	saved	false	false	FwnArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+ArgEnum	50.0	saved	false	false	FwnArgEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+ArgEnum	62.0	saved	false	false	FwnArgEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+ArgEnum	67.0	saved	false	false	FwnArgEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+ArgEnum	68.0	saved	false	false	FwnArgEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+BenTest	50.0	saved	false	false	FwnBenTest: Method does not exist or incorrect signature: void isRunningTest() from the type FwBench.BenchFactory	50.0	n/a	n/a
+BenTest	62.0	saved	false	false	FwnBenTest: Method does not exist or incorrect signature: void isRunningTest() from the type FwBench.BenchFactory	62.0	n/a	n/a
+BenTest	67.0	saved	false	false	FwnBenTest: Method does not exist or incorrect signature: void isRunningTest() from the type FwBench.BenchFactory	67.0	n/a	n/a
+BenTest	68.0	saved	false	false	FwnBenTest: Method does not exist or incorrect signature: void isRunningTest() from the type FwBench.BenchFactory	68.0	n/a	n/a
+BenTestQual	50.0	saved	True	True	true	50.0	n/a	0
+BenTestQual	62.0	saved	True	True	true	62.0	n/a	0
+BenTestQual	67.0	saved	True	True	true	67.0	n/a	0
+BenTestQual	68.0	saved	True	True	true	68.0	n/a	0
+BenTestS	50.0	saved	True	True	true	50.0	n/a	0
+BenTestS	62.0	saved	True	True	true	62.0	n/a	0
+BenTestS	67.0	saved	True	True	true	67.0	n/a	0
+BenTestS	68.0	saved	True	True	true	68.0	n/a	0
+BindCall	50.0	saved	false	false	FwnBindCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+BindCall	62.0	saved	false	false	FwnBindCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+BindCall	67.0	saved	false	false	FwnBindCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+BindCall	68.0	saved	false	false	FwnBindCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+BindConst	50.0	saved	false	false	FwnBindConst: Variable does not exist: NAME	50.0	n/a	n/a
+BindConst	62.0	saved	false	false	FwnBindConst: Variable does not exist: NAME	62.0	n/a	n/a
+BindConst	67.0	saved	false	false	FwnBindConst: Variable does not exist: NAME	67.0	n/a	n/a
+BindConst	68.0	saved	false	false	FwnBindConst: Variable does not exist: NAME	68.0	n/a	n/a
+BindSame	50.0	saved	false	false	FwnBindSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	50.0	n/a	n/a
+BindSame	62.0	saved	false	false	FwnBindSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	62.0	n/a	n/a
+BindSame	67.0	saved	false	false	FwnBindSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	67.0	n/a	n/a
+BindSame	68.0	saved	false	false	FwnBindSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	68.0	n/a	n/a
+CatchVar	50.0	saved	false	false	FwnCatchVar: Static method cannot be referenced from a non static context: String FwOopsException.make()	50.0	n/a	n/a
+CatchVar	62.0	saved	false	false	FwnCatchVar: Static method cannot be referenced from a non static context: String FwOopsException.make()	62.0	n/a	n/a
+CatchVar	67.0	saved	false	false	FwnCatchVar: Static method cannot be referenced from a non static context: String FwOopsException.make()	67.0	n/a	n/a
+CatchVar	68.0	saved	false	false	FwnCatchVar: Static method cannot be referenced from a non static context: String FwOopsException.make()	68.0	n/a	n/a
+CatchVarAfter	50.0	saved	True	True	made	50.0	n/a	0
+CatchVarAfter	62.0	saved	True	True	made	62.0	n/a	0
+CatchVarAfter	67.0	saved	True	True	made	67.0	n/a	0
+CatchVarAfter	68.0	saved	True	True	made	68.0	n/a	0
+CatchVarName	50.0	saved	false	false	FwnCatchVarName: Static field cannot be referenced from a non static context: NAME from the type FwOopsException	50.0	n/a	n/a
+CatchVarName	62.0	saved	false	false	FwnCatchVarName: Static field cannot be referenced from a non static context: NAME from the type FwOopsException	62.0	n/a	n/a
+CatchVarName	67.0	saved	false	false	FwnCatchVarName: Static field cannot be referenced from a non static context: NAME from the type FwOopsException	67.0	n/a	n/a
+CatchVarName	68.0	saved	false	false	FwnCatchVarName: Static field cannot be referenced from a non static context: NAME from the type FwOopsException	68.0	n/a	n/a
+CompareEnum	50.0	saved	false	false	FwnCompareEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+CompareEnum	62.0	saved	false	false	FwnCompareEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+CompareEnum	67.0	saved	false	false	FwnCompareEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+CompareEnum	68.0	saved	false	false	FwnCompareEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+InhConst	50.0	saved	false	false	FwnInhConst: Variable does not exist: Kind	50.0	n/a	n/a
+InhConst	62.0	saved	false	false	FwnInhConst: Variable does not exist: Kind	62.0	n/a	n/a
+InhConst	67.0	saved	false	false	FwnInhConst: Variable does not exist: Kind	67.0	n/a	n/a
+InhConst	68.0	saved	false	false	FwnInhConst: Variable does not exist: Kind	68.0	n/a	n/a
+InhEnum	50.0	saved	false	false	FwnInhEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+InhEnum	62.0	saved	false	false	FwnInhEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+InhEnum	67.0	saved	false	false	FwnInhEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+InhEnum	68.0	saved	false	false	FwnInhEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+InhInstStatic	50.0	saved	True	True	OPEN	50.0	n/a	0
+InhInstStatic	62.0	saved	True	True	OPEN	62.0	n/a	0
+InhInstStatic	67.0	saved	True	True	OPEN	67.0	n/a	0
+InhInstStatic	68.0	saved	True	True	OPEN	68.0	n/a	0
+InhNest	50.0	saved	false	false	FwnInhNest: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+InhNest	62.0	saved	false	false	FwnInhNest: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+InhNest	67.0	saved	false	false	FwnInhNest: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+InhNest	68.0	saved	false	false	FwnInhNest: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+InhPrivCall	50.0	saved	false	false	FwnInhPrivCall: Variable is not visible: FwBase.fwConfig	50.0	n/a	n/a
+InhPrivCall	62.0	saved	false	false	FwnInhPrivCall: Variable is not visible: FwBase.fwConfig	62.0	n/a	n/a
+InhPrivCall	67.0	saved	false	false	FwnInhPrivCall: Variable is not visible: FwBase.fwConfig	67.0	n/a	n/a
+InhPrivCall	68.0	saved	false	false	FwnInhPrivCall: Variable is not visible: FwBase.fwConfig	68.0	n/a	n/a
+InhPrivConst	50.0	saved	false	false	FwnInhPrivConst: Variable is not visible: FwBase.fwConfig	50.0	n/a	n/a
+InhPrivConst	62.0	saved	false	false	FwnInhPrivConst: Variable is not visible: FwBase.fwConfig	62.0	n/a	n/a
+InhPrivConst	67.0	saved	false	false	FwnInhPrivConst: Variable is not visible: FwBase.fwConfig	67.0	n/a	n/a
+InhPrivConst	68.0	saved	false	false	FwnInhPrivConst: Variable is not visible: FwBase.fwConfig	68.0	n/a	n/a
+InhStatCall	50.0	saved	false	false	FwnInhStatCall: Static method cannot be referenced from a non static context: FwLone FwLone.make()	50.0	n/a	n/a
+InhStatCall	62.0	saved	false	false	FwnInhStatCall: Static method cannot be referenced from a non static context: FwLone FwLone.make()	62.0	n/a	n/a
+InhStatCall	67.0	saved	false	false	FwnInhStatCall: Static method cannot be referenced from a non static context: FwLone FwLone.make()	67.0	n/a	n/a
+InhStatCall	68.0	saved	false	false	FwnInhStatCall: Static method cannot be referenced from a non static context: FwLone FwLone.make()	68.0	n/a	n/a
+InhStatConst	50.0	saved	True	True	lone	50.0	n/a	0
+InhStatConst	62.0	saved	True	True	lone	62.0	n/a	0
+InhStatConst	67.0	saved	True	True	lone	67.0	n/a	0
+InhStatConst	68.0	saved	True	True	lone	68.0	n/a	0
+InhStatStatic	50.0	saved	True	True	FwLone:[NAME=lone]	50.0	n/a	0
+InhStatStatic	62.0	saved	True	True	FwLone:[NAME=lone]	62.0	n/a	0
+InhStatStatic	67.0	saved	True	True	FwLone:[NAME=lone]	67.0	n/a	0
+InhStatStatic	68.0	saved	True	True	FwLone:[NAME=lone]	68.0	n/a	0
+IniArg	50.0	saved	false	false	FwnIniArg: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+IniArg	62.0	saved	false	false	FwnIniArg: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+IniArg	67.0	saved	false	false	FwnIniArg: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+IniArg	68.0	saved	false	false	FwnIniArg: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+IniArgCall	50.0	saved	false	false	FwnIniArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+IniArgCall	62.0	saved	false	false	FwnIniArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+IniArgCall	67.0	saved	false	false	FwnIniArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+IniArgCall	68.0	saved	false	false	FwnIniArgCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+IniCallGood	50.0	saved	True	False	System.NullPointerException: Attempt to de-reference a null object	50.0	n/a	0
+IniCallGood	62.0	saved	True	False	System.NullPointerException: Attempt to de-reference a null object	62.0	n/a	0
+IniCallGood	67.0	saved	True	False	System.NullPointerException: Attempt to de-reference a null object	67.0	n/a	0
+IniCallGood	68.0	saved	True	False	System.NullPointerException: Attempt to de-reference a null object	68.0	n/a	0
+IniDeepBad	50.0	saved	false	false	FwnIniDeepBad: Variable does not exist: NAME	50.0	n/a	n/a
+IniDeepBad	62.0	saved	false	false	FwnIniDeepBad: Variable does not exist: NAME	62.0	n/a	n/a
+IniDeepBad	67.0	saved	false	false	FwnIniDeepBad: Variable does not exist: NAME	67.0	n/a	n/a
+IniDeepBad	68.0	saved	false	false	FwnIniDeepBad: Variable does not exist: NAME	68.0	n/a	n/a
+IniDeepBadLate	50.0	saved	false	false	FwnIniDeepBadLate: Variable does not exist: NAME	50.0	n/a	n/a
+IniDeepBadLate	62.0	saved	false	false	FwnIniDeepBadLate: Variable does not exist: NAME	62.0	n/a	n/a
+IniDeepBadLate	67.0	saved	false	false	FwnIniDeepBadLate: Variable does not exist: NAME	67.0	n/a	n/a
+IniDeepBadLate	68.0	saved	false	false	FwnIniDeepBadLate: Variable does not exist: NAME	68.0	n/a	n/a
+IniDeepGood	50.0	saved	false	false	FwnIniDeepGood: Illegal forward reference: account	50.0	n/a	n/a
+IniDeepGood	62.0	saved	false	false	FwnIniDeepGood: Illegal forward reference: account	62.0	n/a	n/a
+IniDeepGood	67.0	saved	false	false	FwnIniDeepGood: Illegal forward reference: account	67.0	n/a	n/a
+IniDeepGood	68.0	saved	false	false	FwnIniDeepGood: Illegal forward reference: account	68.0	n/a	n/a
+IniDeepLate	50.0	saved	True	True	n	50.0	n/a	0
+IniDeepLate	62.0	saved	True	True	n	62.0	n/a	0
+IniDeepLate	67.0	saved	True	True	n	67.0	n/a	0
+IniDeepLate	68.0	saved	True	True	n	68.0	n/a	0
+IniEnumCall	50.0	saved	false	false	FwnIniEnumCall: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+IniEnumCall	62.0	saved	false	false	FwnIniEnumCall: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+IniEnumCall	67.0	saved	false	false	FwnIniEnumCall: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+IniEnumCall	68.0	saved	false	false	FwnIniEnumCall: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+IniEnumCallLate	50.0	saved	false	false	FwnIniEnumCallLate: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+IniEnumCallLate	62.0	saved	false	false	FwnIniEnumCallLate: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+IniEnumCallLate	67.0	saved	false	false	FwnIniEnumCallLate: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+IniEnumCallLate	68.0	saved	false	false	FwnIniEnumCallLate: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+IniMap	50.0	saved	false	false	FwnIniMap: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+IniMap	62.0	saved	false	false	FwnIniMap: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+IniMap	67.0	saved	false	false	FwnIniMap: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+IniMap	68.0	saved	false	false	FwnIniMap: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+IniNamed	50.0	saved	false	false	FwnIniNamed: Variable does not exist: NAME	50.0	n/a	n/a
+IniNamed	62.0	saved	false	false	FwnIniNamed: Variable does not exist: NAME	62.0	n/a	n/a
+IniNamed	67.0	saved	false	false	FwnIniNamed: Variable does not exist: NAME	67.0	n/a	n/a
+IniNamed	68.0	saved	false	false	FwnIniNamed: Variable does not exist: NAME	68.0	n/a	n/a
+IniOuter	50.0	saved	false	false	FwnIniOuter: Variable does not exist: Kind	50.0	n/a	n/a
+IniOuter	62.0	saved	false	false	FwnIniOuter: Variable does not exist: Kind	62.0	n/a	n/a
+IniOuter	67.0	saved	false	false	FwnIniOuter: Variable does not exist: Kind	67.0	n/a	n/a
+IniOuter	68.0	saved	false	false	FwnIniOuter: Variable does not exist: Kind	68.0	n/a	n/a
+IniOuterCall	50.0	saved	false	false	FwnIniOuterCall: Variable does not exist: Kind	50.0	n/a	n/a
+IniOuterCall	62.0	saved	false	false	FwnIniOuterCall: Variable does not exist: Kind	62.0	n/a	n/a
+IniOuterCall	67.0	saved	false	false	FwnIniOuterCall: Variable does not exist: Kind	67.0	n/a	n/a
+IniOuterCall	68.0	saved	false	false	FwnIniOuterCall: Variable does not exist: Kind	68.0	n/a	n/a
+IniOuterEarly	50.0	saved	false	false	FwnIniOuterEarly: Variable does not exist: Kind	50.0	n/a	n/a
+IniOuterEarly	62.0	saved	false	false	FwnIniOuterEarly: Variable does not exist: Kind	62.0	n/a	n/a
+IniOuterEarly	67.0	saved	false	false	FwnIniOuterEarly: Variable does not exist: Kind	67.0	n/a	n/a
+IniOuterEarly	68.0	saved	false	false	FwnIniOuterEarly: Variable does not exist: Kind	68.0	n/a	n/a
+IniTern	50.0	saved	false	false	FwnIniTern: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+IniTern	62.0	saved	false	false	FwnIniTern: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+IniTern	67.0	saved	false	false	FwnIniTern: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+IniTern	68.0	saved	false	false	FwnIniTern: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+IniTokCall	50.0	saved	false	false	FwnIniTokCall: Variable does not exist: SObjectType	50.0	n/a	n/a
+IniTokCall	62.0	saved	false	false	FwnIniTokCall: Variable does not exist: SObjectType	62.0	n/a	n/a
+IniTokCall	67.0	saved	false	false	FwnIniTokCall: Variable does not exist: SObjectType	67.0	n/a	n/a
+IniTokCall	68.0	saved	false	false	FwnIniTokCall: Variable does not exist: SObjectType	68.0	n/a	n/a
+LocBlock	50.0	saved	True	True	OPEN	50.0	n/a	0
+LocBlock	62.0	saved	True	True	OPEN	62.0	n/a	0
+LocBlock	67.0	saved	True	True	OPEN	67.0	n/a	0
+LocBlock	68.0	saved	True	True	OPEN	68.0	n/a	0
+LocCall	50.0	saved	false	false	FwnLocCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+LocCall	62.0	saved	false	false	FwnLocCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+LocCall	67.0	saved	false	false	FwnLocCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+LocCall	68.0	saved	false	false	FwnLocCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+LocConst	50.0	saved	false	false	FwnLocConst: Variable does not exist: NAME	50.0	n/a	n/a
+LocConst	62.0	saved	false	false	FwnLocConst: Variable does not exist: NAME	62.0	n/a	n/a
+LocConst	67.0	saved	false	false	FwnLocConst: Variable does not exist: NAME	67.0	n/a	n/a
+LocConst	68.0	saved	false	false	FwnLocConst: Variable does not exist: NAME	68.0	n/a	n/a
+LocDeep	50.0	saved	false	false	FwnLocDeep: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+LocDeep	62.0	saved	false	false	FwnLocDeep: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+LocDeep	67.0	saved	false	false	FwnLocDeep: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+LocDeep	68.0	saved	false	false	FwnLocDeep: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+LocEnum	50.0	saved	false	false	FwnLocEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+LocEnum	62.0	saved	false	false	FwnLocEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+LocEnum	67.0	saved	false	false	FwnLocEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+LocEnum	68.0	saved	false	false	FwnLocEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+LocFor	50.0	saved	True	True	SHUT	50.0	n/a	0
+LocFor	62.0	saved	True	True	SHUT	62.0	n/a	0
+LocFor	67.0	saved	True	True	SHUT	67.0	n/a	0
+LocFor	68.0	saved	True	True	SHUT	68.0	n/a	0
+LocForBody	50.0	saved	false	false	FwnLocForBody: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+LocForBody	62.0	saved	false	false	FwnLocForBody: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+LocForBody	67.0	saved	false	false	FwnLocForBody: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+LocForBody	68.0	saved	false	false	FwnLocForBody: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+LocForInit	50.0	saved	True	True	OPEN	50.0	n/a	0
+LocForInit	62.0	saved	True	True	OPEN	62.0	n/a	0
+LocForInit	67.0	saved	True	True	OPEN	67.0	n/a	0
+LocForInit	68.0	saved	True	True	OPEN	68.0	n/a	0
+LocLater	50.0	saved	True	True	OPEN	50.0	n/a	0
+LocLater	62.0	saved	True	True	OPEN	62.0	n/a	0
+LocLater	67.0	saved	True	True	OPEN	67.0	n/a	0
+LocLater	68.0	saved	True	True	OPEN	68.0	n/a	0
+LocMulti	50.0	saved	True	True	OPEN	50.0	n/a	0
+LocMulti	62.0	saved	True	True	OPEN	62.0	n/a	0
+LocMulti	67.0	saved	True	True	OPEN	67.0	n/a	0
+LocMulti	68.0	saved	True	True	OPEN	68.0	n/a	0
+LocMultiAfter	50.0	saved	false	false	FwnLocMultiAfter: Static field cannot be referenced from a non static context: SHUT from the type FwStage	50.0	n/a	n/a
+LocMultiAfter	62.0	saved	false	false	FwnLocMultiAfter: Static field cannot be referenced from a non static context: SHUT from the type FwStage	62.0	n/a	n/a
+LocMultiAfter	67.0	saved	false	false	FwnLocMultiAfter: Static field cannot be referenced from a non static context: SHUT from the type FwStage	67.0	n/a	n/a
+LocMultiAfter	68.0	saved	false	false	FwnLocMultiAfter: Static field cannot be referenced from a non static context: SHUT from the type FwStage	68.0	n/a	n/a
+LocNameParen	50.0	saved	false	false	FwnLocNameParen: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+LocNameParen	62.0	saved	false	false	FwnLocNameParen: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+LocNameParen	67.0	saved	false	false	FwnLocNameParen: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+LocNameParen	68.0	saved	false	false	FwnLocNameParen: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+LocTok	50.0	saved	false	false	FwnLocTok: Variable does not exist: SObjectType	50.0	n/a	n/a
+LocTok	62.0	saved	false	false	FwnLocTok: Variable does not exist: SObjectType	62.0	n/a	n/a
+LocTok	67.0	saved	false	false	FwnLocTok: Variable does not exist: SObjectType	67.0	n/a	n/a
+LocTok	68.0	saved	false	false	FwnLocTok: Variable does not exist: SObjectType	68.0	n/a	n/a
+LooseCall	50.0	saved	false	false	FwnLooseCall: Method does not exist or incorrect signature: void getInstance() from the type Object	50.0	n/a	n/a
+LooseCall	62.0	saved	false	false	FwnLooseCall: Method does not exist or incorrect signature: void getInstance() from the type Object	62.0	n/a	n/a
+LooseCall	67.0	saved	false	false	FwnLooseCall: Method does not exist or incorrect signature: void getInstance() from the type Object	67.0	n/a	n/a
+LooseCall	68.0	saved	false	false	FwnLooseCall: Method does not exist or incorrect signature: void getInstance() from the type Object	68.0	n/a	n/a
+LooseEnum	50.0	saved	false	false	FwnLooseEnum: Variable does not exist: OPEN	50.0	n/a	n/a
+LooseEnum	62.0	saved	false	false	FwnLooseEnum: Variable does not exist: OPEN	62.0	n/a	n/a
+LooseEnum	67.0	saved	false	false	FwnLooseEnum: Variable does not exist: OPEN	67.0	n/a	n/a
+LooseEnum	68.0	saved	false	false	FwnLooseEnum: Variable does not exist: OPEN	68.0	n/a	n/a
+LooseIntCall	50.0	saved	false	false	FwnLooseIntCall: Method does not exist or incorrect signature: void getInstance() from the type Integer	50.0	n/a	n/a
+LooseIntCall	62.0	saved	false	false	FwnLooseIntCall: Method does not exist or incorrect signature: void getInstance() from the type Integer	62.0	n/a	n/a
+LooseIntCall	67.0	saved	false	false	FwnLooseIntCall: Method does not exist or incorrect signature: void getInstance() from the type Integer	67.0	n/a	n/a
+LooseIntCall	68.0	saved	false	false	FwnLooseIntCall: Method does not exist or incorrect signature: void getInstance() from the type Integer	68.0	n/a	n/a
+LooseListEnum	50.0	saved	false	false	FwnLooseListEnum: Variable does not exist: OPEN	50.0	n/a	n/a
+LooseListEnum	62.0	saved	false	false	FwnLooseListEnum: Variable does not exist: OPEN	62.0	n/a	n/a
+LooseListEnum	67.0	saved	false	false	FwnLooseListEnum: Variable does not exist: OPEN	67.0	n/a	n/a
+LooseListEnum	68.0	saved	false	false	FwnLooseListEnum: Variable does not exist: OPEN	68.0	n/a	n/a
+LooseMapCall	50.0	saved	false	false	FwnLooseMapCall: Method does not exist or incorrect signature: void getInstance() from the type Map<String,FwConfig>	50.0	n/a	n/a
+LooseMapCall	62.0	saved	false	false	FwnLooseMapCall: Method does not exist or incorrect signature: void getInstance() from the type Map<String,FwConfig>	62.0	n/a	n/a
+LooseMapCall	67.0	saved	false	false	FwnLooseMapCall: Method does not exist or incorrect signature: void getInstance() from the type Map<String,FwConfig>	67.0	n/a	n/a
+LooseMapCall	68.0	saved	false	false	FwnLooseMapCall: Method does not exist or incorrect signature: void getInstance() from the type Map<String,FwConfig>	68.0	n/a	n/a
+LooseOther	50.0	saved	false	false	FwnLooseOther: Method does not exist or incorrect signature: void getInstance() from the type FwLone	50.0	n/a	n/a
+LooseOther	62.0	saved	false	false	FwnLooseOther: Method does not exist or incorrect signature: void getInstance() from the type FwLone	62.0	n/a	n/a
+LooseOther	67.0	saved	false	false	FwnLooseOther: Method does not exist or incorrect signature: void getInstance() from the type FwLone	67.0	n/a	n/a
+LooseOther	68.0	saved	false	false	FwnLooseOther: Method does not exist or incorrect signature: void getInstance() from the type FwLone	68.0	n/a	n/a
+LooseOtherEnum	50.0	saved	false	false	FwnLooseOtherEnum: Variable does not exist: OPEN	50.0	n/a	n/a
+LooseOtherEnum	62.0	saved	false	false	FwnLooseOtherEnum: Variable does not exist: OPEN	62.0	n/a	n/a
+LooseOtherEnum	67.0	saved	false	false	FwnLooseOtherEnum: Variable does not exist: OPEN	67.0	n/a	n/a
+LooseOtherEnum	68.0	saved	false	false	FwnLooseOtherEnum: Variable does not exist: OPEN	68.0	n/a	n/a
+LooseOtherName	50.0	saved	false	false	FwnLooseOtherName: Static field cannot be referenced from a non static context: NAME from the type FwLone	50.0	n/a	n/a
+LooseOtherName	62.0	saved	false	false	FwnLooseOtherName: Static field cannot be referenced from a non static context: NAME from the type FwLone	62.0	n/a	n/a
+LooseOtherName	67.0	saved	false	false	FwnLooseOtherName: Static field cannot be referenced from a non static context: NAME from the type FwLone	67.0	n/a	n/a
+LooseOtherName	68.0	saved	false	false	FwnLooseOtherName: Static field cannot be referenced from a non static context: NAME from the type FwLone	68.0	n/a	n/a
+LooseStrCall	50.0	saved	false	false	FwnLooseStrCall: Method does not exist or incorrect signature: void getInstance() from the type String	50.0	n/a	n/a
+LooseStrCall	62.0	saved	false	false	FwnLooseStrCall: Method does not exist or incorrect signature: void getInstance() from the type String	62.0	n/a	n/a
+LooseStrCall	67.0	saved	false	false	FwnLooseStrCall: Method does not exist or incorrect signature: void getInstance() from the type String	67.0	n/a	n/a
+LooseStrCall	68.0	saved	false	false	FwnLooseStrCall: Method does not exist or incorrect signature: void getInstance() from the type String	68.0	n/a	n/a
+LowCall	50.0	saved	false	false	FwnLowCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+LowCall	62.0	saved	false	false	FwnLowCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+LowCall	67.0	saved	false	false	FwnLowCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+LowCall	68.0	saved	false	false	FwnLowCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+LowCallField	50.0	saved	false	false	FwnLowCallField: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+LowCallField	62.0	saved	false	false	FwnLowCallField: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+LowCallField	67.0	saved	false	false	FwnLowCallField: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+LowCallField	68.0	saved	false	false	FwnLowCallField: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+LowCallOther	50.0	saved	false	false	FwnLowCallOther: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+LowCallOther	62.0	saved	false	false	FwnLowCallOther: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+LowCallOther	67.0	saved	false	false	FwnLowCallOther: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+LowCallOther	68.0	saved	false	false	FwnLowCallOther: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+LowInstance	50.0	saved	True	True	t	50.0	n/a	0
+LowInstance	62.0	saved	True	True	t	62.0	n/a	0
+LowInstance	67.0	saved	True	True	t	67.0	n/a	0
+LowInstance	68.0	saved	True	True	t	68.0	n/a	0
+LowVar	50.0	saved	false	false	FwnLowVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	50.0	n/a	n/a
+LowVar	62.0	saved	false	false	FwnLowVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	62.0	n/a	n/a
+LowVar	67.0	saved	false	false	FwnLowVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	67.0	n/a	n/a
+LowVar	68.0	saved	false	false	FwnLowVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	68.0	n/a	n/a
+LowVarOther	50.0	saved	false	false	FwnLowVarOther: Static field cannot be referenced from a non static context: NAME from the type FwConfig	50.0	n/a	n/a
+LowVarOther	62.0	saved	false	false	FwnLowVarOther: Static field cannot be referenced from a non static context: NAME from the type FwConfig	62.0	n/a	n/a
+LowVarOther	67.0	saved	false	false	FwnLowVarOther: Static field cannot be referenced from a non static context: NAME from the type FwConfig	67.0	n/a	n/a
+LowVarOther	68.0	saved	false	false	FwnLowVarOther: Static field cannot be referenced from a non static context: NAME from the type FwConfig	68.0	n/a	n/a
+MemBadArgs	50.0	saved	false	false	FwnMemBadArgs: Method does not exist or incorrect signature: void getInstance(String) from the type FwConfig	50.0	n/a	n/a
+MemBadArgs	62.0	saved	false	false	FwnMemBadArgs: Method does not exist or incorrect signature: void getInstance(String) from the type FwConfig	62.0	n/a	n/a
+MemBadArgs	67.0	saved	false	false	FwnMemBadArgs: Method does not exist or incorrect signature: void getInstance(String) from the type FwConfig	67.0	n/a	n/a
+MemBadArgs	68.0	saved	false	false	FwnMemBadArgs: Method does not exist or incorrect signature: void getInstance(String) from the type FwConfig	68.0	n/a	n/a
+MemChain	50.0	saved	false	false	FwnMemChain: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+MemChain	62.0	saved	false	false	FwnMemChain: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+MemChain	67.0	saved	false	false	FwnMemChain: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+MemChain	68.0	saved	false	false	FwnMemChain: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+MemConstLen	50.0	saved	false	false	FwnMemConstLen: Variable does not exist: NAME	50.0	n/a	n/a
+MemConstLen	62.0	saved	false	false	FwnMemConstLen: Variable does not exist: NAME	62.0	n/a	n/a
+MemConstLen	67.0	saved	false	false	FwnMemConstLen: Variable does not exist: NAME	67.0	n/a	n/a
+MemConstLen	68.0	saved	false	false	FwnMemConstLen: Variable does not exist: NAME	68.0	n/a	n/a
+MemConstLenSame	50.0	saved	false	false	FwnMemConstLenSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	50.0	n/a	n/a
+MemConstLenSame	62.0	saved	false	false	FwnMemConstLenSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	62.0	n/a	n/a
+MemConstLenSame	67.0	saved	false	false	FwnMemConstLenSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	67.0	n/a	n/a
+MemConstLenSame	68.0	saved	false	false	FwnMemConstLenSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	68.0	n/a	n/a
+MemEnumName	50.0	saved	false	false	FwnMemEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+MemEnumName	62.0	saved	false	false	FwnMemEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+MemEnumName	67.0	saved	false	false	FwnMemEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+MemEnumName	68.0	saved	false	false	FwnMemEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+MemEnumOrdinal	50.0	saved	false	false	FwnMemEnumOrdinal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+MemEnumOrdinal	62.0	saved	false	false	FwnMemEnumOrdinal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+MemEnumOrdinal	67.0	saved	false	false	FwnMemEnumOrdinal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+MemEnumOrdinal	68.0	saved	false	false	FwnMemEnumOrdinal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+MemEnumValues	50.0	saved	false	false	FwnMemEnumValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	50.0	n/a	n/a
+MemEnumValues	62.0	saved	false	false	FwnMemEnumValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	62.0	n/a	n/a
+MemEnumValues	67.0	saved	false	false	FwnMemEnumValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	67.0	n/a	n/a
+MemEnumValues	68.0	saved	false	false	FwnMemEnumValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	68.0	n/a	n/a
+MemOver	50.0	saved	false	false	FwnMemOver: Static method cannot be referenced from a non static context: FwConfig FwConfig.over(String)	50.0	n/a	n/a
+MemOver	62.0	saved	false	false	FwnMemOver: Static method cannot be referenced from a non static context: FwConfig FwConfig.over(String)	62.0	n/a	n/a
+MemOver	67.0	saved	false	false	FwnMemOver: Static method cannot be referenced from a non static context: FwConfig FwConfig.over(String)	67.0	n/a	n/a
+MemOver	68.0	saved	false	false	FwnMemOver: Static method cannot be referenced from a non static context: FwConfig FwConfig.over(String)	68.0	n/a	n/a
+MemOverInst	50.0	saved	True	True	cfgobj	50.0	n/a	0
+MemOverInst	62.0	saved	True	True	cfgobj	62.0	n/a	0
+MemOverInst	67.0	saved	True	True	cfgobj	67.0	n/a	0
+MemOverInst	68.0	saved	True	True	cfgobj	68.0	n/a	0
+MemPick	50.0	saved	false	false	FwnMemPick: Static method cannot be referenced from a non static context: List<FwConfig> FwConfig.pick(String, Integer)	50.0	n/a	n/a
+MemPick	62.0	saved	false	false	FwnMemPick: Static method cannot be referenced from a non static context: List<FwConfig> FwConfig.pick(String, Integer)	62.0	n/a	n/a
+MemPick	67.0	saved	false	false	FwnMemPick: Static method cannot be referenced from a non static context: List<FwConfig> FwConfig.pick(String, Integer)	67.0	n/a	n/a
+MemPick	68.0	saved	false	false	FwnMemPick: Static method cannot be referenced from a non static context: List<FwConfig> FwConfig.pick(String, Integer)	68.0	n/a	n/a
+MemStatVar	50.0	saved	false	false	FwnMemStatVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	50.0	n/a	n/a
+MemStatVar	62.0	saved	false	false	FwnMemStatVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	62.0	n/a	n/a
+MemStatVar	67.0	saved	false	false	FwnMemStatVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	67.0	n/a	n/a
+MemStatVar	68.0	saved	false	false	FwnMemStatVar: Static field cannot be referenced from a non static context: NAME from the type FwConfig	68.0	n/a	n/a
+MemStatWrite	50.0	saved	false	false	FwnMemStatWrite: Static field cannot be referenced from a non static context: total from the type FwConfig	50.0	n/a	n/a
+MemStatWrite	62.0	saved	false	false	FwnMemStatWrite: Static field cannot be referenced from a non static context: total from the type FwConfig	62.0	n/a	n/a
+MemStatWrite	67.0	saved	false	false	FwnMemStatWrite: Static field cannot be referenced from a non static context: total from the type FwConfig	67.0	n/a	n/a
+MemStatWrite	68.0	saved	false	false	FwnMemStatWrite: Static field cannot be referenced from a non static context: total from the type FwConfig	68.0	n/a	n/a
+MemStrInc	50.0	saved	false	false	FwnMemStrInc: Variable does not exist: total	50.0	n/a	n/a
+MemStrInc	62.0	saved	false	false	FwnMemStrInc: Variable does not exist: total	62.0	n/a	n/a
+MemStrInc	67.0	saved	false	false	FwnMemStrInc: Variable does not exist: total	67.0	n/a	n/a
+MemStrInc	68.0	saved	false	false	FwnMemStrInc: Variable does not exist: total	68.0	n/a	n/a
+MemStrWrite	50.0	saved	false	false	FwnMemStrWrite: Variable does not exist: total	50.0	n/a	n/a
+MemStrWrite	62.0	saved	false	false	FwnMemStrWrite: Variable does not exist: total	62.0	n/a	n/a
+MemStrWrite	67.0	saved	false	false	FwnMemStrWrite: Variable does not exist: total	67.0	n/a	n/a
+MemStrWrite	68.0	saved	false	false	FwnMemStrWrite: Variable does not exist: total	68.0	n/a	n/a
+MemSuperCall	50.0	saved	false	false	FwnMemSuperCall: Static method cannot be referenced from a non static context: FwBase FwBase.build()	50.0	n/a	n/a
+MemSuperCall	62.0	saved	false	false	FwnMemSuperCall: Static method cannot be referenced from a non static context: FwBase FwBase.build()	62.0	n/a	n/a
+MemSuperCall	67.0	saved	false	false	FwnMemSuperCall: Static method cannot be referenced from a non static context: FwBase FwBase.build()	67.0	n/a	n/a
+MemSuperCall	68.0	saved	false	false	FwnMemSuperCall: Static method cannot be referenced from a non static context: FwBase FwBase.build()	68.0	n/a	n/a
+MemSuperVar	50.0	saved	false	false	FwnMemSuperVar: Static field cannot be referenced from a non static context: WORD from the type FwBase	50.0	n/a	n/a
+MemSuperVar	62.0	saved	false	false	FwnMemSuperVar: Static field cannot be referenced from a non static context: WORD from the type FwBase	62.0	n/a	n/a
+MemSuperVar	67.0	saved	false	false	FwnMemSuperVar: Static field cannot be referenced from a non static context: WORD from the type FwBase	67.0	n/a	n/a
+MemSuperVar	68.0	saved	false	false	FwnMemSuperVar: Static field cannot be referenced from a non static context: WORD from the type FwBase	68.0	n/a	n/a
+MemTag	50.0	saved	True	True	t	50.0	n/a	0
+MemTag	62.0	saved	True	True	t	62.0	n/a	0
+MemTag	67.0	saved	True	True	t	67.0	n/a	0
+MemTag	68.0	saved	True	True	t	68.0	n/a	0
+NestOutInstCall	50.0	saved	True	True	cfgobj	50.0	n/a	0
+NestOutInstCall	62.0	saved	True	True	cfgobj	62.0	n/a	0
+NestOutInstCall	67.0	saved	True	True	cfgobj	67.0	n/a	0
+NestOutInstCall	68.0	saved	True	True	cfgobj	68.0	n/a	0
+NestOutInstConst	50.0	saved	True	True	cfg	50.0	n/a	0
+NestOutInstConst	62.0	saved	True	True	cfg	62.0	n/a	0
+NestOutInstConst	67.0	saved	True	True	cfg	67.0	n/a	0
+NestOutInstConst	68.0	saved	True	True	cfg	68.0	n/a	0
+NestOutInstEnum	50.0	saved	True	True	OPEN	50.0	n/a	0
+NestOutInstEnum	62.0	saved	True	True	OPEN	62.0	n/a	0
+NestOutInstEnum	67.0	saved	True	True	OPEN	67.0	n/a	0
+NestOutInstEnum	68.0	saved	True	True	OPEN	68.0	n/a	0
+NestOutStatCall	50.0	saved	false	false	FwnNestOutStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+NestOutStatCall	62.0	saved	false	false	FwnNestOutStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+NestOutStatCall	67.0	saved	false	false	FwnNestOutStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+NestOutStatCall	68.0	saved	false	false	FwnNestOutStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+NestOutStatConst	50.0	saved	false	false	FwnNestOutStatConst: Variable does not exist: NAME	50.0	n/a	n/a
+NestOutStatConst	62.0	saved	false	false	FwnNestOutStatConst: Variable does not exist: NAME	62.0	n/a	n/a
+NestOutStatConst	67.0	saved	false	false	FwnNestOutStatConst: Variable does not exist: NAME	67.0	n/a	n/a
+NestOutStatConst	68.0	saved	false	false	FwnNestOutStatConst: Variable does not exist: NAME	68.0	n/a	n/a
+NestOutStatEnum	50.0	saved	false	false	FwnNestOutStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+NestOutStatEnum	62.0	saved	false	false	FwnNestOutStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+NestOutStatEnum	67.0	saved	false	false	FwnNestOutStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+NestOutStatEnum	68.0	saved	false	false	FwnNestOutStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+NestOwnMeth	50.0	saved	false	false	FwnNestOwnMeth: Static field cannot be referenced from a non static context: A from the type FwnNestOwnMeth.Kind	50.0	n/a	n/a
+NestOwnMeth	62.0	saved	false	false	FwnNestOwnMeth: Static field cannot be referenced from a non static context: A from the type FwnNestOwnMeth.Kind	62.0	n/a	n/a
+NestOwnMeth	67.0	saved	false	false	FwnNestOwnMeth: Static field cannot be referenced from a non static context: A from the type FwnNestOwnMeth.Kind	67.0	n/a	n/a
+NestOwnMeth	68.0	saved	false	false	FwnNestOwnMeth: Static field cannot be referenced from a non static context: A from the type FwnNestOwnMeth.Kind	68.0	n/a	n/a
+NestOwnTypeInst	50.0	saved	True	True	A	50.0	n/a	0
+NestOwnTypeInst	62.0	saved	True	True	A	62.0	n/a	0
+NestOwnTypeInst	67.0	saved	True	True	A	67.0	n/a	0
+NestOwnTypeInst	68.0	saved	True	True	A	68.0	n/a	0
+NestOwnTypeStat	50.0	saved	false	false	FwnNestOwnTypeStat: Static field cannot be referenced from a non static context: A from the type FwnNestOwnTypeStat.Kind	50.0	n/a	n/a
+NestOwnTypeStat	62.0	saved	false	false	FwnNestOwnTypeStat: Static field cannot be referenced from a non static context: A from the type FwnNestOwnTypeStat.Kind	62.0	n/a	n/a
+NestOwnTypeStat	67.0	saved	false	false	FwnNestOwnTypeStat: Static field cannot be referenced from a non static context: A from the type FwnNestOwnTypeStat.Kind	67.0	n/a	n/a
+NestOwnTypeStat	68.0	saved	false	false	FwnNestOwnTypeStat: Static field cannot be referenced from a non static context: A from the type FwnNestOwnTypeStat.Kind	68.0	n/a	n/a
+OutCast	50.0	saved	True	True	cfgobj	50.0	n/a	0
+OutCast	62.0	saved	True	True	cfgobj	62.0	n/a	0
+OutCast	67.0	saved	True	True	cfgobj	67.0	n/a	0
+OutCast	68.0	saved	True	True	cfgobj	68.0	n/a	0
+OutClass	50.0	saved	True	True	FwConfig	50.0	n/a	0
+OutClass	62.0	saved	True	True	FwConfig	62.0	n/a	0
+OutClass	67.0	saved	True	True	FwConfig	67.0	n/a	0
+OutClass	68.0	saved	True	True	FwConfig	68.0	n/a	0
+OutInst	50.0	saved	True	True	true	50.0	n/a	0
+OutInst	62.0	saved	True	True	true	62.0	n/a	0
+OutInst	67.0	saved	True	True	true	67.0	n/a	0
+OutInst	68.0	saved	True	True	true	68.0	n/a	0
+OutKindValues	50.0	saved	false	false	FwnOutKindValues: Variable does not exist: Kind	50.0	n/a	n/a
+OutKindValues	62.0	saved	false	false	FwnOutKindValues: Variable does not exist: Kind	62.0	n/a	n/a
+OutKindValues	67.0	saved	false	false	FwnOutKindValues: Variable does not exist: Kind	67.0	n/a	n/a
+OutKindValues	68.0	saved	false	false	FwnOutKindValues: Variable does not exist: Kind	68.0	n/a	n/a
+OutListType	50.0	saved	True	True	()	50.0	n/a	0
+OutListType	62.0	saved	True	True	()	62.0	n/a	0
+OutListType	67.0	saved	True	True	()	67.0	n/a	0
+OutListType	68.0	saved	True	True	()	68.0	n/a	0
+OutMakeKind	50.0	saved	false	false	FwnOutMakeKind: Static method cannot be referenced from a non static context: Object FwHolder.make()	50.0	n/a	n/a
+OutMakeKind	62.0	saved	false	false	FwnOutMakeKind: Static method cannot be referenced from a non static context: Object FwHolder.make()	62.0	n/a	n/a
+OutMakeKind	67.0	saved	false	false	FwnOutMakeKind: Static method cannot be referenced from a non static context: Object FwHolder.make()	67.0	n/a	n/a
+OutMakeKind	68.0	saved	false	false	FwnOutMakeKind: Static method cannot be referenced from a non static context: Object FwHolder.make()	68.0	n/a	n/a
+OutNew	50.0	saved	True	True	i	50.0	n/a	0
+OutNew	62.0	saved	True	True	i	62.0	n/a	0
+OutNew	67.0	saved	True	True	i	67.0	n/a	0
+OutNew	68.0	saved	True	True	i	68.0	n/a	0
+OutSelfKind	50.0	saved	false	false	FwnOutSelfKind: Variable does not exist: Kind	50.0	n/a	n/a
+OutSelfKind	62.0	saved	false	false	FwnOutSelfKind: Variable does not exist: Kind	62.0	n/a	n/a
+OutSelfKind	67.0	saved	false	false	FwnOutSelfKind: Variable does not exist: Kind	67.0	n/a	n/a
+OutSelfKind	68.0	saved	false	false	FwnOutSelfKind: Variable does not exist: Kind	68.0	n/a	n/a
+OutSelfValueOf	50.0	saved	false	false	FwnOutSelfValueOf: Variable does not exist: Kind	50.0	n/a	n/a
+OutSelfValueOf	62.0	saved	false	false	FwnOutSelfValueOf: Variable does not exist: Kind	62.0	n/a	n/a
+OutSelfValueOf	67.0	saved	false	false	FwnOutSelfValueOf: Variable does not exist: Kind	67.0	n/a	n/a
+OutSelfValueOf	68.0	saved	false	false	FwnOutSelfValueOf: Variable does not exist: Kind	68.0	n/a	n/a
+OutStrKind	50.0	saved	false	false	FwnOutStrKind: Variable does not exist: Kind	50.0	n/a	n/a
+OutStrKind	62.0	saved	false	false	FwnOutStrKind: Variable does not exist: Kind	62.0	n/a	n/a
+OutStrKind	67.0	saved	false	false	FwnOutStrKind: Variable does not exist: Kind	67.0	n/a	n/a
+OutStrKind	68.0	saved	false	false	FwnOutStrKind: Variable does not exist: Kind	68.0	n/a	n/a
+OutTypeUse	50.0	saved	True	True	null	50.0	n/a	0
+OutTypeUse	62.0	saved	True	True	null	62.0	n/a	0
+OutTypeUse	67.0	saved	True	True	null	67.0	n/a	0
+OutTypeUse	68.0	saved	True	True	null	68.0	n/a	0
+ParAccess	50.0	saved	false	false	FwnParAccess: Static field cannot be referenced from a non static context: USER_MODE from the type System.AccessLevel	50.0	n/a	n/a
+ParAccess	62.0	saved	false	false	FwnParAccess: Static field cannot be referenced from a non static context: USER_MODE from the type System.AccessLevel	62.0	n/a	n/a
+ParAccess	67.0	saved	false	false	FwnParAccess: Static field cannot be referenced from a non static context: USER_MODE from the type System.AccessLevel	67.0	n/a	n/a
+ParAccess	68.0	saved	false	false	FwnParAccess: Static field cannot be referenced from a non static context: USER_MODE from the type System.AccessLevel	68.0	n/a	n/a
+ParAccessQual	50.0	saved	True	True	true	50.0	n/a	0
+ParAccessQual	62.0	saved	True	True	true	62.0	n/a	0
+ParAccessQual	67.0	saved	True	True	true	67.0	n/a	0
+ParAccessQual	68.0	saved	True	True	true	68.0	n/a	0
+ParAccessType	50.0	saved	false	false	FwnParAccessType: Static field cannot be referenced from a non static context: UPDATABLE from the type System.AccessType	50.0	n/a	n/a
+ParAccessType	62.0	saved	false	false	FwnParAccessType: Static field cannot be referenced from a non static context: UPDATABLE from the type System.AccessType	62.0	n/a	n/a
+ParAccessType	67.0	saved	false	false	FwnParAccessType: Static field cannot be referenced from a non static context: UPDATABLE from the type System.AccessType	67.0	n/a	n/a
+ParAccessType	68.0	saved	false	false	FwnParAccessType: Static field cannot be referenced from a non static context: UPDATABLE from the type System.AccessType	68.0	n/a	n/a
+ParCall	50.0	saved	false	false	FwnParCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+ParCall	62.0	saved	false	false	FwnParCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+ParCall	67.0	saved	false	false	FwnParCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+ParCall	68.0	saved	false	false	FwnParCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+ParClosedMethod	50.0	saved	True	True	OPEN	50.0	n/a	0
+ParClosedMethod	62.0	saved	True	True	OPEN	62.0	n/a	0
+ParClosedMethod	67.0	saved	True	True	OPEN	67.0	n/a	0
+ParClosedMethod	68.0	saved	True	True	OPEN	68.0	n/a	0
+ParConst	50.0	saved	false	false	FwnParConst: Variable does not exist: NAME	50.0	n/a	n/a
+ParConst	62.0	saved	false	false	FwnParConst: Variable does not exist: NAME	62.0	n/a	n/a
+ParConst	67.0	saved	false	false	FwnParConst: Variable does not exist: NAME	67.0	n/a	n/a
+ParConst	68.0	saved	false	false	FwnParConst: Variable does not exist: NAME	68.0	n/a	n/a
+ParConstSame	50.0	saved	false	false	FwnParConstSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	50.0	n/a	n/a
+ParConstSame	62.0	saved	false	false	FwnParConstSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	62.0	n/a	n/a
+ParConstSame	67.0	saved	false	false	FwnParConstSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	67.0	n/a	n/a
+ParConstSame	68.0	saved	false	false	FwnParConstSame: Static field cannot be referenced from a non static context: NAME from the type FwConfig	68.0	n/a	n/a
+ParCtor	50.0	saved	false	false	FwnParCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+ParCtor	62.0	saved	false	false	FwnParCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+ParCtor	67.0	saved	false	false	FwnParCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+ParCtor	68.0	saved	false	false	FwnParCtor: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+ParDate	50.0	saved	True	True	2020-01-02 00:00:00	50.0	n/a	0
+ParDate	62.0	saved	True	True	2020-01-02 00:00:00	62.0	n/a	0
+ParDate	67.0	saved	True	True	2020-01-02 00:00:00	67.0	n/a	0
+ParDate	68.0	saved	True	True	2020-01-02 00:00:00	68.0	n/a	0
+ParEnum	50.0	saved	false	false	FwnParEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+ParEnum	62.0	saved	false	false	FwnParEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+ParEnum	67.0	saved	false	false	FwnParEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+ParEnum	68.0	saved	false	false	FwnParEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+ParLoose	50.0	saved	false	false	FwnParLoose: Method does not exist or incorrect signature: void getInstance() from the type Object	50.0	n/a	n/a
+ParLoose	62.0	saved	false	false	FwnParLoose: Method does not exist or incorrect signature: void getInstance() from the type Object	62.0	n/a	n/a
+ParLoose	67.0	saved	false	false	FwnParLoose: Method does not exist or incorrect signature: void getInstance() from the type Object	67.0	n/a	n/a
+ParLoose	68.0	saved	false	false	FwnParLoose: Method does not exist or incorrect signature: void getInstance() from the type Object	68.0	n/a	n/a
+ParNested	50.0	saved	false	false	FwnParNested: Static field cannot be referenced from a non static context: A from the type FwnParNested.Kind	50.0	n/a	n/a
+ParNested	62.0	saved	false	false	FwnParNested: Static field cannot be referenced from a non static context: A from the type FwnParNested.Kind	62.0	n/a	n/a
+ParNested	67.0	saved	false	false	FwnParNested: Static field cannot be referenced from a non static context: A from the type FwnParNested.Kind	67.0	n/a	n/a
+ParNested	68.0	saved	false	false	FwnParNested: Static field cannot be referenced from a non static context: A from the type FwnParNested.Kind	68.0	n/a	n/a
+ParNestedCompare	50.0	saved	false	false	FwnParNestedCompare: Static field cannot be referenced from a non static context: A from the type FwnParNestedCompare.Kind	50.0	n/a	n/a
+ParNestedCompare	62.0	saved	false	false	FwnParNestedCompare: Static field cannot be referenced from a non static context: A from the type FwnParNestedCompare.Kind	62.0	n/a	n/a
+ParNestedCompare	67.0	saved	false	false	FwnParNestedCompare: Static field cannot be referenced from a non static context: A from the type FwnParNestedCompare.Kind	67.0	n/a	n/a
+ParNestedCompare	68.0	saved	false	false	FwnParNestedCompare: Static field cannot be referenced from a non static context: A from the type FwnParNestedCompare.Kind	68.0	n/a	n/a
+ParNestedQual	50.0	saved	True	True	A	50.0	n/a	0
+ParNestedQual	62.0	saved	True	True	A	62.0	n/a	0
+ParNestedQual	67.0	saved	True	True	A	67.0	n/a	0
+ParNestedQual	68.0	saved	True	True	A	68.0	n/a	0
+ParQual	50.0	saved	false	false	FwnParQual: Variable does not exist: Kind	50.0	n/a	n/a
+ParQual	62.0	saved	false	false	FwnParQual: Variable does not exist: Kind	62.0	n/a	n/a
+ParQual	67.0	saved	false	false	FwnParQual: Variable does not exist: Kind	67.0	n/a	n/a
+ParQual	68.0	saved	false	false	FwnParQual: Variable does not exist: Kind	68.0	n/a	n/a
+ParTok	50.0	saved	false	false	FwnParTok: Variable does not exist: SObjectType	50.0	n/a	n/a
+ParTok	62.0	saved	false	false	FwnParTok: Variable does not exist: SObjectType	62.0	n/a	n/a
+ParTok	67.0	saved	false	false	FwnParTok: Variable does not exist: SObjectType	67.0	n/a	n/a
+ParTok	68.0	saved	false	false	FwnParTok: Variable does not exist: SObjectType	68.0	n/a	n/a
+ParValues	50.0	saved	false	false	FwnParValues: Method does not exist or incorrect signature: void values() from the type List<FwStage>	50.0	n/a	n/a
+ParValues	62.0	saved	false	false	FwnParValues: Method does not exist or incorrect signature: void values() from the type List<FwStage>	62.0	n/a	n/a
+ParValues	67.0	saved	false	false	FwnParValues: Method does not exist or incorrect signature: void values() from the type List<FwStage>	67.0	n/a	n/a
+ParValues	68.0	saved	false	false	FwnParValues: Method does not exist or incorrect signature: void values() from the type List<FwStage>	68.0	n/a	n/a
+PlBlob	50.0	saved	false	false	FwnPlBlob: Identifier name is reserved: blob	50.0	n/a	n/a
+PlBlob	62.0	saved	false	false	FwnPlBlob: Identifier name is reserved: blob	62.0	n/a	n/a
+PlBlob	67.0	saved	false	false	FwnPlBlob: Identifier name is reserved: blob	67.0	n/a	n/a
+PlBlob	68.0	saved	false	false	FwnPlBlob: Identifier name is reserved: blob	68.0	n/a	n/a
+PlDatabase	50.0	saved	false	false	FwnPlDatabase: Method does not exist or incorrect signature: void query(String) from the type String	50.0	n/a	n/a
+PlDatabase	62.0	saved	false	false	FwnPlDatabase: Method does not exist or incorrect signature: void query(String) from the type String	62.0	n/a	n/a
+PlDatabase	67.0	saved	false	false	FwnPlDatabase: Method does not exist or incorrect signature: void query(String) from the type String	67.0	n/a	n/a
+PlDatabase	68.0	saved	false	false	FwnPlDatabase: Method does not exist or incorrect signature: void query(String) from the type String	68.0	n/a	n/a
+PlDateNew	50.0	saved	false	false	FwnPlDateNew: Identifier name is reserved: date	50.0	n/a	n/a
+PlDateNew	62.0	saved	false	false	FwnPlDateNew: Identifier name is reserved: date	62.0	n/a	n/a
+PlDateNew	67.0	saved	false	false	FwnPlDateNew: Identifier name is reserved: date	67.0	n/a	n/a
+PlDateNew	68.0	saved	false	false	FwnPlDateNew: Identifier name is reserved: date	68.0	n/a	n/a
+PlDateToday	50.0	saved	false	false	FwnPlDateToday: Identifier name is reserved: date	50.0	n/a	n/a
+PlDateToday	62.0	saved	false	false	FwnPlDateToday: Identifier name is reserved: date	62.0	n/a	n/a
+PlDateToday	67.0	saved	false	false	FwnPlDateToday: Identifier name is reserved: date	67.0	n/a	n/a
+PlDateToday	68.0	saved	false	false	FwnPlDateToday: Identifier name is reserved: date	68.0	n/a	n/a
+PlDatetime	50.0	saved	false	false	FwnPlDatetime: Identifier name is reserved: datetime	50.0	n/a	n/a
+PlDatetime	62.0	saved	false	false	FwnPlDatetime: Identifier name is reserved: datetime	62.0	n/a	n/a
+PlDatetime	67.0	saved	false	false	FwnPlDatetime: Identifier name is reserved: datetime	67.0	n/a	n/a
+PlDatetime	68.0	saved	false	false	FwnPlDatetime: Identifier name is reserved: datetime	68.0	n/a	n/a
+PlIdValue	50.0	saved	false	false	FwnPlIdValue: Static method cannot be referenced from a non static context: Id Id.valueOf(String)	50.0	n/a	n/a
+PlIdValue	62.0	saved	false	false	FwnPlIdValue: Static method cannot be referenced from a non static context: Id Id.valueOf(String)	62.0	n/a	n/a
+PlIdValue	67.0	saved	false	false	FwnPlIdValue: Static method cannot be referenced from a non static context: Id Id.valueOf(String)	67.0	n/a	n/a
+PlIdValue	68.0	saved	false	false	FwnPlIdValue: Static method cannot be referenced from a non static context: Id Id.valueOf(String)	68.0	n/a	n/a
+PlJson	50.0	saved	false	false	FwnPlJson: Method does not exist or incorrect signature: void serialize(String) from the type String	50.0	n/a	n/a
+PlJson	62.0	saved	false	false	FwnPlJson: Method does not exist or incorrect signature: void serialize(String) from the type String	62.0	n/a	n/a
+PlJson	67.0	saved	false	false	FwnPlJson: Method does not exist or incorrect signature: void serialize(String) from the type String	67.0	n/a	n/a
+PlJson	68.0	saved	false	false	FwnPlJson: Method does not exist or incorrect signature: void serialize(String) from the type String	68.0	n/a	n/a
+PlJsonProp	50.0	saved	false	false	FwnPlJsonProp: Method does not exist or incorrect signature: void serialize(String) from the type String	50.0	n/a	n/a
+PlJsonProp	62.0	saved	false	false	FwnPlJsonProp: Method does not exist or incorrect signature: void serialize(String) from the type String	62.0	n/a	n/a
+PlJsonProp	67.0	saved	false	false	FwnPlJsonProp: Method does not exist or incorrect signature: void serialize(String) from the type String	67.0	n/a	n/a
+PlJsonProp	68.0	saved	false	false	FwnPlJsonProp: Method does not exist or incorrect signature: void serialize(String) from the type String	68.0	n/a	n/a
+PlLabel	50.0	saved	false	false	FwnPlLabel: Variable does not exist: INFO	50.0	n/a	n/a
+PlLabel	62.0	saved	false	false	FwnPlLabel: Variable does not exist: INFO	62.0	n/a	n/a
+PlLabel	67.0	saved	false	false	FwnPlLabel: Variable does not exist: INFO	67.0	n/a	n/a
+PlLabel	68.0	saved	false	false	FwnPlLabel: Variable does not exist: INFO	68.0	n/a	n/a
+PlLimits	50.0	saved	false	false	FwnPlLimits: Method does not exist or incorrect signature: void getQueries() from the type Integer	50.0	n/a	n/a
+PlLimits	62.0	saved	false	false	FwnPlLimits: Method does not exist or incorrect signature: void getQueries() from the type Integer	62.0	n/a	n/a
+PlLimits	67.0	saved	false	false	FwnPlLimits: Method does not exist or incorrect signature: void getQueries() from the type Integer	67.0	n/a	n/a
+PlLimits	68.0	saved	false	false	FwnPlLimits: Method does not exist or incorrect signature: void getQueries() from the type Integer	68.0	n/a	n/a
+PlMathInt	50.0	saved	false	false	FwnPlMathInt: Method does not exist or incorrect signature: void abs(Integer) from the type Integer	50.0	n/a	n/a
+PlMathInt	62.0	saved	false	false	FwnPlMathInt: Method does not exist or incorrect signature: void abs(Integer) from the type Integer	62.0	n/a	n/a
+PlMathInt	67.0	saved	false	false	FwnPlMathInt: Method does not exist or incorrect signature: void abs(Integer) from the type Integer	67.0	n/a	n/a
+PlMathInt	68.0	saved	false	false	FwnPlMathInt: Method does not exist or incorrect signature: void abs(Integer) from the type Integer	68.0	n/a	n/a
+PlPattern	50.0	saved	false	false	FwnPlPattern: Static method cannot be referenced from a non static context: System.Pattern System.Pattern.compile(String)	50.0	n/a	n/a
+PlPattern	62.0	saved	false	false	FwnPlPattern: Static method cannot be referenced from a non static context: System.Pattern System.Pattern.compile(String)	62.0	n/a	n/a
+PlPattern	67.0	saved	false	false	FwnPlPattern: Static method cannot be referenced from a non static context: System.Pattern System.Pattern.compile(String)	67.0	n/a	n/a
+PlPattern	68.0	saved	false	false	FwnPlPattern: Static method cannot be referenced from a non static context: System.Pattern System.Pattern.compile(String)	68.0	n/a	n/a
+PlSchema	50.0	saved	false	false	FwnPlSchema: Method does not exist or incorrect signature: void getGlobalDescribe() from the type String	50.0	n/a	n/a
+PlSchema	62.0	saved	false	false	FwnPlSchema: Method does not exist or incorrect signature: void getGlobalDescribe() from the type String	62.0	n/a	n/a
+PlSchema	67.0	saved	false	false	FwnPlSchema: Method does not exist or incorrect signature: void getGlobalDescribe() from the type String	67.0	n/a	n/a
+PlSchema	68.0	saved	false	false	FwnPlSchema: Method does not exist or incorrect signature: void getGlobalDescribe() from the type String	68.0	n/a	n/a
+PlSchemaPath	50.0	saved	false	false	FwnPlSchemaPath: Variable does not exist: SObjectType	50.0	n/a	n/a
+PlSchemaPath	62.0	saved	false	false	FwnPlSchemaPath: Variable does not exist: SObjectType	62.0	n/a	n/a
+PlSchemaPath	67.0	saved	false	false	FwnPlSchemaPath: Variable does not exist: SObjectType	67.0	n/a	n/a
+PlSchemaPath	68.0	saved	false	false	FwnPlSchemaPath: Variable does not exist: SObjectType	68.0	n/a	n/a
+PlString	50.0	saved	True	True	1	50.0	n/a	0
+PlString	62.0	saved	True	True	1	62.0	n/a	0
+PlString	67.0	saved	True	True	1	67.0	n/a	0
+PlString	68.0	saved	True	True	1	68.0	n/a	0
+PlSysPath	50.0	saved	false	false	FwnPlSysPath: Identifier name is reserved: system	50.0	n/a	n/a
+PlSysPath	62.0	saved	false	false	FwnPlSysPath: Identifier name is reserved: system	62.0	n/a	n/a
+PlSysPath	67.0	saved	false	false	FwnPlSysPath: Identifier name is reserved: system	67.0	n/a	n/a
+PlSysPath	68.0	saved	false	false	FwnPlSysPath: Identifier name is reserved: system	68.0	n/a	n/a
+PlSystem	50.0	saved	false	false	FwnPlSystem: Identifier name is reserved: system	50.0	n/a	n/a
+PlSystem	62.0	saved	false	false	FwnPlSystem: Identifier name is reserved: system	62.0	n/a	n/a
+PlSystem	67.0	saved	false	false	FwnPlSystem: Identifier name is reserved: system	67.0	n/a	n/a
+PlSystem	68.0	saved	false	false	FwnPlSystem: Identifier name is reserved: system	68.0	n/a	n/a
+PlTest	50.0	saved	false	false	FwnPlTest: Method does not exist or incorrect signature: void isRunningTest() from the type Boolean	50.0	n/a	n/a
+PlTest	62.0	saved	false	false	FwnPlTest: Method does not exist or incorrect signature: void isRunningTest() from the type Boolean	62.0	n/a	n/a
+PlTest	67.0	saved	false	false	FwnPlTest: Method does not exist or incorrect signature: void isRunningTest() from the type Boolean	67.0	n/a	n/a
+PlTest	68.0	saved	false	false	FwnPlTest: Method does not exist or incorrect signature: void isRunningTest() from the type Boolean	68.0	n/a	n/a
+PlType	50.0	saved	false	false	FwnPlType: Static method cannot be referenced from a non static context: System.Type System.Type.forName(String)	50.0	n/a	n/a
+PlType	62.0	saved	false	false	FwnPlType: Static method cannot be referenced from a non static context: System.Type System.Type.forName(String)	62.0	n/a	n/a
+PlType	67.0	saved	false	false	FwnPlType: Static method cannot be referenced from a non static context: System.Type System.Type.forName(String)	67.0	n/a	n/a
+PlType	68.0	saved	false	false	FwnPlType: Static method cannot be referenced from a non static context: System.Type System.Type.forName(String)	68.0	n/a	n/a
+PlUrl	50.0	saved	false	false	FwnPlUrl: Method does not exist or incorrect signature: void getOrgDomainUrl() from the type String	50.0	n/a	n/a
+PlUrl	62.0	saved	false	false	FwnPlUrl: Method does not exist or incorrect signature: void getOrgDomainUrl() from the type String	62.0	n/a	n/a
+PlUrl	67.0	saved	false	false	FwnPlUrl: Method does not exist or incorrect signature: void getOrgDomainUrl() from the type String	67.0	n/a	n/a
+PlUrl	68.0	saved	false	false	FwnPlUrl: Method does not exist or incorrect signature: void getOrgDomainUrl() from the type String	68.0	n/a	n/a
+PlUserInfo	50.0	saved	false	false	FwnPlUserInfo: Method does not exist or incorrect signature: void getUserId() from the type String	50.0	n/a	n/a
+PlUserInfo	62.0	saved	false	false	FwnPlUserInfo: Method does not exist or incorrect signature: void getUserId() from the type String	62.0	n/a	n/a
+PlUserInfo	67.0	saved	false	false	FwnPlUserInfo: Method does not exist or incorrect signature: void getUserId() from the type String	67.0	n/a	n/a
+PlUserInfo	68.0	saved	false	false	FwnPlUserInfo: Method does not exist or incorrect signature: void getUserId() from the type String	68.0	n/a	n/a
+PlatEnumName	50.0	saved	false	false	FwnPlatEnumName: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	50.0	n/a	n/a
+PlatEnumName	62.0	saved	false	false	FwnPlatEnumName: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	62.0	n/a	n/a
+PlatEnumName	67.0	saved	false	false	FwnPlatEnumName: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	67.0	n/a	n/a
+PlatEnumName	68.0	saved	false	false	FwnPlatEnumName: Static field cannot be referenced from a non static context: INFO from the type System.LoggingLevel	68.0	n/a	n/a
+PlatEnumValueOf	50.0	saved	false	false	FwnPlatEnumValueOf: Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)	50.0	n/a	n/a
+PlatEnumValueOf	62.0	saved	false	false	FwnPlatEnumValueOf: Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)	62.0	n/a	n/a
+PlatEnumValueOf	67.0	saved	false	false	FwnPlatEnumValueOf: Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)	67.0	n/a	n/a
+PlatEnumValueOf	68.0	saved	false	false	FwnPlatEnumValueOf: Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)	68.0	n/a	n/a
+PlatEnumValues	50.0	saved	false	false	FwnPlatEnumValues: Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()	50.0	n/a	n/a
+PlatEnumValues	62.0	saved	false	false	FwnPlatEnumValues: Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()	62.0	n/a	n/a
+PlatEnumValues	67.0	saved	false	false	FwnPlatEnumValues: Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()	67.0	n/a	n/a
+PlatEnumValues	68.0	saved	false	false	FwnPlatEnumValues: Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()	68.0	n/a	n/a
+PlatHttp	50.0	saved	True	True	true	50.0	n/a	0
+PlatHttp	62.0	saved	True	True	true	62.0	n/a	0
+PlatHttp	67.0	saved	True	True	true	67.0	n/a	0
+PlatHttp	68.0	saved	True	True	true	68.0	n/a	0
+PlatInt	50.0	saved	True	True	1	50.0	n/a	0
+PlatInt	62.0	saved	True	True	1	62.0	n/a	0
+PlatInt	67.0	saved	True	True	1	67.0	n/a	0
+PlatInt	68.0	saved	True	True	1	68.0	n/a	0
+PlatTestDml	50.0	saved	True	True	0	50.0	n/a	0
+PlatTestDml	62.0	saved	True	True	0	62.0	n/a	0
+PlatTestDml	67.0	saved	True	True	0	67.0	n/a	0
+PlatTestDml	68.0	saved	True	True	0	68.0	n/a	0
+PlatTestSame	50.0	saved	false	false	FwnPlatTestSame: Method does not exist or incorrect signature: void isRunningTest() from the type Account	50.0	n/a	n/a
+PlatTestSame	62.0	saved	false	false	FwnPlatTestSame: Method does not exist or incorrect signature: void isRunningTest() from the type Account	62.0	n/a	n/a
+PlatTestSame	67.0	saved	false	false	FwnPlatTestSame: Method does not exist or incorrect signature: void isRunningTest() from the type Account	67.0	n/a	n/a
+PlatTestSame	68.0	saved	false	false	FwnPlatTestSame: Method does not exist or incorrect signature: void isRunningTest() from the type Account	68.0	n/a	n/a
+PlatUserCall	50.0	saved	false	false	FwnPlatUserCall: Method does not exist or incorrect signature: void getUserId() from the type User	50.0	n/a	n/a
+PlatUserCall	62.0	saved	false	false	FwnPlatUserCall: Method does not exist or incorrect signature: void getUserId() from the type User	62.0	n/a	n/a
+PlatUserCall	67.0	saved	false	false	FwnPlatUserCall: Method does not exist or incorrect signature: void getUserId() from the type User	67.0	n/a	n/a
+PlatUserCall	68.0	saved	false	false	FwnPlatUserCall: Method does not exist or incorrect signature: void getUserId() from the type User	68.0	n/a	n/a
+PropCall	50.0	saved	false	false	FwnPropCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+PropCall	62.0	saved	false	false	FwnPropCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+PropCall	67.0	saved	false	false	FwnPropCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+PropCall	68.0	saved	false	false	FwnPropCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+PropConst	50.0	saved	false	false	FwnPropConst: Variable does not exist: NAME	50.0	n/a	n/a
+PropConst	62.0	saved	false	false	FwnPropConst: Variable does not exist: NAME	62.0	n/a	n/a
+PropConst	67.0	saved	false	false	FwnPropConst: Variable does not exist: NAME	67.0	n/a	n/a
+PropConst	68.0	saved	false	false	FwnPropConst: Variable does not exist: NAME	68.0	n/a	n/a
+PropEnum	50.0	saved	false	false	FwnPropEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+PropEnum	62.0	saved	false	false	FwnPropEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+PropEnum	67.0	saved	false	false	FwnPropEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+PropEnum	68.0	saved	false	false	FwnPropEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+PropStatCall	50.0	saved	false	false	FwnPropStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+PropStatCall	62.0	saved	false	false	FwnPropStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+PropStatCall	67.0	saved	false	false	FwnPropStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+PropStatCall	68.0	saved	false	false	FwnPropStatCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+PropStatEnum	50.0	saved	false	false	FwnPropStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+PropStatEnum	62.0	saved	false	false	FwnPropStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+PropStatEnum	67.0	saved	false	false	FwnPropStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+PropStatEnum	68.0	saved	false	false	FwnPropStatEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+QualOther	50.0	saved	false	false	FwnQualOther: Static field cannot be referenced from a non static context: A from the type FwOwner.Kind	50.0	n/a	n/a
+QualOther	62.0	saved	false	false	FwnQualOther: Static field cannot be referenced from a non static context: A from the type FwOwner.Kind	62.0	n/a	n/a
+QualOther	67.0	saved	false	false	FwnQualOther: Static field cannot be referenced from a non static context: A from the type FwOwner.Kind	67.0	n/a	n/a
+QualOther	68.0	saved	false	false	FwnQualOther: Static field cannot be referenced from a non static context: A from the type FwOwner.Kind	68.0	n/a	n/a
+QualOtherAssign	50.0	saved	false	false	FwnQualOtherAssign: Static field cannot be referenced from a non static context: B from the type FwOwner.Kind	50.0	n/a	n/a
+QualOtherAssign	62.0	saved	false	false	FwnQualOtherAssign: Static field cannot be referenced from a non static context: B from the type FwOwner.Kind	62.0	n/a	n/a
+QualOtherAssign	67.0	saved	false	false	FwnQualOtherAssign: Static field cannot be referenced from a non static context: B from the type FwOwner.Kind	67.0	n/a	n/a
+QualOtherAssign	68.0	saved	false	false	FwnQualOtherAssign: Static field cannot be referenced from a non static context: B from the type FwOwner.Kind	68.0	n/a	n/a
+QualOtherField	50.0	saved	True	True	true	50.0	n/a	0
+QualOtherField	62.0	saved	True	True	true	62.0	n/a	0
+QualOtherField	67.0	saved	True	True	true	67.0	n/a	0
+QualOtherField	68.0	saved	True	True	true	68.0	n/a	0
+QualOtherInst	50.0	saved	True	True	A	50.0	n/a	0
+QualOtherInst	62.0	saved	True	True	A	62.0	n/a	0
+QualOtherInst	67.0	saved	True	True	A	67.0	n/a	0
+QualOtherInst	68.0	saved	True	True	A	68.0	n/a	0
+QualOtherPriv	50.0	saved	false	false	FwnQualOtherPriv: Variable is not visible: FwOwner.tone	50.0	n/a	n/a
+QualOtherPriv	62.0	saved	false	false	FwnQualOtherPriv: Variable is not visible: FwOwner.tone	62.0	n/a	n/a
+QualOtherPriv	67.0	saved	false	false	FwnQualOtherPriv: Variable is not visible: FwOwner.tone	67.0	n/a	n/a
+QualOtherPriv	68.0	saved	false	false	FwnQualOtherPriv: Variable is not visible: FwOwner.tone	68.0	n/a	n/a
+QualOtherPrivValueOf	50.0	saved	false	false	FwnQualOtherPrivValueOf: Variable is not visible: FwOwner.tone	50.0	n/a	n/a
+QualOtherPrivValueOf	62.0	saved	false	false	FwnQualOtherPrivValueOf: Variable is not visible: FwOwner.tone	62.0	n/a	n/a
+QualOtherPrivValueOf	67.0	saved	false	false	FwnQualOtherPrivValueOf: Variable is not visible: FwOwner.tone	67.0	n/a	n/a
+QualOtherPrivValueOf	68.0	saved	false	false	FwnQualOtherPrivValueOf: Variable is not visible: FwOwner.tone	68.0	n/a	n/a
+QualOtherValueOf	50.0	saved	false	false	FwnQualOtherValueOf: Static method cannot be referenced from a non static context: FwOwner.Kind FwOwner.Kind.valueOf(String)	50.0	n/a	n/a
+QualOtherValueOf	62.0	saved	false	false	FwnQualOtherValueOf: Static method cannot be referenced from a non static context: FwOwner.Kind FwOwner.Kind.valueOf(String)	62.0	n/a	n/a
+QualOtherValueOf	67.0	saved	false	false	FwnQualOtherValueOf: Static method cannot be referenced from a non static context: FwOwner.Kind FwOwner.Kind.valueOf(String)	67.0	n/a	n/a
+QualOtherValueOf	68.0	saved	false	false	FwnQualOtherValueOf: Static method cannot be referenced from a non static context: FwOwner.Kind FwOwner.Kind.valueOf(String)	68.0	n/a	n/a
+QualOtherValues	50.0	saved	false	false	FwnQualOtherValues: Static method cannot be referenced from a non static context: List<FwOwner.Kind> FwOwner.Kind.values()	50.0	n/a	n/a
+QualOtherValues	62.0	saved	false	false	FwnQualOtherValues: Static method cannot be referenced from a non static context: List<FwOwner.Kind> FwOwner.Kind.values()	62.0	n/a	n/a
+QualOtherValues	67.0	saved	false	false	FwnQualOtherValues: Static method cannot be referenced from a non static context: List<FwOwner.Kind> FwOwner.Kind.values()	67.0	n/a	n/a
+QualOtherValues	68.0	saved	false	false	FwnQualOtherValues: Static method cannot be referenced from a non static context: List<FwOwner.Kind> FwOwner.Kind.values()	68.0	n/a	n/a
+QualOwnClassLit	50.0	saved	True	True	FwnQualOwnClassLit.Kind	50.0	n/a	0
+QualOwnClassLit	62.0	saved	True	True	FwnQualOwnClassLit.Kind	62.0	n/a	0
+QualOwnClassLit	67.0	saved	True	True	FwnQualOwnClassLit.Kind	67.0	n/a	0
+QualOwnClassLit	68.0	saved	True	True	FwnQualOwnClassLit.Kind	68.0	n/a	0
+QualOwnProp	50.0	saved	false	false	FwnQualOwnProp: Static field cannot be referenced from a non static context: A from the type FwnQualOwnProp.Kind	50.0	n/a	n/a
+QualOwnProp	62.0	saved	false	false	FwnQualOwnProp: Static field cannot be referenced from a non static context: A from the type FwnQualOwnProp.Kind	62.0	n/a	n/a
+QualOwnProp	67.0	saved	false	false	FwnQualOwnProp: Static field cannot be referenced from a non static context: A from the type FwnQualOwnProp.Kind	67.0	n/a	n/a
+QualOwnProp	68.0	saved	false	false	FwnQualOwnProp: Static field cannot be referenced from a non static context: A from the type FwnQualOwnProp.Kind	68.0	n/a	n/a
+QualOwnStatMeth	50.0	saved	false	false	FwnQualOwnStatMeth: Static field cannot be referenced from a non static context: A from the type FwnQualOwnStatMeth.Kind	50.0	n/a	n/a
+QualOwnStatMeth	62.0	saved	false	false	FwnQualOwnStatMeth: Static field cannot be referenced from a non static context: A from the type FwnQualOwnStatMeth.Kind	62.0	n/a	n/a
+QualOwnStatMeth	67.0	saved	false	false	FwnQualOwnStatMeth: Static field cannot be referenced from a non static context: A from the type FwnQualOwnStatMeth.Kind	67.0	n/a	n/a
+QualOwnStatMeth	68.0	saved	false	false	FwnQualOwnStatMeth: Static field cannot be referenced from a non static context: A from the type FwnQualOwnStatMeth.Kind	68.0	n/a	n/a
+QualOwnStatStr	50.0	saved	false	false	FwnQualOwnStatStr: Variable does not exist: A	50.0	n/a	n/a
+QualOwnStatStr	62.0	saved	false	false	FwnQualOwnStatStr: Variable does not exist: A	62.0	n/a	n/a
+QualOwnStatStr	67.0	saved	false	false	FwnQualOwnStatStr: Variable does not exist: A	67.0	n/a	n/a
+QualOwnStatStr	68.0	saved	false	false	FwnQualOwnStatStr: Variable does not exist: A	68.0	n/a	n/a
+QualOwnValueOf	50.0	saved	false	false	FwnQualOwnValueOf: Static method cannot be referenced from a non static context: FwnQualOwnValueOf.Kind FwnQualOwnValueOf.Kind.valueOf(String)	50.0	n/a	n/a
+QualOwnValueOf	62.0	saved	false	false	FwnQualOwnValueOf: Static method cannot be referenced from a non static context: FwnQualOwnValueOf.Kind FwnQualOwnValueOf.Kind.valueOf(String)	62.0	n/a	n/a
+QualOwnValueOf	67.0	saved	false	false	FwnQualOwnValueOf: Static method cannot be referenced from a non static context: FwnQualOwnValueOf.Kind FwnQualOwnValueOf.Kind.valueOf(String)	67.0	n/a	n/a
+QualOwnValueOf	68.0	saved	false	false	FwnQualOwnValueOf: Static method cannot be referenced from a non static context: FwnQualOwnValueOf.Kind FwnQualOwnValueOf.Kind.valueOf(String)	68.0	n/a	n/a
+RooCall	50.0	saved	false	false	FwnRooCall: Method does not exist or incorrect signature: void getInstance() from the type String	50.0	n/a	n/a
+RooCall	62.0	saved	false	false	FwnRooCall: Method does not exist or incorrect signature: void getInstance() from the type String	62.0	n/a	n/a
+RooCall	67.0	saved	false	false	FwnRooCall: Method does not exist or incorrect signature: void getInstance() from the type String	67.0	n/a	n/a
+RooCall	68.0	saved	false	false	FwnRooCall: Method does not exist or incorrect signature: void getInstance() from the type String	68.0	n/a	n/a
+RooCallS	50.0	saved	True	True	cfgobj	50.0	n/a	0
+RooCallS	62.0	saved	True	True	cfgobj	62.0	n/a	0
+RooCallS	67.0	saved	True	True	cfgobj	67.0	n/a	0
+RooCallS	68.0	saved	True	True	cfgobj	68.0	n/a	0
+RooConst	50.0	saved	True	True	cfg	50.0	n/a	0
+RooConst	62.0	saved	True	True	cfg	62.0	n/a	0
+RooConst	67.0	saved	True	True	cfg	67.0	n/a	0
+RooConst	68.0	saved	True	True	cfg	68.0	n/a	0
+RooConstS	50.0	saved	True	True	cfg	50.0	n/a	0
+RooConstS	62.0	saved	True	True	cfg	62.0	n/a	0
+RooConstS	67.0	saved	True	True	cfg	67.0	n/a	0
+RooConstS	68.0	saved	True	True	cfg	68.0	n/a	0
+RooEnum	50.0	saved	True	True	OPEN	50.0	n/a	0
+RooEnum	62.0	saved	True	True	OPEN	62.0	n/a	0
+RooEnum	67.0	saved	True	True	OPEN	67.0	n/a	0
+RooEnum	68.0	saved	True	True	OPEN	68.0	n/a	0
+RooEnumName	50.0	saved	false	false	FwnRooEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+RooEnumName	62.0	saved	false	false	FwnRooEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+RooEnumName	67.0	saved	false	false	FwnRooEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+RooEnumName	68.0	saved	false	false	FwnRooEnumName: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+RooEnumNameS	50.0	saved	True	True	OPEN	50.0	n/a	0
+RooEnumNameS	62.0	saved	True	True	OPEN	62.0	n/a	0
+RooEnumNameS	67.0	saved	True	True	OPEN	67.0	n/a	0
+RooEnumNameS	68.0	saved	True	True	OPEN	68.0	n/a	0
+RooEnumS	50.0	saved	True	True	OPEN	50.0	n/a	0
+RooEnumS	62.0	saved	True	True	OPEN	62.0	n/a	0
+RooEnumS	67.0	saved	True	True	OPEN	67.0	n/a	0
+RooEnumS	68.0	saved	True	True	OPEN	68.0	n/a	0
+RooGrand	50.0	saved	false	false	FwnRooGrand: Method does not exist or incorrect signature: void getInstance() from the type String	50.0	n/a	n/a
+RooGrand	62.0	saved	false	false	FwnRooGrand: Method does not exist or incorrect signature: void getInstance() from the type String	62.0	n/a	n/a
+RooGrand	67.0	saved	false	false	FwnRooGrand: Method does not exist or incorrect signature: void getInstance() from the type String	67.0	n/a	n/a
+RooGrand	68.0	saved	false	false	FwnRooGrand: Method does not exist or incorrect signature: void getInstance() from the type String	68.0	n/a	n/a
+RooGrandConst	50.0	saved	True	True	cfg	50.0	n/a	0
+RooGrandConst	62.0	saved	True	True	cfg	62.0	n/a	0
+RooGrandConst	67.0	saved	True	True	cfg	67.0	n/a	0
+RooGrandConst	68.0	saved	True	True	cfg	68.0	n/a	0
+RooInit	50.0	saved	false	false	FwnRooInit: Method does not exist or incorrect signature: void getInstance() from the type String	50.0	n/a	n/a
+RooInit	62.0	saved	false	false	FwnRooInit: Method does not exist or incorrect signature: void getInstance() from the type String	62.0	n/a	n/a
+RooInit	67.0	saved	false	false	FwnRooInit: Method does not exist or incorrect signature: void getInstance() from the type String	67.0	n/a	n/a
+RooInit	68.0	saved	false	false	FwnRooInit: Method does not exist or incorrect signature: void getInstance() from the type String	68.0	n/a	n/a
+RooInitConst	50.0	saved	True	True	cfg	50.0	n/a	0
+RooInitConst	62.0	saved	True	True	cfg	62.0	n/a	0
+RooInitConst	67.0	saved	True	True	cfg	67.0	n/a	0
+RooInitConst	68.0	saved	True	True	cfg	68.0	n/a	0
+RooKind	50.0	saved	True	True	A	50.0	n/a	0
+RooKind	62.0	saved	True	True	A	62.0	n/a	0
+RooKind	67.0	saved	True	True	A	67.0	n/a	0
+RooKind	68.0	saved	True	True	A	68.0	n/a	0
+RooKindS	50.0	saved	True	True	A	50.0	n/a	0
+RooKindS	62.0	saved	True	True	A	62.0	n/a	0
+RooKindS	67.0	saved	True	True	A	67.0	n/a	0
+RooKindS	68.0	saved	True	True	A	68.0	n/a	0
+RooMake	50.0	saved	false	false	FwnRooMake: Static method cannot be referenced from a non static context: Object FwHolder.make()	50.0	n/a	n/a
+RooMake	62.0	saved	false	false	FwnRooMake: Static method cannot be referenced from a non static context: Object FwHolder.make()	62.0	n/a	n/a
+RooMake	67.0	saved	false	false	FwnRooMake: Static method cannot be referenced from a non static context: Object FwHolder.make()	67.0	n/a	n/a
+RooMake	68.0	saved	false	false	FwnRooMake: Static method cannot be referenced from a non static context: Object FwHolder.make()	68.0	n/a	n/a
+RooMakeS	50.0	saved	True	True	cfgobj	50.0	n/a	0
+RooMakeS	62.0	saved	True	True	cfgobj	62.0	n/a	0
+RooMakeS	67.0	saved	True	True	cfgobj	67.0	n/a	0
+RooMakeS	68.0	saved	True	True	cfgobj	68.0	n/a	0
+RooNest	50.0	saved	True	True	OPEN	50.0	n/a	0
+RooNest	62.0	saved	True	True	OPEN	62.0	n/a	0
+RooNest	67.0	saved	True	True	OPEN	67.0	n/a	0
+RooNest	68.0	saved	True	True	OPEN	68.0	n/a	0
+RooNestCall	50.0	saved	True	True	cfgobj	50.0	n/a	0
+RooNestCall	62.0	saved	True	True	cfgobj	62.0	n/a	0
+RooNestCall	67.0	saved	True	True	cfgobj	67.0	n/a	0
+RooNestCall	68.0	saved	True	True	cfgobj	68.0	n/a	0
+RooValues	50.0	saved	false	false	FwnRooValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	50.0	n/a	n/a
+RooValues	62.0	saved	false	false	FwnRooValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	62.0	n/a	n/a
+RooValues	67.0	saved	false	false	FwnRooValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	67.0	n/a	n/a
+RooValues	68.0	saved	false	false	FwnRooValues: Static method cannot be referenced from a non static context: List<FwStage> FwStage.values()	68.0	n/a	n/a
+RooValuesS	50.0	saved	True	True	(OPEN, SHUT)	50.0	n/a	0
+RooValuesS	62.0	saved	True	True	(OPEN, SHUT)	62.0	n/a	0
+RooValuesS	67.0	saved	True	True	(OPEN, SHUT)	67.0	n/a	0
+RooValuesS	68.0	saved	True	True	(OPEN, SHUT)	68.0	n/a	0
+SameField	50.0	saved	false	false	FwnSameField: Variable does not exist: SObjectType	50.0	n/a	n/a
+SameField	62.0	saved	false	false	FwnSameField: Variable does not exist: SObjectType	62.0	n/a	n/a
+SameField	67.0	saved	false	false	FwnSameField: Variable does not exist: SObjectType	67.0	n/a	n/a
+SameField	68.0	saved	false	false	FwnSameField: Variable does not exist: SObjectType	68.0	n/a	n/a
+SameParam	50.0	saved	false	false	FwnSameParam: Variable does not exist: SObjectType	50.0	n/a	n/a
+SameParam	62.0	saved	false	false	FwnSameParam: Variable does not exist: SObjectType	62.0	n/a	n/a
+SameParam	67.0	saved	false	false	FwnSameParam: Variable does not exist: SObjectType	67.0	n/a	n/a
+SameParam	68.0	saved	false	false	FwnSameParam: Variable does not exist: SObjectType	68.0	n/a	n/a
+SamePropRead	50.0	saved	false	false	FwnSamePropRead: Static field cannot be referenced from a non static context: value from the type FwReady	50.0	n/a	n/a
+SamePropRead	62.0	saved	false	false	FwnSamePropRead: Static field cannot be referenced from a non static context: value from the type FwReady	62.0	n/a	n/a
+SamePropRead	67.0	saved	false	false	FwnSamePropRead: Static field cannot be referenced from a non static context: value from the type FwReady	67.0	n/a	n/a
+SamePropRead	68.0	saved	false	false	FwnSamePropRead: Static field cannot be referenced from a non static context: value from the type FwReady	68.0	n/a	n/a
+SamePropWrite	50.0	saved	false	false	FwnSamePropWrite: Variable is not visible: FwReady.value	50.0	n/a	n/a
+SamePropWrite	62.0	saved	false	false	FwnSamePropWrite: Variable is not visible: FwReady.value	62.0	n/a	n/a
+SamePropWrite	67.0	saved	false	false	FwnSamePropWrite: Variable is not visible: FwReady.value	67.0	n/a	n/a
+SamePropWrite	68.0	saved	false	false	FwnSamePropWrite: Variable is not visible: FwReady.value	68.0	n/a	n/a
+SetterValue	50.0	saved	false	false	FwnSetterValue: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+SetterValue	62.0	saved	false	false	FwnSetterValue: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+SetterValue	67.0	saved	false	false	FwnSetterValue: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+SetterValue	68.0	saved	false	false	FwnSetterValue: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+ShadowLocal	50.0	saved	false	false	FwnShadowLocal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+ShadowLocal	62.0	saved	false	false	FwnShadowLocal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+ShadowLocal	67.0	saved	false	false	FwnShadowLocal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+ShadowLocal	68.0	saved	false	false	FwnShadowLocal: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a
+SoFieldAssign	50.0	saved	false	false	FwnSoFieldAssign: Illegal assignment from String to Schema.SObjectField	50.0	n/a	n/a
+SoFieldAssign	62.0	saved	false	false	FwnSoFieldAssign: Illegal assignment from String to Schema.SObjectField	62.0	n/a	n/a
+SoFieldAssign	67.0	saved	false	false	FwnSoFieldAssign: Illegal assignment from String to Schema.SObjectField	67.0	n/a	n/a
+SoFieldAssign	68.0	saved	false	false	FwnSoFieldAssign: Illegal assignment from String to Schema.SObjectField	68.0	n/a	n/a
+SoFieldTok	50.0	saved	false	false	FwnSoFieldTok: Method does not exist or incorrect signature: void getDescribe() from the type String	50.0	n/a	n/a
+SoFieldTok	62.0	saved	false	false	FwnSoFieldTok: Method does not exist or incorrect signature: void getDescribe() from the type String	62.0	n/a	n/a
+SoFieldTok	67.0	saved	false	false	FwnSoFieldTok: Method does not exist or incorrect signature: void getDescribe() from the type String	67.0	n/a	n/a
+SoFieldTok	68.0	saved	false	false	FwnSoFieldTok: Method does not exist or incorrect signature: void getDescribe() from the type String	68.0	n/a	n/a
+SoFieldTokId	50.0	saved	false	false	FwnSoFieldTokId: Variable does not exist: Name	50.0	n/a	n/a
+SoFieldTokId	62.0	saved	false	false	FwnSoFieldTokId: Variable does not exist: Name	62.0	n/a	n/a
+SoFieldTokId	67.0	saved	false	false	FwnSoFieldTokId: Variable does not exist: Name	67.0	n/a	n/a
+SoFieldTokId	68.0	saved	false	false	FwnSoFieldTokId: Variable does not exist: Name	68.0	n/a	n/a
+SoFieldVal	50.0	saved	True	True	x	50.0	n/a	0
+SoFieldVal	62.0	saved	True	True	x	62.0	n/a	0
+SoFieldVal	67.0	saved	True	True	x	67.0	n/a	0
+SoFieldVal	68.0	saved	True	True	x	68.0	n/a	0
+SoFields	50.0	saved	false	false	FwnSoFields: Variable does not exist: fields	50.0	n/a	n/a
+SoFields	62.0	saved	false	false	FwnSoFields: Variable does not exist: fields	62.0	n/a	n/a
+SoFields	67.0	saved	false	false	FwnSoFields: Variable does not exist: fields	67.0	n/a	n/a
+SoFields	68.0	saved	false	false	FwnSoFields: Variable does not exist: fields	68.0	n/a	n/a
+SoGetType	50.0	saved	True	True	Account	50.0	n/a	0
+SoGetType	62.0	saved	True	True	Account	62.0	n/a	0
+SoGetType	67.0	saved	True	True	Account	67.0	n/a	0
+SoGetType	68.0	saved	True	True	Account	68.0	n/a	0
+SoIdTok	50.0	saved	True	True	null	50.0	n/a	0
+SoIdTok	62.0	saved	True	True	null	62.0	n/a	0
+SoIdTok	67.0	saved	True	True	null	67.0	n/a	0
+SoIdTok	68.0	saved	True	True	null	68.0	n/a	0
+SoRel	50.0	saved	True	True	null	50.0	n/a	0
+SoRel	62.0	saved	True	True	null	62.0	n/a	0
+SoRel	67.0	saved	True	True	null	67.0	n/a	0
+SoRel	68.0	saved	True	True	null	68.0	n/a	0
+SoRelTok	50.0	saved	false	false	FwnSoRelTok: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoRelTok	62.0	saved	false	false	FwnSoRelTok: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoRelTok	67.0	saved	false	false	FwnSoRelTok: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoRelTok	68.0	saved	false	false	FwnSoRelTok: Variable does not exist: SObjectType	68.0	n/a	n/a
+SoSObjectTypePath	50.0	saved	True	True	Account	50.0	n/a	0
+SoSObjectTypePath	62.0	saved	True	True	Account	62.0	n/a	0
+SoSObjectTypePath	67.0	saved	True	True	Account	67.0	n/a	0
+SoSObjectTypePath	68.0	saved	True	True	Account	68.0	n/a	0
+SoSchemaPath	50.0	saved	True	True	Account	50.0	n/a	0
+SoSchemaPath	62.0	saved	True	True	Account	62.0	n/a	0
+SoSchemaPath	67.0	saved	True	True	Account	67.0	n/a	0
+SoSchemaPath	68.0	saved	True	True	Account	68.0	n/a	0
+SoTokDescribe	50.0	saved	false	false	FwnSoTokDescribe: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoTokDescribe	62.0	saved	false	false	FwnSoTokDescribe: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoTokDescribe	67.0	saved	false	false	FwnSoTokDescribe: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoTokDescribe	68.0	saved	false	false	FwnSoTokDescribe: Variable does not exist: SObjectType	68.0	n/a	n/a
+SoTokId	50.0	saved	false	false	FwnSoTokId: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoTokId	62.0	saved	false	false	FwnSoTokId: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoTokId	67.0	saved	false	false	FwnSoTokId: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoTokId	68.0	saved	false	false	FwnSoTokId: Variable does not exist: SObjectType	68.0	n/a	n/a
+SoTokList	50.0	saved	false	false	FwnSoTokList: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoTokList	62.0	saved	false	false	FwnSoTokList: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoTokList	67.0	saved	false	false	FwnSoTokList: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoTokList	68.0	saved	false	false	FwnSoTokList: Variable does not exist: SObjectType	68.0	n/a	n/a
+SoTokName	50.0	saved	True	True	Account	50.0	n/a	0
+SoTokName	62.0	saved	True	True	Account	62.0	n/a	0
+SoTokName	67.0	saved	True	True	Account	67.0	n/a	0
+SoTokName	68.0	saved	True	True	Account	68.0	n/a	0
+SoTokNew	50.0	saved	false	false	FwnSoTokNew: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoTokNew	62.0	saved	false	false	FwnSoTokNew: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoTokNew	67.0	saved	false	false	FwnSoTokNew: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoTokNew	68.0	saved	false	false	FwnSoTokNew: Variable does not exist: SObjectType	68.0	n/a	n/a
+SoTokProp	50.0	saved	false	false	FwnSoTokProp: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoTokProp	62.0	saved	false	false	FwnSoTokProp: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoTokProp	67.0	saved	false	false	FwnSoTokProp: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoTokProp	68.0	saved	false	false	FwnSoTokProp: Variable does not exist: SObjectType	68.0	n/a	n/a
+SoTokPropStat	50.0	saved	True	True	Account	50.0	n/a	0
+SoTokPropStat	62.0	saved	True	True	Account	62.0	n/a	0
+SoTokPropStat	67.0	saved	True	True	Account	67.0	n/a	0
+SoTokPropStat	68.0	saved	True	True	Account	68.0	n/a	0
+SoTokSelf	50.0	saved	false	false	FwnSoTokSelf: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoTokSelf	62.0	saved	false	false	FwnSoTokSelf: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoTokSelf	67.0	saved	false	false	FwnSoTokSelf: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoTokSelf	68.0	saved	false	false	FwnSoTokSelf: Variable does not exist: SObjectType	68.0	n/a	n/a
+SoTokString	50.0	saved	false	false	FwnSoTokString: Variable does not exist: SObjectType	50.0	n/a	n/a
+SoTokString	62.0	saved	false	false	FwnSoTokString: Variable does not exist: SObjectType	62.0	n/a	n/a
+SoTokString	67.0	saved	false	false	FwnSoTokString: Variable does not exist: SObjectType	67.0	n/a	n/a
+SoTokString	68.0	saved	false	false	FwnSoTokString: Variable does not exist: SObjectType	68.0	n/a	n/a
+StatInstCall	50.0	saved	True	True	cfgobj	50.0	n/a	0
+StatInstCall	62.0	saved	True	True	cfgobj	62.0	n/a	0
+StatInstCall	67.0	saved	True	True	cfgobj	67.0	n/a	0
+StatInstCall	68.0	saved	True	True	cfgobj	68.0	n/a	0
+StatInstConst	50.0	saved	True	True	cfg	50.0	n/a	0
+StatInstConst	62.0	saved	True	True	cfg	62.0	n/a	0
+StatInstConst	67.0	saved	True	True	cfg	67.0	n/a	0
+StatInstConst	68.0	saved	True	True	cfg	68.0	n/a	0
+StatInstEnum	50.0	saved	True	True	OPEN	50.0	n/a	0
+StatInstEnum	62.0	saved	True	True	OPEN	62.0	n/a	0
+StatInstEnum	67.0	saved	True	True	OPEN	67.0	n/a	0
+StatInstEnum	68.0	saved	True	True	OPEN	68.0	n/a	0
+StatInstId	50.0	saved	True	True	true	50.0	n/a	0
+StatInstId	62.0	saved	True	True	true	62.0	n/a	0
+StatInstId	67.0	saved	True	True	true	67.0	n/a	0
+StatInstId	68.0	saved	True	True	true	68.0	n/a	0
+StatInstInit	50.0	saved	True	True	OPEN	50.0	n/a	0
+StatInstInit	62.0	saved	True	True	OPEN	62.0	n/a	0
+StatInstInit	67.0	saved	True	True	OPEN	67.0	n/a	0
+StatInstInit	68.0	saved	True	True	OPEN	68.0	n/a	0
+StatInstInitCall	50.0	saved	True	True	cfgobj	50.0	n/a	0
+StatInstInitCall	62.0	saved	True	True	cfgobj	62.0	n/a	0
+StatInstInitCall	67.0	saved	True	True	cfgobj	67.0	n/a	0
+StatInstInitCall	68.0	saved	True	True	cfgobj	68.0	n/a	0
+StatInstInitConst	50.0	saved	True	True	cfg	50.0	n/a	0
+StatInstInitConst	62.0	saved	True	True	cfg	62.0	n/a	0
+StatInstInitConst	67.0	saved	True	True	cfg	67.0	n/a	0
+StatInstInitConst	68.0	saved	True	True	cfg	68.0	n/a	0
+StatInstJson	50.0	saved	True	True	"x"	50.0	n/a	0
+StatInstJson	62.0	saved	True	True	"x"	62.0	n/a	0
+StatInstJson	67.0	saved	True	True	"x"	67.0	n/a	0
+StatInstJson	68.0	saved	True	True	"x"	68.0	n/a	0
+StatInstPropCall	50.0	saved	True	True	cfgobj	50.0	n/a	0
+StatInstPropCall	62.0	saved	True	True	cfgobj	62.0	n/a	0
+StatInstPropCall	67.0	saved	True	True	cfgobj	67.0	n/a	0
+StatInstPropCall	68.0	saved	True	True	cfgobj	68.0	n/a	0
+StatInstPropEnum	50.0	saved	True	True	OPEN	50.0	n/a	0
+StatInstPropEnum	62.0	saved	True	True	OPEN	62.0	n/a	0
+StatInstPropEnum	67.0	saved	True	True	OPEN	67.0	n/a	0
+StatInstPropEnum	68.0	saved	True	True	OPEN	68.0	n/a	0
+StatInstTok	50.0	saved	True	True	Account	50.0	n/a	0
+StatInstTok	62.0	saved	True	True	Account	62.0	n/a	0
+StatInstTok	67.0	saved	True	True	Account	67.0	n/a	0
+StatInstTok	68.0	saved	True	True	Account	68.0	n/a	0
+StatInstUser	50.0	saved	True	True	true	50.0	n/a	0
+StatInstUser	62.0	saved	True	True	true	62.0	n/a	0
+StatInstUser	67.0	saved	True	True	true	67.0	n/a	0
+StatInstUser	68.0	saved	True	True	true	68.0	n/a	0
+StmtCall	50.0	saved	false	false	FwnStmtCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	50.0	n/a	n/a
+StmtCall	62.0	saved	false	false	FwnStmtCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	62.0	n/a	n/a
+StmtCall	67.0	saved	false	false	FwnStmtCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	67.0	n/a	n/a
+StmtCall	68.0	saved	false	false	FwnStmtCall: Static method cannot be referenced from a non static context: FwConfig FwConfig.getInstance()	68.0	n/a	n/a
+SwitchOn	50.0	saved	True	True	e	50.0	n/a	0
+SwitchOn	62.0	saved	True	True	e	62.0	n/a	0
+SwitchOn	67.0	saved	True	True	e	67.0	n/a	0
+SwitchOn	68.0	saved	True	True	e	68.0	n/a	0
+SwitchVar	50.0	saved	false	false	FwnSwitchVar: Variable does not exist: SObjectType	50.0	n/a	n/a
+SwitchVar	62.0	saved	false	false	FwnSwitchVar: Variable does not exist: SObjectType	62.0	n/a	n/a
+SwitchVar	67.0	saved	false	false	FwnSwitchVar: Variable does not exist: SObjectType	67.0	n/a	n/a
+SwitchVar	68.0	saved	false	false	FwnSwitchVar: Variable does not exist: SObjectType	68.0	n/a	n/a
+SwitchVarAfter	50.0	saved	True	True	Account	50.0	n/a	0
+SwitchVarAfter	62.0	saved	True	True	Account	62.0	n/a	0
+SwitchVarAfter	67.0	saved	True	True	Account	67.0	n/a	0
+SwitchVarAfter	68.0	saved	True	True	Account	68.0	n/a	0
+TernEnum	50.0	saved	false	false	FwnTernEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	50.0	n/a	n/a
+TernEnum	62.0	saved	false	false	FwnTernEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	62.0	n/a	n/a
+TernEnum	67.0	saved	false	false	FwnTernEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	67.0	n/a	n/a
+TernEnum	68.0	saved	false	false	FwnTernEnum: Static field cannot be referenced from a non static context: OPEN from the type FwStage	68.0	n/a	n/a

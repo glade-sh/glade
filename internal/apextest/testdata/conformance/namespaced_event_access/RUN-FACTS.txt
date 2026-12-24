@@ -1,0 +1,12 @@
+capture: platform events in a project with a namespace, 2026-12-23
+org: a Developer Edition org with a namespace, not a scratch org; classes not packaged; two runs, 2448 answers equal
+control: two 1-day scratch orgs without a namespace, same classes, 2448 answers equal
+apis: 50, 62, 67, 68; one copy of every class per version, ApexClass.ApiVersion read back in every org
+route: istest; users are inserted by the test and run in System.runAs
+files: org.tsv (namespaced, the namespace is written myns), unpackaged.tsv (control); without a namespace the prefix
+myns__ is left out of the sources. The per-version class suffix is removed.
+grants: PsA by a permission set with the plain name, PsB with the prefixed name, PrA by a custom profile with the plain
+name, PrB with the prefixed name, None by nothing. The org accepted all four forms.
+cases: cust = profile GpnEvProfPlain, custb = GpnEvProfPref, cm = Contract Manager, mkt = Marketing User, std = Standard
+User, adm = System Administrator; _ps = with both permission sets.
+all components were removed after the run

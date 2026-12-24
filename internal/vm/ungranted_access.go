@@ -24,20 +24,60 @@ import (
 // grantRuleCaptured reports whether rows cover the refusals of this file for the
 // named object and field: an isTest route at 50.0-68.0, in a project with or
 // without a namespace (namespaced_profile_access/org.tsv istest 50.0, 62.0,
-// 67.0, 68.0), and a name no installed package owns. No row covers a platform
-// event in a project with a namespace. The other callers have no row either, so
-// they keep the access they had before these rules, open or refused.
+// 67.0, 68.0; platform events: namespaced_event_access/org.tsv), and a name no
+// installed package owns. The requests restrictedRequestUser names refuse the
+// same. The other callers have no row, so they keep the access they had before
+// these rules, open or refused.
 func (vm *VM) grantRuleCaptured(names ...string) bool {
-	if vm.testContext == nil ||
+	if vm.testContext == nil && !vm.restrictedRequestUser() ||
 		!(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentSourceAPIVersion()) {
 		return false
 	}
 	for _, name := range names {
-		if vm.packageOwnedName(name) || vm.OrgNamespace() != "" && hasSuffixFold(name, "__e") {
+		if vm.packageOwnedName(name) {
 			return false
 		}
 	}
 	return true
+}
+
+// SetRequestAccess marks the Apex of a request whose access rows cover: every
+// verb of Apex REST, the load, postback and AJAX action of a Visualforce page,
+// and anonymous Apex by the Tooling and the SOAP API.
+//
+// NATIVE restricted_user_routes/org.tsv, more.tsv 50.0 62.0 67.0 68.0
+func (vm *VM) SetRequestAccess(captured bool) {
+	vm.requestAccess = captured
+}
+
+// restrictedRequestUser reports the request of a user the rows of
+// restricted_user_routes describe: a profile on the Salesforce or Salesforce
+// Platform license other than the administrator, in a project without a
+// namespace. Every job of such a request refuses the same, in whatever order they
+// queue each other: queueables and their finalizers, futures, the three methods
+// of a batch and scheduled jobs (routes.tsv, job rows of more.tsv). Its flow paths
+// and event subscribers, and the jobs those queue, have no row.
+func (vm *VM) restrictedRequestUser() bool {
+	if !vm.requestAccessCovered() {
+		return false
+	}
+	profileID := stringField(vm.executionUser, "ProfileId")
+	return vm.currentProfileName(profileID) != "System Administrator" &&
+		(vm.profileHasLicense(profileID, "Salesforce") || vm.profileHasLicense(profileID, "Salesforce Platform"))
+}
+
+// requestAccessCovered reports whether rows cover the running part of a request.
+// A job keeps the answer of the code that queued it.
+func (vm *VM) requestAccessCovered() bool {
+	if !vm.requestAccess || vm.OrgNamespace() != "" ||
+		vm.eventSubscriberTriggerDepth > 0 || vm.platformEventSubscriberRoute != noPlatformEventSubscriber {
+		return false
+	}
+	switch vm.currentAsyncKind {
+	case "", "Queueable", "Future", "BatchApex", "ScheduledApex":
+		return true
+	}
+	return false
 }
 
 // packageOwnedName reports a name with the prefix of a namespace other than the
@@ -162,7 +202,7 @@ func (vm *VM) describesFieldsUnreadable(user Value, profileName, profileID, obje
 // to the administrator profile, so another namespace's field needs none
 // (managed_installed_rt_contact, contact_describe_admin).
 func (vm *VM) testDescribeNeedsGrant(api, objectName, fieldName string) bool {
-	if !(apexversion.Range{Since: 50, Until: 69}).Allows(api) ||
+	if vm.testContext == nil || !(apexversion.Range{Since: 50, Until: 69}).Allows(api) ||
 		!isCustomSchemaName(fieldName) || vm.customFieldHasIntrinsicAccess(objectName, fieldName) {
 		return false
 	}

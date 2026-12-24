@@ -1,0 +1,1 @@
+List<String> k=new List<String>(OutboundEngagementTmplView.SObjectType.getDescribe().fields.getMap().keySet());k.sort();String out='';for(String f:k){try{List<SObject> r=Database.query('SELECT '+f+' FROM OutboundEngagementTmplView');out+=f+':'+r.size()+' ; ';}catch(Exception e){out+=f+':'+e.getMessage()+' ; ';}}System.assert(false,'OB|'+out);

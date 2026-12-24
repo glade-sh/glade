@@ -1,15 +1,17 @@
 package sema
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
 
-// The "Variable does not exist: SObjectType" rule is backed by local rows
-// only (M1 S09/S109, B41 H2S2X/H2R1T, R014/C014). A
-// parameter or field spelled Contact has no row and keeps the type token for
-// Contact.SObjectType.
-func TestSameSpelledParameterAndFieldKeepSObjectTypeToken(t *testing.T) {
+// A parameter or field spelled Contact is the receiver of Contact.SObjectType,
+// as a local is, and a record has no such member. Static code does not see the
+// field.
+//
+// NATIVE SameParam SameField StatInstTok ../apextest/testdata/conformance/variable-over-type/org.tsv saved 50.0, 62.0, 67.0, 68.0
+func TestSameSpelledParameterAndFieldHideSObjectTypeToken(t *testing.T) {
 	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
 		"Probe.cls": `public class Probe {
   public Contact Contact;
@@ -21,35 +23,21 @@ func TestSameSpelledParameterAndFieldKeepSObjectTypeToken(t *testing.T) {
     Schema.SObjectType token = Contact.SObjectType;
     return token;
   }
-}`,
-	}, "67.0")
-	if result.HasErrors() {
-		t.Fatalf("parameter or field spelled Contact lost the type token: %#v", result.Diagnostics)
-	}
-
-	twin := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
-		"Probe.cls": `public class Probe {
-  public Contact Contact;
-  public static void fromParameter(Contact Contact) {
-    Integer token = Contact.SObjectType;
-  }
-  public void fromField() {
-    Integer token = Contact.SObjectType;
+  public static Schema.SObjectType fromType() {
+    Schema.SObjectType token = Contact.SObjectType;
+    return token;
   }
 }`,
 	}, "67.0")
-	tokenErrors := 0
-	for _, d := range twin.Diagnostics {
-		text := d.Message + " " + d.NativeMessage
-		if strings.Contains(text, "Variable does not exist: SObjectType") {
-			t.Fatalf("parameter or field read reported the local-only rule: %#v", d)
+	var lines []int
+	for _, d := range result.Diagnostics {
+		if d.NativeMessage != "Variable does not exist: SObjectType" || d.Range == nil {
+			t.Fatalf("unexpected diagnostic: %#v", d)
 		}
-		if strings.Contains(text, "Schema.SObjectType") {
-			tokenErrors++
-		}
+		lines = append(lines, d.Range.Start.Line)
 	}
-	if tokenErrors < 2 {
-		t.Fatalf("want an Integer mismatch with Schema.SObjectType for the parameter and the field: %#v", twin.Diagnostics)
+	if !slices.Equal(lines, []int{4, 8}) {
+		t.Fatalf("missing token reported on lines %v, want 4 and 8", lines)
 	}
 }
 
@@ -139,6 +127,29 @@ func TestSameSpelledSObjectTypeRejectionSpansSpacedExpression(t *testing.T) {
 		}
 		if rejections != 1 || otherAssignments == 0 || voidReturns == 0 {
 			t.Fatalf("%q: want one SObjectType rejection plus the same-line GLADESEMA018 and GLADESEMA019: %#v", read, result.Diagnostics)
+		}
+	}
+}
+
+// A record with the name of its object keeps every path that the object has: a
+// child relationship named Fields, and a parent whose name is also a class of
+// the project. A variable whose name is no type is not looked at.
+func TestSameSpelledRecordKeepsItsPaths(t *testing.T) {
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
+		"User.cls": `public class User { public String other; }`,
+		"Probe.cls": `public class Probe {
+  public static Object read(EntityDefinition entityDefinition, EntityDefinition row, ApexClass apexClass) {
+    Integer size = entityDefinition.Fields.size() + row.Fields.size();
+    return apexClass.CreatedBy.Username;
+  }
+  public static Object parent(ServiceAppointment serviceAppointment) {
+    return serviceAppointment.WorkType.Name;
+  }
+}`,
+	}, "67.0")
+	for _, d := range result.Diagnostics {
+		if strings.Contains(d.NativeMessage, "Variable does not exist: ") {
+			t.Errorf("record path refused: %s", d.NativeMessage)
 		}
 	}
 }

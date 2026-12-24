@@ -431,6 +431,7 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	machine.SetOrg(&next)
 	machine.SetCurrentNamespace(next.Namespace)
 	machine.SetCurrentUser(currentUser)
+	machine.SetRequestAccess(true)
 	if s.LimitMode != "" {
 		machine.SetLimitMode(s.LimitMode)
 	}
@@ -545,6 +546,9 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		writeResult(failure)
 		return
 	}
+	// The restricted users with rows may not enqueue here (Author Apex), so no
+	// row covers the jobs of anonymous Apex.
+	machine.SetRequestAccess(false)
 	if machine.HasPendingCommittedAsyncWork() {
 		var subscriber *storage.Record
 		if toolingGET && (apiVersion == "62.0" || (apexversion.Range{Since: 65, Until: 69}).Allows(apiVersion)) {

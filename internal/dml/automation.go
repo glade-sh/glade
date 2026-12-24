@@ -478,6 +478,9 @@ func (e *Engine) uniqueFieldNames(objectName string, definition storage.ObjectDe
 			out = append(out, fieldName)
 		}
 	}
+	// A row can break several unique fields. Salesforce hides the field it names
+	// (upsert_order unique rows); the first by name keeps the message stable.
+	slices.Sort(out)
 	if e != nil {
 		if e.uniqueFieldMap == nil {
 			e.uniqueFieldMap = make(map[string]bool)
@@ -682,7 +685,7 @@ func (e *Engine) storeFlowFieldUpdates(rule storage.FlowRule, objectName string,
 	}
 	priorRecord := e.priorRecordForValidation(record.ID, previous)
 	if err := e.validateValidationRules(objectName, object.Definition, record, &priorRecord, false); err != nil {
-		return err
+		return flowSelfUpdateRefusal(rule, record.ID, err)
 	}
 	if err := e.validateAutomationUnique(objectName, object.Definition, record); err != nil {
 		return withFlowRowSource(flowUniqueUpdateFailure(rule, err), record.ID)

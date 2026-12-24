@@ -474,6 +474,7 @@ func (vm *VM) inEventSubscriberTrigger() bool {
 
 // Jobs enqueued from event subscribers normally retain the trigger principal.
 func (vm *VM) setEventSubscriberJobContext(job *AsyncJob) {
+	job.requestAccess = vm.requestAccessCovered()
 	if vm.eventSubscriberTriggerDepth == 0 {
 		// The captured live child inherits its Automated Process submitter.
 		if vm.testContext == nil && vm.currentAsyncKind == "Queueable" && job.Kind == "Queueable" &&
@@ -504,13 +505,13 @@ func (vm *VM) setEventSubscriberJobContext(job *AsyncJob) {
 		}
 		return
 	}
-	job.postStopSubscriberJob = futureOrQueueable && test.Stopped && !test.StopDraining &&
-		job.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber
 	job.RunAsUser = vm.testContext.CurrentUser
+	job.keepsRunAs = true
 	// Explicit platform event delivery retains the test principal for future
 	// and queueable jobs through API 58, then uses Automated Process at 59.
-	if vm.eventSubscriberLegacyUser.Kind != "" &&
-		(legacyBatch || futureOrQueueable && apexversion.Before(vm.currentMethod.APIVersion, 59)) {
+	// Batch and scheduled Apex do the same.
+	// NATIVE apextest/testdata/conformance/test-late-jobs/org.tsv LjeUserTest.deliver* isTest 50.0, 57.0-60.0, 62.0, 67.0, 68.0
+	if vm.eventSubscriberLegacyUser.Kind != "" && apexversion.Before(vm.currentMethod.APIVersion, 59) {
 		job.RunAsUser = vm.eventSubscriberLegacyUser
 	}
 }

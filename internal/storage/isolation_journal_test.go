@@ -123,3 +123,34 @@ func TestIsolationJournalRepeatedUpdatesAcrossMarks(t *testing.T) {
 		t.Fatalf("outer rollback = %q", got)
 	}
 }
+
+// A rollback to an older mark leaves nothing for a newer one to undo.
+func TestIsolationJournalRollbackPastNewerMark(t *testing.T) {
+	org := NewOrgState()
+	org.Objects["Account"] = ObjectState{Definition: ObjectDefinition{APIName: "Account"}, Records: map[ID]Record{}}
+	journal := NewIsolationJournal(&org)
+	outer := journal.Mark()
+	insert := func(id ID) {
+		journal.RecordSequence("Account")
+		journal.RecordInsert("Account", id)
+		org.Objects["Account"].Records[id] = Record{ID: id, Object: "Account"}
+	}
+	insert("001000000000001")
+	insert("001000000000002")
+	newer := journal.Mark()
+	insert("001000000000003")
+	if err := journal.Rollback(outer); err != nil {
+		t.Fatal(err)
+	}
+	insert("001000000000004")
+	if err := journal.Rollback(newer); err != nil {
+		t.Fatal(err)
+	}
+	if _, kept := org.Objects["Account"].Records["001000000000004"]; !kept || len(org.Objects["Account"].Records) != 1 {
+		t.Fatalf("records = %v", org.Objects["Account"].Records)
+	}
+	journal.DiscardSince(newer)
+	if err := journal.Rollback(outer); err != nil || len(org.Objects["Account"].Records) != 0 {
+		t.Fatalf("records = %v, error %v", org.Objects["Account"].Records, err)
+	}
+}

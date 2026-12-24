@@ -4,4 +4,4 @@ apis: 50.0, 58.0, 62.0, 67.0, 68.0
 route: saved, one class per case; a class that compiled ran System.debug(<class>.out())
 org: four disposable scratch orgs with different cases in each, deleted after the run
 org.tsv: outcomes as returned; the class of case X is FwdX
-gaps.tsv: cases where Glade answers differently, with what Glade reports ("accepted" for no refusal). CallLaterMethod is a value: a static read before its initializer is null in Salesforce
+gaps.tsv: cases where Glade answers differently, with what Glade reports. All are an initializer behind the accessors of a property

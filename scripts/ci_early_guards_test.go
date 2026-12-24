@@ -20,6 +20,7 @@ func TestCIEarlyGuardsWorkflow(t *testing.T) {
 		"TestCIRaceSampleSelectionRule",
 		"TestCIPackageManifestConcurrencyCounts",
 		"TestObjectStateRecordsWritesUseFunnel",
+		"TestDocumentedApexExamples",
 	} {
 		if !strings.Contains(job, name) {
 			t.Errorf("early job does not run %s", name)

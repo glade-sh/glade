@@ -23,9 +23,8 @@ func TestExecInlineQuerySafeFieldHandlesEmptyResults(t *testing.T) {
 		{"singleAssignment", "Account record = [SELECT Name FROM Account WHERE Name = 'Acme']; System.assertEquals('Acme', record.Name);", ""},
 		{"emptyAssignment", "Account record = [SELECT Name FROM Account WHERE Id = null];", "List has no rows"},
 		{"multipleAssignment", "Account record = [SELECT Name FROM Account];", "List has more than 1 row"},
-		// Preserve rejection on the existing multirow field path without
-		// claiming native evidence for its exact diagnostic.
-		{"multipleSafeField", "String name = [SELECT Name FROM Account]?.Name;", "cannot access"},
+		// NATIVE internal/apextest/testdata/conformance/inline_query_safe_field/org.tsv, method two.
+		{"multipleSafeField", "String name = [SELECT Name FROM Account]?.Name;", "List has more than 1 row for assignment to SObject"},
 	}
 	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		for _, route := range []string{"anonymous", "isTest"} {

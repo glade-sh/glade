@@ -29,12 +29,6 @@ func filterCriteriaKnownGap(method, name, want string) bool {
 // taken from a refused row.
 var filterCriteriaMixedUpserts = map[string][]string{
 	"L2Bo.updatesTwoValues": {"newAndStoredBoth", "newAndStoredBoth all", "newAndStoredName", "newAndStoredName all", "newAndStoredTwo", "newTakesNameUsed"},
-	"L2Bu.groups":           {"newTakesOldOfRefused", "refusedNewPairThenStored", "refusedNewThenChain"},
-	"L2Bv.triggerUpsert":    {"upsert", "upsertRows"},
-	"L2Bv.triggerUpsertNew": {"upsertNew", "upsertNewRows"},
-	"L2Bw.afterTrigger":     {"newTakesRefused", "refusedChain ups", "refusedNewThenStored", "refusedSwap ups"},
-	"L2Bw.upsertNew":        {"failedGiveUpThenNew", "givenUpThenNew", "newTakesFailedGiveUp", "newTakesGivenUp", "updateThenNewSame"},
-	"L2By.events":           {"mixed", "mixedTwo", "refusedAfterStoredNewFree", "refusedNewStoredBad", "refusedNewStoredLoses", "storedLosesToRefusedNew"},
 }
 
 // filterCriteriaFields keeps the field names of a described object. Types and

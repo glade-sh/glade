@@ -35,6 +35,7 @@ type describeCacheKey struct {
 	DeveloperCatalogFieldOrder      bool
 	OmitMetadataSystemModstamp      bool
 	InsideRunAs                     bool
+	RequestAccess                   bool
 	CustomMetadataAccessible        bool
 	AnonymousWhatProfile            string
 	AnonymousWhatAPI                int
@@ -709,7 +710,7 @@ func (vm *VM) buildSObjectFieldMap(plan *sObjectFieldMapPlan) Value {
 	if plan.newObject || storage.IsGeneratedHistoryObject(definition) || storage.IsGeneratedFeedObject(definition) || storage.IsChangeEventObject(definition) {
 		// A change event's captured fields are already in its definition.
 		defaultFieldNames = nil
-	} else if plan.namedReference {
+	} else if plan.namedReference || vm.outboundTemplateStockRowType(definition.APIName) {
 		// The captured fields of a named-source reference object are complete.
 		defaultFieldNames = nil
 	} else if storage.IsCustomMetadataDefinition(definition) {
@@ -900,7 +901,7 @@ func (vm *VM) prepareDescribeDefinition(name string, definition storage.ObjectDe
 			definition.KeyPrefix = storage.AssignDeterministicPrefixes([]string{prefixName}, nil)[prefixName]
 		}
 	}
-	if !vm.isNamedApexReferenceDescribe(definition.APIName) {
+	if !vm.isNamedApexReferenceDescribe(definition.APIName) && !vm.outboundTemplateStockRowType(definition.APIName) {
 		storage.EnsureStandardObjectFields(&definition)
 	}
 	storage.RemoveCustomSettingUnsupportedFields(&definition)
@@ -1755,6 +1756,9 @@ func (vm *VM) describeObjectDefinition(objectName string) (string, storage.Objec
 				"EventUuid": {APIName: "EventUuid", Type: storage.FieldString},
 			},
 		}, true
+	}
+	if vm.outboundTemplateStockRowType(objectName) {
+		return storage.OutboundTemplateViewName, storage.OutboundTemplateViewDefinition(), true
 	}
 	if canonical, ok := vm.namedApexReferenceObjectName(objectName); ok {
 		definition, _ := storage.NamedApexReferenceObjectDefinition(canonical)
@@ -3854,6 +3858,8 @@ func (vm *VM) describePermissionCacheKey(objectName, fieldName string) describeC
 	key.ProfileID = profileID
 	key.UserID = strings.ToLower(userID)
 	key.PermissionSets = strings.Join(permissionSetIDs, ",")
+	// One VM runs a request and the work it queued, which can differ in access.
+	key.RequestAccess = vm.restrictedRequestUser()
 	return key
 }
 

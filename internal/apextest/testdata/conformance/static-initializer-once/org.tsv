@@ -1,0 +1,5 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+once	50.0	istest	true	Passed	acrossStart=Pass; deleteFirst=Pass; nextTest=Pass; triggerFirst=Pass	50.0	50.0	n/a
+once	62.0	istest	true	Passed	acrossStart=Pass; deleteFirst=Pass; nextTest=Pass; triggerFirst=Pass	62.0	62.0	n/a
+once	67.0	istest	true	Passed	acrossStart=Pass; deleteFirst=Pass; nextTest=Pass; triggerFirst=Pass	67.0	67.0	n/a
+once	68.0	istest	true	Passed	acrossStart=Pass; deleteFirst=Pass; nextTest=Pass; triggerFirst=Pass	68.0	68.0	n/a

@@ -1,0 +1,70 @@
+capture: access of restricted users outside Apex tests (2026-12-23)
+orgs: two Developer edition scratch orgs of two campaign Dev Hubs, no features, deleted after the run
+apis: 50.0 62.0 67.0 68.0; one class and one page per version, ApiVersion read back from the org
+rounds: base, std, off and on ran twice for the standard profiles, about 10 to 30 and 45 to 65 minutes after
+  the orgs were created; RtCus and on-activated ran once in each org. 2400 observations, none differs between
+  the orgs or the rounds.
+users: one user on the Salesforce license, whose profile was changed between the states, and one on the
+  Salesforce Platform license, made with "sf org create user", which sets no password. The CLI held their sessions.
+profiles: four standard profiles and RtCus, deployed from force-app.
+RtHelp is assigned in every state: API access, and access to the classes and pages. Without it the
+  Minimum Access - Salesforce user is refused every API request ("API is disabled for this User").
+states: base (RtHelp alone), std (and the standard permission set CommerceUser), off (and RtOff), on (and RtOn, the same
+  grants with hasActivationRequired), on-activated (and a SessionPermSetActivation of the user's session). The
+  administrator inserts that record with the right Manage Session Permission Set Activations; UserId is not
+  writeable, and a child session is refused. An activation outlives the removal of the assignment, so
+  the activations were deleted before each other state; the rows taken before that was known were discarded.
+routes: istest is istest.cls.txt, the same class inside System.runAs of a new user (no on-activated: a test cannot
+  activate a session). apexrest is GET of RtProbe<api>, visualforce the page RtPage<api>, read by getContent in an
+  Apex REST request of the user, anonymous is anonymous.apex by the Tooling API, rest is sObject describe and query.
+facts: d is isAccessible, isCreateable, isUpdateable, isDeletable, isQueryable (rest: queryable, createable,
+  updateable, deletable). Fields maps isAccessible, isCreateable, isUpdateable (rest: createable, updateable) to the
+  names of the fields. sys, user and se are Database.query in the mode of the class, with AccessLevel.USER_MODE and
+  WITH SECURITY_ENFORCED: i selects Id, g a field the sets grant, x one they do not. perm is
+  FeatureManagement.checkPermission('RtCustom'). A rest message came through composite/batch, which escapes the quotes;
+  they are plain here, as in a single request.
+result: Apex REST and Visualforce answer exactly as the test does in every row. Anonymous Apex and REST give the
+  same flags, but leave out what the user cannot read: the object (getGlobalDescribe has no entry, describe is
+  NOT_FOUND, a query fails in every mode) and the field.
+  Anonymous Apex of a user without Author Apex refuses UserInfo, JSON, Security and FeatureManagement with
+  System.SecurityException "Required permissions are not enabled.".
+gaps.tsv lists the facts Glade does not match yet, over the profiles and states of the row.
+
+second capture: the other requests and the jobs they queue (2026-12-23, routes.tsv and more.tsv)
+orgs: two new Developer edition scratch orgs of two other campaign Dev Hubs, deleted after the run. Same users,
+  profiles, sets and states, and Contract Manager and Solution Manager in the states base and off. An org has no
+  profile named Read Only. 10508 answers; none differs between the orgs except the owner check named below.
+routes: RtMore<api>.all answers for the five objects of RtProbe<api> and for "more" at once. apexrest, post, put, patch
+  and delete are the verbs of RtMore<api>, called with the user's session. visualforce is the page RtMore<api>
+  loaded in a browser session of the user, postback its command button and ajax the button with reRender.
+  queueable, future, queueable-chained (enqueued by a queueable) and batch (execute and finish, which
+  answered alike) are jobs a GET enqueued;
+  page-* and postback-* are jobs the page load and the postback enqueued. A job writes its answer to RtLog__c in
+  system mode. soap is executeAnonymous of the Apex SOAP API with anonymous.apex and anonymous-more.apex,
+  soap-debug the same with a DebuggingHeader, anonymous the Tooling API.
+routes.tsv: the answer of the routes for the five objects is, in every fact, the row of org.tsv with the route and state
+  of answers_as.
+more.tsv kind more: d.<object> as d in org.tsv; f.<object>.<field> is isAccessible, isCreateable, isUpdateable;
+  insert-user, update-user and delete-user write with AccessLevel.USER_MODE, insert-class with the insert statement of the
+  class; strip-<record> lists what stripInaccessible(CREATABLE) removes; publish is EventBus.publish.
+result: every verb, the page load, the postback and the AJAX action answer as GET does. SOAP answers as the Tooling API
+  does in every fact. A job answers as the request that
+  queued it, with one exception: a set that needs activation grants nothing in a job, because it has no session
+  (state on-activated answers as state on).
+  Inline anonymous Apex cannot name an object or field the user cannot read: "Invalid type". anonymous-more.apex
+  therefore builds its records from the describe.
+  System.enqueueJob and a future call in anonymous Apex of a user without Author Apex throw System.SecurityException
+  "Required permissions are not enabled.", so no row covers a job of anonymous Apex.
+left out: in state on-activated, inserts, updates and deletes of RtPlain__c. The owner check of the write does not see the
+  session's grant in every request (TRANSFER_REQUIRES_READ in some, success in others).
+
+third capture: the forms of a job (2026-12-23, the job: routes of routes.tsv)
+orgs: two new Developer edition scratch orgs, deleted after the run. ApiVersion of all 24 classes and 8 pages read back
+  from both orgs after the deployment and equal to the number in the name (so too in the second capture, before its first round).
+routes: job:<plan> is a GET of RtForm<api> that starts the plan. Each job queues the next, the last one answers. start, batch
+  and finish are the three methods of a batch, finalizer is attached to a queueable of its own, schedule is System.schedule
+  about a minute ahead. A class that is Schedulable and Queueable at once is refused ("Queueable cannot be implemented
+  with other system interfaces."), so queueables are RtLink<api>. A future call from finish is refused ("Too many future calls: 1").
+result: 1656 jobs of six profiles, none differs between the orgs. Every form answers as the request, in every fact, and in
+  the state on-activated as state on, because no job has a session.
+not captured: a namespace, remoting, Aura and LWC, flows and their asynchronous paths, event subscribers, jobs of anonymous Apex.

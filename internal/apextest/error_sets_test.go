@@ -265,6 +265,11 @@ func TestErrorSetsWithoutPositions(t *testing.T) {
 			}
 			captured[cells[0]] = append(captured[cells[0]], errorSetHiddenType.ReplaceAllString(strings.ReplaceAll(text, cells[0], "NAME"), "T"))
 		}
+		for _, line := range read("dependent_columns/variables.tsv")[1:] {
+			if cells := strings.Split(line, "\t"); cells[0] == "shadow" && cells[3] == "false" {
+				captured[cells[1]] = append(captured[cells[1]], errorSetHiddenType.ReplaceAllString(strings.ReplaceAll(cells[4], cells[1], "NAME"), "T"))
+			}
+		}
 		for i, line := range read("deployed_components/deploy.tsv") {
 			if cells := strings.Split(line, "\t"); strings.HasPrefix(line, "hidden-type-references") {
 				captured["deploy.tsv:"+strconv.Itoa(i+1)] = []string{errorSetMethod.ReplaceAllString(errorSetHiddenNested.ReplaceAllString(cells[7], "T"), "for: T")}

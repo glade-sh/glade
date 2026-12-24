@@ -19,24 +19,66 @@ type securityEnforcedRefusal struct {
 	places       []string
 }
 
-var securityEnforcedRefusals = sync.OnceValue(func() map[string]securityEnforcedRefusal {
+var (
+	securityEnforcedRefusals = sync.OnceValue(func() map[string]securityEnforcedRefusal {
+		return securityEnforcedRefusalMap(securityEnforcedPolymorphicPaths)
+	})
+	securityEnforcedChildRefusals = sync.OnceValue(func() map[string]securityEnforcedRefusal {
+		return securityEnforcedRefusalMap(securityEnforcedChildPaths)
+	})
+)
+
+func securityEnforcedRefusalMap(byPlaces map[string]string) map[string]securityEnforcedRefusal {
 	refusals := map[string]securityEnforcedRefusal{}
-	for places, paths := range securityEnforcedPolymorphicPaths {
+	for places, paths := range byPlaces {
 		for _, path := range strings.Fields(paths) {
 			_, relationship, _ := strings.Cut(path, ".")
 			refusals[strings.ToLower(path)] = securityEnforcedRefusal{relationship, strings.Fields(places)}
 		}
 	}
 	return refusals
-})
+}
 
-func securityEnforcedRefusalFor(objectName, relationship string) (securityEnforcedRefusal, bool) {
+func securityEnforcedRefusalFor(objectName, relationship string, child bool) (securityEnforcedRefusal, bool) {
 	objectName = strings.ToLower(objectName)
 	if strings.HasSuffix(objectName, "share") {
 		objectName = "*share"
 	}
-	refusal, ok := securityEnforcedRefusals()[objectName+"."+strings.ToLower(relationship)]
+	refusals := securityEnforcedRefusals()
+	if child {
+		refusals = securityEnforcedChildRefusals()
+	}
+	refusal, ok := refusals[objectName+"."+strings.ToLower(relationship)]
 	return refusal, ok
+}
+
+// securityEnforcedChildPaths lists the lookups that Salesforce refuses in a
+// child query of a query WITH SECURITY_ENFORCED, by the object of the child rows
+// (StepsAndWorkitems is ProcessInstanceHistory) and by the places with a row in
+// security_enforced_child_polymorphic/org.tsv, APIs 50.0-66.0.
+// TestSecurityEnforcedChildPathsMatchRows derives it from the rows. A child
+// query over another lookup answers.
+var securityEnforcedChildPaths = map[string]string{
+	"select where order": `
+*Share.UserOrGroup
+Event.What
+Event.Who
+ProcessInstanceHistory.Actor
+Task.What
+Task.Who`,
+	"select": `
+AccountFeed.InsertedBy
+ActivityHistory.Who
+Attachment.Parent
+Note.Parent
+OpenActivity.What
+OpenActivity.Who
+ProcessInstance.TargetObject
+ProcessInstanceHistory.OriginalActor
+ProcessInstanceHistory.TargetObject
+ProcessInstanceStep.Actor
+ProcessInstanceWorkitem.Actor
+TopicAssignment.Entity`,
 }
 
 // securityEnforcedPolymorphicPaths lists the lookups that Salesforce refuses in

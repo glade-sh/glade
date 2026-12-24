@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/dml"
@@ -345,170 +346,7 @@ func (vm *VM) hasTriggerForDML(timing, op string, records []storage.Record) bool
 	}
 	return false
 }
-func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollback vmDMLRollbackPoint, result *Result, summaryParent, summaryKey string, children []storage.Record, childResults []dml.Result) ([]dml.Result, error) {
-	if engine == nil {
-		return nil, nil
-	}
-	updates := engine.TakeSummaryUpdates()
-	if len(updates) == 0 {
-		return nil, nil
-	}
-	byObject := make(map[string][]dml.SummaryUpdate)
-	order := make([]string, 0)
-	seen := make(map[string]bool)
-	for _, update := range updates {
-		if update.Object == "" || update.Before.ID == "" || update.After.ID == "" {
-			continue
-		}
-		objectName, ok := vm.resolveObjectName(update.Object)
-		if !ok {
-			objectName = update.Object
-		}
-		if !seen[objectName] {
-			seen[objectName] = true
-			order = append(order, objectName)
-		}
-		update.Object = objectName
-		update.Before.Object = objectName
-		update.After.Object = objectName
-		if object, ok := vm.Org.Objects[objectName]; ok {
-			if _, stored, ok := storage.LookupRecordByID(object.Records, update.After.ID); ok {
-				update.After = stored.Clone()
-				update.After.Object = objectName
-			}
-		}
-		engine.OverlayHeldSummary(&update)
-		byObject[objectName] = append(byObject[objectName], update)
-	}
-	// A roll-up failure that escapes as an exception rolls back the child
-	// statement even when Database allOrNone is false, like an unhandled
-	// after-trigger failure on the child. Every route restores here, once.
-	fail := func(err error) ([]dml.Result, error) {
-		if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-			return nil, rollbackErr
-		}
-		return nil, err
-	}
-	clonedResults := false
-	for _, objectName := range order {
-		group := byObject[objectName]
-		if summaryParent != objectName {
-			before := make([]storage.Record, 0, len(group))
-			records := make([]storage.Record, 0, len(group))
-			for _, update := range group {
-				before = append(before, update.Before)
-				records = append(records, update.After)
-			}
-			triggerRecords := vm.hydrateUpdateTriggerRecords(records, before)
-			failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
-			if err != nil {
-				return fail(dmlExceptionFromTriggerError("update", err))
-			}
-			if hasDMLFailures(failures) {
-				return fail(fmt.Errorf("summary update trigger failed for %s: %s", objectName, failures[0].Error))
-			}
-			if err := vm.storeTriggerRecords(objectName, triggerRecords); err != nil {
-				return fail(err)
-			}
-			if _, err := vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result); err != nil {
-				return fail(dmlExceptionFromTriggerError("update", err))
-			}
-			// fail restores the outer checkpoint, so automation does not.
-			if err := vm.applyDeferredAutomation(0, engine, triggerRecords, before, allOrNone, vmDMLRollbackPoint{}, result); err != nil {
-				return fail(err)
-			}
-			continue
-		}
-		parentPoint := vm.beginDMLRollbackPoint(true, false)
-		// Resolve a 15- or 18-character foreign key against the stored parent
-		// once per child. Multiple siblings retain their original result indices.
-		inputs := make(map[storage.ID][]int)
-		for j, child := range children {
-			if j >= len(childResults) || !childResults[j].Success {
-				continue
-			}
-			id := storageIDFromValue(child.Fields[summaryKey])
-			if parentID, _, ok := storage.LookupRecordByID(vm.Org.Objects[objectName].Records, id); ok {
-				inputs[parentID] = append(inputs[parentID], j)
-			}
-		}
 
-		// Both parent attempts use the same trigger, validation and automation phases.
-		attempt := func(updates []dml.SummaryUpdate) ([]dml.SummaryUpdate, bool, error) {
-			before := make([]storage.Record, 0, len(updates))
-			records := make([]storage.Record, 0, len(updates))
-			for _, update := range updates {
-				before = append(before, update.Before)
-				records = append(records, update.After)
-			}
-			triggerRecords := vm.hydrateUpdateTriggerRecords(records, before)
-			failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
-			if err != nil {
-				return nil, false, dmlExceptionFromTriggerError("update", err)
-			}
-			if hasDMLFailures(failures) {
-				return nil, false, fmt.Errorf("summary update trigger failed for %s: %s", objectName, failures[0].Error)
-			}
-			valid := make([]storage.Record, 0, len(records))
-			validBefore := make([]storage.Record, 0, len(records))
-			survivors := make([]dml.SummaryUpdate, 0, len(records))
-			failed := false
-			for i, record := range triggerRecords {
-				if affected := inputs[record.ID]; len(affected) > 0 {
-					if failure := engine.ValidateSummaryUpdate(updates[i], record); !failure.Success {
-						failed = true
-						if !clonedResults {
-							childResults = append([]dml.Result(nil), childResults...)
-							clonedResults = true
-						}
-						for _, j := range affected {
-							childResults[j] = failure
-						}
-						continue
-					}
-				}
-				valid = append(valid, record)
-				validBefore = append(validBefore, before[i])
-				survivors = append(survivors, updates[i])
-			}
-			if err := vm.storeTriggerRecords(objectName, valid); err != nil {
-				return nil, false, err
-			}
-			// Parent after-trigger row errors are not captured for this path.
-			// Like the other summary path, ignore them.
-			if _, err := vm.runTriggers(triggerTimingAfter, "update", valid, validBefore, result); err != nil {
-				return nil, false, dmlExceptionFromTriggerError("update", err)
-			}
-			// The caller releases the parent checkpoint before restoring the
-			// outer DML checkpoint on any failed attempt, including a retry.
-			if err := vm.applyDeferredAutomation(0, engine, valid, validBefore, allOrNone, vmDMLRollbackPoint{}, result); err != nil {
-				return nil, false, err
-			}
-			return survivors, failed, nil
-		}
-		survivors, failed, err := attempt(group)
-		if err != nil {
-			vm.finishDMLRollbackPoint(parentPoint)
-			return fail(err)
-		}
-		if failed {
-			if err := vm.restoreDMLRollbackPoint(parentPoint); err != nil {
-				return nil, err
-			}
-			if len(survivors) > 0 {
-				if _, _, err = attempt(survivors); err != nil {
-					return fail(err)
-				}
-			}
-		} else {
-			vm.finishDMLRollbackPoint(parentPoint)
-		}
-	}
-	if !clonedResults {
-		return nil, nil
-	}
-	return childResults, nil
-}
 func (vm *VM) storeTriggerRecords(objectName string, records []storage.Record) error {
 	if vm == nil || vm.Org == nil || len(records) == 0 {
 		return nil
@@ -769,7 +607,11 @@ func (vm *VM) runEachTrigger(timing, op string, records []storage.Record, run fu
 	vm.triggerDepth++
 	// The text is built only for a depth failure; this runs for every trigger event.
 	vm.triggerActivations = append(vm.triggerActivations, triggerActivation{object: object, timing: triggers[0].Timing, operation: triggers[0].Operation})
+	savepoint, floor := vm.nextSavepoint, vm.savepointFloor
+	vm.savepointFloor = savepoint + 1
 	defer func() {
+		vm.savepointFloor = floor
+		vm.releaseTriggerSavepoints(savepoint)
 		vm.triggerDepth--
 		vm.triggerActivations = vm.triggerActivations[:len(vm.triggerActivations)-1]
 	}()
@@ -805,6 +647,29 @@ func (vm *VM) runEachTrigger(timing, op string, records []storage.Record, run fu
 	}
 	return nil, nil
 }
+
+// releaseTriggerSavepoints ends the savepoints that a trigger run has set. A
+// savepoint belongs to the run that sets it: no caller, no nested trigger and no
+// later event of the same statement can roll back to it.
+//
+// NATIVE upsert_order/org.tsv savepointKept, savepointNested, savepointThen and
+// savepointDelete rows, @IsTest at 50.0, 62.0, 67.0 and 68.0
+func (vm *VM) releaseTriggerSavepoints(before int) {
+	if vm.nextSavepoint == before {
+		return
+	}
+	for id, order := range vm.savepointOrder {
+		if order <= before {
+			continue
+		}
+		vm.discardSavepoint(id)
+		if vm.boundaryReleasedSavepoints == nil {
+			vm.boundaryReleasedSavepoints = make(map[string]bool)
+		}
+		vm.boundaryReleasedSavepoints[id] = true
+	}
+}
+
 func (vm *VM) triggersForOperation(object, timing, op string) []Trigger {
 	vm.ensureMetadataCacheGeneration()
 	if vm == nil {
@@ -997,7 +862,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	callerMethod := vm.currentMethod
 	callerTrigger := vm.currentTrigger
 	callerEventBusContext := vm.eventBusTriggerContext
-	callerTriggerGlobals := vm.triggerGlobals
+	callerTriggerGlobals, callerTriggerTypes := vm.triggerGlobals, vm.triggerTypes
 	callerTriggerNamespaces := vm.activeTriggerNamespaces
 	callerStatement := vm.currentStatement
 	callerHasStatement := vm.hasStatement
@@ -1013,7 +878,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 	vm.finalLocals = nil
 	vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = nil, "", bindFrameState{}
 	vm.heapLoops = heapLoopFrame{}
-	vm.triggerGlobals = frame
+	vm.triggerGlobals, vm.triggerTypes = frame, vm.VarTypes
 	vm.currentClass = trigger.Name
 	vm.currentNamespace = strings.TrimSpace(trigger.Namespace)
 	defer vm.enterScratchUngrantedCaller(callerMethod.APIVersion)()
@@ -1061,7 +926,7 @@ func (vm *VM) runTrigger(trigger Trigger, records, oldRecords []storage.Record, 
 		vm.finalLocals = callerFinals
 		vm.closedSOQLLocals, vm.dynamicSOQLBindRoute, vm.bindFrame = callerClosedLocals, callerBindRoute, callerBindFrame
 		vm.restoreHeapLoops(callerHeapLoops)
-		vm.triggerGlobals = callerTriggerGlobals
+		vm.triggerGlobals, vm.triggerTypes = callerTriggerGlobals, callerTriggerTypes
 		vm.activeTriggerNamespaces = callerTriggerNamespaces
 		vm.currentClass = callerClass
 		vm.currentNamespace = callerNamespace
@@ -1391,6 +1256,8 @@ type dmlTriggerPass struct {
 	mixedInsert   bool
 }
 
+const tooManyPartialRetries = "Too many retries of batch save in the presence of Apex triggers with failures: when triggers are present partial save requires that some subset of rows save without any errors in order to avoid inconsistent side effects from those triggers. Number of retries: 2"
+
 func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField string, options dml.Options, result *Result, checkRecordAccess, checkApexIdentity bool, resolvedMode string, results []dml.Result, rollback vmDMLRollbackPoint, pass dmlTriggerPass) ([]dml.Result, error) {
 	// Complete the first trigger cycle,
 	// roll back its writes, then rerun both events on the surviving inputs.
@@ -1402,7 +1269,6 @@ func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField str
 		return results, nil
 	}
 	if pass.attempt >= 2 {
-		message := "Too many retries of batch save in the presence of Apex triggers with failures: when triggers are present partial save requires that some subset of rows save without any errors in order to avoid inconsistent side effects from those triggers. Number of retries: 2"
 		code := "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"
 		if op == "delete" {
 			code = "DELETE_FAILED"
@@ -1411,7 +1277,7 @@ func (vm *VM) retryPartialTriggerDML(op string, input Value, externalIDField str
 		}
 		for i, saved := range results {
 			if saved.Success {
-				results[i] = dmlFailure(saved.ID, message, code, nil)
+				results[i] = dmlFailure(saved.ID, tooManyPartialRetries, code, nil)
 			}
 		}
 		return results, nil
@@ -1512,6 +1378,7 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 	// call still applies the per-object size limit to each run.
 	pass.attempt = 0
 	next := 0
+	refused := false
 	for start := 0; start < len(input.List); {
 		for next < len(chunkEnds) && chunkEnds[next] <= start {
 			next++
@@ -1535,6 +1402,14 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 			return nil, err
 		}
 		results = append(results, saved...)
+		if allOrNone && slices.ContainsFunc(saved, func(row dml.Result) bool { return row.RefusedByParent }) {
+			// The next rows still run and report their errors too.
+			//
+			// NATIVE parent_refusal/org.tsv sumFirst and sumBoth, @IsTest at 50.0, 62.0, 67.0 and 68.0
+			refused = true
+			start = end
+			continue
+		}
 		if allOrNone && hasDMLFailures(saved) {
 			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 				return nil, rollbackErr
@@ -1542,6 +1417,12 @@ func (vm *VM) applyTriggerDMLChunks(op string, value Value, targets []*Value, ch
 			return results, nil
 		}
 		start = end
+	}
+	if refused {
+		if err := vm.restoreDMLRollbackPoint(rollback); err != nil {
+			return nil, err
+		}
+		vm.clearRefusedDMLResults(targets, op)
 	}
 	return results, nil
 }

@@ -1,0 +1,6 @@
+capture: the classes of platform_call_namespace_test.go: jobs over a custom Iterable that run at Test.stopTest, after it and at the end of the test, and calls behind a field with the name of its type, also behind a null variable
+captured: 2026-12-24 UTC, sf 2.162.7
+apis: 62.0, 68.0; class versions read back
+route: istest. Every method asserts its answers
+org: one disposable scratch org without a namespace, deleted after the run
+org.tsv: outcomes as returned

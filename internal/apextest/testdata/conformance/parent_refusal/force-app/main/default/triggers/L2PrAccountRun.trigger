@@ -1,0 +1,1 @@
+trigger L2PrAccountRun on Account (before update, after update) { L2PrLog.parent('C'); }

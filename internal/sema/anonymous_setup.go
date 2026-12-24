@@ -50,13 +50,16 @@ type anonymousSourceRead struct {
 
 // buildAnonymousSetup also reports whether the setup may be cached: false when
 // a source file changed while the setup was reading it.
-func buildAnonymousSetup(index typesys.Index) (*anonymousSetup, bool) {
+func buildAnonymousSetup(index typesys.Index, templateView bool) (*anonymousSetup, bool) {
 	// Markers are recorded before the build. A marker that changes during the
 	// build then differs from the record on the next hit and forces a rebuild.
 	markers := anonymousProjectMarkers(index)
 	analyzer := NewAnalyzer()
 	analyzer.prepareAnalysisContext(index, AnalyzeOptions{}, nil)
 	index = prepareAnalysisIndexWithSources(index, analyzer.sources)
+	if templateView {
+		index = withOutboundTemplateView(index)
+	}
 	analyzer.prepareAnalysisModel(index)
 	state := buildSemaTypeMemberState(index, nil, analyzer.sources)
 	queryChecker := newQuerySemanticsChecker(index, analyzer.queryDeclaredObjects...)
@@ -295,9 +298,23 @@ type anonymousSetupHooks struct {
 }
 
 func anonymousSetupFor(index typesys.Index, apiVersion string) *anonymousSetup {
-	key, cacheable := anonymousSetupKeyFor(index, apiVersion)
+	return anonymousSetupWith(index, apiVersion, false)
+}
+
+// anonymousSetupForSource also holds the stock template view when the body
+// names it at an API that knows it.
+func anonymousSetupForSource(index typesys.Index, source, apiVersion string) *anonymousSetup {
+	return anonymousSetupWith(index, apiVersion, outboundTemplateViewAtAPI(apiVersion) && namesOutboundTemplateView(source))
+}
+
+func anonymousSetupWith(index typesys.Index, apiVersion string, templateView bool) *anonymousSetup {
+	keyed := apiVersion
+	if templateView {
+		keyed += " " + outboundTemplateViewName
+	}
+	key, cacheable := anonymousSetupKeyFor(index, keyed)
 	if !cacheable {
-		setup, _ := buildAnonymousSetup(index)
+		setup, _ := buildAnonymousSetup(index, templateView)
 		return setup
 	}
 	for {
@@ -334,7 +351,7 @@ func anonymousSetupFor(index typesys.Index, apiVersion string) *anonymousSetup {
 		}
 		anonymousSetupCache.building[key] = build
 		anonymousSetupCache.mu.Unlock()
-		return buildSharedAnonymousSetup(key, index, build)
+		return buildSharedAnonymousSetup(key, index, build, templateView)
 	}
 }
 
@@ -342,14 +359,14 @@ func anonymousSetupFor(index typesys.Index, apiVersion string) *anonymousSetup {
 // The leader returns its own build for its own call, as a fresh call would; an
 // uncacheable build is not handed to waiters, so they rebuild. If the build
 // panics, waiters retry and the panic propagates as before.
-func buildSharedAnonymousSetup(key anonymousSetupKey, index typesys.Index, build *anonymousSetupBuild) *anonymousSetup {
+func buildSharedAnonymousSetup(key anonymousSetupKey, index typesys.Index, build *anonymousSetupBuild, templateView bool) *anonymousSetup {
 	defer func() {
 		anonymousSetupCache.mu.Lock()
 		delete(anonymousSetupCache.building, key)
 		anonymousSetupCache.mu.Unlock()
 		close(build.done)
 	}()
-	setup, cacheable := buildAnonymousSetup(index)
+	setup, cacheable := buildAnonymousSetup(index, templateView)
 	if cacheable {
 		anonymousSetupCache.mu.Lock()
 		if anonymousSetupCache.entries == nil || len(anonymousSetupCache.entries) >= anonymousSetupCacheLimit {

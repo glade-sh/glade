@@ -14,7 +14,8 @@ import (
 // date function arguments included. WHERE, ORDER BY and GROUP BY check only
 // that the user can traverse a relationship they name, not the fields.
 // The polymorphic relationships of securityEnforcedPolymorphicPaths are
-// refused. A child query keeps the shared checks: its rows cover only a
+// refused, and those of securityEnforcedChildPaths in a child query. For the
+// rest a child query keeps the shared checks: its other rows cover only a
 // selected own field (Ag7Se kid_ses), Owner.Name (Ag7Or q26) and an object
 // without access. Rows: apextest/testdata/conformance/
 // user_mode_access_modes (Ag7Dot, Ag7SeB, Ag7SeAd, Ag7Poly), APIs 50.0-62.0,
@@ -29,10 +30,11 @@ func securityEnforcedDenied() error {
 }
 
 // securityEnforcedPolymorphic returns the refusal for a Name or Type read
-// through a polymorphic relationship in one place of a root query. WHERE
-// refuses its Id too (security_enforced_lookups sweep.tsv). Other leaves have
-// no row.
-func (vm *VM) securityEnforcedPolymorphic(objectName, path, place string) error {
+// through a polymorphic relationship in one place of a root or child query.
+// WHERE refuses its Id too (security_enforced_lookups sweep.tsv), and so does
+// the select list of a child query (security_enforced_child_polymorphic
+// tasks_who_id). Other leaves have no row.
+func (vm *VM) securityEnforcedPolymorphic(objectName, path, place string, child bool) error {
 	parts := vm.securityEnforcedPathParts(objectName, path)
 	if len(parts) != 2 {
 		return nil
@@ -40,13 +42,13 @@ func (vm *VM) securityEnforcedPolymorphic(objectName, path, place string) error 
 	switch strings.ToLower(parts[1]) {
 	case "name", "type":
 	case "id":
-		if place != securityEnforcedInWhere {
+		if place != securityEnforcedInWhere && !(child && place == securityEnforcedInSelect) {
 			return nil
 		}
 	default:
 		return nil
 	}
-	refusal, ok := securityEnforcedRefusalFor(objectName, parts[0])
+	refusal, ok := securityEnforcedRefusalFor(objectName, parts[0], child)
 	if !ok || !slices.Contains(refusal.places, place) {
 		return nil
 	}
@@ -56,16 +58,16 @@ func (vm *VM) securityEnforcedPolymorphic(objectName, path, place string) error 
 // securityEnforcedPolymorphicQuery returns the polymorphic refusal of any
 // clause. It wins over an object the user cannot read (security_enforced_paths,
 // ContactPointEmail.Parent, PermissionSet.License).
-func (vm *VM) securityEnforcedPolymorphicQuery(objectName string, query soql.Query) error {
+func (vm *VM) securityEnforcedPolymorphicQuery(objectName string, query soql.Query, child bool) error {
 	check := func(expression, place string) error {
 		name, argument, function := userModeSelectExpression(expression)
 		if !function {
-			return vm.securityEnforcedPolymorphic(objectName, name, place)
+			return vm.securityEnforcedPolymorphic(objectName, name, place, child)
 		}
 		if place == securityEnforcedInSelect {
 			place = securityEnforcedInAggregate
 		}
-		return vm.securityEnforcedPolymorphic(objectName, argument, place)
+		return vm.securityEnforcedPolymorphic(objectName, argument, place, child)
 	}
 	for _, clause := range []struct {
 		place string
@@ -258,8 +260,11 @@ func (vm *VM) securityEnforcedClause(objectName, expression, place string) (hand
 	if len(parts) < 2 {
 		return true, nil
 	}
-	if err := vm.securityEnforcedPolymorphic(objectName, expression, place); err != nil {
+	if err := vm.securityEnforcedPolymorphic(objectName, expression, place, false); err != nil {
 		return true, err
+	}
+	if place == securityEnforcedInOrder && vm.securityEnforcedOrderAnswers(objectName, parts) {
+		return true, nil
 	}
 	exists, traversable, _ := vm.securityEnforcedPath(objectName, expression)
 	if !exists {
@@ -269,6 +274,22 @@ func (vm *VM) securityEnforcedClause(objectName, expression, place string) (hand
 		return true, securityEnforcedDenied()
 	}
 	return true, nil
+}
+
+// securityEnforcedOrderAnswers reports an ORDER BY of the Name behind two
+// polymorphic lookups that Salesforce answers, for an administrator and a
+// Standard User (security_enforced_child_polymorphic order_record, order_setup).
+func (vm *VM) securityEnforcedOrderAnswers(objectName string, parts []string) bool {
+	if len(parts) != 2 || !strings.EqualFold(parts[1], "Name") {
+		return false
+	}
+	switch strings.ToLower(objectName + "." + parts[0]) {
+	case "recordaction.record":
+		return vm.currentUserFieldPermissionWithScope(objectName, "RecordId", "isAccessible", "")
+	case "setupentityaccess.setupentity":
+		return vm.currentUserFieldPermissionWithScope(objectName, "SetupEntityId", "isAccessible", "")
+	}
+	return false
 }
 
 // securityEnforcedSelected judges a selected field without a function. done

@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>IsOld</fullName><active>true</active><errorConditionFormula>AND(Mode__c = "old", NOT($Setup.L2PrSet__c.Off__c))</errorConditionFormula><errorMessage>lone old</errorMessage></ValidationRule>

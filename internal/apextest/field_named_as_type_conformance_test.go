@@ -11,14 +11,42 @@ import (
 )
 
 // A field with the name of a type hides the type, so `Stage stage = Stage.OPEN;`
-// does not compile. A type name, a longer name and a local variable are allowed.
-// gaps.tsv lists the refusals that Glade does not report yet, and one value that
-// differs. A gap fails the test when Glade's answer changes, so that it leaves
-// the list.
+// does not compile, and neither does Stage.OPEN in a method or a call of a static
+// method of the type. A type name, a longer name and a local variable in its own
+// initializer are allowed. gaps.tsv lists the answers that still differ. A gap
+// fails the test when Glade's answer changes, so that it leaves the list.
 //
 // NATIVE a field with the name of a type testdata/conformance/field-named-as-type/org.tsv
 func TestFieldNamedAsTypeNativeConformance(t *testing.T) {
-	dir := filepath.Join("testdata", "conformance", "field-named-as-type")
+	checkSavedClasses(t, "field-named-as-type", "Fwd", 1155, 5)
+}
+
+// Any variable in scope hides a type of its name, and the names behind it are
+// members of the type of the variable: parameters and locals, inherited fields,
+// static fields of an enclosing class, and a static field beside a nested type.
+//
+// NATIVE a variable with the name of a type testdata/conformance/variable-over-type/org.tsv
+func TestVariableOverTypeNativeConformance(t *testing.T) {
+	checkSavedClasses(t, "variable-over-type", "Fwn", 916, 4)
+}
+
+// Static variables get their values in the order of their declarations, among
+// the static blocks. Before that a variable is null, except a static final
+// String with a string literal. Static code that throws does not run again.
+// gaps.tsv lists the order between a class and
+// its superclass, which Glade does not follow yet.
+//
+// NATIVE static initializer order testdata/conformance/static-initializer-order/org.tsv
+func TestStaticInitializerOrderNativeConformance(t *testing.T) {
+	checkSavedClasses(t, "static-initializer-order", "Fos", 572, 4)
+}
+
+// checkSavedClasses saves every class of cases.json at every API of org.tsv. It
+// compares the first error of a refused class, and the value of out() of an
+// accepted one.
+func checkSavedClasses(t *testing.T, folder, prefix string, wantRows, wantAPIs int) {
+	t.Helper()
+	dir := filepath.Join("testdata", "conformance", folder)
 	raw, err := os.ReadFile(filepath.Join(dir, "cases.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -49,11 +77,15 @@ func TestFieldNamedAsTypeNativeConformance(t *testing.T) {
 		}
 		native[row[1]][row[0]] = row
 	}
-	if len(rows) != 1155 || len(native) != 5 {
-		t.Fatalf("got %d native rows at %d API versions, want 1155 at 5", len(rows), len(native))
+	if len(rows) != wantRows || len(native) != wantAPIs {
+		t.Fatalf("got %d native rows at %d API versions, want %d at %d", len(rows), len(native), wantRows, wantAPIs)
 	}
 	gaps := map[string]string{}
-	for _, row := range table("gaps.tsv") {
+	var declaredGaps [][]string
+	if _, err := os.Stat(filepath.Join(dir, "gaps.tsv")); err == nil {
+		declaredGaps = table("gaps.tsv")
+	}
+	for _, row := range declaredGaps {
 		gaps[row[0]] = row[1]
 		if native["68.0"][row[0]] == nil {
 			t.Errorf("gap %s has no native row", row[0])
@@ -63,6 +95,12 @@ func TestFieldNamedAsTypeNativeConformance(t *testing.T) {
 		t.Run(api, func(t *testing.T) {
 			accepted, rejected := t.TempDir(), t.TempDir()
 			save := func(root, name, source string) {
+				if strings.HasPrefix(source, "trigger ") {
+					trigger := filepath.Join(root, "force-app", "main", "default", "triggers", name+".trigger")
+					writeFile(t, trigger, source)
+					writeFile(t, trigger+"-meta.xml", "<ApexTrigger><apiVersion>"+api+"</apiVersion><status>Active</status></ApexTrigger>")
+					return
+				}
 				class := filepath.Join(root, "force-app", "main", "default", "classes", name+".cls")
 				writeFile(t, class, source)
 				writeFile(t, class+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion></ApexClass>")
@@ -81,16 +119,16 @@ func TestFieldNamedAsTypeNativeConformance(t *testing.T) {
 					t.Fatalf("%s: no native row", c.ID)
 				}
 				if row[3] == "false" {
-					save(rejected, "Fwd"+c.ID, c.Source)
+					save(rejected, prefix+c.ID, c.Source)
 					continue
 				}
-				save(accepted, "Fwd"+c.ID, c.Source)
-				save(accepted, "Run"+c.ID, "@IsTest private class Run"+c.ID+" { @IsTest static void run() { System.assertEquals('"+row[5]+"', '' + Fwd"+c.ID+".out()); } }")
+				save(accepted, prefix+c.ID, c.Source)
+				save(accepted, "Run"+c.ID, "@IsTest private class Run"+c.ID+" { @IsTest static void run() { System.assertEquals('"+strings.ReplaceAll(row[5], "'", `\'`)+"', '' + "+prefix+c.ID+".out()); } }")
 			}
 			firstError := func(root string) map[string]string {
 				got := map[string]string{}
 				for _, d := range sema.Analyze(loadTestIndex(t, root)).Diagnostics {
-					if id := strings.TrimPrefix(strings.TrimSuffix(filepath.Base(d.File), ".cls"), "Fwd"); got[id] == "" {
+					if id := strings.TrimPrefix(strings.TrimSuffix(filepath.Base(d.File), ".cls"), prefix); got[id] == "" {
 						got[id] = d.Message
 						if d.NativeMessage != "" {
 							got[id] = d.NativeMessage
@@ -111,12 +149,16 @@ func TestFieldNamedAsTypeNativeConformance(t *testing.T) {
 				}
 			}
 			for id, row := range want {
-				message, got := strings.TrimPrefix(row[5], "Fwd"+id+": "), refused[id]
+				message, got := strings.TrimPrefix(row[5], prefix+id+": "), refused[id]
 				if got == "" {
 					got = "accepted"
 				}
 				if row[3] != "false" {
 					message, got = "Pass", ran[id]
+					if strings.EqualFold(row[4], "false") {
+						// The class compiles and out() throws.
+						_, message, _ = strings.Cut(row[5], ": ")
+					}
 					if broken[id] != "" {
 						got = broken[id]
 					}

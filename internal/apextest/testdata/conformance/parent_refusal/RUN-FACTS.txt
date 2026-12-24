@@ -1,0 +1,12 @@
+capture: l2-pref (L2PrTest), l2-prefm (L2PrMany)
+run: 2026-12-24
+apis: 50.0 62.0 67.0 68.0
+routes: istest
+sf: @salesforce/cli/2.162.7
+orgs: four scratch orgs (1 day, Developer edition) of campaign Dev Hubs, two for each class, all deleted after the run
+script: capture-v7, phase mode: the classes and triggers deployed at each API in turn, their versions read back from the org. Metadata deployed at 68.0 (sfdx-project.json), the two flows are version 62.0.
+org.tsv: one row per test method and result, with the APIs that returned it. Both orgs returned the same at every API, except for the cases below.
+not settled: "part delete" of the pair methods. bo belongs to a refused first master and to an accepted second one. In one run it has the error of its own parent only, in another also the one of the other refused parent (which bp has rightly); it changed between two runs in one org. The cases are left out of org.tsv. In "part undelete" bo had both errors in all runs.
+left out: the last cases of singleThrow and of the many methods of L2PrTest that the org cut off at 4,000 characters. L2PrMany holds the ones about more than 200 rows in a shorter form.
+earlier capture: l2-pref with 172 methods, 62.0 only, two runs in one org, the same rows without the Id of the results.
+reading a case: "<all or part, for allOrNone true or false> <statement>=<log> = <result of every row> ids <1 for an input with an Id after the statement> | <roll-ups> : <rows> then <log of the next insert>". In the log RB and RA are the before and after triggers of the child (I, U, D, N: insert, update, delete, undelete), M the parent, T the parent of the parent, O the second master, C Account, U and V parents with one roll-up; B and A after them before and after update, each parent with the old and the new roll-up. B is the parent that is refused, T over it in the top methods.

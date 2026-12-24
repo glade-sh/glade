@@ -759,6 +759,9 @@ func (vm *VM) typeForName(namespace, name string, explicitNamespace bool) Value 
 	if record, ok := vm.namedApexReferenceObjectName(name); ok && vm.namedApexReferenceReflectionAvailable() {
 		return vm.reflectionTypeToken("Schema." + record)
 	}
+	if vm.outboundTemplateStockRowType(name) {
+		return vm.reflectionTypeToken("Schema." + storage.OutboundTemplateViewName)
+	}
 	if vm.Org != nil {
 		if canonical, ok := vm.resolveObjectName(name); ok && vm.allowsStandardObject(canonical) {
 			return vm.reflectionTypeToken("Schema." + canonical)
@@ -1113,6 +1116,9 @@ func (vm *VM) explicitSchemaRecordType(typeName string) (string, bool) {
 	}
 	if canonical, ok := vm.namedApexReferenceObjectName(record); ok && !vm.namedApexReferenceClassShadow(typeName) {
 		return canonical, true
+	}
+	if vm.outboundTemplateStockRowType(record) {
+		return storage.OutboundTemplateViewName, true
 	}
 	// Suffix-shaped names alone do not establish that a record exists.
 	if isCommonSObjectTypeName(record) {
@@ -1557,7 +1563,7 @@ func (vm *VM) storeClassValue(class Class) {
 // storeStaticClassValue is storeClassValue for a class value that the caller
 // derived from the registered class by changing only its static field values,
 // so its structure cannot differ and the structure comparison is skipped.
-// It is called only from writeStaticFieldValue, on a registered or mutable class whose structure does not change.
+// It is called only from writeStaticFieldValue and writeStaticLiterals, on a registered or mutable class whose structure does not change.
 func (vm *VM) storeStaticClassValue(class Class) {
 	vm.storeClassValueChecked(class, false)
 }

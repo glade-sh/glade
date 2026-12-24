@@ -9,27 +9,31 @@ import (
 
 func TestRollupParentFlowFailurePreservesOrg(t *testing.T) {
 	for name, statement := range map[string]string{
-		"atomic":  "insert new Line__c(Account__c = parent.Id);",
-		"partial": "Database.insert(new Line__c(Account__c = parent.Id), false);",
+		"atomic": "insert new Line__c(Account__c = parent.Id);",
+		// The custom error of the parent's flow is the error of the row
+		// (parent_refusal/org.tsv singleFlowa).
+		"partial": "Database.SaveResult r = Database.insert(new Line__c(Account__c = parent.Id), false); if (!r.isSuccess()) throw new IllegalArgumentException(r.getErrors()[0].getMessage());",
 		// Upsert takes the general roll-up path.
 		"atomic upsert":  "upsert new Line__c(Account__c = parent.Id);",
-		"partial upsert": "Database.upsert(new Line__c(Account__c = parent.Id), false);",
+		"partial upsert": "Database.UpsertResult r = Database.upsert(new Line__c(Account__c = parent.Id), false); if (!r.isSuccess()) throw new IllegalArgumentException(r.getErrors()[0].getMessage());",
 	} {
 		t.Run(name, func(t *testing.T) { testRollupParentFlowFailurePreservesOrg(t, statement) })
 	}
 }
 
-// Review finding: a partial statement on a child without triggers or automation
-// rolls back when the parent's roll-up update throws, with or without a parent
-// validation rule.
+// A partial statement on a child without triggers or automation rolls back when
+// the parent's roll-up update throws, with or without a parent validation rule.
+// Its rows get the exception as their error.
+//
+// NATIVE parent_refusal/org.tsv singleThrow, @IsTest at 50.0, 62.0, 67.0 and 68.0
 func TestRollupParentTriggerFailureRollsBackPartialDML(t *testing.T) {
 	for name, statement := range map[string]string{
-		"insert": "Database.insert(new Line__c(Account__c = parent.Id), false);",
+		"insert": "failed = !Database.insert(new Line__c(Account__c = parent.Id), false).isSuccess();",
 		"insert over 200 rows": `List<Line__c> lines = new List<Line__c>();
 			for (Integer i = 0; i < 201; i++) { lines.add(new Line__c(Account__c = parent.Id)); }
-			Database.insert(lines, false);`,
-		"update": "Database.update(new Line__c(Id = child.Id, Account__c = null), false);",
-		"delete": "Database.delete(child, false);",
+			failed = !Database.insert(lines, false)[200].isSuccess();`,
+		"update": "failed = !Database.update(new Line__c(Id = child.Id, Account__c = null), false).isSuccess();",
+		"delete": "failed = !Database.delete(child, false).isSuccess();",
 	} {
 		t.Run(name, func(t *testing.T) {
 			org := summaryValidationScopeOrg(false)

@@ -29,7 +29,7 @@ set +e
 "$@"
 rc="$?"
 set -e
-printf '{"schema_version":1,"lane":"%s","elapsed_seconds":1.25,"user_seconds":0.75,"system_seconds":0.25,"max_rss_kb":4096}\n' "$CI_RESOURCE_LABEL" >"$output"
+printf '{"schema_version":1,"lane":"%s","elapsed_seconds":1.25,"user_seconds":0.75,"system_seconds":0.25,"max_rss_kb":%s}\n' "$CI_RESOURCE_LABEL" "${FIXTURE_RSS_KB:-4096}" >"$output"
 if [[ "$rc" -ne 0 && "$quiet" -ne 1 ]]; then
   printf 'Command exited with non-zero status %s\n' "$rc" >>"$output"
 fi
@@ -53,6 +53,24 @@ func runResourceFixture(t *testing.T, command string) (string, string, error) {
 		t.Fatal(readErr)
 	}
 	return string(combined), string(data), err
+}
+
+// A runner that runs out of memory is lost without any evidence, so the runs
+// before must point at the process that came close.
+func TestCIResourceRunWarnsAboutALargeProcess(t *testing.T) {
+	for _, tc := range []struct {
+		kb   string
+		want bool
+	}{{"6000000", false}, {"10900000", true}} {
+		t.Setenv("FIXTURE_RSS_KB", tc.kb)
+		out, data, err := runResourceFixture(t, "true")
+		if err != nil || !strings.Contains(data, tc.kb) {
+			t.Fatalf("%s KB: %v\n%s\n%s", tc.kb, err, out, data)
+		}
+		if got := strings.Contains(out, "::warning title=remaining-go memory::one process used 10.9 GB"); got != tc.want {
+			t.Errorf("%s KB: warning %v, want %v\n%s", tc.kb, got, tc.want, out)
+		}
+	}
 }
 
 func TestCIResourceRunWritesValidatedTelemetry(t *testing.T) {

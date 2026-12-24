@@ -7,7 +7,11 @@ import (
 	"github.com/glade-sh/glade/internal/schema"
 )
 
-func TestPublicCorpusAllowsStaticMethodCallThroughInstance(t *testing.T) {
+// A public project holds this code, but Salesforce does not deploy it: a static
+// method cannot be called through a variable, whatever the letter case.
+//
+// NATIVE LowCall LowCallField ../apextest/testdata/conformance/variable-over-type/org.tsv saved 50.0, 62.0, 67.0, 68.0
+func TestPublicCorpusStaticMethodCallThroughInstance(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeSemaFile(t, filepath.Join(root, "StaticThroughInstance.cls"), `
@@ -27,7 +31,10 @@ public class ContactSelector {
 }
 `)
 	result := analyzePublicCorpusFiles(t, root, "StaticThroughInstance.cls", "ContactSelector.cls")
-	assertNoDiagnosticContaining(t, result, "GLADESEMA027", "static method called through an instance")
+	want := "Static method cannot be referenced from a non static context: List<Contact> ContactSelector.getContactAddressFieldsForContactAccountsIn(Set<Id>)"
+	if len(result.Diagnostics) != 1 || result.Diagnostics[0].NativeMessage != want {
+		t.Fatalf("want only %q: %#v", want, result.Diagnostics)
+	}
 }
 
 func TestPublicCorpusAllowsDocumentInstanceFieldAssignmentsRegardlessOfWarmup(t *testing.T) {

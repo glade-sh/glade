@@ -17,5 +17,5 @@ open-cases.json, open-org.tsv: rows that Glade does not match yet and no test re
   super() and super(String) in an exception class compile in Glade; the text of an
   exception does not name the parent class of an inherited field; a private field
   message of a parent is not written a second time next to that of the child; a
-  strict read reports an unknown field before a wrong type of an earlier field;
-  a JSONGenerator refuses an exception class of the platform from API 63
+  strict read reports an unknown field before a wrong type of an earlier field
+JqGenG: more exception classes of the platform are in json_builtin_exception

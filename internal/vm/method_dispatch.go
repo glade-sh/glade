@@ -915,7 +915,29 @@ func (vm *VM) alternateMethodWithCoercibleArgs(method Method, args []Value) (Met
 	return target, true
 }
 
-func (vm *VM) callMember(callee string, args []Value, result *Result) (Value, bool, error) {
+// startsWithTypeName tells whether the first name of a path names a type.
+func (vm *VM) startsWithTypeName(path string) bool {
+	root, _, _ := strings.Cut(path, ".")
+	if _, ok := vm.lookupClass(root); ok {
+		return true
+	}
+	if _, ok := vm.resolveObjectName(root); ok {
+		return true
+	}
+	lower := strings.ToLower(root)
+	for _, name := range []string{lower, "system." + lower, "schema." + lower} {
+		if _, ok := lookupGeneratedPlatformType(name); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// callMember calls a method behind a variable. When the receiver behind a path
+// throws (a null variable on the way, a getter), the path can still name a type:
+// the call stays unhandled and receiverFault keeps the exception for the caller,
+// to be thrown when nothing else answers the call.
+func (vm *VM) callMember(callee string, args []Value, result *Result, receiverFault *error) (Value, bool, error) {
 	parts := strings.Split(callee, ".")
 	if len(parts) < 2 {
 		return Null, false, nil
@@ -982,7 +1004,7 @@ func (vm *VM) callMember(callee string, args []Value, result *Result) (Value, bo
 			// A governor limit during lookup aborts the call. Falling back
 			// would evaluate the failing static initializer again.
 			var limit *RuntimeError
-			if errors.As(err, &limit) && limit.Type == "System.LimitException" {
+			if errors.As(err, &limit) && limit.Type == "System.LimitException" || vm.staticFailed(err) {
 				return Null, true, err
 			}
 			// RestContext is a built-in static receiver, so a null
@@ -992,6 +1014,11 @@ func (vm *VM) callMember(callee string, args []Value, result *Result) (Value, bo
 			}
 			if _, ok := vm.Globals[parts[0]]; ok {
 				return Null, true, err
+			}
+			// Account.SObjectType means the object, whatever variable has its name.
+			var thrown *apexThrowError
+			if errors.As(err, &thrown) && !strings.EqualFold(parts[1], "SObjectType") {
+				*receiverFault = err
 			}
 			return Null, false, nil
 		}
@@ -1095,6 +1122,9 @@ func (vm *VM) callMember(callee string, args []Value, result *Result) (Value, bo
 		}
 		var err error
 		receiver, err = vm.lookup(receiverName)
+		if vm.staticFailed(err) {
+			return Null, true, err
+		}
 		if err != nil {
 			return Null, false, nil
 		}
@@ -1265,6 +1295,9 @@ func (vm *VM) callClassLiteralReceiverMember(callee string, args []Value, result
 	}
 	receiverName := callee[:index+len(".class")]
 	receiver, err := vm.lookup(receiverName)
+	if vm.staticFailed(err) {
+		return Null, true, err
+	}
 	if err != nil {
 		return Null, false, nil
 	}
@@ -1758,7 +1791,7 @@ func (vm *VM) callObjectValueMember(receiverName string, receiver Value, method 
 			} else if receiver.Static != "" {
 				accessMethod = vm.dispatchAccessMethod(receiver.Static, target, method, args)
 			}
-			if err := vm.checkMemberAccess(accessMethod.ClassName, accessMethod.Access, accessMethod.Name, accessMethod.Modifiers); err != nil {
+			if err := vm.checkReceiverMethodAccess(receiverName, accessMethod); err != nil {
 				return Null, true, err
 			}
 			value, err := vm.callMethodWithReceiver(target, receiver, args, result)
@@ -1875,7 +1908,7 @@ func (vm *VM) callObjectValueMember(receiverName string, receiver Value, method 
 	} else if receiver.Static != "" {
 		accessMethod = vm.dispatchAccessMethod(receiver.Static, target, method, args)
 	}
-	if err := vm.checkMemberAccess(accessMethod.ClassName, accessMethod.Access, accessMethod.Name, accessMethod.Modifiers); err != nil {
+	if err := vm.checkReceiverMethodAccess(receiverName, accessMethod); err != nil {
 		return Null, true, err
 	}
 	value, err := vm.callMethodWithReceiver(target, receiver, args, result)
@@ -2210,7 +2243,7 @@ func (vm *VM) storeReceiverWithInsertion(receiverName string, value Value, inser
 	if _, ok := vm.lookupGlobalName(receiverName); ok {
 		return vm.assignValue(receiverName, value, false)
 	}
-	if _, ok := vm.anonymousOuterName(receiverName); ok {
+	if _, _, _, ok := vm.outerLocal(receiverName); ok {
 		return vm.assignValue(receiverName, value, false)
 	}
 	if vm.currentClass != "" {

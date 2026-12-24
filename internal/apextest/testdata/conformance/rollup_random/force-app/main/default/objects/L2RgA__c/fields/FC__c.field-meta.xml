@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>FC__c</fullName><label>FC</label><summaryFilterItems><field>L2RgR__c.Kind__c</field><operation>equals</operation><value>x</value></summaryFilterItems><summaryForeignKey>L2RgR__c.A__c</summaryForeignKey><summaryOperation>count</summaryOperation><type>Summary</type></CustomField>

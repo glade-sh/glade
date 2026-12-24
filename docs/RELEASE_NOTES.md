@@ -2,11 +2,197 @@
 
 ## Unreleased
 
+<a name="v051"></a>
+
+## v0.5.1 - 2026-12-24
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The first run rebuilds the derived caches: the
+  release uses `sema-v111`, `salesforce-platform-v87` and
+  `apextest-runtime-v74`, up from `sema-v110`, `salesforce-platform-v86` and
+  `apextest-runtime-v73` in v0.5.0.
+- **Jobs that a test leaves pending now run.** When a test method ends without an
+  exception, Glade runs the jobs that are still waiting, as Salesforce does: jobs
+  submitted after `Test.startTest()` without `Test.stopTest()`, jobs submitted
+  after `Test.stopTest()`, and scheduled Apex in both cases. The same holds for
+  `@TestSetup` methods. If such a job throws, fails an assertion or exceeds a
+  limit, the test fails with that exception, as in your org.
+
+  The message and the stack trace name the job. Fix the job or the data it needs,
+  mock its callouts, or do not submit it in that test. Add `Test.stopTest()` if
+  the test wants to check the result.
+- **Jobs of a `System.runAs` block run as that user** in tests from API 59.0.
+  Give the user the permissions that the job needs. The job does not yet see
+  records with that user's sharing, see the known issues.
+- **Jobs keep the static variables of the test.** A future, queueable, batch or
+  scheduled job in a test reads every static variable as the test left it, and a
+  second job sees what the first one changed. Glade reset some of them before each
+  job. A static recursion guard or counter now goes on counting in the job. Reset
+  it in the test if the job needs a fresh value.
+- **A variable hides a type of the same name.** v0.5.0 refused a field that reads
+  its own name while it is initialized. Glade now also refuses the other uses in
+  classes that Salesforce refuses:
+
+  ```text
+  static Object go(Stage stage) { return Stage.OPEN; }
+  public Config config = Config.getInstance();
+  ```
+
+  In both lines the name after `return` or `=` means the variable, not the type.
+  The errors are `Static field cannot be referenced from a non static context`,
+  `Static method cannot be referenced from a non static context`, or `Variable
+  does not exist`. Rename the variable, for example to `currentStage`.
+- **Static fields get their values in the order of their declarations.** A static
+  field is `null` until its own declaration has run, also a `final` one. Only a
+  `static final String` with a plain text literal has its value from the start. If
+  a static initializer calls a method that reads a later field, move that field
+  up. Static code that throws runs only once. The fields after the failure stay
+  `null`.
+- **Classes no longer see the variables of the trigger that calls them.** A static
+  variable, field or property of the class with the same name returned the value
+  of the trigger's variable. A test that passed only because of this now fails, as
+  it does in your org. `Trigger.new`, `Trigger.old` and the other trigger context
+  variables stay visible.
+- **A parent can refuse its child rows.** When a roll-up summary field changes and
+  the parent cannot take the new total, Glade now refuses the child rows with the
+  parent's error, as Salesforce does. That holds
+  for insert, update, delete, undelete and upsert of the child. This covers validation rules of the parent,
+  errors and exceptions of its before and after update triggers, and custom errors
+  and failures of its record-triggered flows, one or more levels up. Apex can
+  catch the `DmlException`. A rule that has nothing to do with the total also
+  refuses the rows if the parent already violated it.
+
+  A test that passed because Glade saved such rows can now fail. Correct the test
+  data that breaks the rule, or set the custom permission or custom setting that
+  bypasses it. Before-save flows of the parent, and flows that run only when it
+  is updated, now also run when only a roll-up changed.
+- **Parent triggers see other roll-up values.** In a parent's before update
+  trigger, a query reads the old total. `Trigger.new`, and queries from the after
+  update trigger on, have the new one. Parents come in the order of their Ids.
+  `Trigger.old` and `Trigger.new` are also right for a second parent, for a parent
+  of the parent, and for DML inside a trigger. Update tests that count the runs of
+  a parent's trigger or compare its old and new totals.
+- **Upsert.** The order of v0.5.0, first all triggers for the new rows and then all
+  triggers for the stored rows, now also holds for partial upserts (`allOrNone` set
+  to `false`), upserts inside a trigger and upserts that match by a field that is
+  not unique. Triggers get the stored rows in the order of their Ids. After a
+  refused row in a partial upsert, the triggers run again for the other rows, at
+  most twice more.
+- **Savepoints in triggers.** A trigger can no longer roll back to a savepoint that
+  was set before it started. This now holds for insert, update, delete and undelete
+  as well as upsert. Set the savepoint in the trigger that rolls back to it.
+- **`Test.loadData` runs the triggers once.** A before and an after trigger now run
+  once for all records of the file, not once for each 200. Code that counts trigger
+  runs or the jobs that a trigger submits gives other figures.
+- **Access in requests to the local server.** Apex REST, Visualforce pages and
+  anonymous Apex now refuse objects and fields that no profile or permission set
+  grants, as Apex tests do. This also holds for the jobs that an Apex REST request submits and
+  for the future methods of a page. It affects users with a Salesforce or Salesforce
+  Platform license, except the System Administrator, in projects without a
+  namespace. Give those users a permission set. A set that requires activation
+  counts after its session is activated, but not in a job.
+- Other causes of a check or test that passed before:
+  - **Platform events.** In a project with a namespace, users in tests now need a
+    grant for a platform event, as in other projects. At API 67.0 and 68.0,
+    `EventBus.publish` inside `System.runAs` without a grant returns a failed
+    `SaveResult`, also for custom profiles and for the Contract Manager, Marketing
+    User and Solution Manager profiles.
+  - **`WITH SECURITY_ENFORCED`.** At APIs 50.0–66.0, child queries that select
+    certain polymorphic relationships are refused, such as `Who` and `What` of
+    tasks and events or `Parent` of notes and attachments. Leave out the field or
+    the clause.
+  - **`JSONGenerator`.** `writeObject` and `writeObjectField` throw a
+    `System.JSONException` for a built-in exception. Write its message and type
+    name instead.
+  - **One field of a query.** `[SELECT Name FROM Account]?.Name` throws a
+    `System.QueryException` when the query returns more than one row. Add
+    `LIMIT 1`.
+  - **Asynchronous limits.** More than one scope in a batch that another batch's
+    `finish` method or a scheduled job starts fails the test. So does submitting
+    more than 400 queueables and batch calls in one test. A callout from scheduled
+    Apex fails too.
+
+### Tests and jobs
+
+- Pending jobs run in Salesforce's order: futures, then queueables and batches as
+  they were submitted, then scheduled jobs. Each job has its own limits.
+- Jobs that a job submits run too where Salesforce runs them, for example a
+  scheduled job from a batch or a queueable from a finalizer.
+- A job that a platform event trigger submits runs as the Automated Process user
+  from API 59.0.
+- A method declared in a trigger can assign the trigger's variables and read
+  fields through them, such as `first.Name`. This ended with `unknown variable`.
+
+### Roll-ups, upserts and DML
+
+- Glade no longer stops with the internal error `slice bounds out of range` when a
+  before update trigger rolls back to a savepoint that was set before the records
+  were upserted.
+- Two rows with the same key in one upsert are both refused with `Duplicate
+  external id specified`, also when the field is not unique. In a partial upsert
+  the other rows are saved.
+- If an upserted row conflicts with stored rows on two unique fields, the error
+  always names the same field. It could change from run to run.
+- A rollback to a savepoint or a caught error inside a trigger gives the roll-up
+  its earlier value back.
+- An undelete of a parent shows the right old and new totals to its triggers.
+
+### Queries, records and JSON
+
+- From API 63.0, code that names the email template view
+  `OutboundEngagementTmplView` compiles, and inline queries on it return the stock
+  templates of a Developer org with their fields.
+- `UserRecordAccess` for a record of a custom object whose sharing is controlled by
+  its parent follows the access to its masters: `Delete` when the user can edit
+  them, or read them where the relationship needs no more. Glade reported `Read`,
+  also in the order of a query sorted by `MaxAccessLevel`.
+- Queries return the details of private masters that the user can read through a
+  master of the detail's master, through two masters, or with View All on the
+  master. Glade left those records out. Shares with a public group, records owned
+  by a queue, and sharing sets of the project count for the access to a master.
+- Tasks and events in a child query of `Account` have the `WhatId` that the query
+  did not select, as in Salesforce. JSON named it `AccountId`.
+- A `WITH SECURITY_ENFORCED` query can sort by `RecordAction.Record.Name` and by
+  `SetupEntityAccess.SetupEntity.Name`.
+- In classes below API 63.0, `JSON.serialize` writes an
+  `IllegalArgumentException` or `UnsupportedOperationException` as `{}`. Glade
+  refused them.
+
 ### Improvements
 
 - glade.sh is redesigned around three steps and one page per job, and every old
   address redirects. Its sample, `case-status`, now has a test, a Lightning web
   component and a Visualforce page.
+
+### Known issues
+
+The [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+describe these and older limits in full.
+
+- The local server answers REST describe and query requests at `v50.0` with
+  `unsupported API version`.
+- External users, such as Customer Community users, can see records that Salesforce
+  hides if the object has no external sharing model in the project.
+- `glade test` skips a trigger without a message if one of its methods returns a
+  value or declares a variable with the name of a trigger variable.
+- A pending job that needs a service Glade does not have, such as Reports, can make
+  a test fail that passes in Salesforce.
+- Some roll-up cases still run a parent's triggers a different number of times, for
+  example when a parent with two kinds of children is deleted.
+- Glade runs the static code of a superclass before that of the subclass.
+  Salesforce runs it later.
+
+### Release validation
+
+- 1,554 recorded Salesforce checks ran at each API version from 50.0 to 68.0.
+  None is open, and none that matched in v0.5.0 differs now.
+- The Apex tests of 11 private projects, about 33,800 tests, were compared. No
+  test that passed in v0.5.0 fails now. `glade check` gives the same findings on
+  24 projects.
+- 8 public test suites with 8,107 tests lost no test against v0.5.0, and the
+  tests of 103 public projects show no new failure.
 
 <a name="v050"></a>
 

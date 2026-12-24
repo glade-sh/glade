@@ -47,7 +47,7 @@ func anonymousFormulaObjectDiagnostic(index typesys.Index, source, apiVersion, r
 	if !errors.As(err, &syntaxErr) || syntaxErr.Message != soql.FormulaWhereVersionMessage {
 		return diagnostic.Diagnostic{}, false
 	}
-	checker := anonymousSetupFor(index, apiVersion).newQueryChecker()
+	checker := anonymousSetupForSource(index, source, apiVersion).newQueryChecker()
 	checker.apiVersion, _ = apexversion.Major(apiVersion)
 	checker.requestedAPI = requestedAPI
 	checker.anonymousRoute = true
@@ -85,7 +85,7 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 		var receiverModel *semaTypeMemberView
 		followupModel := func() *semaTypeMemberView {
 			if receiverModel == nil {
-				receiverModel = anonymousSetupFor(index, apiVersion).typeMembers.anonymousView()
+				receiverModel = anonymousSetupForSource(index, source, apiVersion).typeMembers.anonymousView()
 			}
 			return receiverModel
 		}
@@ -112,7 +112,7 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	if diagnostics := anonymousThisDiagnostic(program, source); len(diagnostics) != 0 {
 		return Result{Project: index.Project, Summary: Summary{Diagnostics: len(diagnostics)}, Diagnostics: diagnostics}
 	}
-	setup := anonymousSetupFor(index, apiVersion)
+	setup := anonymousSetupForSource(index, source, apiVersion)
 	analyzer := setup.analyzer()
 	analyzer.anonymousConstructorFieldHidden = hiddenConstructorField
 	analyzer.anonymousPolicyHiddenFields = hiddenFields
@@ -284,7 +284,7 @@ func ApprovedAnonymousPrefixStatements(index typesys.Index, source, apiVersion s
 	if !semaPrefixCandidatesLowerBody(source) {
 		return nil
 	}
-	setup := anonymousSetupFor(index, apiVersion)
+	setup := anonymousSetupForSource(index, source, apiVersion)
 	rng := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 1, Offset: 0}, End: diagnostic.Position{Line: 1, Column: 1 + len(source), Offset: len(source)}}
 	typ, member := anonymousExecuteSymbols(apiVersion, rng)
 	approved := map[int]bool{}

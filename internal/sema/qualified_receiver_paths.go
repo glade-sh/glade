@@ -698,6 +698,9 @@ func semaSObjectIdentityEstablished(a *Analyzer, name string, model *semaTypeMem
 	canonical := name
 	if members, ok := model.lookupName(name); ok && members.sobject {
 		canonical = members.name
+		if isOutboundTemplateView(canonical) && members.completeSchemaSObject {
+			return true
+		}
 	}
 	for _, object := range a.queryDeclaredObjects {
 		if strings.EqualFold(object.Name, name) || strings.EqualFold(object.Name, canonical) {

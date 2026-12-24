@@ -49,7 +49,7 @@ type ExecutionContext struct {
 	// custom fields through EntityDefinition.Fields under Apex secure defaults.
 	CatalogFieldReadable func(objectName, fieldName string) bool
 	// AdditionalChildLookup enables implicit lookup projection on other query routes.
-	AdditionalChildLookup func(objectName, field string, hasCasingVariant, windowed bool) bool
+	AdditionalChildLookup func(objectName, field string, hasCasingVariant bool) bool
 	WindowRecordVisible   func(objectName string, record storage.Record) bool
 	// AttachmentViewSourceVisible applies backing record privacy even to system-mode views.
 	AttachmentViewSourceVisible func(objectName string, record storage.Record) bool

@@ -23,7 +23,3 @@ JqChild	50.0	istest	true	dtext=Fail System.AssertException: Assertion Failed: OU
 JqChild	62.0	istest	true	dtext=Fail System.AssertException: Assertion Failed: OUT:EException:[PException.code=4, PException.message=m, kid=null]: null; v_own=Fail System.AssertException: Assertion Failed: OUT:EException:[PException.code=1, PException.message=hello, kid=k]: Script-thrown exception
 JqChild	67.0	istest	true	dtext=Fail System.AssertException: Assertion Failed: OUT:CAUGHT System.JSONException:Type unsupported in JSON: EException; v_own=Fail System.AssertException: Assertion Failed: OUT:EException:[PException.code=1, PException.message=hello, kid=k]: Script-thrown exception
 JqChild	68.0	istest	true	dtext=Fail System.AssertException: Assertion Failed: OUT:CAUGHT System.JSONException:Type unsupported in JSON: EException; v_own=Fail System.AssertException: Assertion Failed: OUT:EException:[PException.code=1, PException.message=hello, kid=k]: Script-thrown exception
-JqGenG	63.0	istest	true	gbuilt=Fail System.AssertException: Assertion Failed: OUT:CAUGHT System.JSONException:Type unsupported in JSON: MathException
-JqGenG	64.0	istest	true	gbuilt=Fail System.AssertException: Assertion Failed: OUT:CAUGHT System.JSONException:Type unsupported in JSON: MathException
-JqGenG	65.0	istest	true	gbuilt=Fail System.AssertException: Assertion Failed: OUT:CAUGHT System.JSONException:Type unsupported in JSON: MathException
-JqGenG	66.0	istest	true	gbuilt=Fail System.AssertException: Assertion Failed: OUT:CAUGHT System.JSONException:Type unsupported in JSON: MathException
