@@ -158,6 +158,6 @@ cannot lower. `glade check` can compile it. A local test run reports
 - Visualforce browser conformance checks require Node.js, Playwright, and
   Chromium.
 
-For more detail, see the [catalog gap report](https://github.com/glade-sh/glade/blob/main/docs/KNOWN_GAPS.md)
+For more detail, see the [catalog gap report](https://github.com/glade-sh/glade/blob/main/docs/KNOWN_GAPS.md),
 the [known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
 and the [release notes](https://github.com/glade-sh/glade/blob/main/docs/RELEASE_NOTES.md).

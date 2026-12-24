@@ -65,7 +65,9 @@ Without flags, commands use the `dev` environment, `.glade/envs/dev.sqlite`. `--
 glade db ui
 ```
 
-It opens `/db`, already signed in (it also prints a one-time **Sign-in link**). Browsers send a sign-in cookie to every port on 127.0.0.1, so while a preview runs, do not open a local server that you do not trust in the same browser. Pick an object, then create, edit, delete or undelete rows. Press Ctrl-C to stop. For scripts, use `--no-open` with `--ready-file <path>`.
+It opens `/db`, already signed in (it also prints a one-time **Sign-in link**). Pick an object, then create, edit, delete or undelete rows. Press Ctrl-C to stop. For scripts, use `--no-open` with `--ready-file <path>`.
+
+Browsers send a sign-in cookie to every port on 127.0.0.1, so while the data browser runs, do not open a local server that you do not trust in the same browser.
 
 ## In VS Code {#select-environment}
 
